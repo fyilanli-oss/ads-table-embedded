@@ -152,7 +152,7 @@ type = "string"
 optional = true
 
 [extensions.events.dimensions.product_name]
-label = "Product Name"
+label = "Product Title"
 type = "string"
 optional = true
 

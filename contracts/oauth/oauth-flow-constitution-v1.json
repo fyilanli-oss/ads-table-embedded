@@ -6051,6 +6051,7 @@
       },
       "tests": [
         "tests/eo-01c-preview-shell.test.js",
+        "tests/eo-02c-shopify-runtime-auth-bridge.test.js",
         "tests/oauth-flow-constitution.test.js",
         "tests/raw-source-constitution.test.js",
         "Repository Governance: test, typecheck and build"

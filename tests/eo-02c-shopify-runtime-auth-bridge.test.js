@@ -294,8 +294,8 @@ test("pathless Admin layout preserves product URLs and uses official boundaries"
   const auth = read("app/routes/auth.$.tsx");
   const root = read("app/root.tsx");
   const entry = read("app/entry.server.tsx");
+  const appHome = read("app/routes/_admin._index.tsx");
   const routes = [
-    ["app/routes/_admin._index.tsx", "Funnel"],
     ["app/routes/_admin.ad-analysis.tsx", "Ad Analysis"],
     ["app/routes/_admin.settings.tsx", "Settings"],
   ];
@@ -304,6 +304,8 @@ test("pathless Admin layout preserves product URLs and uses official boundaries"
   assert.match(layout, /<AppProvider apiKey=\{apiKey\} polarisUrl=\{polarisUrl\}>/);
   assert.match(layout, /createProductionShopifyEntitlementRuntime/);
   assert.match(auth, /authenticate\.admin\(request\)/);
+  assert.match(appHome, /authenticate\.admin\(request\)/);
+  assert.match(appHome, /redirect\("\/settings"\)/);
   assert.match(entry, /addDocumentResponseHeaders\(request, responseHeaders\)/);
   assert.doesNotMatch(root, /polaris-2\.0-rc\.js/);
   for (const [file, heading] of routes) assert.match(read(file), new RegExp(heading));

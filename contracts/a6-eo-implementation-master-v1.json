@@ -1,4 +1,18 @@
 {
+  "eo06e_shopify_analytics_report_titles_2026_11_29": {
+    "package": "A6-EO-06-E",
+    "scope": "Shopify Analytics report titles",
+    "reports": {
+      "product_level": {
+        "title": "Product level ad analysis",
+        "query": "docs/evidence/eo06-shopify-analytics-probe/product-level-default.shopifyql"
+      },
+      "channel_level": {
+        "title": "Channel level ad analysis",
+        "query": "docs/evidence/eo06-shopify-analytics-probe/channel-level-default.shopifyql"
+      }
+    }
+  },
   "eo06e_shopify_analytics_existing_app_probe_plan_2026_11_26": {
     "package": "A6-EO-06-E",
     "supersedes": "eo06e_shopify_analytics_product_probe_plan_2026_11_26",

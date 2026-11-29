@@ -1,10 +1,10 @@
-name: Shopify app configuration deploy
+name: Shopify Analytics unpublished draft
 
 on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: Type DEPLOY to create and release a Shopify app version
+        description: Type DRAFT-ONLY to create one unpublished AdsTable version
         required: true
         type: string
 
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   deploy:
     name: Deploy Shopify app configuration
-    if: ${{ inputs.confirmation == 'DEPLOY' }}
+    if: ${{ (github.ref == 'refs/heads/main' && inputs.confirmation == 'DEPLOY') || (github.ref == 'refs/heads/codex/eo06-shopify-quantity-draft' && github.run_attempt == 1 && inputs.confirmation == 'DRAFT-ONLY') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -43,12 +43,71 @@ jobs:
         run: npm install --global @shopify/cli@4.8.5
 
       - name: Validate Shopify app configuration
+        if: ${{ github.ref == 'refs/heads/main' }}
         env:
           SHOPIFY_APP_AUTOMATION_TOKEN: ${{ secrets.SHOPIFY_APP_AUTOMATION_TOKEN }}
         run: shopify app config validate --no-color
 
-      - name: Create and release Shopify app version
+      - name: Verify target and stage the reviewed extension
+        if: ${{ github.ref == 'refs/heads/codex/eo06-shopify-quantity-draft' }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from tomllib import loads
+
+          config = loads(Path('shopify.app.toml').read_text())
+          assert config['name'] == 'AdsTable'
+          assert config['client_id'] == '58c91f39f69ca282a94ba06e9648be9e'
+          assert config['application_url'] == 'https://embedded.adstable.app/'
+          assert not Path('extensions').exists(), 'unexpected existing extensions in checkout'
+
+          fixture = Path('docs/evidence/eo06-shopify-analytics-probe/shopify.extension.toml.example')
+          from hashlib import sha256
+
+          assert sha256(Path('shopify.app.toml').read_bytes()).hexdigest() == '6ce5b653102ea4f05fbc8f9777e049da2b34f224cc5499dd0a9ccd5d58b52d4e'
+          data = fixture.read_bytes()
+          assert sha256(data).hexdigest() == 'b9df95a70c4f2db949a55d53777ce87ba637f98253828395ccd7e2557dd3362d'
+          definition, = loads(data.decode())['extensions']
+          assert definition['type'] == 'analytics_app_events'
+          assert definition['handle'] == 'ecosystem-sales-probe'
+          events = {event['name']: event for event in definition['events']}
+          prefix = 'adstable-1.'
+          product = events[prefix + 'ecosystem_product_quantity_probe']
+          channel = events[prefix + 'ecosystem_channel_level_full_probe']
+          assert len(events) == 7
+          assert len(product['dimensions']) == 14
+          assert len(channel['dimensions']) == 15
+          assert len(definition['metrics']) == 26
+          assert product['dimensions']['product_name']['label'] == 'Product Title'
+          assert channel['dimensions']['ordered_quantity']['optional'] is True
+          assert all('sku' in event['dimensions'] for event in (product, channel))
+
+          target = Path('extensions/ecosystem-sales-probe/shopify.extension.toml')
+          target.parent.mkdir(parents=True)
+          target.write_bytes(data)
+          print('Verified Product quantities and the optional Channel ordered quantity metric.')
+          PY
+
+      - name: Create the authorized Shopify app version
         env:
           SHOPIFY_APP_AUTOMATION_TOKEN: ${{ secrets.SHOPIFY_APP_AUTOMATION_TOKEN }}
           COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
-        run: shopify app deploy --allow-updates --no-color --source-control-url "$COMMIT_URL"
+        run: |
+          if [[ "$GITHUB_REF" == 'refs/heads/main' ]]; then
+            shopify app deploy --allow-updates --no-color --source-control-url "$COMMIT_URL"
+            exit 0
+          fi
+
+          test "$GITHUB_REF" = 'refs/heads/codex/eo06-shopify-quantity-draft'
+          test -n "$SHOPIFY_APP_AUTOMATION_TOKEN"
+          version=eo06e-analytics-quantity-draft
+          shopify app versions list --json > "$RUNNER_TEMP/shopify-versions-before.json"
+          if grep -Fq "$version" "$RUNNER_TEMP/shopify-versions-before.json"; then
+            echo 'The named draft already exists. Stopping without creating another version.'
+            exit 1
+          fi
+          python3 -c 'import json, sys; v = json.load(open(sys.argv[1])); assert any(x["versionTag"] == "eo06e-analytics-product-title-draft" and x["status"] == "active" for x in v), "Expected active Product Title baseline missing"' "$RUNNER_TEMP/shopify-versions-before.json"
+          shopify app deploy --no-release --no-color --version "$version" --source-control-url "$COMMIT_URL"
+          shopify app versions list --json > "$RUNNER_TEMP/shopify-versions-after.json"
+          cat "$RUNNER_TEMP/shopify-versions-after.json"
+          python3 -c 'import json, sys; v = json.load(open(sys.argv[1])); assert any(x["versionTag"] == sys.argv[2] and x["status"] == "inactive" for x in v), "Unpublished quantity draft missing"; assert any(x["versionTag"] == "eo06e-analytics-product-title-draft" and x["status"] == "active" for x in v), "Expected active Product Title baseline missing"' "$RUNNER_TEMP/shopify-versions-after.json" "$version"

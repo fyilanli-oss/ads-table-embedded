@@ -108,7 +108,7 @@ jobs:
             exit 1
           fi
           python3 -c 'import json, sys; v = json.load(open(sys.argv[1])); assert any(x["versionTag"] == "eo06e-analytics-sales-share-draft" and x["status"] == "active" for x in v), "Expected active sales share baseline missing"' "$RUNNER_TEMP/shopify-versions-before.json"
-          shopify app deploy --no-release --allow-updates --no-color --version "$version" --source-control-url "$COMMIT_URL"
+          shopify app deploy --no-release --no-color --version "$version" --source-control-url "$COMMIT_URL"
           shopify app versions list --json > "$RUNNER_TEMP/shopify-versions-after.json"
           cat "$RUNNER_TEMP/shopify-versions-after.json"
           python3 -c 'import json, sys; v = json.load(open(sys.argv[1])); assert any(x["versionTag"] == sys.argv[2] and x["status"] == "inactive" for x in v), "Unpublished Product Title draft missing"; assert any(x["versionTag"] == "eo06e-analytics-sales-share-draft" and x["status"] == "active" for x in v), "Expected active sales share baseline missing"' "$RUNNER_TEMP/shopify-versions-after.json" "$version"

@@ -49,9 +49,16 @@ Son doğrulanan gün bilgisi EO-06-D'de makbuza dayalı ayrı karar olarak açı
 
 ## Shopify Analizler ürün raporu provası
 
-### Product Level Ad Analysis · Varsayılan açılış
+### Shopify Analizler raporları · Adlar ve varsayılan açılış
 
-29 Kasım 2026. [Product Level Ad Analysis kaynak sorgusu](evidence/eo06-shopify-analytics-probe/product-level-default.shopifyql) yerleşik Gün boyutunu, `DURING today` ile Bugün aralığını ve grafiksiz Tablo görünümünü kullanır. Açılışta karşılaştırma kapalıdır. Her sorgu değişikliğinden sonra Gün, Bugün ve karşılaştırmanın kapalı olduğu doğrulanır. Özel dönem ve karşılaştırma provaları kayıtlı açılışın üzerine yazılmaz. Shopify rapor ekranında değişiklik ve kayıt ayrı talep üzerine yapılır. [ShopifyQL tarih aralığı belgesi](https://shopify.dev/docs/api/shopifyql/latest/syntax/since-until-during) · [Shopify Tablo görünümü](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/custom-reports/selecting-visualizations)
+Rapor hazırlama ve kayıt için iki liste adı, [makine sözleşmesindeki](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_analytics_report_titles_2026_11_29) yazımla kullanılır.
+
+| Shopify rapor adı | Kaynak sorgu |
+| --- | --- |
+| Product level ad analysis | [Product Level ShopifyQL](evidence/eo06-shopify-analytics-probe/product-level-default.shopifyql) |
+| Channel level ad analysis | [Channel Level ShopifyQL](evidence/eo06-shopify-analytics-probe/channel-level-default.shopifyql) |
+
+29 Kasım 2026. [Product level ad analysis kaynak sorgusu](evidence/eo06-shopify-analytics-probe/product-level-default.shopifyql) yerleşik Gün boyutunu, `DURING today` ile Bugün aralığını ve grafiksiz Tablo görünümünü kullanır. Açılışta karşılaştırma kapalıdır. Her sorgu değişikliğinden sonra Gün, Bugün ve karşılaştırmanın kapalı olduğu doğrulanır. Özel dönem ve karşılaştırma provaları kayıtlı açılışın üzerine yazılmaz. Shopify rapor ekranında değişiklik ve kayıt ayrı talep üzerine yapılır. [ShopifyQL tarih aralığı belgesi](https://shopify.dev/docs/api/shopifyql/latest/syntax/since-until-during) · [Shopify Tablo görünümü](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/custom-reports/selecting-visualizations)
 
 26 Kasım 2026. V52 mockup'ındaki ürün tablosu, AdsTable Development mağazasında kurulu mevcut AdsTable (herkese açık uygulama, `adstable-1`) üzerinden sınanır. İlk taslakta ayrı test uygulaması hedeflenmişti. O hedefin yerini mevcut uygulama aldı. Tek özel `analytics_app_events` olayının tanımı uygulama genelinde yayımlanır. Sentetik gönderim öncesinde uygulama ve test mağazasının kesin Shopify kimlikleri doğrulanır. Yalnız bu mağazaya sentetik kampanya, ürün ve satış alanları gönderilir. Zey&Rose verisi ve gerçek sağlayıcı bağlantısı kullanılmaz. Önce yayımlanmamış sürüm farkı incelenir. Uygulama geneline yayın ve gönderim ayrı yetki gerektirir. Bu kayıt prova planıdır ve Shopify kabulü açıktır.
 

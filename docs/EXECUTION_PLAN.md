@@ -1,3 +1,9 @@
+## EO-07-A — AdsTable uygulama girişi, 29 Kasım 2026
+
+Ürün sahibi AdsTable açılışının Settings olmasını ve üç eski önizleme menü bağlantısının kaldırılmasını onayladı. Shopify Admin'deki AdsTable girişi mevcut Settings ekranını açar. Product level ad analysis ve Channel level ad analysis raporları Shopify Analizler → Raporlar altında erişilir. Bu karar, eski önizleme gezinme kararının yerini alır. [Gezinme sözleşmesi](../contracts/eo-01c-three-route-preview-shell-v1.json#currentNavigation)
+
+Settings'in mevcut bağlantı durumları ve eylemleri korunur. Development'ta iki rapor listeden açılarak doğrulandı. Yeni uygulama girişinin gerçek masaüstü ve mobil kabulü bekleniyor.
+
 ## EO-05 26 adımlık çalışma ve açık kabul maddeleri
 
 25 Kasım 2026 ürün sahibi kararıyla [26 adımlık çalışma ve kabul tablosu](plans/EO_05_06_REVISED_PLAN_2026_10_27.md#eo-05-26-adımlık-çalışma-ve-açık-kabul-maddeleri) EO-05 altında tek kayıt olarak izlenir. Tablo yapılan teslimleri, açık kalan gerçek kanıtı ve ilgili kapanış kontrolünü adım numarasıyla gösterir. Kaynak sıra ve çalışmaların geçmişi korunur.
@@ -5070,4 +5076,3 @@ Somut owner onayıyla90/365 günün her yeni kaynak yazımına bağlanması, mev
 ### 8 Kasım 2026 — EO-05-B / dört yeni Dataset tablosu ve özel kayıt katmanı
 
 PR #345 yerleşim kabulünden sonra aynı EO-05-B içinde dört yeni tablo, mevcut eşleme tablosunun kullanımı, özel yazıcı ve izole PostgreSQL sınamaları hazırlanır. Ayrıntı: [kayıt katmanı](EO_05B_DATASET_STORAGE.md). Bu teslim native projection, FX kaynağı, Dataset saklama/olağan temizlik aktivasyonu veya EO-05-C/D tüketim/düzeltme işlerini bitmiş saymaz. Runtime yetkisi, canlı DB/provider/config, merge ve yayın yoktur. Kaynak90/365 ve mevcut native kanıt/teslim/yedek kapıları korunur. Yeni paket açılmaz.
-

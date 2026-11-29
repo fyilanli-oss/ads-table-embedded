@@ -13,29 +13,32 @@ const routeFiles = [
   "app/routes/_admin.settings.tsx",
 ];
 
-test("EO-01-C keeps exactly the three canonical truthful routes", () => {
+test("AdsTable opens the existing Settings route through Shopify's authenticated redirect", () => {
   assert.deepEqual(
     contract.routes.map(({path: routePath}) => routePath),
     ["/", "/ad-analysis", "/settings"],
   );
-  for (const {heading} of contract.routes) {
-    assert.ok(
-      routeFiles.some((file) => read(file).includes(`heading="${heading}"`)),
-      heading,
-    );
-  }
+  const entry = read("app/routes/_admin._index.tsx");
+  const analysis = read("app/routes/_admin.ad-analysis.tsx");
+  const settings = read("app/routes/_admin.settings.tsx");
+  assert.equal(contract.currentNavigation.entry, "/");
+  assert.equal(contract.currentNavigation.destination, "/settings");
+  assert.match(entry, /const \{redirect\} = await authenticate\.admin\(request\);\s*return redirect\("\/settings"\);/);
+  assert.match(analysis, /heading="Ad Analysis"/);
+  assert.ok(analysis.includes(contract.exactCopy.adAnalysis));
+  assert.match(settings, /heading="Settings"/);
+  assert.match(settings, /createGoogleOAuthRuntime/);
+});
 
-  const previewFiles = routeFiles.filter(
-    (file) => !file.endsWith(".settings.tsx"),
-  );
-  for (const [surface, copy] of Object.entries(contract.exactCopy)) {
-    if (surface === "settings") continue;
-    assert.ok(previewFiles.some((file) => read(file).includes(copy)), copy);
-  }
-  assert.match(
-    read("app/routes/_admin.settings.tsx"),
-    /createGoogleOAuthRuntime/,
-  );
+test("the embedded screens omit the retired three-link navigation", () => {
+  assert.deepEqual(contract.currentNavigation.legacyMenuLinks, []);
+  const source = [
+    "app/routes/_admin.tsx",
+    "app/components/preview-shell.tsx",
+    ...routeFiles,
+  ].map(read).join("\n");
+  assert.doesNotMatch(source, /<s-link\s+href="\/(?:ad-analysis|settings)?"/);
+  assert.doesNotMatch(source, /<Navigation\s*\/\s*>|heading="Preview navigation"/);
 });
 
 test("embedded UI uses only approved Shopify components without custom styling", () => {
@@ -53,7 +56,6 @@ test("embedded UI uses only approved Shopify components without custom styling",
   assert.match(source, /<s-page\b/);
   assert.match(source, /<s-section\b/);
   assert.match(source, /<s-paragraph\b/);
-  assert.match(source, /<s-link\b/);
   assert.doesNotMatch(source, /<(?:button|input|select|form|dialog)\b/i);
   assert.doesNotMatch(
     source,

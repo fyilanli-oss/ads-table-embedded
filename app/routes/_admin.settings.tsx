@@ -654,18 +654,6 @@ function ErrorBanner({provider, code}: {provider: Provider; code: string}) {
   );
 }
 
-function Navigation() {
-  return (
-    <s-section heading="Navigation">
-      <s-stack direction="inline" gap="base">
-        <s-link href="/">Funnel</s-link>
-        <s-link href="/ad-analysis">Ad Analysis</s-link>
-        <s-link href="/settings">Settings</s-link>
-      </s-stack>
-    </s-section>
-  );
-}
-
 export default function Settings() {
   const settingsPage = useRef<HTMLElementTagNameMap["s-page"] | null>(null);
   const externalLock = useRef<string | null>(null);
@@ -1054,7 +1042,6 @@ export default function Settings() {
 
   return (
     <s-page ref={settingsPage} heading="Settings">
-      <Navigation />
       <s-section heading="Shopify">
         <s-stack direction="block" gap="base">
           <s-stack direction="block" gap="base">

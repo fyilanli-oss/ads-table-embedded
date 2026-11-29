@@ -1,9 +1,11 @@
-import {PreviewShell} from "../components/preview-shell";
+import type {LoaderFunctionArgs} from "react-router";
+import {authenticate} from "../shopify.server";
 
-export default function FunnelPreview() {
-  return (
-    <PreviewShell heading="Funnel" sectionHeading="Reporting preview">
-      No reporting data is available in this preview. Connections and data loading will be added in later EO packages.
-    </PreviewShell>
-  );
+export async function loader({request}: LoaderFunctionArgs) {
+  const {redirect} = await authenticate.admin(request);
+  return redirect("/settings");
+}
+
+export default function AdsTableHome() {
+  return null;
 }

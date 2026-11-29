@@ -1292,7 +1292,7 @@
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
       "app/components/permission-provider-disconnect.tsx": "0e411efebfd74636308fb4f95b91cb884d5ad8eee93d91eedf2861d8aae4943e",
       "app/components/permission-setup-selection.tsx": "c624d0a786f16b1c28a65add49368337ea0548fa27ad6f83266c58e4450e194e",
-      "app/components/preview-shell.tsx": "b6f0d8a47abf20ec4b6f0f5f7345feeccc11e5d55b66e757e63b1b71c03b8a79",
+      "app/components/preview-shell.tsx": "f1830825f5094cc1262c4945f95bc5f1cbcec699733433ea8179e9b1e85ec11a",
       "app/components/product-access-removal.tsx": "d3910cf122e4e5bb88723d1c10b1561c5d1ee76d4aa8df36f8f4840041be1012",
       "app/components/use-permission-settings.tsx": "27128cb98219c03cd8cefc39e69c68e2a431d85e2105f4bce81021882c91c33f",
       "app/lib/database/customer-source-non-order.server.js": "d65745481ff8cc4a0d741487e335146c59d814bc085e6914e00757a837dabd35",
@@ -1580,9 +1580,9 @@
       "app/lib/ui/shopify-scope-window.d.ts": "09123e0170fa35d3a3838fa96918abbe80aba7dd4118d6bb008d7a7719725833",
       "app/lib/ui/shopify-scope-window.js": "563b4353628a319b39594dacea7ce05d9e4532deb430579d1592a061827d0887",
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
-      "app/routes/_admin._index.tsx": "a84ffed4dad59f12d8a5f3d820ddb11a5dda73e3103cc111b25e65d980124c7a",
+      "app/routes/_admin._index.tsx": "54e117682ffa8ea0866b00664e86708bcdd6333ad463702f7d8b6bec2e4c0aa9",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "3308c252d0777fad0a328fcdbd06c037022350d40427a14a74e539e30dfaedd9",
+      "app/routes/_admin.settings.tsx": "8a9c6b783a760fd9754dc1fa1849911c4cd84b9bc98754ccba1ae19a8fab6342",
       "app/routes/_admin.tsx": "4d7c102d846e1b2f8c3cf74c3932ac103b4c647ba731769d476e96caf8372690",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/auth.$.tsx": "10d0342790bd90122f5c57a41cd3c8ad784f6556b095ac8e89cb8bf8b9dec0c7",
@@ -1605,7 +1605,7 @@
       "contracts/eo-05-permission-explanation-design-v1.json": "ad4753b9ad4a6becd14764b7b33fb917f0cc491ad774cc1f1fe9053c5f189f35",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "docs/EO_05_STEP07_SETTINGS_CORRECTIONS_BRIEF.md": "c602fd4d7760e8f32c109e1f0456907c739c12906d71becf88476cad2007d6a1",
-      "docs/EXECUTION_PLAN.md": "6fb55439e7fb4b0fed28d950da7897cae2df7a04a8613f43c27237170a7a72fa",
+      "docs/EXECUTION_PLAN.md": "cab5c2d448b8d173f0cbb985d79edc46246e6312c0f19644937d1d9a3e1b7b5d",
       "docs/OAUTH_FLOW_CONSTITUTION.md": "74d7a8f327a9558712c3ac8bb54a6633fff7a7e2045405d236d35f265d124b28",
       "docs/templates/SHOPIFY_EMBEDDED_UI_TASK_TEMPLATE.md": "49e253b08959faa9f0b2bf208ed5eb6d3c078a0ddf9097e667a9bf1483dc7350",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
@@ -1721,7 +1721,7 @@
       "supabase/migrations/20261125093522_eo06b_report_sales_compare.sql": "6e2a8ce0398b1926e5d324cf2771bf25f6aba43c979901f68a24731b24c4ea01",
       "tests/a6-docs-01-turkish-standardization.test.js": "004d8e93e79d0b0d9896c180e1fb4a7c34c7229fc6c88229ba16ded74f1f3a0a",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
-      "tests/eo-01c-preview-shell.test.js": "c3d67bb6666c19cf5ac12cfcd8a7f2f2acdf399d5a8ac32c0269823b06cbf789",
+      "tests/eo-01c-preview-shell.test.js": "c7808cc3e98c70289e37bcf16645e4478f3b6afcfa11028f2705e395fd8507d2",
       "tests/eo-03a-oauth-transaction-boundary.test.js": "b364193460356370d1128000e6c0b61e975b2d79b896135d97ce648bc30a7747",
       "tests/eo-03b-token-envelope-startup-guard.test.js": "eaaa49b567183903547fb240dfc184222c1f5ab682c1d299e51f99ec078ca998",
       "tests/eo-03c-connection-account-authority.test.js": "6affbbfe5b1cce5976f66b1fae157738d8480f04ed3cc3f9dc740fe5d30f9e54",
@@ -6031,6 +6031,48 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "docs/EXECUTION_PLAN.md",
         "tests/a6-docs-01-turkish-standardization.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-shopify-settings-entry-2026-11-29",
+      "date": "2026-11-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "29 November 2026 owner chat: open AdsTable directly in Settings, remove the three old links, record the change in both constitutions, and leave the Settings connection flows untouched."
+      },
+      "rationale": "Use the existing Settings screen as the Admin app landing destination and retire duplicate embedded preview navigation after both native reports were verified in Development. Use the Shopify library redirect to retain the embedded Admin context.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/eo-01c-preview-shell.test.js",
+        "tests/oauth-flow-constitution.test.js",
+        "tests/raw-source-constitution.test.js",
+        "Repository Governance: test, typecheck and build"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-11-29",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-home/latest/app-bridge-web-components/app-nav",
+        "https://shopify.dev/docs/api/shopify-app-react-router/latest/authenticate/admin"
+      ],
+      "changed_paths": [
+        "app/components/preview-shell.tsx",
+        "app/routes/_admin._index.tsx",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "docs/EXECUTION_PLAN.md",
+        "tests/eo-01c-preview-shell.test.js"
       ]
     }
   ],

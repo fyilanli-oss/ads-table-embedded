@@ -49,6 +49,10 @@ Son doğrulanan gün bilgisi EO-06-D'de makbuza dayalı ayrı karar olarak açı
 
 ## Shopify Analizler ürün raporu provası
 
+### Product Level 1 · Varsayılan açılış
+
+29 Kasım 2026. [Product Level 1 kaynak sorgusu](evidence/eo06-shopify-analytics-probe/product-level-default.shopifyql) yerleşik Gün boyutunu ve `DURING today` ile Bugün aralığını kullanır. Açılışta karşılaştırma kapalıdır. Her sorgu değişikliğinden sonra bu üç varsayılan doğrulanır. Özel dönem ve karşılaştırma provaları kayıtlı açılışın üzerine yazılmaz. Shopify rapor ekranında değişiklik ve kayıt ayrı talep üzerine yapılır. [ShopifyQL tarih aralığı belgesi](https://shopify.dev/docs/api/shopifyql/latest/syntax/since-until-during)
+
 26 Kasım 2026. V52 mockup'ındaki ürün tablosu, AdsTable Development mağazasında kurulu mevcut AdsTable (herkese açık uygulama, `adstable-1`) üzerinden sınanır. İlk taslakta ayrı test uygulaması hedeflenmişti. O hedefin yerini mevcut uygulama aldı. Tek özel `analytics_app_events` olayının tanımı uygulama genelinde yayımlanır. Sentetik gönderim öncesinde uygulama ve test mağazasının kesin Shopify kimlikleri doğrulanır. Yalnız bu mağazaya sentetik kampanya, ürün ve satış alanları gönderilir. Zey&Rose verisi ve gerçek sağlayıcı bağlantısı kullanılmaz. Önce yayımlanmamış sürüm farkı incelenir. Uygulama geneline yayın ve gönderim ayrı yetki gerektirir. Bu kayıt prova planıdır ve Shopify kabulü açıktır.
 
 [Çevrimdışı olay ve sorgu taslağı](#çevrimdışı-shopify-analizler-olay-taslağı) sürüm farkında beklenen tek eklemeyi, iki sentetik olay örneğini ve ShopifyQL kontrolünü içerir.

@@ -319,6 +319,11 @@ type = "int"
 semantic_type = "money"
 optional = false
 
+[extensions.events.dimensions.ordered_quantity]
+label = "Ordered quantity source"
+type = "int"
+optional = true
+
 [[extensions.metrics]]
 handle = "channel_level_full_sales"
 label = "Sales"
@@ -330,3 +335,9 @@ handle = "channel_level_full_contribution_to"
 label = "Contribution To"
 aggregation = "sum"
 source = { event = "adstable-1.ecosystem_channel_level_full_probe", field = "contribution_to_sales_amount" }
+
+[[extensions.metrics]]
+handle = "channel_level_full_quantity_ordered"
+label = "Quantity Ordered"
+aggregation = "sum"
+source = { event = "adstable-1.ecosystem_channel_level_full_probe", field = "ordered_quantity" }

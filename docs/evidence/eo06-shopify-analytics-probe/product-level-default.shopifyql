@@ -36,4 +36,4 @@ ORDER BY day ASC,
   event."adstable-1".ecosystem_role_probe.sales_role ASC,
   event."adstable-1".ecosystem_role_probe.advertised_product ASC,
   event."adstable-1".ecosystem_role_probe.sold_product ASC
-VISUALIZE event."adstable-1".ecosystem_role_probe.ecosystem_sales TYPE horizontal_bar
+VISUALIZE event."adstable-1".ecosystem_role_probe.ecosystem_sales TYPE table

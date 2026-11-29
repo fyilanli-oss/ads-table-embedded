@@ -1,0 +1,102 @@
+[[extensions.events]]
+name = "adstable-1.ecosystem_product_quantity_probe"
+kind = "custom"
+label = "AdsTable Product Level quantity rehearsal"
+category = "Marketing"
+currency = "TRY"
+
+[extensions.events.dimensions.advertised_product]
+label = "Advertised product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sold_product]
+label = "Sold product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.campaign]
+label = "Campaign"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sales_delta]
+label = "Sales change"
+type = "int"
+semantic_type = "money"
+optional = false
+
+[extensions.events.dimensions.contribution_role]
+label = "Contribution Roles"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.contribution_to_sales_amount]
+label = "Contribution To amount"
+type = "int"
+semantic_type = "money"
+optional = true
+
+[extensions.events.dimensions.platform]
+label = "Platform"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.channel]
+label = "Channel"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.product_id]
+label = "Product ID"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.product_name]
+label = "Product Title"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.sku]
+label = "SKU"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.sales_role]
+label = "Sales Roles"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.ordered_quantity]
+label = "Ordered quantity source"
+type = "int"
+optional = false
+
+[extensions.events.dimensions.contributed_quantity]
+label = "Contributed quantity source"
+type = "int"
+optional = false
+
+[[extensions.metrics]]
+handle = "product_quantity_ordered"
+label = "Quantity Ordered"
+aggregation = "sum"
+source = { event = "adstable-1.ecosystem_product_quantity_probe", field = "ordered_quantity" }
+
+[[extensions.metrics]]
+handle = "product_quantity_sales"
+label = "Sales"
+aggregation = "sum"
+source = { event = "adstable-1.ecosystem_product_quantity_probe", field = "sales_delta" }
+
+[[extensions.metrics]]
+handle = "product_quantity_contributed_to"
+label = "Quantity Contributed To"
+aggregation = "sum"
+source = { event = "adstable-1.ecosystem_product_quantity_probe", field = "contributed_quantity" }
+
+[[extensions.metrics]]
+handle = "product_quantity_contribution_to"
+label = "Contribution To"
+aggregation = "sum"
+source = { event = "adstable-1.ecosystem_product_quantity_probe", field = "contribution_to_sales_amount" }

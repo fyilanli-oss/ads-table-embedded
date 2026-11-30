@@ -62,7 +62,13 @@ Son doğrulanan gün bilgisi EO-06-D'de makbuza dayalı ayrı karar olarak açı
 | Düzeltme paketinin Product şemasına uyumu | Başarısız. Zorunlu `ordered_quantity` ve `contributed_quantity` alanları pakette yok. |
 | Düzeltme paketinin Channel şemasına uyumu | Başarısız. Zorunlu `contribution_to_sales_amount` alanı pakette yok. |
 
-Prova, bu üç alanın ilgili satırlarda iki okumada da bilinen ve değişmeyen değerler olduğunu doğruladı. Bu alanlar için düzeltme paketine **sıfır fark** eklendiğinde iki olay da zorunlu alan kontrolünden geçti ve satış farkı −₺20 kaldı. Uygulama koduna bu değişiklik henüz eklenmedi. Gerçek Shopify gönderimi ile aynı gün, aynı satır, 1 adet ve ₺80 görünürlüğü Development kabulünde açık.
+Prova, bu üç alanın ilgili satırlarda iki okumada da bilinen ve değişmeyen değerler olduğunu doğruladı. Bu alanlar için düzeltme paketine **sıfır fark** eklendiğinde iki olay da zorunlu alan kontrolünden geçti ve satış farkı −₺20 kaldı. Bu değişiklik [fark hesabı PR’ına](https://github.com/fyilanli-oss/ads-table-embedded/pull/429/commits/dc3ee66a0fb8e31b8852573578c87392aa4e3123) eklendi. Güncel kodla tekrarlanan izole provada her iki paket mevcut şemaya uydu, toplam 1 adet ve ₺80 oldu, teslim kaydı tekrar gönderimi engelledi.
+
+### AdsTable Development’ta rapor doğrulaması
+
+30 Kasım 2026. **23 Kasım 2026** tarihli `EO06E D7 PROVA 20261130` kampanyası kullanıldı. Shopify, ilk ₺100 gönderimini Product ve Channel olaylarının her biri için HTTP 202 ile aldı. Ürün sahibi iki raporda da tek satırda 1 adet ve ₺100 gördüğünü bildirdi. [İlk gönderim kaydı](https://vercel.com/firats-projects-d22284db/ads-table-embedded/BQiYxsVBVuTC5Gph9RxyiJR61RrB)
+
+Aynı gün ve aynı kırılımla −₺20 düzeltmesi birer kez gönderildi. Shopify iki olay için de HTTP 202 döndü. Ürün sahibi, Product ve Channel raporlarında satış tutarının **₺80** göründüğünü doğruladı. Düzeltme paketindeki adet farkı sıfırdı. Tekrar gönderim engeli izole PostgreSQL provasında doğrulandı. Development kontrolü raporda geçmiş gün satış tutarının değiştiğini doğrular. [Düzeltme gönderim kaydı](https://vercel.com/firats-projects-d22284db/ads-table-embedded/7feDGoPnYMtiZKjshoP3CCfykkbk)
 
 ### Tekrar çalıştırma
 

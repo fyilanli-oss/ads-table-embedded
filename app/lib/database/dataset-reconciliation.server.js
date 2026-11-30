@@ -218,8 +218,8 @@ async function commitScheduledKlaviyoDailyReport({database,owner,writes,context,
   stop();
   const readback=(await database.query(KLAVIYO_DAILY_INSPECT_SQL,[ownerJson,operationId])).rows?.[0]?.result;
   if (canonicalSourceJson(readback??null)!==canonicalSourceJson(receipt)) fail("READBACK_UNCONFIRMED");
-  if (captureFirst) await captureFirst(receipt);
   stop();
+  if (captureFirst) await captureFirst(receipt);
   let finished;
   try {
     finished=(await database.query(KLAVIYO_DAILY_FINISH_SQL,[ownerJson,admittedScope.jobId,admittedScope.fence,operationId,receipt.digest])).rows?.[0]?.result;
@@ -285,8 +285,8 @@ async function commitScheduledGoogleDailyReport({database,owner,prepareWrites,wr
   stop();
   const readback=(await database.query(GOOGLE_DAILY_INSPECT_SQL,[ownerJson,operationId])).rows?.[0]?.result;
   if (canonicalSourceJson(readback??null)!==canonicalSourceJson(receipt)) fail("READBACK_UNCONFIRMED");
-  if (captureFirst) await captureFirst(receipt);
   stop();
+  if (captureFirst) await captureFirst(receipt);
   let finished;
   try {
     finished=(await database.query(GOOGLE_DAILY_FINISH_SQL,[ownerJson,admittedScope.jobId,admittedScope.fence,operationId,receipt.digest])).rows?.[0]?.result;

@@ -1,0 +1,19 @@
+# Shopify raporlarının EO paketlerine etkisi
+
+30 Kasım 2026. Bu çalışma, iki Analysis tablosunun ve dört grafikli raporun Shopify'da sunulması halinde oluşacak paket değişikliklerinin karar taslağıdır. Bağlayıcı paketler ve kabul durumları [ana tabloda](A6_EO_IMPLEMENTATION_MASTER_TABLE.md) izlenir. Bu taslak onları yürürlüğe koymaz.
+
+| Paket | Önerilen güncelleme | Kabul için kalan kanıt |
+|---|---|---|
+| EO-05 | Mevcut refresh ve rapor makbuzunu EO-06'daki Shopify yayınının girdisi olarak referans göster. Shopify gönderimini doğrulanmış Dataset yayını sonrasında ayrı işle. | Gönderim durduğunda mevcut sağlayıcı işinin kapanışı, kotası ve doğrulanmış Dataset'i etkilenmemeli. Ham kaynak, makbuz ve sahiplik kuralları aynı anda korunmalı. |
+| EO-06 | Mevcut dönem, satış okuma ve güncellik çalışmalarını koru. Shopify rapor satırı dönüşümü ve altı ShopifyQL tanımını EO-06-E altında ayrı teslimler olarak kaydet. App Events gönderimi ve yedi gün sonraki yayımlama farkı aynı raporlama kapsamına bağlansın. | Canlı SKU kaynağı, ürün ve kanal katkı kanıtı, para birimi şeması, kaynakla toplam eşliği, tekrar gönderim ve geriye dönük düzeltme ayrı doğrulanır. Eksik veri sıfır olarak yayımlanamaz. |
+| EO-07 | Settings dilimini ve sağlayıcı bağlantılarını koru. Müşterinin altı hazır rapora nasıl ulaşacağı kararı verildiğinde rapor kurulumunu burada açık bir madde yap. Mevcut Funnel ve ayrı Ad Analysis arayüz işlerinin hangilerinin Shopify raporlarıyla karşılandığını tek tek eşleştir. EO-07-C'deki ürün ve sağlayıcı kanıtlarını sakla. Attribution Differences için mevcut erteleme kararını ayrıca doğrula. | Önceden raporu olmayan mağazada yetkili kullanıcı kendi hesabıyla ilk raporu bulabilmeli. Rapor listesi, Satışlar kategorisi, kart kurulumu, masaüstü ve mobil akış ile desteklenen yerleşim ayrı kabul edilir. Shopify'ın mevcut kart sıralaması sınırlaması burada görünür kalır. |
+| EO-08 | EO-08-B eşlik matrisine Shopify'da görünen satır ve toplamı ekle. EO-08-C'ye kesintili veya gecikmiş Shopify gönderimi, düzeltme ve geri alma senaryolarını ekle. EO-08-D'de müşterinin ilk kurulum kaydı ve review test adımlarını topla. | Gerçek mağazada kaynak → Dataset → Shopify raporu eşliği. Gönderim kabulü ile raporda görünme ayrı kanıt. Review'a hazır olma kararı mevcut onay kapısında kalır. |
+| EO-09 ve EO-10 | Shopify yayınının kontrollü pilotta ne zaman açılacağını, hangi sürümün sorumlu olduğunu ve eski tüketicilerin envanterini güncelle. | Canlı GO, geri alma ve eski tüketici kalmadığının kanıtı mevcut kapılarda verilir. Veri saklama ve silme yükümlülükleri ayrıca korunur. |
+
+## Bu teslimin sınırı
+
+Rapor satırı dönüşümü mevcut yayımlanmış satış okumasının alanlarını kullanır. Önceden doğrulanmış SKU bağı ve rapor yönü girdi olarak gelir. SKU kaynağı, Indirect ve kanal katkısı kararı burada üretilmez. Quantity Ordered/Sales ile Quantity Contributed To/Contribution To değerleri ayrı kalır. Eksik alan boş kalır. Tutar bildirilen para biriminin en küçük birimine kayıpsız çevrilemiyorsa veya adet kesirliyse dönüşüm sessizce yuvarlamaz. Bu dilim bir App Events isteğini veya bir zamanlayıcıyı başlatmaz.
+
+Dört grafik ve iki tablonun Development sorguları ayrı [PR #425](https://github.com/fyilanli-oss/ads-table-embedded/pull/425) altında bulunur. Bu iki teslimin EO-06 kanıtı olarak bağlanması, rapor teslim yönteminin EO-07'deki ürün sahibi kararı ve EO-08'deki gerçek mağaza kabulüyle birlikte ana tabloya işlenmelidir.
+
+Shopify, para alanında olayın para biriminin şemada tanımlanmasını ve değerlerin en küçük para birimi cinsinden tam sayı gönderilmesini ister. App Events veriyi sorgulanabilir yapar. Hazır raporları mağazanın Raporlar listesine otomatik kaydeden bir yol bu kaynaklarda doğrulanmadı. 30 Kasım 2026. [App Events in Analytics](https://shopify.dev/docs/apps/build/app-events/analytics) · [ShopifyQL API](https://shopify.dev/docs/apps/build/shopifyql/graphql-admin-api)

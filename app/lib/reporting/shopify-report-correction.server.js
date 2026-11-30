@@ -8,6 +8,10 @@ const dimensionFields = new Set([
   "contribution_role", "sales_role", "advertised_sku", "advertised_product", "sold_sku", "sold_product",
 ]);
 const metricFields = ["ordered_quantity", "contributed_quantity", "sales_delta", "contribution_to_sales_amount"];
+const requiredMetricsByEvent = new Map([
+  ["adstable-1.ecosystem_product_sku_probe", ["sales_delta", "ordered_quantity", "contributed_quantity"]],
+  ["adstable-1.ecosystem_channel_sku_probe", ["sales_delta", "contribution_to_sales_amount"]],
+]);
 
 function isKey(value) {
   return typeof value === "string" && value.trim() !== "" && value.length <= 512;
@@ -41,7 +45,7 @@ function indexRows(rows) {
   return index;
 }
 
-function appendChange(events, rowKey, kind, before, after) {
+function appendChange(events, rowKey, kind, before, after, requiredMetrics) {
   const changes = {};
   for (const field of metricFields) {
     const oldValue = before?.metrics[field] ?? null;
@@ -51,12 +55,19 @@ function appendChange(events, rowKey, kind, before, after) {
     if (!Number.isSafeInteger(difference)) throw new RangeError("SHOPIFY_REPORT_CORRECTION_DELTA_OUT_OF_RANGE");
     changes[field] = difference;
   }
-  if (Object.keys(changes).length === 0) return;
+  if (Object.keys(changes).length === 0) return true;
+
+  for (const field of requiredMetrics) {
+    if (before?.metrics[field] === null || after?.metrics[field] === null) return false;
+    // Both observed values were equal, or the removed row contributed zero.
+    if (!Object.hasOwn(changes, field)) changes[field] = 0;
+  }
 
   const attributes = {...(after ?? before).dimensions, ...changes};
   if (Object.keys(attributes).length > 15) throw new RangeError("SHOPIFY_REPORT_CORRECTION_FIELD_COUNT_INVALID");
   const eventRowKey = createHash("sha256").update(JSON.stringify([rowKey, kind])).digest("hex");
   events.push({rowKey: eventRowKey, attributes});
+  return true;
 }
 
 // The caller supplies the last confirmed report state and its verified successor
@@ -76,6 +87,7 @@ export function diffShopifyReportRevisions(previous, next) {
 
   const before = indexRows(previous.rows);
   const after = indexRows(next.rows);
+  const requiredMetrics = requiredMetricsByEvent.get(next.eventHandle) ?? [];
   const rowKeys = [...new Set([...before.keys(), ...after.keys()])].sort();
   const events = [];
   for (const rowKey of rowKeys) {
@@ -85,11 +97,13 @@ export function diffShopifyReportRevisions(previous, next) {
       return {state: "held", reason: "metric_became_unknown", events: []};
     }
 
-    if (oldRow && newRow && JSON.stringify(oldRow.dimensions) !== JSON.stringify(newRow.dimensions)) {
-      appendChange(events, rowKey, "reverse", oldRow, null);
-      appendChange(events, rowKey, "apply", null, newRow);
-    } else {
-      appendChange(events, rowKey, "delta", oldRow, newRow);
+    const changedDimensions = oldRow && newRow && JSON.stringify(oldRow.dimensions) !== JSON.stringify(newRow.dimensions);
+    const compatible = changedDimensions
+      ? appendChange(events, rowKey, "reverse", oldRow, null, requiredMetrics)
+        && appendChange(events, rowKey, "apply", null, newRow, requiredMetrics)
+      : appendChange(events, rowKey, "delta", oldRow, newRow, requiredMetrics);
+    if (!compatible) {
+      return {state: "held", reason: "required_metric_unknown", events: []};
     }
   }
   return {state: "ready", businessDate: next.businessDate, publicationKey: next.publicationKey, events};

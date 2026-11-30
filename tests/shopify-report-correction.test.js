@@ -25,6 +25,12 @@ function revisions(before = [row(10000)], after = [row(8000)]) {
   ];
 }
 
+function reportRevisions(report, before, after) {
+  return revisions(before, after).map(revision => ({
+    ...revision, eventHandle: `adstable-1.ecosystem_${report}_sku_probe`,
+  }));
+}
+
 test("100 TRY to 80 TRY produces only a -20 TRY event for the original date", () => {
   const input = revisions();
   const result = diffShopifyReportRevisions(...input);
@@ -92,6 +98,41 @@ test("a new row emits only observed metrics", () => {
   const {events} = diffShopifyReportRevisions(...revisions([], [added]));
   assert.deepEqual(events[0].attributes, {
     advertised_product: "A", sold_product: "B", contributed_quantity: 0, sales_delta: 8000, contribution_to_sales_amount: 0,
+  });
+});
+
+test("the Product correction fills only its required unchanged quantities", () => {
+  const {events} = diffShopifyReportRevisions(...reportRevisions("product"));
+  assert.deepEqual(events[0].attributes, {
+    advertised_product: "A", sold_product: "B", ordered_quantity: 0, contributed_quantity: 0, sales_delta: -2000,
+  });
+});
+
+test("the Channel correction includes both sales measures even if only one changes", () => {
+  const change = diffShopifyReportRevisions(...reportRevisions("channel"));
+  assert.deepEqual(change.events[0].attributes, {
+    advertised_product: "A", sold_product: "B", sales_delta: -2000, contribution_to_sales_amount: 0,
+  });
+  const before = row(0, {metrics: {contribution_to_sales_amount: 2500}});
+  const after = row(0, {metrics: {contribution_to_sales_amount: 3000}});
+  const contribution = diffShopifyReportRevisions(...reportRevisions("channel", [before], [after]));
+  assert.deepEqual(contribution.events[0].attributes, {
+    advertised_product: "A", sold_product: "B", sales_delta: 0, contribution_to_sales_amount: 500,
+  });
+});
+
+test("required unknown metrics never become neutral values and unchanged reports stay silent", () => {
+  const unknown = row(10000, {metrics: {ordered_quantity: null}, rowKey: "unknown"});
+  const after = row(8000, {metrics: {ordered_quantity: null}, rowKey: "unknown"});
+  const result = diffShopifyReportRevisions(...reportRevisions("product", [row(10000), unknown], [row(8000), after]));
+  assert.deepEqual(result, {state: "held", reason: "required_metric_unknown", events: []});
+  assert.deepEqual(diffShopifyReportRevisions(...reportRevisions("product", [unknown], [unknown])).events, []);
+});
+
+test("a removed row carries the required neutral contribution metrics on its reversal", () => {
+  const {events} = diffShopifyReportRevisions(...reportRevisions("product", [row(10000)], []));
+  assert.deepEqual(events[0].attributes, {
+    advertised_product: "A", sold_product: "B", ordered_quantity: -1, contributed_quantity: 0, sales_delta: -10000,
   });
 });
 

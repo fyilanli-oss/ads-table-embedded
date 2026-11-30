@@ -1343,8 +1343,8 @@
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
       "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e",
-      "app/lib/reporting/shopify-report-correction.server.js": "f09c49a6dd30a1c8dd669c1e0b2ff22e2c7ee2bd635e3ee8bb3e32b1db11fd0f",
-      "tests/shopify-report-correction.test.js": "c53fc6079dc2bcea819796f3e1d6a2fe9bb1c59ceb01284cc4073b14b28288b1"
+      "app/lib/reporting/shopify-report-correction.server.js": "df648242551b4ccac6c67ab32e4a1870341c8431e609dfe39bce229fad7b9258",
+      "tests/shopify-report-correction.test.js": "4e520b4e8b885eea48c8902abc52d13c9a7503e88eda5aa4c125eb414fc49c42"
     }
   },
   "revisions": [
@@ -4247,6 +4247,17 @@
         "app/lib/reporting/shopify-report-correction.server.js",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/shopify-report-correction.test.js"
+      ],
+      "approved_scope_additions": [
+        {
+          "date": "2026-11-30",
+          "owner_approval": {
+            "explicit": true,
+            "source": "Owner explicitly approved the next step after PR #430: add zero differences for observed, unchanged metrics required by the Product and Channel Shopify event declarations."
+          },
+          "behavior": "Only after a meaningful adjustment is calculated, include required unchanged metrics as neutral deltas. An unknown required metric holds the publication. No provider, database or deployment changes.",
+          "evidence": "Product and Channel schema checks and isolated PostgreSQL rehearsal using the delivery ledger, followed by Repository Governance."
+        }
       ]
     }
   ],

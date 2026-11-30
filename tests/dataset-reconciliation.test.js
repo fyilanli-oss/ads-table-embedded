@@ -24,7 +24,8 @@ async function fixture(provider = "google_ads", options = {}) {
     if (sql === DATASET_RECONCILE_SQL || sql === SCHEDULED_DATASET_RECONCILE_SQL) {
       const write = JSON.parse(args[1]), context = JSON.parse(args[2]); request = {write, context};
       receipt = {status: "consumed", operationId: write.operationId, requestDigest: sourcePayloadHash(request), revision: context.expectedRevision + 1,
-        rowCount: write.rows.length, consumerReceipt: true, checkpointAdvanced: true, comparison: "matched", businessDate: context.businessDate, timeZone: context.timeZone};
+        rowCount: write.rows.length, consumerReceipt: true, checkpointAdvanced: true, comparison: "matched",
+        businessDate: context.businessDate, timeZone: context.timeZone, batchIds: context.batchIds};
       if (sql === SCHEDULED_DATASET_RECONCILE_SQL) receipt.digest = sourcePayloadHash(receipt);
       return {rows: [{result: structuredClone(receipt)}]};
     }
@@ -33,6 +34,45 @@ async function fixture(provider = "google_ads", options = {}) {
   };
   return {...f, expectedRevision: 0, request: () => request};
 }
+
+test("initial scheduled publication saves the snapshot only after exact readback and before finishing the job", async () => {
+  for (const mode of ["success", "wrong_readback", "unknown_snapshot"]) {
+    const f = await fixture("meta", {nonempty: false});
+    const capture = [...f.envelopes.values()][0].receipt.manifest.metaDatasetRead;
+    const original = f.hooks.query;
+    const order = [];
+    f.hooks.query = (sql, args) => {
+      const result = original(sql, args);
+      if (sql === DATASET_RECONCILE_READ_SQL) {
+        order.push("readback");
+        if (mode === "wrong_readback") result.rows[0].result.digest = "0".repeat(64);
+      }
+      if (sql === SCHEDULED_DATASET_FINISH_SQL) order.push("finished");
+      return result;
+    };
+    const execution = reconcileStoredDatasetSources({...f, scheduled: true,
+      admittedScope: {jobId:capture.jobId, fence:capture.fence, ...capture.window},
+      saveInitialShopifyReport: async ({owner, receipt, deadlineAt, stop}) => {
+        order.push("snapshot");
+        stop();
+        assert.equal(receipt.revision, 1);
+        assert.equal(owner.workspaceId, f.owner.workspaceId);
+        assert.equal(owner.credentialId, undefined);
+        assert.ok(Object.isFrozen(receipt));
+        assert.equal(deadlineAt, f.limits.deadlineAt);
+        assert.deepEqual(receipt.batchIds, f.request().context.batchIds);
+        if (mode === "unknown_snapshot") throw new Error("storage result lost");
+        return true;
+      }});
+    if (mode === "success") {
+      assert.equal((await execution).jobCompleted, true);
+      assert.deepEqual(order, ["readback", "snapshot", "finished"]);
+    } else {
+      await assert.rejects(execution, mode === "wrong_readback" ? /READBACK_UNCONFIRMED/ : /SHOPIFY_SNAPSHOT_UNCONFIRMED/);
+      assert.deepEqual(order, mode === "wrong_readback" ? ["readback"] : ["readback", "snapshot"]);
+    }
+  }
+});
 test("event-time canonicalization preserves exact microseconds and timezone without changing source bytes", () => {
   assert.equal(canonicalDatasetEventTime("2026-11-01T12:00:00Z"), "2026-11-01T12:00:00.000000Z");
   assert.equal(canonicalDatasetEventTime("2026-11-01T12:00:00.123Z"), "2026-11-01T12:00:00.123000Z");
@@ -131,7 +171,8 @@ for (const nonempty of [true,false]) test(`scheduled Klaviyo revision uses one r
     }
     return read(sql,args);
   };
-  const input={...f,scheduled:true,expectedRevision:1,admittedScope:{jobId,fence,...window}};
+  const input={...f,scheduled:true,expectedRevision:1,admittedScope:{jobId,fence,...window},
+    saveInitialShopifyReport: async () => { assert.fail("historical work cannot save an initial publication"); }};
   if (!nonempty) {
     await assert.rejects(reconcileStoredDatasetSources({...input,batches:f.batches.slice(0,-1)}),/DATASET_PROJECTION_DATASET_MISSING/);
     assert.deepEqual(calls,[]);

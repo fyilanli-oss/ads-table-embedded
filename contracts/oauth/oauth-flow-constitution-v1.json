@@ -1286,7 +1286,7 @@
       "supabase/migrations/20261125153035_eo06d_google_daily_report_replacement.sql": "3b662a06f96f7045643b520756bab0a99e9e66782123a983b8e765174d8bb2ca",
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
-      ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
+      ".github/workflows/shopify-app-deploy.yml": "be28294ac3ad735653d8cf3abad384f0fb7ebc43eeac35fc8bace43b7daf4162",
       "AGENTS.md": "01ef3b2e4fd58cb77b30b030a87562b0436986e200bc342f77f929b34eb19d51",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
@@ -6074,6 +6074,44 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "docs/EXECUTION_PLAN.md",
         "tests/eo-01c-preview-shell.test.js"
+      ]
+    },
+    {
+      "id": "eo06e-shopify-report-sku-draft-2026-11-30",
+      "date": "2026-11-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "30 November owner chat: prepare both reports with separate advertised and sold SKUs, keep Product Title in Product, make both Channel quantity metrics default, and create an unpublished Shopify version for the owner to release."
+      },
+      "rationale": "Append two independent Analytics report event definitions to the previous quantity release. Use the existing explicit branch-only draft workflow pattern. Leave Shopify app identity, scopes, authentication, callbacks, existing events and runtime intact.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Validate complete extension snapshot and 14/15 per-event attribute counts",
+        "Validate exact ShopifyQL defaults and hierarchy order",
+        "Repository Governance and both constitution guards",
+        "Read back an inactive draft with the quantity baseline still active"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-11-30",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#deploy-and-update",
+        "https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions"
+      ],
+      "changed_paths": [
+        ".github/workflows/shopify-app-deploy.yml",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

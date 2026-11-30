@@ -77,7 +77,7 @@ export async function sendShopifyReportEvent(event, submit) {
       return {...result, state: "received", status, replayed};
     }
   } catch {
-    // Transport or body failure leaves Shopify acceptance unconfirmed.
+    // Transport or body failure leaves receipt unconfirmed.
   }
   return {...result, state: "unconfirmed", status};
 }

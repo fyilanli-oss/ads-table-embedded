@@ -51,13 +51,58 @@ Son doğrulanan gün bilgisi EO-06-D'de makbuza dayalı ayrı karar olarak açı
 
 30 Kasım 2026. Bu çalışma, iki Analysis tablosunun ve dört grafikli raporun Shopify'da sunulması halinde oluşacak paket değişikliklerinin karar taslağıdır. Bağlayıcı paketler ve kabul durumları [ana tabloda](A6_EO_IMPLEMENTATION_MASTER_TABLE.md) izlenir. Bu taslak onları yürürlüğe koymaz.
 
-| Paket | Önerilen güncelleme | Kabul için kalan kanıt |
-|---|---|---|
-| EO-05 | Mevcut refresh ve rapor makbuzunu EO-06'daki Shopify yayınının girdisi olarak referans göster. Shopify gönderimini doğrulanmış Dataset yayını sonrasında ayrı işle. | Gönderim durduğunda mevcut sağlayıcı işinin kapanışı, kotası ve doğrulanmış Dataset'i etkilenmemeli. Ham kaynak, makbuz ve sahiplik kuralları aynı anda korunmalı. |
-| EO-06 | Mevcut dönem, satış okuma ve güncellik çalışmalarını koru. Shopify rapor satırı dönüşümü ve altı ShopifyQL tanımını EO-06-E altında ayrı teslimler olarak kaydet. App Events gönderimi ve yedi gün sonraki yayımlama farkı aynı raporlama kapsamına bağlansın. | Canlı SKU kaynağı, ürün ve kanal katkı kanıtı, para birimi şeması, kaynakla toplam eşliği, tekrar gönderim ve geriye dönük düzeltme ayrı doğrulanır. Eksik veri sıfır olarak yayımlanamaz. |
-| EO-07 | Settings dilimini ve sağlayıcı bağlantılarını koru. Müşterinin altı hazır rapora nasıl ulaşacağı kararı verildiğinde rapor kurulumunu burada açık bir madde yap. Mevcut Funnel ve ayrı Ad Analysis arayüz işlerinin hangilerinin Shopify raporlarıyla karşılandığını tek tek eşleştir. EO-07-C'deki ürün ve sağlayıcı kanıtlarını sakla. Attribution Differences için mevcut erteleme kararını ayrıca doğrula. | Önceden raporu olmayan mağazada yetkili kullanıcı kendi hesabıyla ilk raporu bulabilmeli. Rapor listesi, Satışlar kategorisi, kart kurulumu, masaüstü ve mobil akış ile desteklenen yerleşim ayrı kabul edilir. Shopify'ın mevcut kart sıralaması sınırlaması burada görünür kalır. |
-| EO-08 | EO-08-B eşlik matrisine Shopify'da görünen satır ve toplamı ekle. EO-08-C'ye kesintili veya gecikmiş Shopify gönderimi, düzeltme ve geri alma senaryolarını ekle. EO-08-D'de müşterinin ilk kurulum kaydı ve review test adımlarını topla. | Gerçek mağazada kaynak → Dataset → Shopify raporu eşliği. Gönderim kabulü ile raporda görünme ayrı kanıt. Review'a hazır olma kararı mevcut onay kapısında kalır. |
-| EO-09 ve EO-10 | Shopify yayınının kontrollü pilotta ne zaman açılacağını, hangi sürümün sorumlu olduğunu ve eski tüketicilerin envanterini güncelle. | Canlı GO, geri alma ve eski tüketici kalmadığının kanıtı mevcut kapılarda verilir. Veri saklama ve silme yükümlülükleri ayrıca korunur. |
+### EO-05 · Refresh ve Dataset
+
+| Alt paket | Önerilen değişiklik |
+|---|---|
+| **05-A · Zamanlayıcı ve iş emri** | Korunur. Kapanmış günün mevcut refresh'i, sağlayıcı kota ve yetki kontrolleri ve mağaza başına tek hat kuralı devam eder. Shopify yayınının başlangıç kanıtı doğrulanmış Dataset makbuzudur. Shopify gönderimi mevcut iş emrinin kapanışını bekletmez. Çoklu hat geliştirmesi mevcut karara göre EO-08 sonrasında yeniden ele alınır. |
+| **05-B · Dataset, kur ve kaynak geçmişi** | Korunur. Dataset V2, kaynak kanıtı, doğrulanmış eşleme, kur ve saklama kuralları AdsTable'da kalır. Ayrı bir Shopify gönderim şeması yalnız raporun ihtiyacı olan alanları dışarı verir. Klaviyo harcamasını ürüne dağıtma V1 kapsamına girmez. |
+| **05-C · Olgunluk ve kesinleşme** | Korunur. Kapanmış gün ilk başarılı okuma ve yedi gün sonra bir tam ikinci okuma kuralına tabidir. Sağlayıcıların olgunluk ve atıf anlamları burada kalır. Düzeltilen tutarın Shopify'a yansıması EO-06-D/E'de ele alınır. |
+| **05-D · İlk yükleme ve uzlaştırma** | Korunur. Kaynak → Dataset uzlaştırması, fiziksel yazım doğrulaması, tekrar işleme ve checkpoint burada kalır. Shopify teslimi için ayrı gönderim ve görünürlük kanıtı EO-06-E'de izlenir. |
+| **05-E · Operasyonel izleme** | Genişler. Sağlayıcı ve Dataset durumu ile Shopify gönderim kuyruğu, gecikme, kabul ve raporda görünme durumu ayrı ölçülür. Shopify gönderimi ayrıca uygulama kotasını tükettiği için bu yük EO-08'de ölçülür. |
+
+### EO-06 · Rapor kuralları ve Shopify'a veri yayını
+
+| Alt paket | Önerilen değişiklik |
+|---|---|
+| **06-A · Formül motoru** | KPI, ROAS, CPC/CPS ve harcama dağıtımı V1 dışındaki mevcut karar olarak kalır. Shopify geçişi bunları geri getirmez. Satış adedi, tutar ve para birimi doğruluğu 05-B ve 06-B/E kapsamında kalır. |
+| **06-B · Sorgu, filtre, dönem** | Yönü değişir. Altı ShopifyQL tanımı tarih, ürün/kanal, satış ve katkı gruplaması ve toplamlar için esas teslim olur. İki Analysis tablosu ve Sales karşılaştırma grafikleri için kabul edilmiş ayarlar korunur. Standart tablolardaki kendi yüzde hesabımız ile satır satır özel Compare V1 teslimine girmez. Kaynak gün ve karşılaştırma kanıtları saklanır. |
+| **06-C · BFF/API ve DTO** | Kapsam küçülür. Eski üç ekranı beslemek için yeni BFF/DTO genişletmesi V1'den çıkar. Mevcut Compare API ve kanıtı eşlik kontrolünde kullanılabilir. Teknik tüketici bulunmadığı doğrulanırsa kaldırma ayrıca değerlendirilir. |
+| **06-D · Veri durumu ve güncellik** | Genişler. Eksik, kısmi, desteklenmeyen ve gerçek sıfır ayrımı korunur. Kaynağın tamamlanması, Shopify'ın isteği kabul etmesi ve raporun güncel satırı göstermesi ayrı durumlar olarak kaydedilir. Yedi günlük değişiklik özgün satış gününe bağlanır. |
+| **06-E · Teknik kabul** | Genişler. Mevcut mağaza ayrımı ve satış sayımı testlerine PR #425'teki altı sorguyu ve PR #426'daki dönüşümü bağla. Üretim şeması ve gönderici, SKU/ad kaynağı, katkı kanıtı, para birimi, tekrar gönderim, düzeltme ve raporda doğrulamayı ayrı açık maddeler olarak ekle. İlk 100 → 80 Development provası bu işin kanıtıdır. Gerçek mağaza ve entegrasyon kabulü EO-08'de kalır. |
+
+### EO-07 · Müşterinin rapora erişimi
+
+| Alt paket | Önerilen değişiklik |
+|---|---|
+| **07-A · Settings** | Korunur. AdsTable'ın doğrudan Settings açması ve mevcut bağlantı/gizlilik akışları kalır. Hazır rapor girişinin burada olup olmayacağı müşteri teslimi ve Shopify review kararıyla belirlenir. |
+| **07-B · Funnel App Home** | V1 geliştirme listesinden çıkar. Eski Funnel/Table, Summary/Daily ve özel Dashboard grafikleri için yeni arayüz yapılmaz. Shopify'da kabul edilen Sales, Breakdowns ve Analysis raporları V1 sunumunu belirler. Bu raporların karşılamadığı eski Funnel işlevleri V1 kapsamının dışında olarak kayda girer. |
+| **07-C · Sağlayıcının en alt analiz seviyesi** | Korunur, kapsamı Shopify raporundaki kanıta odaklanır. Meta, Google ve Klaviyo için gerçek ürün, Channel, Direct ve Cross Sell kanıtı gerekir. Sentetik kanıt, gerçek sağlayıcı kabulü sayılmaz. Indirect ve kanal katkısı yalnız mevcut kanıttan üretilebilir. |
+| **07-D · Ayrı Ad Analysis arayüzü** | Kapsamı değiştirilir. Eski özel sıralama ekranı, detay modalı ve gömülü grafik yapımı V1'den çıkar. Bu alt paket müşteri mağazasındaki Product/Channel için iki Analysis, iki Sales ve iki Breakdown raporunun kurulumu, Raporlar listesinden erişimi, Satışlar kategorisi ve kart düzeni için kullanılır. Teslim yöntemi henüz ürün kararıdır. |
+| **07-E · Attribution Differences** | V1 geliştirme listesinden çıkar ve ertelenmiş karar olarak izlenir. Yeni paket numarası bu çalışmada atanmaz. Kesin sipariş Overlap'i ayrı açık konudur. |
+| **07-F · Masaüstü, mobil ve erişilebilirlik** | Korunur ve hedefi değişir. Settings ve müşteri hesabında raporu ilk açma, kaydetme ve Raporlar listesinden tekrar açma akışı kabul edilir. Masaüstü ve mobilde hangi işlemlerin kullanılabilir olduğu ile rapor ve kart davranışları ayrı kaydedilir. |
+
+### EO-08 · Eşlik, geri alma ve review
+
+| Alt paket | Önerilen değişiklik |
+|---|---|
+| **08-A · Sınırlı taşıma provası** | Korunur. Var olan veri/token taşıma provası devam eder. Shopify tarafındaki ilk yayın tarih aralığı ve daha eski günlerin ne kadar geriye alınabileceği ayrıca kanıtlanır. |
+| **08-B · Sağlayıcı, Dataset, API ve rapor eşliği** | Genişler. Üç sağlayıcının gerçek kaydını, AdsTable Dataset'ini ve Shopify'da görünen altı raporu karşılaştır. SKU, adet, iki tutar, katkı yönü, para birimi, mağaza ayrımı, eksik/gerçek sıfır ve yedinci gün düzeltmesi kontrol edilir. Rapor kartındaki tutar sırası müşteriye teslim edilen davranış olarak ayrıca kontrol edilir. |
+| **08-C · Hata ve geri alma** | Genişler. Mevcut yedekleme, silme ve geri yükleme kanıtına Shopify kotası/kesintisi, geciken görünürlük, mükerrer olay, kayıp yanıt ve güvenli düzeltme eklenir. Shopify'a gönderilmiş veri için hangi düzeltme/silme yeteneklerinin kullanılabildiği kanıtlanır. |
+| **08-D · Müşteri kurulumu ve review kabulü** | Genişler. AdsTable'ı yeni kuran müşterinin kendi mağazasında altı hazır rapora nereden ulaştığını ve Raporlar listesine nasıl kaydettiğini kayda al. Mağaza kullanıcısı yetkileri, Shopify'ın desteklediği akış, listeleme vaadi ve inceleme adımları birebir eşleşir. Review'a hazır olma kararı için insan onayı mevcut kapıda kalır. |
+
+### Gerçek Shopify gönderimine geçmeden önce
+
+- Shopify App Events koşulları olayın uygulamadaki gerçek faaliyeti doğru yansıtmasını, gerekli veri haklarının bulunmasını ve izin verilmeyen kişisel verinin gönderilmemesini ister. Üç harici sağlayıcıdan gelen atfedilmiş satışların hangi olay ve alanlarla gönderilebileceği, geçmiş gün farkının nasıl temsil edileceği ve mağaza silme isteğinde ne olacağı canlı gönderimden önce doğrulanmalıdır. [App Events API koşulları](https://www.shopify.com/legal/app-events-terms)
+- Shopify API her istekte bir olay alır ve `202 Accepted` raporda görünme kanıtı değildir. Uygulama kotası ve Shopify'da raporu görünür kılan işlem süresi ayrı ölçülmelidir. [App Events API](https://shopify.dev/docs/api/app-events/latest) · [Analizler'e işleme](https://shopify.dev/docs/apps/build/app-events/analytics)
+- Shopify'ın güncel belgesinde App Events boyut kırılımı 730 günle sınırlıdır. Üç yıllık AdsTable kaynak ve rapor saklama kararı ayrı bir yükümlülüktür. Müşteriye Shopify'da sunulan tarih aralığı belirlenirken bu fark hesaba katılır. [Shopify sorgu ve saklama sınırları](https://shopify.dev/docs/apps/build/app-events/analytics)
+
+### Ana plana işleme sırası
+
+1. EO-05'in 26 adımlık kaydını, sentetik refresh kanıtlarını ve mevcut açık gerçek mağaza maddelerini koru. Shopify gönderim sınırını EO-05 ve EO-06 arasında çapraz bağla.
+2. EO-06 altında PR #425 ve #426'yı ayrı kanıtlar olarak bağla. Gönderim ve düzeltme kabulü tamamlanana kadar teknik paketi açık izle.
+3. Raporlara erişim yöntemi onaylandığında EO-07-B'yi V1 dışı, EO-07-D'yi yeni kapsam, EO-07-E'yi ertelenmiş olarak işaretle. Eski arayüz sözleşmesini tarihçede koru ve yeni kabul listesine çapraz bağla. EO-07-C'deki gerçek kaynak kanıtlarını yeni rapor teslimine bağla.
+4. EO-08'in eşlik, geri alma ve review kontrol listelerini aynı kararla güncelle. Rapor ve uygulama yetkisindeki farkı gerçek mağazanın kabul kaydında göster.
 
 ### Bu teslimin sınırı
 

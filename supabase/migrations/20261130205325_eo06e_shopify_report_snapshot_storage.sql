@@ -88,8 +88,9 @@ begin
   select * into anchor from evidence.source_batches
   where workspace_id = workspace and installation_id = installation and installation_generation = generation and id = anchor_id;
   if not found or anchor.shop_id is distinct from b->>'shopId' then return 'source_unavailable'; end if;
-  receipt := case anchor.primary_source when 'google_ads' then anchor.manifest->'googleDailyReceipt'
-    when 'klaviyo' then anchor.manifest->'klaviyoDailyReceipt' when 'meta' then anchor.manifest->'datasetReconciliation' end;
+  receipt := case anchor.primary_source when 'google_ads' then coalesce(anchor.manifest->'googleDailyReceipt',anchor.manifest->'datasetReconciliation')
+    when 'klaviyo' then coalesce(anchor.manifest->'klaviyoDailyReceipt',anchor.manifest->'datasetReconciliation')
+    when 'meta' then anchor.manifest->'datasetReconciliation' end;
   if receipt->>'digest' is distinct from publication or receipt->>'businessDate' is distinct from b->>'businessDate'
     or receipt->>'status' is distinct from 'consumed' or receipt->'consumerReceipt' is distinct from 'true'::jsonb
     or receipt->'checkpointAdvanced' is distinct from 'true'::jsonb or receipt->>'comparison' is distinct from 'matched'
@@ -113,8 +114,9 @@ begin
       or source_row.handoff_receipt is distinct from publication or source_row.retain_until < expires
       or source_row.manifest->'privacyRedacted' = 'true'::jsonb then return 'source_unavailable'; end if;
     if source_row.id = anchor_id and (source_row.manifest ? 'datasetSupersededBy' or
-      (case source_row.primary_source when 'google_ads' then source_row.manifest->'googleDailyReceipt'
-        when 'klaviyo' then source_row.manifest->'klaviyoDailyReceipt' when 'meta' then source_row.manifest->'datasetReconciliation' end)
+      (case source_row.primary_source when 'google_ads' then coalesce(source_row.manifest->'googleDailyReceipt',source_row.manifest->'datasetReconciliation')
+        when 'klaviyo' then coalesce(source_row.manifest->'klaviyoDailyReceipt',source_row.manifest->'datasetReconciliation')
+        when 'meta' then source_row.manifest->'datasetReconciliation' end)
         is distinct from receipt) then return 'source_unavailable'; end if;
     scanned := scanned + 1;
   end loop;

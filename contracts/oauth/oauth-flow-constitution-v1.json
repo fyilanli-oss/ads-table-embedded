@@ -1864,7 +1864,7 @@
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
-      "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql": "02595240602563681bb99ae74500a18c4cdd29a4c1356612e2e2fc924b338042"
+      "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql": "8e80993cfda9ca535c4c548b0ae3e10829c2f2268b5fbf8bdd060c54c2db4a68"
     }
   },
   "revisions": [
@@ -6113,7 +6113,8 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql"
-      ]
+      ],
+      "receipt_compatibility": "The Dataset reader integration verifies both existing specialized daily receipts and the existing reconciled first-day receipt. This draft uses the same accepted fields, source membership and privacy rules for both forms."
     }
   ],
   "coverage": {

@@ -94,12 +94,14 @@ test("encrypted database round trip, retained old publication, privacy deletion 
       const anchor = 101 + index * 10;
       const receipt = {digest: pub, businessDate: day, status: "consumed", consumerReceipt: true,
         checkpointAdvanced: true, comparison: "matched", batchIds: [String(anchor), String(anchor + 1)]};
-      const manifest = {googleDailyReceipt: receipt};
+      const {provider, manifest} = index === 0
+        ? {provider: "google_ads", manifest: {googleDailyReceipt: receipt}}
+        : {provider: "klaviyo", manifest: {datasetReconciliation: receipt}};
       await db.query(`insert into evidence.source_batches values
-        ($1,$2,2,$3,$5,'google_ads',$6,'committed','consumed',$7,$8,$9),
-        ($1,$2,2,$4,$5,'google_ads',$6,'committed','consumed',$7,$8,'{}')`,
+        ($1,$2,2,$3,$5,$10,$6,'committed','consumed',$7,$8,$9),
+        ($1,$2,2,$4,$5,$10,$6,'committed','consumed',$7,$8,'{}')`,
       [owner.workspaceId, owner.installationId, anchor, anchor + 1, owner.shopId,
-        JSON.stringify(owner), pub, expiry, JSON.stringify(manifest)]);
+        JSON.stringify(owner), pub, expiry, JSON.stringify(manifest), provider]);
     }
     const cipher = createSourceEvidenceCipher({keys: new Map([[1, Buffer.alloc(32, 19)]]), activeVersion: 1, forbiddenKeys: []});
     const rows = [{

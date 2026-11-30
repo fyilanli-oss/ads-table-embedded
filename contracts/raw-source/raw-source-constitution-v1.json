@@ -4233,7 +4233,7 @@
         "Repository Governance: tests, typecheck and build"
       ],
       "evidence": [
-        "docs/evidence/eo06-shopify-analytics-probe/report-delivery-rehearsal.md"
+        "docs/EO_06_V1_REPORT_READ_CONTRACT.md#eo-06-e--shopify-rapor-gönderim-provası"
       ],
       "acceptance_required": [
         "required_CI",

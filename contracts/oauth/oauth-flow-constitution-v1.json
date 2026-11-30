@@ -1863,7 +1863,8 @@
       "tools/sql/eo05-privacy-source-role-install.sql": "a2e8a8cc6ce37be9d2c84e34b3a1a8614b194c348c6af72e7385d5c5bafdf6f5",
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
-      "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4"
+      "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
+      "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql": "8e80993cfda9ca535c4c548b0ae3e10829c2f2268b5fbf8bdd060c54c2db4a68"
     }
   },
   "revisions": [
@@ -6075,6 +6076,45 @@
         "docs/EXECUTION_PLAN.md",
         "tests/eo-01c-preview-shell.test.js"
       ]
+    },
+    {
+      "id": "eo06e-shopify-report-snapshot-storage-2026-11-30",
+      "date": "2026-11-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "30 November owner chat explicitly approves binding the encrypted prior publication to persistent storage and removing it when its source is privacy erased, with an isolated seven-day readback rehearsal."
+      },
+      "rationale": "Add private persistent storage for encrypted comparison rows. Bind the snapshot to every source batch in the verified Dataset receipt and delete it on source privacy redaction or deletion. Preserve both OAuth behavior and all live activation gates.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/shopify-report-snapshot-storage.test.js",
+        "Isolated PostgreSQL 17.5 encrypted write/readback and multi-batch privacy erasure",
+        "Repository Governance and F01 Database Integrity"
+      ],
+      "official_checked_at": "2026-11-30",
+      "official_sources": [
+        "https://www.postgresql.org/docs/17/ddl-constraints.html",
+        "https://www.postgresql.org/docs/17/sql-createtrigger.html",
+        "https://supabase.com/docs/guides/database/postgres/row-level-security"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql"
+      ],
+      "receipt_compatibility": "The Dataset reader integration verifies both existing specialized daily receipts and the existing reconciled first-day receipt. This draft uses the same accepted fields, source membership and privacy rules for both forms."
     }
   ],
   "coverage": {

@@ -105,7 +105,7 @@ async function seed(db) {
     reset role;
   `);
   await db.exec(migration);
-  await db.exec(gitFile("f253636", "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql"));
+  await db.exec(gitFile("1ac13c96885e304f61725af2b693d743a67b6f3b", "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql"));
   await db.exec("set role adstable_owner");
   await db.query("insert into app.workspaces values ($1,'active')", [workspaceId]);
   await db.query("insert into shopify.installations values (1,$1,2,$2,'active')", [workspaceId, owner.shopId]);
@@ -174,6 +174,8 @@ test("actual Dataset facts feed the first report snapshots in isolated PostgreSQ
     assert.equal(await loadReport(input), null);
     assert.equal(projections, 0);
     await db.query("update identity.product_identity_mappings set mapping_state = 'verified' where id = 2");
+    await db.query(`update evidence.source_batches
+      set manifest = jsonb_build_object('datasetReconciliation',manifest->'googleDailyReceipt') where id = 101`);
     assert.equal(await save({...input, stop() {}}), true);
     assert.equal(projections, 1);
     const {rows: stored} = await db.query("select binding, digest from operations.shopify_report_snapshots order by event_handle");

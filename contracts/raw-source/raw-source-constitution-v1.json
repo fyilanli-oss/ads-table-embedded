@@ -1342,7 +1342,9 @@
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
-      "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e"
+      "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e",
+      "app/lib/reporting/shopify-report-publication-snapshot.server.js": "1f9aeb8dd5dbdd3035fb7ef96e1a2ecaf9ec3509f71d92086cb83efb490b7e31",
+      "tests/shopify-report-publication-snapshot.test.js": "1ce766cd6a43d22ffc06da5806061fa15deeec78edcd59ef6b3f378293cc8e28"
     }
   },
   "revisions": [
@@ -4209,6 +4211,43 @@
         "docs/EXECUTION_PLAN.md",
         "tests/eo-01c-preview-shell.test.js",
         "tests/eo-02c-shopify-runtime-auth-bridge.test.js"
+      ]
+    },
+    {
+      "id": "eo06e-shopify-report-publication-snapshot-2026-11-30",
+      "date": "2026-11-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner explicitly approved the first EO-06-E refresh integration increment after Development confirmation: preserve and recover the prior published report values for the seven-day comparison."
+      },
+      "rationale": "Define the minimal encrypted comparison snapshot and verify exact readback with the existing source evidence cipher. Bind to the original Dataset receipt, installation, report scope, business day and retention deadline. The persistence adapter, privacy deletion hook and report visibility authority are outside this isolated increment.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/shopify-report-publication-snapshot.test.js",
+        "tests/source-evidence-store.test.js",
+        "Repository Governance: tests, typecheck and build"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-11-30",
+      "official_sources": [
+        "https://nodejs.org/docs/latest-v24.x/api/crypto.html",
+        "https://shopify.dev/docs/api/app-events/latest"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/shopify-report-publication-snapshot.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/shopify-report-publication-snapshot.test.js"
       ]
     }
   ],

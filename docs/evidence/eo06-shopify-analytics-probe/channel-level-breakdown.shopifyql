@@ -1,0 +1,20 @@
+FROM app_events
+SHOW event."adstable-1".ecosystem_channel_level_full_probe.channel_level_full_sales AS sales_from,
+  event."adstable-1".ecosystem_channel_level_full_probe.channel_level_full_contribution_to AS sales_to,
+  (sales_from + sales_to) AS breakdown_amount
+GROUP BY ONLY TOP 10 event."adstable-1".ecosystem_channel_level_full_probe.channel,
+  ONLY TOP 10 event."adstable-1".ecosystem_channel_level_full_probe.interactivity,
+  ONLY TOP 10 event."adstable-1".ecosystem_channel_level_full_probe.advertised_product,
+  ONLY TOP 10 event."adstable-1".ecosystem_channel_level_full_probe.sold_product
+  WITH GROUP_TOTALS, TOTALS, PERCENT_CHANGE, CURRENCY 'TRY'
+DURING yesterday
+COMPARE TO previous_period
+ORDER BY breakdown_amount__event_adstable_sub_1_ecosystem_channel_level_full_probe_channel_totals DESC,
+  breakdown_amount__event_adstable_sub_1_ecosystem_channel_level_full_probe_channel_event_adstable_sub_1_ecosystem_channel_level_full_probe_interactivity_totals DESC,
+  breakdown_amount__event_adstable_sub_1_ecosystem_channel_level_full_probe_channel_event_adstable_sub_1_ecosystem_channel_level_full_probe_interactivity_event_adstable_sub_1_ecosystem_channel_level_full_probe_advertised_product_totals DESC,
+  breakdown_amount DESC,
+  event."adstable-1".ecosystem_channel_level_full_probe.channel ASC,
+  event."adstable-1".ecosystem_channel_level_full_probe.interactivity ASC,
+  event."adstable-1".ecosystem_channel_level_full_probe.advertised_product ASC,
+  event."adstable-1".ecosystem_channel_level_full_probe.sold_product ASC
+VISUALIZE breakdown_amount TYPE stacked_horizontal_bar

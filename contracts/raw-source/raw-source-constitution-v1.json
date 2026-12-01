@@ -876,7 +876,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "80c1702ef27bc068adea4594fbc616e606a9c0bbc2f49d99d71a9c532da963b4",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "2e9d950c7e52cf5a677f249abc6330046f9bd845ec06a27c353f12e4328e06a4",
       "contracts/pd-cpd-query-standard-v1.json": "9d631b0be4568941e74cd3f4678a3af627426c532388f757b2fe2424a2775e61",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -4248,8 +4248,24 @@
         "https://supabase.com/docs/guides/local-development/database-migrations"
       ],
       "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/shopify-report-delivery-rehearsal.test.js"
+      ],
+      "approved_scope_additions": [
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner explicitly approved preparing the read_reports permission steps and the two read-only ShopifyQL queries for AdsTable Development on 1 December. Publication, scope consent, credentials and provider calls are separate.",
+          "scope": "Document proof only in docs/EO_06_V1_REPORT_READ_CONTRACT.md.",
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://shopify.dev/docs/api/admin-graphql/latest/queries/shopifyqlQuery",
+            "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes",
+            "https://shopify.dev/docs/apps/launch/protected-customer-data",
+            "https://shopify.dev/docs/apps/build/analytics/campaign-dashboard-app-events",
+            "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/shopifyql-editor/shopifyql-syntax"
+          ]
+        }
       ]
     }
   ],

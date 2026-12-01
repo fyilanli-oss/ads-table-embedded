@@ -6075,6 +6075,43 @@
         "docs/EXECUTION_PLAN.md",
         "tests/eo-01c-preview-shell.test.js"
       ]
+    },
+    {
+      "id": "eo06e-shopify-report-read-access-rehearsal-prep-2026-12-01",
+      "date": "2026-12-01",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner explicitly approved preparing the read_reports permission steps and the two read-only ShopifyQL queries for AdsTable Development on 1 December. Publication, scope consent, credentials and provider calls are separate."
+      },
+      "rationale": "Document the permission boundary, exact Development ShopifyQL requests and acceptance criteria for report visibility. This is a document-only release preparation.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "official_checked_at": "2026-12-01",
+      "official_sources": [
+        "https://shopify.dev/docs/api/admin-graphql/latest/queries/shopifyqlQuery",
+        "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes",
+        "https://shopify.dev/docs/apps/launch/protected-customer-data",
+        "https://shopify.dev/docs/apps/build/analytics/campaign-dashboard-app-events",
+        "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/shopifyql-editor/shopifyql-syntax"
+      ],
+      "tests": [
+        "Verify query identifiers in the pinned app-event declaration and both fixed dates and campaign filters.",
+        "Run both constitution guards."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
     }
   ],
   "coverage": {

@@ -70,6 +70,75 @@ Prova, bu üç alanın ilgili satırlarda iki okumada da bilinen ve değişmeyen
 
 Aynı gün ve aynı kırılımla −₺20 düzeltmesi birer kez gönderildi. Shopify iki olay için de HTTP 202 döndü. Ürün sahibi, Product ve Channel raporlarında satış tutarının **₺80** göründüğünü doğruladı. Düzeltme paketindeki adet farkı sıfırdı. Tekrar gönderim engeli izole PostgreSQL provasında doğrulandı. Development kontrolü raporda geçmiş gün satış tutarının değiştiğini doğrular. [Düzeltme gönderim kaydı](https://vercel.com/firats-projects-d22284db/ads-table-embedded/7feDGoPnYMtiZKjshoP3CCfykkbk)
 
+### Development API okuma provası
+
+1 Aralık 2026. Hedef, mevcut AdsTable kurulumuyla 23 Kasım 2026 tarihli `EO06E D7 PROVA 20261130` kampanyasının iki raporunu Admin GraphQL üzerinden salt okunur doğrulamak.
+
+1. Shopify Dev Dashboard’da **Apps → AdsTable → Settings → Access requests → Protected customer data** bölümünde mevcut erişim durumunu kontrol et. `shopifyqlQuery` referansı `read_reports` ve Seviye 2 erişim şartını listeliyor. Prova kampanya, ürün ve adet/tutar alanlarını kullanır. Kişisel alan seçimi veya inceleme başvurusu gerekiyorsa Shopify’ın gösterdiği şartı kaydet ve ayrı karar al. [Shopify izin gereksinimleri](https://shopify.dev/docs/api/admin-graphql/latest/queries/shopifyqlQuery) · [Korumalı müşteri verisi](https://shopify.dev/docs/apps/launch/protected-customer-data)
+2. Ayrı yayın onayından sonra mevcut AdsTable sürümündeki `optional_scopes` listesine `read_reports` eklenir. Sürüm mevcut AdsTable uygulamasına aittir. Mağaza izni ayrıca yalnız **AdsTable Development** kurulumunda istenir. Zorunlu izinler ve mevcut Products/Orders yetkileri kendi akışında kalır. [Shopify erişim kapsamları](https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes)
+3. Development kurulumuna bağlı Admin GraphQL bağlamında aşağıdaki salt okunur işlemle mağaza kimliği ile güncel kurulumun `read_reports` iznini doğrula. Mağaza kimliğini mevcut Development kurulum kaydıyla eşleştir. İzin yoksa veya sorgu hata verirse rapor okumaya geçme.
+
+```graphql
+query AdsTableDevelopmentReportAccess {
+  shop {
+    id
+    myshopifyDomain
+  }
+  currentAppInstallation {
+    id
+    accessScopes {
+      handle
+    }
+  }
+}
+```
+
+4. Aynı kurulumla aşağıdaki GraphQL işlemini önce Product, sonra Channel için birer kez çağır. `statement` değişkeni ilgili ShopifyQL metnidir. İki tarih sınırı da dahildir. [Shopify’ın App Events API okuma örneği](https://shopify.dev/docs/apps/build/analytics/campaign-dashboard-app-events) · [ShopifyQL tarih ve filtre sözdizimi](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/shopifyql-editor/shopifyql-syntax)
+
+```graphql
+query AdsTableDevelopmentReport($statement: String!) {
+  shopifyqlQuery(query: $statement) {
+    parseErrors
+    tableData {
+      columns {
+        name
+        dataType
+      }
+      rows
+    }
+  }
+}
+```
+
+#### Product
+
+```text
+FROM app_events
+SHOW event."adstable-1".ecosystem_product_sku_probe.product_sku_quantity_ordered,
+  event."adstable-1".ecosystem_product_sku_probe.product_sku_sales
+WHERE event."adstable-1".ecosystem_product_sku_probe.campaign = 'EO06E D7 PROVA 20261130'
+GROUP BY event."adstable-1".ecosystem_product_sku_probe.product_name,
+  event."adstable-1".ecosystem_product_sku_probe.advertised_product,
+  event."adstable-1".ecosystem_product_sku_probe.sold_product
+SINCE 2026-11-23 UNTIL 2026-11-23
+```
+
+#### Channel
+
+```text
+FROM app_events
+SHOW event."adstable-1".ecosystem_channel_sku_probe.channel_sku_quantity_ordered,
+  event."adstable-1".ecosystem_channel_sku_probe.channel_sku_sales
+WHERE event."adstable-1".ecosystem_channel_sku_probe.campaign = 'EO06E D7 PROVA 20261130'
+GROUP BY event."adstable-1".ecosystem_channel_sku_probe.platform,
+  event."adstable-1".ecosystem_channel_sku_probe.channel,
+  event."adstable-1".ecosystem_channel_sku_probe.advertised_product,
+  event."adstable-1".ecosystem_channel_sku_probe.sold_product
+SINCE 2026-11-23 UNTIL 2026-11-23
+```
+
+Her sorguda beklenen sonuç, ilgili kırılımda tek rapor satırı, **1 adet ve ₺80**. GraphQL veya ShopifyQL hatası, boş/eksik tablo, yanlış mağaza, beklenmeyen para birimi ya da eşleşmeyen sonuç kabulü durdurur. Hata metniyle birlikte hangi sorgunun durduğunu kaydet. Bu kampanya filtresi tek Development provasının kanıtıdır. Birden çok gerçek yayını birbirinden ayırabilecek görünürlük kanıtı ayrıca doğrulanır.
+
 ### Tekrar çalıştırma
 
 [Prova testi](../tests/shopify-report-delivery-rehearsal.test.js) sabit Git commit’lerini kullanır. Bu commit’lerin bulunduğu bir klonda Node ve ayrı kurulu PGlite 0.3.14 ile çalışır. Prova çalıştırılırken `ADSTABLE_REPORT_REHEARSAL_PGLITE` değişkenine PGlite’ın yerel `dist/index.js` yolu verilir.

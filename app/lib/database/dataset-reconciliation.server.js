@@ -130,7 +130,10 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
         owner: Object.freeze({workspaceId, installationId, generation, shopId, provider, connectionId, accountId}),
         receipt: freezeMaturity(structuredClone(receipt)), deadlineAt: limits.deadlineAt, stop,
       }) !== true) fail("SHOPIFY_SNAPSHOT_UNCONFIRMED");
-    } catch {fail("SHOPIFY_SNAPSHOT_UNCONFIRMED");}
+    } catch (error) {
+      if (error?.message === "SHOPIFY_INITIAL_REPORT_DELIVERY_UNCONFIRMED") fail("SHOPIFY_DELIVERY_UNCONFIRMED");
+      fail("SHOPIFY_SNAPSHOT_UNCONFIRMED");
+    }
     stop();
   } : undefined;
   const policy=projection.rows.length ? reportRetentionPolicy() : resolveReportRetentionPolicy({businessDate,timeZone});

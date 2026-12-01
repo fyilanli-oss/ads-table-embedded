@@ -88,8 +88,10 @@ export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHisto
       scheduled:true,admittedScope:{jobId:claim.id,fence:String(claim.fence),from:window.from,to:window.to},saveInitialShopifyReport:snapshotWriter});
     return {status:receipt.jobCompleted===true?"completed":"awaiting_dataset",claim:structuredClone(claim),
       dataset:{status:receipt.status,consumerReceipt:receipt.consumerReceipt,checkpointAdvanced:receipt.checkpointAdvanced},reservationRetained:receipt.jobCompleted!==true};
-  } catch {
+  } catch (error) {
     // An unknown commit outcome cannot authorize execution or automatic reservation release.
-    return {status:"needs_attention",reason:"preflight_unavailable",reservationMayExist:true,...claim?{claim}: {}};
+    const reason = error?.message === "DATASET_RECONCILIATION_SHOPIFY_DELIVERY_UNCONFIRMED"
+      ? "shopify_report_delivery_unconfirmed" : "preflight_unavailable";
+    return {status:"needs_attention",reason,reservationMayExist:true,...claim?{claim}: {}};
   }
 }

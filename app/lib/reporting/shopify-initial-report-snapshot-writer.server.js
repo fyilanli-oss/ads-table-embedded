@@ -1,5 +1,6 @@
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
 import {resolveReportRetentionPolicy} from "../database/report-retention-policy.server.js";
+import {klaviyoBusinessDayTimeframe} from "../providers/klaviyo-reporting.server.js";
 
 const handles = [
   "adstable-1.ecosystem_product_sku_probe",
@@ -11,10 +12,13 @@ const unavailable = () => { throw new Error("SHOPIFY_INITIAL_REPORT_SNAPSHOT_UNC
 // The trusted loader reads the approved report projection for this receipt.
 // Storage and crypto are supplied by the worker composition.
 export function createInitialShopifyReportSnapshotWriter({
-  loadReport, repository, prepareSnapshot, readSnapshot, cipher, now = Date.now,
+  loadReport, repository, prepareSnapshot, readSnapshot, cipher, now = Date.now, delivery,
 }) {
   if ([loadReport, repository?.store, repository?.load, prepareSnapshot, readSnapshot, cipher?.seal, cipher?.open, now]
     .some(fn => typeof fn !== "function")) throw new TypeError("SHOPIFY_INITIAL_REPORT_SNAPSHOT_INPUT_INVALID");
+  if (delivery !== undefined && [delivery?.dispatch, delivery?.resolveShopTimeZone].some(fn => typeof fn !== "function")) {
+    throw new TypeError("SHOPIFY_INITIAL_REPORT_DELIVERY_INPUT_INVALID");
+  }
 
   return async function saveInitialShopifyReport({owner, receipt, deadlineAt, stop}) {
     if (receipt?.revision !== 1 || receipt.status !== "consumed" || receipt.comparison !== "matched"
@@ -52,6 +56,27 @@ export function createInitialShopifyReportSnapshotWriter({
       const persisted = await repository.load(snapshot.binding, snapshot.digest);
       if (!persisted) unavailable();
       readSnapshot({publication, expectedDigest: snapshot.digest, snapshot: persisted, cipher, now: new Date(now()).toISOString()});
+    }
+    if (delivery) {
+      try {
+        stop();
+        const shopTimeZone = await delivery.resolveShopTimeZone({owner, deadlineAt});
+        stop();
+        // Anchor each event to the Dataset's date in the shop's reporting calendar.
+        // Provider account time zones and execution time may differ.
+        const timestamp = new Date(klaviyoBusinessDayTimeframe({businessDate: receipt.businessDate, timeZone: shopTimeZone}).start).toISOString();
+        for (const {snapshot} of snapshots) {
+          stop();
+          const outcome = await delivery.dispatch({
+            binding: snapshot.binding, expectedDigest: snapshot.digest, timestamp, shopTimeZone, stop,
+          });
+          if (outcome?.state !== (snapshot.rowCount === 0 ? "empty" : "received")
+            || [outcome.received, outcome.alreadyReceived].some(count => !Number.isSafeInteger(count) || count < 0)
+            || outcome.received + outcome.alreadyReceived !== snapshot.rowCount) unavailable();
+        }
+      } catch {
+        throw new Error("SHOPIFY_INITIAL_REPORT_DELIVERY_UNCONFIRMED");
+      }
     }
     return true;
   };

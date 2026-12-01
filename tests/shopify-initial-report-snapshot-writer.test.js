@@ -33,7 +33,7 @@ function fixture() {
       assert.equal(publication.publicationKey, receipt.digest);
       assert.deepEqual(rows, []);
       calls.push("prepare:" + publication.eventHandle);
-      return {binding: publication, digest: publication.eventHandle, rows};
+      return {binding: publication, digest: publication.eventHandle, rowCount: rows.length, rows};
     },
     readSnapshot: ({snapshot, publication, expectedDigest}) => {
       assert.equal(snapshot.binding, publication);
@@ -85,4 +85,40 @@ test("a lost write response stops before any readback or second write", async ()
   options.repository.store = async () => { calls.push("lost"); throw new Error("storage result lost"); };
   await assert.rejects(createInitialShopifyReportSnapshotWriter(options)(input), /storage result lost/);
   assert.deepEqual(calls, ["project", ...eventHandles.map(handle => "prepare:" + handle), "lost"]);
+});
+
+test("delivery uses the shop calendar only after both snapshots verify", async () => {
+  const {options, input, calls} = fixture();
+  const save = createInitialShopifyReportSnapshotWriter({...options, delivery: {
+    async resolveShopTimeZone(scope) {
+      assert.deepEqual(scope, {owner, deadlineAt: input.deadlineAt});
+      calls.push("shop-zone");
+      return "Pacific/Kiritimati";
+    },
+    async dispatch({binding, expectedDigest, timestamp, shopTimeZone, stop}) {
+      assert.equal(binding.publicationKey, receipt.digest);
+      assert.equal(expectedDigest, binding.eventHandle);
+      assert.equal(timestamp, "2026-11-22T10:00:00.000Z");
+      assert.equal(shopTimeZone, "Pacific/Kiritimati");
+      assert.equal(stop, input.stop);
+      calls.push("dispatch:" + binding.eventHandle);
+      return {state: "empty", received: 0, alreadyReceived: 0};
+    },
+  }});
+  assert.equal(await save(input), true);
+  assert.deepEqual(calls.slice(-4), ["verify:" + eventHandles[1], "shop-zone",
+    ...eventHandles.map(handle => "dispatch:" + handle)]);
+});
+
+test("an incomplete first delivery holds the job and never starts the second report", async () => {
+  const {options, input, calls} = fixture();
+  const save = createInitialShopifyReportSnapshotWriter({...options, delivery: {
+    resolveShopTimeZone: async () => "UTC",
+    async dispatch({binding}) {
+      calls.push("dispatch:" + binding.eventHandle);
+      return {state: "unconfirmed", received: 0, alreadyReceived: 0};
+    },
+  }});
+  await assert.rejects(save(input), /DELIVERY_UNCONFIRMED/);
+  assert.deepEqual(calls.filter(call => call.startsWith("dispatch:")), ["dispatch:" + eventHandles[0]]);
 });

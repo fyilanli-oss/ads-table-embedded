@@ -36,7 +36,8 @@ async function fixture(provider = "google_ads", options = {}) {
 }
 
 test("initial scheduled publication saves the snapshot only after exact readback and before finishing the job", async () => {
-  for (const mode of ["success", "wrong_readback", "unknown_snapshot"]) {
+  for (const [mode, error] of [["success", null], ["wrong_readback", /READBACK_UNCONFIRMED/],
+    ["unknown_snapshot", /SHOPIFY_SNAPSHOT_UNCONFIRMED/], ["unknown_delivery", /SHOPIFY_DELIVERY_UNCONFIRMED/]]) {
     const f = await fixture("meta", {nonempty: false});
     const capture = [...f.envelopes.values()][0].receipt.manifest.metaDatasetRead;
     const original = f.hooks.query;
@@ -62,13 +63,14 @@ test("initial scheduled publication saves the snapshot only after exact readback
         assert.equal(deadlineAt, f.limits.deadlineAt);
         assert.deepEqual(receipt.batchIds, f.request().context.batchIds);
         if (mode === "unknown_snapshot") throw new Error("storage result lost");
+        if (mode === "unknown_delivery") throw new Error("SHOPIFY_INITIAL_REPORT_DELIVERY_UNCONFIRMED");
         return true;
       }});
     if (mode === "success") {
       assert.equal((await execution).jobCompleted, true);
       assert.deepEqual(order, ["readback", "snapshot", "finished"]);
     } else {
-      await assert.rejects(execution, mode === "wrong_readback" ? /READBACK_UNCONFIRMED/ : /SHOPIFY_SNAPSHOT_UNCONFIRMED/);
+      await assert.rejects(execution, error);
       assert.deepEqual(order, mode === "wrong_readback" ? ["readback"] : ["readback", "snapshot"]);
     }
   }

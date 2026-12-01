@@ -55,35 +55,27 @@ export function createShopifyReportDeliveryRepository(database) {
   };
 }
 
-// binding and expectedDigest come from the trusted initial publication reference,
-// independently of the stored envelope. submit must be bounded by the worker.
-export function createInitialShopifyReportDispatcher({
-  snapshots, readSnapshot, cipher, deliveries, submit, now = Date.now,
-}) {
-  if ([snapshots?.load, readSnapshot, cipher?.open, deliveries?.claim, deliveries?.record, submit, now]
-    .some(fn => typeof fn !== "function")) invalid();
+function validateDispatch({binding, timestamp, shopTimeZone, stop}, now) {
+  if (typeof stop !== "function" || !requiredFields.has(binding?.eventHandle) || binding.currency !== "TRY"
+    || typeof binding.publicationKey !== "string" || !digest.test(binding.publicationKey)
+    || reportDate(timestamp, shopTimeZone) !== binding.businessDate || Date.parse(timestamp) > now()) invalid();
+}
 
-  return async function dispatch({binding, expectedDigest, timestamp, shopTimeZone, stop}) {
-    if (typeof stop !== "function" || !requiredFields.has(binding?.eventHandle) || binding.currency !== "TRY"
-      || typeof expectedDigest !== "string" || !digest.test(expectedDigest)
-      || typeof binding.publicationKey !== "string" || !digest.test(binding.publicationKey)
-      || reportDate(timestamp, shopTimeZone) !== binding.businessDate || Date.parse(timestamp) > now()) invalid();
+// Only report jobs with verified Dataset evidence supply rows to this sender.
+// The delivery repository rechecks the current publication before each claim.
+export function createShopifyReportRowDispatcher({deliveries, submit, now = Date.now}) {
+  if ([deliveries?.claim, deliveries?.record, submit, now].some(fn => typeof fn !== "function")) invalid();
 
+  return async function dispatch({binding, timestamp, shopTimeZone, stop, rows}) {
+    validateDispatch({binding, timestamp, shopTimeZone, stop}, now);
+    if (!Array.isArray(rows) || new Set(rows.map(row => row?.rowKey)).size !== rows.length) invalid();
     let received = 0;
     let alreadyReceived = 0;
     const result = (state, reason) => ({state, received, alreadyReceived, ...(reason ? {reason} : {})});
-    stop();
-    const stored = await snapshots.load(binding, expectedDigest);
-    stop();
-    if (stored === null) return result("held", "snapshot_unavailable");
-    const verified = readSnapshot({
-      publication: {...binding, coverage: "complete"}, expectedDigest, snapshot: stored, cipher,
-      now: new Date(now()).toISOString(),
-    });
-    const events = verified.rows.map(({rowKey, dimensions, metrics}) => {
+    const events = rows.map(({rowKey, attributes}) => {
       const event = {
         shopId: binding.shopId, eventHandle: binding.eventHandle, timestamp, publicationKey: binding.publicationKey,
-        rowKey, attributes: {...dimensions, ...metrics},
+        rowKey, attributes,
       };
       const request = prepareShopifyReportEvent(event);
       if (typeof rowKey !== "string" || !digest.test(rowKey) || requiredFields.get(binding.eventHandle)
@@ -117,5 +109,29 @@ export function createInitialShopifyReportDispatcher({
     }
 
     return result(events.length === 0 ? "empty" : "received");
+  };
+}
+
+// binding and expectedDigest come from the trusted initial publication reference,
+// independently of the stored envelope. submit must be bounded by the worker.
+export function createInitialShopifyReportDispatcher({
+  snapshots, readSnapshot, cipher, deliveries, submit, now = Date.now,
+}) {
+  if ([snapshots?.load, readSnapshot, cipher?.open].some(fn => typeof fn !== "function")) invalid();
+  const dispatchRows = createShopifyReportRowDispatcher({deliveries, submit, now});
+
+  return async function dispatch({binding, expectedDigest, timestamp, shopTimeZone, stop}) {
+    validateDispatch({binding, timestamp, shopTimeZone, stop}, now);
+    if (typeof expectedDigest !== "string" || !digest.test(expectedDigest)) invalid();
+    stop();
+    const stored = await snapshots.load(binding, expectedDigest);
+    stop();
+    if (stored === null) return {state: "held", received: 0, alreadyReceived: 0, reason: "snapshot_unavailable"};
+    const verified = readSnapshot({
+      publication: {...binding, coverage: "complete"}, expectedDigest, snapshot: stored, cipher,
+      now: new Date(now()).toISOString(),
+    });
+    const rows = verified.rows.map(({rowKey, dimensions, metrics}) => ({rowKey, attributes: {...dimensions, ...metrics}}));
+    return dispatchRows({binding, timestamp, shopTimeZone, stop, rows});
   };
 }

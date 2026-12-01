@@ -716,7 +716,7 @@
       "app/lib/reporting/compare-calendar.server.js": "835612ae103397bcf9bffab07ab7204c1d60a128552d6693ca6fbb1ba435f180",
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
-      "app/lib/reporting/shopify-initial-report-dispatch.server.js": "e58ad06a352162dada5c81ba86b54660e811907603030960bc6a01e750078060",
+      "app/lib/reporting/shopify-initial-report-dispatch.server.js": "0713d80c8d7d09de54483452322595eb595b5860cccd5dd09bb1dfc3b07cd377",
       "app/lib/reporting/shopify-report-event.server.js": "1ff0d817c9c287b400f797b7739eff04d40a2bef42591b16c4196b22b5c655f5",
       "app/lib/server-error-log.server.d.ts": "88c8ecd0f839ab09c65ab0ec1095b696285f593335d4dd7ceba15b09747d2045",
       "app/lib/server-error-log.server.js": "62218cac33d6eb6a6b5e81460783aa390f3b3f4ff216fd855db75a11811ca71a",
@@ -4265,6 +4265,15 @@
             "https://www.postgresql.org/docs/17/tutorial-transactions.html"
           ],
           "synthetic_evidence": "An isolated PostgreSQL 17 run used the actual ledger migration and encrypted snapshot codec. Product and Channel each recorded one receipt. Reinvocation sent neither again and did not update report visibility."
+        },
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner explicitly approved connecting seventh-day differences to refresh and verifying held and unchanged outcomes.",
+          "scope": "Reuse the same private single-claim sender for verified correction rows and initial publications. No live transport, credential or configuration change.",
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://shopify.dev/docs/api/app-events/latest"
+          ]
         }
       ]
     }

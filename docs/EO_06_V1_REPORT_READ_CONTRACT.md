@@ -172,3 +172,27 @@ Product ve Channel için özgün günde 2 adet ve ₺100 birer kez gönderildi. 
 Bağlı işler: [rapor tanımları #425](https://github.com/fyilanli-oss/ads-table-embedded/pull/425) · [satır dönüştürme #426](https://github.com/fyilanli-oss/ads-table-embedded/pull/426) · [olay hazırlama #427](https://github.com/fyilanli-oss/ads-table-embedded/pull/427) · [teslim kaydı #428](https://github.com/fyilanli-oss/ads-table-embedded/pull/428) · [fark hesabı #429](https://github.com/fyilanli-oss/ads-table-embedded/pull/429).
 
 30 Kasım 2026’da kontrol edilen teknik belgeler. [Shopify App Events](https://shopify.dev/docs/api/app-events/latest) · [Shopify Analytics olay şeması](https://shopify.dev/docs/apps/build/app-events/analytics) · [PGlite](https://pglite.dev/docs/) · [Supabase yerel migration](https://supabase.com/docs/guides/local-development/database-migrations).
+
+### Development’ta ilk yayın ve tekrar kontrolü
+
+1 Aralık 2026. [PR #435](https://github.com/fyilanli-oss/ads-table-embedded/pull/435) yeşil CI ile `main`e birleştirildi. İzole PostgreSQL CI provasında iki simüle 202 makbuzu iş emrini kapattı. İlk simüle 429’da Dataset kaydı korundu, Channel gönderimine geçilmedi ve iş emri açık kaldı. [F01 CI sonucu](https://github.com/fyilanli-oss/ads-table-embedded/actions/runs/46736576200)
+
+AdsTable Development provası, izole PostgreSQL’deki sentetik Dataset yayınını gerçek Shopify App Events taşımasına bağladı. 30 Kasım 2026 tarihli `EO06E ILK YAYIN 20261201` kampanyasında Shopify, Product ve Channel olaylarının her birini HTTP 202 ile kabul etti. Aynı yayın tekrar çalıştırıldığında yeni Shopify isteği çıkmadı. Ürün sahibi mevcut iki raporun her birinde **1 satır, 2 adet ve ₺100** gördüğünü doğruladı. [Development gönderim kaydı](https://vercel.com/firats-projects-d22284db/ads-table-embedded/Gxxr7SQwZWpDP8mUudV7HY246h4z)
+
+Bu kabul tek bir Development mağazasındaki ilk yayını kapsar. Yedinci günün otomatik Shopify gönderimi açık kalır. İzin genişletmeden ilk yayının görünürlüğünü doğrulayacak veya geçmiş satırı güvenli biçimde güncelleyecek destek haftalık takip maddesinde izlenir. [Shopify geliştirici forumu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)
+
+### Kampanya kimliği ile gruplama
+
+1 Aralık 2026 ürün sahibi kararı. Hazır raporların kampanya gruplaması mağaza kapsamındaki sağlayıcı, reklam hesabı ve kampanya kimliğine dayanır. Kampanya adı görüntüleme bilgisidir. AdsTable aynı kimlik için benzersiz ve sabit bir rapor etiketi üretir. ShopifyQL bu alanı grup olarak kullanır. Sağlayıcıdaki ad değişikliği daha önce yayımlanmış günler ile sonraki günleri ayrı kampanya dilimlerine bölmez.
+
+Development’ta **Campaign to product level breakdowns** raporu Kampanya → Kanal → Satılan ürün sırasıyla gruplandı. Aynı isimli Fırsat Kampanyası tek dilimde ₺2.950 göründü. **Platform to channel level breakdowns** raporunda bu tutar Google ₺1.950 ve Meta ₺1.000 olarak ayrıldı. Kampanya grafiğinin üç halkası korunarak aynı isimli kampanyalar ayrılacak. [Kampanya raporu](https://admin.shopify.com/store/adstable-development/analytics/reports/510066777) · [Platform raporu](https://admin.shopify.com/store/adstable-development/analytics/reports/510099545)
+
+Kampanya kimliği Dataset’te mevcut. Önce Product olayına bir gruplama alanı eklenerek prova yapılacak. Mevcut Product olay şeması 14 alan, Channel olay şeması 15 alan içeriyor. Shopify olay başına 15 alan kabul ediyor. Channel için alan değişikliği ve yayımlanmış eski satırların geçişi ayrı tasarım kararı gerektirir. [ShopifyQL gruplama](https://shopify.dev/docs/api/shopifyql/latest/syntax/group-by) · [Shopify App Events alan sınırı](https://shopify.dev/docs/api/app-events/latest)
+
+Kabul örnekleri aynı adlı iki farklı platformdaki kampanya, aynı adlı iki farklı hesaptaki kampanya, aynı hesaptaki iki farklı kampanya kimliği ve günler arasında adı değişen tek kampanyadır. Beklenen sonuç ayrı kimlikler için ayrı dilim, yeniden adlandırılan kimlik için tek dilim ve aynı satış toplamıdır. Görsel kabul Development’ta yapılır.
+
+#### Development Product kampanya grafiği kabulü
+
+1 Aralık 2026. Ürün sahibi yalnız Product olayına `campaign_group` ekleyen Shopify sürümünü yayınladı. 29–30 Kasım tarihli beş sentetik Product olayı Shopify’da HTTP 202 aldı. Tekrar çalıştırma sıfır yeni istek üretti. Grafik dört ayrı dilimde ₺2.000, ₺1.000, ₺120 ve ₺80 gösterdi. Google kampanyasının ₺1.950’lik ilk günü ve ad değişikliğinden sonraki ₺50’lik günü aynı dilimde kaldı. [Shopify sürümü](https://dev.shopify.com/dashboard/239318688/apps/432251994113/versions/1274982727681) · [Gönderim kaydı](https://vercel.com/firats-projects-d22284db/ads-table-embedded/HRdyBsU3WkQsLzKD3xrfVCh6Vksk)
+
+**Campaign to product level breakdowns** mevcut rapor kaydında **Campaign group → Channel → Sold product** ve sunburst ile kaydedildi. Açılış tarihi **Bugün**, karşılaştırma kapalı ve filtre paneli boş. Rapor sorgu parametresi olmadan yeniden açılarak yapı doğrulandı. Dilimlerin ve toplamın doğrulandığı veri 29–30 Kasım günlerine aittir. Bugün görünümü kontrol sırasında veri göstermedi. Channel şeması ve rapor kaydı bu çalışmanın dışında kaldı. [Kayıtlı rapor](https://admin.shopify.com/store/adstable-development/analytics/reports/510066777) · [Kalıcı etiket kodu](https://github.com/fyilanli-oss/ads-table-embedded/pull/437)

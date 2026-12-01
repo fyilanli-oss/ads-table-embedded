@@ -74,7 +74,7 @@ Aynı gün ve aynı kırılımla −₺20 düzeltmesi birer kez gönderildi. Sho
 
 1 Aralık 2026. Hedef, mevcut AdsTable kurulumuyla 23 Kasım 2026 tarihli `EO06E D7 PROVA 20261130` kampanyasının iki raporunu Admin GraphQL üzerinden salt okunur doğrulamak.
 
-**İzin kontrolünün sonucu.** Doğru AdsTable uygulamasında birinci ve ikinci düzey erişim **Talep edilmedi** durumunda görüldü. Shopify ekibi, `shopifyqlQuery` erişim kontrolünün API alanına uygulandığını ve kişisel veri içermeyen toplam sorgularında da ikinci düzey erişim gerektiğini açıklıyor. 1 Aralık 2026 itibarıyla `FROM app_events` için ayrı bir istisna belgelenmemiş. Yalnız `read_reports` açarak provayı geçeceğimiz varsayılmamalı. API provası erişim kararı bekliyor. Mevcut Development raporlarının ekrandaki ₺80 kanıtı geçerlidir ve otomatik görünürlük kabulü ayrı kalır. [Doğru AdsTable izin ekranı](https://dev.shopify.com/dashboard/239318688/apps/432251994113/settings/protected_customer_data) · [Shopify ekibinin erişim açıklaması](https://community.shopify.dev/t/required-permissions-for-accessing-non-pii-aggregated-data/29032/2)
+**İzin kontrolünün sonucu.** Doğru AdsTable uygulamasında birinci ve ikinci düzey erişim **Talep edilmedi** durumunda görüldü. Shopify ekibi, `shopifyqlQuery` erişim kontrolünün API alanına uygulandığını ve kişisel veri içermeyen toplam sorgularında da ikinci düzey erişim gerektiğini açıklıyor. 1 Aralık 2026 itibarıyla `FROM app_events` için ayrı bir istisna belgelenmemiş. Bu API provası aşağıdaki V1 kararıyla beklemede. [Doğru AdsTable izin ekranı](https://dev.shopify.com/dashboard/239318688/apps/432251994113/settings/protected_customer_data) · [Shopify ekibinin erişim açıklaması](https://community.shopify.dev/t/required-permissions-for-accessing-non-pii-aggregated-data/29032/2)
 
 1. Shopify Dev Dashboard’da **Uygulamalar → AdsTable → Ayarlar → Erişim talepleri → Korunan müşteri verileri → Yönet** yolundan erişim durumunu kontrol et. Prova kampanya, ürün ve adet/tutar alanlarını kullanır. Erişim talebi veya korunan alan seçimi için ayrıca ürün sahibi kararı gerekir. [Shopify izin gereksinimleri](https://shopify.dev/docs/api/admin-graphql/latest/queries/shopifyqlQuery) · [Korumalı müşteri verisi](https://shopify.dev/docs/apps/launch/protected-customer-data)
 2. Ayrı yayın onayından sonra mevcut AdsTable sürümündeki `optional_scopes` listesine `read_reports` eklenir. Sürüm mevcut AdsTable uygulamasına aittir. Mağaza izni ayrıca yalnız **AdsTable Development** kurulumunda istenir. Zorunlu izinler ve mevcut Products/Orders yetkileri kendi akışında kalır. [Shopify erişim kapsamları](https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes)
@@ -140,6 +140,12 @@ SINCE 2026-11-23 UNTIL 2026-11-23
 ```
 
 Her sorguda beklenen sonuç, ilgili kırılımda tek rapor satırı, **1 adet ve ₺80**. GraphQL veya ShopifyQL hatası, boş/eksik tablo, yanlış mağaza, beklenmeyen para birimi ya da eşleşmeyen sonuç kabulü durdurur. Hata metniyle birlikte hangi sorgunun durduğunu kaydet. Bu kampanya filtresi tek Development provasının kanıtıdır. Birden çok gerçek yayını birbirinden ayırabilecek görünürlük kanıtı ayrıca doğrulanır.
+
+### V1 kararı · Shopify yedinci gün düzeltmesi
+
+1 Aralık 2026’da ürün sahibi yedinci gün tekrar okumasının ve koşulları sağlayan ikinci Dataset yayınının korunmasını onayladı. Shopify Product ve Channel raporlarına otomatik fark gönderimi **canlı kabulde açık**. İlk yayının aynı mağaza, rapor ve özgün gün için gerçekten göründüğünü doğrulayan güvenilir kanıt bulunana kadar fark gönderimi bekler.
+
+Örneğin ilk ₺100 rapora düşmediyse, tek başına −₺20 göndermek Shopify raporunda yanlış tutar gösterir. App Events teslim makbuzu rapor görünürlüğünü doğrulamaz. Development’ta iki raporda görülen 1 adet ve ₺80 prova kanıtı olarak korunur. AdsTable bu doğrulama için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep etmez. [Ana paket kabul kaydı](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
 
 ### Tekrar çalıştırma
 

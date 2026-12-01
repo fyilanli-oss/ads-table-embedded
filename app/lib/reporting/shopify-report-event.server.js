@@ -8,6 +8,7 @@ const integerFields = new Set([
   "ordered_quantity", "contributed_quantity", "sales_delta", "contribution_to_sales_amount",
 ]);
 const refusedStatuses = new Set([400, 401, 403, 404, 413, 422, 429]);
+const productReport = "adstable-1.ecosystem_product_sku_probe";
 
 function digest(value) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -22,13 +23,13 @@ function validTimestamp(value) {
   return Number.isFinite(date.getTime()) && date.toISOString() === canonical;
 }
 
-function reportAttributes(attributes) {
+function reportAttributes(attributes, eventHandle) {
   if (!attributes || Object.getPrototypeOf(attributes) !== Object.prototype) {
     throw new TypeError("SHOPIFY_REPORT_EVENT_ATTRIBUTES_INVALID");
   }
   const fields = [];
   for (const [name, value] of Object.entries(attributes)) {
-    const text = textFields.has(name);
+    const text = textFields.has(name) || name === "campaign_group" && eventHandle === productReport;
     if (!text && !integerFields.has(name)) throw new TypeError("SHOPIFY_REPORT_EVENT_FIELD_NOT_ALLOWED");
     if (value === null) continue;
     if (text ? typeof value !== "string" || Buffer.byteLength(value, "utf8") > 128 : !Number.isSafeInteger(value)) {
@@ -55,7 +56,7 @@ export function prepareShopifyReportEvent({shopId, eventHandle, timestamp, publi
     event_handle: eventHandle,
     timestamp: new Date(timestamp).toISOString(),
     idempotency_key: digest(["shopify-report-v1", shopId, eventHandle, publicationKey, rowKey]),
-    attributes: reportAttributes(attributes),
+    attributes: reportAttributes(attributes, eventHandle),
   };
   return {payload, payloadHash: digest(payload)};
 }

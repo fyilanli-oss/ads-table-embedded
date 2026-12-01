@@ -38,7 +38,7 @@ export function createShopifyReportDatasetLoader({database, projectReport, now =
 
     if (publication.sales.some(sale => sale.sourceCompleteness !== "complete" || sale.soldMappingMissing === true
       || sale.advertisedMappingMissing === true)) return null;
-    const report = await projectReport(publication);
+    const report = await projectReport(publication, {owner, receipt, stop});
     stop();
     if (report?.coverage !== "complete") return null;
     return {

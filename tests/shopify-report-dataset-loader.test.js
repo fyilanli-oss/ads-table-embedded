@@ -12,6 +12,7 @@ import {prepareShopifyReportPublicationSnapshot, readShopifyReportPublicationSna
 import {projectShopifyReportDataset} from "../app/lib/reporting/shopify-report-row.server.js";
 import {prepareShopifyReportEvent} from "../app/lib/reporting/shopify-report-event.server.js";
 import {createInitialShopifyReportPublication} from "../app/lib/reporting/shopify-initial-report-publication.server.js";
+import {createShopifyProductCampaignProjector} from "../app/lib/reporting/shopify-product-campaign-labels.server.js";
 import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 import {runScheduledRefreshCheck} from "../app/lib/refresh/scheduled-queue-check.server.js";
 import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
@@ -80,7 +81,7 @@ async function seed(db, {receipts = true} = {}) {
     create schema privacy authorization adstable_owner;
     set role adstable_owner;
     create table app.workspaces (id uuid primary key, status text);
-    create table shopify.installations (id bigint, workspace_id uuid, install_generation bigint, shop_id text, status text);
+    create table shopify.installations (id bigint primary key, workspace_id uuid, install_generation bigint, shop_id text, status text);
     create table privacy.deletion_runs (workspace_id uuid, install_generation bigint, status text);
     create table evidence.source_batches (
       workspace_id uuid, installation_id bigint, installation_generation bigint, id bigint,
@@ -132,6 +133,65 @@ async function seed(db, {receipts = true} = {}) {
 }
 
 const pglitePath = process.env.ADSTABLE_REPORT_REHEARSAL_PGLITE;
+test("Product labels persist through a rename in PostgreSQL and are removed with the installation", {
+  skip: pglitePath ? false : "Opt-in isolated replay uses external PGlite 0.3.14",
+}, async () => {
+  const {PGlite} = await import(pathToFileURL(resolve(pglitePath)).href);
+  const db = new PGlite();
+  try {
+    await seed(db);
+    await db.exec(readFileSync(new URL("../supabase/migrations/20261201213226_eo06e_shopify_product_campaign_labels.sql",
+      import.meta.url), "utf8"));
+    const makeLoader = () => createShopifyReportDatasetLoader({database: db, now: () => baseTime,
+      projectReport: createShopifyProductCampaignProjector({database: db})});
+    const first = await makeLoader()(input);
+    const firstLabel = first.views[0].rows[0].dimensions.campaign_group;
+    assert.match(firstLabel, /^Google · Campaign one · [0-9a-f]{16}$/);
+    assert.ok(first.views[0].rows.every(row => row.dimensions.campaign_group === firstLabel));
+    assert.ok(first.views[1].rows.every(row => !Object.hasOwn(row.dimensions, "campaign_group")));
+
+    await db.query("update analytics.cpd_product_sales_facts set root_entity_name='New name'");
+    const next = await makeLoader()(input);
+    assert.ok(next.views[0].rows.every(row => row.dimensions.campaign_group === firstLabel));
+    assert.ok(next.views[0].rows.every(row => row.dimensions.campaign === "New name"));
+    const row = next.views[0].rows[0];
+    const {payload} = prepareShopifyReportEvent({shopId: owner.shopId, eventHandle: next.views[0].eventHandle,
+      timestamp: "2026-11-23T12:00:00.000Z", publicationKey: receipt.digest, rowKey: row.rowKey,
+      attributes: {...row.dimensions, ...row.metrics}});
+    assert.equal(payload.attributes.campaign_group, firstLabel);
+    assert.throws(() => prepareShopifyReportEvent({shopId: owner.shopId, eventHandle: next.views[1].eventHandle,
+      timestamp: payload.timestamp, publicationKey: receipt.digest, rowKey: row.rowKey,
+      attributes: payload.attributes}), /FIELD_NOT_ALLOWED/);
+
+    const sent = [];
+    const publish = createInitialShopifyReportPublication({
+      database: db, now: () => baseTime, productCampaignGrouping: true,
+      cipher: createSourceEvidenceCipher({keys: new Map([[1, Buffer.alloc(32, 19)]]), activeVersion: 1, forbiddenKeys: []}),
+      resolveShopTimeZone: async () => "America/New_York",
+      async submit(event) { sent.push(event); return Response.json({success: true}, {status: 202}); },
+    });
+    const publishInput = {...input, stop() {}};
+    assert.equal(await publish(publishInput), true);
+    assert.equal(await publish(publishInput), true);
+    assert.equal(sent.length, 4);
+    assert.deepEqual(sent.map(event => event.attributes.campaign_group), [firstLabel, firstLabel, undefined, undefined]);
+
+    const sql = "select count(*)::int as count from analytics.shopify_product_campaign_labels";
+    assert.equal((await db.query(sql)).rows[0].count, 1);
+    const resolveSql = "select analytics.resolve_shopify_product_campaign_labels($1,$2,$3,$4,$5,$6) as result";
+    assert.equal((await db.query(resolveSql, [
+      owner.workspaceId, owner.installationId, "3", owner.shopId, "2029-11-24T05:00:00Z", "{}",
+    ])).rows[0].result, null);
+    const prune = "select analytics.prune_shopify_product_campaign_labels(10) as count";
+    assert.equal((await db.query(prune)).rows[0].count, 0);
+    await db.query("update analytics.shopify_product_campaign_labels set retain_until=statement_timestamp()-interval '1 second'");
+    assert.equal((await db.query(prune)).rows[0].count, 1);
+    await makeLoader()(input);
+    await db.query("delete from shopify.installations where id=1");
+    assert.equal((await db.query(sql)).rows[0].count, 0);
+  } finally { await db.close(); }
+});
+
 test("actual Dataset facts feed the first report snapshots in isolated PostgreSQL", {
   skip: pglitePath ? false : "Opt-in isolated replay uses external PGlite 0.3.14",
 }, async () => {

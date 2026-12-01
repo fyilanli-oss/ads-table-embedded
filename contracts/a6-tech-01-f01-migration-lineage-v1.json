@@ -1226,6 +1226,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261201213226",
+      "name": "eo06e_shopify_product_campaign_labels",
+      "file": "supabase/migrations/20261201213226_eo06e_shopify_product_campaign_labels.sql",
+      "created_with": "supabase@3.4.0 migration new eo06e_shopify_product_campaign_labels",
+      "repository_sql_sha256": "d484ec170982211077d42dd5b2032d1eb2e8d9ebc66524a7533dfcdaba9df2e9",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

@@ -10,7 +10,7 @@ const bindingFields = [
   "publicationKey", "retainUntil",
 ];
 const dimensions = new Set([
-  "product_name", "platform", "campaign", "channel", "interactivity", "interacted_channel",
+  "product_name", "platform", "campaign", "campaign_group", "channel", "interactivity", "interacted_channel",
   "contribution_role", "sales_role", "advertised_sku", "advertised_product", "sold_sku", "sold_product",
 ]);
 const metrics = ["ordered_quantity", "contributed_quantity", "sales_delta", "contribution_to_sales_amount"];

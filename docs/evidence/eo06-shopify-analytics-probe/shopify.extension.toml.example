@@ -631,6 +631,11 @@ label = "Campaign"
 type = "string"
 optional = false
 
+[extensions.events.dimensions.campaign_group]
+label = "Campaign group"
+type = "string"
+optional = true
+
 [extensions.events.dimensions.sales_delta]
 label = "Sales change"
 type = "int"

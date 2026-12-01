@@ -131,7 +131,7 @@ function verifiedProduct(products, id) {
 
 // Each verified native sale has one From entry. A second entry can only add
 // contribution; its identity remains stable across changes in labels or grouping.
-export function projectShopifyReportDataset(publication, {products = new Map()} = {}) {
+export function projectShopifyReportDataset(publication, {products = new Map(), productCampaignGroup} = {}) {
   const hold = reason => ({coverage: "held", reason});
   const platform = platforms.get(publication?.provider);
   if (!platform || !Array.isArray(publication.sales) || !Array.isArray(publication.placements) || !(products instanceof Map)) {
@@ -160,6 +160,9 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
     const sold = verifiedProduct(products, sale.soldProductId);
     const campaign = usableLabel(sale.campaignName) ? sale.campaignName : sale.campaignId;
     if (!usableLabel(campaign)) return hold("campaign_evidence_missing");
+    const group = productCampaignGroup?.(sale);
+    if (productCampaignGroup && !usableLabel(group)) return hold("campaign_group_unavailable");
+    const productGrouping = productCampaignGroup ? {campaign_group: group} : {};
     const channel = sale.channelResolution === "verified" && usableLabel(sale.channelId) ? sale.channelId : unknown;
     const common = {platform, campaign, channel, sales_role: role,
       advertised_product: advertised.title ?? sale.advertisedProductId ?? unknown, sold_product: sold.title ?? sale.soldProductId};
@@ -169,7 +172,7 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
       if (metrics.ordered_quantity === null || metrics.sales_delta === null) return hold("required_metric_unknown");
       const rowKey = sourcePayloadHash([sale.rowKey, from]);
       const dimensions = {...common, ...skuDimensions, contribution_role: from};
-      productRows.push({rowKey, dimensions: {...dimensions, product_name: sold.title ?? sale.soldProductId}, metrics});
+      productRows.push({rowKey, dimensions: {...dimensions, ...productGrouping, product_name: sold.title ?? sale.soldProductId}, metrics});
       channelRows.push({rowKey, dimensions: {...dimensions, ...relation}, metrics});
 
       if (role === "Cross Sell") {
@@ -177,7 +180,7 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
         const contribution = {...common, ...counterpart.skuDimensions, contribution_role: to};
         const contributionKey = sourcePayloadHash([sale.rowKey, to]);
         productRows.push({rowKey: contributionKey,
-          dimensions: {...contribution, product_name: advertised.title ?? sale.advertisedProductId}, metrics: counterpart.metrics});
+          dimensions: {...contribution, ...productGrouping, product_name: advertised.title ?? sale.advertisedProductId}, metrics: counterpart.metrics});
         if (relation !== noChannel) {
           channelRows.push({rowKey: contributionKey, dimensions: {...contribution, ...relation}, metrics: counterpart.metrics});
         }

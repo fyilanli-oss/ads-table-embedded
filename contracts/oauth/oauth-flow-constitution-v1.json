@@ -1866,7 +1866,8 @@
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
       "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql": "543a9d1a4ede058cf98f4307a104fe690f3f2b5aa35ab42c99eda44571737197",
       "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql": "8e80993cfda9ca535c4c548b0ae3e10829c2f2268b5fbf8bdd060c54c2db4a68",
-      "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql": "f166854ac859dcf35cf47540b5278da736954d817a821cc194fa89df55ef1445"
+      "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql": "f166854ac859dcf35cf47540b5278da736954d817a821cc194fa89df55ef1445",
+      "supabase/migrations/20261201213226_eo06e_shopify_product_campaign_labels.sql": "2b5743ade5b99d93d6b04265f30f6d1b3210b3084e4985a861a33a1e00b2d7bb"
     }
   },
   "revisions": [
@@ -6144,6 +6145,48 @@
         "tools/eo05-google-daily-timing-probe.mjs",
         "tools/eo05-shopify-mapping-timing-fixture.mjs",
         "tools/eo05b-dataset-storage-probe.mjs"
+      ]
+    },
+    {
+      "id": "eo06e-product-campaign-grouping-storage-2026-12-01",
+      "date": "2026-12-01",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner explicitly approved the Product-only grouping proof and preparation of the persistent campaign label, with Channel excluded. Separate owner instruction stopped Shopify operations; the repository contains preparation and isolated proof only."
+      },
+      "rationale": "Store the first label per installation and campaign identity. Supply only the Product projection on explicit opt-in and retain the label within its report horizon. Preserve the active transport and scope defaults.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/shopify-report-dataset-loader.test.js",
+        "tests/shopify-product-campaign-grouping-probe.test.js",
+        "tests/shopify-report-row.test.js",
+        "tests/shopify-report-event.test.js",
+        "tests/a6-tech-01-f01-migration-lineage.test.js",
+        "Repository Governance",
+        "F01 Database Integrity"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review",
+        "separate_shopify_development_release_and_graph_acceptance"
+      ],
+      "official_checked_at": "2026-12-01",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-events/latest",
+        "https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions",
+        "https://supabase.com/docs/guides/local-development/database-migrations"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261201213226_eo06e_shopify_product_campaign_labels.sql"
       ]
     }
   ],

@@ -39,6 +39,20 @@ CI konuşma onayını doğrulayamaz; PR review ve platform bypass sınırı anay
 
 ## Zorunlu başlangıç kapısı
 
+### Geliştirmeden önce izinleri ürün sahibine bildir (1 Aralık 2026)
+
+Her geliştirmede kod, test veya uygulama değişikliğine başlamadan önce ilgili izinleri
+ürün sahibine açıkça bildir. Her gerekli izin için yetkiyi **kimin kime verdiğini**
+(sağlayıcı, mağaza sahibi/kullanıcı veya AdsTable ürün sahibi), kapsamın tam adını,
+hangi işlem ve ortam için gerektiğini (Development/canlı), mevcut durumunu ve izin
+verilmezse kullanıcının hangi işlevi kullanamayacağını belirt. Sağlayıcı incelemesi
+ile kullanıcı onayını ayrı göster. Yeni izin gerekmiyorsa bunu açıkça söyle.
+
+Ön incelemede gereksinim belirsizse bunu belirt ve etkilenen geliştirmeye başlamadan
+önce doğrula. İzin gereksinimi veya kapsamı sonradan değişirse etkilenen işi durdur,
+yeni gereksinimi ve sonucunu bildir ve gereken açık onayı al. Mevcut OAuth, ham kayıt,
+canlı işlem, merge ve yayın onay sınırları geçerlidir.
+
 1. Dış provider, platform, API, framework veya kütüphane işi başlamadan önce ilgili tarafın güncel resmî dokümantasyonu okunur; kaynak ve kontrol tarihi kullanıcıya bildirilir.
 2. İş başında GitHub Connector erişimi, uzak `main`, görev branch'i ve yerel envanter ayrı ayrı doğrulanır.
 3. GitHub Connector veya zorunlu yetki geçmiyorsa implementasyon başlamaz; web editörü, yerel Git onarımı, GCM/ACL değişikliği, process/servis/VM restart fallback'i kullanılmaz.

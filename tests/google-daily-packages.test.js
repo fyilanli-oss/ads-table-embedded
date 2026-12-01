@@ -176,7 +176,7 @@ test("the SQL source fixture retains intact large native pages for exactly 1000 
 
 for(const mode of ["success","lost_publish","bad_readback","lost_finish"]){
  test("Google first-day handoff uses all packages and one receipt: "+mode,async()=>{
-  const f=await datasetSourceBindingFixture("google_ads",{googleProducts:100});let receipt;const packages=[];let commits=0,rollbacks=0;
+  const f=await datasetSourceBindingFixture("google_ads",{googleProducts:100});let receipt;const packages=[];let commits=0,rollbacks=0,captures=0;
   f.database.transaction=async run=>{try{const x=await run(f.database);commits++;return x;}catch(e){rollbacks++;throw e;}};
   for(const e of f.envelopes.values())Object.assign(e.receipt.manifest.googleDatasetRead,{observedAt:new Date(Date.now()-1000).toISOString(),completedAt:new Date(Date.now()-500).toISOString()});
   f.hooks.query=(sql,args)=>{
@@ -184,14 +184,16 @@ for(const mode of ["success","lost_publish","bad_readback","lost_finish"]){
    if(sql===PUBLISH){if(mode==="lost_publish")throw Error("lost");const c=JSON.parse(args[1]);receipt={version:"google-daily-receipt-v1",status:"consumed",comparison:"matched",consumerReceipt:true,checkpointAdvanced:true,
     operationId:args[3],rowCount:201,revision:1,jobId:c.sourceContext.job_id,fence:c.sourceContext.fence,businessDate:c.businessDate,timeZone:c.timeZone,packages,batchIds:c.batchIds,digest:"a".repeat(64)};return {rows:[{result:receipt}]};}
    if(sql===INSPECT)return {rows:[{result:{...receipt,...mode==="bad_readback"?{digest:"b".repeat(64)}:{}}}]};
-   if(sql===FINISH){if(mode==="lost_finish")throw Error("lost");return {rows:[{result:true}]};}
+   if(sql===FINISH){assert.equal(captures,1);if(mode==="lost_finish")throw Error("lost");return {rows:[{result:true}]};}
   };
-  const options={...f,scheduled:true,googleDailyPackages:true,expectedRevision:0,admittedScope:{jobId:"synthetic-binding-job",fence:"1",from:"2026-11-01",to:"2026-11-01"}};
+  const options={...f,scheduled:true,googleDailyPackages:true,expectedRevision:0,admittedScope:{jobId:"synthetic-binding-job",fence:"1",from:"2026-11-01",to:"2026-11-01"},
+    saveInitialShopifyReport: async ({receipt: captured})=>{captures++;assert.deepEqual(captured,receipt);return true;}};
   if(mode==="success"){const r=await reconcileStoredDatasetSources(options);assert.equal(r.jobCompleted,true);assert.equal(r.rowsStored,201);assert.deepEqual(packages.map(p=>p.rowCount),[200,1]);assert.equal(commits,1);}
   else await assert.rejects(reconcileStoredDatasetSources(options),/UNCONFIRMED/);
   assert.equal(f.queries.filter(s=>s===PUBLISH).length,1);
   assert.equal(f.queries.filter(s=>s===INSPECT).length,mode==="lost_publish"?0:1);
   assert.equal(f.queries.filter(s=>s===FINISH).length,["success","lost_finish"].includes(mode)?1:0);
+  assert.equal(captures,["success","lost_finish"].includes(mode)?1:0);
   assert.equal(rollbacks,mode==="lost_publish"?1:0);
  });
 }

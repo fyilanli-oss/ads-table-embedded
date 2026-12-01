@@ -1196,6 +1196,36 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261130193237",
+      "name": "eo06e_shopify_report_delivery_ledger",
+      "file": "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql",
+      "created_with": "supabase@3.4.0 migration new eo06e_shopify_report_delivery_ledger",
+      "repository_sql_sha256": "6515ba1bf6f6ab7547daa0172decc6434802622a43b6f76b7f0178a1955ab91c",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261130205325",
+      "name": "eo06e_shopify_report_snapshot_storage",
+      "file": "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql",
+      "created_with": "supabase@3.4.0 migration new eo06e_shopify_report_snapshot_storage",
+      "repository_sql_sha256": "244ec20363ec5770101d6bf278eec808cd5c20860e5e77309c2f3c799e5c062c",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261130212322",
+      "name": "eo06e_shopify_report_dataset_read",
+      "file": "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql",
+      "created_with": "supabase@3.4.0 migration new eo06e_shopify_report_dataset_read",
+      "repository_sql_sha256": "f9415c3505e3dfdfb8f0ad7869b4925eb3d5cc776ced82877d2a6289c6219618",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

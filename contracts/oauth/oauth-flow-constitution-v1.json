@@ -1287,7 +1287,7 @@
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
       ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
-      "AGENTS.md": "01ef3b2e4fd58cb77b30b030a87562b0436986e200bc342f77f929b34eb19d51",
+      "AGENTS.md": "70d673a7d27bb947102138022d9c0c2cd399cd72ee4471f9be55028d83a6e1f2",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
       "app/components/permission-provider-disconnect.tsx": "0e411efebfd74636308fb4f95b91cb884d5ad8eee93d91eedf2861d8aae4943e",
@@ -1300,7 +1300,7 @@
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
       "app/lib/database/dataset-postgres.server.js": "2b5adabb3c0ab3adb2d981d48ed2f50810991ee16181eb31e949f6d7f815d056",
-      "app/lib/database/dataset-reconciliation.server.js": "fdf996752abae3377030bd5e2417dd7eedad4c604612ce406afff34ccec34132",
+      "app/lib/database/dataset-reconciliation.server.js": "4efe5a9999568b8d13aa1e79ce265b7f4c3f7ec7be0d746186f8b2f04a19836f",
       "app/lib/database/dataset-retention.server.js": "16ac5cef4b05ba9ee2f1fb8b961fcca04361f5070a308331d8e57c443e265584",
       "app/lib/database/dataset-rpc.server.js": "a2ac3b46dc6e0d11fc8bef53a98e809df17b89f58d61a47b48a681e556a29055",
       "app/lib/database/dataset-source-binding.server.js": "755b72bb1204467530b49a6ba604157bf3fb33053b12a1cd55ecbcba3f8ee3e9",
@@ -1506,7 +1506,7 @@
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
       "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
-      "app/lib/refresh/preflight-bridge.server.js": "51543bd3dbe5e964851c85bddc61529dc60dad165e5f44d7c6dbc6f7016e3c05",
+      "app/lib/refresh/preflight-bridge.server.js": "6335412878a7e8b88bac8d3405fda63699dabb296186f28d4447349686055591",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
@@ -1515,7 +1515,7 @@
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
       "app/lib/refresh/quota-scope-resolver.server.js": "ff38b878371213d4ba5047b8bcd0005f75342e9c178281df72f85505fd13507f",
       "app/lib/refresh/quota-work-wait.server.js": "241ae261ce805bf76fe4c2f027969bbc67be6cf774f511201fb2381308f2cfcd",
-      "app/lib/refresh/scheduled-queue-check.server.js": "707db17a7cff9a76a80a921924dfbb873b09c8c1af0ed0b8826d13eec8d7e0cb",
+      "app/lib/refresh/scheduled-queue-check.server.js": "ad098a3e78f3d1a2f1e06636e930158b7a61d2829932f38c79ad8f882a521eb1",
       "app/lib/refresh/setup-proof-review.server.js": "4f2c59b4b72c791b944c3bb040fa1531eae96b91ba78b49e92aef2c952aeae91",
       "app/lib/refresh/shared-quota.server.js": "105a4f5ed3413395701e7f0246557b53de984be0cd68ba43f2225eaf3389852d",
       "app/lib/refresh/shopify-admin-identity-quota.server.js": "84e33743b3f8b9a8fc7514ab418b3283746470ebb935ef1d566abad4d1655537",
@@ -1600,12 +1600,12 @@
       "app/routes/settings.provider-live-evidence.ts": "89fbcb7087fc480fefba708bbc730146f1ba41af48d98f1b0a10fe1427120495",
       "app/routes/webhooks.shopify.tsx": "eac0ea30fcca28d6bba3c11105a5c4fda7778d1398c23f21fcb02f717d8bd056",
       "app/shopify.server.ts": "cc5959867dd5c413b222d51c4aad7d9a39c7c3d15e590aada86a1ddfefdc6fad",
-      "contracts/a6-eo-implementation-master-v1.json": "05a5ed0601530382cc5608f33507338d775d1bd5bb450b32272c491fac042ba3",
+      "contracts/a6-eo-implementation-master-v1.json": "b774096721fcaddfa2e701696cb049216f0484436d9f6c1034fcbea8a92b05c1",
       "contracts/eo-05-oauth-setup-permission-policy-v1.json": "c1914f91011464d3b16b4b0a7710e49878ce6dbb57427e3d0f7c68d9ec4ec681",
       "contracts/eo-05-permission-explanation-design-v1.json": "ad4753b9ad4a6becd14764b7b33fb917f0cc491ad774cc1f1fe9053c5f189f35",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "docs/EO_05_STEP07_SETTINGS_CORRECTIONS_BRIEF.md": "c602fd4d7760e8f32c109e1f0456907c739c12906d71becf88476cad2007d6a1",
-      "docs/EXECUTION_PLAN.md": "cab5c2d448b8d173f0cbb985d79edc46246e6312c0f19644937d1d9a3e1b7b5d",
+      "docs/EXECUTION_PLAN.md": "2a9ac897562fc8de521c6b3a9efa8e478a73c82a3953d712ced033fd0517999d",
       "docs/OAUTH_FLOW_CONSTITUTION.md": "74d7a8f327a9558712c3ac8bb54a6633fff7a7e2045405d236d35f265d124b28",
       "docs/templates/SHOPIFY_EMBEDDED_UI_TASK_TEMPLATE.md": "49e253b08959faa9f0b2bf208ed5eb6d3c078a0ddf9097e667a9bf1483dc7350",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
@@ -1863,7 +1863,10 @@
       "tools/sql/eo05-privacy-source-role-install.sql": "a2e8a8cc6ce37be9d2c84e34b3a1a8614b194c348c6af72e7385d5c5bafdf6f5",
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
-      "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4"
+      "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
+      "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql": "543a9d1a4ede058cf98f4307a104fe690f3f2b5aa35ab42c99eda44571737197",
+      "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql": "8e80993cfda9ca535c4c548b0ae3e10829c2f2268b5fbf8bdd060c54c2db4a68",
+      "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql": "f166854ac859dcf35cf47540b5278da736954d817a821cc194fa89df55ef1445"
     }
   },
   "revisions": [
@@ -6074,6 +6077,68 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "docs/EXECUTION_PLAN.md",
         "tests/eo-01c-preview-shell.test.js"
+      ]
+    },
+    {
+      "id": "eo06e-shopify-first-publication-integration-2026-12-01",
+      "date": "2026-12-01",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner explicitly approved combining the existing report drafts on one branch and verifying the first Shopify report publication from scheduled queue to job closure with isolated data and simulated Shopify replies."
+      },
+      "rationale": "Connect the exact Dataset reader, projection, encrypted snapshot and single-claim sender in one trusted worker composition. Carry the prior documentation and tested correction code with the existing open live acceptance gate. No production transport, credentials, permissions, workflow release or database application.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/shopify-report-dataset-loader.test.js",
+        "tests/shopify-report-delivery-rehearsal.test.js",
+        "tests/shopify-report-snapshot-storage.test.js",
+        "tests/dataset-reconciliation.test.js",
+        "tests/google-daily-timing-probe.test.js",
+        "Repository Governance",
+        "F01 Database Integrity"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-01",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-events/latest",
+        "https://www.postgresql.org/docs/17/tutorial-transactions.html"
+      ],
+      "synthetic_evidence": "93 focused checks passed with PGlite 17.5. Real scheduled code with a simulated queue store and Dataset publish/finish receipts used actual report migrations and encrypted storage; Product and Channel delivered on 202; repeat had zero sends; 429 stopped before second report and closure.",
+      "carried_drafts": [
+        425,
+        426,
+        427,
+        428,
+        429,
+        430,
+        431,
+        432,
+        433,
+        434
+      ],
+      "changed_paths": [
+        "AGENTS.md",
+        "app/lib/database/dataset-reconciliation.server.js",
+        "app/lib/refresh/preflight-bridge.server.js",
+        "app/lib/refresh/scheduled-queue-check.server.js",
+        "contracts/a6-eo-implementation-master-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "docs/EXECUTION_PLAN.md",
+        "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql",
+        "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql",
+        "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql"
       ]
     }
   ],

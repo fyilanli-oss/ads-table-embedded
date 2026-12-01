@@ -1,0 +1,17 @@
+FROM app_events
+SHOW event."adstable-1".ecosystem_channel_level_full_probe.channel_level_full_sales AS sales_from,
+  event."adstable-1".ecosystem_channel_level_full_probe.channel_level_full_contribution_to AS sales_to,
+  (sales_from + sales_to) AS breakdown_amount
+GROUP BY event."adstable-1".ecosystem_channel_level_full_probe.channel,
+  event."adstable-1".ecosystem_channel_level_full_probe.advertised_product,
+  event."adstable-1".ecosystem_channel_level_full_probe.sold_product
+  WITH GROUP_TOTALS, TOTALS, PERCENT_CHANGE, CURRENCY 'TRY'
+DURING yesterday
+COMPARE TO previous_period
+ORDER BY sales_from__event_adstable_sub_1_ecosystem_channel_level_full_probe_channel_totals DESC,
+  sales_from__event_adstable_sub_1_ecosystem_channel_level_full_probe_channel_event_adstable_sub_1_ecosystem_channel_level_full_probe_advertised_product_totals DESC,
+  sales_from DESC,
+  event."adstable-1".ecosystem_channel_level_full_probe.channel ASC,
+  event."adstable-1".ecosystem_channel_level_full_probe.advertised_product ASC,
+  event."adstable-1".ecosystem_channel_level_full_probe.sold_product ASC
+VISUALIZE sales_from TYPE horizontal_bar MAX 10

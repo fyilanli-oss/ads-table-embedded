@@ -853,7 +853,7 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
     ledger.phaseAt("handoff");return {kind:"complete",payload:{batchCount:batches.length}};
    },validatePage:({payload})=>({complete:payload.batchCount>=2,rows:[]}),
    async loadDatasetInputs({deadlineAt}){ledger.phaseAt("reportPreparation");
-    if(dailyReport&&mapping)await mapping.seedGoogleDailyReportLinks({batches,deadlineAt});
+    if(dailyReport&&mapping)await mapping.seedGoogleDailyReportLinks({batches,deadlineAt,includeAdvertised:Boolean(shopifyPublicationProof)});
     return {owner,batches,cipher,expectedRevision:0,googleDailyPackages:true,
       ...(mapping&&!dailyReport?{bindSyntheticMappings:mapping.bindSyntheticMappings}:{})};}
   }});

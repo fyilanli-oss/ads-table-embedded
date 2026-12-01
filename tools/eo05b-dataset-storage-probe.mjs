@@ -99,11 +99,11 @@ async function shopifyFirstPublicationProbe(client, responseStatus) {
         const {rows: [job]} = await client.query("select status from operations.refresh_runs where workspace_id=$1 and job_id=$2",
           [owner.workspaceId, claimId]);
         assert.equal(job.status, received ? "completed" : "running");
-        const {rows: [fact]} = await client.query(`select f.business_date::text day, f.sales_quantity=2 quantity,
+        const {rows: [fact]} = await client.query(`select f.business_date::text as business_date, f.sales_quantity=2 quantity,
           f.sales_value=100 amount, f.source_currency currency, b.handoff_state handoff
           from analytics.cpd_product_sales_facts f join evidence.source_batches b on b.id=f.source_batch_id
           where f.workspace_id=$1`, [owner.workspaceId]);
-        assert.deepEqual(fact, {day, quantity: true, amount: true, currency: "TRY", handoff: "consumed"});
+        assert.deepEqual(fact, {business_date: day, quantity: true, amount: true, currency: "TRY", handoff: "consumed"});
         const reports = received ? ["product", "channel"] : ["product"];
         assert.deepEqual(sends.map(({payload}) => payload.event_handle.split("_")[1]), reports);
         for (const [index, {payload, state}] of sends.entries()) {

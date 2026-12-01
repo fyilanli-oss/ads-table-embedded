@@ -1300,7 +1300,7 @@
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
       "app/lib/database/dataset-postgres.server.js": "2b5adabb3c0ab3adb2d981d48ed2f50810991ee16181eb31e949f6d7f815d056",
-      "app/lib/database/dataset-reconciliation.server.js": "43c182697c3577ba6cc2bf87945f034e91b7e6c0b82d3ca4f20e366d428db4f4",
+      "app/lib/database/dataset-reconciliation.server.js": "4efe5a9999568b8d13aa1e79ce265b7f4c3f7ec7be0d746186f8b2f04a19836f",
       "app/lib/database/dataset-retention.server.js": "16ac5cef4b05ba9ee2f1fb8b961fcca04361f5070a308331d8e57c443e265584",
       "app/lib/database/dataset-rpc.server.js": "a2ac3b46dc6e0d11fc8bef53a98e809df17b89f58d61a47b48a681e556a29055",
       "app/lib/database/dataset-source-binding.server.js": "755b72bb1204467530b49a6ba604157bf3fb33053b12a1cd55ecbcba3f8ee3e9",
@@ -1506,7 +1506,7 @@
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
       "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
-      "app/lib/refresh/preflight-bridge.server.js": "86145efd28a81fa0f1afb00c7ef1fe42eae6e12db0cb7a1985014429dd6a6991",
+      "app/lib/refresh/preflight-bridge.server.js": "6335412878a7e8b88bac8d3405fda63699dabb296186f28d4447349686055591",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
@@ -1515,7 +1515,7 @@
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
       "app/lib/refresh/quota-scope-resolver.server.js": "ff38b878371213d4ba5047b8bcd0005f75342e9c178281df72f85505fd13507f",
       "app/lib/refresh/quota-work-wait.server.js": "241ae261ce805bf76fe4c2f027969bbc67be6cf774f511201fb2381308f2cfcd",
-      "app/lib/refresh/scheduled-queue-check.server.js": "785fb332f2b99bcd85d6da69e271ecfcfba48df7fed4f39d6f76332f59677b9f",
+      "app/lib/refresh/scheduled-queue-check.server.js": "ad098a3e78f3d1a2f1e06636e930158b7a61d2829932f38c79ad8f882a521eb1",
       "app/lib/refresh/setup-proof-review.server.js": "4f2c59b4b72c791b944c3bb040fa1531eae96b91ba78b49e92aef2c952aeae91",
       "app/lib/refresh/shared-quota.server.js": "105a4f5ed3413395701e7f0246557b53de984be0cd68ba43f2225eaf3389852d",
       "app/lib/refresh/shopify-admin-identity-quota.server.js": "84e33743b3f8b9a8fc7514ab418b3283746470ebb935ef1d566abad4d1655537",
@@ -6127,6 +6127,16 @@
             "https://www.postgresql.org/docs/17/functions-conditional.html"
           ],
           "synthetic_evidence": "Isolated PostgreSQL 17 ran both draft migrations, both encrypted snapshots and the real dispatcher for five supported receipt shapes and both reports. Ten receipts were recorded, zero duplicates sent on repeat, and simulated 429 stopped before the second report; no visibility was claimed."
+        },
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner explicitly approved binding seventh-day corrections to refresh and verifying a 100 to 80 TRY change, no-change and uncertain outcomes in isolation.",
+          "scope": "After exact revision-two Dataset readback and with a confirmed previous report, compute both report diffs from verified inputs, send only differences through the same receipt ledger on the original day, and hold the job when evidence or delivery is uncertain. No live Shopify, OAuth, database apply, configuration, publish or merge.",
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://shopify.dev/docs/api/app-events/latest",
+            "https://shopify.dev/docs/apps/build/app-events/analytics"
+          ]
         }
       ]
     }

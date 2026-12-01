@@ -76,13 +76,15 @@ export function prepareDailyDatasetPackages({owner,rows,policy,operationId,now,c
  * The scheduled path completes its job only after the known write and readback. */
 export async function reconcileStoredDatasetSources({database, cipher, owner, batches, limits, expectedRevision,
   operationId = randomUUID(), fxResolver, now = Date.now, signal, admittedScope, scheduled = false, googleDailyPackages = false,
-  saveInitialShopifyReport}) {
+  saveInitialShopifyReport, deliverShopifyReportCorrection}) {
   batches = structuredClone(batches); limits = structuredClone(limits);
   admittedScope = structuredClone(admittedScope);
   const bound = sourceStoreOwner(owner);
   if (!uuid(operationId) || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || expectedRevision > 999999999
     || typeof scheduled !== "boolean" || (scheduled && !admittedScope)
-    || saveInitialShopifyReport !== undefined && (!scheduled || typeof saveInitialShopifyReport !== "function")) fail("INPUT_INVALID");
+    || saveInitialShopifyReport !== undefined && (!scheduled || typeof saveInitialShopifyReport !== "function")
+    || deliverShopifyReportCorrection !== undefined && (!scheduled || expectedRevision !== 1
+      || typeof deliverShopifyReportCorrection !== "function")) fail("INPUT_INVALID");
   const stop = () => {if (signal?.aborted || now() >= limits.deadlineAt) fail("STOPPED");};
   stop();
   const source = await readStoredDatasetSources({database, cipher, owner: bound, batches, limits, now, signal});
@@ -119,19 +121,20 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
     sourceContext: source.datasets[0].sourceContext, sources: source.datasets.flatMap(d => d.pages.map(p => p.ref)),
     batchIds: source.datasets.flatMap(d => (d.packageReceipts ?? [d.receipt]).map(receipt=>receipt.batchId)),
     startedAt: clocks.map(c => c.started).sort()[0], completedAt: clocks.map(c => c.completed).sort().at(-1)};
-  const captureFirst = saveInitialShopifyReport && expectedRevision === 0 ? async receipt => {
+  const reportDelivery = expectedRevision === 0 ? saveInitialShopifyReport : deliverShopifyReportCorrection;
+  const afterReadback = reportDelivery ? async receipt => {
     stop();
-    if (receipt.revision !== 1 || receipt.businessDate !== context.businessDate || receipt.timeZone !== context.timeZone
+    if (receipt.revision !== expectedRevision + 1 || receipt.businessDate !== context.businessDate || receipt.timeZone !== context.timeZone
       || canonicalSourceJson(receipt.batchIds ?? null) !== canonicalSourceJson(context.batchIds)
       || typeof receipt.digest !== "string" || !/^[0-9a-f]{64}$/.test(receipt.digest)) fail("READBACK_UNCONFIRMED");
     const {workspaceId, installationId, generation, shopId, provider, connectionId, accountId} = bound;
     try {
-      if (await saveInitialShopifyReport({
+      if (await reportDelivery({
         owner: Object.freeze({workspaceId, installationId, generation, shopId, provider, connectionId, accountId}),
         receipt: freezeMaturity(structuredClone(receipt)), deadlineAt: limits.deadlineAt, stop,
       }) !== true) fail("SHOPIFY_SNAPSHOT_UNCONFIRMED");
     } catch (error) {
-      if (error?.message === "SHOPIFY_INITIAL_REPORT_DELIVERY_UNCONFIRMED") fail("SHOPIFY_DELIVERY_UNCONFIRMED");
+      if (expectedRevision === 1 || error?.message === "SHOPIFY_INITIAL_REPORT_DELIVERY_UNCONFIRMED") fail("SHOPIFY_DELIVERY_UNCONFIRMED");
       fail("SHOPIFY_SNAPSHOT_UNCONFIRMED");
     }
     stop();
@@ -140,7 +143,7 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
   if (dailyPackages || googleDaily || klaviyoRevision) {
     const prepareWrites=()=>prepareDailyDatasetPackages({owner:bound,rows:projection.rows,policy,operationId,
       now:new Date(now()).toISOString(),context,maxPackages:20});
-    const commit={database,owner:bound,context,operationId,deadlineAt:limits.deadlineAt,admittedScope,stop,captureFirst};
+    const commit={database,owner:bound,context,operationId,deadlineAt:limits.deadlineAt,admittedScope,stop,afterReadback};
     const bindMappings=googleDaily && source.datasets.some(dataset=>dataset.read.reportPlan===GOOGLE_DAILY_PRODUCT_REPORT_PLAN);
     const receipt=googleDaily
       ? await commitScheduledGoogleDailyReport({...commit,prepareWrites, writes:bindMappings?null:prepareWrites(),rows:projection.rows,cipher,now})
@@ -173,7 +176,7 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
   if (scheduled) {
     stop();
     if (typeof receipt.digest !== "string" || !/^[0-9a-f]{64}$/.test(receipt.digest)) fail("READBACK_UNCONFIRMED");
-    if (captureFirst) await captureFirst(receipt);
+    if (afterReadback) await afterReadback(receipt);
     let finished;
     try {
       finished = (await database.query(SCHEDULED_DATASET_FINISH_SQL, [JSON.stringify(bound), admittedScope.jobId,
@@ -188,7 +191,7 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
   confirmed.set(result, bound); return result;
 }
 
-async function commitScheduledKlaviyoDailyReport({database,owner,writes,context,operationId,deadlineAt,admittedScope,stop,captureFirst}) {
+async function commitScheduledKlaviyoDailyReport({database,owner,writes,context,operationId,deadlineAt,admittedScope,stop,afterReadback}) {
   const ownerJson=JSON.stringify(owner),contextJson=JSON.stringify(context),deadline=new Date(deadlineAt).toISOString();
   const packages=writes.map((write,ordinal)=>({ordinal,rowCount:write.rows.length,digest:sourcePayloadHash({write,context})}));
   const rowCount=packages.reduce((sum,part)=>sum+part.rowCount,0);
@@ -222,7 +225,7 @@ async function commitScheduledKlaviyoDailyReport({database,owner,writes,context,
   const readback=(await database.query(KLAVIYO_DAILY_INSPECT_SQL,[ownerJson,operationId])).rows?.[0]?.result;
   if (canonicalSourceJson(readback??null)!==canonicalSourceJson(receipt)) fail("READBACK_UNCONFIRMED");
   stop();
-  if (captureFirst) await captureFirst(receipt);
+  if (afterReadback) await afterReadback(receipt);
   let finished;
   try {
     finished=(await database.query(KLAVIYO_DAILY_FINISH_SQL,[ownerJson,admittedScope.jobId,admittedScope.fence,operationId,receipt.digest])).rows?.[0]?.result;
@@ -249,7 +252,7 @@ export function datasetConsumptionMatches(receipt, owner, businessDate, timeZone
     && receipt.businessDate === businessDate && receipt.timeZone === timeZone;
 }
 
-async function commitScheduledGoogleDailyReport({database,owner,prepareWrites,writes,rows,cipher,now,context,operationId,deadlineAt,admittedScope,stop,captureFirst}) {
+async function commitScheduledGoogleDailyReport({database,owner,prepareWrites,writes,rows,cipher,now,context,operationId,deadlineAt,admittedScope,stop,afterReadback}) {
   const ownerJson=JSON.stringify(owner),contextJson=JSON.stringify(context),deadline=new Date(deadlineAt).toISOString();
   let receipt;
   try {
@@ -289,7 +292,7 @@ async function commitScheduledGoogleDailyReport({database,owner,prepareWrites,wr
   const readback=(await database.query(GOOGLE_DAILY_INSPECT_SQL,[ownerJson,operationId])).rows?.[0]?.result;
   if (canonicalSourceJson(readback??null)!==canonicalSourceJson(receipt)) fail("READBACK_UNCONFIRMED");
   stop();
-  if (captureFirst) await captureFirst(receipt);
+  if (afterReadback) await afterReadback(receipt);
   let finished;
   try {
     finished=(await database.query(GOOGLE_DAILY_FINISH_SQL,[ownerJson,admittedScope.jobId,admittedScope.fence,operationId,receipt.digest])).rows?.[0]?.result;

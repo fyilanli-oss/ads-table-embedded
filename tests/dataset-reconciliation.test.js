@@ -174,7 +174,12 @@ for (const nonempty of [true,false]) test(`scheduled Klaviyo revision uses one r
     return read(sql,args);
   };
   const input={...f,scheduled:true,expectedRevision:1,admittedScope:{jobId,fence,...window},
-    saveInitialShopifyReport: async () => { assert.fail("historical work cannot save an initial publication"); }};
+    saveInitialShopifyReport: async () => { assert.fail("historical work cannot save an initial publication"); },
+    deliverShopifyReportCorrection: async ({receipt: verified}) => {
+      assert.deepEqual(verified, receipt);
+      calls.push("deliver");
+      return true;
+    }};
   if (!nonempty) {
     await assert.rejects(reconcileStoredDatasetSources({...input,batches:f.batches.slice(0,-1)}),/DATASET_PROJECTION_DATASET_MISSING/);
     assert.deepEqual(calls,[]);
@@ -182,7 +187,13 @@ for (const nonempty of [true,false]) test(`scheduled Klaviyo revision uses one r
   const result=await reconcileStoredDatasetSources(input);
   assert.equal(result.jobCompleted,true);
   assert.equal(f.request(),undefined);
-  assert.deepEqual(calls,["stage","publish","inspect","finish"]);
+  assert.deepEqual(calls,["stage","publish","inspect","deliver","finish"]);
+  calls.length = 0;
+  await assert.rejects(reconcileStoredDatasetSources({...input, async deliverShopifyReportCorrection() {
+    calls.push("deliver");
+    return false;
+  }}), /SHOPIFY_DELIVERY_UNCONFIRMED/);
+  assert.deepEqual(calls,["stage","publish","inspect","deliver"]);
 });
 
 for (const provider of ["google_ads", "klaviyo"]) test(`${provider} synthetic report binds a verified Shopify mapping at the Dataset write seam`, async () => {

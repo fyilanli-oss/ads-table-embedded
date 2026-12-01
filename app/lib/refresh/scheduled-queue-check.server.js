@@ -31,9 +31,9 @@ export async function runScheduledRefreshCheck({store,generation,work}) {
   if(interruptions.status!=="reviewed") return {status:"queue_checked",queue,interruptions,work:{status:"not_configured"}};
   // Explicitly pick inputs. A work object cannot replace the store or inject a dispatch callback.
   try {
-    const {buildWorkPlan,buildHistoricalWorkPlan,entitlementVerifier,readPage,validatePage,now,loadDatasetInputs,saveInitialShopifyReport}=work;
+    const {buildWorkPlan,buildHistoricalWorkPlan,entitlementVerifier,readPage,validatePage,now,loadDatasetInputs,saveInitialShopifyReport,deliverShopifyReportCorrection}=work;
     return {status:"queue_checked",queue,interruptions,work:await dispatchRefreshPreflight({
-      store,buildWorkPlan,buildHistoricalWorkPlan,entitlementVerifier,readPage,validatePage,now,loadDatasetInputs,saveInitialShopifyReport})};
+      store,buildWorkPlan,buildHistoricalWorkPlan,entitlementVerifier,readPage,validatePage,now,loadDatasetInputs,saveInitialShopifyReport,deliverShopifyReportCorrection})};
   } catch {
     return {status:"queue_checked",queue,work:{status:"needs_attention",reason:"work_policy_invalid"}};
   }

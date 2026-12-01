@@ -134,11 +134,13 @@ test("actual Dataset facts feed the first report snapshots in isolated PostgreSQ
   const db = new PGlite();
   try {
     const [{createInitialShopifyReportSnapshotWriter}, {createShopifyReportSnapshotRepository},
-      {prepareShopifyReportPublicationSnapshot, readShopifyReportPublicationSnapshot}, {toShopifyReportRow}] = await Promise.all([
+      {prepareShopifyReportPublicationSnapshot, readShopifyReportPublicationSnapshot}, {projectShopifyReportDataset},
+      {prepareShopifyReportEvent}] = await Promise.all([
       draftModule("01c0061", "shopify-initial-report-snapshot-writer.server.js"),
       draftModule("f253636", "shopify-report-snapshot-repository.server.js"),
       draftModule("9b6f315", "shopify-report-publication-snapshot.server.js"),
-      draftModule("beb7a51", "shopify-report-row.server.js"),
+      draftModule("ad2df810c574a049437e3db84f5bfcc070742b5a", "shopify-report-row.server.js"),
+      draftModule("5bce4fc62d2f675545450a070a1e11e6c1ad4a4b", "shopify-report-event.server.js"),
     ]);
     await seed(db);
     let projections = 0;
@@ -150,19 +152,7 @@ test("actual Dataset facts feed the first report snapshots in isolated PostgreSQ
       assert.equal(sale.salesValue, "100.00");
       assert.equal(sale.soldProductId, publication.placements[0].productId);
       assert.equal(sale.channelId, publication.placements[0].channelId);
-      // This fixture proves the reader-to-writer handoff for one approved example.
-      const {advertised_sku, sold_sku, ...metrics} = toShopifyReportRow(sale, {
-        direction: "Contribution From", currency: "TRY", minorUnitDigits: 2,
-      });
-      const dimensions = {campaign: sale.campaignName, advertised_product: sale.advertisedProductId,
-        sold_product: sale.soldProductId, contribution_role: "Contribution From", sales_role: "Cross Sell",
-        platform: "Google", channel: sale.channelId, advertised_sku, sold_sku};
-      const product = {rowKey: sale.rowKey, dimensions, metrics};
-      const channel = {...product, dimensions: {...dimensions, interactivity: "Same Channel", interacted_channel: "This Channel"}};
-      return {coverage: "complete", currency: "TRY", views: [
-        {eventHandle: "adstable-1.ecosystem_product_sku_probe", rows: [product]},
-        {eventHandle: "adstable-1.ecosystem_channel_sku_probe", rows: [channel]},
-      ]};
+      return projectShopifyReportDataset(publication);
     }});
     const cipher = createSourceEvidenceCipher({keys: new Map([[1, Buffer.alloc(32, 19)]]), activeVersion: 1, forbiddenKeys: []});
     const repository = createShopifyReportSnapshotRepository(db);
@@ -184,8 +174,19 @@ test("actual Dataset facts feed the first report snapshots in isolated PostgreSQ
       const snapshot = await repository.load(binding, digest);
       const version = readShopifyReportPublicationSnapshot({publication: {...binding, coverage: "complete"},
         expectedDigest: digest, snapshot, cipher, now: "2026-11-30T05:00:00.000Z"});
-      assert.equal(version.rows[0].metrics.sales_delta, 10000);
-      assert.equal(version.rows[0].metrics.ordered_quantity, 1);
+      assert.equal(version.rows.length, 2);
+      const byDirection = new Map(version.rows.map(row => [row.dimensions.contribution_role, row]));
+      assert.equal(byDirection.get("Contribution From").metrics.sales_delta, 10000);
+      assert.equal(byDirection.get("Contribution From").metrics.ordered_quantity, 1);
+      assert.equal(byDirection.get("Contribution To").metrics.sales_delta, 0);
+      assert.equal(byDirection.get("Contribution To").metrics.contribution_to_sales_amount, 10000);
+      for (const row of version.rows) {
+        const {payload} = prepareShopifyReportEvent({
+          shopId: binding.shopId, eventHandle: binding.eventHandle, publicationKey: binding.publicationKey,
+          timestamp: `${binding.businessDate}T12:00:00.000Z`, rowKey: row.rowKey, attributes: {...row.dimensions, ...row.metrics},
+        });
+        assert.equal(payload.attributes.sold_sku, undefined);
+      }
     }
     await db.query(`update evidence.source_batches set manifest = manifest || '{"datasetSupersededBy":"revised"}'`);
     assert.equal(await loadReport(input), null);

@@ -18,6 +18,7 @@ import {googleDailyTimingProbe,prepareGoogleTimingLocalRoles,installGoogleCombin
 import {metaShopifyRefreshProbe} from "./eo05-meta-shopify-refresh-probe.mjs";
 import {metaPackagedCorrectionProbe} from "./eo05-meta-daily-report-probe.mjs";
 import {createSharedRefreshProbe} from "./eo05-shared-refresh-probe.mjs";
+import {createInitialShopifyReportPublication} from "../app/lib/reporting/shopify-initial-report-publication.server.js";
 
 async function rejected(client, action, pattern) {
   await client.query("savepoint dataset_expected_failure"); let error;
@@ -60,6 +61,71 @@ async function sourceFixture(client, owner, sourceState = "complete") {
   return {batch_id: receipt.batchId, commit_id: receipt.commitId, request_digest: receipt.digest, page_id: pages[0].id, payload_hash: pages[0].payloadHash};
 }
 
+async function shopifyFirstPublicationProbe(client, responseStatus) {
+  const sends = [];
+  let publicationError;
+  await client.query("savepoint shopify_first_publication");
+  try {
+    await prepareGoogleTimingLocalRoles(client);
+    return await googleDailyTimingProbe(client, {ownerFixture, shopifyPublicationProof: {
+      prepare({owner, cipher, now}) {
+        const publish = createInitialShopifyReportPublication({database: client, cipher, now,
+          resolveShopTimeZone: async () => "UTC",
+          async submit(payload) {
+            const {rows: [state]} = await client.query(`select
+              (select status from operations.refresh_runs where workspace_id=$1) job,
+              (select state from operations.shopify_report_deliveries where idempotency_key=$2) delivery,
+              (select count(*)::int from operations.shopify_report_deliveries where workspace_id=$1 and state='received') received,
+              (select count(*)::int from operations.shopify_report_snapshots where workspace_id=$1) snapshots,
+              (select count(*)::int from analytics.cpd_product_sales_facts where workspace_id=$1) sales`,
+            [owner.workspaceId, payload.idempotency_key]);
+            sends.push({payload, state});
+            return Response.json({success: responseStatus === 202}, {status: responseStatus});
+          },
+        });
+        return async input => {
+          try { return await publish(input); }
+          catch (error) { publicationError = error; throw error; }
+        };
+      },
+      async verify({owner, day, run, claimId}) {
+        const received = responseStatus === 202;
+        if (received && publicationError) throw publicationError;
+        assert.equal(run.status, "queue_checked", JSON.stringify(run));
+        assert.ok(run.queue.sequence > 0);
+        assert.equal(run.work?.status, received ? "completed" : "needs_attention", JSON.stringify(run));
+        if (!received) assert.equal(run.work.reason, "shopify_report_delivery_unconfirmed");
+        assert.equal(run.work.claim.id, claimId);
+        const {rows: [job]} = await client.query("select status from operations.refresh_runs where workspace_id=$1 and job_id=$2",
+          [owner.workspaceId, claimId]);
+        assert.equal(job.status, received ? "completed" : "running");
+        const {rows: [fact]} = await client.query(`select f.business_date::text as business_date, f.sales_quantity=2 quantity,
+          f.sales_value=100 amount, f.source_currency currency, b.handoff_state handoff
+          from analytics.cpd_product_sales_facts f join evidence.source_batches b on b.id=f.source_batch_id
+          where f.workspace_id=$1`, [owner.workspaceId]);
+        assert.deepEqual(fact, {business_date: day, quantity: true, amount: true, currency: "TRY", handoff: "consumed"});
+        const reports = received ? ["product", "channel"] : ["product"];
+        assert.deepEqual(sends.map(({payload}) => payload.event_handle.split("_")[1]), reports);
+        for (const [index, {payload, state}] of sends.entries()) {
+          assert.equal(payload.attributes.ordered_quantity, 2);
+          assert.equal(payload.attributes.sales_delta, 10000);
+          assert.equal(payload.timestamp, day + "T00:00:00.000Z");
+          assert.deepEqual(state, {job: "running", delivery: "dispatching", received: index, snapshots: 2, sales: 1});
+        }
+        const {rows: deliveries} = await client.query(`select state, response_status, visible_at
+          from operations.shopify_report_deliveries where workspace_id=$1`, [owner.workspaceId]);
+        assert.deepEqual(deliveries, reports.map(() => ({
+          state: received ? "received" : "refused", response_status: responseStatus, visible_at: null,
+        })));
+        return {responseStatus, reports, dataset: fact, job: job.status, rollbackOnly: true};
+      },
+    }});
+  } finally {
+    await client.query("rollback to savepoint shopify_first_publication");
+    await client.query("release savepoint shopify_first_publication");
+  }
+}
+
 /** Real PostgreSQL, synthetic owner/native envelopes only, always rollback. */
 export async function datasetStorageProbe(client, connection, environment = process.env, {finalSynthetic=false} = {}) {
   assert.equal(environment.GITHUB_ACTIONS, "true"); assert.ok(environment.RUNNER_TEMP);
@@ -77,6 +143,11 @@ export async function datasetStorageProbe(client, connection, environment = proc
       }
     }
     await client.query("set local role adstable_owner");
+    if (finalSynthetic) {
+      for (const status of [202, 429]) {
+        console.log("EO06E_SHOPIFY_QUEUE_PUBLICATION_PASS", JSON.stringify(await shopifyFirstPublicationProbe(client, status)));
+      }
+    }
     if(finalSynthetic) console.log("EO06D_KLAVIYO_HISTORICAL_REREAD_PASS",JSON.stringify(await klaviyoHistoricalRereadProbe(client,{ownerFixture})));
     // Keep complete-flow inventory independent of later fixture owners.
     await client.query("savepoint google_complete_flow");

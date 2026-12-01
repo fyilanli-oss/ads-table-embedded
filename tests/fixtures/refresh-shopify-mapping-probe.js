@@ -104,11 +104,11 @@ export function createSyntheticReportMapping({googleLinks = [], metaLinks = [], 
 // This fixture loads an isolated copy at the real pre-write seam. The runtime
 // entry point and its accepted argument list never receive a mapping override.
 export function syntheticMappingReconciliationSource(original) {
-  const argumentsEnd = "scheduled = false, googleDailyPackages = false}) {";
+  const argumentsEnd = "saveInitialShopifyReport, deliverShopifyReportCorrection}) {";
   const seam = "  const projection = projectors[bound.provider](source);";
   assert.equal(original.split(argumentsEnd).length, 2);
   assert.equal(original.split(seam).length, 2);
-  return original.replace(argumentsEnd, "scheduled = false, googleDailyPackages = false, bindSyntheticMappings}) {")
+  return original.replace(argumentsEnd, "saveInitialShopifyReport, deliverShopifyReportCorrection, bindSyntheticMappings}) {")
     .replace(seam, `${seam}\n  if (!projection.holds.length && bindSyntheticMappings) await bindSyntheticMappings({source, projection, database, cipher});\n  stop();`);
 }
 

@@ -86,12 +86,14 @@ export async function seedShopifyMappingTimingFixture(client,{owner,cipher,windo
     }
   };
   const mappingId=receipt.manifest.ids["mapping:m"];
-  async function seedGoogleDailyReportLinks({batches,deadlineAt}) {
+  async function seedGoogleDailyReportLinks({batches,deadlineAt,includeAdvertised=false}) {
     assert.equal(google,true);
     const source=await readStoredDatasetSources({database:client,cipher,owner,batches,
       limits:{maxRows:2000,maxPages:100,maxBytes:16777216,deadlineAt}});
     const pages=source.datasets.find(dataset=>dataset.dataset==="product_performance").pages;
-    for(const [role,family] of [["performance","pmax_product_daily"],["sold","pmax_cart_data_product_sales_daily"]]) {
+    const roles=[["performance","pmax_product_daily"],["sold","pmax_cart_data_product_sales_daily"]];
+    if(includeAdvertised)roles.push(["advertised","pmax_cart_data_product_sales_daily"]);
+    for(const [role,family] of roles) {
       const page=pages.find(item=>item.family===family);
       const receipt=await registerReviewedGoogleReportProduct({source,database:client,cipher,deadlineAt,
         target:{role,pageId:page.ref.page_id,identity,replacesMappingId:null},
@@ -102,7 +104,7 @@ export async function seedShopifyMappingTimingFixture(client,{owner,cipher,windo
         }});
       assert.equal(receipt.mappingId,mappingId);
     }
-    assert.equal((await client.query("select count(*)::int as total from identity.google_report_product_links where mapping_id=$1 and decision_id is not null and source_page_id is not null",[mappingId])).rows[0].total,2);
+    assert.equal((await client.query("select count(*)::int as total from identity.google_report_product_links where mapping_id=$1 and decision_id is not null and source_page_id is not null",[mappingId])).rows[0].total,roles.length);
   }
   return {bindSyntheticMappings,seedGoogleDailyReportLinks,mappingId,
     productId:verified.candidate.product_id,nativeId:identity.nativeId,summary:()=>({reads,lookupMs})};

@@ -1,4 +1,33 @@
 {
+  "eo06e_shopify_day_seven_visibility_gate_2026_12_01": {
+    "package": "A6-EO-06-E",
+    "ordered_step": 26,
+    "decision_date": "2026-12-01",
+    "owner_approved": true,
+    "status": "open_live_acceptance",
+    "keep_provider_reread_and_verified_second_dataset_publication": true,
+    "automatic_shopify_correction": "hold_until_exact_initial_report_visibility_verified",
+    "visibility_binding": ["store", "report", "original_business_date", "initial_publication"],
+    "app_events_receipt_proves_report_visibility": false,
+    "request_read_reports_or_level_2_for_this_work": false,
+    "development_rehearsal": {"reports": ["Product", "Channel"], "quantity": 1, "initial_total_try": 100, "corrected_total_try": 80},
+    "development_rehearsal_passes_live_acceptance": false,
+    "shopify_follow_up": {
+      "status": "open",
+      "cadence": "weekly",
+      "last_checked": "2026-12-01",
+      "next_check": "2026-12-08",
+      "sources": [
+        "https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236",
+        "https://shopify.dev/docs/api/app-events/latest",
+        "https://shopify.dev/changelog"
+      ],
+      "review_trigger": "Shopify documents a way to confirm that an exact event reached Analytics without adding a merchant scope, or to safely correct an existing historical event."
+    },
+    "document": "docs/EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi",
+    "acceptance_tracker": "docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü",
+    "runtime_or_live_change_authorized": false
+  },
   "eo06bc_v1_report_read_contract_2026_11_26": {
     "packages": ["A6-EO-06-B", "A6-EO-06-C"],
     "status": "read_contract_prepared_api_implementation_open",

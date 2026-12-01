@@ -1286,7 +1286,7 @@
       "supabase/migrations/20261125153035_eo06d_google_daily_report_replacement.sql": "3b662a06f96f7045643b520756bab0a99e9e66782123a983b8e765174d8bb2ca",
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
-      ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
+      ".github/workflows/shopify-app-deploy.yml": "8529434bacf7f5aec7b018f301df1c680f1815f6c3aefe4393571ffc88884053",
       "AGENTS.md": "70d673a7d27bb947102138022d9c0c2cd399cd72ee4471f9be55028d83a6e1f2",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
@@ -6144,6 +6144,45 @@
         "tools/eo05-google-daily-timing-probe.mjs",
         "tools/eo05-shopify-mapping-timing-fixture.mjs",
         "tools/eo05b-dataset-storage-probe.mjs"
+      ]
+    },
+    {
+      "id": "eo06e-product-campaign-shopify-draft-2026-12-01",
+      "date": "2026-12-01",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner instructed Codex to create only the Shopify Product campaign version draft and reserved publication for their fingerprint-protected Shopify action. The prior authenticated GitHub Actions draft workflow is reused with the existing app-scoped automation token."
+      },
+      "rationale": "Create one unpublished Product-only Shopify extension version without personal Shopify login or release. The previous active SKU configuration must remain active.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false,
+        "unpublished_shopify_app_version": true
+      },
+      "tests": [
+        "exact baseline schema hash",
+        "Product extension dimensions only",
+        "Repository Governance",
+        "Shopify version inactive readback"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review",
+        "separate_shopify_release"
+      ],
+      "official_checked_at": "2026-12-01",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/launch/deployment/deploy-in-ci-cd-pipeline",
+        "https://docs.github.com/en/rest/actions/workflows?apiVersion=2026-03-10"
+      ],
+      "changed_paths": [
+        ".github/workflows/shopify-app-deploy.yml",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

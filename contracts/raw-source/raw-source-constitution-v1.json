@@ -716,6 +716,8 @@
       "app/lib/reporting/compare-calendar.server.js": "835612ae103397bcf9bffab07ab7204c1d60a128552d6693ca6fbb1ba435f180",
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
+      "app/lib/reporting/shopify-initial-report-dispatch.server.js": "0713d80c8d7d09de54483452322595eb595b5860cccd5dd09bb1dfc3b07cd377",
+      "app/lib/reporting/shopify-report-event.server.js": "1ff0d817c9c287b400f797b7739eff04d40a2bef42591b16c4196b22b5c655f5",
       "app/lib/server-error-log.server.d.ts": "88c8ecd0f839ab09c65ab0ec1095b696285f593335d4dd7ceba15b09747d2045",
       "app/lib/server-error-log.server.js": "62218cac33d6eb6a6b5e81460783aa390f3b3f4ff216fd855db75a11811ca71a",
       "app/lib/shopify/admin-identity.server.d.ts": "e389f358e688f0ed713c0249a624c049c942250e2f5916e209fb7f0de9195a60",
@@ -1225,6 +1227,7 @@
       "tests/shopify-admin-sdk-quota-bridge.test.js": "c51ac6e1ec354bbeddfe2988286cd23a0892e0c2776e80096a1d1e286633263b",
       "tests/shopify-app-deploy-workflow.test.js": "4cf022e9e282e610eb824ad51f1a85ee06aa4fecc68a502df58b1bd5ad5102c0",
       "tests/shopify-boundary-production-build.test.js": "7e7d4ac5088a5b58a9c2bffbc355e81132ba2347d696270d08c6e090652c8488",
+      "tests/shopify-initial-report-dispatch.test.js": "6a4e3a7e6186fb12b7fc5a9c390580349d8959bf45c1654e0f4f1eb7272ac1e9",
       "tests/shopify-order-background-dispatcher.test.js": "c196176d07f65417f1e6d5cdce6fc2114241a5ff49ed358a684a18d59c1beb67",
       "tests/shopify-order-collection.test.js": "b100eb847b162b1be8bef60242bb9623363b3ce338322471475a1962d3bdd8ea",
       "tests/shopify-order-entitlement.test.js": "d2d2abb82c00c056a81a423622b836f5e6fa4d04b714533b01469706dc8f5301",
@@ -1241,6 +1244,7 @@
       "tests/shopify-product-identity-verification.test.js": "3a96b6892c3eb6c4f4f8438b564a02c3425b524a5916bb410294201cc745e969",
       "tests/shopify-products-completion.test.js": "4bb82463a7e175122d0a8a34a74c038d2525942e0dbd03c9b1e8d17ac59053ad",
       "tests/shopify-progressive-permissions.test.js": "4e6ee536bb7d4626c892c637594f1737a044394f8480c72821955ae3652294e6",
+      "tests/shopify-report-event.test.js": "9700fc63f281090f7dba5c0109d0d2ea5750a32b0e10ba51714e6d5066a77495",
       "tests/source-evidence-store.test.js": "ef765993a77825e04ceb163fe2d8d929720da6717d2a633bd65be11af0dd6f11",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
       "tests/source-retention.test.js": "0fa43b2050984eec011923225341846ca7af8753a2d753abd90ff921b037f532",
@@ -4209,6 +4213,68 @@
         "docs/EXECUTION_PLAN.md",
         "tests/eo-01c-preview-shell.test.js",
         "tests/eo-02c-shopify-runtime-auth-bridge.test.js"
+      ]
+    },
+    {
+      "id": "eo06e-shopify-report-event-dispatch-2026-11-30",
+      "date": "2026-11-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "30 November owner chat explicitly approves starting EO-06-E after the next step was stated as Shopify report delivery. This increment is limited to building event requests and classifying one response with an injected transport."
+      },
+      "rationale": "Define a Shopify report-event request, stable key and content hash for the future delivery ledger. Distinguish provider receipt from refusal or an uncertain result and avoid automatic replay. Leave live transport, OAuth, Dataset, refresh and report visibility unchanged.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/shopify-report-event.test.js",
+        "Repository Governance: tests, typecheck and build",
+        "tests/shopify-initial-report-dispatch.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-11-30",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-events/latest",
+        "https://shopify.dev/docs/apps/build/app-events/analytics"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/shopify-initial-report-dispatch.server.js",
+        "app/lib/reporting/shopify-report-event.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/shopify-initial-report-dispatch.test.js",
+        "tests/shopify-report-event.test.js"
+      ],
+      "approved_scope_additions": [
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner approved the stated EO-06-E increment to connect verified initial publication rows to the send path.",
+          "scope": "Use the retained snapshot readback, claim each row before one injected submit, and record the transport result separately from report visibility. No live Shopify request, database migration, credential or application configuration, deploy or merge.",
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://shopify.dev/docs/api/app-events/latest",
+            "https://shopify.dev/docs/apps/build/app-events/analytics",
+            "https://www.postgresql.org/docs/17/tutorial-transactions.html"
+          ],
+          "synthetic_evidence": "An isolated PostgreSQL 17 run used the actual ledger migration and encrypted snapshot codec. Product and Channel each recorded one receipt. Reinvocation sent neither again and did not update report visibility."
+        },
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner explicitly approved connecting seventh-day differences to refresh and verifying held and unchanged outcomes.",
+          "scope": "Reuse the same private single-claim sender for verified correction rows and initial publications. No live transport, credential or configuration change.",
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://shopify.dev/docs/api/app-events/latest"
+          ]
+        }
       ]
     }
   ],

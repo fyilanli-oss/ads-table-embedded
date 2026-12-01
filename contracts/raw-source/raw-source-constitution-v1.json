@@ -804,7 +804,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "10aa115a0b2152733b12b5a1ccd713f6c6d28b82d64b99200c0c4ba0f5b35dfb",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "3a5fb76577bb5c887f0403dc209b67c071dd5a32b32095a832e7a5b7abcbd6ca",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -4261,7 +4261,8 @@
           "official_sources": [
             "https://www.postgresql.org/docs/17/functions-conditional.html",
             "https://supabase.com/docs/guides/database/postgres/row-level-security"
-          ]
+          ],
+          "synthetic_evidence": "The isolated database accepted shared receipts for Google Ads, Klaviyo and Meta as well as dedicated daily receipts for Google Ads and Klaviyo. Both report claims were verified for each result."
         }
       ]
     }

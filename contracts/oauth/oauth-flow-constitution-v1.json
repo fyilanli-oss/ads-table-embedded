@@ -6098,7 +6098,8 @@
         "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes",
         "https://shopify.dev/docs/apps/launch/protected-customer-data",
         "https://shopify.dev/docs/apps/build/analytics/campaign-dashboard-app-events",
-        "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/shopifyql-editor/shopifyql-syntax"
+        "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/shopifyql-editor/shopifyql-syntax",
+        "https://community.shopify.dev/t/required-permissions-for-accessing-non-pii-aggregated-data/29032/2"
       ],
       "tests": [
         "Verify query identifiers in the pinned app-event declaration and both fixed dates and campaign filters.",
@@ -6111,7 +6112,8 @@
       ],
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json"
-      ]
+      ],
+      "finding": "Shopify confirms Level 2 is checked at the ShopifyQL field for aggregate queries, and documents no app_events exception. No scope or customer data request was made."
     }
   ],
   "coverage": {

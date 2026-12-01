@@ -1366,7 +1366,8 @@
       "tests/shopify-report-publication-snapshot.test.js": "1ce766cd6a43d22ffc06da5806061fa15deeec78edcd59ef6b3f378293cc8e28",
       "tests/shopify-report-row.test.js": "9edf87f33af0b04d50749dc1f1a69d160334826ab80cd14fff7e84cf1a3af4f6",
       "tests/shopify-report-snapshot-storage.test.js": "cccbf94b13eb48764361fa43da05b75c3e979d07f9a63695f75d2a70f6f51369",
-      "tests/shopify-reread-report-delivery.test.js": "f84420b5bc4bd5b3745e6cf83afd23f5f796e4aa191634030d338f29fee541df"
+      "tests/shopify-reread-report-delivery.test.js": "f84420b5bc4bd5b3745e6cf83afd23f5f796e4aa191634030d338f29fee541df",
+      "tests/shopify-product-campaign-grouping-probe.test.js": "9f558d82918c8f7c4bfacd37ffef77fd598d618585f9390cf34220b6a7787876"
     }
   },
   "revisions": [
@@ -4327,6 +4328,43 @@
         "tools/eo05-google-daily-timing-probe.mjs",
         "tools/eo05-shopify-mapping-timing-fixture.mjs",
         "tools/eo05b-dataset-storage-probe.mjs"
+      ]
+    },
+    {
+      "id": "eo06e-product-campaign-grouping-probe-2026-12-01",
+      "date": "2026-12-01",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner approved an isolated Product-only three-ring report proof with independent same-name campaigns and a single group through rename, leaving Channel untouched."
+      },
+      "rationale": "Verify a stable campaign group and the Product payload boundary with synthetic facts, the current projector and a candidate three-dimension ShopifyQL query.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/shopify-product-campaign-grouping-probe.test.js",
+        "tests/shopify-report-row.test.js",
+        "tests/shopify-report-event.test.js",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "separate_merge_approval",
+        "separate_shopify_development_release_and_graph_acceptance"
+      ],
+      "official_checked_at": "2026-12-01",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-events/latest",
+        "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
+      ],
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/shopify-product-campaign-grouping-probe.test.js"
       ]
     }
   ],

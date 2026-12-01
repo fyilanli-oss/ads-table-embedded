@@ -1,0 +1,10 @@
+FROM app_events
+SHOW event."adstable-1".ecosystem_product_sku_probe.product_sku_sales
+GROUP BY event."adstable-1".ecosystem_product_sku_probe.campaign_group,
+  event."adstable-1".ecosystem_product_sku_probe.channel,
+  event."adstable-1".ecosystem_product_sku_probe.sold_product
+  WITH GROUP_TOTALS, TOTALS
+ORDER BY event."adstable-1".ecosystem_product_sku_probe.campaign_group ASC,
+  event."adstable-1".ecosystem_product_sku_probe.channel ASC,
+  event."adstable-1".ecosystem_product_sku_probe.sold_product ASC
+VISUALIZE event."adstable-1".ecosystem_product_sku_probe.product_sku_sales TYPE sunburst

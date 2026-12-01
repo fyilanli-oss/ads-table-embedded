@@ -111,3 +111,14 @@ Rapor satırı dönüşümü mevcut yayımlanmış satış okumasının alanlar�
 Dört grafik ve iki tablonun Development sorguları ayrı [PR #425](https://github.com/fyilanli-oss/ads-table-embedded/pull/425) altında bulunur. Bu iki teslimin EO-06 kanıtı olarak bağlanması, rapor teslim yönteminin EO-07'deki ürün sahibi kararı ve EO-08'deki gerçek mağaza kabulüyle birlikte ana tabloya işlenmelidir.
 
 Shopify, para alanında olayın para biriminin şemada tanımlanmasını ve değerlerin en küçük para birimi cinsinden tam sayı gönderilmesini ister. App Events veriyi sorgulanabilir yapar. Hazır raporları mağazanın Raporlar listesine otomatik kaydeden bir yol bu kaynaklarda doğrulanmadı. 30 Kasım 2026. [App Events in Analytics](https://shopify.dev/docs/apps/build/app-events/analytics) · [ShopifyQL API](https://shopify.dev/docs/apps/build/shopifyql/graphql-admin-api)
+
+### Dataset’ten Product ve Channel satırlarına
+
+1 Aralık 2026. İlk dönüşüm kodu Product ve Channel olaylarını doğrulanmış Dataset satırından üretir.
+
+- Her satış Product ve Channel’da bir kez Contribution From olarak Sales ve Quantity Ordered değerlerini artırır. Doğrulanmış Cross Sell, Product’ta reklamı yapılan ürün altında ayrıca Contribution To üretir. Bu satır Sales’e ikinci kez eklenmez.
+- Channel’da Cross Sell için tek doğrulanmış hedef yerleşim varsa Same Channel, Other Channels in Campaign veya Other Channels in Other Campaigns gösterilir ve Contribution To kaydı oluşur. Hedef belirsizse Contribution From satırı ve satış tutarı korunur. İlişki Unknown görünür. Non Advertised Products için tam yerleşim kanıtı gerekir.
+- Kaynakta reklamı yapılan ürün yoksa Advertised Product Unknown ve Sales Roles Indirect gösterilir. Kaynakta belirtilen bir ürünün doğrulanmış Shopify eşlemesi yoksa yayın bekler.
+- Doğrulanmış ad ve SKU bağı kullanılır. Ad kanıtı eksikse mevcut ürün kimliği gösterilir, SKU alanı boş kalır. Kesirli adet, gerekli ölçünün eksikliği ve mevcut TRY olay şemasıyla uyumsuz para birimi yayını bekletir. Bu veriler yuvarlanmadan korunur.
+
+Ölçü alanları ve veri sınırları 1 Aralık 2026’da Shopify belgelerinden kontrol edildi. [Shopify App Events API](https://shopify.dev/docs/api/app-events/latest)

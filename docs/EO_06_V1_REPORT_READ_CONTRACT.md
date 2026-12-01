@@ -147,6 +147,14 @@ Her sorguda beklenen sonuç, ilgili kırılımda tek rapor satırı, **1 adet ve
 
 Örneğin ilk ₺100 rapora düşmediyse, tek başına −₺20 göndermek Shopify raporunda yanlış tutar gösterir. App Events teslim makbuzu rapor görünürlüğünü doğrulamaz. Development’ta iki raporda görülen 1 adet ve ₺80 prova kanıtı olarak korunur. AdsTable bu doğrulama için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep etmez. [Ana paket kabul kaydı](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
 
+#### İzin istemeden geçmiş günü düzeltme araştırması
+
+1 Aralık 2026. App Events referansı yeni olay gönderimini belgeliyor. İşlenmiş bir Analytics olayını güncelleyen ya da silen bir uç, olay bazında Analytics görünürlük makbuzu veya webhook belgelenmemiş. HTTP 202 ve 24 saatlik tekrar koruması, önceki olayın rapora düştüğünü göstermez. Aynı sorun Shopify geliştirici forumunda 1 Aralık’ta soruldu ve inceleme sırasında Shopify yanıtı yoktu. [App Events API](https://shopify.dev/docs/api/app-events/latest) · [Shopify geliştirici forumu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)
+
+Shopify, metaobject alanlarını sipariş, müşteri, ürün veya varyant üzerindeki referanslar üzerinden rapor boyutu ve filtresi olarak belgeliyor. AdsTable’ın mağaza–gün–kampanya–ürün satış satırlarını bağımsız, güncellenebilir bir Analytics veri kaynağı olarak bu yolla yükleyebileceği doğrulanmadı. Marketing Engagement işlemi ise mağazadan `write_marketing_events` ister ve satış tutarını pazarlama aktivitesi düzeyinde alır. Reklamı yapılan ve satılan ürün çiftini taşıyan bir alan sunmaz. [Shopify metaobject özellikleri](https://shopify.dev/docs/apps/build/metaobjects/use-metaobject-capabilities) · [Marketing Engagement işlemi](https://shopify.dev/docs/api/admin-graphql/latest/mutations/marketingEngagementCreate) · [Girdi alanları](https://shopify.dev/docs/api/admin-graphql/latest/input-objects/MarketingEngagementInput)
+
+Mevcut kabul koşulu geçerlidir. Desteklenen bir yol, ek mağaza izni olmadan ilk olayın gerçekten göründüğünü kanıtlamalı veya özgün güne ait rapor satırını güvenli biçimde değiştirebilmelidir. Dün raporunun ilk yayını ile 7. gün güncellemesinin aynı raporda çalışması ve tekrar gönderimin mükerrer tutar oluşturmaması kabul sırasında birlikte doğrulanır.
+
 ### Tekrar çalıştırma
 
 [Prova testi](../tests/shopify-report-delivery-rehearsal.test.js) sabit Git commit’lerini kullanır. Bu commit’lerin bulunduğu bir klonda Node ve ayrı kurulu PGlite 0.3.14 ile çalışır. Prova çalıştırılırken `ADSTABLE_REPORT_REHEARSAL_PGLITE` değişkenine PGlite’ın yerel `dist/index.js` yolu verilir.

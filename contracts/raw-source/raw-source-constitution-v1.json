@@ -467,7 +467,7 @@
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
       ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
-      "AGENTS.md": "01ef3b2e4fd58cb77b30b030a87562b0436986e200bc342f77f929b34eb19d51",
+      "AGENTS.md": "70d673a7d27bb947102138022d9c0c2cd399cd72ee4471f9be55028d83a6e1f2",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
       "app/components/permission-provider-disconnect.tsx": "0e411efebfd74636308fb4f95b91cb884d5ad8eee93d91eedf2861d8aae4943e",
@@ -876,7 +876,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "4ac078862c6e87c0def4c3d388b76598d516505f2194a9affc2e96b9e223b7ee",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "d8f54764636d458b1223304c2167416256f943fe6c669707857fa607aa2a752e",
       "contracts/pd-cpd-query-standard-v1.json": "9d631b0be4568941e74cd3f4678a3af627426c532388f757b2fe2424a2775e61",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -4248,6 +4248,7 @@
         "https://supabase.com/docs/guides/local-development/database-migrations"
       ],
       "changed_paths": [
+        "AGENTS.md",
         "contracts/a6-eo-implementation-master-v1.json",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
@@ -4282,6 +4283,22 @@
           "official_sources": [
             "https://shopify.dev/docs/api/admin-graphql/latest/queries/shopifyqlQuery",
             "https://community.shopify.dev/t/required-permissions-for-accessing-non-pii-aggregated-data/29032/2"
+          ]
+        },
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner requested researching the Shopify correction problem and explicitly instructed that required permissions and their grantors must be explained before starting future development.",
+          "scope": "Document the mandatory pre-development permission briefing for all future work and record the Shopify research. No runtime, scope, config, provider call, database change, deployment or merge.",
+          "documents": [
+            "AGENTS.md",
+            "docs/EO_06_V1_REPORT_READ_CONTRACT.md"
+          ],
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://shopify.dev/docs/api/app-events/latest",
+            "https://shopify.dev/docs/apps/build/metaobjects/use-metaobject-capabilities",
+            "https://shopify.dev/docs/api/admin-graphql/latest/mutations/marketingEngagementCreate",
+            "https://shopify.dev/docs/api/admin-graphql/latest/input-objects/MarketingEngagementInput"
           ]
         }
       ]

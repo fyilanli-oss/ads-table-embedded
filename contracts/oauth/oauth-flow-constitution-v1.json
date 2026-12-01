@@ -1864,7 +1864,7 @@
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
-      "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql": "50e28ff23f12e489bd3020d1b4a0065e602ff7ceb0ade07fd402729dd64cc322"
+      "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql": "f166854ac859dcf35cf47540b5278da736954d817a821cc194fa89df55ef1445"
     }
   },
   "revisions": [
@@ -6113,6 +6113,18 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql"
+      ],
+      "approved_scope_additions": [
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner explicitly approved binding seventh-day Shopify report differences to refresh with isolated coverage.",
+          "scope": "Allow a trusted caller to read the confirmed second Dataset publication with the same exact receipt, owner, revision, source and privacy checks as the first publication. No live database apply, provider, configuration, publish or merge.",
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://www.postgresql.org/docs/17/functions-json.html",
+            "https://supabase.com/docs/guides/database/postgres/row-level-security"
+          ]
+        }
       ]
     }
   ],

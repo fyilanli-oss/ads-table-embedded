@@ -8,7 +8,7 @@ set local role adstable_owner;
 create function analytics.read_shopify_report_dataset(
   p_workspace uuid, p_installation bigint, p_generation bigint, p_shop text,
   p_provider text, p_connection uuid, p_account text, p_day date, p_timezone text,
-  p_operation uuid, p_digest text, p_batches jsonb
+  p_operation uuid, p_digest text, p_batches jsonb, p_revision integer
 ) returns jsonb language plpgsql stable security invoker set search_path = '' as $fn$
 declare
   anchor bigint;
@@ -23,6 +23,7 @@ declare
 begin
   if p_digest is null or p_digest !~ '^[a-f0-9]{64}$' or p_day is null or not isfinite(p_day)
     or p_provider is null or p_provider not in ('google_ads','meta','klaviyo')
+    or p_revision is null or p_revision not in (1, 2)
     or jsonb_typeof(p_batches) is distinct from 'array' then return null; end if;
   if not exists (
     select 1 from shopify.installations i join app.workspaces w on w.id = i.workspace_id
@@ -43,7 +44,7 @@ begin
     and b.authority->>'connectionId' = p_connection::text and b.handoff_receipt = p_digest
     and r.receipt->>'digest' = p_digest and r.receipt->>'operationId' = p_operation::text
     and r.receipt->>'businessDate' = to_char(p_day,'YYYY-MM-DD') and r.receipt->>'timeZone' = p_timezone
-    and r.receipt->>'status' = 'consumed' and r.receipt->>'comparison' = 'matched' and r.receipt->>'revision' = '1'
+    and r.receipt->>'status' = 'consumed' and r.receipt->>'comparison' = 'matched' and r.receipt->>'revision' = p_revision::text
     and r.receipt->'consumerReceipt' = 'true'::jsonb and r.receipt->'checkpointAdvanced' = 'true'::jsonb
     and r.receipt->'batchIds' = p_batches and not (b.manifest ? 'datasetSupersededBy')
   order by b.id limit 1;
@@ -123,6 +124,6 @@ begin
 end;
 $fn$;
 
-revoke all on function analytics.read_shopify_report_dataset(uuid,bigint,bigint,text,text,uuid,text,date,text,uuid,text,jsonb)
+revoke all on function analytics.read_shopify_report_dataset(uuid,bigint,bigint,text,text,uuid,text,date,text,uuid,text,jsonb,integer)
   from public, anon, authenticated, service_role, adstable_runtime, adstable_refresh_coordinator, adstable_refresh_dataset_runner;
 commit;

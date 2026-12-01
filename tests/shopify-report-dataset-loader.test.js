@@ -32,7 +32,7 @@ test("the loader pins the read to the exact Dataset and never projects unavailab
   assert.equal(await load(input), null);
   assert.equal(projectCalls, 0);
   assert.deepEqual(queries[0].params, [workspaceId,"1","2",owner.shopId,owner.provider,connectionId,owner.accountId,
-    receipt.businessDate,receipt.timeZone,operationId,receipt.digest,JSON.stringify(receipt.batchIds)]);
+    receipt.businessDate,receipt.timeZone,operationId,receipt.digest,JSON.stringify(receipt.batchIds),1]);
   assert.match(queries[0].sql, /analytics\.read_shopify_report_dataset/);
   assert.match(migration, /security invoker set search_path = ''/i);
   assert.doesNotMatch(migration, /security definer|\bgrant\b/i);
@@ -191,5 +191,26 @@ test("actual Dataset facts feed the first report snapshots in isolated PostgreSQ
     await db.query(`update evidence.source_batches set manifest = manifest || '{"datasetSupersededBy":"revised"}'`);
     assert.equal(await loadReport(input), null);
     assert.equal(projections, 1);
+    const revision = {...receipt, revision: 2, operationId: "00000000-0000-4000-8000-000000000004",
+      digest: sourcePayloadHash("corrected"), batchIds: ["201", "202"]};
+    await db.query(`insert into evidence.source_batches values
+      ($1,1,2,201,$2,'google_ads',$3,'committed','consumed',$4,'2029-11-24T05:00:00Z',$5),
+      ($1,1,2,202,$2,'google_ads',$3,'committed','consumed',$4,'2029-11-24T05:00:00Z','{}')`,
+    [workspaceId, owner.shopId, JSON.stringify(owner), revision.digest, JSON.stringify({googleDailyReceipt: revision})]);
+    await db.query("update analytics.cpd_product_performance_facts set source_batch_id=202");
+    await db.query("update analytics.cpd_product_sales_facts set source_batch_id=202,sales_value=80");
+    const loadCorrection = createShopifyReportDatasetLoader({database: db, now: () => baseTime, revision: 2,
+      projectReport(publication) {
+        assert.equal(publication.sales[0].salesValue, "80");
+        return projectShopifyReportDataset(publication);
+      }});
+    assert.equal(await loadCorrection(input), null);
+    assert.equal(await loadReport({...input, receipt: {...revision, revision: 1}}), null);
+    const corrected = await loadCorrection({...input, receipt: revision});
+    assert.equal(corrected.publicationKey, revision.digest);
+    assert.equal(corrected.sourceBatchId, "201");
+    for (const view of corrected.views) {
+      assert.equal(view.rows.find(row => row.dimensions.contribution_role === "Contribution From").metrics.sales_delta, 8000);
+    }
   } finally { await db.close(); }
 });

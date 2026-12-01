@@ -1,11 +1,11 @@
 const readPublicationSql = `select analytics.read_shopify_report_dataset(
-  $1::uuid,$2::bigint,$3::bigint,$4::text,$5::text,$6::uuid,$7::text,$8::date,$9::text,$10::uuid,$11::text,$12::jsonb
+  $1::uuid,$2::bigint,$3::bigint,$4::text,$5::text,$6::uuid,$7::text,$8::date,$9::text,$10::uuid,$11::text,$12::jsonb,$13::integer
 ) as result`;
 
 // An approved report projector supplies the Product and Channel grains. The SQL
 // query pins its input to the committed publication that triggered this worker.
-export function createShopifyReportDatasetLoader({database, projectReport, now = Date.now}) {
-  if ([database?.query, projectReport, now].some(fn => typeof fn !== "function")) {
+export function createShopifyReportDatasetLoader({database, projectReport, now = Date.now, revision = 1}) {
+  if ([database?.query, projectReport, now].some(fn => typeof fn !== "function") || ![1, 2].includes(revision)) {
     throw new TypeError("SHOPIFY_REPORT_DATASET_LOADER_REQUIRED");
   }
 
@@ -14,7 +14,7 @@ export function createShopifyReportDatasetLoader({database, projectReport, now =
       if (!Number.isSafeInteger(deadlineAt) || now() >= deadlineAt) throw new Error("SHOPIFY_REPORT_DATASET_READ_STOPPED");
     };
     stop();
-    if (receipt?.revision !== 1 || receipt.status !== "consumed" || receipt.comparison !== "matched"
+    if (receipt?.revision !== revision || receipt.status !== "consumed" || receipt.comparison !== "matched"
       || receipt.consumerReceipt !== true || receipt.checkpointAdvanced !== true
       || !Array.isArray(receipt.batchIds) || receipt.batchIds.length === 0) {
       return null;
@@ -23,7 +23,7 @@ export function createShopifyReportDatasetLoader({database, projectReport, now =
     const result = await database.query(readPublicationSql, [
       owner.workspaceId, owner.installationId, owner.generation, owner.shopId,
       owner.provider, owner.connectionId, owner.accountId, receipt.businessDate, receipt.timeZone,
-      receipt.operationId, receipt.digest, JSON.stringify(receipt.batchIds),
+      receipt.operationId, receipt.digest, JSON.stringify(receipt.batchIds), revision,
     ]);
     stop();
     if (result?.rows?.length !== 1 || !Object.hasOwn(result.rows[0], "result")) throw new Error("SHOPIFY_REPORT_DATASET_READ_INVALID");

@@ -804,7 +804,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "3fdc139d0b084d630a6c22fbd99a52c70a9f6140003c4bb95d789c54ec8da59a",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "656a2aa45f722c85ed7e75924f528c159d8268d57fe6d75847ac5a2967ab9fc6",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -876,7 +876,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "80c1702ef27bc068adea4594fbc616e606a9c0bbc2f49d99d71a9c532da963b4",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "89b1e4209876629e67ef40bc7d540d5a3fedc9d100ae3be62c7668e4772df064",
       "contracts/pd-cpd-query-standard-v1.json": "9d631b0be4568941e74cd3f4678a3af627426c532388f757b2fe2424a2775e61",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1342,7 +1342,10 @@
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
-      "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e"
+      "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e",
+      "app/lib/reporting/shopify-report-dataset-loader.server.js": "51abf75d167e6b6752d6fb4e07c50cfee793e39705b037c58ec30f1203d6453d",
+      "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql": "f166854ac859dcf35cf47540b5278da736954d817a821cc194fa89df55ef1445",
+      "tests/shopify-report-dataset-loader.test.js": "4356e72aa5fc95453cd6778384b4a5c8e15c234b1017bc18dc543b3b59078239"
     }
   },
   "revisions": [
@@ -4209,6 +4212,60 @@
         "docs/EXECUTION_PLAN.md",
         "tests/eo-01c-preview-shell.test.js",
         "tests/eo-02c-shopify-runtime-auth-bridge.test.js"
+      ]
+    },
+    {
+      "id": "eo06e-shopify-report-dataset-read-2026-11-30",
+      "date": "2026-11-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "30 November owner chat explicitly approves attaching real Dataset rows to the first Shopify snapshot path and rehearsing the encrypted storage write in an isolated database."
+      },
+      "rationale": "Read the exact verified Dataset publication using existing authority, source receipts and verified mapping records. Pass only the required report facts into a trusted projector. The rehearsal confirms the read-and-write path with approved synthetic role labels. No OAuth, scope grants, provider sends or live activation.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/shopify-report-dataset-loader.test.js",
+        "Isolated PostgreSQL 17.5 reader to first snapshot writer",
+        "Repository Governance and F01 Database Integrity"
+      ],
+      "official_checked_at": "2026-11-30",
+      "official_sources": [
+        "https://www.postgresql.org/docs/17/datatype-numeric.html",
+        "https://supabase.com/docs/guides/database/postgres/row-level-security",
+        "https://shopify.dev/docs/api/app-events/latest"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/shopify-report-dataset-loader.server.js",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql",
+        "tests/shopify-report-dataset-loader.test.js"
+      ],
+      "projection_rehearsal": "1 December: replay with the actual projector at PR #426 commit ad2df810c574a049437e3db84f5bfcc070742b5a and the existing event payload builder. One observed sale is recorded once in Sales; the contribution event has neutral Sales.",
+      "approved_scope_additions": [
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner explicitly approved binding seventh-day Shopify report differences to refresh with isolated coverage.",
+          "scope": "Allow a trusted caller to read the confirmed second Dataset publication with the same exact receipt, owner, revision, source and privacy checks as the first publication. No live database apply, provider, configuration, publish or merge.",
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://www.postgresql.org/docs/17/functions-json.html",
+            "https://supabase.com/docs/guides/database/postgres/row-level-security"
+          ]
+        }
       ]
     }
   ],

@@ -1196,6 +1196,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261130193237",
+      "name": "eo06e_shopify_report_delivery_ledger",
+      "file": "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql",
+      "created_with": "supabase@3.4.0 migration new eo06e_shopify_report_delivery_ledger",
+      "repository_sql_sha256": "6515ba1bf6f6ab7547daa0172decc6434802622a43b6f76b7f0178a1955ab91c",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

@@ -1863,7 +1863,8 @@
       "tools/sql/eo05-privacy-source-role-install.sql": "a2e8a8cc6ce37be9d2c84e34b3a1a8614b194c348c6af72e7385d5c5bafdf6f5",
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
-      "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4"
+      "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
+      "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql": "543a9d1a4ede058cf98f4307a104fe690f3f2b5aa35ab42c99eda44571737197"
     }
   },
   "revisions": [
@@ -6074,6 +6075,56 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "docs/EXECUTION_PLAN.md",
         "tests/eo-01c-preview-shell.test.js"
+      ]
+    },
+    {
+      "id": "eo06e-shopify-report-delivery-ledger-2026-11-30",
+      "date": "2026-11-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "30 November owner chat explicitly approves the next EO-06-E increment: a durable delivery ledger to tie submitted event identity to the verified Dataset revision, prevent a second dispatch, and record provider receipt independently of report visibility."
+      },
+      "rationale": "Include this new migration in the protected SQL inventory. It records report delivery in a private owner-only schema and changes no OAuth flow, scopes, token lifecycle, provider endpoint, or application route.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/shopify-report-delivery-ledger.test.js",
+        "Isolated PostgreSQL 17.5 replay: source binding, 48-hour repeat prevention, conflict, receipt, visibility, uncertainty, private roles and cascade",
+        "Repository Governance: tests, typecheck and build"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-11-30",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-events/latest",
+        "https://www.postgresql.org/docs/17/sql-insert.html",
+        "https://supabase.com/docs/guides/database/postgres/row-level-security"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql"
+      ],
+      "approved_scope_additions": [
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner approved verifying common Dataset receipts before the initial Shopify report delivery is connected to refresh.",
+          "scope": "Accept the shared Dataset receipt for Google Ads and Klaviyo when the provider-specific daily receipt is absent. Use the existing shop, date, revision digest and privacy checks. Prepared SQL and isolated proof only.",
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://www.postgresql.org/docs/17/functions-conditional.html",
+            "https://supabase.com/docs/guides/database/postgres/row-level-security"
+          ]
+        }
       ]
     }
   ],

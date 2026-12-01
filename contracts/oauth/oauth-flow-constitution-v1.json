@@ -1780,7 +1780,7 @@
       "tools/eo05-four-phase-diagnostics.mjs": "24acabcb3522760059189f769f33172ae598940d1a8dbc77aa46d951af3604d8",
       "tools/eo05-google-acceptance-probe.mjs": "6895c9f7f2180de717b27e2c86572cfcd79967bb7b84c0b0f1c450ffcf372797",
       "tools/eo05-google-daily-packages-probe.mjs": "ce81c8bea0c04bc49f3f18274d509dca7c0b116037140427b841cdb2f71a8441",
-      "tools/eo05-google-daily-timing-probe.mjs": "2d88d83e783665c4f9ca76bc4ada360e623fc5000c8566a4dacc167507b4add7",
+      "tools/eo05-google-daily-timing-probe.mjs": "9744d0081baac86f9006139e787e9dd69c04856a5278c4d732a794bd213e3d8b",
       "tools/eo05-google-hosted-benchmark.mjs": "2724b75f248a74a447108afb0a35b804be8c13bee98f1da3ba43b8bd26fbd77e",
       "tools/eo05-google-identity-renewal-probe.mjs": "2f429c983600225ccdc9cadeede2611de9d48522dc575d5cb583b324b6f07fd1",
       "tools/eo05-google-mapping-flow-probe.mjs": "4cbdd4f19fb6db6ae199daa1ffcc5921ec885e467d45a1ec4abf2e6e14650d2d",
@@ -1835,7 +1835,7 @@
       "tools/eo05-source-rule-probe.mjs": "bdba143e69a0ac680687dfbfce815bf8c97c7fa2228179e22cc5d5d4626477ab",
       "tools/eo05-verified-mapping-probe.mjs": "875aadd0c47e64d66f5fef187b2a803cd9716ff04b0ac0871f17cc97f84f88eb",
       "tools/eo05b-dataset-server-probe.mjs": "d6177954ab377f697209d5753651f7403e82b1c1349e0425405187ce33c3b02c",
-      "tools/eo05b-dataset-storage-probe.mjs": "f479fc4584dcdfe137fcdde9d529af52a8bd4fda4d05e0443bb2522cc1c19cb0",
+      "tools/eo05b-dataset-storage-probe.mjs": "bb65fbc499ed138df8d8811f5f3ab92e9b8faf179fb38916405716832f9f738b",
       "tools/eo05b-demo-fixture.mjs": "c91cf0e2b82ae6bb4db46d4dfa4ffbc0e1415877075995a5bf5cbc1f30afdd73",
       "tools/eo05b-fx-reporting-currency-probe.mjs": "c5decd13fad2a1aebccacbdf6229bcfec590c429db8ab3380008c318c479a9d5",
       "tools/eo05b-report-retention-probe.mjs": "ed1015ae7b31557a03a575d4786125cdff3f4f7c63524485455a5dbdeda676a8",
@@ -6084,7 +6084,8 @@
       "date": "2026-12-01",
       "owner_approval": {
         "explicit": true,
-        "source": "Owner explicitly approved combining the existing report drafts on one branch and verifying the first Shopify report publication from scheduled queue to job closure with isolated data and simulated Shopify replies."
+        "source": "Owner explicitly approved combining the existing report drafts on one branch and verifying the first Shopify report publication from scheduled queue to job closure with isolated data and simulated Shopify replies.",
+        "isolated_postgres_proof": "Owner explicitly approved the follow-on proof using real isolated PostgreSQL queue, Dataset and finish SQL with simulated Shopify 202 and 429."
       },
       "rationale": "Connect the exact Dataset reader, projection, encrypted snapshot and single-claim sender in one trusted worker composition. Carry the prior documentation and tested correction code with the existing open live acceptance gate. No production transport, credentials, permissions, workflow release or database application.",
       "scope": {
@@ -6102,7 +6103,8 @@
         "tests/dataset-reconciliation.test.js",
         "tests/google-daily-timing-probe.test.js",
         "Repository Governance",
-        "F01 Database Integrity"
+        "F01 Database Integrity",
+        "F01 Database Integrity: EO06E_SHOPIFY_QUEUE_PUBLICATION_PASS"
       ],
       "acceptance_required": [
         "required_CI",
@@ -6138,7 +6140,9 @@
         "docs/EXECUTION_PLAN.md",
         "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql",
         "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql",
-        "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql"
+        "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql",
+        "tools/eo05-google-daily-timing-probe.mjs",
+        "tools/eo05b-dataset-storage-probe.mjs"
       ]
     }
   ],

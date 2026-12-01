@@ -660,7 +660,7 @@ export function summarizeGooglePublishTrace(notices) {
  return {...publish,...writer,writerBoundaryOverheadMs};
 }
 
-export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiagnostics=false,quotaClaimComparison=false,combinedCandidate=false,reportCandidate=false,reportBreakdown=false,publishTrace=false,factTriggerTrace=false,writerPreparationCandidate=false,comparableReport=false,packageReuseCandidate=false,fourPhaseDiagnostics=false,singleReportClose=false,finalSynthetic=false,shopifyMapping=false,sharedRefresh}){
+export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiagnostics=false,quotaClaimComparison=false,combinedCandidate=false,reportCandidate=false,reportBreakdown=false,publishTrace=false,factTriggerTrace=false,writerPreparationCandidate=false,comparableReport=false,packageReuseCandidate=false,fourPhaseDiagnostics=false,singleReportClose=false,finalSynthetic=false,shopifyMapping=false,sharedRefresh,shopifyPublicationProof}){
  const target=assertGoogleTimingTarget(client.connectionParameters);
  if(quotaClaimComparison)assert.equal(target,"local");
  assert.ok(!combinedCandidate||!quotaClaimComparison);
@@ -675,6 +675,8 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
  assert.ok(!singleReportClose||(target==="local"&&packageReuseCandidate&&!writerPreparationCandidate&&!publishTrace&&!collectionDiagnostics&&!comparableReport&&!fourPhaseDiagnostics));
  assert.ok(!finalSynthetic||(singleReportClose&&combinedCandidate));
  assert.ok(!shopifyMapping||finalSynthetic);
+ assert.ok(!shopifyPublicationProof || (target==="local" && !combinedCandidate && !sharedRefresh && !shopifyMapping));
+ const dailyReport=Boolean(sharedRefresh || shopifyPublicationProof);
  const runScheduled=singleReportClose?(await loadSingleReportCloseCandidate(client,"google",{shopifyMapping:shopifyMapping&&!sharedRefresh})).runScheduledRefreshWithDataset:runScheduledRefreshWithDataset;
  const ledger=createGoogleTimingLedger(),createReader=await loadObservedGoogleReader(ledger,combinedCandidate,finalSynthetic);
  let ordinal=0,failed,reader,roleChecks=0,comparable,fourPhase,closeArgs,reportPublished=false,profileReuses=0;
@@ -804,7 +806,9 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
   }
   const verified=await loadGoogleBackgroundOwner({database:runtime,owner:{workspaceId:owner.workspaceId,installGeneration:Number(owner.generation),shopId:owner.shopId,shopDomain:owner.shopDomain}});
   const tokenVault=createTokenVault({database:runtime,environment}),cipher=createConfiguredSourceEvidenceCipher(environment);
-  const mapping=shopifyMapping?await seedShopifyMappingTimingFixture(client,{owner,cipher,window}):null;
+  const mapping=shopifyMapping||shopifyPublicationProof?await seedShopifyMappingTimingFixture(client,{owner,cipher,window}):null;
+  if(shopifyPublicationProof)await client.query("update integrations.provider_accounts set currency_code='TRY' where connection_id=$1",[owner.connectionId]);
+  const saveInitialShopifyReport=shopifyPublicationProof?.prepare({owner,cipher,now});
   if(sharedRefresh){sharedRefresh.setCoordinator(coordinator);store=await sharedRefresh.beforeWork({owner,cost,store});}
   const limits={deadlineAt:now()+120000,requestTimeoutMs:100000,finishReserveMs:2000,maxRows:2000,maxBytes:cost.bytes};
   const appId="gid://shopify/App/456",entitlementVerifier=sharedRefresh?.partnerVerifier({store,owner,now,limits})??createRefreshEntitlementVerifier({store,appId,now,limits,authorizeRead:async()=>true,
@@ -814,7 +818,7 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
   ledger.start();
   if(!sharedRefresh)await store.checkQueueFromAuthority({expectedRevision:(await store.readQueueCheck()).revision});
   ledger.phaseAt("queueAndAdmission");
-  const run=await runScheduled({store,generation,environment,poolFactory:poolFactory("adstable_refresh_dataset_runner"),work:{now,entitlementVerifier,
+  const run=await runScheduled({store,generation,environment,poolFactory:poolFactory("adstable_refresh_dataset_runner"),work:{now,entitlementVerifier,saveInitialShopifyReport,
    buildWorkPlan:async candidate=>candidate.workspaceId===owner.workspaceId&&candidate.provider==="google_ads"?{window,partitionId:"synthetic-google-daily:"+day,workClass:"deep_reconciliation",cost,limits}:null,
    async readPage({claim,entitlementReceipt,signal}){
     claimId=claim.id;scope={claim,window,entitlementReceipt};
@@ -827,26 +831,34 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
     }
     ledger.phaseAt("providerCollection");
     reader=createReader({verified,environment,tokenVault,execution:scope,configuration:{operationId,limits:{maxRows:2000,maxBytes:1048576,maxElapsedMs:60000,maxRequests:40,maxPages:10,maxLinkPages:1,maxLinks:100},
-     storageLimits:{maxRows:1000,maxBytes:2097152},sourcePolicy:sourceStoreFixture().input.policy,merchant:null},dailyReport:!!sharedRefresh,signal,now,poolFactory:poolFactory("adstable_google_source_runner"),
+     storageLimits:{maxRows:1000,maxBytes:2097152},sourcePolicy:sourceStoreFixture().input.policy,merchant:null},dailyReport,signal,now,poolFactory:poolFactory("adstable_google_source_runner"),
     fetchFn:async(url,init)=>{assert.equal(new URL(url).hostname,"googleads.googleapis.com");requests++;const query=JSON.parse(init.body).query;
-      if(sharedRefresh)assert.notEqual(query,queries.cart_data_product_sales_daily);
+      if(dailyReport)assert.notEqual(query,queries.cart_data_product_sales_daily);
       if(query.includes("FROM product_link"))return Response.json({results:[]});const family=Object.keys(queries).find(f=>queries[f]===query);assert.ok(family);
-      const results=googleDatasetNativeRows(family,owner.accountId,{googleProducts:500,googleSalesProducts:499,mappedTimingSample:shopifyMapping});
-      if(sharedRefresh)for(const row of results)if(row.segments?.date)row.segments={...row.segments,date:day};
+      const sample=shopifyPublicationProof
+        ?{shopifyMapping:true,googleRevenueMicros:"100000000"}
+        :{googleProducts:500,googleSalesProducts:499,mappedTimingSample:shopifyMapping};
+      const results=googleDatasetNativeRows(family,owner.accountId,sample);
+      for(const row of results){
+       if(dailyReport&&row.segments?.date)row.segments={...row.segments,date:day};
+       if(shopifyPublicationProof&&row.customer?.currencyCode)row.customer={...row.customer,currencyCode:"TRY"};
+      }
       return Response.json({results});}});
     const capture=await reader.run();await reader.close();reader=null;
     if(failed)throw Object.assign(Error(failed.message),failed);
     assert.equal(capture.status,"partial",JSON.stringify({capture,failed}));assert.equal(capture.contentVerified,true);
-    assert.equal(capture.datasets.account_performance.recordCount,3);assert.equal(capture.datasets.product_performance.recordCount,sharedRefresh?999:shopifyMapping?1497:1498);
+    assert.equal(capture.datasets.account_performance.recordCount,3);
+    assert.equal(capture.datasets.product_performance.recordCount,shopifyPublicationProof?2:sharedRefresh?999:shopifyMapping?1497:1498);
     for(const kind of ["account_performance","product_performance"]){const d=capture.datasets[kind];for(const p of d.packageReceipts??[d])batches.push({attemptId:p.attemptId,ordinal:p.ordinal});}
     ledger.phaseAt("handoff");return {kind:"complete",payload:{batchCount:batches.length}};
    },validatePage:({payload})=>({complete:payload.batchCount>=2,rows:[]}),
    async loadDatasetInputs({deadlineAt}){ledger.phaseAt("reportPreparation");
-    if(sharedRefresh&&mapping)await mapping.seedGoogleDailyReportLinks({batches,deadlineAt});
+    if(dailyReport&&mapping)await mapping.seedGoogleDailyReportLinks({batches,deadlineAt});
     return {owner,batches,cipher,expectedRevision:0,googleDailyPackages:true,
-      ...(mapping&&!sharedRefresh?{bindSyntheticMappings:mapping.bindSyntheticMappings}:{})};}
+      ...(mapping&&!dailyReport?{bindSyntheticMappings:mapping.bindSyntheticMappings}:{})};}
   }});
   const measured=ledger.stop();if(failed)throw Object.assign(Error(failed.message),failed);
+  if(shopifyPublicationProof)return shopifyPublicationProof.verify({owner,day,run,claimId});
   if(sharedRefresh)await sharedRefresh.afterClose(owner,run);
   assert.equal(run.work?.status,"completed",JSON.stringify(run));assert.equal(requests,sharedRefresh?17:18);assert.equal(measured.rawDatasets,3);assert.ok(roleChecks>0);
   if(finalSynthetic)assert.ok(profileReuses>0&&profileReuses<=roleChecks);

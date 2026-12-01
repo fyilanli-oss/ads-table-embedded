@@ -467,7 +467,7 @@
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
       ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
-      "AGENTS.md": "01ef3b2e4fd58cb77b30b030a87562b0436986e200bc342f77f929b34eb19d51",
+      "AGENTS.md": "70d673a7d27bb947102138022d9c0c2cd399cd72ee4471f9be55028d83a6e1f2",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
       "app/components/permission-provider-disconnect.tsx": "0e411efebfd74636308fb4f95b91cb884d5ad8eee93d91eedf2861d8aae4943e",
@@ -797,7 +797,7 @@
       "contracts/a6-eo-f5-product-route-map-v1.json": "cfae8b77fa44f27978db120865852ece9d3ea03cfc83600f7576e71f9d34067b",
       "contracts/a6-eo-f6-effort-risk-comparison-v1.json": "94ead4504333f50bd1379e3f13e4fa68c5f19bf256c5e4006033fa73dc3e9f3e",
       "contracts/a6-eo-f7-go-decision-v1.json": "c3ed10cfca08ebeab27ebd63c17be60e912b36904accce0e2e38ae174f0d4aa9",
-      "contracts/a6-eo-implementation-master-v1.json": "05a5ed0601530382cc5608f33507338d775d1bd5bb450b32272c491fac042ba3",
+      "contracts/a6-eo-implementation-master-v1.json": "b774096721fcaddfa2e701696cb049216f0484436d9f6c1034fcbea8a92b05c1",
       "contracts/a6-eo-secret-inventory-recovery-v1.json": "e8a3e0cc74b446507a3e8f79a9338eee28b3cea7e2ccfd5737d77be182ce7299",
       "contracts/a6-ops-local-01-safe-cleanup-v1.json": "30a77abdc5a4ed9bc92bfac8d4c14ac3e96ed2432eecf2110dc227747ea43e83",
       "contracts/a6-ops-shopify-01-isolated-preproduction-v1.json": "a6f76b340227c6bbce22e4c59959e8e8247e99204e8da773f2a55c3282f42e06",
@@ -876,14 +876,14 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "80c1702ef27bc068adea4594fbc616e606a9c0bbc2f49d99d71a9c532da963b4",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "4a0f82891cb1aee0b4a56df1bd0228d76ed478c162efbfe0156d890659867e0a",
       "contracts/pd-cpd-query-standard-v1.json": "9d631b0be4568941e74cd3f4678a3af627426c532388f757b2fe2424a2775e61",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
       "contracts/shopify/a6-eo-07-three-surface-ui-product-freeze-v1.json": "015e7946219fb40669514e965681358e1d32b53781447197f9493b47191ddcb1",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "contracts/shopify/shopify-progressive-permissions-release-candidate-v1.json": "204cc1deb525bc47cb14d769d30701cd716fe0db1a56b11be2d083314477adc7",
-      "docs/EXECUTION_PLAN.md": "cab5c2d448b8d173f0cbb985d79edc46246e6312c0f19644937d1d9a3e1b7b5d",
+      "docs/EXECUTION_PLAN.md": "2a9ac897562fc8de521c6b3a9efa8e478a73c82a3953d712ced033fd0517999d",
       "docs/RAW_SOURCE_CONSTITUTION.md": "8cb806f28d8b4c2ffa39c9d08ba9ff0b210af28fd726d28d3376966b79cf1422",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
       "patches/@react-router__fs-routes@7.18.2.patch": "8db744b341f8258e57f41105d65d493974e6ba6253608c0bba031d46751437f5",
@@ -1342,7 +1342,8 @@
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
-      "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e"
+      "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e",
+      "tests/shopify-report-delivery-rehearsal.test.js": "9d50a07af98a06323625318ce089d9fec8908b582b21ef90c5887d6fc505a979"
     }
   },
   "revisions": [
@@ -4209,6 +4210,106 @@
         "docs/EXECUTION_PLAN.md",
         "tests/eo-01c-preview-shell.test.js",
         "tests/eo-02c-shopify-runtime-auth-bridge.test.js"
+      ]
+    },
+    {
+      "id": "eo06e-shopify-report-delivery-rehearsal-2026-11-30",
+      "date": "2026-11-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "30 November owner chat explicitly approves the isolated initial publication, seven-day correction, and repeat delivery rehearsal."
+      },
+      "rationale": "Exercise pinned report mapping, event preparation, correction calculation and delivery ledger using PostgreSQL fixtures and a simulated transport. Record the missing required fields found in both report declarations.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/shopify-report-delivery-rehearsal.test.js",
+        "Repository Governance: tests, typecheck and build"
+      ],
+      "evidence": [
+        "docs/EO_06_V1_REPORT_READ_CONTRACT.md#eo-06-e--shopify-rapor-gönderim-provası"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-11-30",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events/analytics",
+        "https://shopify.dev/docs/api/app-events/latest",
+        "https://pglite.dev/docs/",
+        "https://supabase.com/docs/guides/local-development/database-migrations"
+      ],
+      "changed_paths": [
+        "AGENTS.md",
+        "contracts/a6-eo-implementation-master-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "docs/EXECUTION_PLAN.md",
+        "tests/shopify-report-delivery-rehearsal.test.js"
+      ],
+      "approved_scope_additions": [
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner explicitly approved preparing the read_reports permission steps and the two read-only ShopifyQL queries for AdsTable Development on 1 December. Publication, scope consent, credentials and provider calls are separate.",
+          "scope": "Document proof only in docs/EO_06_V1_REPORT_READ_CONTRACT.md.",
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://shopify.dev/docs/api/admin-graphql/latest/queries/shopifyqlQuery",
+            "https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes",
+            "https://shopify.dev/docs/apps/launch/protected-customer-data",
+            "https://shopify.dev/docs/apps/build/analytics/campaign-dashboard-app-events",
+            "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/shopifyql-editor/shopifyql-syntax",
+            "https://community.shopify.dev/t/required-permissions-for-accessing-non-pii-aggregated-data/29032/2"
+          ]
+        },
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner approved recording the decision after the ShopifyQL access requirement was verified.",
+          "scope": "Keep the seven-day provider reread and verified second Dataset publication. Defer automatic Shopify correction behind an open live acceptance gate until the exact initial publication is visible by evidence that does not require requesting read_reports or Level 2 protected customer data. Document-only, with no change to access, implementation, deployment or merge.",
+          "documents": [
+            "docs/EXECUTION_PLAN.md",
+            "contracts/a6-eo-implementation-master-v1.json",
+            "docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md",
+            "docs/EO_06_V1_REPORT_READ_CONTRACT.md"
+          ],
+          "official_sources": [
+            "https://shopify.dev/docs/api/admin-graphql/latest/queries/shopifyqlQuery",
+            "https://community.shopify.dev/t/required-permissions-for-accessing-non-pii-aggregated-data/29032/2"
+          ]
+        },
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner requested researching the Shopify correction problem and explicitly instructed that required permissions and their grantors must be explained before starting future development.",
+          "scope": "Document the mandatory pre-development permission briefing for all future work and record the Shopify research. No runtime, scope, config, provider call, database change, deployment or merge.",
+          "documents": [
+            "AGENTS.md",
+            "docs/EO_06_V1_REPORT_READ_CONTRACT.md"
+          ],
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://shopify.dev/docs/api/app-events/latest",
+            "https://shopify.dev/docs/apps/build/metaobjects/use-metaobject-capabilities",
+            "https://shopify.dev/docs/api/admin-graphql/latest/mutations/marketingEngagementCreate",
+            "https://shopify.dev/docs/api/admin-graphql/latest/input-objects/MarketingEngagementInput"
+          ]
+        },
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner requested an open item with periodic checks of Shopify's historical App Events correction question.",
+          "scope": "Record weekly public forum and official documentation follow-up in EO-06-E. Document-only, with no change to feature acceptance, permission, scheduling configuration, runtime, deploy or merge.",
+          "documents": [
+            "docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md",
+            "contracts/a6-eo-implementation-master-v1.json"
+          ]
+        }
       ]
     }
   ],

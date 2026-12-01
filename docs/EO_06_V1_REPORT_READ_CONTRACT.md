@@ -46,3 +46,123 @@ Mevcut okuma, mağaza ve kurulum neslini sunucuda belirler. Aktif kurulum, gizli
 | Ana aralık 1–7 Ekim, özel kıyas 4–10 Ekim. | İstek reddedilir. 24–30 Eylül aynı gün adediyle geçerli önceki dönemdir. |
 
 Son doğrulanan gün bilgisi EO-06-D'de makbuza dayalı ayrı karar olarak açık. KPI, ROAS, maliyet dağıtımı ve kesin sipariş Overlap'i bu rapor okumasının kapsamı dışındadır. Teknik referanslar 26 Kasım 2026'da kontrol edildi. [PostgreSQL ondalık türleri](https://www.postgresql.org/docs/17/datatype-numeric.html) · [PostgreSQL takvim işlemleri](https://www.postgresql.org/docs/17/functions-datetime.html)
+
+## EO-06-E · Shopify rapor gönderim provası
+
+30 Kasım 2026. Prova, rapor üretiminin mevcut parçalarını aynı sentetik yayın üzerinde birleştirdi. Satış satırları ile yayın makbuzları izole PostgreSQL 17.5 örneğinde hazırlandı. Kod, satırı gerçek dönüştürücüyle okudu ve gerçek teslim kaydı migration’ını çalıştırdı. Shopify’a giden isteğin yerini 202 döndüren yerel bir test işlevi aldı. İlk rapor görünürlüğü test kanıtıyla ayrı kaydedildi. Bu çalışma, üretimde ilk yayını kaydeden veya ikinci okumayı başlatan bir işleyiciyi devreye almaz.
+
+| Kontrol | Sonuç |
+|---|---|
+| İlk yayın | Product ve Channel olaylarının her birinde 1 adet ve ₺100 oluşturuldu. Tanımlardaki zorunlu alanlar mevcuttu. |
+| Eksik ikinci okuma | Düzeltme bekletildi. Gönderilecek olay oluşmadı. |
+| Değişmeyen ikinci okuma | Gönderilecek olay oluşmadı. |
+| Yedinci gün, aynı satır ₺80 | İki raporda da kaynak tarih 23 Kasım olarak korundu. Her biri için bir −₺20 farkı çıktı. Yerel toplama 1 adet ve ₺80 verdi. |
+| Aynı düzeltme yeniden çalıştırıldı | Teslim kaydı ikinci gönderimi engelledi. Eski kaynak yayın da tekrar gönderime alınamadı. |
+| Teslim ve görünürlük | 202 alındığında rapor görünürlüğü kendiliğinden onaylanmadı. |
+| Düzeltme paketinin Product şemasına uyumu | Başarısız. Zorunlu `ordered_quantity` ve `contributed_quantity` alanları pakette yok. |
+| Düzeltme paketinin Channel şemasına uyumu | Başarısız. Zorunlu `contribution_to_sales_amount` alanı pakette yok. |
+
+Prova, bu üç alanın ilgili satırlarda iki okumada da bilinen ve değişmeyen değerler olduğunu doğruladı. Bu alanlar için düzeltme paketine **sıfır fark** eklendiğinde iki olay da zorunlu alan kontrolünden geçti ve satış farkı −₺20 kaldı. Bu değişiklik [fark hesabı PR’ına](https://github.com/fyilanli-oss/ads-table-embedded/pull/429/commits/dc3ee66a0fb8e31b8852573578c87392aa4e3123) eklendi. Güncel kodla tekrarlanan izole provada her iki paket mevcut şemaya uydu, toplam 1 adet ve ₺80 oldu, teslim kaydı tekrar gönderimi engelledi.
+
+### AdsTable Development’ta rapor doğrulaması
+
+30 Kasım 2026. **23 Kasım 2026** tarihli `EO06E D7 PROVA 20261130` kampanyası kullanıldı. Shopify, ilk ₺100 gönderimini Product ve Channel olaylarının her biri için HTTP 202 ile aldı. Ürün sahibi iki raporda da tek satırda 1 adet ve ₺100 gördüğünü bildirdi. [İlk gönderim kaydı](https://vercel.com/firats-projects-d22284db/ads-table-embedded/BQiYxsVBVuTC5Gph9RxyiJR61RrB)
+
+Aynı gün ve aynı kırılımla −₺20 düzeltmesi birer kez gönderildi. Shopify iki olay için de HTTP 202 döndü. Ürün sahibi, Product ve Channel raporlarında satış tutarının **₺80** göründüğünü doğruladı. Düzeltme paketindeki adet farkı sıfırdı. Tekrar gönderim engeli izole PostgreSQL provasında doğrulandı. Development kontrolü raporda geçmiş gün satış tutarının değiştiğini doğrular. [Düzeltme gönderim kaydı](https://vercel.com/firats-projects-d22284db/ads-table-embedded/7feDGoPnYMtiZKjshoP3CCfykkbk)
+
+### Development API okuma provası
+
+1 Aralık 2026. Hedef, mevcut AdsTable kurulumuyla 23 Kasım 2026 tarihli `EO06E D7 PROVA 20261130` kampanyasının iki raporunu Admin GraphQL üzerinden salt okunur doğrulamak.
+
+**İzin kontrolünün sonucu.** Doğru AdsTable uygulamasında birinci ve ikinci düzey erişim **Talep edilmedi** durumunda görüldü. Shopify ekibi, `shopifyqlQuery` erişim kontrolünün API alanına uygulandığını ve kişisel veri içermeyen toplam sorgularında da ikinci düzey erişim gerektiğini açıklıyor. 1 Aralık 2026 itibarıyla `FROM app_events` için ayrı bir istisna belgelenmemiş. Bu API provası aşağıdaki V1 kararıyla beklemede. [Doğru AdsTable izin ekranı](https://dev.shopify.com/dashboard/239318688/apps/432251994113/settings/protected_customer_data) · [Shopify ekibinin erişim açıklaması](https://community.shopify.dev/t/required-permissions-for-accessing-non-pii-aggregated-data/29032/2)
+
+1. Shopify Dev Dashboard’da **Uygulamalar → AdsTable → Ayarlar → Erişim talepleri → Korunan müşteri verileri → Yönet** yolundan erişim durumunu kontrol et. Prova kampanya, ürün ve adet/tutar alanlarını kullanır. Erişim talebi veya korunan alan seçimi için ayrıca ürün sahibi kararı gerekir. [Shopify izin gereksinimleri](https://shopify.dev/docs/api/admin-graphql/latest/queries/shopifyqlQuery) · [Korumalı müşteri verisi](https://shopify.dev/docs/apps/launch/protected-customer-data)
+2. Ayrı yayın onayından sonra mevcut AdsTable sürümündeki `optional_scopes` listesine `read_reports` eklenir. Sürüm mevcut AdsTable uygulamasına aittir. Mağaza izni ayrıca yalnız **AdsTable Development** kurulumunda istenir. Zorunlu izinler ve mevcut Products/Orders yetkileri kendi akışında kalır. [Shopify erişim kapsamları](https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes)
+3. Development kurulumuna bağlı Admin GraphQL bağlamında aşağıdaki salt okunur işlemle mağaza kimliği ile güncel kurulumun `read_reports` iznini doğrula. Mağaza kimliğini mevcut Development kurulum kaydıyla eşleştir. İzin yoksa veya sorgu hata verirse rapor okumaya geçme.
+
+```graphql
+query AdsTableDevelopmentReportAccess {
+  shop {
+    id
+    myshopifyDomain
+  }
+  currentAppInstallation {
+    id
+    accessScopes {
+      handle
+    }
+  }
+}
+```
+
+4. Aynı kurulumla aşağıdaki GraphQL işlemini önce Product, sonra Channel için birer kez çağır. `statement` değişkeni ilgili ShopifyQL metnidir. İki tarih sınırı da dahildir. [Shopify’ın App Events API okuma örneği](https://shopify.dev/docs/apps/build/analytics/campaign-dashboard-app-events) · [ShopifyQL tarih ve filtre sözdizimi](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/shopifyql-editor/shopifyql-syntax)
+
+```graphql
+query AdsTableDevelopmentReport($statement: String!) {
+  shopifyqlQuery(query: $statement) {
+    parseErrors
+    tableData {
+      columns {
+        name
+        dataType
+      }
+      rows
+    }
+  }
+}
+```
+
+#### Product
+
+```text
+FROM app_events
+SHOW event."adstable-1".ecosystem_product_sku_probe.product_sku_quantity_ordered,
+  event."adstable-1".ecosystem_product_sku_probe.product_sku_sales
+WHERE event."adstable-1".ecosystem_product_sku_probe.campaign = 'EO06E D7 PROVA 20261130'
+GROUP BY event."adstable-1".ecosystem_product_sku_probe.product_name,
+  event."adstable-1".ecosystem_product_sku_probe.advertised_product,
+  event."adstable-1".ecosystem_product_sku_probe.sold_product
+SINCE 2026-11-23 UNTIL 2026-11-23
+```
+
+#### Channel
+
+```text
+FROM app_events
+SHOW event."adstable-1".ecosystem_channel_sku_probe.channel_sku_quantity_ordered,
+  event."adstable-1".ecosystem_channel_sku_probe.channel_sku_sales
+WHERE event."adstable-1".ecosystem_channel_sku_probe.campaign = 'EO06E D7 PROVA 20261130'
+GROUP BY event."adstable-1".ecosystem_channel_sku_probe.platform,
+  event."adstable-1".ecosystem_channel_sku_probe.channel,
+  event."adstable-1".ecosystem_channel_sku_probe.advertised_product,
+  event."adstable-1".ecosystem_channel_sku_probe.sold_product
+SINCE 2026-11-23 UNTIL 2026-11-23
+```
+
+Her sorguda beklenen sonuç, ilgili kırılımda tek rapor satırı, **1 adet ve ₺80**. GraphQL veya ShopifyQL hatası, boş/eksik tablo, yanlış mağaza, beklenmeyen para birimi ya da eşleşmeyen sonuç kabulü durdurur. Hata metniyle birlikte hangi sorgunun durduğunu kaydet. Bu kampanya filtresi tek Development provasının kanıtıdır. Birden çok gerçek yayını birbirinden ayırabilecek görünürlük kanıtı ayrıca doğrulanır.
+
+### V1 kararı · Shopify yedinci gün düzeltmesi
+
+1 Aralık 2026’da ürün sahibi yedinci gün tekrar okumasının ve koşulları sağlayan ikinci Dataset yayınının korunmasını onayladı. Shopify Product ve Channel raporlarına otomatik fark gönderimi **canlı kabulde açık**. İlk yayının aynı mağaza, rapor ve özgün gün için gerçekten göründüğünü doğrulayan güvenilir kanıt bulunana kadar fark gönderimi bekler.
+
+Örneğin ilk ₺100 rapora düşmediyse, tek başına −₺20 göndermek Shopify raporunda yanlış tutar gösterir. App Events teslim makbuzu rapor görünürlüğünü doğrulamaz. Development’ta iki raporda görülen 1 adet ve ₺80 prova kanıtı olarak korunur. AdsTable bu doğrulama için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep etmez. [Ana paket kabul kaydı](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
+
+#### İzin istemeden geçmiş günü düzeltme araştırması
+
+1 Aralık 2026. App Events referansı yeni olay gönderimini belgeliyor. İşlenmiş bir Analytics olayını güncelleyen ya da silen bir uç, olay bazında Analytics görünürlük makbuzu veya webhook belgelenmemiş. HTTP 202 ve 24 saatlik tekrar koruması, önceki olayın rapora düştüğünü göstermez. Aynı sorun Shopify geliştirici forumunda 1 Aralık’ta soruldu ve inceleme sırasında Shopify yanıtı yoktu. [App Events API](https://shopify.dev/docs/api/app-events/latest) · [Shopify geliştirici forumu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)
+
+Shopify, metaobject alanlarını sipariş, müşteri, ürün veya varyant üzerindeki referanslar üzerinden rapor boyutu ve filtresi olarak belgeliyor. AdsTable’ın mağaza–gün–kampanya–ürün satış satırlarını bağımsız, güncellenebilir bir Analytics veri kaynağı olarak bu yolla yükleyebileceği doğrulanmadı. Marketing Engagement işlemi ise mağazadan `write_marketing_events` ister ve satış tutarını pazarlama aktivitesi düzeyinde alır. Reklamı yapılan ve satılan ürün çiftini taşıyan bir alan sunmaz. [Shopify metaobject özellikleri](https://shopify.dev/docs/apps/build/metaobjects/use-metaobject-capabilities) · [Marketing Engagement işlemi](https://shopify.dev/docs/api/admin-graphql/latest/mutations/marketingEngagementCreate) · [Girdi alanları](https://shopify.dev/docs/api/admin-graphql/latest/input-objects/MarketingEngagementInput)
+
+Mevcut kabul koşulu geçerlidir. Desteklenen bir yol, ek mağaza izni olmadan ilk olayın gerçekten göründüğünü kanıtlamalı veya özgün güne ait rapor satırını güvenli biçimde değiştirebilmelidir. Dün raporunun ilk yayını ile 7. gün güncellemesinin aynı raporda çalışması ve tekrar gönderimin mükerrer tutar oluşturmaması kabul sırasında birlikte doğrulanır.
+
+### Tekrar çalıştırma
+
+[Prova testi](../tests/shopify-report-delivery-rehearsal.test.js) sabit Git commit’lerini kullanır. Bu commit’lerin bulunduğu bir klonda Node ve ayrı kurulu PGlite 0.3.14 ile çalışır. Prova çalıştırılırken `ADSTABLE_REPORT_REHEARSAL_PGLITE` değişkenine PGlite’ın yerel `dist/index.js` yolu verilir.
+
+```text
+node --test tests/shopify-report-delivery-rehearsal.test.js
+```
+
+Bağlı işler: [rapor tanımları #425](https://github.com/fyilanli-oss/ads-table-embedded/pull/425) · [satır dönüştürme #426](https://github.com/fyilanli-oss/ads-table-embedded/pull/426) · [olay hazırlama #427](https://github.com/fyilanli-oss/ads-table-embedded/pull/427) · [teslim kaydı #428](https://github.com/fyilanli-oss/ads-table-embedded/pull/428) · [fark hesabı #429](https://github.com/fyilanli-oss/ads-table-embedded/pull/429).
+
+30 Kasım 2026’da kontrol edilen teknik belgeler. [Shopify App Events](https://shopify.dev/docs/api/app-events/latest) · [Shopify Analytics olay şeması](https://shopify.dev/docs/apps/build/app-events/analytics) · [PGlite](https://pglite.dev/docs/) · [Supabase yerel migration](https://supabase.com/docs/guides/local-development/database-migrations).

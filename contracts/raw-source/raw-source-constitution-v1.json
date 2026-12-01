@@ -716,6 +716,7 @@
       "app/lib/reporting/compare-calendar.server.js": "835612ae103397bcf9bffab07ab7204c1d60a128552d6693ca6fbb1ba435f180",
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
+      "app/lib/reporting/shopify-report-row.server.js": "c2c3b0e6088f9a611536c1c25d44be668ad8a9dd8bfc4abf81146ae3ac078af2",
       "app/lib/server-error-log.server.d.ts": "88c8ecd0f839ab09c65ab0ec1095b696285f593335d4dd7ceba15b09747d2045",
       "app/lib/server-error-log.server.js": "62218cac33d6eb6a6b5e81460783aa390f3b3f4ff216fd855db75a11811ca71a",
       "app/lib/shopify/admin-identity.server.d.ts": "e389f358e688f0ed713c0249a624c049c942250e2f5916e209fb7f0de9195a60",
@@ -1241,6 +1242,7 @@
       "tests/shopify-product-identity-verification.test.js": "3a96b6892c3eb6c4f4f8438b564a02c3425b524a5916bb410294201cc745e969",
       "tests/shopify-products-completion.test.js": "4bb82463a7e175122d0a8a34a74c038d2525942e0dbd03c9b1e8d17ac59053ad",
       "tests/shopify-progressive-permissions.test.js": "4e6ee536bb7d4626c892c637594f1737a044394f8480c72821955ae3652294e6",
+      "tests/shopify-report-row.test.js": "9edf87f33af0b04d50749dc1f1a69d160334826ab80cd14fff7e84cf1a3af4f6",
       "tests/source-evidence-store.test.js": "ef765993a77825e04ceb163fe2d8d929720da6717d2a633bd65be11af0dd6f11",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
       "tests/source-retention.test.js": "0fa43b2050984eec011923225341846ca7af8753a2d753abd90ff921b037f532",
@@ -4209,6 +4211,56 @@
         "docs/EXECUTION_PLAN.md",
         "tests/eo-01c-preview-shell.test.js",
         "tests/eo-02c-shopify-runtime-auth-bridge.test.js"
+      ]
+    },
+    {
+      "id": "eo06-shopify-report-row-mapping-2026-11-30",
+      "date": "2026-11-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "30 November owner chat explicitly approves the proposed protected runtime transformation from verified Dataset sales to two Shopify SKU fields, two quantity fields and two amount fields, followed by EO package impact analysis."
+      },
+      "rationale": "Add a pure reporting transformation for published sales. Independently match supplied verified SKU evidence to each product ID and preserve metric availability and precision. No job, source, permission or transport changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/shopify-report-row.test.js",
+        "Repository Governance: tests, typecheck and build"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-11-30",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events/analytics"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/shopify-report-row.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/shopify-report-row.test.js"
+      ],
+      "approved_scope_additions": [
+        {
+          "date": "2026-12-01",
+          "owner_approval": {
+            "explicit": true,
+            "source": "1 December owner asks to continue the explicitly identified next increment: project Product and Channel report rows from retained Dataset sale and placement evidence."
+          },
+          "behavior": "Use the approved Sales/Contribution direction rules, unique positive placement evidence, stable sale keys and exact metric values. Do not infer not-advertised from absent placements. Live delivery and schema changes remain separate.",
+          "evidence": "tests/shopify-report-row.test.js and the isolated Dataset-to-snapshot rehearsal in PR #434",
+          "official_sources": [
+            "https://shopify.dev/docs/api/app-events/latest",
+            "https://shopify.dev/docs/apps/build/app-events/analytics"
+          ]
+        }
       ]
     }
   ],

@@ -1202,7 +1202,7 @@
       "name": "eo06e_shopify_report_delivery_ledger",
       "file": "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql",
       "created_with": "supabase@3.4.0 migration new eo06e_shopify_report_delivery_ledger",
-      "repository_sql_sha256": "44d6456851bfff33725dd60a959967bd9009639f3209f2dc74c283b73724c347",
+      "repository_sql_sha256": "543a9d1a4ede058cf98f4307a104fe690f3f2b5aa35ab42c99eda44571737197",
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false

@@ -27,6 +27,14 @@ test("claiming requires a current publication and reserves a logical row only on
   assert.match(claim, /'already_recorded'::text, null::uuid, existing\.state/);
 });
 
+test("claiming recognizes the same provider-specific or shared receipt as the snapshot", () => {
+  assert.match(claim, /when 'google_ads' then coalesce\(b\.manifest->'googleDailyReceipt', b\.manifest->'datasetReconciliation'\)/);
+  assert.match(claim, /when 'klaviyo' then coalesce\(b\.manifest->'klaviyoDailyReceipt', b\.manifest->'datasetReconciliation'\)/);
+  assert.match(claim, /when 'meta' then b\.manifest->'datasetReconciliation'/);
+  assert.match(claim, /publication\.receipt->>'digest' = p_publication_digest/);
+  assert.match(claim, /b\.manifest->'privacyRedacted' is distinct from 'true'::jsonb/);
+});
+
 test("the receipt and report visibility follow distinct writes", () => {
   assert.match(receipt, /d\.claim_id = p_claim and d\.state = 'dispatching'/);
   assert.doesNotMatch(receipt, /visible_at\s*=/);

@@ -1864,7 +1864,7 @@
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
-      "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql": "29228e86a386840c52e537534700bcd79fcd692c4d37298c61ca2cabece3f768"
+      "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql": "543a9d1a4ede058cf98f4307a104fe690f3f2b5aa35ab42c99eda44571737197"
     }
   },
   "revisions": [
@@ -6113,6 +6113,18 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql"
+      ],
+      "approved_scope_additions": [
+        {
+          "date": "2026-12-01",
+          "owner_approval": "Owner approved verifying common Dataset receipts before the initial Shopify report delivery is connected to refresh.",
+          "scope": "Accept the shared Dataset receipt for Google Ads and Klaviyo when the provider-specific daily receipt is absent. Use the existing shop, date, revision digest and privacy checks. Prepared SQL and isolated proof only.",
+          "official_checked_at": "2026-12-01",
+          "official_sources": [
+            "https://www.postgresql.org/docs/17/functions-conditional.html",
+            "https://supabase.com/docs/guides/database/postgres/row-level-security"
+          ]
+        }
       ]
     }
   ],

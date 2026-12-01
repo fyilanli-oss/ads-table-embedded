@@ -59,8 +59,8 @@ begin
       and i.install_generation = b.installation_generation and i.shop_id = b.shop_id
     join app.workspaces w on w.id = b.workspace_id
     cross join lateral (select case b.primary_source
-      when 'google_ads' then b.manifest->'googleDailyReceipt'
-      when 'klaviyo' then b.manifest->'klaviyoDailyReceipt'
+      when 'google_ads' then coalesce(b.manifest->'googleDailyReceipt', b.manifest->'datasetReconciliation')
+      when 'klaviyo' then coalesce(b.manifest->'klaviyoDailyReceipt', b.manifest->'datasetReconciliation')
       when 'meta' then b.manifest->'datasetReconciliation'
     end as receipt) publication
     where b.workspace_id = p_workspace and b.installation_id = p_installation

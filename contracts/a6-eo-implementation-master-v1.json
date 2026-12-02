@@ -30,7 +30,7 @@
     "legacy_report_or_group_changes_authorized": false,
     "reuse_legacy_synthetic_data": false,
     "schema": "docs/evidence/eo06-shopify-report-foundations/shopify.extension.toml.example",
-    "document": "docs/EO_06_SHOPIFY_REPORT_FOUNDATIONS.md",
+    "document": "docs/EO_06_V1_REPORT_READ_CONTRACT.md#shopify-analizler--iki-temel-rapor",
     "runtime_or_live_change_authorized": false
   },
   "eo06e_shopify_day_seven_visibility_gate_2026_12_01": {

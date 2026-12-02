@@ -2,7 +2,7 @@
 
 AdsTable’ın Shopify Analizler raporları iki olay kaynağına dayanır. **Product level ad analysis** Product kaynağını, **Channel level ad analysis** Channel kaynağını okuyan temel raporlardır. Sonraki rapor ve grafikler ilgili temel rapordan türetilir ve aynı olay kaynağını kullanır. Bir türev için ayrı olay kaynağı açılmaz.
 
-İlk Development taslağı yalnız iki temel raporu kapsar. Doğrulamada ürün sahibinin yeni sentetik veri seti kullanılır. Eski gönderimler, olay grupları ve kayıtlı raporlar taşıma veya temizlik kapsamına alınmaz. Shopify sürümü oluşturma, yayın ve veri gönderimi ayrı adımlardır. [Development taslağı](EO_06_SHOPIFY_REPORT_FOUNDATIONS.md) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_two_report_foundations_2026_12_02)
+İlk Development taslağı yalnız iki temel raporu kapsar. Doğrulamada ürün sahibinin yeni sentetik veri seti kullanılır. Eski gönderimler, olay grupları ve kayıtlı raporlar taşıma veya temizlik kapsamına alınmaz. Shopify sürümü oluşturma, yayın ve veri gönderimi ayrı adımlardır. [Development taslağı](EO_06_V1_REPORT_READ_CONTRACT.md#shopify-analizler--iki-temel-rapor) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_two_report_foundations_2026_12_02)
 
 ## EO-06-E — Shopify yedinci gün düzeltmesi, 1 Aralık 2026
 

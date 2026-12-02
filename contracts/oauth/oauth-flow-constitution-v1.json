@@ -1286,7 +1286,7 @@
       "supabase/migrations/20261125153035_eo06d_google_daily_report_replacement.sql": "3b662a06f96f7045643b520756bab0a99e9e66782123a983b8e765174d8bb2ca",
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
-      ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
+      ".github/workflows/shopify-app-deploy.yml": "90852015ab85211c761562a63dca29bf61b2dd955c3f69bddadd1b587cf05483",
       "AGENTS.md": "70d673a7d27bb947102138022d9c0c2cd399cd72ee4471f9be55028d83a6e1f2",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
@@ -6152,16 +6152,18 @@
       "owner_approval": {
         "explicit": true,
         "source": "On 2026-12-02 the owner explicitly approved recording the two-source, two-base-report rule and preparing the clean Product and Channel Development draft. Existing Shopify reports and groups stay in place. The owner will supply a fresh synthetic dataset.",
-        "settings_report_links": "Owner explicitly requested the two base reports in a stand-alone Settings section, opening a prefilled Shopify report that the merchant saves, with future derived templates added to the same section."
+        "settings_report_links": "Owner explicitly requested the two base reports in a stand-alone Settings section, opening a prefilled Shopify report that the merchant saves, with future derived templates added to the same section.",
+        "shopify_unpublished_draft": "On 2026-12-02 the owner authorized creation of one unpublished AdsTable version after PR #438 CI passed, with only the two new sources added. The owner retains release. Existing reports, groups, app configuration, and data are protected from changes."
       },
-      "rationale": "Record the two-source report rule, prepare the isolated schema and queries, and add two Settings links for merchant-saved reports. Existing Settings connection controls, OAuth behavior, raw-source processing, store configuration, and data are outside scope.",
+      "rationale": "Record the two-source report rule, prepare the isolated schema and queries, and add two Settings links for merchant-saved reports. Existing Settings connection controls, OAuth behavior, raw-source processing, store configuration, and data are outside scope. The separate, non-mergeable staging branch adds a single-run unpublished-only Shopify workflow with exact existing app configuration and extension checks. The workflow never releases a version.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
         "live_database": false,
         "config": false,
         "deploy": false,
-        "merge": false
+        "merge": false,
+        "shopify_unpublished_draft": true
       },
       "tests": [
         "OAuth constitution guard",
@@ -6169,7 +6171,8 @@
         "Development example schema and ShopifyQL field consistency checks",
         "tests/shopify-report-template-links.test.js",
         "TypeScript and embedded application build",
-        "Repository Governance"
+        "Repository Governance",
+        "Exact active baseline and inactive draft version readback"
       ],
       "acceptance_required": [
         "required_CI",
@@ -6185,6 +6188,7 @@
         "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/custom-reports/create-custom-explorations"
       ],
       "changed_paths": [
+        ".github/workflows/shopify-app-deploy.yml",
         "app/routes/_admin.settings.tsx",
         "contracts/a6-eo-implementation-master-v1.json",
         "contracts/oauth/oauth-flow-constitution-v1.json",

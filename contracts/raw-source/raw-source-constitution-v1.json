@@ -458,6 +458,7 @@
       "docs/RAW_SOURCE_CONSTITUTION.md"
     ],
     "sha256": {
+      "tests/shopify-report-template-links.test.js": "afae8a903cfd7f621a58f2023b9f4bee39decb4d8dde360006520f6d64539906",
       "tools/eo06e-compare-reread-proof.mjs": "b3b51866f6e12516173900be2d11ac0b297d3301e03772d1395d28f475911c5b",
       "supabase/migrations/20261125201832_eo06d_klaviyo_verified_empty_reread.sql": "299770fd1f0413c197292a1dcf85ff5feb07323104e64b99409affb27b4c4a6f",
       "supabase/migrations/20261125185757_eo06d_klaviyo_multipart_revision.sql": "9fdff139710505b6de7d29a1854f8bad9258652eb9c44c6693cc406f94d91e7b",
@@ -770,7 +771,7 @@
       "app/routes.ts": "c224011fc0a9fa9450365be79e9808db696688fa2185af4743ff993451cf5c30",
       "app/routes/_admin._index.tsx": "54e117682ffa8ea0866b00664e86708bcdd6333ad463702f7d8b6bec2e4c0aa9",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "8a9c6b783a760fd9754dc1fa1849911c4cd84b9bc98754ccba1ae19a8fab6342",
+      "app/routes/_admin.settings.tsx": "5250425e19465262a0552bfce4869fa29f0b9dc5692283f99c417ac0aac8a93e",
       "app/routes/_admin.tsx": "4d7c102d846e1b2f8c3cf74c3932ac103b4c647ba731769d476e96caf8372690",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/auth.$.tsx": "10d0342790bd90122f5c57a41cd3c8ad784f6556b095ac8e89cb8bf8b9dec0c7",
@@ -876,7 +877,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "80b75f250a4e84d9496ec04bad745f5f6a540f09b1118ec571031c6a0a805716",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "870d9e903eb73a14600af43d55604dda62c3cd37854100f660618c5e40e86d68",
       "contracts/pd-cpd-query-standard-v1.json": "9d631b0be4568941e74cd3f4678a3af627426c532388f757b2fe2424a2775e61",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -4334,11 +4335,12 @@
       "date": "2026-12-02",
       "owner_approval": {
         "explicit": true,
-        "source": "On 2026-12-02 the owner explicitly approved recording the two-source, two-base-report rule and preparing the clean Product and Channel Development draft. Existing Shopify reports and groups stay in place. The owner will supply a fresh synthetic dataset."
+        "source": "On 2026-12-02 the owner explicitly approved recording the two-source, two-base-report rule and preparing the clean Product and Channel Development draft. Existing Shopify reports and groups stay in place. The owner will supply a fresh synthetic dataset.",
+        "settings_report_links": "Owner explicitly requested the two base reports in a stand-alone Settings section, opening a prefilled Shopify report that the merchant saves, with future derived templates added to the same section."
       },
-      "rationale": "Record a reporting-only decision in the protected execution plan and master contract. Prepare isolated schema and query examples. This revision changes no OAuth behavior, raw-source processing, runtime, store configuration, or data.",
+      "rationale": "Record the two-source report rule, prepare the isolated schema and queries, and add two Settings links for merchant-saved reports. Existing Settings connection controls, OAuth behavior, raw-source processing, store configuration, and data are outside scope.",
       "scope": {
-        "runtime_code": false,
+        "runtime_code": true,
         "live_provider": false,
         "live_database": false,
         "config": false,
@@ -4349,6 +4351,8 @@
         "OAuth constitution guard",
         "Raw source constitution guard",
         "Development example schema and ShopifyQL field consistency checks",
+        "tests/shopify-report-template-links.test.js",
+        "TypeScript and embedded application build",
         "Repository Governance"
       ],
       "acceptance_required": [
@@ -4360,13 +4364,17 @@
       "official_checked_at": "2026-12-02",
       "official_sources": [
         "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration",
-        "https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions"
+        "https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions",
+        "https://shopify.dev/docs/api/app-home/latest/apis/user-interface-and-interactions/navigation-api",
+        "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/custom-reports/create-custom-explorations"
       ],
       "changed_paths": [
+        "app/routes/_admin.settings.tsx",
         "contracts/a6-eo-implementation-master-v1.json",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
-        "docs/EXECUTION_PLAN.md"
+        "docs/EXECUTION_PLAN.md",
+        "tests/shopify-report-template-links.test.js"
       ]
     }
   ],

@@ -1582,7 +1582,7 @@
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
       "app/routes/_admin._index.tsx": "54e117682ffa8ea0866b00664e86708bcdd6333ad463702f7d8b6bec2e4c0aa9",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "8a9c6b783a760fd9754dc1fa1849911c4cd84b9bc98754ccba1ae19a8fab6342",
+      "app/routes/_admin.settings.tsx": "5250425e19465262a0552bfce4869fa29f0b9dc5692283f99c417ac0aac8a93e",
       "app/routes/_admin.tsx": "4d7c102d846e1b2f8c3cf74c3932ac103b4c647ba731769d476e96caf8372690",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/auth.$.tsx": "10d0342790bd90122f5c57a41cd3c8ad784f6556b095ac8e89cb8bf8b9dec0c7",
@@ -6151,11 +6151,12 @@
       "date": "2026-12-02",
       "owner_approval": {
         "explicit": true,
-        "source": "On 2026-12-02 the owner explicitly approved recording the two-source, two-base-report rule and preparing the clean Product and Channel Development draft. Existing Shopify reports and groups stay in place. The owner will supply a fresh synthetic dataset."
+        "source": "On 2026-12-02 the owner explicitly approved recording the two-source, two-base-report rule and preparing the clean Product and Channel Development draft. Existing Shopify reports and groups stay in place. The owner will supply a fresh synthetic dataset.",
+        "settings_report_links": "Owner explicitly requested the two base reports in a stand-alone Settings section, opening a prefilled Shopify report that the merchant saves, with future derived templates added to the same section."
       },
-      "rationale": "Record a reporting-only decision in the protected execution plan and master contract. Prepare isolated schema and query examples. This revision changes no OAuth behavior, raw-source processing, runtime, store configuration, or data.",
+      "rationale": "Record the two-source report rule, prepare the isolated schema and queries, and add two Settings links for merchant-saved reports. Existing Settings connection controls, OAuth behavior, raw-source processing, store configuration, and data are outside scope.",
       "scope": {
-        "runtime_code": false,
+        "runtime_code": true,
         "live_provider": false,
         "live_database": false,
         "config": false,
@@ -6166,6 +6167,8 @@
         "OAuth constitution guard",
         "Raw source constitution guard",
         "Development example schema and ShopifyQL field consistency checks",
+        "tests/shopify-report-template-links.test.js",
+        "TypeScript and embedded application build",
         "Repository Governance"
       ],
       "acceptance_required": [
@@ -6177,9 +6180,12 @@
       "official_checked_at": "2026-12-02",
       "official_sources": [
         "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration",
-        "https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions"
+        "https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions",
+        "https://shopify.dev/docs/api/app-home/latest/apis/user-interface-and-interactions/navigation-api",
+        "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/custom-reports/create-custom-explorations"
       ],
       "changed_paths": [
+        "app/routes/_admin.settings.tsx",
         "contracts/a6-eo-implementation-master-v1.json",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "docs/EXECUTION_PLAN.md"

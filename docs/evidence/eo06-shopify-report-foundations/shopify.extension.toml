@@ -1,9 +1,9 @@
-# Development additions for the existing Analytics App Events extension.
-# Append these event and metric declarations to that extension when staging an app version.
+# Standalone AdsTable definition for the two report sources.
+# Use this file in the separately approved Shopify draft.
 
 [[extensions]]
 type = "analytics_app_events"
-handle = "ecosystem-sales-probe"
+handle = "adstable-report-events"
 
 [[extensions.events]]
 name = "adstable-1.product_ad_analysis"

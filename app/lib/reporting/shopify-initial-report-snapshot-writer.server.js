@@ -1,11 +1,7 @@
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
 import {resolveReportRetentionPolicy} from "../database/report-retention-policy.server.js";
 import {klaviyoBusinessDayTimeframe} from "../providers/klaviyo-reporting.server.js";
-
-const handles = [
-  "adstable-1.ecosystem_product_sku_probe",
-  "adstable-1.ecosystem_channel_sku_probe",
-];
+import {initialReportEventHandles as handles} from "./shopify-initial-report-schema.server.js";
 const digest = /^[a-f0-9]{64}$/;
 const unavailable = () => { throw new Error("SHOPIFY_INITIAL_REPORT_SNAPSHOT_UNCONFIRMED"); };
 

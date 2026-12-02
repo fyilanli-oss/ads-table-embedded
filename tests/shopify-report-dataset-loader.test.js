@@ -324,7 +324,9 @@ async function rehearseQueuedPublication(db, status) {
     assert.equal(result.work.status, "completed");
     assert.equal(result.work.reservationRetained, false);
     assert.deepEqual(order.slice(6), ["send", "send", "finish"]);
-    assert.deepEqual(payloads.map(payload => payload.event_handle.split("_")[1]), ["product", "channel"]);
+    assert.deepEqual(payloads.map(payload => payload.event_handle), [
+      "adstable-1.product_ad_analysis", "adstable-1.channel_ad_analysis",
+    ]);
     for (const payload of payloads) {
       assert.equal(payload.attributes.sales_delta, 10000);
       assert.equal(payload.attributes.ordered_quantity, 2);
@@ -340,7 +342,7 @@ async function rehearseQueuedPublication(db, status) {
     assert.deepEqual(order.slice(6), ["send"]);
     assert.deepEqual(deliveryRows, [{state: "refused", response_status: 429, visible_at: null}]);
     await assert.rejects(saveInitialShopifyReport({owner, receipt: published, stop() {}, deadlineAt: clock + 60000}), /DELIVERY_UNCONFIRMED/);
-    assert.equal(payloads.length, 1);
+    assert.deepEqual(payloads.map(payload => payload.event_handle), ["adstable-1.product_ad_analysis"]);
   }
 }
 

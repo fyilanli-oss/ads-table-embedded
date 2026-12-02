@@ -105,7 +105,7 @@ test("encrypted database round trip, retained old publication, privacy deletion 
     const repository = createShopifyReportSnapshotRepository(db);
     const snapshots = owners.map((owner, index) => prepareShopifyReportPublicationSnapshot({
       publication: {...owner, installationGeneration: "2", sourceBatchId: String(101 + index * 10),
-        businessDate: day, currency: "TRY", eventHandle: "adstable-1.ecosystem_product_sku_probe",
+        businessDate: day, currency: "TRY", eventHandle: "adstable-1.product_ad_analysis",
         publicationKey: pub, reportScopeKey: sourcePayloadHash("google/account-1"), retainUntil: expiry, coverage: "complete"},
       rows, cipher, now: "2026-11-24T05:00:00.000Z",
     }));

@@ -1,12 +1,5 @@
 import {prepareShopifyReportEvent, sendShopifyReportEvent} from "./shopify-report-event.server.js";
-
-const commonFields = ["advertised_product", "sold_product", "campaign", "sales_delta", "contribution_role"];
-const requiredFields = new Map([
-  ["adstable-1.ecosystem_product_sku_probe", [...commonFields, "ordered_quantity", "contributed_quantity"]],
-  ["adstable-1.ecosystem_channel_sku_probe", [
-    ...commonFields, "platform", "channel", "interactivity", "interacted_channel", "sales_role", "contribution_to_sales_amount",
-  ]],
-]);
+import {isInitialShopifyReportEvent} from "./shopify-initial-report-schema.server.js";
 const digest = /^[a-f0-9]{64}$/;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const invalid = () => { throw new Error("SHOPIFY_INITIAL_REPORT_DISPATCH_INVALID"); };
@@ -56,14 +49,14 @@ export function createShopifyReportDeliveryRepository(database) {
 }
 
 function validateDispatch({binding, timestamp, shopTimeZone, stop}, now) {
-  if (typeof stop !== "function" || !requiredFields.has(binding?.eventHandle) || binding.currency !== "TRY"
+  if (typeof stop !== "function" || !isInitialShopifyReportEvent(binding?.eventHandle) || binding.currency !== "TRY"
     || typeof binding.publicationKey !== "string" || !digest.test(binding.publicationKey)
     || reportDate(timestamp, shopTimeZone) !== binding.businessDate || Date.parse(timestamp) > now()) invalid();
 }
 
 // Only report jobs with verified Dataset evidence supply rows to this sender.
 // The delivery repository rechecks the current publication before each claim.
-export function createShopifyReportRowDispatcher({deliveries, submit, now = Date.now}) {
+function createShopifyReportRowDispatcher({deliveries, submit, now}) {
   if ([deliveries?.claim, deliveries?.record, submit, now].some(fn => typeof fn !== "function")) invalid();
 
   return async function dispatch({binding, timestamp, shopTimeZone, stop, rows}) {
@@ -73,13 +66,12 @@ export function createShopifyReportRowDispatcher({deliveries, submit, now = Date
     let alreadyReceived = 0;
     const result = (state, reason) => ({state, received, alreadyReceived, ...(reason ? {reason} : {})});
     const events = rows.map(({rowKey, attributes}) => {
+      if (typeof rowKey !== "string" || !digest.test(rowKey)) invalid();
       const event = {
         shopId: binding.shopId, eventHandle: binding.eventHandle, timestamp, publicationKey: binding.publicationKey,
         rowKey, attributes,
       };
       const request = prepareShopifyReportEvent(event);
-      if (typeof rowKey !== "string" || !digest.test(rowKey) || requiredFields.get(binding.eventHandle)
-        .some(field => !Object.hasOwn(request.payload.attributes, field))) invalid();
       return {event, request};
     });
 

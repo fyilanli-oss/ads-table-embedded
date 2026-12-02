@@ -1,4 +1,5 @@
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
+import {productReportEvent, channelReportEvent} from "./shopify-initial-report-schema.server.js";
 
 function observedDecimal(value, support, observation, field) {
   if (support === "supported" && observation === "present") {
@@ -191,7 +192,7 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
     }
   }
   return {coverage: "complete", currency: "TRY", views: [
-    {eventHandle: "adstable-1.ecosystem_product_sku_probe", rows: productRows},
-    {eventHandle: "adstable-1.ecosystem_channel_sku_probe", rows: channelRows},
+    {eventHandle: productReportEvent, rows: productRows},
+    {eventHandle: channelReportEvent, rows: channelRows},
   ]};
 }

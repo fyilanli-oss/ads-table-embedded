@@ -157,10 +157,10 @@ Mevcut kabul koşulu geçerlidir. Desteklenen bir yol, ek mağaza izni olmadan i
 
 ### Tekrar çalıştırma
 
-[Düzeltme provası](../tests/shopify-report-delivery-rehearsal.test.js) ve [ilk yayın provası](../tests/shopify-report-dataset-loader.test.js) aynı daldaki kodu çalıştırır. Prova çalıştırılırken `ADSTABLE_REPORT_REHEARSAL_PGLITE` değişkenine ayrı kurulu PGlite 0.3.14’ün yerel `dist/index.js` yolu verilir.
+[Temiz şema ve ilk gönderim testi](../tests/shopify-clean-initial-report.test.js) Shopify taslağına girecek dosyayı doğrudan okur. Dataset ve snapshot depolama testleri için `ADSTABLE_REPORT_REHEARSAL_PGLITE` değişkenine ayrı kurulu PGlite 0.3.14’ün yerel `dist/index.js` yolu verilir. Eski düzeltme provasının kanıtı Git geçmişindedir.
 
 ```text
-node --test tests/shopify-report-dataset-loader.test.js tests/shopify-report-delivery-rehearsal.test.js tests/shopify-report-snapshot-storage.test.js
+node --test tests/shopify-clean-initial-report.test.js tests/shopify-report-dataset-loader.test.js tests/shopify-report-snapshot-storage.test.js
 ```
 
 ### İlk yayının kuyruktan kapanışa entegrasyon provası
@@ -184,18 +184,18 @@ Bağlı işler: [rapor tanımları #425](https://github.com/fyilanli-oss/ads-tab
 
 ### Development taslağı
 
-- [İki olayın Shopify şeması](evidence/eo06-shopify-report-foundations/shopify.extension.toml.example)
+- [İki olayın Shopify şeması](evidence/eo06-shopify-report-foundations/shopify.extension.toml)
 - [İki temel raporun ShopifyQL sorguları](../app/lib/reporting/shopify-report-templates.js)
 
 İki tablo **Gün** ile başlar. Açılış tarihi **Bugün**, karşılaştırma kapalıdır. İç içe satırlar, ara toplamlar ve genel toplam kullanılır. Dört metrik iki raporda da şu sırayla gelir. **Quantity Ordered → Sales → Quantity Contributed To → Contribution To**. Gün, Shopify’ın olay zamanından hesapladığı boyuttur. Gönderilen alan sayısına dahil edilmez. Taslak, Development provasında önceki kabulde kullanılan TRY para birimini esas alır. [Shopify olay şeması ve alan sınırları](https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#limits) · [ShopifyQL gruplama](https://shopify.dev/docs/api/shopifyql/latest/syntax/group-by)
 
 ### Development kabulü
 
-Ürün sahibinin yeni sentetik veri seti bekleniyor. Bu taslak veri içermez. Mevcut AdsTable uygulamasında, iki yeni olay mevcut olay tanımları korunarak hazırlanır. Var olan uzantının yerine yalnız bu dosya yayımlanamaz. Mevcut rapor kimlikleri ve sorguları yerinde dururken iki temel rapor Development’ta ayrı olarak doğrulanır.
+Ürün sahibinin yeni sentetik veri seti bekleniyor. App Events uzantısının kaldırılmasıyla oluşan etkin sürümden sonra aynı AdsTable uygulaması için iki olaylı bağımsız tanım hazırlanır. İlk gönderim yalnız bu tanımdaki olayları kabul eder. Eski olay kimlikleri gönderimden önce reddedilir. 7. gün düzeltmesinin yeniden yazılması ve açılması ayrı bir aşamadır.
 
 Kabulde yeni veri setinden beklenen satır, adet ve tutarlar iki raporda karşılaştırılır. Sütun sırası, Gün, açılış tarihi, karşılaştırma, ara toplamlar ve **Boyut ekle** menüsündeki görünen alanlar kontrol edilir. Shopify, metriklerin dayandığı sayısal alanları seçicide ayrıca gösterebilir. Seçici davranışı Development kabulünde gözlemlenir.
 
-Eski olay ve rapor temizliği, mevcut taslağın kapsamı dışında ayrı bir karardır. Taslak Shopify’a yüklenmiş veya yayımlanmış sayılmaz. Yeni mağaza izni istenmez. Resmî belgeler 2 Aralık 2026’da kontrol edildi. [Shopify sürüm oluşturma ve yayın](https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions)
+Shopify taslağı hazırlanırken bu dosya tek başına paketlenir. Sürüm oluşturma ve yayın ayrı onay adımlarıdır. Shopify kabulü ve seçici görünümü Development’ta doğrulanacaktır. Yeni mağaza izni bu yerel çalışma kapsamına girmez. Resmî belgeler 2 Aralık 2026’da kontrol edildi. [Shopify özel metrik tanımı](https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#custom-metrics) · [Shopify sürüm oluşturma ve yayın](https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions)
 
 ### Settings’ten rapor açma · EO-07-A analist özeti
 

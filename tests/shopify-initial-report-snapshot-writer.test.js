@@ -10,7 +10,7 @@ const receipt = {
   status: "consumed", comparison: "matched", consumerReceipt: true, checkpointAdvanced: true, revision: 1,
   digest: "a".repeat(64), batchIds: ["101", "102"], businessDate: "2026-11-23", timeZone: "America/New_York",
 };
-const eventHandles = ["product", "channel"].map(report => `adstable-1.ecosystem_${report}_sku_probe`);
+const eventHandles = ["adstable-1.product_ad_analysis", "adstable-1.channel_ad_analysis"];
 
 function fixture() {
   const calls = [];

@@ -1,3 +1,9 @@
+## EO-06-E — Shopify raporlarının iki temel kaynağı, 2 Aralık 2026
+
+AdsTable’ın Shopify Analizler raporları iki olay kaynağına dayanır. **Product level ad analysis** Product kaynağını, **Channel level ad analysis** Channel kaynağını okuyan temel raporlardır. Sonraki rapor ve grafikler ilgili temel rapordan türetilir ve aynı olay kaynağını kullanır. Bir türev için ayrı olay kaynağı açılmaz.
+
+İlk Development taslağı yalnız iki temel raporu kapsar. Doğrulamada ürün sahibinin yeni sentetik veri seti kullanılır. Eski gönderimler, olay grupları ve kayıtlı raporlar taşıma veya temizlik kapsamına alınmaz. Shopify sürümü oluşturma, yayın ve veri gönderimi ayrı adımlardır. [Development taslağı](EO_06_SHOPIFY_REPORT_FOUNDATIONS.md) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_two_report_foundations_2026_12_02)
+
 ## EO-06-E — Shopify yedinci gün düzeltmesi, 1 Aralık 2026
 
 Ürün sahibi yedinci gün sağlayıcı tekrar okumasının ve doğrulanmış ikinci Dataset yayınının korunmasını onayladı. Shopify Product ve Channel raporlarına otomatik fark gönderimi **canlı kabulde açık**. İlk yayının aynı mağaza, rapor ve özgün gün için Shopify raporunda göründüğünü doğrulayan güvenilir kanıt bulunana kadar fark gönderimi bekler. Bu amaç için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep edilmez. [EO-06-E kabul tablosu](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)

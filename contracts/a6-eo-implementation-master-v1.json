@@ -1,4 +1,38 @@
 {
+  "eo06e_shopify_two_report_foundations_2026_12_02": {
+    "package": "A6-EO-06-E",
+    "decision_date": "2026-12-02",
+    "owner_approved": true,
+    "status": "development_draft_pending_new_owner_dataset",
+    "surface": "Shopify Analizler > Raporlar",
+    "foundations": [
+      {
+        "event": "adstable-1.product_ad_analysis",
+        "report": "Product level ad analysis",
+        "attributes": 14,
+        "query": "docs/evidence/eo06-shopify-report-foundations/product-level-ad-analysis.shopifyql"
+      },
+      {
+        "event": "adstable-1.channel_ad_analysis",
+        "report": "Channel level ad analysis",
+        "attributes": 15,
+        "query": "docs/evidence/eo06-shopify-report-foundations/channel-level-ad-analysis.shopifyql"
+      }
+    ],
+    "derived_report_source": "inherit_the_corresponding_foundation_event",
+    "additional_event_sources_for_derived_reports": false,
+    "defaults": {
+      "date": "today",
+      "comparison": "off",
+      "native_day": true,
+      "nested_group_totals": true
+    },
+    "legacy_report_or_group_changes_authorized": false,
+    "reuse_legacy_synthetic_data": false,
+    "schema": "docs/evidence/eo06-shopify-report-foundations/shopify.extension.toml.example",
+    "document": "docs/EO_06_SHOPIFY_REPORT_FOUNDATIONS.md",
+    "runtime_or_live_change_authorized": false
+  },
   "eo06e_shopify_day_seven_visibility_gate_2026_12_01": {
     "package": "A6-EO-06-E",
     "ordered_step": 26,

@@ -182,7 +182,7 @@ Bağlı işler: [rapor tanımları #425](https://github.com/fyilanli-oss/ads-tab
 | Product level ad analysis | Product ad analysis | `adstable-1.product_ad_analysis` | 14 |
 | Channel level ad analysis | Channel ad analysis | `adstable-1.channel_ad_analysis` | 15 |
 
-### Development taslağı
+### Development sürümü
 
 - [İki olayın Shopify şeması](evidence/eo06-shopify-report-foundations/shopify.extension.toml)
 - [İki temel raporun ShopifyQL sorguları](../app/lib/reporting/shopify-report-templates.js)
@@ -191,13 +191,25 @@ Bağlı işler: [rapor tanımları #425](https://github.com/fyilanli-oss/ads-tab
 
 ### Development kabulü
 
-Ürün sahibinin yeni sentetik veri seti bekleniyor. App Events uzantısının kaldırılmasıyla oluşan etkin sürümden sonra aynı AdsTable uygulaması için iki olaylı bağımsız tanım hazırlanır. İlk gönderim yalnız bu tanımdaki olayları kabul eder. Eski olay kimlikleri gönderimden önce reddedilir. 7. gün düzeltmesinin yeniden yazılması ve açılması ayrı bir aşamadır.
+İki olaylı temiz App Events sürümü 2 Aralık 2026’da etkinleştirildi. İlk gönderim yalnız bu iki olayı kabul eder. Development’ta Product raporuna gönderilen iki sentetik satır **2 adet ve ₺130** olarak görüldü. [Shopify sürümü](https://dev.shopify.com/dashboard/239318688/apps/432251994113/versions/1276736536577)
 
-Kabulde yeni veri setinden beklenen satır, adet ve tutarlar iki raporda karşılaştırılır. Sütun sırası, Gün, açılış tarihi, karşılaştırma, ara toplamlar ve **Boyut ekle** menüsündeki görünen alanlar kontrol edilir. Shopify, metriklerin dayandığı sayısal alanları seçicide ayrıca gösterebilir. Seçici davranışı Development kabulünde gözlemlenir.
+- **Otomatik 7. gün düzeltmesi** için 1 Aralık 2026’daki forum sorusu takip edilir. [Shopify geliştirici forumu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)
+- **Sütun etiketleri.** Verili Product tablosu boyutta `Product ad analysis • Product Title`, metrikte `Sales • Product ad analysis` gösterdi. Kaydedip yeniden açınca görünüm sürdü. Shopify’a bu adlandırmanın hangi koşulda uygulandığı ve olay etiketini gizlemenin desteklenen bir yolu olup olmadığı sorulur.
+- **Sentetik veri yenileme.** Fırat yeni veri setini sağladığında önce Development’taki mevcut AdsTable sentetik verisi temizlenir. Desteklenen temizleme yolu ve temizliğin sonucu doğrulanır. Sonra yeni set Product ve Channel raporlarına yüklenir.
 
-Shopify taslağı hazırlanırken bu dosya tek başına paketlenir. Sürüm oluşturma ve yayın ayrı onay adımlarıdır. Shopify kabulü ve seçici görünümü Development’ta doğrulanacaktır. Yeni mağaza izni bu yerel çalışma kapsamına girmez. Resmî belgeler 2 Aralık 2026’da kontrol edildi. [Shopify özel metrik tanımı](https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#custom-metrics) · [Shopify sürüm oluşturma ve yayın](https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions)
+Kabulde yeni veri setinden beklenen satır, adet ve tutarlar iki raporda karşılaştırılır. Sütun sırası, Gün, açılış tarihi, karşılaştırma, ara toplamlar ve **Boyut ekle** menüsündeki alanlar kontrol edilir. Shopify, metriklerin dayandığı sayısal alanları seçicide ayrıca gösterebilir. Seçici davranışı Development kabulünde gözlemlenir.
+
+Temizlik ve yeni veri gönderimi ayrı işlem adımları olarak izlenir. [Shopify özel metrik tanımı](https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#custom-metrics) · [Shopify sürüm oluşturma ve yayın](https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions)
+
+### Sağlayıcı ürün ve Cross-sell verisinin doğrulanması
+
+Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarını besleyen veride güvenilir en alt analiz seviyesi belirlenir. Reklamı yapılan ve satılan ürünün doğrulanmış Shopify ürün kimlikleri, sağlayıcının gösterdiği etkileşim, satış adedi ve satış tutarı kaynak kanıtıyla karşılaştırılır.
+
+Etkileşim alan ürünün satın alınmadığı ve başka ürünlerin satıldığı senaryo ile etkileşim alan ürünün başka ürünlerle birlikte satın alındığı senaryo sağlayıcı bazında doğrulanır. Mevcut kanıt yeniden kullanılır. Açık kalan doğrulamalar EO-06-E kabulüne işlenir. Eksik eşleme veya desteklenmeyen ilişki, doğrulanmış satış ya da sıfır olarak yayımlanmaz.
 
 ### Settings’ten rapor açma · EO-07-A analist özeti
+
+2 Aralık 2026 ürün sahibi kararı. EO-06-E’deki sütun etiketi öneki çözüldüğünde AdsTable’ın sağ üstüne **Home Page | Reports | Settings** sekmeleri eklenir. Home Page boş kalır, mevcut iki rapor bağlantısı Reports altında sunulur, Settings ekranı ve ayar akışları korunur. Aşağıdaki özet mevcut Settings bağlantılarını kaydeder. [EO-07-A kararı](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
 
 - Amaç, mağaza sahibinin AdsTable Settings’te bir rapor seçip Shopify Analizler’de hazır sorguyu açması ve kendi mağazasında kaydetmesidir. Mevcut Settings sayfasının başında **Reports** bölümü, **Product level ad analysis** ve **Channel level ad analysis** bağlantıları ve **Open a report in Shopify Analytics, then select Save to add it to your reports.** metni görünür.
 - Masaüstünde ve mobilde `s-section` içinde blok yönünde `s-stack`, `s-paragraph` ve `s-link` kullanılır. Bağlantılar `href` ve `target="_top"` ile App Bridge üzerinden etkin mağazanın Shopify Admin’ine gider. Tek rapor listesine türev eklemek, ilgili temel olay kaynağını kullanan sorgu dosyası ve bağlantı eklemekle yapılır.

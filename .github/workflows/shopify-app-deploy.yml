@@ -1,10 +1,10 @@
-name: Shopify app configuration deploy
+name: Shopify App Events removal draft
 
 on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: Type DEPLOY to create and release a Shopify app version
+        description: Type DRAFT-ONLY to create one unpublished AdsTable version
         required: true
         type: string
 
@@ -17,8 +17,8 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy Shopify app configuration
-    if: ${{ inputs.confirmation == 'DEPLOY' }}
+    name: Create one unpublished AdsTable version
+    if: ${{ github.ref == 'refs/heads/codex/eo06e-remove-app-events-draft' && github.run_attempt == 1 && inputs.confirmation == 'DRAFT-ONLY' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -42,13 +42,32 @@ jobs:
       - name: Install pinned Shopify CLI
         run: npm install --global @shopify/cli@4.8.5
 
-      - name: Validate Shopify app configuration
-        env:
-          SHOPIFY_APP_AUTOMATION_TOKEN: ${{ secrets.SHOPIFY_APP_AUTOMATION_TOKEN }}
-        run: shopify app config validate --no-color
+      - name: Verify the unchanged AdsTable configuration and empty extension set
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from tomllib import loads
 
-      - name: Create and release Shopify app version
+          app_config = Path('shopify.app.toml').read_bytes()
+          assert sha256(app_config).hexdigest() == '6ce5b653102ea4f05fbc8f9777e049da2b34f224cc5499dd0a9ccd5d58b52d4e'
+          config = loads(app_config.decode())
+          assert not config.get('extension_directories')
+          assert not config.get('extensions')
+          assert not Path('extensions').exists()
+          print('The AdsTable app configuration matches the active baseline and no extension is packaged.')
+          PY
+
+      - name: Create one unpublished Shopify app version
         env:
           SHOPIFY_APP_AUTOMATION_TOKEN: ${{ secrets.SHOPIFY_APP_AUTOMATION_TOKEN }}
           COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
-        run: shopify app deploy --allow-updates --no-color --source-control-url "$COMMIT_URL"
+        run: |
+          version=eo06e-remove-app-events-draft
+          baseline=eo06e-clean-product-channel-draft
+          test -n "$SHOPIFY_APP_AUTOMATION_TOKEN"
+          shopify app versions list --json > "$RUNNER_TEMP/shopify-versions-before.json"
+          python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert any(x["versionTag"] == sys.argv[2] and x["status"] == "active" and x["versionId"] == "gid://shopify/Version/1276486713345" for x in v), "Expected active AdsTable version missing"; assert not any(x["versionTag"] == sys.argv[3] for x in v), "This draft already exists"' "$RUNNER_TEMP/shopify-versions-before.json" "$baseline" "$version"
+          shopify app deploy --no-release --no-color --version "$version" --source-control-url "$COMMIT_URL"
+          shopify app versions list --json > "$RUNNER_TEMP/shopify-versions-after.json"
+          python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); selected={x["versionTag"]: x for x in v}; assert selected[sys.argv[2]]["status"] == "active"; assert selected[sys.argv[3]]["status"] == "inactive"; print(json.dumps({tag: selected[tag] for tag in sys.argv[2:]}))' "$RUNNER_TEMP/shopify-versions-after.json" "$baseline" "$version"

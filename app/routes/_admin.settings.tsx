@@ -36,13 +36,7 @@ import {
 } from "../lib/providers/google-ads-rest.server.js";
 import {buildMetaAuthorizationUrl} from "../lib/providers/meta-graph.server.js";
 import {buildKlaviyoAuthorizationUrl} from "../lib/providers/klaviyo-api.server.js";
-import productReportQuery from "../../docs/evidence/eo06-shopify-report-foundations/product-level-ad-analysis.shopifyql?raw";
-import channelReportQuery from "../../docs/evidence/eo06-shopify-report-foundations/channel-level-ad-analysis.shopifyql?raw";
-
-const reportTemplates = [
-  {title: "Product level ad analysis", query: productReportQuery},
-  {title: "Channel level ad analysis", query: channelReportQuery},
-];
+import {reportTemplates} from "../lib/reporting/shopify-report-templates.js";
 
 type Advertiser = {
   id: string;

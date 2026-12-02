@@ -185,8 +185,7 @@ Bağlı işler: [rapor tanımları #425](https://github.com/fyilanli-oss/ads-tab
 ### Development taslağı
 
 - [İki olayın Shopify şeması](evidence/eo06-shopify-report-foundations/shopify.extension.toml.example)
-- [Product level ad analysis sorgusu](evidence/eo06-shopify-report-foundations/product-level-ad-analysis.shopifyql)
-- [Channel level ad analysis sorgusu](evidence/eo06-shopify-report-foundations/channel-level-ad-analysis.shopifyql)
+- [İki temel raporun ShopifyQL sorguları](../app/lib/reporting/shopify-report-templates.js)
 
 İki tablo **Gün** ile başlar. Açılış tarihi **Bugün**, karşılaştırma kapalıdır. İç içe satırlar, ara toplamlar ve genel toplam kullanılır. Dört metrik iki raporda da şu sırayla gelir. **Quantity Ordered → Sales → Quantity Contributed To → Contribution To**. Gün, Shopify’ın olay zamanından hesapladığı boyuttur. Gönderilen alan sayısına dahil edilmez. Taslak, Development provasında önceki kabulde kullanılan TRY para birimini esas alır. [Shopify olay şeması ve alan sınırları](https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#limits) · [ShopifyQL gruplama](https://shopify.dev/docs/api/shopifyql/latest/syntax/group-by)
 

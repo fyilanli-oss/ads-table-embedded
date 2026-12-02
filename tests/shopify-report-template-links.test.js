@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import test from "node:test";
+import {reportTemplates} from "../app/lib/reporting/shopify-report-templates.js";
 
 test("Settings links open the two base templates in a fresh Shopify exploration", () => {
   const settings = readFileSync(new URL("../app/routes/_admin.settings.tsx", import.meta.url), "utf8");
@@ -10,15 +11,17 @@ test("Settings links open the two base templates in a fresh Shopify exploration"
   assert.ok(reportSection.includes("shopify://admin/analytics/reports/explore?ql=${encodeURIComponent(query.trim())}"));
   assert.match(reportSection, /<s-link\b[\s\S]*target="_top"/);
 
-  for (const [level, title] of [
+  const catalogPath = "../lib/reporting/shopify-report-templates.js";
+  assert.ok(settings.includes(`import {reportTemplates} from "${catalogPath}"`));
+  assert.equal(reportTemplates.length, 2);
+
+  for (const [index, [level, title]] of [
     ["product", "Product level ad analysis"],
     ["channel", "Channel level ad analysis"],
-  ]) {
-    const queryFile = `docs/evidence/eo06-shopify-report-foundations/${level}-level-ad-analysis.shopifyql`;
-    assert.ok(settings.includes(`import ${level}ReportQuery from "../../${queryFile}?raw"`));
-    assert.ok(settings.includes(`{title: "${title}", query: ${level}ReportQuery}`));
-
-    const query = readFileSync(new URL(`../${queryFile}`, import.meta.url), "utf8");
+  ].entries()) {
+    const template = reportTemplates[index];
+    assert.equal(template.title, title);
+    const {query} = template;
     const events = [...query.matchAll(/event\."adstable-1"\.(\w+)\./g)].map((match) => match[1]);
     assert.deepEqual([...new Set(events)], [`${level}_ad_analysis`]);
     assert.match(query, /DURING today/);

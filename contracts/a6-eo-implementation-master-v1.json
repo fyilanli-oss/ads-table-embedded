@@ -10,13 +10,13 @@
         "event": "adstable-1.product_ad_analysis",
         "report": "Product level ad analysis",
         "attributes": 14,
-        "query": "docs/evidence/eo06-shopify-report-foundations/product-level-ad-analysis.shopifyql"
+        "query": "app/lib/reporting/shopify-report-templates.js"
       },
       {
         "event": "adstable-1.channel_ad_analysis",
         "report": "Channel level ad analysis",
         "attributes": 15,
-        "query": "docs/evidence/eo06-shopify-report-foundations/channel-level-ad-analysis.shopifyql"
+        "query": "app/lib/reporting/shopify-report-templates.js"
       }
     ],
     "derived_report_source": "inherit_the_corresponding_foundation_event",

@@ -1,4 +1,18 @@
 {
+  "eo07a_shopify_app_tabs_followup_2026_12_02": {
+    "package": "A6-EO-07-A",
+    "decision_date": "2026-12-02",
+    "status": "waiting_for_eo06e_column_event_label_resolution",
+    "prerequisite": "eo06e_shopify_acceptance_followups_2026_12_02.report_column_event_labels",
+    "entry": "Shopify Admin > Apps > AdsTable",
+    "tab_position": "upper_right",
+    "tabs": [
+      {"title": "Home Page", "content": "empty"},
+      {"title": "Reports", "content": "existing_product_and_channel_report_links"},
+      {"title": "Settings", "content": "existing_settings_screen_and_flows"}
+    ],
+    "document": "docs/EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026"
+  },
   "eo06e_shopify_acceptance_followups_2026_12_02": {
     "package": "A6-EO-06-E",
     "decision_date": "2026-12-02",

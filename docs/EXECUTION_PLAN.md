@@ -16,6 +16,16 @@ EO-06-E kabulünde üç takip maddesi açık:
 
 Ürün sahibi yedinci gün sağlayıcı tekrar okumasının ve doğrulanmış ikinci Dataset yayınının korunmasını onayladı. Shopify Product ve Channel raporlarına otomatik fark gönderimi **canlı kabulde açık**. İlk yayının aynı mağaza, rapor ve özgün gün için Shopify raporunda göründüğünü doğrulayan güvenilir kanıt bulunana kadar fark gönderimi bekler. Bu amaç için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep edilmez. [EO-06-E kabul tablosu](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
 
+## EO-07-A — AdsTable sekmeleri, 2 Aralık 2026
+
+Ürün sahibi kararı. EO-06-E’deki [sütun etiketi öneki sorunu](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) çözüldükten sonra Shopify Admin’de **Uygulamalar → AdsTable** açıldığında sağ üstte sırasıyla **Home Page | Reports | Settings** sekmeleri yer alır.
+
+- **Home Page** boş kalır.
+- **Reports** mevcut Product ve Channel rapor bağlantılarını gösterir.
+- **Settings** mevcut ekranı ve ayar akışlarını korur.
+
+Sekmelerin uygulanması EO-06-E’deki önek sorununun çözümüne bağlıdır. [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo07a_shopify_app_tabs_followup_2026_12_02)
+
 ## EO-07-A — AdsTable uygulama girişi, 29 Kasım 2026
 
 Ürün sahibi AdsTable açılışının Settings olmasını ve üç eski önizleme menü bağlantısının kaldırılmasını onayladı. Shopify Admin'deki AdsTable girişi mevcut Settings ekranını açar. Product level ad analysis ve Channel level ad analysis raporları Shopify Analizler → Raporlar altında erişilir. Bu karar, eski önizleme gezinme kararının yerini alır. [Gezinme sözleşmesi](../contracts/eo-01c-three-route-preview-shell-v1.json#currentNavigation)

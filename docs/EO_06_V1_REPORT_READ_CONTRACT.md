@@ -203,6 +203,8 @@ Temizlik ve yeni veri gönderimi ayrı işlem adımları olarak izlenir. [Shopif
 
 ### Settings’ten rapor açma · EO-07-A analist özeti
 
+2 Aralık 2026 ürün sahibi kararı. EO-06-E’deki sütun etiketi öneki çözüldüğünde AdsTable’ın sağ üstüne **Home Page | Reports | Settings** sekmeleri eklenir. Home Page boş kalır, mevcut iki rapor bağlantısı Reports altında sunulur, Settings ekranı ve ayar akışları korunur. Aşağıdaki özet mevcut Settings bağlantılarını kaydeder. [EO-07-A kararı](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
+
 - Amaç, mağaza sahibinin AdsTable Settings’te bir rapor seçip Shopify Analizler’de hazır sorguyu açması ve kendi mağazasında kaydetmesidir. Mevcut Settings sayfasının başında **Reports** bölümü, **Product level ad analysis** ve **Channel level ad analysis** bağlantıları ve **Open a report in Shopify Analytics, then select Save to add it to your reports.** metni görünür.
 - Masaüstünde ve mobilde `s-section` içinde blok yönünde `s-stack`, `s-paragraph` ve `s-link` kullanılır. Bağlantılar `href` ve `target="_top"` ile App Bridge üzerinden etkin mağazanın Shopify Admin’ine gider. Tek rapor listesine türev eklemek, ilgili temel olay kaynağını kullanan sorgu dosyası ve bağlantı eklemekle yapılır.
 - Başlangıç, iki bağlantının görünmesidir. Bağlantı açıldığında yükleme, veri yok, hata, kaydetme ve vazgeçme durumlarını Shopify yönetir. Settings ek bir yükleme, modal, yeniden deneme veya yeniden yetkilendirme akışı başlatmaz. Kullanıcı vazgeçerse kaydedilmiş rapor oluşmaz. Mevcut bağlantı ve OAuth akışları kapsam dışındadır.

@@ -1,10 +1,10 @@
-name: Shopify app configuration deploy
+name: Shopify App Events replacement draft
 
 on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: Type DEPLOY to create and release a Shopify app version
+        description: Type DRAFT-ONLY to create one unpublished AdsTable version
         required: true
         type: string
 
@@ -17,8 +17,8 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy Shopify app configuration
-    if: ${{ inputs.confirmation == 'DEPLOY' }}
+    name: Create one unpublished AdsTable version
+    if: ${{ github.ref == 'refs/heads/codex/eo06e-replace-shopify-app-events' && github.run_attempt == 1 && inputs.confirmation == 'DRAFT-ONLY' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -42,13 +42,47 @@ jobs:
       - name: Install pinned Shopify CLI
         run: npm install --global @shopify/cli@4.8.5
 
-      - name: Validate Shopify app configuration
-        env:
-          SHOPIFY_APP_AUTOMATION_TOKEN: ${{ secrets.SHOPIFY_APP_AUTOMATION_TOKEN }}
-        run: shopify app config validate --no-color
+      - name: Verify and stage the two-source replacement
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from tomllib import loads
 
-      - name: Create and release Shopify app version
+          app_config = Path('shopify.app.toml').read_bytes()
+          schema = Path('docs/evidence/eo06-shopify-report-foundations/shopify.extension.toml.example').read_bytes()
+          assert sha256(app_config).hexdigest() == '6ce5b653102ea4f05fbc8f9777e049da2b34f224cc5499dd0a9ccd5d58b52d4e'
+          assert sha256(schema).hexdigest() == '1f46917ab635ab65633a74a405458e339464bdf2067c2bcc575c92bd79afec7a'
+          original, = loads(schema.decode())['extensions']
+          replacement = 'adstable-report-events'
+          assert original['handle'] == 'ecosystem-sales-probe'
+          assert original['type'] == 'analytics_app_events'
+          assert [event['name'] for event in original['events']] == [
+              'adstable-1.product_ad_analysis', 'adstable-1.channel_ad_analysis',
+          ]
+          assert [len(event['dimensions']) for event in original['events']] == [14, 15]
+          assert len(original['metrics']) == 8
+
+          header = b'[[extensions]]\ntype = "analytics_app_events"\nhandle = "adstable-report-events"\n\n'
+          staged = header + schema[schema.index(b'[[extensions.events]]'):]
+          assert loads(staged.decode())['extensions'] == [{**original, 'handle': replacement}]
+          assert not Path('extensions').exists()
+          target = Path('extensions') / replacement / 'shopify.extension.toml'
+          target.parent.mkdir(parents=True)
+          target.write_bytes(staged)
+          print('Staged only Product and Channel App Events in the replacement extension.')
+          PY
+
+      - name: Create one unpublished Shopify app version
         env:
           SHOPIFY_APP_AUTOMATION_TOKEN: ${{ secrets.SHOPIFY_APP_AUTOMATION_TOKEN }}
           COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
-        run: shopify app deploy --allow-updates --no-color --source-control-url "$COMMIT_URL"
+        run: |
+          version=eo06e-clean-app-events-replacement
+          baseline=eo06e-clean-product-channel-draft
+          test -n "$SHOPIFY_APP_AUTOMATION_TOKEN"
+          shopify app versions list --json > "$RUNNER_TEMP/shopify-versions-before.json"
+          python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert any(x["versionTag"] == sys.argv[2] and x["status"] == "active" and x["versionId"] == "gid://shopify/Version/1276486713345" for x in v), "Expected active AdsTable version missing"; assert not any(x["versionTag"] == sys.argv[3] for x in v), "This draft already exists"' "$RUNNER_TEMP/shopify-versions-before.json" "$baseline" "$version"
+          shopify app deploy --no-release --no-color --version "$version" --source-control-url "$COMMIT_URL"
+          shopify app versions list --json > "$RUNNER_TEMP/shopify-versions-after.json"
+          python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); selected={x["versionTag"]: x for x in v}; assert selected[sys.argv[2]]["status"] == "active"; assert selected[sys.argv[3]]["status"] == "inactive"; print(json.dumps({tag: selected[tag] for tag in sys.argv[2:]}))' "$RUNNER_TEMP/shopify-versions-after.json" "$baseline" "$version"

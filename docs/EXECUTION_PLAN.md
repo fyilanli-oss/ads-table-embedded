@@ -2,7 +2,15 @@
 
 AdsTable’ın Shopify Analizler raporları iki olay kaynağına dayanır. **Product level ad analysis** Product kaynağını, **Channel level ad analysis** Channel kaynağını okuyan temel raporlardır. Sonraki rapor ve grafikler ilgili temel rapordan türetilir ve aynı olay kaynağını kullanır. Bir türev için ayrı olay kaynağı açılmaz.
 
-Temiz App Events tanımı ve ilk gönderim yalnız iki temel raporun olaylarını kullanır. Bağımsız yerel test pakete girecek dosyayı okur, eski olayların reddedildiğini ve tekrar çalıştırmada yeni gönderim oluşmadığını doğrular. Development kabulü için ürün sahibinin yeni sentetik veri seti kullanılır. Shopify taslağı, yayın, veri gönderimi ve 7. gün düzeltmesi ayrı adımlardır. [Development kapsamı](EO_06_V1_REPORT_READ_CONTRACT.md#shopify-analizler--iki-temel-rapor) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_clean_initial_delivery_2026_12_02)
+Temiz App Events sürümü Development’ta etkin. İlk gönderim yalnız iki temel raporun olaylarını kabul eder. Bağımsız test eski olayların reddedildiğini ve aynı işin tekrarında ikinci gönderim oluşmadığını doğrular.
+
+EO-06-E kabulünde üç takip maddesi açık:
+
+1. **7. gün otomatik düzeltmesi.** 1 Aralık 2026 tarihli Shopify forum sorusu takip edilir. [Forum sorusu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)
+2. **Boyut ve metrik başlıkları.** Shopify’a olay etiketinin sütun adlarına hangi koşulda eklendiği ve desteklenen bir gizleme yolu olup olmadığı sorulur.
+3. **Sentetik veri yenileme.** Fırat yeni seti verdiğinde Development’taki mevcut AdsTable sentetik verisi önce temizlenir. Temizlik doğrulandıktan sonra yeni set Product ve Channel raporlarına yüklenir.
+
+[Development kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_acceptance_followups_2026_12_02)
 
 ## EO-06-E — Shopify yedinci gün düzeltmesi, 1 Aralık 2026
 

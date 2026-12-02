@@ -1,4 +1,14 @@
 {
+  "eo06e_shopify_clean_initial_delivery_2026_12_02": {
+    "package": "A6-EO-06-E",
+    "owner_approved_scope": "standalone_two_event_schema_initial_delivery_and_independent_local_test",
+    "schema": "docs/evidence/eo06-shopify-report-foundations/shopify.extension.toml",
+    "test": "tests/shopify-clean-initial-report.test.js",
+    "event_sources": ["adstable-1.product_ad_analysis", "adstable-1.channel_ad_analysis"],
+    "reuse_legacy_synthetic_data": false,
+    "shopify_correction_enabled": false,
+    "separate_approval_required": ["merge", "shopify_version_draft", "release", "live_delivery"]
+  },
   "eo06e_shopify_two_report_foundations_2026_12_02": {
     "package": "A6-EO-06-E",
     "decision_date": "2026-12-02",
@@ -29,7 +39,7 @@
     },
     "legacy_report_or_group_changes_authorized": false,
     "reuse_legacy_synthetic_data": false,
-    "schema": "docs/evidence/eo06-shopify-report-foundations/shopify.extension.toml.example",
+    "schema": "docs/evidence/eo06-shopify-report-foundations/shopify.extension.toml",
     "document": "docs/EO_06_V1_REPORT_READ_CONTRACT.md#shopify-analizler--iki-temel-rapor",
     "runtime_or_live_change_authorized": false
   },

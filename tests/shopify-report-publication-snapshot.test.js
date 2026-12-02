@@ -13,7 +13,7 @@ const publication = {
   sourceBatchId: "101",
   shopId: "gid://shopify/Shop/3",
   reportScopeKey: sourcePayloadHash(["google_ads", "account-7"]),
-  eventHandle: "adstable-1.ecosystem_product_sku_probe",
+  eventHandle: "adstable-1.product_ad_analysis",
   businessDate: "2026-11-23",
   currency: "TRY",
   publicationKey: sourcePayloadHash("first-verified-dataset-publication"),
@@ -74,7 +74,7 @@ test("wrong retained digest, modified ciphertext or a changed authority cannot o
     workspaceId: "00000000-0000-4000-8000-000000000002",
     installationId: "7", installationGeneration: "3", sourceBatchId: "102", shopId: "gid://shopify/Shop/4",
     publicationKey: "a".repeat(64), reportScopeKey: "b".repeat(64), businessDate: "2026-11-24",
-    currency: "USD", eventHandle: "adstable-1.ecosystem_channel_sku_probe", retainUntil: "2029-11-25T05:00:00.000Z",
+    currency: "USD", eventHandle: "adstable-1.channel_ad_analysis", retainUntil: "2029-11-25T05:00:00.000Z",
   };
   for (const [field, value] of Object.entries(changedBindings)) {
     assert.throws(() => read(snapshot, {publication: {...publication, [field]: value}}), /READBACK_INVALID/, field);

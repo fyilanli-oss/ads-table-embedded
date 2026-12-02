@@ -4,8 +4,8 @@ import {
   createInitialShopifyReportDispatcher, createShopifyReportDeliveryRepository,
 } from "../app/lib/reporting/shopify-initial-report-dispatch.server.js";
 
-const product = "adstable-1.ecosystem_product_sku_probe";
-const channel = "adstable-1.ecosystem_channel_sku_probe";
+const product = "adstable-1.product_ad_analysis";
+const channel = "adstable-1.channel_ad_analysis";
 const timestamp = "2026-11-24T04:30:00.000Z";
 const expectedDigest = "d".repeat(64);
 const claimId = "00000000-0000-4000-8000-000000000001";
@@ -128,7 +128,7 @@ test("wrong reporting day, unreadable snapshot and invalid later row have no del
     later.metrics.contributed_quantity = null;
     return [makeRow("1"), later];
   }});
-  await assert.rejects(incomplete.invoke, /DISPATCH_INVALID/);
+  await assert.rejects(incomplete.invoke, /FIELD_REQUIRED/);
   assert.deepEqual(incomplete.trace, ["load", "verify"]);
 });
 

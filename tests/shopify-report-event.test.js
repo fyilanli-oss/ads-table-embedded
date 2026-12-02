@@ -2,27 +2,31 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {prepareShopifyReportEvent, sendShopifyReportEvent} from "../app/lib/reporting/shopify-report-event.server.js";
 
+const required = {
+  advertised_product: "A", sold_product: "B", campaign: "Campaign", contribution_role: "Contribution From",
+  contributed_quantity: 0,
+};
 const event = {
   shopId: "gid://shopify/Shop/1234",
-  eventHandle: "adstable-1.product_report",
+  eventHandle: "adstable-1.product_ad_analysis",
   timestamp: "2026-11-28T12:00:00Z",
   publicationKey: "dataset-revision-1",
   rowKey: "product-42/contribution-from",
-  attributes: {sold_sku: "SKU-42", advertised_sku: null, sales_delta: 8000, ordered_quantity: 0},
+  attributes: {...required, sold_sku: "SKU-42", advertised_sku: null, sales_delta: 8000, ordered_quantity: 0},
 };
 
 test("preparation preserves the timestamp and zero, omits nulls and returns a stable key", () => {
   const prepared = prepareShopifyReportEvent(event);
-  assert.deepEqual(prepared.payload.attributes, {ordered_quantity: 0, sales_delta: 8000, sold_sku: "SKU-42"});
+  assert.deepEqual(prepared.payload.attributes, {...required, ordered_quantity: 0, sales_delta: 8000, sold_sku: "SKU-42"});
   assert.equal(prepared.payload.timestamp, "2026-11-28T12:00:00.000Z");
   assert.match(prepared.payload.idempotency_key, /^[a-f0-9]{64}$/);
   assert.deepEqual(prepareShopifyReportEvent({...event, attributes: {ordered_quantity: 0,
-    sales_delta: 8000, sold_sku: "SKU-42", advertised_sku: null}}), prepared);
+    sales_delta: 8000, sold_sku: "SKU-42", advertised_sku: null, ...required}}), prepared);
 
   const changed = prepareShopifyReportEvent({...event, attributes: {...event.attributes, sales_delta: 6000}});
   assert.equal(changed.payload.idempotency_key, prepared.payload.idempotency_key);
   assert.notEqual(changed.payloadHash, prepared.payloadHash);
-  for (const change of [{shopId: "gid://shopify/Shop/5678"}, {eventHandle: "adstable-1.channel_report"},
+  for (const change of [{shopId: "gid://shopify/Shop/5678"},
     {publicationKey: "dataset-revision-2"}, {rowKey: "product-42/contribution-to"}]) {
     assert.notEqual(prepareShopifyReportEvent({...event, ...change}).payload.idempotency_key, prepared.payload.idempotency_key);
   }
@@ -46,8 +50,9 @@ test("the Shopify event attribute limit is checked after missing values are omit
     advertised_sku: "A", advertised_product: "A", sold_sku: "B", sold_product: "B",
     ordered_quantity: 0, contributed_quantity: 1, sales_delta: 0, contribution_to_sales_amount: -2000,
   };
-  assert.throws(() => prepareShopifyReportEvent({...event, attributes}), /FIELD_COUNT_INVALID/);
-  const prepared = prepareShopifyReportEvent({...event, attributes: {...attributes, product_name: null}});
+  const channelEvent = {...event, eventHandle: "adstable-1.channel_ad_analysis"};
+  assert.throws(() => prepareShopifyReportEvent({...channelEvent, attributes}), /FIELD_COUNT_INVALID/);
+  const prepared = prepareShopifyReportEvent({...channelEvent, attributes: {...attributes, product_name: null}});
   assert.equal(Object.keys(prepared.payload.attributes).length, 15);
   assert.equal(prepared.payload.attributes.contribution_to_sales_amount, -2000);
 });

@@ -105,7 +105,7 @@ async function shopifyFirstPublicationProbe(client, responseStatus) {
           where f.workspace_id=$1`, [owner.workspaceId]);
         assert.deepEqual(fact, {business_date: day, quantity: true, amount: true, currency: "TRY", handoff: "consumed"});
         const reports = received ? ["product", "channel"] : ["product"];
-        assert.deepEqual(sends.map(({payload}) => payload.event_handle.split("_")[1]), reports);
+        assert.deepEqual(sends.map(({payload}) => payload.event_handle), reports.map(report => `adstable-1.${report}_ad_analysis`));
         for (const [index, {payload, state}] of sends.entries()) {
           assert.equal(payload.attributes.ordered_quantity, 2);
           assert.equal(payload.attributes.sales_delta, 10000);

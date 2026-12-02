@@ -1835,7 +1835,7 @@
       "tools/eo05-source-rule-probe.mjs": "bdba143e69a0ac680687dfbfce815bf8c97c7fa2228179e22cc5d5d4626477ab",
       "tools/eo05-verified-mapping-probe.mjs": "875aadd0c47e64d66f5fef187b2a803cd9716ff04b0ac0871f17cc97f84f88eb",
       "tools/eo05b-dataset-server-probe.mjs": "d6177954ab377f697209d5753651f7403e82b1c1349e0425405187ce33c3b02c",
-      "tools/eo05b-dataset-storage-probe.mjs": "038b19a26daaac8d00e8bc600474ccf15d2a0e3e18be6a1390890698ffc02a9a",
+      "tools/eo05b-dataset-storage-probe.mjs": "e928d1789ee05c3b51b50c04f8d27fe58d22eee25b643bc24df95d2afcbf85fc",
       "tools/eo05b-demo-fixture.mjs": "c91cf0e2b82ae6bb4db46d4dfa4ffbc0e1415877075995a5bf5cbc1f30afdd73",
       "tools/eo05b-fx-reporting-currency-probe.mjs": "c5decd13fad2a1aebccacbdf6229bcfec590c429db8ab3380008c318c479a9d5",
       "tools/eo05b-report-retention-probe.mjs": "ed1015ae7b31557a03a575d4786125cdff3f4f7c63524485455a5dbdeda676a8",
@@ -6210,14 +6210,17 @@
       "changed_paths": [
         "contracts/a6-eo-implementation-master-v1.json",
         "contracts/oauth/oauth-flow-constitution-v1.json",
-        "docs/EXECUTION_PLAN.md"
+        "docs/EXECUTION_PLAN.md",
+        "tools/eo05b-dataset-storage-probe.mjs"
       ],
       "tests": [
         "tests/shopify-clean-initial-report.test.js",
         "tests/shopify-initial-report-dispatch.test.js",
         "tests/shopify-initial-report-snapshot-writer.test.js",
         "tests/shopify-report-event.test.js",
-        "tests/shopify-report-row.test.js"
+        "tests/shopify-report-row.test.js",
+        "tests/shopify-report-dataset-loader.test.js",
+        "tools/eo05b-dataset-storage-probe.mjs"
       ],
       "acceptance_required": [
         "required_CI",

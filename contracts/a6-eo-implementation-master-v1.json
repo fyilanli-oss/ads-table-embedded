@@ -16,9 +16,8 @@
   "eo07_shopify_reporting_surface_scope_2026_12_02": {
     "package": "A6-EO-07",
     "decision_date": "2026-12-02",
-    "removed_active_children": ["A6-EO-07-B", "A6-EO-07-D"],
+    "removed_active_children": ["A6-EO-07-B", "A6-EO-07-D", "A6-EO-07-E"],
     "moved_data_acceptance": {"from": "A6-EO-07-C", "to": "A6-EO-06-E"},
-    "attribution_differences_scope": "pending_separate_product_decision",
     "historical_design_reference": "docs/A6_EO_07_THREE_SURFACE_UI_PRODUCT_FREEZE.md"
   },
   "eo07a_shopify_app_tabs_followup_2026_12_02": {
@@ -2287,12 +2286,6 @@
           "title": "Settings surface",
           "objective": "Preserve the proven Settings interaction flow while building currency, provider/account authority, read-only installed-shop context, Klaviyo cost, billing and privacy; no charts and no store selector.",
           "deferred_step15_customer_disclosure_gate": "Step15_customer_disclosure_deferral_2026_11_05"
-        },
-        {
-          "id": "A6-EO-07-E",
-          "title": "Attribution Differences",
-          "status": "pending_separate_product_decision",
-          "objective": "Retain the open product decision on scope and placement in the Shopify reporting architecture."
         },
         {
           "id": "A6-EO-07-F",

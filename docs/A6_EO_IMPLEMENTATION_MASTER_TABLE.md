@@ -250,10 +250,9 @@ Takvim okumasında önceki dönem, önceki yıl ve özel tarih aralığı var. �
 
 - **EO-07-A — Settings yüzeyi:** Eski çalışan Settings kullanıcı akışı referans alınarak Reporting Currency, sağlayıcı bağlantıları/hesap seçimleri, salt okunur kurulu Shopify mağazası bağlamı, Klaviyo Email Monthly Plan Cost, Shopify aboneliği ve iki aşamalı Delete my data Shopify'a özgü Settings içinde kurulacak; mağaza seçicisi ve grafik olmayacak, eski UI kodu aynen taşınmayacak.
 - **EO-07-A — AdsTable sekmeleri:** EO-06-E’deki önek sorunu çözüldükten sonra **Uygulamalar → AdsTable** açılışında sağ üstte **Home Page | Reports | Settings** olacak. Home Page boş kalacak. Reports mevcut Product ve Channel rapor bağlantılarını gösterecek. Settings mevcut ekranı ve ayar akışlarını koruyacak. [Execution Plan](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
-- **EO-07-E — Attribution Differences:** Önceki yerleşim ayrı Ad Analysis ekranına bağlıydı. Ürün kapsamı ve yerleşim kararı açık.
 - **EO-07-F — Masaüstü, gerçek mobil ve erişilebilirlik kabulü:** Geçerli AdsTable sekmeleri, rapor bağlantıları ve ayar akışları gerçek masaüstü ve mobil Shopify Admin’de erişilebilirlik ve ürün sahibi kabulünden geçirilir.
 
-**Çıktı** AdsTable uygulama girişi, mevcut Settings ve Shopify Analizler’deki raporlara erişim. Ayrı Funnel App Home ve Ad Analysis ekranları aktif kapsamdan çıkarıldı. Önceki üç yüzeyli tasarım tarihsel referans olarak korunur. [Güncel kapsam kararı](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
+**Çıktı** AdsTable uygulama girişi, mevcut Settings ve Shopify Analizler’deki raporlara erişim. Funnel App Home, ayrı Ad Analysis ekranı ve Attribution Differences aktif kapsamdan çıkarıldı. Önceki üç yüzeyli tasarım tarihsel referans olarak korunur. [Güncel kapsam kararı](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
 
 Tarihsel tasarım kayıtları `docs/A6_EO_07_THREE_SURFACE_UI_PRODUCT_FREEZE.md` ve `contracts/shopify/a6-eo-07-three-surface-ui-product-freeze-v1.json` dosyalarındadır.
 

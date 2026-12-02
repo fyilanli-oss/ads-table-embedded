@@ -32,7 +32,7 @@ Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarına aktar�
 
 Sekmelerin uygulanması EO-06-E’deki önek sorununun çözümüne bağlıdır. [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo07a_shopify_app_tabs_followup_2026_12_02)
 
-Shopify Analizler’in raporlama yüzeyi olarak seçilmesiyle EO-07-B Funnel App Home ve EO-07-D ayrı Ad Analysis ekranı aktif plandan çıkarıldı. EO-07-E Attribution Differences açık bir ürün kararı olarak kalır. Uygulama konumu ve kapsamı ayrıca kararlaştırılır.
+Shopify Analizler’in raporlama yüzeyi olarak seçilmesiyle EO-07-B Funnel App Home, EO-07-D ayrı Ad Analysis ekranı ve EO-07-E Attribution Differences aktif plandan çıkarıldı. EO-07’nin geçerli kapsamı A’daki uygulama girişi ve Settings ile F’deki görsel ve erişilebilirlik kabulüdür.
 
 ## EO-07-A — AdsTable uygulama girişi, 29 Kasım 2026
 

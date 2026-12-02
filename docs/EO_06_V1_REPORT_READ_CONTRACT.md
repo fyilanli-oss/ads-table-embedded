@@ -201,6 +201,12 @@ Kabulde yeni veri setinden beklenen satır, adet ve tutarlar iki raporda karşı
 
 Temizlik ve yeni veri gönderimi ayrı işlem adımları olarak izlenir. [Shopify özel metrik tanımı](https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#custom-metrics) · [Shopify sürüm oluşturma ve yayın](https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions)
 
+### Sağlayıcı ürün ve Cross-sell verisinin doğrulanması
+
+Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarını besleyen veride güvenilir en alt analiz seviyesi belirlenir. Reklamı yapılan ve satılan ürünün doğrulanmış Shopify ürün kimlikleri, sağlayıcının gösterdiği etkileşim, satış adedi ve satış tutarı kaynak kanıtıyla karşılaştırılır.
+
+Etkileşim alan ürünün satın alınmadığı ve başka ürünlerin satıldığı senaryo ile etkileşim alan ürünün başka ürünlerle birlikte satın alındığı senaryo sağlayıcı bazında doğrulanır. Mevcut kanıt yeniden kullanılır. Açık kalan doğrulamalar EO-06-E kabulüne işlenir. Eksik eşleme veya desteklenmeyen ilişki, doğrulanmış satış ya da sıfır olarak yayımlanmaz.
+
 ### Settings’ten rapor açma · EO-07-A analist özeti
 
 2 Aralık 2026 ürün sahibi kararı. EO-06-E’deki sütun etiketi öneki çözüldüğünde AdsTable’ın sağ üstüne **Home Page | Reports | Settings** sekmeleri eklenir. Home Page boş kalır, mevcut iki rapor bağlantısı Reports altında sunulur, Settings ekranı ve ayar akışları korunur. Aşağıdaki özet mevcut Settings bağlantılarını kaydeder. [EO-07-A kararı](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)

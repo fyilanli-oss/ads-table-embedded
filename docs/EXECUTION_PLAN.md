@@ -12,6 +12,12 @@ EO-06-E kabulünde üç takip maddesi açık:
 
 [Development kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_acceptance_followups_2026_12_02)
 
+### EO-06-E — Sağlayıcı ürün ve Cross-sell verisinin doğrulanması
+
+Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarına aktarılacak verinin güvenilir en alt seviyesini sağlayıcı bazında doğrula. Reklamı veya mesajı etkileşim alan ürün ile satılan ürünün Shopify ürün kimliğine doğrulanmış eşlemesini, adet ve tutarı kaynağa karşı kontrol et. İki kabul senaryosunu kapsa: etkileşim alan ürün satın alınmadan başka ürünler satılır ve etkileşim alan ürünle birlikte başka ürünler satılır. Mevcut kanıtı kullan ve açık kalan kontrolleri tamamla. Sağlayıcının desteklemediği veya doğrulanamayan ilişkiler, satış raporuna kesin atıf ya da sıfır olarak yazılmaz.
+
+Önceki EO-07-C’nin veri kabul kapsamı bu maddeye taşındı. [Rapor veri kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#sağlayıcı-ürün-ve-cross-sell-verisinin-doğrulanması) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_provider_product_truth_2026_12_02)
+
 ## EO-06-E — Shopify yedinci gün düzeltmesi, 1 Aralık 2026
 
 Ürün sahibi yedinci gün sağlayıcı tekrar okumasının ve doğrulanmış ikinci Dataset yayınının korunmasını onayladı. Shopify Product ve Channel raporlarına otomatik fark gönderimi **canlı kabulde açık**. İlk yayının aynı mağaza, rapor ve özgün gün için Shopify raporunda göründüğünü doğrulayan güvenilir kanıt bulunana kadar fark gönderimi bekler. Bu amaç için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep edilmez. [EO-06-E kabul tablosu](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
@@ -25,6 +31,8 @@ EO-06-E kabulünde üç takip maddesi açık:
 - **Settings** mevcut ekranı ve ayar akışlarını korur.
 
 Sekmelerin uygulanması EO-06-E’deki önek sorununun çözümüne bağlıdır. [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo07a_shopify_app_tabs_followup_2026_12_02)
+
+Shopify Analizler’in raporlama yüzeyi olarak seçilmesiyle EO-07-B Funnel App Home ve EO-07-D ayrı Ad Analysis ekranı aktif plandan çıkarıldı. EO-07-E Attribution Differences açık bir ürün kararı olarak kalır. Uygulama konumu ve kapsamı ayrıca kararlaştırılır.
 
 ## EO-07-A — AdsTable uygulama girişi, 29 Kasım 2026
 

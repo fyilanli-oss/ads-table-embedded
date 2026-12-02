@@ -12,6 +12,8 @@
 
 ## 1. Amaç ve yetki sınırı
 
+**2 Aralık 2026 güncellemesi.** Bu belge 7 Ekim’deki tasarımın tarihsel kaydıdır. Ayrı Funnel App Home ve Ad Analysis ekranları aktif plandan çıkarıldı. Sağlayıcı ürün ve Cross-sell veri kabulü EO-06-E’ye taşındı. Güncel EO-07 kapsamı için [ana paket tablosuna](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-07--shopify-uygulama-girişi-settings-ve-görsel-kabul) bakılır.
+
 Bu belge, sonraki A6-EO-07 uygulamasının izleyeceği kullanıcı davranışını dondurur. UI uygulamaz, canlı rota değiştirmez, sağlayıcı verisine müdahale etmez, dağıtım yapmaz veya ekran kabulü vermez.
 
 Yalnız üç ürün yüzeyi vardır:

@@ -124,7 +124,7 @@ EO-05 başında başlayan çalışma tek kayıt olarak EO-05 altında izlenir. [
 
 ## EO-06 — Formül, sorgu ve aynı-origin BFF/API
 
-**26 adımlık çalışmadan kabul referansları.** EO-06-A kapsam kararında 24–25, EO-06-E teknik kabulünde 20 ve 26 gözden geçirilir. [Açık kabul tablosu](plans/EO_05_06_REVISED_PLAN_2026_10_27.md#eo-05-26-adımlık-çalışma-ve-açık-kabul-maddeleri)
+**26 adımlık çalışmadan kabul referansları.** EO-06-A kapsam kararında 24–25, EO-06-E teknik kabulünde 20 ve 26 gözden geçirilir. EO-06-E sağlayıcı ürün verisi kabulünde 08–10, 16–19 ve 21’deki açık kanıtlar da izlenir. [Açık kabul tablosu](plans/EO_05_06_REVISED_PLAN_2026_10_27.md#eo-05-26-adımlık-çalışma-ve-açık-kabul-maddeleri)
 
 22 Kasım 2026'da [EO-06-A formül motoru başlangıç notu](EO_06A_FORMULA_ENGINE_START_BRIEF.md) hazırlandı. Paket uygulamasının açılışı ayrı izlenir.
 
@@ -133,6 +133,7 @@ EO-05 başında başlayan çalışma tek kayıt olarak EO-05 altında izlenir. [
 - **EO-06-C — BFF yolları ve DTO yanıt yapısı:** Çalışma alanını oturumdan türeten aynı-origin BFF yolları ve üç yüzey için kararlı DTO yanıt yapıları hazırlanacak.
 - **EO-06-D — Destek, null ve güncellik anlamları:** Unknown, unsupported, stale, partial ve gerçek zero durumları API boyunca birbirinden ayrı tutulacak.
 - **EO-06-E — Sözleşme ve güvenlik kabulü:** Müşteri kapsamı bozma, formül, sorgu ve API sözleşme/güvenlik testleriyle bu katmanın kabulü kanıtlanacak.
+- **EO-06-E — Shopify raporlarının sağlayıcı veri kabulü:** Meta, Google Ads ve Klaviyo için kanıtlanabilir en alt ürün/etkileşim seviyesi, reklamı yapılan ve satılan Shopify ürün kimlikleri, satış adedi ve tutarı kaynağa karşı doğrulanır. Etkileşim alan ürünün satın alındığı ve alınmadığı iki Cross-sell senaryosu kapsanır. Mevcut kanıtlar kullanılır ve açık kalan kontroller tamamlanır. [Rapor veri kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#sağlayıcı-ürün-ve-cross-sell-verisinin-doğrulanması)
 
 Çıktı: eksik/bilinmeyeni sıfır yapmayan API.
 Referans: A6-RM-08/09, E11 ve Dataset V2 sözleşmeleri.
@@ -243,22 +244,18 @@ KPI, metrik formülleri ve maliyet dağıtımı V1 kapsam kararına göre ertele
 
 Takvim okumasında önceki dönem, önceki yıl ve özel tarih aralığı var. Önceki EO-07 kararında özel aralıkların örtüşmemesi istenir. Mevcut API, 1–7 Ekim ile 4–10 Ekim gibi örtüşen iki eşit aralığı kabul ediyor. V1 sözleşmesinde önceki kuralı açıkça koru ve sonraki uygulamada bu örneği sınama girdisi olarak kullan. KPI ile harcama dağıtımı ertelenmiş kapsamda, kesin sipariş Overlap'i 24. adımda ve son doğrulanan gün bilgisi EO-06-D'de izlenir. [Takvim uygulaması](../app/lib/reporting/compare-calendar.server.js) · [Önceki tarih kararı](A6_EO_07_THREE_SURFACE_UI_PRODUCT_FREEZE.md#44-karşılaştırma) · [V1 okuma makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06bc_v1_report_coverage_review_2026_11_26)
 
-## EO-07 — Shopify'a özgü üç yüzeyli arayüz
+## EO-07 — Shopify uygulama girişi, Settings ve görsel kabul
 
-**26 adımlık çalışmadan kabul referansları.** EO-07-A’da 07 ve 15’in ayar/teslim kapsamı, EO-07-C’de 08–10, 16–19 ve 21’in ürün seviyesi kanıtı gözden geçirilir. [Açık kabul tablosu](plans/EO_05_06_REVISED_PLAN_2026_10_27.md#eo-05-26-adımlık-çalışma-ve-açık-kabul-maddeleri)
+**26 adımlık çalışmadan kabul referansları.** EO-07-A’da 07 ve 15’in ayar/teslim kapsamı gözden geçirilir. [Açık kabul tablosu](plans/EO_05_06_REVISED_PLAN_2026_10_27.md#eo-05-26-adımlık-çalışma-ve-açık-kabul-maddeleri)
 
 - **EO-07-A — Settings yüzeyi:** Eski çalışan Settings kullanıcı akışı referans alınarak Reporting Currency, sağlayıcı bağlantıları/hesap seçimleri, salt okunur kurulu Shopify mağazası bağlamı, Klaviyo Email Monthly Plan Cost, Shopify aboneliği ve iki aşamalı Delete my data Shopify'a özgü Settings içinde kurulacak; mağaza seçicisi ve grafik olmayacak, eski UI kodu aynen taşınmayacak.
 - **EO-07-A — AdsTable sekmeleri:** EO-06-E’deki önek sorunu çözüldükten sonra **Uygulamalar → AdsTable** açılışında sağ üstte **Home Page | Reports | Settings** olacak. Home Page boş kalacak. Reports mevcut Product ve Channel rapor bağlantılarını gösterecek. Settings mevcut ekranı ve ayar akışlarını koruyacak. [Execution Plan](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
-- **EO-07-B — Funnel App Home:** Bağımsız Funnel/Table ve Summary/Daily boyutları, sağlayıcıya özgü hiyerarşi ve kontrollü karşılaştırma uygulanacak; bağlamsal dashboard yalnız ürün sahibinin beklenen ilişkilendirilmiş grafik paketi kabul edildikten sonra tasarlanacak.
-- **EO-07-C — Sağlayıcılar arasında en alt analiz seviyesi keşfi:** Meta, Google Ads ve Klaviyo için gerçek en alt analiz seviyeleri ile tıklanan ürünün satın alınmadığı/alındığı iki birebir küpe/Cross-sell test verisi sonucu Ad Analysis tasarlanmadan önce dondurulacak.
-- **EO-07-D — Ad Analysis yüzeyi:** Ad Analysis sıralama tablosu, tek ayrıntı modalı ve kanıtlı ürün görünümü yalnız EO-07-C keşif sonucu üzerinde uygulanacak; grafik katmanı EO-07-C kapanana kadar blokludur ve bütün sağlayıcının en alt varlıkları yapay olarak Ad diye etiketlenemez.
-- **EO-07-E — Ad Analysis içindeki Attribution Differences görünümü:** Attribution Differences, keşif ve Ad Analysis kabulünden sonra ayrı yüzey açmadan Ad Analysis içine yerleştirilecek.
-- **EO-07-F — Masaüstü, gerçek mobil ve erişilebilirlik kabulü:** Üç yüzey resmî bileşen eşlemesi, gerçek masaüstü/mobil Shopify Admin ve erişilebilirlik kabulünden geçirilecek.
+- **EO-07-E — Attribution Differences:** Önceki yerleşim ayrı Ad Analysis ekranına bağlıydı. Ürün kapsamı ve yerleşim kararı açık.
+- **EO-07-F — Masaüstü, gerçek mobil ve erişilebilirlik kabulü:** Geçerli AdsTable sekmeleri, rapor bağlantıları ve ayar akışları gerçek masaüstü ve mobil Shopify Admin’de erişilebilirlik ve ürün sahibi kabulünden geçirilir.
 
-Çıktı: Funnel, Ad Analysis ve Settings. Funnel grafikleri ilişkilendirilmiş grafik girdisini bekler; Ad Analysis grafikleri EO-07-C kanıtını bekler; Settings'te grafik yoktur. Platforms Settings içinde.
-Referans: A6-RM-09, E10-T5, E12 ve UI anayasası.
+**Çıktı** AdsTable uygulama girişi, mevcut Settings ve Shopify Analizler’deki raporlara erişim. Ayrı Funnel App Home ve Ad Analysis ekranları aktif kapsamdan çıkarıldı. Önceki üç yüzeyli tasarım tarihsel referans olarak korunur. [Güncel kapsam kararı](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
 
-Bağlayıcı ürün davranışı ve bekleme kapıları `docs/A6_EO_07_THREE_SURFACE_UI_PRODUCT_FREEZE.md` ile `contracts/shopify/a6-eo-07-three-surface-ui-product-freeze-v1.json` içinde dondurulmuştur. Bu ön tasarım dondurması EO-07 uygulamasını veya kabulünü erkene çekmez.
+Tarihsel tasarım kayıtları `docs/A6_EO_07_THREE_SURFACE_UI_PRODUCT_FREEZE.md` ve `contracts/shopify/a6-eo-07-three-surface-ui-product-freeze-v1.json` dosyalarındadır.
 
 ## EO-08 — Taşıma provası, eşlik, kontrollü pilot ve geri alma
 

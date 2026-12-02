@@ -1,4 +1,26 @@
 {
+  "eo06e_shopify_provider_product_truth_2026_12_02": {
+    "package": "A6-EO-06-E",
+    "decision_date": "2026-12-02",
+    "moved_from": "A6-EO-07-C",
+    "providers": ["meta", "google_ads", "klaviyo"],
+    "reports": ["Product level ad analysis", "Channel level ad analysis"],
+    "acceptance": {
+      "source_checks": ["verified_lowest_product_or_interaction_grain", "advertised_and_sold_shopify_product_identity", "sales_quantity_and_amount"],
+      "cross_sell_fixtures": ["interacted_product_not_purchased", "interacted_product_purchased_with_other_products"],
+      "use_existing_evidence_and_complete_open_checks": true,
+      "unknown_or_unsupported_is_not_zero": true
+    },
+    "document": "docs/EO_06_V1_REPORT_READ_CONTRACT.md#sağlayıcı-ürün-ve-cross-sell-verisinin-doğrulanması"
+  },
+  "eo07_shopify_reporting_surface_scope_2026_12_02": {
+    "package": "A6-EO-07",
+    "decision_date": "2026-12-02",
+    "removed_active_children": ["A6-EO-07-B", "A6-EO-07-D"],
+    "moved_data_acceptance": {"from": "A6-EO-07-C", "to": "A6-EO-06-E"},
+    "attribution_differences_scope": "pending_separate_product_decision",
+    "historical_design_reference": "docs/A6_EO_07_THREE_SURFACE_UI_PRODUCT_FREEZE.md"
+  },
   "eo07a_shopify_app_tabs_followup_2026_12_02": {
     "package": "A6-EO-07-A",
     "decision_date": "2026-12-02",
@@ -1206,7 +1228,7 @@
     "product_cross_sell_acceptance_v1": {
       "decided_at": "2026-10-06",
       "status": "decision_frozen_live_acceptance_pending",
-      "owner_package": "A6-EO-07-C",
+      "owner_package": "A6-EO-06-E",
       "common_setup": {
         "advertised_or_messaged_products": [
           "earring_1",
@@ -1267,7 +1289,7 @@
       ],
       "verified_native_requires_both_fixtures": true,
       "provider_results_are_independent": true,
-      "only_verified_provider_dataset_and_ui_leaf_may_activate": true,
+      "only_verified_provider_dataset_and_native_grain_may_enter_shopify_reports": true,
       "standard_search_without_native_clicked_or_promoted_product_identity": "not_applicable",
       "forbidden_inference_sources": [
         "shopify_order_join",
@@ -2224,7 +2246,9 @@
         {
           "id": "A6-EO-06-E",
           "title": "Contract and security acceptance",
-          "objective": "Tenant tamper, formula, query and API characterization evidence."
+          "objective": "Verify tenant isolation, formula, query and API contracts and remaining provider product and cross-sell evidence for Shopify Product and Channel reports.",
+          "provider_product_acceptance": "eo06e_shopify_provider_product_truth_2026_12_02",
+          "provider_product_acceptance_remediation_refs": [8, 9, 10, 16, 17, 18, 19, 21]
         }
       ],
       "outputs": [
@@ -2248,20 +2272,10 @@
           "A6-EO-07-A": [
             7,
             15
-          ],
-          "A6-EO-07-C": [
-            8,
-            9,
-            10,
-            16,
-            17,
-            18,
-            19,
-            21
           ]
         }
       },
-      "title": "Shopify-native three-surface UI",
+      "title": "Shopify app navigation, Settings and visual acceptance",
       "phase": "review_critical",
       "status": "Not started",
       "depends_on": [
@@ -2275,24 +2289,10 @@
           "deferred_step15_customer_disclosure_gate": "Step15_customer_disclosure_deferral_2026_11_05"
         },
         {
-          "id": "A6-EO-07-B",
-          "title": "Funnel App Home",
-          "objective": "Build Funnel/Table and Summary/Daily with provider-native hierarchy and synthetic fixture acceptance; implement the accepted Performance/Intent relationship-chart reference with the narrow chart data-plane renderer boundary only when this package starts."
-        },
-        {
-          "id": "A6-EO-07-C",
-          "title": "Cross-platform deepest-grain discovery",
-          "objective": "Freeze comparable provider leafs and create a separate evidence-bound product/cross-sell fixture before Ad Analysis and Attribution Differences implementation."
-        },
-        {
-          "id": "A6-EO-07-D",
-          "title": "Ad Analysis surface",
-          "objective": "Implement verified-leaf analysis and synthetic UI fixture acceptance only after A6-EO-07-C; charts remain blocked until deepest-grain and both cross-sell fixtures pass."
-        },
-        {
           "id": "A6-EO-07-E",
-          "title": "Attribution Differences nested view",
-          "objective": "Implement inside Ad Analysis only after A6-EO-07-C and A6-EO-07-D pass."
+          "title": "Attribution Differences",
+          "status": "pending_separate_product_decision",
+          "objective": "Retain the open product decision on scope and placement in the Shopify reporting architecture."
         },
         {
           "id": "A6-EO-07-F",
@@ -2302,9 +2302,9 @@
       ],
       "outputs": [
         "settings_UI",
-        "funnel_app_home",
-        "ad_analysis_UI",
-        "nested_attribution_view_when_supported"
+        "adstable_app_tabs_once_label_issue_is_resolved",
+        "shopify_analytics_report_links",
+        "visual_accessibility_acceptance"
       ],
       "references": [
         "A6-RM-09",

@@ -36,6 +36,7 @@ import {
 } from "../lib/providers/google-ads-rest.server.js";
 import {buildMetaAuthorizationUrl} from "../lib/providers/meta-graph.server.js";
 import {buildKlaviyoAuthorizationUrl} from "../lib/providers/klaviyo-api.server.js";
+import {reportTemplates} from "../lib/reporting/shopify-report-templates.js";
 
 type Advertiser = {
   id: string;
@@ -1042,6 +1043,20 @@ export default function Settings() {
 
   return (
     <s-page ref={settingsPage} heading="Settings">
+      <s-section heading="Reports">
+        <s-stack direction="block" gap="base">
+          <s-paragraph>Open a report in Shopify Analytics, then select Save to add it to your reports.</s-paragraph>
+          {reportTemplates.map(({title, query}) => (
+            <s-link
+              key={title}
+              href={`shopify://admin/analytics/reports/explore?ql=${encodeURIComponent(query.trim())}`}
+              target="_top"
+            >
+              {title}
+            </s-link>
+          ))}
+        </s-stack>
+      </s-section>
       <s-section heading="Shopify">
         <s-stack direction="block" gap="base">
           <s-stack direction="block" gap="base">

@@ -1,0 +1,217 @@
+# Development additions for the existing Analytics App Events extension.
+# Append these event and metric declarations to that extension when staging an app version.
+
+[[extensions]]
+type = "analytics_app_events"
+handle = "ecosystem-sales-probe"
+
+[[extensions.events]]
+name = "adstable-1.product_ad_analysis"
+kind = "custom"
+label = "Product ad analysis"
+category = "Marketing"
+currency = "TRY"
+
+[extensions.events.dimensions.advertised_product]
+label = "Advertised Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sold_product]
+label = "Sold Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.campaign]
+label = "Campaign"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sales_delta]
+label = "Sales change"
+type = "int"
+semantic_type = "money"
+optional = false
+
+[extensions.events.dimensions.contribution_role]
+label = "Contribution Roles"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.contribution_to_sales_amount]
+label = "Contribution To amount"
+type = "int"
+semantic_type = "money"
+optional = true
+
+[extensions.events.dimensions.platform]
+label = "Platform"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.channel]
+label = "Channel"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.product_name]
+label = "Product Title"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.sales_role]
+label = "Sales Roles"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.ordered_quantity]
+label = "Ordered quantity source"
+type = "int"
+optional = false
+
+[extensions.events.dimensions.contributed_quantity]
+label = "Contributed quantity source"
+type = "int"
+optional = false
+
+[extensions.events.dimensions.advertised_sku]
+label = "SKU of Adv"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.sold_sku]
+label = "SKU of Sold"
+type = "string"
+optional = true
+
+[[extensions.events]]
+name = "adstable-1.channel_ad_analysis"
+kind = "custom"
+label = "Channel ad analysis"
+category = "Marketing"
+currency = "TRY"
+
+[extensions.events.dimensions.platform]
+label = "Platform"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.campaign]
+label = "Campaign"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.channel]
+label = "Channel"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.interactivity]
+label = "Interactivity"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.interacted_channel]
+label = "Interacted Channel"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.contribution_role]
+label = "Contribution Roles"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sales_role]
+label = "Sales Roles"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.advertised_product]
+label = "Advertised Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sold_product]
+label = "Sold Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sales_delta]
+label = "Sales amount"
+type = "int"
+semantic_type = "money"
+optional = false
+
+[extensions.events.dimensions.contribution_to_sales_amount]
+label = "Contribution To amount"
+type = "int"
+semantic_type = "money"
+optional = false
+
+[extensions.events.dimensions.ordered_quantity]
+label = "Ordered quantity source"
+type = "int"
+optional = true
+
+[extensions.events.dimensions.advertised_sku]
+label = "SKU of Adv"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.sold_sku]
+label = "SKU of Sold"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.contributed_quantity]
+label = "Contributed quantity source"
+type = "int"
+optional = true
+
+[[extensions.metrics]]
+handle = "quantity_ordered"
+label = "Quantity Ordered"
+aggregation = "sum"
+source = { event = "adstable-1.product_ad_analysis", field = "ordered_quantity" }
+
+[[extensions.metrics]]
+handle = "sales"
+label = "Sales"
+aggregation = "sum"
+source = { event = "adstable-1.product_ad_analysis", field = "sales_delta" }
+
+[[extensions.metrics]]
+handle = "quantity_contributed_to"
+label = "Quantity Contributed To"
+aggregation = "sum"
+source = { event = "adstable-1.product_ad_analysis", field = "contributed_quantity" }
+
+[[extensions.metrics]]
+handle = "contribution_to"
+label = "Contribution To"
+aggregation = "sum"
+source = { event = "adstable-1.product_ad_analysis", field = "contribution_to_sales_amount" }
+
+[[extensions.metrics]]
+handle = "quantity_ordered"
+label = "Quantity Ordered"
+aggregation = "sum"
+source = { event = "adstable-1.channel_ad_analysis", field = "ordered_quantity" }
+
+[[extensions.metrics]]
+handle = "sales"
+label = "Sales"
+aggregation = "sum"
+source = { event = "adstable-1.channel_ad_analysis", field = "sales_delta" }
+
+[[extensions.metrics]]
+handle = "quantity_contributed_to"
+label = "Quantity Contributed To"
+aggregation = "sum"
+source = { event = "adstable-1.channel_ad_analysis", field = "contributed_quantity" }
+
+[[extensions.metrics]]
+handle = "contribution_to"
+label = "Contribution To"
+aggregation = "sum"
+source = { event = "adstable-1.channel_ad_analysis", field = "contribution_to_sales_amount" }

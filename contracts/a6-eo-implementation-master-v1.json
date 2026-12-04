@@ -48,6 +48,22 @@
       "columns": ["dimensions", "metrics"],
       "question": "conditions_for_event_label_affix_and_supported_way_to_hide_it"
     },
+    "shopify_report_currency_and_subtotal_questions": {
+      "status": "ask_shopify",
+      "recorded_on": "2026-12-04",
+      "report_currency_selector": {
+        "question": "why_with_currency_does_not_convert_app_event_money_and_whether_store_currency_display_is_supported_for_sales_and_contribution_to",
+        "observed": "development_product_sales_remained_130_try_after_selecting_usd",
+        "rollout": "start_usd_without_waiting_and_add_the_eur_product_channel_pair_later_if_no_supported_conversion_path"
+      },
+      "group_subtotal_percentages": {
+        "question": "why_group_subtotal_rows_cannot_show_sales_percentage_and_whether_a_supported_parent_group_denominator_exists_in_the_same_table",
+        "preserve": [
+          "existing_group_hierarchy",
+          "monetary_subtotals"
+        ]
+      }
+    },
     "development_synthetic_data_replacement": {
       "status": "waiting_for_owner_dataset",
       "required_order": ["receive_owner_dataset", "remove_existing_adstable_synthetic_data", "verify_cleanup", "load_product_and_channel_reports"]

@@ -4,11 +4,14 @@ AdsTable’ın Shopify Analizler raporları iki olay kaynağına dayanır. **Pro
 
 Temiz App Events sürümü Development’ta etkin. İlk gönderim yalnız iki temel raporun olaylarını kabul eder. Bağımsız test eski olayların reddedildiğini ve aynı işin tekrarında ikinci gönderim oluşmadığını doğrular.
 
-EO-06-E kabulünde üç takip maddesi açık:
+EO-06-E kabulünde dört takip maddesi açık:
 
 1. **7. gün otomatik düzeltmesi.** 1 Aralık 2026 tarihli Shopify forum sorusu takip edilir. [Forum sorusu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)
 2. **Boyut ve metrik başlıkları.** Shopify’a olay etiketinin sütun adlarına hangi koşulda eklendiği ve desteklenen bir gizleme yolu olup olmadığı sorulur.
-3. **Sentetik veri yenileme.** Fırat yeni seti verdiğinde Development’taki mevcut AdsTable sentetik verisi önce temizlenir. Temizlik doğrulandıktan sonra yeni set Product ve Channel raporlarına yüklenir.
+3. **Shopify'a sorulacak diğer rapor soruları (4 Aralık 2026).**
+   - **Döviz seçici.** Product ve Channel App Events raporlarında seçici sorguya `WITH CURRENCY` eklediği hâlde neden parasal tutarlar olayın tanımlı dövizinde kalıyor? `Sales` ve `Contribution To` tutarlarını aynı raporda mağaza dövizinde göstermek için Shopify'ın desteklediği bir yol var mı? Development Product denemesinde USD seçiliyken `Sales` ₺130 kaldı. USD ile başlama planı bu sorunun yanıtını beklemez. Desteklenen dönüşüm yolu yoksa EUR için ayrı Product ve Channel olayları sonradan eklenebilir.
+   - **Ara toplam yüzdeleri.** Mevcut hiyerarşi ve parasal ara toplamlar korunurken, her ara toplam satırına ilgili üst grubun `Sales` toplamına göre yüzde eklemek neden mümkün olmuyor? Aynı tabloda doğru payda ile bunu yapmanın desteklenen bir yolu var mı?
+4. **Sentetik veri yenileme.** Fırat yeni seti verdiğinde Development’taki mevcut AdsTable sentetik verisi önce temizlenir. Temizlik doğrulandıktan sonra yeni set Product ve Channel raporlarına yüklenir.
 
 [Development kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_acceptance_followups_2026_12_02)
 

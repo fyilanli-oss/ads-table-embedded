@@ -1286,7 +1286,7 @@
       "supabase/migrations/20261125153035_eo06d_google_daily_report_replacement.sql": "3b662a06f96f7045643b520756bab0a99e9e66782123a983b8e765174d8bb2ca",
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
-      ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
+      ".github/workflows/shopify-app-deploy.yml": "eec253860ca485879e8671effa21565373a854cbba492f97ca26e612f8f4bd37",
       "AGENTS.md": "70d673a7d27bb947102138022d9c0c2cd399cd72ee4471f9be55028d83a6e1f2",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
@@ -6253,6 +6253,37 @@
         "tests/a6-docs-01-turkish-standardization.test.js",
         "tests/a6-eo-07-three-surface-ui-product-freeze.test.js",
         "tests/a6-eo-07-funnel-visualization-reference.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ]
+    },
+    {
+      "id": "eo06e-remove-try-app-events-draft-2026-12-04",
+      "date": "2026-12-04",
+      "owner_approval": {
+        "explicit": true,
+        "source": "4 Aralık 2026 AdsTable çalışma oturumu, kullanıcı yalnız mevcut TRY App Events uzantısını kaldıran yayımlanmamış taslağın hazırlanmasını onayladı."
+      },
+      "rationale": "Mevcut AdsTable yapılandırmasıyla ve hiçbir uzantı paketlemeden tek seferlik Shopify sürüm taslağı hazırlar.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_unpublished_shopify_version_via_existing_github_actions",
+      "changed_paths": [
+        ".github/workflows/shopify-app-deploy.yml",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ],
+      "tests": [
+        "tests/shopify-app-deploy-workflow.test.js",
+        "tests/oauth-flow-constitution.test.js",
+        "tests/raw-source-constitution.test.js"
       ],
       "acceptance_required": [
         "required_CI",

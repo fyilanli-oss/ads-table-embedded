@@ -57,13 +57,14 @@ export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurc
 
 /** All native responses/credentials/owners are synthetic. Real capture projection,
  * AEAD and decrypt paths are used; this fake DB is not SQL/native acceptance. */
-export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
+export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
   const owner = givenOwner ? structuredClone(givenOwner) : datasetStorageFixture().owner;
   if (!givenOwner) {owner.installationId = "1"; owner.provider = provider; owner.accountId = provider === "meta" ? "act_123" : provider === "klaviyo" ? "account-1" : "123";}
   if (provider === "klaviyo") owner.selectionEpoch = null;
+  const captureWindow = metaPurchaseReplay ? {from: metaPurchaseReplay.day, to: metaPurchaseReplay.day} : window;
   const operationId = randomUUID(), fence = "1", source = {workspaceId: owner.workspaceId, installGeneration: owner.generation,
     provider, accountId: owner.accountId, connectionId: owner.connectionId, connectionVersion: owner.connectionVersion, accountRowId: "1", selectionId: owner.selectionEpoch,
-    eligibleFromMs: Date.parse("2026-10-31T00:00:00Z"), timezone: "UTC", currency: provider === "google_ads" ? googleCurrency : "USD"};
+    eligibleFromMs: Date.parse("2026-10-31T00:00:00Z"), timezone: "UTC", currency: provider === "google_ads" ? googleCurrency : metaPurchaseReplay?.currency ?? "USD"};
   const spec = provider === "google_ads" ? {read: "googleDatasetRead", digest: "googleDatasetInputDigest", schema: "google-raw-datasets-v2", sanitizer: "google-query-fields-v1"}
     : provider === "meta" ? {read: "metaDatasetRead", digest: "metaDatasetInputDigest", schema: "meta-raw-datasets-v1", sanitizer: "meta-query-fields-v1"}
       : {read: "klaviyoDatasetRead", digest: "klaviyoDatasetInputDigest", schema: "klaviyo-raw-datasets-v1", sanitizer: "klaviyo-native-fields-v1"};
@@ -83,11 +84,14 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
     }
   } else if (provider === "meta") {
     for (const [dataset, family] of [["account_performance", "ad_channel_daily_insights"], ["product_performance", "ad_product_breakdown_daily_insights"]]) {
-      const record = {account_id: owner.accountId.slice(4), campaign_id: "10", adset_id: "20", ad_id: "30", campaign_name: "Campaign", adset_name: "Group", ad_name: "Ad", date_start: day, date_stop: day,
-        impressions: "9007199254740993", spend: "1.234567890123456789", clicks: "5", outbound_clicks: [{action_type: "outbound_click", value: "4"}],
+      const baseRecord = {account_id: owner.accountId.slice(4), campaign_id: "10", adset_id: "20", ad_id: "30", campaign_name: "Campaign", adset_name: "Group", ad_name: "Ad",
+        date_start: captureWindow.from, date_stop: captureWindow.to,
+        impressions: "9007199254740993", spend: "1.234567890123456789", clicks: "5", outbound_clicks: [{action_type: "outbound_click", value: "4"}]};
+      const record = {...baseRecord,
         actions: [{action_type: "offsite_conversion.fb_pixel_purchase", value: "2.5"}], action_values: [{action_type: "offsite_conversion.fb_pixel_purchase", value: "12.5"}],
         product_id: "product-1", converted_product_quantity: "2", converted_product_value: "12.5"};
       let pages = [nonempty ? [record] : []];
+      if (metaPurchaseReplay) pages = [metaPurchaseReplay.rows[dataset].map(row => ({...baseRecord, ...row}))];
       if (metaPackedImpressions !== null) {
         const base = {account_id: record.account_id, campaign_id: "10", adset_id: "20", date_start: day, date_stop: day,
           impressions: metaPackedImpressions, spend: "1.23", clicks: "2"};
@@ -98,7 +102,7 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
           })));
       }
       const projected = pages.map((data, ordinal) => projectMetaRawPage(parseMetaRawJson(JSON.stringify({data})),
-        {family, ordinal, accountId: owner.accountId, window, requestId: "synthetic",
+        {family, ordinal, accountId: owner.accountId, window: captureWindow, requestId: "synthetic",
           productQueryVersion: dataset === "product_performance" ? metaProductQueryVersion : undefined}).page);
       native.push({dataset, pages: [{family: "meta_permission_check", records: [], selectedFields: ["scopes"]}, ...projected]});
     }
@@ -154,7 +158,7 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
     const records = Object.fromEntries(["references", "rules", "mappings", "orders", "lines", "journeys", "claims", "links"].map(k => [k, []]));
     const f = sourceStoreFixture({owner, cipher, attemptId, sourceState: item.partial ? "partial" : "complete", pages, records,
       ...metaPackedImpressions!==null?{limits:{maxRows:1000,maxBytes:1048576}}:{}});
-    const write = f.prepare(), batchId = String(++nextId), read = {jobId, fence, window, operationId, dataset: item.dataset, ...reportPlan, ...(item.coverage ? {coverage: item.coverage} : {})};
+    const write = f.prepare(), batchId = String(++nextId), read = {jobId, fence, window: captureWindow, operationId, dataset: item.dataset, ...reportPlan, ...(item.coverage ? {coverage: item.coverage} : {})};
     const digest = metaPackedImpressions !== null ? createHash("sha256").update(JSON.stringify(write.body)).digest("hex") : sourcePayloadHash(write.body);
     const receipt = {status: "committed", batchId, commitId: randomUUID(), digest, sourceState: write.body.sourceState,
       manifest: {counts: {pages: pages.length}, [spec.read]: read, [spec.digest]: digest}};

@@ -484,7 +484,7 @@
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
       "app/lib/database/dataset-postgres.server.js": "2b5adabb3c0ab3adb2d981d48ed2f50810991ee16181eb31e949f6d7f815d056",
-      "app/lib/database/dataset-reconciliation.server.js": "4efe5a9999568b8d13aa1e79ce265b7f4c3f7ec7be0d746186f8b2f04a19836f",
+      "app/lib/database/dataset-reconciliation.server.js": "5e38055a1406f25cfc4e9a05f0ef283908ce2a4c310d5da709b4b4d5bfeee7dc",
       "app/lib/database/dataset-retention.server.js": "16ac5cef4b05ba9ee2f1fb8b961fcca04361f5070a308331d8e57c443e265584",
       "app/lib/database/dataset-rpc.server.js": "a2ac3b46dc6e0d11fc8bef53a98e809df17b89f58d61a47b48a681e556a29055",
       "app/lib/database/dataset-source-binding.server.js": "755b72bb1204467530b49a6ba604157bf3fb33053b12a1cd55ecbcba3f8ee3e9",
@@ -693,7 +693,7 @@
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
       "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
-      "app/lib/refresh/preflight-bridge.server.js": "6335412878a7e8b88bac8d3405fda63699dabb296186f28d4447349686055591",
+      "app/lib/refresh/preflight-bridge.server.js": "ac104425db7930cb8b9d86b997e21b582b7aba6f62429d57f67554cedff8b6b1",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
@@ -879,7 +879,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "70956b5cd8a0b5033267dca842adaf6e0de7da45010e1c2cd3220bdeb1a974b6",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "e7a969f0dcefccdaf0fd2a30da3c93af714129ce635faf97dfeb6fe9d86c7a8a",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1038,7 +1038,7 @@
       "tests/dataset-fx.test.js": "7bbe4c8db5f22f2082d743d5dedc8da08c4a96e394dc0e391399529cce702bd0",
       "tests/dataset-reconciliation.test.js": "1c77adb957602901541c0f27e943cd791c7d954ea33ff81038f3be083cf825b3",
       "tests/dataset-server.test.js": "f461a4d16692dc37079888a00c46209a75812ec0f32870e043aa5f9357913c88",
-      "tests/dataset-source-binding.test.js": "f108ba302e23d946b3a72e3296eb978a39c459e63a458fcbc4191269e196bc2b",
+      "tests/dataset-source-binding.test.js": "864a9e736b4b292ad70e20674e284df306a8d86df9d535891fe61548079f23a9",
       "tests/dataset-storage.test.js": "e5598f66bb4c733346b4a50f89b647d35b1388f7b1059d7febd70bf54708c855",
       "tests/eo-01a-repository-boundary.test.js": "5dd92252c221c88ceac706ff51a858a8dec21639178379844ee1a50384f27a69",
       "tests/eo-01b-negative-controls.test.js": "f40904c26b05c72d1c14117dfc92f11fc04dbdd4f71d8be128f8e5f1e5ce1b72",
@@ -1114,7 +1114,7 @@
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
-      "tests/fixtures/dataset-source-binding-fixture.js": "083e6ab2e838dc4c4c1a3687e15df3c79c8422a6e2c5eabb4e24844aa0c479a5",
+      "tests/fixtures/dataset-source-binding-fixture.js": "823ffcc042e0318dfa6723a003a4cc67d168849bff6cb1615c5274677fd26e53",
       "tests/fixtures/dataset-storage-fixture.js": "33592e181bc429d3032548b6b27fff70f802323699ca1d9dfcd2d3606e33761e",
       "tests/fixtures/eo05-klaviyo-bulk-writer-378.sql": "9f91643d8c11d61318bf108dc81f217f348d404b218e0f749c360bcfeb513659",
       "tests/fixtures/google-acceptance-fixture.js": "e7bf9aa5faf8094f87366f197bfdbbf0ca65f13e9c7909be0473d96c6460cf2c",
@@ -1281,7 +1281,7 @@
       "tools/eo05-meta-daily-report-probe.mjs": "019a2e899c585c39814f3b0246e4e33d1cd0bd0c22a18b9b7cc6b7137ec31fa0",
       "tools/eo05-meta-first-day-probe.mjs": "54759310dd8a25fbacd710ef3ed130e62a862d498b8e81b2e1ebd7d9154e4abe",
       "tools/eo05-meta-raw-datasets-probe.mjs": "2ce162397322c014e8c9029e5d08beb53578a1fdc68d941476dae04b1dc2d3d5",
-      "tools/eo05-meta-shopify-refresh-probe.mjs": "cae75c71382f476e991b32515a7d07f1b916052c440f2a6acbd3698cfeab225f",
+      "tools/eo05-meta-shopify-refresh-probe.mjs": "00ff07e47f9de98ef1eed2d65751b25f5db2737723e5cb6f0608dfcca63c3a5a",
       "tools/eo05-meta-source-capture-probe.mjs": "a8cea28c2c80ced0436fe660dd201b73351d02336a4a3bcba5540cb63f2135b4",
       "tools/eo05-pmax-history-probe.mjs": "97a7338edab5f58455cad9acba5638490d7cb2fab737afa77eb663cd78037e82",
       "tools/eo05-privacy-source-worker-probe.mjs": "c120d7f57b50390e8da14c4975994759a662dd87333bb6dbaaee36eec4e0adfd",
@@ -1363,7 +1363,7 @@
       "tests/shopify-initial-report-dispatch.test.js": "bb625cbf4ea3f913289288000d1e37faf3028e100c9be447221b9da06a5fdd88",
       "tests/shopify-initial-report-snapshot-writer.test.js": "dcceac9f42c0aa4170e213f0176cc0dbdf88b15defd8081b78a3d3c015d6101b",
       "tests/shopify-report-correction.test.js": "4e520b4e8b885eea48c8902abc52d13c9a7503e88eda5aa4c125eb414fc49c42",
-      "tests/shopify-report-dataset-loader.test.js": "c1a07209304137e148effac74068c280ba4b89a2023b6759affbca642283e906",
+      "tests/shopify-report-dataset-loader.test.js": "825fdf59ab37782056c0bf653ca9b17892ae417bab0fba7024fff95042372801",
       "tests/shopify-report-delivery-ledger.test.js": "5d35f6fc24342ddd0a46bd96206ced848e66ae7dfe18a9644151173adf32ee97",
       "tests/shopify-report-event.test.js": "c051035ad511d098cac94b1ad3321007155cbec8a8ad7c631ca5554ac61badc7",
       "tests/shopify-report-publication-snapshot.test.js": "26a3d192f90d228a722c5223ddb702574b9952c3b2f60f117d90d12e69ba5e3d",
@@ -4623,6 +4623,47 @@
         "exact_remote_content_verification",
         "native_desktop_mobile_owner_review",
         "separate_merge_approval"
+      ]
+    },
+    {
+      "id": "eo06e-meta-scheduled-sale-evidence-hold-2026-12-05",
+      "date": "2026-12-05",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 5 December 2026 the owner explicitly approved fixing Meta scheduled job closure when sale evidence is incomplete and testing verified zero-sale closure locally. Sale creation, cross-sell, Shopify delivery and merge were excluded."
+      },
+      "rationale": "Hold scheduled Meta reconciliation before any Dataset commit or report delivery if verified raw purchase evidence is unresolved. Preserve explicit zero and expose the existing held state with a specific Meta reason. No provider or OAuth calls, auth flow edits, or sale facts.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "official_checked_at": "2026-12-05",
+      "official_sources": [
+        "https://developers.facebook.com/docs/marketing-api/insights/breakdowns/v19.0/"
+      ],
+      "tests": [
+        "tests/dataset-source-binding.test.js",
+        "tests/shopify-report-dataset-loader.test.js",
+        "tools/eo05-meta-shopify-refresh-probe.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "app/lib/database/dataset-reconciliation.server.js",
+        "app/lib/refresh/preflight-bridge.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/dataset-source-binding.test.js",
+        "tests/shopify-report-dataset-loader.test.js",
+        "tests/fixtures/dataset-source-binding-fixture.js",
+        "tools/eo05-meta-shopify-refresh-probe.mjs"
       ]
     }
   ],

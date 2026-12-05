@@ -96,7 +96,8 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
         const base = {account_id: record.account_id, campaign_id: "10", adset_id: "20", date_start: day, date_stop: day,
           impressions: metaPackedImpressions, spend: "1.23", clicks: "2"};
         pages = dataset === "account_performance"
-          ? [Array.from({length:20}, (_, i) => ({...base, ad_id:String(100+i)}))]
+          ? [Array.from({length:20}, (_, i) => ({...base, ad_id:String(100+i),
+            actions:[{action_type:"offsite_conversion.fb_pixel_purchase", value:"0"}]}))]
           : Array.from({length:10}, (_, ordinal) => Array.from({length:98}, (_, i) => ({
             ...base, ad_id:String(100+ordinal), product_id:String(20000+ordinal*98+i),
           })));

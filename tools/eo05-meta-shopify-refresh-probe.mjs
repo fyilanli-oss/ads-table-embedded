@@ -194,7 +194,9 @@ export async function metaShopifyRefreshProbe(client,owner,{sharedRefresh}={}) {
             assert.ok(url.pathname.endsWith(`/${owner.accountId}/insights`));
             const base={account_id:owner.accountId.slice(4),campaign_id:"11",adset_id:"12",
               date_start:day,date_stop:day,spend:"1.23",impressions:"42",clicks:"2"};
-            if(url.searchParams.get("breakdowns")!=="product_id")return Response.json({data:Array.from({length:20},(_,ad)=>({...base,ad_id:String(100+ad)}))});
+            if(url.searchParams.get("breakdowns")!=="product_id")return Response.json({data:Array.from({length:20},(_,ad)=>({
+              ...base,ad_id:String(100+ad),actions:[{action_type:"offsite_conversion.fb_pixel_purchase",value:"0"}],
+            }))});
             const page=calls.meta-3;
             assert.ok(page>=0&&page<10);
             assert.equal(url.searchParams.get("after"),page===0?null:`page-${page}`);

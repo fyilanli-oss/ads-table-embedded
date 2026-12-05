@@ -173,6 +173,36 @@ test("Klaviyo reads only complete ordered package groups and blocks legacy repor
   await assert.rejects(readStoredDatasetSources({...f,batches}),/PACKAGE_COVERAGE_INVALID/);
 });
 
+test("scheduled Meta holds a missing ad purchase count and a product purchase value despite a zero ad count", async () => {
+  const day = "2026-11-23";
+  for (const [ad, product] of [
+    [{}, {}],
+    [
+      {actions: [{action_type: "offsite_conversion.fb_pixel_purchase", value: "0"}]},
+      {action_values: [{action_type: "onsite_web_purchase", value: "1199.9"}]},
+    ],
+  ]) {
+    const fixture = await datasetSourceBindingFixture("meta", {
+      metaProductQueryVersion: "2.0.0",
+      metaPurchaseReplay: {day, currency: "TRY", rows: {
+        account_performance: [ad],
+        product_performance: [{product_id: "fixture-square", ...product}],
+      }},
+    });
+    const result = await reconcileStoredDatasetSources({...fixture, scheduled: true, expectedRevision: 0,
+      admittedScope: {jobId: "synthetic-binding-job", fence: "1", from: day, to: day},
+      saveInitialShopifyReport: async () => assert.fail("held Meta evidence cannot reach report delivery"),
+    });
+    assert.equal(result.status, "held");
+    assert.deepEqual(result.holds, [{reason: "meta_sale_evidence_unresolved"}]);
+    assert.equal(result.sourceVerified, true);
+    assert.equal(result.consumerReceipt, false);
+    assert.equal(result.checkpointAdvanced, false);
+    assert.equal(result.jobCompleted, undefined);
+    assert.equal(fixture.queries.some(sql => sql.includes("reconciliation") || sql.includes("finish_scheduled")), false);
+  }
+});
+
 test("Klaviyo missing metric remains unknown/partial rather than zero", async () => {
   const f = await datasetSourceBindingFixture("klaviyo", {missingMetric: true}), r = await bindStoredDatasetSources(f);
   assert.equal(r.status, "partially_stored");

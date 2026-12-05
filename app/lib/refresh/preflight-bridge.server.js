@@ -1,7 +1,7 @@
 import {createHash} from "node:crypto";
 import {planRefreshPreflightAdmissions} from "./admission-policy.server.js";
 import {runRefreshChunk} from "./chunk-worker.server.js";
-import {reconcileStoredDatasetSources} from "../database/dataset-reconciliation.server.js";
+import {META_SALE_EVIDENCE_UNRESOLVED, reconcileStoredDatasetSources} from "../database/dataset-reconciliation.server.js";
 
 // Internal composition for a trusted work plan. The existing HTTP queue entry is queue-only.
 export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHistoricalWorkPlan, entitlementVerifier, readPage, validatePage, now, loadDatasetInputs, saveInitialShopifyReport, deliverShopifyReportCorrection}) {
@@ -91,8 +91,10 @@ export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHisto
       scheduled:true,admittedScope:{jobId:claim.id,fence:String(claim.fence),from:window.from,to:window.to},
       saveInitialShopifyReport:withCurrentClaim(saveInitialShopifyReport),
       deliverShopifyReportCorrection:binding.historical ? withCurrentClaim(deliverShopifyReportCorrection) : undefined});
+    const metaSaleHold = receipt.holds?.some(({reason}) => reason === META_SALE_EVIDENCE_UNRESOLVED);
     return {status:receipt.jobCompleted===true?"completed":"awaiting_dataset",claim:structuredClone(claim),
-      dataset:{status:receipt.status,consumerReceipt:receipt.consumerReceipt,checkpointAdvanced:receipt.checkpointAdvanced},reservationRetained:receipt.jobCompleted!==true};
+      dataset:{status:receipt.status,consumerReceipt:receipt.consumerReceipt,checkpointAdvanced:receipt.checkpointAdvanced,
+        ...(metaSaleHold ? {reason:META_SALE_EVIDENCE_UNRESOLVED} : {})},reservationRetained:receipt.jobCompleted!==true};
   } catch (error) {
     // An unknown commit outcome cannot authorize execution or automatic reservation release.
     const reason = error?.message === "DATASET_RECONCILIATION_SHOPIFY_DELIVERY_UNCONFIRMED"

@@ -28,6 +28,8 @@ Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarına aktar�
 
 Bu kayıt tasarım ve kabul planıdır. Uygulama ve canlı doğrulama ayrı onayla ele alınır. [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_meta_product_spend_and_purchase_plan_2026_12_05) · [Meta Ads Insights SDK alanları, 5 Aralık 2026 kontrolü](https://github.com/meta/facebook-python-business-sdk/blob/main/facebook_business/adobjects/adsinsights.py)
 
+**Onaylı ham kayıt uygulaması.** Zamanlanmış Meta ürün sorgusunun 2.0.0 sürümü `actions` ve `action_values` alanlarını saklar. Sürüm bilgisi ham sayfanın istek metaverisine yazılır. Önceki sürümsüz sayfalar kendi alan listesiyle okunur. Kimlik incelemesi, reklam sorgusu ve satış rolü hesaplaması mevcut davranışı sürdürür. Graph Explorer kabulü bekliyor.
+
 ## EO-06-E — Shopify yedinci gün düzeltmesi, 1 Aralık 2026
 
 Ürün sahibi yedinci gün sağlayıcı tekrar okumasının ve doğrulanmış ikinci Dataset yayınının korunmasını onayladı. Shopify Product ve Channel raporlarına otomatik fark gönderimi **canlı kabulde açık**. İlk yayının aynı mağaza, rapor ve özgün gün için Shopify raporunda göründüğünü doğrulayan güvenilir kanıt bulunana kadar fark gönderimi bekler. Bu amaç için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep edilmez. [EO-06-E kabul tablosu](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)

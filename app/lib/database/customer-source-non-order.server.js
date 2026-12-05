@@ -1,5 +1,5 @@
 import {buildGoogleReportingQueries,GOOGLE_REPORTING_QUERY_FAMILIES} from '../providers/google-reporting.server.js';
-import {META_AD_CHANNEL_INSIGHTS_FIELDS,META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS} from '../providers/meta-reporting.server.js';
+import {META_AD_CHANNEL_INSIGHTS_FIELDS,metaProductQueryFields} from '../providers/meta-reporting.server.js';
 
 const queries=buildGoogleReportingQueries({dateWindow:{start:'2026-01-01',end:'2026-01-01'}});
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -20,8 +20,10 @@ export function isReviewedNonOrderRawPage(page,payload){
    &&Object.keys(payload).every(k=>['family','ordinal','query','requestId','records','selectedFields','hasNextPage','declaredTotal'].includes(k));
  }
  if(page.origin==='meta'&&page.schemaVersion==='meta-raw-datasets-v1'&&page.sanitizerVersion==='meta-query-fields-v1'){
-  const fields=page.family==='ad_channel_daily_insights'?META_AD_CHANNEL_INSIGHTS_FIELDS
-   :page.family==='ad_product_breakdown_daily_insights'?[...META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS,'product_id']:null;
+  const version=payload.request?.productQueryVersion;
+  const productFields=page.family==='ad_product_breakdown_daily_insights'?metaProductQueryFields(version):null;
+  const fields=productFields?[...productFields,'product_id']
+   :page.family==='ad_channel_daily_insights'&&version===undefined?META_AD_CHANNEL_INSIGHTS_FIELDS:null;
   return fields!==null&&payload.family===page.family&&fieldRows(payload,fields)
    &&Object.keys(payload).every(k=>['family','ordinal','records','selectedFields','hasNextPage','request','requestId'].includes(k));
  }

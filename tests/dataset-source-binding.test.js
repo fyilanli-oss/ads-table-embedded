@@ -6,6 +6,8 @@ import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reade
 import {sourceDecimal, addSourceDecimals} from "../app/lib/database/dataset-source-values.server.js";
 import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-projection.server.js";
 import {projectStoredKlaviyoDataset} from "../app/lib/providers/stored-klaviyo-dataset.server.js";
+import {projectStoredMetaDataset} from "../app/lib/providers/stored-meta-dataset.server.js";
+import {isReviewedNonOrderRawPage} from "../app/lib/database/customer-source-non-order.server.js";
 import {prepareKlaviyoRawDatasetPackages} from "../app/lib/database/klaviyo-dataset-source-store.server.js";
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {sourceStoreFixture} from "./fixtures/source-store-fixture.js";
@@ -40,6 +42,29 @@ test("Meta preserves exact PD and product performance, while holding the unprove
   assert.equal(f.writes[0].rows.find(x => x.table === "pd_facts").row.ad_click, "4");
   assert.equal(f.writes[0].rows.find(x => x.table === "pd_facts").row.spend_value, "1.234567890123456789");
   assert.equal(f.writes[0].rows.some(x => x.table === "cpd_product_sales_facts"), false);
+});
+
+test("Meta original and revised encrypted product pages stay readable without projecting sales", async () => {
+  for (const productQueryVersion of [undefined, "2.0.0"]) {
+    const f = await datasetSourceBindingFixture("meta", {metaProductQueryVersion: productQueryVersion});
+    const bundle = await readStoredDatasetSources(f);
+    const projection = projectStoredMetaDataset(bundle);
+    assert.ok(projection.rows.some(row => row.table === "cpd_product_performance_facts"));
+    assert.ok(projection.rows.every(row => row.table !== "cpd_product_sales_facts"));
+    const {payload, family} = bundle.datasets.find(dataset => dataset.dataset === "product_performance").pages[1];
+    assert.equal(payload.request.productQueryVersion, productQueryVersion);
+    assert.equal(payload.records[0].fields.some(field => field.field === "actions"), productQueryVersion !== undefined);
+    const metadata = {family, origin: "meta", schemaVersion: "meta-raw-datasets-v1", sanitizerVersion: "meta-query-fields-v1",
+      captureLayer: "native_response_projection", numericFidelity: "lossless_token"};
+    assert.equal(isReviewedNonOrderRawPage(metadata, payload), true);
+
+    for (const version of ["3.0.0", productQueryVersion === undefined ? "2.0.0" : undefined]) {
+      const mismatched = structuredClone(bundle);
+      const mismatchedPayload = mismatched.datasets.find(dataset => dataset.dataset === "product_performance").pages[1].payload;
+      mismatchedPayload.request.productQueryVersion = version;
+      assert.equal(isReviewedNonOrderRawPage(metadata, mismatchedPayload), false);
+    }
+  }
 });
 
 test("Klaviyo composes only matching native message/variation/medium fragments and keeps Ordered Product separate", async () => {

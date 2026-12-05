@@ -1,4 +1,4 @@
-import {META_PD_METRIC_SOURCES, META_AD_CHANNEL_INSIGHTS_FIELDS, META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS} from "./meta-reporting.server.js";
+import {META_PD_METRIC_SOURCES, META_AD_CHANNEL_INSIGHTS_FIELDS, metaProductQueryFields} from "./meta-reporting.server.js";
 import {baseStoredFact, setStoredMetric, storedFieldMap, validateStoredProjectionScope, finalizeStoredProjection} from "./stored-dataset-projection.server.js";
 import {sourceText, sourceDecimal} from "../database/dataset-source-values.server.js";
 
@@ -23,7 +23,10 @@ export function projectStoredMetaDataset(bundle) {
     for (const page of dataset.pages) {
       if (page.family === "meta_permission_check") {permission = true; auxiliary.push(page.family); continue;}
       if (page.family !== family) fail("FAMILY_INVALID"); found = true;
-      const selected = product ? [...META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS, "product_id"] : META_AD_CHANNEL_INSIGHTS_FIELDS;
+      const version = page.payload.request?.productQueryVersion;
+      const productFields = product ? metaProductQueryFields(version) : null;
+      if (product ? !productFields : version !== undefined) fail("QUERY_CHANGED");
+      const selected = product ? [...productFields, "product_id"] : META_AD_CHANNEL_INSIGHTS_FIELDS;
       if (page.payload.selectedFields?.join() !== selected.join() || page.payload.request?.level !== "ad" || page.payload.request?.timeIncrement !== 1
         || page.payload.request?.window?.from !== bundle.scope.window.from || page.payload.request?.window?.to !== bundle.scope.window.to) fail("QUERY_CHANGED");
       for (const record of page.payload.records) {

@@ -1,6 +1,8 @@
 export const META_AD_CHANNEL_INSIGHTS_FIELDS: readonly string[];
 export const META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS: readonly string[];
 export const META_PRODUCT_BREAKDOWN_ID_LIMIT: number;
+export const META_PRODUCT_ACTIONS_QUERY_VERSION: "2.0.0";
+export function metaProductQueryFields(version?: string): readonly string[] | null;
 export const META_PROMOTED_PRODUCT_PROBE_FIELDS: readonly string[];
 export const META_PD_METRIC_SOURCES: Readonly<Record<string, Readonly<{field: string; action_type?: string}>>>;
 export type MetaPdMetricProjection = Readonly<{
@@ -43,6 +45,7 @@ export function fetchMetaAdChannelInsightsPage(input: {
 export function buildMetaProductBreakdownInsightsUrl(input: {
   nativeMetadata?: boolean;
   includePromotedProductMetrics?: boolean;
+  productQueryVersion?: typeof META_PRODUCT_ACTIONS_QUERY_VERSION;
   adAccountId: string;
   dateWindow: {start: string; end: string};
   after?: string | null;

@@ -211,13 +211,18 @@ test("actual Dataset facts feed the first report snapshots in isolated PostgreSQ
   } finally { await db.close(); }
 });
 
-async function rehearseQueuedPublication(db, status) {
-  const owner = {...datasetStorageFixture().owner, installationId: "1"};
-  const fixture = await datasetSourceBindingFixture("google_ads", {owner, googleCurrency: "TRY", googleRevenueMicros: "100000000"});
+async function rehearseQueuedPublication(db, status, metaPurchase) {
+  const owner = {...datasetStorageFixture().owner, installationId: "1",
+    ...(metaPurchase ? {provider: "meta", accountId: "act_123"} : {})};
+  const day = metaPurchase?.day ?? "2026-11-01";
+  const nextDay = new Date(Date.parse(day) + 86_400_000).toISOString().slice(0, 10);
+  const fixture = await datasetSourceBindingFixture(owner.provider, metaPurchase
+    ? {owner, metaProductQueryVersion: "2.0.0", metaPurchaseReplay: metaPurchase}
+    : {owner, googleCurrency: "TRY", googleRevenueMicros: "100000000"});
   const generation = randomUUID();
-  const clock = Date.parse("2026-11-02T00:02:00.000Z");
+  const clock = Date.parse(nextDay + "T00:02:00.000Z");
   const now = () => clock;
-  const window = {from: "2026-11-01", to: "2026-11-01"};
+  const window = {from: day, to: day};
   const source = {...fixture.source, connectionVersion: Number(owner.connectionVersion), queuedAt: clock,
     scheduledHour: clock - clock % 3600000 - 3600000};
   const cost = {requests: 2, dbWrites: 20, connections: 2, rows: 1000, bytes: 1000000};
@@ -245,8 +250,10 @@ async function rehearseQueuedPublication(db, status) {
   await seed(db, {receipts: false});
   await db.query("insert into app.workspaces values ($1,'active')", [owner.workspaceId]);
   await db.query("insert into shopify.installations values (1,$1,1,$2,'active')", [owner.workspaceId, owner.shopId]);
-  await db.query("insert into identity.product_identity_mappings values (1,$1,1,1,'gid://shopify/Product/21','verified','2029-12-01')",
-    [owner.workspaceId]);
+  if (!metaPurchase) {
+    await db.query("insert into identity.product_identity_mappings values (1,$1,1,1,'gid://shopify/Product/21','verified','2029-12-01')",
+      [owner.workspaceId]);
+  }
 
   const factTables = new Set(["pd_facts", "cpd_product_performance_facts", "cpd_product_sales_facts"]);
   let published;
@@ -255,24 +262,31 @@ async function rehearseQueuedPublication(db, status) {
       const authority = JSON.parse(args[0]);
       const write = JSON.parse(args[1]);
       const context = JSON.parse(args[2]);
+      if (metaPurchase) {
+        assert.deepEqual(write.rows.map(({table}) => table).sort(), ["cpd_product_performance_facts", "pd_facts"]);
+        const ad = write.rows.find(({table}) => table === "pd_facts").row;
+        assert.equal(ad.purchase, "0");
+        assert.equal(ad.purchase_value, metaPurchase.rows.account_performance[0].action_values[0].value);
+      }
       published = {status: "consumed", operationId: write.operationId, requestDigest: sourcePayloadHash({write, context}),
         revision: 1, consumerReceipt: true, checkpointAdvanced: true, comparison: "matched",
         businessDate: context.businessDate, timeZone: context.timeZone, batchIds: context.batchIds, rowCount: write.rows.length};
       published.digest = sourcePayloadHash(published);
       for (const [index, batchId] of context.batchIds.entries()) {
         await db.query(`insert into evidence.source_batches values
-          ($1,1,1,$2,$3,'google_ads',$4,'committed','consumed',$5,'2030-01-01',$6)`, [
+          ($1,1,1,$2,$3,$7,$4,'committed','consumed',$5,'2030-01-01',$6)`, [
           owner.workspaceId, batchId, owner.shopId, JSON.stringify(authority), published.digest,
-          JSON.stringify(index === 0 ? {datasetReconciliation: published} : {}),
+          JSON.stringify(index === 0 ? {datasetReconciliation: published} : {}), owner.provider,
         ]);
       }
       // Mirror the verified Dataset write into the minimal report-side SQL fixture.
-      // One synthetic product identity was proved above for this native product.
+      // Only the Google control has a verified synthetic product identity.
       for (const {table, row} of write.rows) {
         assert.ok(factTables.has(table));
         const fact = {...row, workspace_id: owner.workspaceId, installation_id: "1", installation_generation: "1",
           provider_connection_id: owner.connectionId, platform: owner.provider, platform_account_id: owner.accountId,
-          retain_until: "2030-01-01", product_mapping_id: 1, advertised_product_mapping_id: 1, sold_product_mapping_id: 1};
+          retain_until: "2030-01-01", product_mapping_id: metaPurchase ? null : 1,
+          advertised_product_mapping_id: metaPurchase ? null : 1, sold_product_mapping_id: metaPurchase ? null : 1};
         await db.query(`insert into analytics.${table}
           select * from jsonb_populate_record(null::analytics.${table},$1::jsonb)`, [JSON.stringify(fact)]);
       }
@@ -285,7 +299,7 @@ async function rehearseQueuedPublication(db, status) {
     }
     if (sql === SCHEDULED_DATASET_FINISH_SQL) {
       assert.equal(args[4], published.digest);
-      assert.equal(order.filter(step => step === "send").length, 2);
+      assert.equal(order.filter(step => step === "send").length, metaPurchase ? 0 : 2);
       order.push("finish");
       return {rows: [{result: true}]};
     }
@@ -311,15 +325,38 @@ async function rehearseQueuedPublication(db, status) {
     readPage: async () => {order.push("source"); return {kind: "complete", payload: {}};},
     validatePage: () => ({complete: true, rows: []}),
     async loadDatasetInputs({claim}) {
-      for (const envelope of fixture.envelopes.values()) Object.assign(envelope.receipt.manifest.googleDatasetRead, {
-        jobId: claim.id, fence: String(claim.fence), observedAt: "2026-11-02T00:00:00.000Z", completedAt: "2026-11-02T00:01:00.000Z",
+      const readKey = metaPurchase ? "metaDatasetRead" : "googleDatasetRead";
+      for (const envelope of fixture.envelopes.values()) Object.assign(envelope.receipt.manifest[readKey], {
+        jobId: claim.id, fence: String(claim.fence), observedAt: nextDay + "T00:00:00.000Z", completedAt: nextDay + "T00:01:00.000Z",
       });
       return {...fixture, expectedRevision: 0};
     },
   }});
   assert.equal(result.status, "queue_checked");
-  assert.deepEqual(order.slice(0, 6), ["queue", "reserved", "entitlement", "source", "dataset", "dataset-readback"]);
   const {rows: deliveryRows} = await db.query("select state, response_status, visible_at from operations.shopify_report_deliveries");
+  if (metaPurchase) {
+    assert.deepEqual(payloads, []);
+    assert.deepEqual(deliveryRows, []);
+    const {rows: snapshots} = await db.query("select event_handle, row_count from operations.shopify_report_snapshots order by event_handle");
+    if (metaPurchase.close) {
+      assert.equal(result.work.status, "completed");
+      assert.equal(result.work.reservationRetained, false);
+      assert.deepEqual(order, ["queue", "reserved", "entitlement", "source", "dataset", "dataset-readback", "finish"]);
+      assert.deepEqual(snapshots, [
+        {event_handle: "adstable-1.channel_ad_analysis", row_count: 0},
+        {event_handle: "adstable-1.product_ad_analysis", row_count: 0},
+      ]);
+    } else {
+      assert.equal(result.work.status, "awaiting_dataset");
+      assert.equal(result.work.reservationRetained, true);
+      assert.deepEqual(result.work.dataset, {status: "held", consumerReceipt: false, checkpointAdvanced: false,
+        reason: "meta_sale_evidence_unresolved"});
+      assert.deepEqual(order, ["queue", "reserved", "entitlement", "source"]);
+      assert.deepEqual(snapshots, []);
+    }
+    return;
+  }
+  assert.deepEqual(order.slice(0, 6), ["queue", "reserved", "entitlement", "source", "dataset", "dataset-readback"]);
   if (status === 202) {
     assert.equal(result.work.status, "completed");
     assert.equal(result.work.reservationRetained, false);
@@ -354,5 +391,27 @@ test("first publication runs from queue to Product and Channel delivery and clos
     const db = new PGlite();
     try { await rehearseQueuedPublication(db, status); }
     finally { await db.close(); }
+  }
+});
+
+test("the queue holds the November Meta purchases and closes an explicitly sales-free Meta day", {
+  skip: pglitePath ? false : "Opt-in isolated replay uses external PGlite 0.3.14",
+}, async () => {
+  const {PGlite} = await import(pathToFileURL(resolve(pglitePath)).href);
+  const purchase = (action_type, count, amount) => ({
+    actions: [{action_type, value: count}],
+    action_values: [{action_type, value: amount}],
+  });
+  for (const [day, product_id, count, amount] of [
+    ["2026-11-23", "fixture-square", "1", "1199.9"], ["2026-11-30", "fixture-lotus", "1", "1299.9"],
+    ["2026-11-24", "fixture-zero", "0", "0"],
+  ]) {
+    const db = new PGlite();
+    try {
+      await rehearseQueuedPublication(db, 202, {day, currency: "TRY", close: count === "0", rows: {
+        account_performance: [purchase("offsite_conversion.fb_pixel_purchase", count, amount)],
+        product_performance: [{product_id, ...purchase("onsite_web_purchase", count, amount)}],
+      }});
+    } finally { await db.close(); }
   }
 });

@@ -16,12 +16,23 @@ import {SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL, META_PACK
 export {SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL};
 
 export const DATASET_RECONCILIATION_VERSION = "eo05d-reconciliation-v1";
+export const META_SALE_EVIDENCE_UNRESOLVED = "meta_sale_evidence_unresolved";
 export const DATASET_RECONCILE_SQL = "select analytics.commit_dataset_reconciliation($1::jsonb,$2::jsonb,$3::jsonb,$4::timestamptz) as result";
 export const DATASET_RECONCILE_READ_SQL = "select analytics.inspect_dataset_reconciliation($1::jsonb,$2::uuid) as result";
 const projectors = {google_ads: projectStoredGoogleDataset, meta: projectStoredMetaDataset, klaviyo: projectStoredKlaviyoDataset};
 const confirmed = new WeakMap();
 const uuid = x => typeof x === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
 const fail = code => {throw Error("DATASET_RECONCILIATION_" + code);};
+
+function hasUnresolvedMetaSales({rows, purchaseObservations, purchaseComparisons}) {
+  // The Meta projector only produces performance facts. A complete performance
+  // publication can close as sales-free only if the purchase evidence permits it.
+  return rows.some(({table, row}) => table === "pd_facts"
+    && (row.purchase !== "0" || (row.purchase_value ?? "0") !== "0"))
+    || purchaseComparisons.some(({ad_event_count}) => ad_event_count === null)
+    || purchaseObservations.some(({purchase_event_count, purchase_event_value}) =>
+      (purchase_event_count ?? "0") !== "0" || (purchase_event_value ?? "0") !== "0");
+}
 
 /** Postgres timestamptz retains microseconds. Normalize timezone/zero-padding
  * without converting the fractional part through Date/Number or truncating it.
@@ -95,7 +106,13 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
   const googleDaily=googleDailyPackages;
   const dailyPackages = source.datasets.some(d => d.packageReceipts !== undefined);
   if(bound.provider==="google_ads"&&dailyPackages&&!googleDaily) return freezeMaturity({status:"held",holds:[{reason:"google_daily_handoff_required"}],sourceVerified:true,rowsStored:0,consumerReceipt:false,checkpointAdvanced:false,reportValuesChanged:false,publishable:false,authorizesActivation:false});
-  const projection = projectors[bound.provider](source);
+  const scheduledMeta = scheduled && bound.provider === "meta";
+  const projection = scheduledMeta
+    ? projectStoredMetaDataset(source, {observeProductPurchases: true})
+    : projectors[bound.provider](source);
+  if (scheduledMeta && hasUnresolvedMetaSales(projection)) {
+    projection.holds.push({reason: META_SALE_EVIDENCE_UNRESOLVED});
+  }
   const klaviyoRevision = scheduled && bound.provider === "klaviyo" && expectedRevision > 0;
   if ((dailyPackages || klaviyoRevision) && (!scheduled || typeof database.transaction !== "function")) return freezeMaturity({
     status: "held", holds: [{reason: "daily_package_handoff_required"}], sourceVerified: true, rowsStored: 0,

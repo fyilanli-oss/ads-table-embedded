@@ -1198,6 +1198,7 @@
       "tests/meta-identity-quota-families.test.js": "71d3d149cdd22c5bb4d1e42db746ae583a4ef578384db8dd1a3af5b2c43ddd33",
       "tests/meta-pd-metrics.test.js": "12247611a9011c3932cedb6ee7f5517e7757d9a3c4f1a40654b12c293c247ab1",
       "tests/meta-product-identity-resolution.test.js": "5578dde2bb8b5e2b80dd970af3d1d43b867be64b38b5f82e110090395652d3a2",
+      "tests/meta-purchase-raw-replay.test.js": "15c2dc2c2c9051a02d2cd1fd108a0d705ffc281f0a0fbffbad4fd499ef59e447",
       "tests/meta-raw-datasets-permission.test.js": "1279d538e26d68094f638b254d0d7e0bc714fd14e69629f6b83a16dfec54455c",
       "tests/meta-raw-request-permission.test.js": "bc189ba61e57d75881830feee1bcf2fb52fce74cad5d33e5317f617dad6aec9c",
       "tests/meta-source-links.test.js": "3c0688c920641e3fc1112bc29300b386d152f63847500df96a6f613bce92bd87",
@@ -4547,6 +4548,37 @@
         "required_CI",
         "exact_remote_content_verification",
         "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ]
+    },
+    {
+      "id": "eo06e-meta-purchase-raw-replay-2026-12-05",
+      "date": "2026-12-05",
+      "owner_approval": {
+        "explicit": true,
+        "source": "5 Aralık 2026 ürün sahibi, 23 ve 30 Kasım Graph Explorer yanıtlarının kimlikleri değiştirilmiş kesitlerini mevcut yerel ham kayıt ve geri okuma yoluyla izole testte doğrulamayı açıkça onayladı."
+      },
+      "rationale": "İki gerçek Graph v26 örneğindeki satış eylemlerini bellek içi sağlayıcı ve veritabanı yanıtlarıyla test et. Ürün onsite_web_purchase değeri ile reklam web Pixel değeri karşılaştırılır. Açık sıfır, eksik alan ve örtüşen eylemler ham kayıttan doğrulanır.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/meta-purchase-raw-replay.test.js"
+      ],
+      "tests": [
+        "tests/meta-purchase-raw-replay.test.js",
+        "tests/meta-raw-datasets-permission.test.js",
+        "tests/dataset-source-binding.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
         "separate_merge_approval"
       ]
     }

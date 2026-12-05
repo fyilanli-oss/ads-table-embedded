@@ -1,4 +1,45 @@
 {
+  "eo06e_meta_product_spend_and_purchase_plan_2026_12_05": {
+    "package": "A6-EO-06-E",
+    "decision_date": "2026-12-05",
+    "status": "design_only",
+    "spend": {
+      "native_product_spend_preferred": true,
+      "reconciliation_scope": [
+        "account",
+        "ad",
+        "day",
+        "currency"
+      ],
+      "partial_native_remainder": "unallocated",
+      "forecast_fallback": "ad_spend_weighted_by_verified_product_impressions_when_all_product_spend_missing",
+      "verified_single_product_fallback": "assign_ad_total_with_ad_total_provenance",
+      "unavailable_product_breakdown": "retain_multi_product_spend_at_ad_level",
+      "states": [
+        "native",
+        "estimated",
+        "ad_total_allocated",
+        "unallocated",
+        "unknown",
+        "explicit_zero"
+      ]
+    },
+    "product_query_plan": {
+      "version": "v26.0",
+      "level": "ad",
+      "breakdown": "product_id",
+      "add_fields": [
+        "actions",
+        "action_values"
+      ],
+      "preserve_existing_fields": true,
+      "single_action_type_filter": false,
+      "preserve_prior_source_schema_readback": true,
+      "general_purchase_selector_requires_second_native_sale": true,
+      "source_product_attribution_requires_separate_evidence": true
+    },
+    "document": "docs/EXECUTION_PLAN.md#meta-ürün-harcaması-ve-satış-alanları-5-aralık-2026"
+  },
   "eo06e_shopify_provider_product_truth_2026_12_02": {
     "package": "A6-EO-06-E",
     "decision_date": "2026-12-02",

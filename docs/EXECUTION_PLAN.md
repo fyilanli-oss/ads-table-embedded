@@ -18,6 +18,16 @@ Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarına aktar�
 
 Önceki EO-07-C’nin veri kabul kapsamı bu maddeye taşındı. [Rapor veri kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#sağlayıcı-ürün-ve-cross-sell-verisinin-doğrulanması) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_provider_product_truth_2026_12_02)
 
+#### Meta ürün harcaması ve satış alanları, 5 Aralık 2026
+
+**Harcama kuralı.** Meta’nın ürün satırında döndürdüğü harcama önceliklidir. Aynı hesap, reklam, gün ve para birimi için ürünlerdeki gerçek tutarlar korunur. Ürün toplamı reklam toplamının altında kaldığında fark ürüne dağıtılmamış harcama olarak tutulur. Ürün harcaması hiç gelmezse ve ürün gösterimlerinin kapsamı doğrulanmışsa reklam harcaması gösterim payına göre dağıtılabilir ve ürün tutarı tahmini olarak işaretlenir. Tek ürünlü olduğu doğrulanan bir reklamda toplam tutar o ürüne bağlanabilir ve kaynağı reklam toplamı olarak belirtilir. Ürün kırılımı kullanılamıyorsa çok ürünlü reklamın harcaması reklam düzeyinde kalır. Gerçek sıfır, eksik veri ve tahmin ayrı tutulur.
+
+**Meta ürün sorgusu için uygulama hazırlığı.** Graph v26 reklam ve `product_id` kırılımındaki mevcut alanlara `actions` ve `action_values` ekle. Alanları ürün ham kayıt seçimine, sürümlü şemaya ve okuma doğrulamasına birlikte al. Eski kayıtları önceki alan listesiyle okumayı sürdür. Ürün sorgusunda tek bir `action_type` filtresiyle ham değerleri eleme. Ürün satışını reklam düzeyindeki toplamla uzlaştır ve çakışan satın alma türlerini toplama. Kaynak reklam ürünü için ayrı atıf kanıtı gerekir.
+
+**Kabul.** 30 Kasım v26 reklam × ürün yanıtında aynı ürün satırındaki `onsite_web_purchase` ile 1 alışveriş ve 1.299,90 TRY okunduğunu, aynı satırdaki sıfırların bu değeri örtmediğini doğrula. Başka bir gerçek satışla aksiyon türü seçimini sınamadan genel kuralı etkinleştirme. İzole testte eksik alan, açık sıfır, çakışan aksiyon türleri, eski ve yeni kayıt geri okuması ile reklam kırılımı toplamlarının korunduğunu doğrula. Harcama için gerçek, kısmi, tahmini ve dağıtılmamış tutarları ayrı ayrı kontrol et. Ürün harcaması toplamını reklam toplamıyla uzlaştır.
+
+Bu kayıt tasarım ve kabul planıdır. Uygulama ve canlı doğrulama ayrı onayla ele alınır. [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_meta_product_spend_and_purchase_plan_2026_12_05) · [Meta Ads Insights SDK alanları, 5 Aralık 2026 kontrolü](https://github.com/meta/facebook-python-business-sdk/blob/main/facebook_business/adobjects/adsinsights.py)
+
 ## EO-06-E — Shopify yedinci gün düzeltmesi, 1 Aralık 2026
 
 Ürün sahibi yedinci gün sağlayıcı tekrar okumasının ve doğrulanmış ikinci Dataset yayınının korunmasını onayladı. Shopify Product ve Channel raporlarına otomatik fark gönderimi **canlı kabulde açık**. İlk yayının aynı mağaza, rapor ve özgün gün için Shopify raporunda göründüğünü doğrulayan güvenilir kanıt bulunana kadar fark gönderimi bekler. Bu amaç için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep edilmez. [EO-06-E kabul tablosu](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)

@@ -1363,7 +1363,7 @@
       "tests/shopify-initial-report-dispatch.test.js": "bb625cbf4ea3f913289288000d1e37faf3028e100c9be447221b9da06a5fdd88",
       "tests/shopify-initial-report-snapshot-writer.test.js": "dcceac9f42c0aa4170e213f0176cc0dbdf88b15defd8081b78a3d3c015d6101b",
       "tests/shopify-report-correction.test.js": "4e520b4e8b885eea48c8902abc52d13c9a7503e88eda5aa4c125eb414fc49c42",
-      "tests/shopify-report-dataset-loader.test.js": "c1a07209304137e148effac74068c280ba4b89a2023b6759affbca642283e906",
+      "tests/shopify-report-dataset-loader.test.js": "5e3b5f83a59cba1be643197f6911a7d1ac29d89d65ad73bc56e7f4f8b246d875",
       "tests/shopify-report-delivery-ledger.test.js": "5d35f6fc24342ddd0a46bd96206ced848e66ae7dfe18a9644151173adf32ee97",
       "tests/shopify-report-event.test.js": "c051035ad511d098cac94b1ad3321007155cbec8a8ad7c631ca5554ac61badc7",
       "tests/shopify-report-publication-snapshot.test.js": "26a3d192f90d228a722c5223ddb702574b9952c3b2f60f117d90d12e69ba5e3d",
@@ -4622,6 +4622,35 @@
         "required_CI",
         "exact_remote_content_verification",
         "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ]
+    },
+    {
+      "id": "eo06e-meta-queue-closure-observation-2026-12-05",
+      "date": "2026-12-05",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 5 December 2026 the owner approved isolated Meta raw-source and queue tests using the two November observations, with no Shopify delivery and no cross-sell changes."
+      },
+      "rationale": "Characterize the current scheduled path with Meta purchase actions and no verified sale facts. The ad observation survives encrypted readback, both report snapshots are empty, and the job currently completes without calling transport. A successful Meta sale handoff remains open and requires separate runtime scope.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/shopify-report-dataset-loader.test.js"
+      ],
+      "tests": [
+        "tests/shopify-report-dataset-loader.test.js (PGlite 0.3.14: 5 passed, including both Meta dates)"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
         "separate_merge_approval"
       ]
     }

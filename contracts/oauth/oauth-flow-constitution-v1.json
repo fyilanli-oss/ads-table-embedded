@@ -1295,7 +1295,7 @@
       "app/components/preview-shell.tsx": "f1830825f5094cc1262c4945f95bc5f1cbcec699733433ea8179e9b1e85ec11a",
       "app/components/product-access-removal.tsx": "d3910cf122e4e5bb88723d1c10b1561c5d1ee76d4aa8df36f8f4840041be1012",
       "app/components/use-permission-settings.tsx": "27128cb98219c03cd8cefc39e69c68e2a431d85e2105f4bce81021882c91c33f",
-      "app/lib/database/customer-source-non-order.server.js": "d65745481ff8cc4a0d741487e335146c59d814bc085e6914e00757a837dabd35",
+      "app/lib/database/customer-source-non-order.server.js": "62cd8fdcd09b1fe29d157ebc666aef7839fe2b9e70d7af1a0245e3fc78582e98",
       "app/lib/database/customer-source-privacy.server.js": "07c9445cf9e4440b995a7f2dc5665229dd17794015e2c06518bcb33931e317ea",
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
@@ -1429,12 +1429,12 @@
       "app/lib/providers/meta-probe-button.d.ts": "eb64c6bf8728bb6ee9a2c0fc651b5d47b7cfb91fea19f5bec284a3c658c606be",
       "app/lib/providers/meta-probe-button.js": "3c84c056232bdc9f1ebc7aa6fc3d26ddd2a75080833a0d85ea8c7c41bd109c16",
       "app/lib/providers/meta-product-identity-resolution.server.js": "37530d7aeace5a4cff07ff1ed3c807cb7a348c96db0eab13fb4e68f3a7dbb964",
-      "app/lib/providers/meta-raw-projection.server.js": "f9991b9aaaca3e5d3b0c2d079ecb1e388d4f6482de5106f616ee916dfacb7cf1",
+      "app/lib/providers/meta-raw-projection.server.js": "d8f9687df63389424036dfa021536807b9012d2b2596236daead06154b0caa75",
       "app/lib/providers/meta-report-candidates.server.js": "21470d23dd5e84b7c6384de6541a421da877ac3a4d5b6c13af191025253f25e2",
       "app/lib/providers/meta-reporting-authority.server.d.ts": "a54ef94982c91d49e4a9b2efdc3b71eb8258f6522ed0bf41ad2080ff4e3a272e",
       "app/lib/providers/meta-reporting-authority.server.js": "a5b5473f6c7861ecee5c57944e34aec65a5a75f033a5fc8cb656f24fa4d2131f",
-      "app/lib/providers/meta-reporting.server.d.ts": "7facfb06832784f89d7fa0993f5b0375211063e50f4ec38fb1d872b03eab8c62",
-      "app/lib/providers/meta-reporting.server.js": "5b7fda975bf85a0e760416eb45c9772e5db99ae6e451940d4d2f5f7094d9c452",
+      "app/lib/providers/meta-reporting.server.d.ts": "5d55daa59fabdbe8659489dab962326201a82bc81a28b1517e3f7b03921d1902",
+      "app/lib/providers/meta-reporting.server.js": "546c62166bad524bb71612fbd6fb8047dd4224968770ee03c7155edbf8775913",
       "app/lib/providers/meta-source-candidates.server.js": "fa690aba3b5affed6b3df44e998719e563ac76470bd49eefa5670fac04f20b19",
       "app/lib/providers/meta-source-links.server.d.ts": "d933c23d0b130eefe7de88d8669a4705dcffc6180bd3face0671176a4accf6fe",
       "app/lib/providers/meta-source-links.server.js": "35cf0d305eac2910cde68edbd1c269d8f4f4855ba4c1d4a84937ef365c02ff72",
@@ -1455,7 +1455,7 @@
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
       "app/lib/providers/stored-dataset-projection.server.js": "5973a1d145fcc499f7e84386e16c7d948d36c23c814a7295a75f5c1bcb7a3f3f",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "9966f1b329f9a73cc900fad92aa893cbd4b5e5af4d363564f2862cc520eee244",
-      "app/lib/providers/stored-meta-dataset.server.js": "176c3fb5c10d884f40dc799cf26785470f6b8a178dfb67ac6a40992cadf75a46",
+      "app/lib/providers/stored-meta-dataset.server.js": "00a56900556206974dc8cde0311b8bde9ae70ff7ab457076c127e3352e7b4cb1",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
       "app/lib/refresh/dataset-bootstrap.server.js": "0422579ac101e77df174660aa74fd7c40574f986e62127f44a3c279580ce62df",
@@ -1497,7 +1497,7 @@
       "app/lib/refresh/meta-background-owner.server.js": "5779163cc59163e70de6f00009f9ea02da01e6634acc5f35c0767e4c38556383",
       "app/lib/refresh/meta-private-request.server.js": "c873549c6581cc867877044b1f16759a2245930a992584a8513f897f0e7f543f",
       "app/lib/refresh/meta-raw-dataset-plan.server.js": "1346a224eb62ed07bf0db1ec4abfe706f6a3b379f83613a35120c0b90ab44ee5",
-      "app/lib/refresh/meta-raw-datasets.server.js": "8638eb7416383feb4a38b32e6aa86b9c95deda6daad6e7bf9070575cfc1788eb",
+      "app/lib/refresh/meta-raw-datasets.server.js": "f9748c39b4d1fd258def694523d222675e051b1768a963459b4ec204e2fb8d73",
       "app/lib/refresh/meta-raw-eligibility.server.js": "0eadc811fe4059e2b4645973ac74880a38fb07ce87f10a4650c8021286e3365e",
       "app/lib/refresh/meta-raw-request.server.d.ts": "cbf1b45cb026662fc2f7736f9bb82dee4877d34d1b7974909451b877c5943d4a",
       "app/lib/refresh/meta-raw-request.server.js": "eb26d86a1f40682ff0797f66cd7b25cf45ae91422c2e94a1c966313d17a70458",
@@ -1605,7 +1605,7 @@
       "contracts/eo-05-permission-explanation-design-v1.json": "ad4753b9ad4a6becd14764b7b33fb917f0cc491ad774cc1f1fe9053c5f189f35",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "docs/EO_05_STEP07_SETTINGS_CORRECTIONS_BRIEF.md": "c602fd4d7760e8f32c109e1f0456907c739c12906d71becf88476cad2007d6a1",
-      "docs/EXECUTION_PLAN.md": "40021d14976ce8f5d988dba5aa6f17cca2d0a6f2a917724f6a828415e288abfc",
+      "docs/EXECUTION_PLAN.md": "a8eeade601158a4d3c16f62424452b692c745c27f3bbdff84bc900442079cffa",
       "docs/OAUTH_FLOW_CONSTITUTION.md": "74d7a8f327a9558712c3ac8bb54a6633fff7a7e2045405d236d35f265d124b28",
       "docs/templates/SHOPIFY_EMBEDDED_UI_TASK_TEMPLATE.md": "49e253b08959faa9f0b2bf208ed5eb6d3c078a0ddf9097e667a9bf1483dc7350",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
@@ -1751,7 +1751,7 @@
       "tests/klaviyo-raw-request-permission.test.js": "fcab9af13b95da38f692e0e861036f6c25d66e0a58ec833a30b5d005c4949da9",
       "tests/klaviyo-scope-provenance.test.js": "73afdd2e1609eec5ab711c19ebee9d30504211ef6b9db329c312c290a971ea53",
       "tests/meta-first-day-permission.test.js": "904e0513a7651e9184eb6818a233e0b3c4a953e3b3e670f765e8f972a3d68faa",
-      "tests/meta-raw-datasets-permission.test.js": "05718e20fe20e113c383c86e878e53563e87172e0e84af73fdbbdfcc82c1cd6f",
+      "tests/meta-raw-datasets-permission.test.js": "1279d538e26d68094f638b254d0d7e0bc714fd14e69629f6b83a16dfec54455c",
       "tests/meta-raw-request-permission.test.js": "bc189ba61e57d75881830feee1bcf2fb52fce74cad5d33e5317f617dad6aec9c",
       "tests/oauth-flow-constitution.test.js": "fce1b07e9546637ca5725c85d622c311c2d55ae950fd16542488325d7efaa4ab",
       "tests/oauth-identity-scope-binding.test.js": "5279059d990df63aed078f1c98401c3eacebd517247e04c2e3cf4065c2583455",
@@ -6288,6 +6288,53 @@
       ],
       "acceptance_required": [
         "required_CI",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ]
+    },
+    {
+      "id": "eo06e-meta-product-actions-raw-query-2026-12-05",
+      "date": "2026-12-05",
+      "owner_approval": {
+        "explicit": true,
+        "source": "5 Aralık 2026 ürün sahibi, Meta ürün sorgusuna actions ve action_values eklenmesini ve ham kayıt revizyonunu açıkça onayladı. Eski kayıtların okunması ve cross-sell davranışının korunması şart."
+      },
+      "rationale": "Zamanlanmış Meta ürün sorgusu ve seçili alanları 2.0.0 istek sürümüyle genişlet. Sürümsüz önceki kayıtları eski alan listesiyle doğrula. OAuth, kimlik sorgusu, canlı servis ve satış rolü değişikliği kapsam dışında.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "official_checked_at": "2026-12-05",
+      "official_sources": [
+        "https://developers.facebook.com/docs/graph-api/reference/adaccount/insights/",
+        "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns"
+      ],
+      "changed_paths": [
+        "app/lib/database/customer-source-non-order.server.js",
+        "app/lib/providers/meta-raw-projection.server.js",
+        "app/lib/providers/meta-reporting.server.d.ts",
+        "app/lib/providers/meta-reporting.server.js",
+        "app/lib/providers/stored-meta-dataset.server.js",
+        "app/lib/refresh/meta-raw-datasets.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "docs/EXECUTION_PLAN.md",
+        "tests/meta-raw-datasets-permission.test.js"
+      ],
+      "tests": [
+        "tests/meta-raw-datasets-permission.test.js",
+        "tests/dataset-source-binding.test.js",
+        "tests/meta-pd-metrics.test.js",
+        "tests/customer-source-privacy.test.js",
+        "tests/pd-cpd-query-standard.test.js",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
         "native_desktop_mobile_owner_review",
         "separate_merge_approval"
       ]

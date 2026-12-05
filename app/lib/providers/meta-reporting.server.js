@@ -46,14 +46,25 @@ export const META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS = Object.freeze([
 ]);
 
 export const META_PRODUCT_BREAKDOWN_ID_LIMIT = 100;
+export const META_PRODUCT_ACTIONS_QUERY_VERSION = "2.0.0";
+const META_PRODUCT_ACTIONS_FIELDS = Object.freeze([...META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS, "actions", "action_values"]);
+
+// No version marker was stored on the original product query.
+export function metaProductQueryFields(version) {
+  if (version === undefined) return META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS;
+  return version === META_PRODUCT_ACTIONS_QUERY_VERSION ? META_PRODUCT_ACTIONS_FIELDS : null;
+}
+
 // Compatibility export: the former opt-in fields now belong to every product request.
 export const META_PROMOTED_PRODUCT_PROBE_FIELDS = META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS;
 
-function productFields(includePromotedProductMetrics) {
+function productFields(includePromotedProductMetrics, productQueryVersion) {
   if (typeof includePromotedProductMetrics !== "boolean") {
     throw new MetaGraphError("META_REPORTING_PROBE_INVALID", "Probe flag must be boolean");
   }
-  return META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS;
+  const fields = metaProductQueryFields(productQueryVersion);
+  if (!fields) throw new MetaGraphError("META_REPORTING_QUERY_VERSION_INVALID", "Unknown Meta product query version");
+  return fields;
 }
 
 export const META_PD_METRIC_SOURCES = Object.freeze({
@@ -385,6 +396,7 @@ export function buildMetaProductBreakdownInsightsUrl({
   graphVersion = META_GRAPH_VERSION,
   limit = 100,
   includePromotedProductMetrics = false,
+  productQueryVersion,
 }) {
   if (typeof nativeMetadata !== "boolean") throw new TypeError("nativeMetadata must be boolean");
   const url = baseInsightsUrl({
@@ -393,7 +405,7 @@ export function buildMetaProductBreakdownInsightsUrl({
     after,
     graphVersion,
     limit,
-    fields: productFields(includePromotedProductMetrics),
+    fields: productFields(includePromotedProductMetrics, productQueryVersion),
   });
   url.searchParams.set("breakdowns", "product_id");
   if (nativeMetadata) {url.searchParams.set("action_report_time", "impression"); url.searchParams.set("use_unified_attribution_setting", "true");}

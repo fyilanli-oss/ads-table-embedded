@@ -731,6 +731,14 @@
       "converted_promoted_product_value"
     ],
     "promoted_fields_default_query_implemented_item": "02",
+    "scheduled_product_raw_query_2026_12_05": {
+      "request_version": "2.0.0",
+      "adds_fields": ["actions", "action_values"],
+      "unmarked_request_uses_previous_field_list": true,
+      "native_action_type_filter": false,
+      "sales_role_projection_changed": false,
+      "live_acceptance": "pending"
+    },
     "sales_role_proof_pending_items": [
       "05",
       "24"

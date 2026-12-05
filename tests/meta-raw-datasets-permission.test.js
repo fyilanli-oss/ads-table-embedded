@@ -40,6 +40,32 @@ test("Meta opaque cursor rebuilds only the fixed URL and includes every page",as
  const r=await createMetaRawCaptureExecution(x.options).run();assert.equal(r.status,"stored",JSON.stringify(r));assert.equal(x.writes[0].pages.length,3);
  assert.equal(x.f.http.filter(u=>u.searchParams.get("after")==="opaque").length,1);assert.ok(x.f.http.every(u=>u.hostname!=="evil.example"));
 });
+
+test("Meta product query v2 stores native purchase observations separately from zero and missing",async()=>{
+ const x=metaRawDatasetsFixture();
+ x.hooks.fetch=url=>{
+  if(!url.pathname.endsWith("/insights")||!url.searchParams.has("breakdowns"))return;
+  assert.deepEqual(url.searchParams.get("fields").split(",").slice(-2),["actions","action_values"]);
+  assert.equal(url.searchParams.has("filtering"),false);
+  assert.equal(url.searchParams.has("action_breakdowns"),false);
+  return Response.json({data:[
+   row({product_id:"lotus",actions:[{action_type:"onsite_web_purchase",value:"1"},{action_type:"omni_purchase",value:"0"}],
+    action_values:[{action_type:"onsite_web_purchase",value:"1299.90",private_email:"SECRET"},{action_type:"omni_purchase",value:"0"}]}),
+   row({product_id:"no-observation"}),
+  ]});
+ };
+ const result=await createMetaRawCaptureExecution(x.options).run();
+ assert.equal(result.status,"stored",JSON.stringify(result));assert.equal(result.contentVerified,true);
+ const write=x.writes[1],cipher=createConfiguredSourceEvidenceCipher(x.environment);
+ const page=cipher.open({owner:write.owner,attemptId:write.attemptId,ordinal:0,page:write.pages[1]});
+ assert.equal(page.request.productQueryVersion,"2.0.0");
+ assert.deepEqual(page.selectedFields.slice(-3),["actions","action_values","product_id"]);
+ const [purchase,missing]=page.records.map(record=>Object.fromEntries(record.fields.map(({field,value})=>[field,value])));
+ assert.deepEqual(purchase.actions,[{action_type:"onsite_web_purchase",value:"1"},{action_type:"omni_purchase",value:"0"}]);
+ assert.deepEqual(purchase.action_values,[{action_type:"onsite_web_purchase",value:"1299.90"},{action_type:"omni_purchase",value:"0"}]);
+ assert.equal(Object.hasOwn(missing,"actions"),false);
+ assert.equal(Object.hasOwn(missing,"action_values"),false);
+});
 for(const mode of ["403","429","200_error","invalid_json","wrong_account","wrong_date","missing_product","cursor_loop","oversize","lost_write","tampered_page","lost_receipt","missing_page","extra_page","authority_drift","profile_drift"])
 test("Meta first failure stops, no replay or invented zero: "+mode,async()=>{
  const x=metaRawDatasetsFixture();let writes=0;

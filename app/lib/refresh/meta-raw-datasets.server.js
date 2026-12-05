@@ -1,5 +1,5 @@
 import {randomUUID} from "node:crypto";
-import {buildMetaAdChannelInsightsUrl,buildMetaProductBreakdownInsightsUrl} from "../providers/meta-reporting.server.js";
+import {buildMetaAdChannelInsightsUrl,buildMetaProductBreakdownInsightsUrl,META_PRODUCT_ACTIONS_QUERY_VERSION} from "../providers/meta-reporting.server.js";
 import {inspectMetaAccessToken,META_GRAPH_VERSION,createMetaAppSecretProof} from "../providers/meta-graph.server.js";
 import {parseMetaRawJson,projectMetaRawPage} from "../providers/meta-raw-projection.server.js";
 import {createIdentityRuntimeAuthorityLoader} from "../providers/identity-runtime-authority.server.js";
@@ -53,15 +53,16 @@ export function createMetaRawDatasetReader({environment,verified,tokenVault,exec
     active=dataset;writeSent=false;writeKnown=false;let after=null;const pages=[],seen=new Set();
     for(let n=0;;n++){
      if(n>=l.maxPages)fail("page_limit");await guard();checkPermission();
+     const productQueryVersion=dataset==="product_performance"?META_PRODUCT_ACTIONS_QUERY_VERSION:undefined;
      const build=dataset==="account_performance"?buildMetaAdChannelInsightsUrl:buildMetaProductBreakdownInsightsUrl;
      // Fixed existing builders. Never follow native paging.next (contains credentials).
-     const url=new URL(build({adAccountId:current.account.id,dateWindow:{start:scope.window.from,end:scope.window.to},after,graphVersion:META_GRAPH_VERSION,includePromotedProductMetrics:true}));
+     const url=new URL(build({adAccountId:current.account.id,dateWindow:{start:scope.window.from,end:scope.window.to},after,graphVersion:META_GRAPH_VERSION,includePromotedProductMetrics:true,productQueryVersion}));
      url.searchParams.set("appsecret_proof",createMetaAppSecretProof({accessToken:current.tokenSet.access_token,appSecret:env.META_APP_SECRET}));
      const response=await transport(url.toString(),{method:"GET",headers:{accept:"application/json",authorization:`Bearer ${current.tokenSet.access_token}`}});
      if(!response.ok)fail("provider_http_error");
      const body=parseMetaRawJson(await response.text());
      if(Object.hasOwn(body,"error")){providerFailure="provider_api_error";fail("provider_api_error");}
-     const projected=projectMetaRawPage(body,{family,ordinal:n,accountId:current.account.id,window:scope.window,requestId:response.headers.get("x-fb-trace-id")});
+     const projected=projectMetaRawPage(body,{family,ordinal:n,accountId:current.account.id,window:scope.window,requestId:response.headers.get("x-fb-trace-id"),productQueryVersion});
      await guard();checkPermission();rows+=projected.page.records.length;if(rows>l.maxRows)fail("row_limit");pages.push(projected.page);
      if(projected.cursor===null)break;if(seen.has(projected.cursor))fail("cursor_loop");seen.add(projected.cursor);after=projected.cursor;
     }

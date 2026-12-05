@@ -28,7 +28,9 @@ Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarına aktar�
 
 Bu kayıt tasarım ve kabul planıdır. Uygulama ve canlı doğrulama ayrı onayla ele alınır. [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_meta_product_spend_and_purchase_plan_2026_12_05) · [Meta Ads Insights SDK alanları, 5 Aralık 2026 kontrolü](https://github.com/meta/facebook-python-business-sdk/blob/main/facebook_business/adobjects/adsinsights.py)
 
-**Onaylı ham kayıt uygulaması.** Zamanlanmış Meta ürün sorgusunun 2.0.0 sürümü `actions` ve `action_values` alanlarını saklar. Sürüm bilgisi ham sayfanın istek metaverisine yazılır. Önceki sürümsüz sayfalar kendi alan listesiyle okunur. Kimlik incelemesi, reklam sorgusu ve satış rolü hesaplaması mevcut davranışı sürdürür. Graph Explorer kabulü bekliyor.
+**Onaylı ham kayıt uygulaması.** Zamanlanmış Meta ürün sorgusunun 2.0.0 sürümü `actions` ve `action_values` alanlarını saklar. Sürüm bilgisi ham sayfanın istek metaverisine yazılır. Önceki sürümsüz sayfalar kendi alan listesiyle okunur. Kimlik incelemesi, reklam sorgusu ve satış rolü hesaplaması mevcut davranışı sürdürür.
+
+**İzole satın alma gözlemi.** 23 ve 30 Kasım Graph Explorer yanıtlarının kimlikleri değiştirilmiş kesitleri yerel şifreli kayıt üzerinden doğrulandı. AdsTable'ın izole okuması, ürün satırındaki `onsite_web_purchase` olay sayısı ve tutarını aynı reklam, gün ve para birimindeki web Pixel toplamıyla karşılaştırır. Gözlenen toplamın eşleşmesi ürün kapsamının tam olduğunu kanıtlamaz. Kalıcı satış satırı ve Shopify gönderim akışı bu adımın dışındadır.
 
 ## EO-06-E — Shopify yedinci gün düzeltmesi, 1 Aralık 2026
 

@@ -1126,7 +1126,7 @@
       "tests/fixtures/meta-raw-datasets-fixture.js": "4bef55ba236f77df9d4c46138bfcafaef5acfd5aaa64c0570a26225a33b3cf36",
       "tests/fixtures/pmax-history-fixture.js": "03fd63811d3787e612cec262069bf9143156bd0719c956b6289e299a90581111",
       "tests/fixtures/pre23-route-config-baseline.json": "d373bf89339bef5f992764e89d9f9dac46e133b35d4fe317ebd370de410eeb2a",
-      "tests/fixtures/refresh-shopify-mapping-probe.js": "a97707c76d36a35e6d9e3e4196051148d9db9b21fb63ce1f37febcb9906738fc",
+      "tests/fixtures/refresh-shopify-mapping-probe.js": "2d8b35266bffe763bd251be2b84bd2d11fd2561cb024c2775ab5a39a5fdfbab6",
       "tests/fixtures/security-config/invalid.ts": "8e560514a68397115adf170894bde8a141ef5ad7a95a2e3f011c8af6600b1cb5",
       "tests/fixtures/security-config/missing.ts": "b22648b89b801c99b2468464390388dd114da419152cced85494b04592f63bfc",
       "tests/fixtures/security-config/valid.ts": "e989a7fa1673cc6ceffc21f2ad7356dbe6c7fccf3f53043c7c279160b263180a",
@@ -4630,9 +4630,9 @@
       "date": "2026-12-05",
       "owner_approval": {
         "explicit": true,
-        "source": "On 5 December 2026 the owner explicitly approved fixing Meta scheduled job closure when sale evidence is incomplete and testing verified zero-sale closure locally. Sale creation, cross-sell, Shopify delivery and merge were excluded."
+        "source": "On 5 December 2026 the owner explicitly approved fixing Meta scheduled job closure when sale evidence is incomplete and testing verified zero-sale closure locally. Sale creation, cross-sell, Shopify delivery and merge were excluded. The owner subsequently approved resolving PR #449 after the governance run identified three failures in its shared test fixture."
       },
-      "rationale": "Hold scheduled Meta reconciliation before any Dataset commit or report delivery if verified raw purchase evidence is unresolved. Preserve explicit zero and expose the existing held state with a specific Meta reason. No provider or OAuth calls, auth flow edits, or sale facts.",
+      "rationale": "Hold scheduled Meta reconciliation before any Dataset commit or report delivery if verified raw purchase evidence is unresolved. Preserve explicit zero and expose the existing held state with a specific Meta reason. No provider or OAuth calls, auth flow edits, or sale facts. The existing Google and Klaviyo rehearsal fixture now inserts its synthetic mapping after the revised projection block, preserving its exact-once assertions.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -4648,7 +4648,9 @@
       "tests": [
         "tests/dataset-source-binding.test.js",
         "tests/shopify-report-dataset-loader.test.js",
-        "tools/eo05-meta-shopify-refresh-probe.mjs"
+        "tools/eo05-meta-shopify-refresh-probe.mjs",
+        "tests/dataset-reconciliation.test.js",
+        "tests/google-daily-timing-probe.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -4663,7 +4665,8 @@
         "tests/dataset-source-binding.test.js",
         "tests/shopify-report-dataset-loader.test.js",
         "tests/fixtures/dataset-source-binding-fixture.js",
-        "tools/eo05-meta-shopify-refresh-probe.mjs"
+        "tools/eo05-meta-shopify-refresh-probe.mjs",
+        "tests/fixtures/refresh-shopify-mapping-probe.js"
       ]
     }
   ],

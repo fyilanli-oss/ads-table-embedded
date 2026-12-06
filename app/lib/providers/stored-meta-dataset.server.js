@@ -1,6 +1,7 @@
 import {META_PD_METRIC_SOURCES, META_AD_CHANNEL_INSIGHTS_FIELDS, metaProductQueryFields} from "./meta-reporting.server.js";
 import {baseStoredFact, setStoredMetric, storedFieldMap, validateStoredProjectionScope, finalizeStoredProjection} from "./stored-dataset-projection.server.js";
 import {sourceText, sourceDecimal, addSourceDecimals} from "../database/dataset-source-values.server.js";
+import {validateCurrentMappingEvidence} from "../database/verified-mapping-store.server.js";
 
 const fail = code => {throw Error("DATASET_PROJECTION_" + code);};
 const PRODUCT_PURCHASE = "onsite_web_purchase";
@@ -45,11 +46,68 @@ function comparePurchases(observations, rows) {
   });
 }
 
-export function projectStoredMetaDataset(bundle, {observeProductPurchases = false} = {}) {
+function purchaseSales(bundle, projection, {mappings, cipher, now}) {
+  const performance = new Map(projection.rows.filter(({table}) => table === "cpd_product_performance_facts")
+    .map(({row}) => [JSON.stringify([row.channel_id, row.native_product_id]), row]));
+  const adRows = new Map();
+  for (const {table, row} of projection.rows) {
+    if (table === "pd_facts") adRows.set(row.entity_id, adRows.has(row.entity_id) ? null : row);
+  }
+  const observations = new Map();
+  for (const observation of projection.purchaseObservations) {
+    if (observation.purchase_event_count === "0" && observation.purchase_event_value === "0") continue;
+    if (!observations.has(observation.ad_id)) observations.set(observation.ad_id, []);
+    observations.get(observation.ad_id).push(observation);
+  }
+  const sold = bundle.datasets.find(dataset => dataset.dataset === "product_performance");
+  const additions = [];
+  for (const comparison of projection.purchaseComparisons) {
+    if (comparison.count_comparison !== "match" || comparison.value_comparison !== "match"
+      || comparison.product_rows_missing_count || comparison.product_rows_missing_value
+      || comparison.ad_event_count === "0") continue;
+    const ad = adRows.get(comparison.ad_id);
+    if (!ad) continue;
+    const group = [];
+    for (const observation of observations.get(comparison.ad_id) ?? []) {
+      const {ad_id, product_id, purchase_event_count, purchase_event_value, source} = observation;
+      const key = JSON.stringify([ad_id, product_id]);
+      const product = performance.get(key);
+      const mapping = mappings.get(key);
+      if (!mapping || mapping.mapping?.nativeId !== product_id
+        || !product || product.root_entity_id !== ad.root_entity_id || product.parent_entity_id !== ad.parent_entity_id
+        || !/^[1-9]\d*$/.test(purchase_event_count) || !Number.isSafeInteger(Number(purchase_event_count))
+        || purchase_event_value === null) break;
+      const accepted = validateCurrentMappingEvidence(mapping, bundle.owner, cipher, now);
+      const productPage = {ref: source};
+      const adPages = ad.provenance.sources.map(ref => ({ref}));
+      const row = baseStoredFact(bundle, sold, "cpd_product_sales_facts", [productPage, ...adPages],
+        product.reporting_scope.native_breakdowns);
+      for (const name of ["root_entity_type", "root_entity_id", "root_entity_name", "parent_entity_type",
+        "parent_entity_id", "parent_entity_name", "campaign_type", "channel_type", "channel_id", "channel_resolution"]) {
+        row[name] = product[name];
+      }
+      Object.assign(row, {
+        source_identity: {kind: "daily", namespace: "product_sales", native: {
+          entity_type: "ad", entity_id: ad_id, campaign_id: product.root_entity_id, sold_product_id: product_id,
+        }},
+        native_sold_product_id: product_id,
+        product_context: structuredClone(mapping.mapping.context),
+        sold_product_mapping_id: accepted.mappingId,
+        native_sales_metrics: {meta_purchase_event_count: purchase_event_count},
+      });
+      setStoredMetric(row, "sales_value", purchase_event_value);
+      group.push({table: "cpd_product_sales_facts", row});
+    }
+    if (group.length > 0 && group.length === observations.get(comparison.ad_id)?.length) additions.push(...group);
+  }
+  return additions;
+}
+
+export function projectStoredMetaDataset(bundle, {observeProductPurchases = false, saleEvidence} = {}) {
   validateStoredProjectionScope(bundle); if (bundle.owner.provider !== "meta") fail("PROVIDER_MISMATCH");
   if (!bundle.datasets.some(d => d.dataset === "account_performance") || !bundle.datasets.some(d => d.dataset === "product_performance")) fail("DATASET_MISSING");
   const rows = [], holds = [], auxiliary = [];
-  const observations = observeProductPurchases === true ? new Map() : null;
+  const observations = observeProductPurchases === true || saleEvidence !== undefined ? new Map() : null;
   for (const dataset of bundle.datasets) {
     const product = dataset.dataset === "product_performance", family = product ? "ad_product_breakdown_daily_insights" : "ad_channel_daily_insights";
     if (!["account_performance", "product_performance"].includes(dataset.dataset)) fail("FAMILY_INVALID");
@@ -105,6 +163,10 @@ export function projectStoredMetaDataset(bundle, {observeProductPurchases = fals
   if (observations) {
     result.purchaseObservations = [...observations.values()];
     result.purchaseComparisons = comparePurchases(result.purchaseObservations, result.rows);
+  }
+  // The scheduler supplies no mapping until the trusted Meta report-identity link exists.
+  if (saleEvidence !== undefined && !result.holds.length && bundle.datasets.every(dataset => dataset.receipt.sourceState === "complete")) {
+    result.rows.push(...purchaseSales(bundle, result, saleEvidence));
   }
   return result;
 }

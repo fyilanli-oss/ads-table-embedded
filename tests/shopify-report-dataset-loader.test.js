@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import {readFileSync} from "node:fs";
+import {registerHooks} from "node:module";
 import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import test from "node:test";
@@ -16,6 +17,7 @@ import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_D
 import {runScheduledRefreshCheck} from "../app/lib/refresh/scheduled-queue-check.server.js";
 import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
 import {datasetStorageFixture} from "./fixtures/dataset-storage-fixture.js";
+import {verifiedMappingFixture} from "./fixtures/verified-mapping-fixture.js";
 
 const migration = readFileSync(new URL("../supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql", import.meta.url), "utf8");
 const workspaceId = "00000000-0000-4000-8000-000000000001";
@@ -103,11 +105,13 @@ async function seed(db, {receipts = true} = {}) {
       like analytics.pd_facts, native_key_hash text, root_entity_type text, root_entity_id text, root_entity_name text,
       channel_type text, channel_id text, channel_resolution text, advertised_product_mapping_id bigint,
       sold_product_mapping_id bigint, native_advertised_product_id text, sales_role text, source_completeness text,
-      sales_quantity numeric, sales_value numeric, source_currency text, metric_support jsonb, observation_state jsonb
+      sales_quantity numeric, sales_value numeric, source_currency text, metric_support jsonb, observation_state jsonb,
+      native_sales_metrics jsonb
     );
     reset role;
   `);
   await db.exec(migration);
+  await db.exec(readFileSync(new URL("../supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql", import.meta.url), "utf8"));
   await db.exec("set role adstable_owner");
@@ -211,6 +215,28 @@ test("actual Dataset facts feed the first report snapshots in isolated PostgreSQ
   } finally { await db.close(); }
 });
 
+async function loadMetaPurchaseRehearsal() {
+  const suffix = "?isolatedMetaPurchaseEvidence";
+  const paths = ["../app/lib/database/dataset-reconciliation.server.js",
+    "../app/lib/refresh/preflight-bridge.server.js", "../app/lib/refresh/scheduled-queue-check.server.js"];
+  const urls = paths.map(path => new URL(path, import.meta.url));
+  const sources = new Map(urls.map((url, index) => {
+    const source = readFileSync(url, "utf8");
+    const target = ["{observeProductPurchases: true}", '"../database/dataset-reconciliation.server.js"', '"./preflight-bridge.server.js"'][index];
+    const replacement = index === 0
+      ? "{observeProductPurchases: true, saleEvidence: database.syntheticMetaSaleEvidence}"
+      : JSON.stringify(urls[index - 1].href + suffix);
+    assert.equal(source.split(target).length, 2);
+    return [url.href + suffix, source.replace(target, replacement)];
+  }));
+  const hooks = registerHooks({load(url, context, next) {
+    return sources.has(url) ? {format: "module", source: sources.get(url), shortCircuit: true} : next(url, context);
+  }});
+  try {
+    return (await import(urls.at(-1).href + suffix)).runScheduledRefreshCheck;
+  } finally { hooks.deregister(); }
+}
+
 async function rehearseQueuedPublication(db, status, metaPurchase) {
   const owner = {...datasetStorageFixture().owner, installationId: "1",
     ...(metaPurchase ? {provider: "meta", accountId: "act_123"} : {})};
@@ -221,6 +247,16 @@ async function rehearseQueuedPublication(db, status, metaPurchase) {
     : {owner, googleCurrency: "TRY", googleRevenueMicros: "100000000"});
   const generation = randomUUID();
   const clock = Date.parse(nextDay + "T00:02:00.000Z");
+  const metaMapping = metaPurchase?.withMapping === true;
+  if (metaMapping) {
+    const evidence = verifiedMappingFixture("meta", {owner, cipher: fixture.cipher, now: clock});
+    const snapshot = evidence.snapshot();
+    Object.assign(snapshot.mapping, {state: "verified", revision: "2",
+      productId: "gid://shopify/Product/123", variantId: "gid://shopify/ProductVariant/456"});
+    fixture.database.syntheticMetaSaleEvidence = {
+      now: clock, cipher: fixture.cipher, mappings: new Map([[JSON.stringify(["30", "900"]), snapshot]]),
+    };
+  }
   const now = () => clock;
   const window = {from: day, to: day};
   const source = {...fixture.source, connectionVersion: Number(owner.connectionVersion), queuedAt: clock,
@@ -250,9 +286,10 @@ async function rehearseQueuedPublication(db, status, metaPurchase) {
   await seed(db, {receipts: false});
   await db.query("insert into app.workspaces values ($1,'active')", [owner.workspaceId]);
   await db.query("insert into shopify.installations values (1,$1,1,$2,'active')", [owner.workspaceId, owner.shopId]);
-  if (!metaPurchase) {
-    await db.query("insert into identity.product_identity_mappings values (1,$1,1,1,'gid://shopify/Product/21','verified','2029-12-01')",
-      [owner.workspaceId]);
+  if (!metaPurchase || metaMapping) {
+    const productId = metaMapping ? "gid://shopify/Product/123" : "gid://shopify/Product/21";
+    await db.query("insert into identity.product_identity_mappings values (1,$1,1,1,$2,'verified','2029-12-01')",
+      [owner.workspaceId, productId]);
   }
 
   const factTables = new Set(["pd_facts", "cpd_product_performance_facts", "cpd_product_sales_facts"]);
@@ -263,10 +300,19 @@ async function rehearseQueuedPublication(db, status, metaPurchase) {
       const write = JSON.parse(args[1]);
       const context = JSON.parse(args[2]);
       if (metaPurchase) {
-        assert.deepEqual(write.rows.map(({table}) => table).sort(), ["cpd_product_performance_facts", "pd_facts"]);
+        assert.deepEqual(write.rows.map(({table}) => table).sort(), ["cpd_product_performance_facts",
+          ...(metaMapping ? ["cpd_product_sales_facts"] : []), "pd_facts"]);
         const ad = write.rows.find(({table}) => table === "pd_facts").row;
-        assert.equal(ad.purchase, "0");
+        assert.equal(ad.purchase, metaMapping ? "1" : "0");
         assert.equal(ad.purchase_value, metaPurchase.rows.account_performance[0].action_values[0].value);
+        if (metaMapping) {
+          const sale = write.rows.find(({table}) => table === "cpd_product_sales_facts").row;
+          assert.equal(sale.sales_quantity, null);
+          assert.equal(sale.sales_value, ad.purchase_value);
+          assert.deepEqual(sale.native_sales_metrics, {meta_purchase_event_count: "1"});
+          assert.equal(sale.sold_product_mapping_id, "1");
+          assert.equal(sale.native_advertised_product_id, null);
+        }
       }
       published = {status: "consumed", operationId: write.operationId, requestDigest: sourcePayloadHash({write, context}),
         revision: 1, consumerReceipt: true, checkpointAdvanced: true, comparison: "matched",
@@ -280,13 +326,12 @@ async function rehearseQueuedPublication(db, status, metaPurchase) {
         ]);
       }
       // Mirror the verified Dataset write into the minimal report-side SQL fixture.
-      // Only the Google control has a verified synthetic product identity.
       for (const {table, row} of write.rows) {
         assert.ok(factTables.has(table));
         const fact = {...row, workspace_id: owner.workspaceId, installation_id: "1", installation_generation: "1",
           provider_connection_id: owner.connectionId, platform: owner.provider, platform_account_id: owner.accountId,
           retain_until: "2030-01-01", product_mapping_id: metaPurchase ? null : 1,
-          advertised_product_mapping_id: metaPurchase ? null : 1, sold_product_mapping_id: metaPurchase ? null : 1};
+          advertised_product_mapping_id: metaPurchase ? null : 1, sold_product_mapping_id: metaPurchase ? row.sold_product_mapping_id : 1};
         await db.query(`insert into analytics.${table}
           select * from jsonb_populate_record(null::analytics.${table},$1::jsonb)`, [JSON.stringify(fact)]);
       }
@@ -299,7 +344,7 @@ async function rehearseQueuedPublication(db, status, metaPurchase) {
     }
     if (sql === SCHEDULED_DATASET_FINISH_SQL) {
       assert.equal(args[4], published.digest);
-      assert.equal(order.filter(step => step === "send").length, metaPurchase ? 0 : 2);
+      assert.equal(order.filter(step => step === "send").length, metaPurchase && !metaMapping ? 0 : 2);
       order.push("finish");
       return {rows: [{result: true}]};
     }
@@ -318,7 +363,8 @@ async function rehearseQueuedPublication(db, status, metaPurchase) {
       order.push("send");
       return Response.json({success: status === 202}, {status});
     }});
-  const result = await runScheduledRefreshCheck({store, generation, work: {now, saveInitialShopifyReport,
+  const run = metaMapping ? await loadMetaPurchaseRehearsal() : runScheduledRefreshCheck;
+  const result = await run({store, generation, work: {now, saveInitialShopifyReport,
     buildWorkPlan: async () => ({partitionId: "synthetic-first-shopify-publication", workClass: "hourly_hot_window", window, cost,
       limits: {deadlineAt: clock + 60000, requestTimeoutMs: 1000, finishReserveMs: 100, maxRows: cost.rows, maxBytes: cost.bytes}}),
     entitlementVerifier: {async verify() {order.push("entitlement"); return {status: "verified", receipt: {}};}, isCurrent: async () => true},
@@ -334,7 +380,7 @@ async function rehearseQueuedPublication(db, status, metaPurchase) {
   }});
   assert.equal(result.status, "queue_checked");
   const {rows: deliveryRows} = await db.query("select state, response_status, visible_at from operations.shopify_report_deliveries");
-  if (metaPurchase) {
+  if (metaPurchase && !metaMapping) {
     assert.deepEqual(payloads, []);
     assert.deepEqual(deliveryRows, []);
     const {rows: snapshots} = await db.query("select event_handle, row_count from operations.shopify_report_snapshots order by event_handle");
@@ -365,9 +411,16 @@ async function rehearseQueuedPublication(db, status, metaPurchase) {
       "adstable-1.product_ad_analysis", "adstable-1.channel_ad_analysis",
     ]);
     for (const payload of payloads) {
-      assert.equal(payload.attributes.sales_delta, 10000);
-      assert.equal(payload.attributes.ordered_quantity, 2);
-      assert.equal(payload.timestamp, "2026-11-01T00:00:00.000Z");
+      if (metaMapping) {
+        assert.equal(payload.attributes.sales_delta, metaPurchase.minorAmount);
+        assert.equal(payload.attributes.ordered_quantity, 1);
+        assert.equal(payload.attributes.sold_product, "gid://shopify/Product/123");
+        assert.equal(Object.hasOwn(payload.attributes, "purchases"), false);
+      } else {
+        assert.equal(payload.attributes.sales_delta, 10000);
+        assert.equal(payload.attributes.ordered_quantity, 2);
+      }
+      assert.equal(payload.timestamp, day + "T00:00:00.000Z");
     }
     assert.equal(await saveInitialShopifyReport({owner, receipt: published, stop() {}, deadlineAt: clock + 60000}), true);
     assert.equal(payloads.length, 2);
@@ -411,6 +464,22 @@ test("the queue holds the November Meta purchases and closes an explicitly sales
       await rehearseQueuedPublication(db, 202, {day, currency: "TRY", close: count === "0", rows: {
         account_performance: [purchase("offsite_conversion.fb_pixel_purchase", count, amount)],
         product_performance: [{product_id, ...purchase("onsite_web_purchase", count, amount)}],
+      }});
+    } finally { await db.close(); }
+  }
+});
+
+test("the queue closes the two Meta purchase jobs with verified synthetic mappings and local report receipts", {
+  skip: pglitePath ? false : "Opt-in isolated replay uses external PGlite 0.3.14",
+}, async () => {
+  const {PGlite} = await import(pathToFileURL(resolve(pglitePath)).href);
+  const actions = (action_type, amount) => ({actions: [{action_type, value: "1"}], action_values: [{action_type, value: amount}]});
+  for (const [day, amount, minorAmount] of [["2026-11-23", "1199.9", 119990], ["2026-11-30", "1299.9", 129990]]) {
+    const db = new PGlite();
+    try {
+      await rehearseQueuedPublication(db, 202, {day, currency: "TRY", withMapping: true, minorAmount, rows: {
+        account_performance: [actions("offsite_conversion.fb_pixel_purchase", amount)],
+        product_performance: [{product_id: "900", ...actions("onsite_web_purchase", amount)}],
       }});
     } finally { await db.close(); }
   }

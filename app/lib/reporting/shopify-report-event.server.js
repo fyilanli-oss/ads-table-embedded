@@ -6,7 +6,7 @@ const textFields = new Set([
   "contribution_role", "sales_role", "advertised_sku", "advertised_product", "sold_sku", "sold_product",
 ]);
 const integerFields = new Set([
-  "ordered_quantity", "contributed_quantity", "sales_delta", "contribution_to_sales_amount",
+  "ordered_quantity", "contributed_quantity", "sales_delta", "contribution_to_sales_amount", "purchases",
 ]);
 const refusedStatuses = new Set([400, 401, 403, 404, 413, 422, 429]);
 

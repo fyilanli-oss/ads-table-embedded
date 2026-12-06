@@ -25,13 +25,15 @@ const uuid = x => typeof x === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-
 const fail = code => {throw Error("DATASET_RECONCILIATION_" + code);};
 
 function hasUnresolvedMetaSales({rows, purchaseObservations, purchaseComparisons}) {
-  // The Meta projector only produces performance facts. A complete performance
-  // publication can close as sales-free only if the purchase evidence permits it.
+  // The projector emits sale facts for an ad only when its whole observed
+  // purchase group reconciles and every nonzero observation has a mapping.
+  const resolvedAds = new Set(rows.filter(({table}) => table === "cpd_product_sales_facts").map(({row}) => row.channel_id));
   return rows.some(({table, row}) => table === "pd_facts"
+    && !resolvedAds.has(row.entity_id)
     && (row.purchase !== "0" || (row.purchase_value ?? "0") !== "0"))
     || purchaseComparisons.some(({ad_event_count}) => ad_event_count === null)
-    || purchaseObservations.some(({purchase_event_count, purchase_event_value}) =>
-      (purchase_event_count ?? "0") !== "0" || (purchase_event_value ?? "0") !== "0");
+    || purchaseObservations.some(({ad_id, purchase_event_count, purchase_event_value}) =>
+      !resolvedAds.has(ad_id) && ((purchase_event_count ?? "0") !== "0" || (purchase_event_value ?? "0") !== "0"));
 }
 
 /** Postgres timestamptz retains microseconds. Normalize timezone/zero-padding

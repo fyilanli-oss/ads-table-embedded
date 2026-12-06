@@ -167,7 +167,16 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
     const relation = channelContribution(sale, role, placements);
     try {
       const {skuDimensions, metrics} = metricProjection(sale, from, advertised.sku, sold.sku);
-      if (metrics.ordered_quantity === null || metrics.sales_delta === null) return hold("required_metric_unknown");
+      if (Object.hasOwn(sale, "purchaseEvents")) {
+        if (publication.provider !== "meta" || sale.advertisedProductId !== null || metrics.ordered_quantity !== null) {
+          return hold("metric_unrepresentable");
+        }
+        metrics.purchases = exactInteger(sale.purchaseEvents, 0, "SHOPIFY_REPORT_QUANTITY");
+        if (metrics.purchases === null || metrics.purchases < 1) return hold("required_metric_unknown");
+      }
+      if ((metrics.ordered_quantity === null && !Object.hasOwn(metrics, "purchases")) || metrics.sales_delta === null) {
+        return hold("required_metric_unknown");
+      }
       const rowKey = sourcePayloadHash([sale.rowKey, from]);
       const dimensions = {...common, ...skuDimensions, contribution_role: from};
       productRows.push({rowKey, dimensions: {...dimensions, product_name: sold.title ?? sale.soldProductId}, metrics});

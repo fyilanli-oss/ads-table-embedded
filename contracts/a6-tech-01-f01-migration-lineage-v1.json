@@ -1226,6 +1226,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261206115254",
+      "name": "eo06e_meta_report_purchase_events",
+      "file": "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql",
+      "created_with": "supabase@3.4.0 migration new eo06e_meta_report_purchase_events",
+      "repository_sql_sha256": "955126adf523764ea3aa45c4d062b0aa2176547d592ebdf3112613d27f7d38ff",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

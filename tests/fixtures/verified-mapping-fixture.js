@@ -2,7 +2,7 @@ import {randomUUID} from "node:crypto";
 import {sourceStoreFixture} from "./source-store-fixture.js";
 import {sourcePayloadHash} from "../../app/lib/database/source-evidence-store.server.js";
 export function verifiedMappingFixture(provider="google_ads", overrides={}){
- const {input}=sourceStoreFixture(overrides.cipher?{cipher:overrides.cipher}:{});const now=Date.now(),until=new Date(now+3600000).toISOString();
+ const {input}=sourceStoreFixture(overrides.cipher?{cipher:overrides.cipher}:{});const now=overrides.now??Date.now(),until=new Date(now+3600000).toISOString();
  const owner={...input.owner,provider,connectionId:randomUUID(),connectionVersion:"1",accountId:provider==="meta"?"act_101":provider==="klaviyo"?"account-a":"101",selectionEpoch:provider==="klaviyo"?null:"1",credentialId:randomUUID(),...overrides.owner};
  const baseContext=provider==="google_ads"?{merchant_id:"99",feed_label:"US",content_language:"en",data_source:"accounts/99/dataSources/7",legacy_local:false}:
  provider==="meta"?{catalog_id:"99",graph_version:"v26.0",identity_namespace:"catalog_product_id",product_feed_state:"observed",product_feed_id:"7"}:

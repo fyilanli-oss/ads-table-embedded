@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {metaRawDatasetsFixture} from "./fixtures/meta-raw-datasets-fixture.js";
 import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
+import {verifiedMappingFixture} from "./fixtures/verified-mapping-fixture.js";
 import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-evidence-config.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
 import {sourceDecimal} from "../app/lib/database/dataset-source-values.server.js";
@@ -130,4 +131,35 @@ test("Meta purchase inspection keeps zero, a missing amount, and an observed-tot
   assert.equal(first.product_rows_missing_count, 1);
   assert.deepEqual([second.product_event_count_observed, second.count_comparison, second.value_comparison], ["0", "match", "missing"]);
   assert.deepEqual([purchaseObservations[2].purchase_event_count, purchaseObservations[2].purchase_event_value], ["0", null]);
+});
+
+test("a mapped Meta purchase keeps its event count separate from ordered units and requires reconciled evidence", async () => {
+  const day = "2026-11-23";
+  const action = (action_type, count, value) => ({actions: [{action_type, value: count}], action_values: [{action_type, value}]});
+  for (const [adCount, expectedSales] of [["1", 1], ["2", 0]]) {
+    const fixture = await datasetSourceBindingFixture("meta", {
+      metaProductQueryVersion: "2.0.0",
+      metaPurchaseReplay: {day, currency: "TRY", rows: {
+        account_performance: [action(webPixelPurchase, adCount, "1199.9")],
+        product_performance: [{product_id: "900", ...action(onsiteWebPurchase, "1", "1199.9")}],
+      }},
+    });
+    const proof = verifiedMappingFixture("meta", {owner: fixture.owner, cipher: fixture.cipher});
+    const mapping = proof.snapshot();
+    Object.assign(mapping.mapping, {state: "verified", revision: "2",
+      productId: "gid://shopify/Product/123", variantId: "gid://shopify/ProductVariant/456"});
+    const bundle = await readStoredDatasetSources(fixture);
+    const mapped = (mappings) => projectStoredMetaDataset(bundle, {saleEvidence: {mappings, cipher: fixture.cipher, now: proof.now}})
+      .rows.filter(({table}) => table === "cpd_product_sales_facts");
+    assert.deepEqual(mapped(new Map([[JSON.stringify(["unmatched-ad", "900"]), mapping]])), []);
+    const rows = mapped(new Map([[JSON.stringify(["30", "900"]), mapping]]));
+    assert.equal(rows.length, expectedSales);
+    if (expectedSales) {
+      const [{row}] = rows;
+      assert.equal(row.sales_quantity, null);
+      assert.equal(row.sales_value, "1199.9");
+      assert.equal(row.native_sales_metrics.meta_purchase_event_count, "1");
+      assert.equal(row.native_advertised_product_id, null);
+    }
+  }
 });

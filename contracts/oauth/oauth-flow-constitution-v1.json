@@ -6423,9 +6423,9 @@
       "date": "2026-12-06",
       "owner_approval": {
         "explicit": true,
-        "source": "On 6 December 2026 the AdsTable owner explicitly approved mapping the Meta purchase actions to Purchases and action_values to Sales, with synthetic product mapping and local Product/Channel close testing. Shopify delivery, cross-sell, deployment and merge were excluded."
+        "source": "On 6 December 2026 the AdsTable owner explicitly approved Meta sale projection with synthetic product mapping and local job-close testing, then explicitly approved placing the Meta purchase event count in the existing Quantity Ordered report field and the action value in Sales. Shopify delivery, cross-sell, deployment and merge were excluded."
       },
-      "rationale": "Prepare a sold-only Meta sale when the encrypted Meta purchase group reconciles and product mappings validate. Persist event count separately from ordered units and expose it in the local report package. Only the isolated test supplies the mapping link. Existing scheduled Meta continues to hold unresolved sales.",
+      "rationale": "Prepare a sold-only Meta sale when the encrypted Meta purchase group reconciles and product mappings validate. Persist purchase event count separately from ordered units and map it to the existing Quantity Ordered field only in the Meta report projection. Only the isolated test supplies the mapping link. Scheduled Meta holds unresolved sales.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -6445,7 +6445,8 @@
         "tests/shopify-report-dataset-loader.test.js",
         "tests/dataset-reconciliation.test.js",
         "tests/google-daily-timing-probe.test.js",
-        "tests/a6-tech-01-f01-migration-lineage.test.js"
+        "tests/a6-tech-01-f01-migration-lineage.test.js",
+        "tests/shopify-report-row.test.js"
       ],
       "acceptance_required": [
         "required_CI",

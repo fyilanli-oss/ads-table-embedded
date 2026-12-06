@@ -78,6 +78,20 @@ const project = (sales = [firstFact], placements = [samePlacement]) =>
   projectShopifyReportDataset({provider: "google_ads", sales, placements}, {products});
 const amount = (rows, metric) => rows.reduce((sum, row) => sum + row.metrics[metric], 0);
 
+test("the verified Meta event count uses the existing Quantity Ordered column in both reports", () => {
+  const sale = {...firstFact, advertisedProductId: null, salesRole: "Unclassified", channelType: "ad",
+    salesQuantity: null, quantityObservation: "missing", purchaseEvents: "3"};
+  const {coverage, views} = projectShopifyReportDataset({provider: "meta", sales: [sale], placements: []}, {products});
+  assert.equal(coverage, "complete");
+  for (const {rows} of views) {
+    assert.equal(rows.length, 1);
+    assert.deepEqual(rows[0].metrics, {
+      ordered_quantity: 3, contributed_quantity: 0, sales_delta: 5512, contribution_to_sales_amount: 0,
+    });
+  }
+  assert.deepEqual(project([sale], []), {coverage: "held", reason: "metric_unrepresentable"});
+});
+
 test("Product uses both sides of Cross Sell; Channel adds verified contribution without doubling Sales", () => {
   const {coverage, views: [product, channel]} = project();
   assert.equal(coverage, "complete");

@@ -413,9 +413,9 @@ async function rehearseQueuedPublication(db, status, metaPurchase) {
     for (const payload of payloads) {
       if (metaMapping) {
         assert.equal(payload.attributes.sales_delta, metaPurchase.minorAmount);
-        assert.equal(payload.attributes.purchases, 1);
+        assert.equal(payload.attributes.ordered_quantity, 1);
         assert.equal(payload.attributes.sold_product, "gid://shopify/Product/123");
-        assert.equal(Object.hasOwn(payload.attributes, "ordered_quantity"), false);
+        assert.equal(Object.hasOwn(payload.attributes, "purchases"), false);
       } else {
         assert.equal(payload.attributes.sales_delta, 10000);
         assert.equal(payload.attributes.ordered_quantity, 2);

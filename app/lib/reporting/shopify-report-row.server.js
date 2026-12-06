@@ -171,10 +171,11 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
         if (publication.provider !== "meta" || sale.advertisedProductId !== null || metrics.ordered_quantity !== null) {
           return hold("metric_unrepresentable");
         }
-        metrics.purchases = exactInteger(sale.purchaseEvents, 0, "SHOPIFY_REPORT_QUANTITY");
-        if (metrics.purchases === null || metrics.purchases < 1) return hold("required_metric_unknown");
+        const purchases = exactInteger(sale.purchaseEvents, 0, "SHOPIFY_REPORT_QUANTITY");
+        if (purchases === null || purchases < 1) return hold("required_metric_unknown");
+        metrics.ordered_quantity = purchases;
       }
-      if ((metrics.ordered_quantity === null && !Object.hasOwn(metrics, "purchases")) || metrics.sales_delta === null) {
+      if (metrics.ordered_quantity === null || metrics.sales_delta === null) {
         return hold("required_metric_unknown");
       }
       const rowKey = sourcePayloadHash([sale.rowKey, from]);

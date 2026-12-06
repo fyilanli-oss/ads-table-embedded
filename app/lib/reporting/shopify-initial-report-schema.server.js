@@ -9,13 +9,13 @@ const skuFields = ["advertised_sku", "sold_sku"];
 const quantityFields = ["ordered_quantity", "contributed_quantity"];
 const schemas = new Map([
   [productReportEvent, {
-    required: new Set([...commonRequired, "contributed_quantity"]),
-    optional: new Set([...skuFields, "ordered_quantity", "purchases", "contribution_to_sales_amount", "platform", "channel", "product_name", "sales_role"]),
+    required: new Set([...commonRequired, ...quantityFields]),
+    optional: new Set([...skuFields, "contribution_to_sales_amount", "platform", "channel", "product_name", "sales_role"]),
   }],
   [channelReportEvent, {
     required: new Set([...commonRequired, "platform", "channel", "interactivity", "interacted_channel",
       "sales_role", "contribution_to_sales_amount"]),
-    optional: new Set([...skuFields, ...quantityFields, "purchases"]),
+    optional: new Set([...skuFields, ...quantityFields]),
   }],
 ]);
 
@@ -29,11 +29,6 @@ export function validateInitialShopifyReportFields(eventHandle, attributes) {
     throw new TypeError("SHOPIFY_REPORT_EVENT_FIELD_NOT_ALLOWED_FOR_SOURCE");
   }
   if ([...required].some(field => !Object.hasOwn(attributes, field))) {
-    throw new TypeError("SHOPIFY_REPORT_EVENT_FIELD_REQUIRED");
-  }
-  const purchases = Object.hasOwn(attributes, "purchases");
-  if ((purchases && (attributes.platform !== "Meta" || attributes.purchases < 1 || Object.hasOwn(attributes, "ordered_quantity")))
-    || (!purchases && eventHandle === productReportEvent && !Object.hasOwn(attributes, "ordered_quantity"))) {
     throw new TypeError("SHOPIFY_REPORT_EVENT_FIELD_REQUIRED");
   }
 }

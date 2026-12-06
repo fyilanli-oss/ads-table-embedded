@@ -45,13 +45,12 @@ function snapshotBinding(publication, now) {
 }
 
 function projection(row) {
-  const rowMetrics = Object.hasOwn(row?.metrics ?? {}, "purchases") ? [...metrics, "purchases"] : metrics;
   if (!isObject(row) || typeof row.rowKey !== "string" || !hash.test(row.rowKey)
     || !isObject(row.dimensions) || !isObject(row.metrics)
     || Object.entries(row.dimensions).some(([field, value]) => !dimensions.has(field)
       || (value !== null && (typeof value !== "string" || Buffer.byteLength(value, "utf8") > 128)))
-    || Object.keys(row.metrics).length !== rowMetrics.length
-    || rowMetrics.some(field => !Object.hasOwn(row.metrics, field)
+    || Object.keys(row.metrics).length !== metrics.length
+    || metrics.some(field => !Object.hasOwn(row.metrics, field)
       || (row.metrics[field] !== null && !Number.isSafeInteger(row.metrics[field])))) {
     throw new TypeError("SHOPIFY_REPORT_SNAPSHOT_ROW_INVALID");
   }

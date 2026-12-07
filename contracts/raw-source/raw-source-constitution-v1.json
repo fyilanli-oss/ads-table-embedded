@@ -1114,7 +1114,7 @@
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
-      "tests/fixtures/dataset-source-binding-fixture.js": "823ffcc042e0318dfa6723a003a4cc67d168849bff6cb1615c5274677fd26e53",
+      "tests/fixtures/dataset-source-binding-fixture.js": "93ab0c7145499c9b9e1c570a3dfcb80ffbc78a1171a8f6fccb6b189cf3f6a9d7",
       "tests/fixtures/dataset-storage-fixture.js": "33592e181bc429d3032548b6b27fff70f802323699ca1d9dfcd2d3606e33761e",
       "tests/fixtures/eo05-klaviyo-bulk-writer-378.sql": "9f91643d8c11d61318bf108dc81f217f348d404b218e0f749c360bcfeb513659",
       "tests/fixtures/google-acceptance-fixture.js": "e7bf9aa5faf8094f87366f197bfdbbf0ca65f13e9c7909be0473d96c6460cf2c",
@@ -1372,7 +1372,9 @@
       "tests/shopify-reread-report-delivery.test.js": "f84420b5bc4bd5b3745e6cf83afd23f5f796e4aa191634030d338f29fee541df",
       "app/lib/reporting/shopify-initial-report-schema.server.js": "45273180c41bb3879bc74271d6531776222e7d6670b588dfd2900ff209e92775",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
-      "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307"
+      "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
+      "app/lib/reporting/google-product-conversions.server.js": "1feaedbf3ecab9b5238c6d4dfcd555bfc5a04a6b7f468227c316b1c0a7e7561e",
+      "tests/eo-06a-google-product-conversions.test.js": "451dcc14d26544624ec57684ac396e47128fae82e9bd9431533249359a15d016"
     }
   },
   "revisions": [
@@ -4717,6 +4719,44 @@
         "tests/meta-purchase-raw-replay.test.js",
         "tests/shopify-report-dataset-loader.test.js",
         "tests/shopify-report-row.test.js"
+      ]
+    },
+    {
+      "id": "eo06a-google-product-conversion-sales-2026-12-07",
+      "date": "2026-12-07",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 7 December 2026 the AdsTable owner approved binding the existing PMax and Shopping Product Conversions metrics from the Dataset: sales_quantity to Purchase and sales_value to Sales, ahead of Channel rollups."
+      },
+      "rationale": "Read verified Google Dataset projections, preserve the sold-product report grain and resolved Channel, and expose exact cart-data sold units and revenue for the Product Conversions columns. Leave missing metrics unknown. Local test data only. No raw query, OAuth, Channel rollup, report endpoint, or Shopify delivery changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "official_checked_at": "2026-12-07",
+      "official_sources": [
+        "https://developers.google.com/google-ads/api/fields/v26/cart_data_sales_view"
+      ],
+      "tests": [
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tests/dataset-source-binding.test.js",
+        "tests/eo-04c-google-reporting-runtime.test.js",
+        "tests/google-pmax-source-links.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/google-product-conversions.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tests/fixtures/dataset-source-binding-fixture.js"
       ]
     }
   ],

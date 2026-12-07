@@ -44,6 +44,35 @@ test("Meta preserves exact PD and product performance, while holding the unprove
   assert.equal(f.writes[0].rows.some(x => x.table === "cpd_product_sales_facts"), false);
 });
 
+test("Meta campaign objective survives encrypted readback and is written only on Channel", async () => {
+  for (const [channelQueryVersion, supplied, expected] of [
+    [undefined, "OUTCOME_SALES", null],
+    ["2.0.0", "OUTCOME_SALES", "OUTCOME_SALES"],
+    ["2.0.0", undefined, null],
+  ]) {
+    const fixture = await datasetSourceBindingFixture("meta", {
+      metaChannelQueryVersion: channelQueryVersion, metaObjective: supplied,
+    });
+    const result = await bindStoredDatasetSources(fixture);
+    assert.equal(result.rowsStored, 2);
+    const rows = fixture.writes[0].rows;
+    assert.equal(rows.find(row => row.table === "pd_facts").row.campaign_type, expected);
+    assert.equal(rows.find(row => row.table === "cpd_product_performance_facts").row.campaign_type, null);
+
+    const bundle = await readStoredDatasetSources(fixture);
+    const {family, payload} = bundle.datasets.find(dataset => dataset.dataset === "account_performance").pages[1];
+    const metadata = {family, origin: "meta", schemaVersion: "meta-raw-datasets-v1", sanitizerVersion: "meta-query-fields-v1",
+      captureLayer: "native_response_projection", numericFidelity: "lossless_token"};
+    assert.equal(payload.request.channelQueryVersion, channelQueryVersion);
+    assert.equal(isReviewedNonOrderRawPage(metadata, payload), true);
+    const tampered = {...payload, request: {...payload.request, channelQueryVersion: "3.0.0"}};
+    assert.equal(isReviewedNonOrderRawPage(metadata, tampered), false);
+  }
+  await assert.rejects(datasetSourceBindingFixture("meta", {
+    metaChannelQueryVersion: "2.0.0", metaObjective: {text: "OUTCOME_SALES"},
+  }), /META_RAW_RESPONSE_INVALID/);
+});
+
 test("Meta original and revised encrypted product pages stay readable without projecting sales", async () => {
   for (const productQueryVersion of [undefined, "2.0.0"]) {
     const f = await datasetSourceBindingFixture("meta", {metaProductQueryVersion: productQueryVersion});

@@ -1,4 +1,5 @@
-import {META_PD_METRIC_SOURCES, META_AD_CHANNEL_INSIGHTS_FIELDS, metaProductQueryFields} from "./meta-reporting.server.js";
+import {META_PD_METRIC_SOURCES} from "./meta-reporting.server.js";
+import {metaRawQueryFields} from "./meta-raw-projection.server.js";
 import {baseStoredFact, setStoredMetric, storedFieldMap, validateStoredProjectionScope, finalizeStoredProjection} from "./stored-dataset-projection.server.js";
 import {sourceText, sourceDecimal, addSourceDecimals} from "../database/dataset-source-values.server.js";
 import {validateCurrentMappingEvidence} from "../database/verified-mapping-store.server.js";
@@ -116,9 +117,8 @@ export function projectStoredMetaDataset(bundle, {observeProductPurchases = fals
       if (page.family === "meta_permission_check") {permission = true; auxiliary.push(page.family); continue;}
       if (page.family !== family) fail("FAMILY_INVALID"); found = true;
       const version = page.payload.request?.productQueryVersion;
-      const productFields = product ? metaProductQueryFields(version) : null;
-      if (product ? !productFields : version !== undefined) fail("QUERY_CHANGED");
-      const selected = product ? [...productFields, "product_id"] : META_AD_CHANNEL_INSIGHTS_FIELDS;
+      const selected = metaRawQueryFields(family, page.payload.request);
+      if (!selected) fail("QUERY_CHANGED");
       if (page.payload.selectedFields?.join() !== selected.join() || page.payload.request?.level !== "ad" || page.payload.request?.timeIncrement !== 1
         || page.payload.request?.window?.from !== bundle.scope.window.from || page.payload.request?.window?.to !== bundle.scope.window.to) fail("QUERY_CHANGED");
       for (const record of page.payload.records) {
@@ -149,7 +149,8 @@ export function projectStoredMetaDataset(bundle, {observeProductPurchases = fals
           if (["converted_product_quantity", "converted_product_value", "converted_promoted_product_quantity", "converted_promoted_product_value"].some(k => f[k] !== undefined))
             holds.push({reason: "meta_sales_semantics_unproven", sourcePageId: page.ref.page_id});
         } else {
-          Object.assign(r, {entity_type: "ad", entity_id: ad, entity_name: sourceText(f.ad_name, {nullable: true})});
+          Object.assign(r, {entity_type: "ad", entity_id: ad, entity_name: sourceText(f.ad_name, {nullable: true}),
+            campaign_type: sourceText(f.objective, {nullable: true})});
           for (const [name, spec] of Object.entries(META_PD_METRIC_SOURCES)) setStoredMetric(r, name, value(f, spec));
         }
         rows.push({table, row: r});

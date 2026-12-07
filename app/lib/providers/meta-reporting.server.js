@@ -25,6 +25,14 @@ export const META_AD_CHANNEL_INSIGHTS_FIELDS = Object.freeze([
   "action_values",
 ]);
 
+export const META_CHANNEL_OBJECTIVE_QUERY_VERSION = "2.0.0";
+const META_CHANNEL_OBJECTIVE_FIELDS = Object.freeze([...META_AD_CHANNEL_INSIGHTS_FIELDS, "objective"]);
+
+export function metaChannelQueryFields(version) {
+  if (version === undefined) return META_AD_CHANNEL_INSIGHTS_FIELDS;
+  return version === META_CHANNEL_OBJECTIVE_QUERY_VERSION ? META_CHANNEL_OBJECTIVE_FIELDS : null;
+}
+
 export const META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS = Object.freeze([
   "account_id",
   "account_name",
@@ -318,15 +326,18 @@ export function buildMetaAdChannelInsightsUrl({
   graphVersion = META_GRAPH_VERSION,
   limit = 100,
   nativeMetadata = false,
+  channelQueryVersion,
 }) {
   if (typeof nativeMetadata !== "boolean") throw new TypeError("nativeMetadata must be boolean");
+  const fields = metaChannelQueryFields(channelQueryVersion);
+  if (!fields) throw new MetaGraphError("META_REPORTING_QUERY_VERSION_INVALID", "Unknown Meta channel query version");
   const url = baseInsightsUrl({
     adAccountId,
     dateWindow,
     after,
     graphVersion,
     limit,
-    fields: nativeMetadata ? [...META_AD_CHANNEL_INSIGHTS_FIELDS, "account_currency", "attribution_setting"] : META_AD_CHANNEL_INSIGHTS_FIELDS,
+    fields: nativeMetadata ? [...fields, "account_currency", "attribution_setting"] : fields,
   });
   url.searchParams.set("action_breakdowns", "action_type");
   if (nativeMetadata) {

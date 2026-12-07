@@ -1867,7 +1867,9 @@
       "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql": "543a9d1a4ede058cf98f4307a104fe690f3f2b5aa35ab42c99eda44571737197",
       "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql": "8e80993cfda9ca535c4c548b0ae3e10829c2f2268b5fbf8bdd060c54c2db4a68",
       "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql": "f166854ac859dcf35cf47540b5278da736954d817a821cc194fa89df55ef1445",
-      "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307"
+      "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
+      "supabase/migrations/20261207135150_eo06a_google_search_conversions_read.sql": "4337c9eb142796929d4eb4d51c9327fd413649c1d4c5b5516f814eb40f8c9932",
+      "tools/eo06a-google-search-conversions-probe.mjs": "f522221e95a70bdeb8f213aaec912a129a3b9dec3c1ee3cfbda9f9a14dcec68d"
     }
   },
   "revisions": [
@@ -6459,6 +6461,43 @@
         "app/lib/providers/stored-meta-dataset.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql"
+      ]
+    },
+    {
+      "id": "eo06a-local-google-search-conversions-read-2026-12-07",
+      "date": "2026-12-07",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 7 December 2026 the AdsTable owner explicitly approved the proposed local Google Search-only SQL read and synthetic test of published Channel metrics, following clarification that Contributions are unaffected. Live database, Meta, publication, and merge were outside the approved scope."
+      },
+      "rationale": "Read committed and consumed Google Search ad performance within the existing installation and selected account scope. Aggregate to Ad Group and expose a non-additive Unknown product display row. The migration is prepared for isolated testing only. Existing provider queries, OAuth, source writes and Contributions are unchanged.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "official_checked_at": "2026-12-07",
+      "official_sources": [
+        "https://supabase.com/docs/guides/database/functions#function-privileges",
+        "https://supabase.com/docs/guides/deployment/database-migrations"
+      ],
+      "tests": [
+        "tools/eo06a-google-search-conversions-probe.mjs",
+        "tests/a6-tech-01-f01-migration-lineage.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261207135150_eo06a_google_search_conversions_read.sql",
+        "tools/eo06a-google-search-conversions-probe.mjs"
       ]
     }
   ],

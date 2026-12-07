@@ -1236,6 +1236,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261207170403",
+      "name": "eo06a_google_conversions_read",
+      "file": "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql",
+      "created_with": "supabase@2.121.0 migration new eo06a_google_conversions_read",
+      "repository_sql_sha256": "436649485a5e590bb13ec152920d5e3924195be71e7f779fef3bd1838a9d2ece",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

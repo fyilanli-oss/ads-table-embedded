@@ -107,7 +107,10 @@ export function rollupGoogleProductConversions({sales, spend}) {
 }
 
 export function projectGoogleProductAndChannelConversionSales(bundle, options) {
-  const {rows} = projectStoredGoogleDataset(bundle, options);
+  return projectShoppingAndPmax(projectStoredGoogleDataset(bundle, options).rows);
+}
+
+function projectShoppingAndPmax(rows) {
   // Spend follows the advertised item. A different sold item retains the sales,
   // while each performance row contributes to Channel spend only once.
   const sales = productMetrics(rows, true);
@@ -116,4 +119,31 @@ export function projectGoogleProductAndChannelConversionSales(bundle, options) {
     product: mergeSalesAndSpend(sales, spend),
     channel: rollupGoogleProductConversions({sales: sales.values(), spend: spend.values()}),
   };
+}
+
+/** Maps the private, shop-bound SQL read to the same output as the local replay. */
+export function projectGoogleConversionFacts(facts) {
+  const productFacts = [];
+  const search = new Map();
+  for (const {table_name: table, ...row} of facts) {
+    if (table !== "pd_facts") {
+      productFacts.push({table, row});
+      continue;
+    }
+    const identity = channelIdentity({
+      platform: "google_ads", businessDate: row.business_date, campaignType: row.campaign_type,
+      campaignId: row.root_entity_id, channelType: row.channel_type, channelId: row.channel_id,
+      currency: row.source_currency, sourceTimezone: row.source_timezone,
+    });
+    const complete = row.source_completeness === "complete";
+    addRow(search, identity, row.root_entity_name, {
+      spend: complete ? row.spend_value : null, purchase: complete ? row.sales_quantity : null, sales: complete ? row.sales_value : null,
+    });
+  }
+  const {product, channel} = projectShoppingAndPmax(productFacts);
+  for (const row of search.values()) {
+    channel.push({...row, channelLabel: null, roas: reportRoas(row.sales, row.spend)});
+    product.push({...row, productId: null, product: "Unknown", spend: null, roas: null});
+  }
+  return {product, channel};
 }

@@ -1761,7 +1761,7 @@
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
       "tests/permission-settings.test.js": "5a53c68e019cfd23042a0b29e7062deee495f8faafec5df24e0283f9e38e481f",
       "tests/permission-setup-selection.test.js": "c767fed7b7dc4c51fb3a96bba1a8d95162d2e6db873cac0a779401e5f745b132",
-      "tests/pre23-oauth-route-dependency-compatibility.test.js": "a38b2221a9e1cb20a600cecbe5e8a1529bb6ba2c9a1b215a15b12db290890364",
+      "tests/pre23-oauth-route-dependency-compatibility.test.js": "185d5fcd3667de7103f776a1fc0b22eb90c98565f0eae30a1f357bedce7187b7",
       "tests/raw-fixture-calendar-permission.test.js": "352a2467a5f724d13e08dd873d3c397521bbd301be9e1f2cc9fbbedb2d54f9e6",
       "tests/shopify-permission-readback.test.js": "2b7500dd9424aa324b2c9a61b5e3d57f1ce1a3fe37a1dc192e63c49fe3e6d21e",
       "tests/shopify-permission-scope-protocol.test.js": "4f7828c38691a70c656373897be106ab3a757dad75b84515af7d6aa3e8d8f00c",
@@ -1867,7 +1867,10 @@
       "supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql": "543a9d1a4ede058cf98f4307a104fe690f3f2b5aa35ab42c99eda44571737197",
       "supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql": "8e80993cfda9ca535c4c548b0ae3e10829c2f2268b5fbf8bdd060c54c2db4a68",
       "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql": "f166854ac859dcf35cf47540b5278da736954d817a821cc194fa89df55ef1445",
-      "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307"
+      "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
+      "app/routes/api.reports.conversions.google.ts": "ab7483062b51817ab4caeeef9d65f093b94a5bf9ab61282e584de96df1b8b4ce",
+      "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql": "e6088d4a78e230faf4086db9b7b52676bd933d15e1703514e2bc59200e2ac036",
+      "tools/eo06a-google-conversions-probe.mjs": "30ea8b57d9f77bdab7ab547c3284bd4e73b6355b7b301e4a4faddd6ca33f7130"
     }
   },
   "revisions": [
@@ -6466,9 +6469,9 @@
       "date": "2026-12-07",
       "owner_approval": {
         "explicit": true,
-        "source": "The owner confirmed the existing reviewed PMax product-to-Asset Group link should be carried to the Dataset and asked to proceed, then explicitly redirected the work to that existing path. The owner requested that Spend accompany the existing Product-to-Channel work."
+        "source": "The owner confirmed the existing reviewed PMax product-to-Asset Group link should be carried to the Dataset and asked to proceed, then explicitly redirected the work to that existing path. The owner requested that Spend accompany the existing Product-to-Channel work. The owner approved starting with Google after agreeing to connect Search, Shopping and PMax Product and Channel to the Conversions reader."
       },
-      "rationale": "Bind the existing PMax resolver to the Dataset sale projection in isolated replay. Confirm exact Asset Group membership using reviewed same-day owner-scoped synthetic evidence and the authenticated Product, sale and Asset Group records. No new query, historical continuity inference, scheduled writer, public report endpoint or Shopify delivery. Carry the currently requested product performance Spend using the same reviewed membership, and roll it up from advertised-product rows independently of sold-product quantities and revenue. No cost allocation or live write.",
+      "rationale": "Bind the existing PMax resolver to the Dataset sale projection in isolated replay. Confirm exact Asset Group membership using reviewed same-day owner-scoped synthetic evidence and the authenticated Product, sale and Asset Group records. No new query, historical continuity inference, scheduled writer, public report endpoint or Shopify delivery. Carry the currently requested product performance Spend using the same reviewed membership, and roll it up from advertised-product rows independently of sold-product quantities and revenue. No cost allocation or live write. Read retained, consumed Google Dataset facts behind the existing verified Shopify session and selected-account authority, and serve one read-only route with daily Product and Channel output. The private SQL function is scoped to the current installation and account. Schema preparation and tests are local, with no change to OAuth, provider reads, live database, or publish flows.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -6480,18 +6483,27 @@
       "official_checked_at": "2026-12-07",
       "official_sources": [
         "https://developers.google.com/google-ads/api/fields/v25/cart_data_sales_view",
-        "https://developers.google.com/google-ads/api/fields/v25/asset_group_listing_group_filter"
+        "https://developers.google.com/google-ads/api/fields/v25/asset_group_listing_group_filter",
+        "https://supabase.com/docs/guides/deployment/database-migrations",
+        "https://www.postgresql.org/docs/current/sql-createfunction.html"
       ],
       "tests": [
         "tests/eo-06a-google-product-conversions.test.js",
         "tests/google-pmax-source-links.test.js",
         "tests/google-pmax-history.test.js",
         "tests/dataset-source-binding.test.js",
-        "tests/pd-cpd-query-standard.test.js"
+        "tests/pd-cpd-query-standard.test.js",
+        "tools/eo06a-google-conversions-probe.mjs",
+        "tests/pre23-oauth-route-dependency-compatibility.test.js",
+        "tests/a6-tech-01-f01-migration-lineage.test.js"
       ],
       "changed_paths": [
         "app/lib/providers/stored-dataset-projection.server.js",
-        "contracts/oauth/oauth-flow-constitution-v1.json"
+        "app/routes/api.reports.conversions.google.ts",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql",
+        "tests/pre23-oauth-route-dependency-compatibility.test.js",
+        "tools/eo06a-google-conversions-probe.mjs"
       ],
       "acceptance_required": [
         "required_CI",

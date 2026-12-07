@@ -1,7 +1,7 @@
 import {addSourceDecimals} from "../database/dataset-source-values.server.js";
 import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection.server.js";
 
-const campaignTypes = new Set(["PERFORMANCE_MAX", "SHOPPING"]);
+const channelTypes = new Map([["PERFORMANCE_MAX", "asset_group"], ["SHOPPING", "ad_group"]]);
 const sumObserved = (total, amount) => total === null || amount === null ? null : addSourceDecimals(total, amount);
 
 /**
@@ -12,7 +12,7 @@ export function projectGoogleProductConversionSales(bundle) {
   const {rows} = projectStoredGoogleDataset(bundle);
   const products = new Map();
   for (const {table, row} of rows) {
-    if (table !== "cpd_product_sales_facts" || !campaignTypes.has(row.campaign_type)) continue;
+    if (table !== "cpd_product_sales_facts" || !channelTypes.has(row.campaign_type)) continue;
 
     const channelType = row.channel_resolution === "verified" ? row.channel_type : null;
     const channelId = row.channel_resolution === "verified" ? row.channel_id : null;
@@ -44,4 +44,30 @@ export function projectGoogleProductConversionSales(bundle) {
     }
   }
   return [...products.values()];
+}
+
+/** Aggregates verified Product rows without mixing currencies, days or Channels. */
+export function rollupGoogleProductConversionSales(products) {
+  const channels = new Map();
+  for (const product of products) {
+    const {platform, businessDate, campaignType, campaignId, campaign, channelType, channelId,
+      currency, sourceTimezone, purchase, sales} = product;
+    if (!channelId || channelTypes.get(campaignType) !== channelType) continue;
+
+    const identity = {platform, businessDate, campaignType, campaignId, channelType, channelId, currency, sourceTimezone};
+    const key = JSON.stringify(identity);
+    const channel = channels.get(key);
+    if (channel) {
+      channel.purchase = sumObserved(channel.purchase, purchase);
+      channel.sales = sumObserved(channel.sales, sales);
+    } else {
+      channels.set(key, {...identity, campaign, purchase, sales});
+    }
+  }
+  return [...channels.values()];
+}
+
+export function projectGoogleProductAndChannelConversionSales(bundle) {
+  const product = projectGoogleProductConversionSales(bundle);
+  return {product, channel: rollupGoogleProductConversionSales(product)};
 }

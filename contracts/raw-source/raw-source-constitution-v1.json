@@ -1373,8 +1373,8 @@
       "app/lib/reporting/shopify-initial-report-schema.server.js": "45273180c41bb3879bc74271d6531776222e7d6670b588dfd2900ff209e92775",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
       "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
-      "app/lib/reporting/google-product-conversions.server.js": "1feaedbf3ecab9b5238c6d4dfcd555bfc5a04a6b7f468227c316b1c0a7e7561e",
-      "tests/eo-06a-google-product-conversions.test.js": "451dcc14d26544624ec57684ac396e47128fae82e9bd9431533249359a15d016"
+      "app/lib/reporting/google-product-conversions.server.js": "e0fe9a9c3b95572fad359b3e18243b0f3d62fa860f21de7b0b3ecc7b418a75cf",
+      "tests/eo-06a-google-product-conversions.test.js": "3d05229f974c1ae6674cfc5031cb5a9ffce0af2d77700b58e51b44208d32a930"
     }
   },
   "revisions": [
@@ -4726,9 +4726,9 @@
       "date": "2026-12-07",
       "owner_approval": {
         "explicit": true,
-        "source": "On 7 December 2026 the AdsTable owner approved binding the existing PMax and Shopping Product Conversions metrics from the Dataset: sales_quantity to Purchase and sales_value to Sales, ahead of Channel rollups."
+        "source": "On 7 December 2026 the AdsTable owner approved binding the existing PMax and Shopping Product Conversions metrics from the Dataset: sales_quantity to Purchase and sales_value to Sales, ahead of Channel rollups. The owner then asked to continue after the completed Product step, following the stated plan to roll up Purchase and Sales to verified Channels."
       },
-      "rationale": "Read verified Google Dataset projections, preserve the sold-product report grain and resolved Channel, and expose exact cart-data sold units and revenue for the Product Conversions columns. Leave missing metrics unknown. Local test data only. No raw query, OAuth, Channel rollup, report endpoint, or Shopify delivery changes.",
+      "rationale": "Read verified Google Dataset projections, preserve the sold-product report grain, and expose exact cart-data sold units and revenue for Product Conversions. Roll up the Product metrics for confirmed Shopping Ad Groups or PMax Asset Groups without mixing currency, day, or campaign. Unresolved Product rows remain available at Product level. Missing component data stays unknown. No raw query, OAuth, public report endpoint, or Shopify delivery changes.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,

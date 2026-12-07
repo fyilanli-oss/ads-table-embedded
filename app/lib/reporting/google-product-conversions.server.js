@@ -1,26 +1,10 @@
-import {addSourceDecimals} from "../database/dataset-source-values.server.js";
+import {addReportRow, channelIdentity, mergeSalesAndSpend, reportRoas} from "./conversion-metrics.server.js";
 import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection.server.js";
 
 const channelTypes = new Map([["PERFORMANCE_MAX", "asset_group"], ["SHOPPING", "ad_group"]]);
-const sumObserved = (total, amount) => total === null || amount === null ? null : addSourceDecimals(total, amount);
 const salesMetrics = ["purchase", "sales"];
 const unknownPmaxChannel = "Asset Group belirsiz";
 const spendMetrics = ["spend"];
-
-function channelIdentity(row) {
-  const {platform, businessDate, campaignType, campaignId, channelType, channelId, currency, sourceTimezone} = row;
-  return {platform, businessDate, campaignType, campaignId, channelType, channelId, currency, sourceTimezone};
-}
-
-function addRow(groups, identity, campaign, values) {
-  const key = JSON.stringify(identity);
-  const existing = groups.get(key);
-  if (!existing) {
-    groups.set(key, {...identity, campaign, ...values});
-    return;
-  }
-  for (const [metric, value] of Object.entries(values)) existing[metric] = sumObserved(existing[metric], value);
-}
 
 function productMetrics(rows, sales) {
   const products = new Map();
@@ -46,7 +30,7 @@ function productMetrics(rows, sales) {
     const values = sales
       ? {purchase: complete ? row.sales_quantity : null, sales: complete ? row.sales_value : null}
       : {spend: complete ? row.spend_value : null};
-    addRow(products, identity, row.root_entity_name, values);
+    addReportRow(products, identity, row.root_entity_name, values);
   }
   return products;
 }
@@ -62,30 +46,13 @@ function channelMetrics(products, metrics) {
       identity.channelType = null;
     }
     const values = Object.fromEntries(metrics.map(metric => [metric, product[metric]]));
-    addRow(channels, identity, product.campaign, values);
+    addReportRow(channels, identity, product.campaign, values);
   }
   return channels;
 }
 
 function campaignDayKey({businessDate, campaignId, currency, sourceTimezone}) {
   return JSON.stringify([businessDate, campaignId, currency, sourceTimezone]);
-}
-
-function mergeSalesAndSpend(sales, spend) {
-  return [...new Set([...sales.keys(), ...spend.keys()])].map(key => ({
-    purchase: null, sales: null, spend: null, ...sales.get(key), ...spend.get(key),
-  }));
-}
-
-function reportRoas(sales, spend) {
-  if (sales === null || spend === null || spend === "0") return null;
-  const [wholeSales, fractionSales = ""] = sales.split(".");
-  const [wholeSpend, fractionSpend = ""] = spend.split(".");
-  const numerator = BigInt(wholeSales + fractionSales) * 10n ** BigInt(fractionSpend.length + 6);
-  const divisor = BigInt(wholeSpend + fractionSpend) * 10n ** BigInt(fractionSales.length);
-  const digits = ((numerator + divisor / 2n) / divisor).toString().padStart(7, "0");
-  const fraction = digits.slice(-6).replace(/0+$/, "");
-  return digits.slice(0, -6) + (fraction ? "." + fraction : "");
 }
 
 export function projectGoogleProductConversionSales(bundle, options) {
@@ -136,7 +103,7 @@ export function projectGoogleConversionFacts(facts) {
       currency: row.source_currency, sourceTimezone: row.source_timezone,
     });
     const complete = row.source_completeness === "complete";
-    addRow(search, identity, row.root_entity_name, {
+    addReportRow(search, identity, row.root_entity_name, {
       spend: complete ? row.spend_value : null, purchase: complete ? row.sales_quantity : null, sales: complete ? row.sales_value : null,
     });
   }

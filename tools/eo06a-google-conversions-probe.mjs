@@ -19,6 +19,8 @@ const facts = `
 `;
 const row = `'${workspace}',1,1,'${connection}','google_ads','123','123','${day}'`;
 const scope = `'USD','UTC','complete',1,'2099-01-01','{"conversion_scope":"normal","time_basis":"native_query_business_date"}'`;
+const metaRow = `'${workspace}',1,1,'${connection}','meta','act_123','act_123','${day}'`;
+const klaviyoRow = `'${workspace}',1,1,'${connection}','klaviyo','account-1',null,'${day}'`;
 const context = `'{"merchant_id":"12","feed_label":"US","language":"en"}'`;
 
 try {
@@ -48,29 +50,44 @@ try {
     );
     create function integrations.load_provider_account_authority(uuid,bigint,text)
       returns table(connection_id uuid,reporting_account_id text,accounts jsonb)
-      language sql as $$select '${connection}'::uuid,'123'::text,
-        '[{"id":"123","kind":"advertiser","reporting_eligible":true}]'::jsonb where $1 = '${workspace}' and $2 = 1 and $3 = 'google_ads'$$;
+      language sql as $mock$select '${connection}'::uuid,
+        case $3 when 'google_ads' then '123' when 'meta' then 'act_123' end,
+        case $3
+          when 'google_ads' then '[{"id":"123","kind":"advertiser","reporting_eligible":true}]'::jsonb
+          when 'meta' then '[{"id":"act_123","kind":"advertiser","reporting_eligible":true}]'::jsonb
+          else '[{"id":"account-1","kind":"account","status":"active","reporting_eligible":true}]'::jsonb
+        end where $1 = '${workspace}' and $2 = 1$mock$;
     create table analytics.pd_facts (${facts},parent_entity_id text,entity_type text,
       parent_entity_type text,spend_value numeric,purchase numeric,purchase_value numeric);
     create table analytics.cpd_product_performance_facts (${facts},channel_id text,channel_type text,
       channel_resolution text,native_product_id text,product_context jsonb,spend_value numeric);
     create table analytics.cpd_product_sales_facts (${facts},channel_id text,channel_type text,
-      channel_resolution text,native_sold_product_id text,product_context jsonb,sales_quantity numeric,sales_value numeric);
+      channel_resolution text,native_sold_product_id text,product_context jsonb,sales_quantity numeric,sales_value numeric,native_sales_metrics jsonb);
     insert into app.workspaces values ('${workspace}','active');
     insert into shopify.installations values (1,'${workspace}',1,'active');
     insert into evidence.source_batches values
-      (1,'${workspace}',1,1,'google_ads','{"connectionId":"${connection}","accountId":"123"}','committed','consumed','2099-01-01','{}');
-    insert into analytics.pd_facts values (${row},'SEARCH','campaign','100','Search',${scope},'10','ad','ad_group',40,2,90);
+      (1,'${workspace}',1,1,'google_ads','{"connectionId":"${connection}","accountId":"123"}','committed','consumed','2099-01-01','{}'),
+      (2,'${workspace}',1,1,'meta','{"connectionId":"${connection}","accountId":"act_123"}','committed','consumed','2099-01-01','{}'),
+      (3,'${workspace}',1,1,'klaviyo','{"connectionId":"${connection}","accountId":"account-1"}','committed','consumed','2099-01-01','{}');
+    insert into analytics.pd_facts values
+      (${row},'SEARCH','campaign','100','Search',${scope},'10','ad','ad_group',40,2,90),
+      (${metaRow},null,'campaign','400','Meta',${scope.replace("'complete',1","'complete',2")},'30','ad','adset',20,2,80),
+      (${klaviyoRow},null,'campaign','500','Klaviyo',${scope.replace("'complete',1","'complete',3")},'50','campaign_message','campaign',null,1,80);
+    alter table analytics.pd_facts add column entity_id text;
+    update analytics.pd_facts set entity_id = parent_entity_id;
     insert into analytics.cpd_product_performance_facts values
       (${row},'SHOPPING','campaign','200','Shopping',${scope},'20','ad_group','verified','A',${context},30),
-      (${row},'PERFORMANCE_MAX','campaign','300','PMax',${scope},null,null,'unresolved','B',${context},20);
+      (${row},'PERFORMANCE_MAX','campaign','300','PMax',${scope},null,null,'unresolved','B',${context},20),
+      (${metaRow},null,'campaign','400','Meta',${scope.replace("'complete',1","'complete',2")},'30','ad','verified','C','{}',20);
     insert into analytics.cpd_product_sales_facts values
-      (${row},'SHOPPING','campaign','200','Shopping',${scope},'20','ad_group','verified','A',${context},3,100),
-      (${row},'PERFORMANCE_MAX','campaign','300','PMax',${scope},null,null,'unresolved','B',${context},2,60);
+      (${row},'SHOPPING','campaign','200','Shopping',${scope},'20','ad_group','verified','A',${context},3,100,'{}'),
+      (${row},'PERFORMANCE_MAX','campaign','300','PMax',${scope},null,null,'unresolved','B',${context},2,60,'{}'),
+      (${metaRow},null,'campaign','400','Meta',${scope.replace("'complete',1","'complete',2")},'30','ad','verified','C','{}',null,80,'{"meta_purchase_event_count":"2"}'),
+      (${klaviyoRow},null,'campaign','500','Klaviyo',${scope.replace("'complete',1","'complete',3")},'50','campaign_message','verified','D','{}',3,80,'{}');
     reset role;
   `);
   await db.exec(await readFile(new URL("../supabase/migrations/20261207170403_eo06a_google_conversions_read.sql", import.meta.url), "utf8"));
-  const invoke = async () => {
+  const invoke = async (includeAllProviders = false) => {
     const database = {query: async (sql, args) => {
       if (sql.includes("shopify.resolve_active_installation")) return {rows: [
         {workspace_id: workspace, install_generation: "1", installation_status: "active"},
@@ -83,7 +100,7 @@ try {
     const authenticateAdmin = async () => ({sessionToken: {dest: "https://" + domain},
       admin: {graphql: async () => Response.json({data: {shop: {id: shop, myshopifyDomain: domain}}})}});
     return handleGoogleConversionsRequest(new Request(path, {headers: {authorization: "Bearer mock-session"}}),
-      {authenticateAdmin, database});
+      {authenticateAdmin, database, includeAllProviders});
   };
 
   await db.exec("set role adstable_runtime");
@@ -98,8 +115,20 @@ try {
   assert.equal(report.product.find(x => x.campaignType === "SEARCH").spend, null);
   assert.deepEqual(report.product.filter(x => x.productId !== null).map(x => x.productId).sort(), ["A", "B"]);
 
+  const combined = await (await invoke(true)).json();
+  assert.deepEqual(combined.providers, {google_ads: "available", meta: "available", klaviyo: "available"});
+  for (const [platform, expectedProduct, expectedChannel] of [
+    ["meta", ["C", "2", "80", "20"], ["2", "80", "20", "4"]],
+    ["klaviyo", ["D", "3", "80", null], ["1", "80", null, null]],
+  ]) {
+    const product = combined.product.find(row => row.platform === platform);
+    const channel = combined.channel.find(row => row.platform === platform);
+    assert.deepEqual([product.productId, product.purchase, product.sales, product.spend], expectedProduct);
+    assert.deepEqual([channel.purchase, channel.sales, channel.spend, channel.roas], expectedChannel);
+  }
+
   await db.exec("reset role; set role anon");
-  await assert.rejects(db.query("select analytics.read_google_conversions_facts($1,1,1,$2,$2)", [workspace, day]), {code: "42501"});
+  await assert.rejects(db.query("select analytics.read_conversions_facts($1,1,1,$2,$2,'google_ads')", [workspace, day]), {code: "42501"});
   await db.exec("reset role");
   await db.query("insert into privacy.deletion_runs values ($1,1,'pending')", [workspace]);
   await db.exec("set role adstable_runtime");

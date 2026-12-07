@@ -3,14 +3,34 @@ import {resolveReadOnlyShopifyRouteAuthority} from "../shopify/shopify-route-aut
 import {resolveComparisonCalendar} from "./compare-calendar.server.js";
 
 import {projectGoogleConversionFacts} from "./google-product-conversions.server.js";
+import {projectOtherConversionFacts} from "./meta-klaviyo-conversions.server.js";
 
-const READ_SQL = `select analytics.read_google_conversions_facts($1::uuid, $2::bigint, $3::bigint, $4::date, $5::date) as facts`;
+const scopedRead = provider =>
+  `analytics.read_conversions_facts($1::uuid, $2::bigint, $3::bigint, $4::date, $5::date, '${provider}')`;
+const READ_SQL = `select ${scopedRead("google_ads")} as google_ads`;
+const ALL_SQL = `select ${scopedRead("google_ads")} as google_ads, ${scopedRead("meta")} as meta, ${scopedRead("klaviyo")} as klaviyo`;
+
+function combinedFacts(data) {
+  const product = [], channel = [], providers = {};
+  for (const [provider, facts] of Object.entries(data)) {
+    if (facts === null) {
+      providers[provider] = "unavailable";
+      continue;
+    }
+    if (!Array.isArray(facts)) throw new Error("CONVERSIONS_RESULT_INVALID");
+    providers[provider] = "available";
+    const view = provider === "google_ads" ? projectGoogleConversionFacts(facts) : projectOtherConversionFacts(provider, facts);
+    product.push(...view.product);
+    channel.push(...view.channel);
+  }
+  return {providers, product, channel};
+}
 
 function json(body, status = 200, headers = {}) {
   return Response.json(body, {status, headers: {...headers, "cache-control": "no-store"}});
 }
 
-export async function handleGoogleConversionsRequest(request, {authenticateAdmin, database}) {
+export async function handleGoogleConversionsRequest(request, {authenticateAdmin, database, includeAllProviders = false}) {
   if (request.method !== "GET") return json({code: "CONVERSIONS_METHOD_NOT_ALLOWED"}, 405, {allow: "GET"});
   const url = new URL(request.url);
   const origin = request.headers.get("origin");
@@ -44,14 +64,16 @@ export async function handleGoogleConversionsRequest(request, {authenticateAdmin
     });
     if (!owner) return json({code: "CONVERSIONS_SCOPE_UNAVAILABLE"}, 403);
 
-    const result = await database.query(READ_SQL, [
+    const result = await database.query(includeAllProviders ? ALL_SQL : READ_SQL, [
       owner.workspaceId, owner.installationId, owner.installGeneration, range.startDate, range.endDate,
     ]);
-    if (result?.rows?.length === 1 && result.rows[0].facts === null) return json({code: "CONVERSIONS_GOOGLE_ACCOUNT_UNAVAILABLE"}, 409);
-    if (result?.rows?.length !== 1 || !Array.isArray(result.rows[0].facts)) {
+    if (!includeAllProviders && result?.rows?.length === 1 && result.rows[0].google_ads === null) return json({code: "CONVERSIONS_GOOGLE_ACCOUNT_UNAVAILABLE"}, 409);
+    if (result?.rows?.length !== 1) {
       throw new Error("CONVERSIONS_RESULT_INVALID");
     }
-    return json({version: "google-conversions-v1", ...range, ...projectGoogleConversionFacts(result.rows[0].facts)});
+    const view = combinedFacts(result.rows[0]);
+    if (includeAllProviders) return json({version: "conversions-v1", ...range, ...view});
+    return json({version: "google-conversions-v1", ...range, product: view.product, channel: view.channel});
   } catch (error) {
     if (error instanceof Response) {
       const headers = new Headers(error.headers);

@@ -1761,7 +1761,7 @@
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
       "tests/permission-settings.test.js": "5a53c68e019cfd23042a0b29e7062deee495f8faafec5df24e0283f9e38e481f",
       "tests/permission-setup-selection.test.js": "c767fed7b7dc4c51fb3a96bba1a8d95162d2e6db873cac0a779401e5f745b132",
-      "tests/pre23-oauth-route-dependency-compatibility.test.js": "185d5fcd3667de7103f776a1fc0b22eb90c98565f0eae30a1f357bedce7187b7",
+      "tests/pre23-oauth-route-dependency-compatibility.test.js": "76520658c6d8bbe0726326746760a56dff00e21045e24a01dd8f0712819f6884",
       "tests/raw-fixture-calendar-permission.test.js": "352a2467a5f724d13e08dd873d3c397521bbd301be9e1f2cc9fbbedb2d54f9e6",
       "tests/shopify-permission-readback.test.js": "2b7500dd9424aa324b2c9a61b5e3d57f1ce1a3fe37a1dc192e63c49fe3e6d21e",
       "tests/shopify-permission-scope-protocol.test.js": "4f7828c38691a70c656373897be106ab3a757dad75b84515af7d6aa3e8d8f00c",
@@ -1869,8 +1869,9 @@
       "supabase/migrations/20261130212322_eo06e_shopify_report_dataset_read.sql": "f166854ac859dcf35cf47540b5278da736954d817a821cc194fa89df55ef1445",
       "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
       "app/routes/api.reports.conversions.google.ts": "ab7483062b51817ab4caeeef9d65f093b94a5bf9ab61282e584de96df1b8b4ce",
-      "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql": "e6088d4a78e230faf4086db9b7b52676bd933d15e1703514e2bc59200e2ac036",
-      "tools/eo06a-google-conversions-probe.mjs": "30ea8b57d9f77bdab7ab547c3284bd4e73b6355b7b301e4a4faddd6ca33f7130"
+      "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql": "eb0c42768c8060daf1ab95a5509870358b65dcc399f7a522234f02486b3f9d87",
+      "tools/eo06a-google-conversions-probe.mjs": "e8f8fba26e2bee619195fb264933cb478c56c103e3ed5322c41dbc760fd4178e",
+      "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42"
     }
   },
   "revisions": [
@@ -6469,9 +6470,9 @@
       "date": "2026-12-07",
       "owner_approval": {
         "explicit": true,
-        "source": "The owner confirmed the existing reviewed PMax product-to-Asset Group link should be carried to the Dataset and asked to proceed, then explicitly redirected the work to that existing path. The owner requested that Spend accompany the existing Product-to-Channel work. The owner approved starting with Google after agreeing to connect Search, Shopping and PMax Product and Channel to the Conversions reader."
+        "source": "The owner confirmed the existing reviewed PMax product-to-Asset Group link should be carried to the Dataset and asked to proceed, then explicitly redirected the work to that existing path. The owner requested that Spend accompany the existing Product-to-Channel work. The owner approved starting with Google after agreeing to connect Search, Shopping and PMax Product and Channel to the Conversions reader. The owner expressly approved adding Meta catalog and Klaviyo to the common report before reviewing Spend and ROAS formulas."
       },
-      "rationale": "Bind the existing PMax resolver to the Dataset sale projection in isolated replay. Confirm exact Asset Group membership using reviewed same-day owner-scoped synthetic evidence and the authenticated Product, sale and Asset Group records. No new query, historical continuity inference, scheduled writer, public report endpoint or Shopify delivery. Carry the currently requested product performance Spend using the same reviewed membership, and roll it up from advertised-product rows independently of sold-product quantities and revenue. No cost allocation or live write. Read retained, consumed Google Dataset facts behind the existing verified Shopify session and selected-account authority, and serve one read-only route with daily Product and Channel output. The private SQL function is scoped to the current installation and account. Schema preparation and tests are local, with no change to OAuth, provider reads, live database, or publish flows.",
+      "rationale": "Bind the existing PMax resolver to the Dataset sale projection in isolated replay. Confirm exact Asset Group membership using reviewed same-day owner-scoped synthetic evidence and the authenticated Product, sale and Asset Group records. No new query, historical continuity inference, scheduled writer, public report endpoint or Shopify delivery. Carry the currently requested product performance Spend using the same reviewed membership, and roll it up from advertised-product rows independently of sold-product quantities and revenue. No cost allocation or live write. Read retained, consumed Google Dataset facts behind the existing verified Shopify session and selected-account authority, and serve one read-only route with daily Product and Channel output. The private SQL function is scoped to the current installation and account. Schema preparation and tests are local, with no change to OAuth, provider reads, live database, or publish flows. Use the same private read for eligible Meta and the single connected Klaviyo account. Meta product totals can be compared to complete ad facts. Klaviyo uses Placed Order at Channel and Ordered Product at Product. No estimated spend allocation, cross-sell, Shopify delivery or live changes.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -6499,6 +6500,7 @@
       ],
       "changed_paths": [
         "app/lib/providers/stored-dataset-projection.server.js",
+        "app/routes/api.reports.conversions.all.ts",
         "app/routes/api.reports.conversions.google.ts",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql",

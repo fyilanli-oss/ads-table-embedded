@@ -879,7 +879,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "8bad01d11d81dc311376463d6296aabce77e9eb8fc19c74aae993a6fc8f2ff2a",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "dbed5594b6b25c99852ea4c40a038af9a4ec13fca7f84e1a397110c256ffe028",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1374,7 +1374,11 @@
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
       "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
       "supabase/migrations/20261207135150_eo06a_google_search_conversions_read.sql": "4337c9eb142796929d4eb4d51c9327fd413649c1d4c5b5516f814eb40f8c9932",
-      "tools/eo06a-google-search-conversions-probe.mjs": "f522221e95a70bdeb8f213aaec912a129a3b9dec3c1ee3cfbda9f9a14dcec68d"
+      "tools/eo06a-google-search-conversions-probe.mjs": "2f83505cdcbb9b0c9a2eb9ec4af5c967c6299290361797c0002060ab40e9ec19",
+      "app/lib/reporting/google-search-conversions-request.server.d.ts": "98c740a7e57cf106142a250c62f358161775fcbbcf3094653862a308d46ba205",
+      "app/lib/reporting/google-search-conversions-request.server.js": "9be69724b648e396971d3c4862d1bdf27e121d8201eb3876ea3c9801cabc08ce",
+      "app/routes/api.reports.conversions.google-search.ts": "7ed0241bb3b386dd0fc7d63169523dbbd4cc37ba6818b76f0d0525031ff45915",
+      "tests/eo-06a-google-search-conversions-api.test.js": "c2bfe1de2ef6a63974fee878100cc0837a9fc2b0ef005fda4a9aa9443a6256de"
     }
   },
   "revisions": [
@@ -4726,9 +4730,9 @@
       "date": "2026-12-07",
       "owner_approval": {
         "explicit": true,
-        "source": "On 7 December 2026 the AdsTable owner explicitly approved the proposed local Google Search-only SQL read and synthetic test of published Channel metrics, following clarification that Contributions are unaffected. Live database, Meta, publication, and merge were outside the approved scope."
+        "source": "On 7 December 2026 the AdsTable owner explicitly approved the proposed local Google Search-only SQL read and synthetic test of published Channel metrics, following clarification that Contributions are unaffected. Live database, Meta, publication, and merge were outside the approved scope. On 7 December 2026 the owner separately and explicitly approved connecting that SQL to an isolated read-only Google Search Conversions API with existing Shopify session and selected Google account authority, plus tenant isolation testing. No grant, provider operation, UI, live SQL, deployment or merge was approved."
       },
-      "rationale": "Read committed and consumed Google Search ad performance within the existing installation and selected account scope. Aggregate to Ad Group and expose a non-additive Unknown product display row. The migration is prepared for isolated testing only. Existing provider queries, OAuth, source writes and Contributions are unchanged.",
+      "rationale": "Read committed and consumed Google Search ad performance within the existing installation and selected account scope. Aggregate to Ad Group and expose a non-additive Unknown product display row. The migration is prepared for isolated testing only. Existing provider queries, OAuth, source writes and Contributions are unchanged. Reuse the installed-shop authority and resolve the selected eligible Google account within the same SQL statement as the report read. Publish only report metrics and display keys to the caller.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -4740,11 +4744,15 @@
       "official_checked_at": "2026-12-07",
       "official_sources": [
         "https://supabase.com/docs/guides/database/functions#function-privileges",
-        "https://supabase.com/docs/guides/deployment/database-migrations"
+        "https://supabase.com/docs/guides/deployment/database-migrations",
+        "https://shopify.dev/docs/apps/build/authentication-authorization/id-tokens",
+        "https://reactrouter.com/7.18.2/how-to/resource-routes"
       ],
       "tests": [
         "tools/eo06a-google-search-conversions-probe.mjs",
-        "tests/a6-tech-01-f01-migration-lineage.test.js"
+        "tests/a6-tech-01-f01-migration-lineage.test.js",
+        "tests/eo-06a-google-search-conversions-api.test.js",
+        "tests/eo-06c-compare-api.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -4752,10 +4760,14 @@
         "separate_merge_approval"
       ],
       "changed_paths": [
+        "app/lib/reporting/google-search-conversions-request.server.d.ts",
+        "app/lib/reporting/google-search-conversions-request.server.js",
+        "app/routes/api.reports.conversions.google-search.ts",
         "contracts/a6-tech-01-f01-migration-lineage-v1.json",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261207135150_eo06a_google_search_conversions_read.sql",
+        "tests/eo-06a-google-search-conversions-api.test.js",
         "tools/eo06a-google-search-conversions-probe.mjs"
       ]
     }

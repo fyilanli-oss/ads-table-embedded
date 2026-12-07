@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+import {handleGoogleSearchConversionsRequest} from "../app/lib/reporting/google-search-conversions-request.server.js";
 
 const {PGlite} = await import(process.argv[2]);
 const db = await PGlite.create();
@@ -20,6 +21,8 @@ try {
     create role anon;
     create role authenticated;
     create role service_role;
+    create schema integrations authorization adstable_owner;
+    grant usage on schema integrations to adstable_runtime;
     create schema analytics authorization adstable_owner;
     create schema evidence authorization adstable_owner;
     create schema app authorization adstable_owner;
@@ -80,6 +83,16 @@ try {
       ('${workspace}',1,'${connection}','123','2026-12-01','3','SEARCH','USD','complete',999,9,999,14),
       ('${workspace}',1,'${connection}','123','2026-11-30','3','SEARCH','USD','complete',999,9,999,10)
     ) v(w,installation,conn,account,d,ad_group,campaign_type,currency,completeness,spend,purchase,sales,batch);
+    create table integrations.fixture_binding (workspace_id uuid, connection_id uuid, account_id text, accounts jsonb);
+    insert into integrations.fixture_binding values
+      ('${workspace}', '${connection}', '123', '[{"id":"123","kind":"advertiser","reporting_eligible":true}]'),
+      ('${otherWorkspace}', '${connection}', '123', '[{"id":"123","kind":"manager","reporting_eligible":true}]');
+    create function integrations.load_provider_account_authority(uuid,bigint,text)
+      returns table (connection_id uuid, reporting_account_id text, accounts jsonb)
+      language sql stable security definer set search_path = '' as $fixture$
+        select b.connection_id, b.account_id, b.accounts from integrations.fixture_binding b
+        where b.workspace_id = $1 and $2 = 1 and $3 = 'google_ads'
+      $fixture$
     reset role;
   `);
   await db.exec(await readFile(new URL(migration, import.meta.url), "utf8"));
@@ -107,6 +120,39 @@ try {
   assert.deepEqual(metrics("7"), ["0", "1", "25", null, "complete", null, true]);
   await assert.rejects(db.query(sql, [otherWorkspace, ...args.slice(1)]), /SCOPE_UNAVAILABLE/);
   await assert.rejects(db.query(sql, [...args.slice(0, 6), "2027-05-01"]), /RANGE_INVALID/);
+  async function reportThroughApi(other = false) {
+    const domain = other ? "shop-b.myshopify.com" : "shop-a.myshopify.com";
+    const shopId = other ? "gid://shopify/Shop/222" : "gid://shopify/Shop/111";
+    const tenant = other ? otherWorkspace : workspace;
+    const dependencies = {
+      authenticateAdmin: async () => ({sessionToken: {dest: "https://" + domain},
+        admin: {graphql: async () => Response.json({data: {shop: {id: shopId, myshopifyDomain: domain}}})}}),
+      database: {query(sql, parameters) {
+        if (sql.includes("shopify.resolve_active_installation(")) {
+          assert.deepEqual(parameters, [shopId, domain]);
+          return {rows: [{workspace_id: tenant, install_generation: "1", installation_status: "active"}]};
+        }
+        if (sql.includes("shopify.load_active_installation_owner(")) {
+          assert.deepEqual(parameters, [tenant, 1, shopId, domain]);
+          return {rows: [{workspace_id: tenant, installation_id: other ? "2" : "1", install_generation: "1",
+            installation_status: "active", shop_id: shopId, shop_domain: domain}]};
+        }
+        return db.query(sql, parameters);
+      }},
+    };
+    return handleGoogleSearchConversionsRequest(new Request(
+      "https://ads.example/api/reports/conversions/google-search?startDate=2026-12-01&endDate=2026-12-02",
+      {headers: {authorization: "Bearer mock-session"}},
+    ), dependencies);
+  }
+  const response = await reportThroughApi();
+  assert.equal(response.status, 200);
+  const apiRows = (await response.json()).rows;
+  assert.equal(apiRows.length, 12);
+  assert.deepEqual(apiRows.filter(row => row.adGroupId === "3" && row.currency === "USD")
+    .map(row => [row.level, row.purchase, row.sales, row.roas, row.countsTowardTotal]),
+  [["channel", "2", "100", "1.250000", true], ["product", "2", "100", null, false]]);
+  assert.equal((await reportThroughApi(true)).status, 409);
   await db.exec("reset role");
   await db.query("insert into privacy.deletion_runs values ($1,1,'running')", [workspace]);
   await db.exec("set role adstable_runtime");

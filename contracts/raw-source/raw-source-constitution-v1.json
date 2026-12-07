@@ -1372,7 +1372,9 @@
       "tests/shopify-reread-report-delivery.test.js": "f84420b5bc4bd5b3745e6cf83afd23f5f796e4aa191634030d338f29fee541df",
       "app/lib/reporting/shopify-initial-report-schema.server.js": "45273180c41bb3879bc74271d6531776222e7d6670b588dfd2900ff209e92775",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
-      "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307"
+      "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
+      "app/lib/reporting/meta-non-catalog-conversions.server.js": "2b12a8fc810b0cf6ae8ba3ed77a66d67c78506d6abb2f2b38ed4e2cf86c34804",
+      "tests/eo-06a-meta-non-catalog-conversions.test.js": "52595c5248504b7d4120636561c341dd9c5edaf783d4a7cd1dfa138aa78fbbe9"
     }
   },
   "revisions": [
@@ -4717,6 +4719,47 @@
         "tests/meta-purchase-raw-replay.test.js",
         "tests/shopify-report-dataset-loader.test.js",
         "tests/shopify-report-row.test.js"
+      ]
+    },
+    {
+      "id": "eo06a-meta-non-catalog-conversions-replay-2026-12-07",
+      "date": "2026-12-07",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 7 December 2026 the AdsTable owner explicitly approved verifying Meta catalog use, using Channel Spend for non-catalog ads, leaving Product Unknown with blank Spend, testing locally, and excluding Shopify delivery."
+      },
+      "rationale": "Prepare the non-catalog Conversions projection for an explicitly reviewed cohort on the verified Meta Dataset day. Use the existing ad spend, purchase count and value. Product has no allocation. Missing catalog references remain unverified. Only the local replay supplies a cohort; no new native request, scheduler or public route is added.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "official_checked_at": "2026-12-07",
+      "official_sources": [
+        "https://developers.facebook.com/docs/marketing-api/reference/adcreative/",
+        "https://developers.facebook.com/docs/marketing-api/reference/ad-creative-sourcing-spec/",
+        "https://developers.facebook.com/docs/marketing-api/reference/adcampaigngroup/",
+        "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns"
+      ],
+      "tests": [
+        "tests/eo-06a-meta-non-catalog-conversions.test.js",
+        "tests/meta-adset-catalog-reference.test.js",
+        "tests/meta-ad-creative-catalog-reference.test.js",
+        "tests/dataset-source-binding.test.js",
+        "tests/meta-purchase-raw-replay.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/meta-non-catalog-conversions.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-06a-meta-non-catalog-conversions.test.js"
       ]
     }
   ],

@@ -640,7 +640,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "5973a1d145fcc499f7e84386e16c7d948d36c23c814a7295a75f5c1bcb7a3f3f",
+      "app/lib/providers/stored-dataset-projection.server.js": "fb0c75c97d838270e1cf89acadfcf2cc2fd80233874ab247fe488a183161f514",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "9966f1b329f9a73cc900fad92aa893cbd4b5e5af4d363564f2862cc520eee244",
       "app/lib/providers/stored-meta-dataset.server.js": "00f7e136c20ede4b1f67e949a6e65282bd69dce0d82eb14f62c08cc14d7c2480",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -879,7 +879,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "cf8c160b23732e65865b6d73493612ddf1418bc6be9c61a5a8f4606b86a769d1",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "0365532517f8577684d277e4becf5948cb83044c21f97867f4fa929ceb542a2f",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1114,7 +1114,7 @@
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
-      "tests/fixtures/dataset-source-binding-fixture.js": "93ab0c7145499c9b9e1c570a3dfcb80ffbc78a1171a8f6fccb6b189cf3f6a9d7",
+      "tests/fixtures/dataset-source-binding-fixture.js": "14409ab2620942f4fc7b0c7f63bc48b8e6c3e9d27b0913f3efbfe16043b3231a",
       "tests/fixtures/dataset-storage-fixture.js": "33592e181bc429d3032548b6b27fff70f802323699ca1d9dfcd2d3606e33761e",
       "tests/fixtures/eo05-klaviyo-bulk-writer-378.sql": "9f91643d8c11d61318bf108dc81f217f348d404b218e0f749c360bcfeb513659",
       "tests/fixtures/google-acceptance-fixture.js": "e7bf9aa5faf8094f87366f197bfdbbf0ca65f13e9c7909be0473d96c6460cf2c",
@@ -1373,8 +1373,8 @@
       "app/lib/reporting/shopify-initial-report-schema.server.js": "45273180c41bb3879bc74271d6531776222e7d6670b588dfd2900ff209e92775",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
       "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
-      "app/lib/reporting/google-product-conversions.server.js": "e0fe9a9c3b95572fad359b3e18243b0f3d62fa860f21de7b0b3ecc7b418a75cf",
-      "tests/eo-06a-google-product-conversions.test.js": "3d05229f974c1ae6674cfc5031cb5a9ffce0af2d77700b58e51b44208d32a930"
+      "app/lib/reporting/google-product-conversions.server.js": "9d379af369f368b56106a8196393d20a950371f663142501a2eea0599af102b5",
+      "tests/eo-06a-google-product-conversions.test.js": "d35b494cc502b4db93899c7e657b3e6867d88405a2d3944f897c0d1f8852d8fc"
     }
   },
   "revisions": [
@@ -4726,9 +4726,9 @@
       "date": "2026-12-07",
       "owner_approval": {
         "explicit": true,
-        "source": "On 7 December 2026 the AdsTable owner approved binding the existing PMax and Shopping Product Conversions metrics from the Dataset: sales_quantity to Purchase and sales_value to Sales, ahead of Channel rollups. The owner then asked to continue after the completed Product step, following the stated plan to roll up Purchase and Sales to verified Channels."
+        "source": "On 7 December 2026 the AdsTable owner approved binding the existing PMax and Shopping Product Conversions metrics from the Dataset: sales_quantity to Purchase and sales_value to Sales, ahead of Channel rollups. The owner then asked to continue after the completed Product step, following the stated plan to roll up Purchase and Sales to verified Channels. The owner confirmed the existing reviewed PMax product-to-Asset Group link should be carried to the Dataset and asked to proceed, then explicitly redirected the work to that existing path."
       },
-      "rationale": "Read verified Google Dataset projections, preserve the sold-product report grain, and expose exact cart-data sold units and revenue for Product Conversions. Roll up the Product metrics for confirmed Shopping Ad Groups or PMax Asset Groups without mixing currency, day, or campaign. Unresolved Product rows remain available at Product level. Missing component data stays unknown. No raw query, OAuth, public report endpoint, or Shopify delivery changes.",
+      "rationale": "Read verified Google Dataset projections, preserve the sold-product report grain, and expose exact cart-data sold units and revenue for Product Conversions. Roll up the Product metrics for confirmed Shopping Ad Groups or PMax Asset Groups without mixing currency, day, or campaign. Unresolved Product rows remain available at Product level. Missing component data stays unknown. No raw query, OAuth, public report endpoint, or Shopify delivery changes. Bind the existing PMax resolver to the Dataset sale projection in isolated replay. Confirm exact Asset Group membership using reviewed same-day owner-scoped synthetic evidence and the authenticated Product, sale and Asset Group records. No new query, historical continuity inference, scheduled writer, public report endpoint or Shopify delivery.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -4739,13 +4739,17 @@
       },
       "official_checked_at": "2026-12-07",
       "official_sources": [
-        "https://developers.google.com/google-ads/api/fields/v26/cart_data_sales_view"
+        "https://developers.google.com/google-ads/api/fields/v26/cart_data_sales_view",
+        "https://developers.google.com/google-ads/api/fields/v25/cart_data_sales_view",
+        "https://developers.google.com/google-ads/api/fields/v25/asset_group_listing_group_filter"
       ],
       "tests": [
         "tests/eo-06a-google-product-conversions.test.js",
         "tests/dataset-source-binding.test.js",
         "tests/eo-04c-google-reporting-runtime.test.js",
-        "tests/google-pmax-source-links.test.js"
+        "tests/google-pmax-source-links.test.js",
+        "tests/google-pmax-history.test.js",
+        "tests/pd-cpd-query-standard.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -4753,7 +4757,9 @@
         "separate_merge_approval"
       ],
       "changed_paths": [
+        "app/lib/providers/stored-dataset-projection.server.js",
         "app/lib/reporting/google-product-conversions.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-06a-google-product-conversions.test.js",
         "tests/fixtures/dataset-source-binding-fixture.js"

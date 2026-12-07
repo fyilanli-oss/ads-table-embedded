@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {prepareDatasetWrite} from "../app/lib/database/dataset-storage.server.js";
+import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-projection.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
 import {projectGoogleProductAndChannelConversionSales, projectGoogleProductConversionSales, rollupGoogleProductConversionSales} from "../app/lib/reporting/google-product-conversions.server.js";
 import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
@@ -70,4 +72,62 @@ test("PMax Channels retain separate currencies and preserve incomplete totals", 
     ["21", "2026-11-01", "USD", "2", "6"],
     ["20", "2026-11-02", "USD", "2", "4"],
   ]);
+});
+
+test("Reviewed PMax membership reaches the Dataset sale and then the Channel total", async () => {
+  const fixture = await datasetSourceBindingFixture("google_ads", {
+    googleDailyReport: true, shopifyMapping: "split_sale", googlePmaxChannel: true,
+  });
+  const bundle = await readStoredDatasetSources(fixture);
+  const businessDate = bundle.scope.window.from;
+  const start = businessDate + "T00:00:00Z", end = "2026-11-02T00:00:00Z";
+  const {workspaceId, generation, connectionId, accountId} = bundle.owner;
+  const scope = {workspace_id: workspaceId, install_generation: Number(generation),
+    connection_id: connectionId, reporting_account_id: accountId};
+  const snapshot = (group, itemId) => ({
+    account_id: accountId, campaign_id: "10", asset_group_id: group, merchant_id: "99",
+    feed_label: "US", language: "en", timezone: "UTC", valid_from: start, valid_to: end,
+    tree_hash: "synthetic-reviewed-tree-" + group,
+    rows: [{customer: {id: accountId}, campaign: {id: "10"}, assetGroup: {id: group},
+      assetGroupListingGroupFilter: {type: "UNIT_INCLUDED", listingSource: "SHOPPING",
+        path: {dimensions: [{productItemId: {value: itemId}}]}}}],
+  });
+  const listingEvidence = {scope, complete: true, timezone: "UTC",
+    businessWindow: {business_date: businessDate, timezone: "UTC", start, end},
+    snapshots: [snapshot("40", "shopify_US_123_456"), snapshot("41", "shopify_US_124_457")]};
+  const review = {owner: bundle.owner, listingEvidence};
+  const options = {reviewedPmaxMembership: review};
+  const projection = projectStoredGoogleDataset(bundle, options);
+  const request = prepareDatasetWrite({owner: bundle.owner, rows: projection.rows, policy: fixture.policy, now: new Date().toISOString()});
+  const storedSale = request.body.rows.find(({table}) => table === "cpd_product_sales_facts").row;
+  const pdPage = bundle.datasets.find(dataset => dataset.dataset === "account_performance").pages
+    .find(page => page.family === "pmax_asset_group_channel_daily");
+  const performancePage = bundle.datasets.find(dataset => dataset.dataset === "product_performance").pages
+    .find(page => page.family === "pmax_product_daily");
+  for (const page of [pdPage, performancePage]) {
+    assert.ok(storedSale.provenance.sources.some(source => source.page_id === page.ref.page_id));
+  }
+  assert.deepEqual([storedSale.native_sold_product_id, storedSale.channel_type, storedSale.channel_id,
+    storedSale.channel_resolution, storedSale.sales_quantity, storedSale.sales_value],
+  ["shopify_US_124_457", "asset_group", "40", "verified", "2", "12.5"]);
+  const report = projectGoogleProductAndChannelConversionSales(bundle, options);
+  assert.deepEqual(report.channel.map(row => [row.channelId, row.purchase, row.sales]), [["40", "2", "12.5"]]);
+
+  for (const candidate of [
+    undefined,
+    {...review, owner: {...review.owner, selectionEpoch: "99"}},
+    {...review, listingEvidence: {...listingEvidence, complete: false}},
+    {...review, listingEvidence: {...listingEvidence, snapshots: [
+      snapshot("40", "shopify_US_123_456"), snapshot("41", "shopify_US_123_456"),
+    ]}},
+    {...review, listingEvidence: {...listingEvidence, snapshots: [
+      {...listingEvidence.snapshots[0], valid_to: businessDate + "T12:00:00Z"},
+    ]}},
+  ]) {
+    const unresolved = projectGoogleProductAndChannelConversionSales(bundle, {reviewedPmaxMembership: candidate});
+    assert.deepEqual(unresolved.channel, []);
+    assert.deepEqual(unresolved.product.map(row => [row.productId, row.channelId, row.purchase, row.sales]),
+      [["shopify_US_124_457", null, "2", "12.5"]]);
+  }
+  assert.equal(fixture.writes.length, 0);
 });

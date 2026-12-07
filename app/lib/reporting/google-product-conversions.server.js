@@ -8,8 +8,8 @@ const sumObserved = (total, amount) => total === null || amount === null ? null 
  * Returns the Purchase and Sales fields at the sold-product report grain.
  * A verified Channel, when available, is carried on the row for later rollups.
  */
-export function projectGoogleProductConversionSales(bundle) {
-  const {rows} = projectStoredGoogleDataset(bundle);
+export function projectGoogleProductConversionSales(bundle, options) {
+  const {rows} = projectStoredGoogleDataset(bundle, options);
   const products = new Map();
   for (const {table, row} of rows) {
     if (table !== "cpd_product_sales_facts" || !channelTypes.has(row.campaign_type)) continue;
@@ -67,7 +67,7 @@ export function rollupGoogleProductConversionSales(products) {
   return [...channels.values()];
 }
 
-export function projectGoogleProductAndChannelConversionSales(bundle) {
-  const product = projectGoogleProductConversionSales(bundle);
+export function projectGoogleProductAndChannelConversionSales(bundle, options) {
+  const product = projectGoogleProductConversionSales(bundle, options);
   return {product, channel: rollupGoogleProductConversionSales(product)};
 }

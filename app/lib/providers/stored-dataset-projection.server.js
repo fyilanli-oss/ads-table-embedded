@@ -3,6 +3,7 @@ import {isStoredDatasetSource} from "../database/dataset-source-reader.server.js
 import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
 import {sourceText, sourceDecimal, addSourceDecimals, positiveSourceDecimal, sourceScalar} from "../database/dataset-source-values.server.js";
 import {classifyGoogleCartDataRole, buildGoogleReportingQueries, GOOGLE_REPORTING_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "./google-reporting.server.js";
+import {buildGooglePmaxSourceLinks} from "./google-pmax-source-links.server.js";
 import {klaviyoBusinessDayTimeframe} from "./klaviyo-reporting.server.js";
 
 export const STORED_DATASET_PROJECTION_VERSION = "eo05b-stored-native-v1";
@@ -69,7 +70,50 @@ function googleProductIdentity(f, sales) {
   else native.product_id = get(f, "segments.product_item_id");
   return native;
 }
-function googleSource(bundle) {
+function pmaxNativeRow({f}) {
+  const row = {};
+  for (const [field, value] of Object.entries(f)) {
+    const [resource, property] = field.split(".").map(key => key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()));
+    (row[resource] ??= {})[property] = sourceScalar(value);
+  }
+  return row;
+}
+
+function advertisedPmaxKey({f}) {
+  return JSON.stringify([f["campaign.id"], f["segments.product_merchant_id"], f["segments.product_feed_label"],
+    f["segments.product_language"], f["segments.product_item_id"]].map(sourceScalar));
+}
+
+function reviewedPmaxSaleLinks(bundle, account, accountRows, productRows, review) {
+  if (!review?.owner || canonicalSourceJson(review.owner) !== canonicalSourceJson(bundle.owner)) return new Map();
+  if (account.receipt.sourceState !== "complete") return new Map();
+  const sales = productRows.filter(item => item.family === "pmax_cart_data_product_sales_daily");
+  if (!sales.length) return new Map();
+  const pd = accountRows.filter(item => item.family === "pmax_asset_group_channel_daily");
+  const performance = productRows.filter(item => item.family === "pmax_product_daily");
+  const performancePages = new Map(performance.map(item => [advertisedPmaxKey(item), item.page]));
+  const {product_sales_links} = buildGooglePmaxSourceLinks({
+    scope: {workspace_id: bundle.owner.workspaceId, install_generation: Number(bundle.owner.generation),
+      connection_id: bundle.owner.connectionId, reporting_account_id: bundle.owner.accountId},
+    dateWindow: {start: bundle.scope.window.from, end: bundle.scope.window.to},
+    timezone: account.source.timezone,
+    pdRows: pd.map(pmaxNativeRow),
+    productRows: performance.map(pmaxNativeRow),
+    saleRows: sales.map(pmaxNativeRow),
+    listingEvidence: review.listingEvidence,
+  });
+  const links = new Map();
+  for (const link of product_sales_links) {
+    if (link.state === "resolved_from_reviewed_membership") {
+      const sale = sales[link.source_row_index];
+      links.set(sale, {channelId: link.channel_id, channelPage: pd[link.pd_row_index].page,
+        performancePage: performancePages.get(advertisedPmaxKey(sale))});
+    }
+  }
+  return links;
+}
+
+function googleSource(bundle, reviewedPmaxMembership) {
   const account = bundle.datasets.find(d => d.dataset === "account_performance"), products = bundle.datasets.find(d => d.dataset === "product_performance");
   if (!account || !products) fail("DATASET_MISSING");
   const day = bundle.scope.window.from, accountRows = googleRecords(account, GOOGLE_REPORTING_QUERY_FAMILIES.slice(0, 9), day, bundle.owner.accountId);
@@ -118,6 +162,8 @@ function googleSource(bundle) {
     }
   }
   for (const g of groups.values()) output.push({table: "pd_facts", row: g.row});
+  const pmaxLinks = products.receipt.sourceState === "complete"
+    ? reviewedPmaxSaleLinks(bundle, account, accountRows, productRows, reviewedPmaxMembership) : new Map();
   for (const item of productRows) {
     const performance = ["shopping_product_daily", "pmax_product_daily"].includes(item.family);
     const sale = ["shopping_cart_data_product_sales_daily", "search_cart_data_product_sales_daily", "pmax_cart_data_product_sales_daily"].includes(item.family);
@@ -127,7 +173,9 @@ function googleSource(bundle) {
     const f = item.f, table = performance ? "cpd_product_performance_facts" : "cpd_product_sales_facts", native = googleProductIdentity(f, sale);
     const breakdowns = performance ? Object.fromEntries(Object.entries(f).filter(([k]) => k.startsWith("segments.product_")
       && !["segments.product_item_id", "segments.product_merchant_id", "segments.product_feed_label", "segments.product_language"].includes(k)).map(([k, v]) => [k, sourceScalar(v)])) : {};
-    const r = baseStoredFact(bundle, products, table, [item.page, contextPage], breakdowns);
+    const pmaxLink = pmaxLinks.get(item);
+    const sourcePages = pmaxLink ? [item.page, contextPage, pmaxLink.channelPage, pmaxLink.performancePage] : [item.page, contextPage];
+    const r = baseStoredFact(bundle, products, table, sourcePages, breakdowns);
     // A multipart row belongs to the physical package containing its page,
     // not necessarily the first receipt of the assembled product dataset.
     r.source_batch_id=item.page.ref.batch_id;
@@ -136,6 +184,7 @@ function googleSource(bundle) {
       campaign_type: get(f, "campaign.advertising_channel_type"), product_context: {merchant_id: native.merchant_id, feed_label: native.feed_label, language: native.language},
       source_identity: {kind: "daily", namespace: performance ? "product_performance" : "product_sales", native}});
     if (native.ad_group_id && r.campaign_type === "SHOPPING") Object.assign(r, {channel_type: "ad_group", channel_id: native.ad_group_id, channel_resolution: "verified"});
+    if (pmaxLink) Object.assign(r, {channel_type: "asset_group", channel_id: pmaxLink.channelId, channel_resolution: "verified"});
     if (performance) {
       r.native_product_id = native.product_id;
       metric(r, "impression", sourceDecimal(f["metrics.impressions"])); metric(r, "click", sourceDecimal(f["metrics.clicks"]));
@@ -177,7 +226,9 @@ export function finalizeStoredProjection(bundle, result) {
   }
   return {...result, rows: [...unique.values()].map(x => x.item), sourceVerified: true, authorizesActivation: false, consumerReceipt: false};
 }
-export function projectStoredGoogleDataset(bundle) {
+// Reviewed membership here is for isolated replay. The storage and scheduler
+// entry points supply only an authenticated source bundle.
+export function projectStoredGoogleDataset(bundle, {reviewedPmaxMembership} = {}) {
   validateStoredProjectionScope(bundle); if (bundle.owner.provider !== "google_ads") fail("PROVIDER_MISMATCH");
-  return finalizeStoredProjection(bundle, googleSource(bundle));
+  return finalizeStoredProjection(bundle, googleSource(bundle, reviewedPmaxMembership));
 }

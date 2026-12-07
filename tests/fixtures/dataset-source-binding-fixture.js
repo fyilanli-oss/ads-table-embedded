@@ -57,7 +57,7 @@ export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurc
 
 /** All native responses/credentials/owners are synthetic. Real capture projection,
  * AEAD and decrypt paths are used; this fake DB is not SQL/native acceptance. */
-export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
+export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, shopifyMapping=false, metaPackedImpressions=null, metaChannelQueryVersion, metaObjective, metaProductQueryVersion, metaPurchaseReplay, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
   const owner = givenOwner ? structuredClone(givenOwner) : datasetStorageFixture().owner;
   if (!givenOwner) {owner.installationId = "1"; owner.provider = provider; owner.accountId = provider === "meta" ? "act_123" : provider === "klaviyo" ? "account-1" : "123";}
   if (provider === "klaviyo") owner.selectionEpoch = null;
@@ -88,6 +88,7 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
         date_start: captureWindow.from, date_stop: captureWindow.to,
         impressions: "9007199254740993", spend: "1.234567890123456789", clicks: "5", outbound_clicks: [{action_type: "outbound_click", value: "4"}]};
       const record = {...baseRecord,
+        ...(metaObjective === undefined ? {} : {objective: metaObjective}),
         actions: [{action_type: "offsite_conversion.fb_pixel_purchase", value: "2.5"}], action_values: [{action_type: "offsite_conversion.fb_pixel_purchase", value: "12.5"}],
         product_id: "product-1", converted_product_quantity: "2", converted_product_value: "12.5"};
       let pages = [nonempty ? [record] : []];
@@ -104,6 +105,7 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
       }
       const projected = pages.map((data, ordinal) => projectMetaRawPage(parseMetaRawJson(JSON.stringify({data})),
         {family, ordinal, accountId: owner.accountId, window: captureWindow, requestId: "synthetic",
+          channelQueryVersion: dataset === "account_performance" ? metaChannelQueryVersion : undefined,
           productQueryVersion: dataset === "product_performance" ? metaProductQueryVersion : undefined}).page);
       native.push({dataset, pages: [{family: "meta_permission_check", records: [], selectedFields: ["scopes"]}, ...projected]});
     }

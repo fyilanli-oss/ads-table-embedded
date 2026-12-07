@@ -41,6 +41,27 @@ test("Meta opaque cursor rebuilds only the fixed URL and includes every page",as
  assert.equal(x.f.http.filter(u=>u.searchParams.get("after")==="opaque").length,1);assert.ok(x.f.http.every(u=>u.hostname!=="evil.example"));
 });
 
+test("Meta raw capture requests objective on Channel only", async () => {
+ const x = metaRawDatasetsFixture();
+ x.hooks.fetch = url => {
+  if (!url.pathname.endsWith("/insights")) return;
+  const product = url.searchParams.has("breakdowns");
+  assert.equal(url.searchParams.get("fields").split(",").includes("objective"), !product);
+  return Response.json({data: [row({objective: "OUTCOME_TRAFFIC", ...(product ? {product_id: "lotus"} : {})})]});
+ };
+ const result = await createMetaRawCaptureExecution(x.options).run();
+ assert.equal(result.status, "stored", JSON.stringify(result));
+ const cipher = createConfiguredSourceEvidenceCipher(x.environment);
+ const [channel, product] = x.writes.map(write =>
+  cipher.open({owner: write.owner, attemptId: write.attemptId, ordinal: 0, page: write.pages[1]}));
+ assert.equal(channel.request.channelQueryVersion, "2.0.0");
+ assert.deepEqual(channel.records[0].fields.find(field => field.field === "objective"), {
+  field: "objective", value: "OUTCOME_TRAFFIC",
+ });
+ assert.equal(product.request.channelQueryVersion, undefined);
+ assert.equal(product.records[0].fields.some(field => field.field === "objective"), false);
+});
+
 test("Meta product query v2 stores native purchase observations separately from zero and missing",async()=>{
  const x=metaRawDatasetsFixture();
  x.hooks.fetch=url=>{

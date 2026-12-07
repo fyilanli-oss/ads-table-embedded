@@ -1,4 +1,6 @@
 export const META_AD_CHANNEL_INSIGHTS_FIELDS: readonly string[];
+export const META_CHANNEL_OBJECTIVE_QUERY_VERSION: "2.0.0";
+export function metaChannelQueryFields(version?: string): readonly string[] | null;
 export const META_PRODUCT_BREAKDOWN_INSIGHTS_FIELDS: readonly string[];
 export const META_PRODUCT_BREAKDOWN_ID_LIMIT: number;
 export const META_PRODUCT_ACTIONS_QUERY_VERSION: "2.0.0";
@@ -14,6 +16,7 @@ export type MetaPdMetricProjection = Readonly<{
 export function mapMetaPdMetrics(row: Readonly<Record<string, unknown>>): MetaPdMetricProjection;
 
 export function buildMetaAdChannelInsightsUrl(input: {
+  channelQueryVersion?: string;
   nativeMetadata?: boolean;
   adAccountId: string;
   dateWindow: {start: string; end: string};

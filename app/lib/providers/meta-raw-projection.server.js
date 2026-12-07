@@ -1,5 +1,5 @@
 import {parseGoogleRawJson,googleRawScalar} from "./google-raw-projection.server.js";
-import {META_AD_CHANNEL_INSIGHTS_FIELDS,META_PRODUCT_BREAKDOWN_ID_LIMIT,metaProductQueryFields} from "./meta-reporting.server.js";
+import {META_PRODUCT_BREAKDOWN_ID_LIMIT,metaChannelQueryFields,metaProductQueryFields} from "./meta-reporting.server.js";
 import {META_GRAPH_VERSION} from "./meta-graph.server.js";
 
 // Reuse the strict lexical JSON parser, without passing Meta numbers through
@@ -13,17 +13,25 @@ function scalar(v){if(v===null||["string","boolean"].includes(typeof v))return v
 function fieldValue(v){if(!Array.isArray(v))return scalar(v);
  return v.map(row=>{if(!object(row)||typeof row.action_type!=="string")fail();
   return Object.fromEntries(Object.entries(row).filter(([k])=>actionFields.has(k)).map(([k,value])=>[k,scalar(value)]));});}
-export function projectMetaRawPage(body,{family,ordinal,accountId,window,requestId,productQueryVersion}){
+export function metaRawQueryFields(family,{channelQueryVersion,productQueryVersion}={}){
+ if(family==="ad_channel_daily_insights"&&productQueryVersion===undefined)return metaChannelQueryFields(channelQueryVersion);
+ if(family==="ad_product_breakdown_daily_insights"&&channelQueryVersion===undefined){
+  const fields=metaProductQueryFields(productQueryVersion);
+  return fields?[...fields,"product_id"]:null;
+ }
+ return null;
+}
+export function projectMetaRawPage(body,{family,ordinal,accountId,window,requestId,channelQueryVersion,productQueryVersion}){
  if(!object(body)||Object.hasOwn(body,"error")||!Array.isArray(body.data))fail();
  const product=family==="ad_product_breakdown_daily_insights";
- const productFields=product?metaProductQueryFields(productQueryVersion):null;
- const fields=productFields?[...productFields,"product_id"]
-  :family==="ad_channel_daily_insights"&&productQueryVersion===undefined?META_AD_CHANNEL_INSIGHTS_FIELDS:null;
+ const fields=metaRawQueryFields(family,{channelQueryVersion,productQueryVersion});
  if(!fields)fail();
  const records=body.data.map(row=>{
   if(!object(row)||row.account_id!==accountId.slice(4)||row.date_start!==window.from||row.date_stop!==window.to
    ||![row.ad_id,row.adset_id,row.campaign_id].every(v=>typeof v==="string"&&/^[1-9][0-9]{0,29}$/.test(v))
    ||family==="ad_product_breakdown_daily_insights"&&(typeof row.product_id!=="string"||!row.product_id))fail();
+  if(fields.includes("objective")&&row.objective!=null
+   &&(typeof row.objective!=="string"||!/^[A-Z][A-Z0-9_]{0,127}$/.test(row.objective)))fail();
   return {fields:fields.filter(k=>Object.hasOwn(row,k)).map(field=>({field,value:fieldValue(row[field])}))};
  });
  const next=body.paging?.next;
@@ -34,6 +42,7 @@ export function projectMetaRawPage(body,{family,ordinal,accountId,window,request
   request:{graphVersion:META_GRAPH_VERSION,level:"ad",timeIncrement:1,window:{...window},limit:100,
    breakdowns:product?["product_id"]:[],actionBreakdowns:product?[]:["action_type"],
    productIdLimit:product?META_PRODUCT_BREAKDOWN_ID_LIMIT:null,attributionParameters:"existing_native_defaults",
+   ...(channelQueryVersion===undefined?{}:{channelQueryVersion}),
    ...(productQueryVersion===undefined?{}:{productQueryVersion}),
    coverage:"native_query_result_not_catalogue_inventory"},
   requestId:typeof requestId==="string"&&/^[A-Za-z0-9_-]{1,256}$/.test(requestId)?requestId:null},cursor};

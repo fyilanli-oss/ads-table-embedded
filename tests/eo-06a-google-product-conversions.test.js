@@ -3,7 +3,7 @@ import test from "node:test";
 import {prepareDatasetWrite} from "../app/lib/database/dataset-storage.server.js";
 import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-projection.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
-import {projectGoogleProductAndChannelConversionSales, projectGoogleProductConversionSales, rollupGoogleProductConversionSales} from "../app/lib/reporting/google-product-conversions.server.js";
+import {projectGoogleProductAndChannelConversionSales, projectGoogleProductConversionSales, rollupGoogleProductConversionSales, rollupGoogleProductConversions} from "../app/lib/reporting/google-product-conversions.server.js";
 import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
 
 async function readProductSales(options = {}) {
@@ -47,16 +47,18 @@ test("Shopping Channel totals come from Product rows after they consolidate", as
   assert.deepEqual(result.product.map(row => [row.productId, row.purchase, row.sales, row.spend]), [
     ["product-1", "4", "25.000002", "1.234567"], ["product-2", null, null, "1.234567"],
   ]);
-  assert.deepEqual(result.channel.map(row => [row.channelType, row.channelId, row.purchase, row.sales, row.spend]), [
-    ["ad_group", "20", "4", "25.000002", "2.469134"],
+  assert.deepEqual(result.channel.map(row => [row.channelType, row.channelId, row.purchase, row.sales, row.spend, row.roas]), [
+    ["ad_group", "20", "4", "25.000002", "2.469134", "10.125008"],
   ]);
 });
 
-test("An unresolved PMax sale stays visible in Product and is not assigned to a Channel", async () => {
+test("An unresolved PMax sale stays visible in Product and rolls up to the campaign’s unknown Asset Group", async () => {
   const fixture = await datasetSourceBindingFixture("google_ads", {googleDailyReport: true, shopifyMapping: "split_sale"});
   const result = projectGoogleProductAndChannelConversionSales(await readStoredDatasetSources(fixture));
   assert.equal(result.product.length, 2);
-  assert.deepEqual(result.channel, []);
+  assert.deepEqual(result.channel.map(row => [row.channelId, row.channelLabel, row.purchase, row.sales, row.spend, row.roas]), [
+    [null, "Asset Group belirsiz", "2", "12.5", "1.234567", null],
+  ]);
 });
 
 test("PMax Channels retain separate currencies and preserve incomplete totals", async () => {
@@ -73,6 +75,7 @@ test("PMax Channels retain separate currencies and preserve incomplete totals", 
     ["20", "2026-11-01", "EUR", "2", "8"],
     ["21", "2026-11-01", "USD", "2", "6"],
     ["20", "2026-11-02", "USD", "2", "4"],
+    [null, "2026-11-01", "USD", "4", "25"],
   ]);
 });
 
@@ -119,7 +122,8 @@ test("Reviewed PMax membership reaches the Dataset sale and then the Channel tot
   assert.deepEqual(report.product.map(row => [row.productId, row.channelId, row.purchase, row.sales, row.spend]), [
     ["shopify_US_124_457", "40", "2", "12.5", null], ["shopify_US_123_456", "40", null, null, "1.234567"],
   ]);
-  assert.deepEqual(report.channel.map(row => [row.channelId, row.purchase, row.sales, row.spend]), [["40", "2", "12.5", "1.234567"]]);
+  assert.deepEqual(report.channel.map(row => [row.channelId, row.purchase, row.sales, row.spend, row.roas]),
+    [["40", "2", "12.5", "1.234567", "10.125007"]]);
 
   for (const candidate of [
     undefined,
@@ -133,10 +137,32 @@ test("Reviewed PMax membership reaches the Dataset sale and then the Channel tot
     ]}},
   ]) {
     const unresolved = projectGoogleProductAndChannelConversionSales(bundle, {reviewedPmaxMembership: candidate});
-    assert.deepEqual(unresolved.channel, []);
+    assert.deepEqual(unresolved.channel.map(row => [row.channelId, row.channelLabel, row.purchase, row.sales, row.spend, row.roas]), [
+      [null, "Asset Group belirsiz", "2", "12.5", "1.234567", null],
+    ]);
     assert.deepEqual(unresolved.product.map(row => [row.productId, row.channelId, row.purchase, row.sales, row.spend]), [
       ["shopify_US_124_457", null, "2", "12.5", null], ["shopify_US_123_456", null, null, null, "1.234567"],
     ]);
   }
   assert.equal(fixture.writes.length, 0);
+});
+
+test("Known and unknown PMax groups preserve the campaign totals without mixing scope", async () => {
+  const [unresolved] = await readProductSales({googleDailyReport: true, shopifyMapping: "split_sale"});
+  const known = {...unresolved, channelType: "asset_group", channelId: "40"};
+  const report = rollupGoogleProductConversions({
+    sales: [
+      {...known, purchase: "3", sales: "90"}, {...unresolved, purchase: "1", sales: "12"},
+      {...unresolved, productId: "another-product", purchase: "1", sales: "18"},
+      {...known, currency: "EUR", purchase: "2", sales: "30"},
+    ],
+    spend: [
+      {...known, spend: "30"}, {...unresolved, spend: "10"}, {...known, currency: "EUR", spend: "10"},
+    ],
+  });
+  assert.deepEqual(report.map(row => [row.channelId, row.channelLabel, row.currency, row.purchase, row.sales, row.spend, row.roas]), [
+    ["40", null, "USD", "3", "90", "30", null],
+    [null, "Asset Group belirsiz", "USD", "2", "30", "10", null],
+    ["40", null, "EUR", "2", "30", "10", "3"],
+  ]);
 });

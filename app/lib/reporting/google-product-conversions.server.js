@@ -4,6 +4,7 @@ import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection
 const channelTypes = new Map([["PERFORMANCE_MAX", "asset_group"], ["SHOPPING", "ad_group"]]);
 const sumObserved = (total, amount) => total === null || amount === null ? null : addSourceDecimals(total, amount);
 const salesMetrics = ["purchase", "sales"];
+const unknownPmaxChannel = "Asset Group belirsiz";
 const spendMetrics = ["spend"];
 
 function channelIdentity(row) {
@@ -53,9 +54,15 @@ function productMetrics(rows, sales) {
 function channelMetrics(products, metrics) {
   const channels = new Map();
   for (const product of products) {
-    if (!product.channelId || channelTypes.get(product.campaignType) !== product.channelType) continue;
+    const identity = channelIdentity(product);
+    const resolved = product.channelId && channelTypes.get(product.campaignType) === product.channelType;
+    if (!resolved && product.campaignType !== "PERFORMANCE_MAX") continue;
+    if (!resolved) {
+      identity.channelId = null;
+      identity.channelType = null;
+    }
     const values = Object.fromEntries(metrics.map(metric => [metric, product[metric]]));
-    addRow(channels, channelIdentity(product), product.campaign, values);
+    addRow(channels, identity, product.campaign, values);
   }
   return channels;
 }
@@ -70,6 +77,17 @@ function mergeSalesAndSpend(sales, spend) {
   }));
 }
 
+function reportRoas(sales, spend) {
+  if (sales === null || spend === null || spend === "0") return null;
+  const [wholeSales, fractionSales = ""] = sales.split(".");
+  const [wholeSpend, fractionSpend = ""] = spend.split(".");
+  const numerator = BigInt(wholeSales + fractionSales) * 10n ** BigInt(fractionSpend.length + 6);
+  const divisor = BigInt(wholeSpend + fractionSpend) * 10n ** BigInt(fractionSales.length);
+  const digits = ((numerator + divisor / 2n) / divisor).toString().padStart(7, "0");
+  const fraction = digits.slice(-6).replace(/0+$/, "");
+  return digits.slice(0, -6) + (fraction ? "." + fraction : "");
+}
+
 export function projectGoogleProductConversionSales(bundle, options) {
   return [...productMetrics(projectStoredGoogleDataset(bundle, options).rows, true).values()];
 }
@@ -78,19 +96,24 @@ export function rollupGoogleProductConversionSales(products) {
   return [...channelMetrics(products, salesMetrics).values()];
 }
 
+export function rollupGoogleProductConversions({sales, spend}) {
+  const channels = mergeSalesAndSpend(channelMetrics(sales, salesMetrics), channelMetrics(spend, spendMetrics));
+  const unclassified = new Set(channels.filter(row => row.channelId === null).map(campaignDayKey));
+  return channels.map(row => ({
+    ...row,
+    channelLabel: row.channelId === null ? unknownPmaxChannel : null,
+    roas: unclassified.has(campaignDayKey(row)) ? null : reportRoas(row.sales, row.spend),
+  }));
+}
+
 export function projectGoogleProductAndChannelConversionSales(bundle, options) {
   const {rows} = projectStoredGoogleDataset(bundle, options);
   // Spend follows the advertised item. A different sold item retains the sales,
   // while each performance row contributes to Channel spend only once.
   const sales = productMetrics(rows, true);
   const spend = productMetrics(rows, false);
-  const channelSpend = channelMetrics(spend.values(), spendMetrics);
-  const unresolvedSpend = new Set([...spend.values()].filter(row => !row.channelId && row.spend !== "0").map(campaignDayKey));
-  for (const row of channelSpend.values()) {
-    if (unresolvedSpend.has(campaignDayKey(row))) row.spend = null;
-  }
   return {
     product: mergeSalesAndSpend(sales, spend),
-    channel: mergeSalesAndSpend(channelMetrics(sales.values(), salesMetrics), channelSpend),
+    channel: rollupGoogleProductConversions({sales: sales.values(), spend: spend.values()}),
   };
 }

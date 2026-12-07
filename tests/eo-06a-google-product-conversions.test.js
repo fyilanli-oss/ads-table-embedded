@@ -44,16 +44,18 @@ test("Shopping Channel totals come from Product rows after they consolidate", as
     googlePurchase: "8.5", googleRevenueMicros: "12500001", googleProducts: 2, googleSharedSoldProduct: true,
   });
   const result = projectGoogleProductAndChannelConversionSales(await readStoredDatasetSources(fixture));
-  assert.deepEqual(result.product.map(row => [row.productId, row.purchase, row.sales]), [["product-1", "4", "25.000002"]]);
-  assert.deepEqual(result.channel.map(row => [row.channelType, row.channelId, row.purchase, row.sales]), [
-    ["ad_group", "20", "4", "25.000002"],
+  assert.deepEqual(result.product.map(row => [row.productId, row.purchase, row.sales, row.spend]), [
+    ["product-1", "4", "25.000002", "1.234567"], ["product-2", null, null, "1.234567"],
+  ]);
+  assert.deepEqual(result.channel.map(row => [row.channelType, row.channelId, row.purchase, row.sales, row.spend]), [
+    ["ad_group", "20", "4", "25.000002", "2.469134"],
   ]);
 });
 
 test("An unresolved PMax sale stays visible in Product and is not assigned to a Channel", async () => {
   const fixture = await datasetSourceBindingFixture("google_ads", {googleDailyReport: true, shopifyMapping: "split_sale"});
   const result = projectGoogleProductAndChannelConversionSales(await readStoredDatasetSources(fixture));
-  assert.equal(result.product.length, 1);
+  assert.equal(result.product.length, 2);
   assert.deepEqual(result.channel, []);
 });
 
@@ -110,8 +112,14 @@ test("Reviewed PMax membership reaches the Dataset sale and then the Channel tot
   assert.deepEqual([storedSale.native_sold_product_id, storedSale.channel_type, storedSale.channel_id,
     storedSale.channel_resolution, storedSale.sales_quantity, storedSale.sales_value],
   ["shopify_US_124_457", "asset_group", "40", "verified", "2", "12.5"]);
+  const storedPerformance = request.body.rows.find(({table}) => table === "cpd_product_performance_facts").row;
+  assert.deepEqual([storedPerformance.native_product_id, storedPerformance.channel_id, storedPerformance.spend_value],
+    ["shopify_US_123_456", "40", "1.234567"]);
   const report = projectGoogleProductAndChannelConversionSales(bundle, options);
-  assert.deepEqual(report.channel.map(row => [row.channelId, row.purchase, row.sales]), [["40", "2", "12.5"]]);
+  assert.deepEqual(report.product.map(row => [row.productId, row.channelId, row.purchase, row.sales, row.spend]), [
+    ["shopify_US_124_457", "40", "2", "12.5", null], ["shopify_US_123_456", "40", null, null, "1.234567"],
+  ]);
+  assert.deepEqual(report.channel.map(row => [row.channelId, row.purchase, row.sales, row.spend]), [["40", "2", "12.5", "1.234567"]]);
 
   for (const candidate of [
     undefined,
@@ -126,8 +134,9 @@ test("Reviewed PMax membership reaches the Dataset sale and then the Channel tot
   ]) {
     const unresolved = projectGoogleProductAndChannelConversionSales(bundle, {reviewedPmaxMembership: candidate});
     assert.deepEqual(unresolved.channel, []);
-    assert.deepEqual(unresolved.product.map(row => [row.productId, row.channelId, row.purchase, row.sales]),
-      [["shopify_US_124_457", null, "2", "12.5"]]);
+    assert.deepEqual(unresolved.product.map(row => [row.productId, row.channelId, row.purchase, row.sales, row.spend]), [
+      ["shopify_US_124_457", null, "2", "12.5", null], ["shopify_US_123_456", null, null, null, "1.234567"],
+    ]);
   }
   assert.equal(fixture.writes.length, 0);
 });

@@ -84,15 +84,15 @@ function advertisedPmaxKey({f}) {
     f["segments.product_language"], f["segments.product_item_id"]].map(sourceScalar));
 }
 
-function reviewedPmaxSaleLinks(bundle, account, accountRows, productRows, review) {
+function reviewedPmaxProductLinks(bundle, account, accountRows, productRows, review) {
   if (!review?.owner || canonicalSourceJson(review.owner) !== canonicalSourceJson(bundle.owner)) return new Map();
   if (account.receipt.sourceState !== "complete") return new Map();
   const sales = productRows.filter(item => item.family === "pmax_cart_data_product_sales_daily");
-  if (!sales.length) return new Map();
   const pd = accountRows.filter(item => item.family === "pmax_asset_group_channel_daily");
   const performance = productRows.filter(item => item.family === "pmax_product_daily");
+  if (!sales.length && !performance.length) return new Map();
   const performancePages = new Map(performance.map(item => [advertisedPmaxKey(item), item.page]));
-  const {product_sales_links} = buildGooglePmaxSourceLinks({
+  const {product_sales_links, product_performance_links} = buildGooglePmaxSourceLinks({
     scope: {workspace_id: bundle.owner.workspaceId, install_generation: Number(bundle.owner.generation),
       connection_id: bundle.owner.connectionId, reporting_account_id: bundle.owner.accountId},
     dateWindow: {start: bundle.scope.window.from, end: bundle.scope.window.to},
@@ -103,6 +103,12 @@ function reviewedPmaxSaleLinks(bundle, account, accountRows, productRows, review
     listingEvidence: review.listingEvidence,
   });
   const links = new Map();
+  for (const link of product_performance_links) {
+    if (link.state === "resolved_from_reviewed_membership") {
+      const product = performance[link.source_row_index];
+      links.set(product, {channelId: link.channel_id, channelPage: pd[link.pd_row_index].page, performancePage: product.page});
+    }
+  }
   for (const link of product_sales_links) {
     if (link.state === "resolved_from_reviewed_membership") {
       const sale = sales[link.source_row_index];
@@ -163,7 +169,7 @@ function googleSource(bundle, reviewedPmaxMembership) {
   }
   for (const g of groups.values()) output.push({table: "pd_facts", row: g.row});
   const pmaxLinks = products.receipt.sourceState === "complete"
-    ? reviewedPmaxSaleLinks(bundle, account, accountRows, productRows, reviewedPmaxMembership) : new Map();
+    ? reviewedPmaxProductLinks(bundle, account, accountRows, productRows, reviewedPmaxMembership) : new Map();
   for (const item of productRows) {
     const performance = ["shopping_product_daily", "pmax_product_daily"].includes(item.family);
     const sale = ["shopping_cart_data_product_sales_daily", "search_cart_data_product_sales_daily", "pmax_cart_data_product_sales_daily"].includes(item.family);

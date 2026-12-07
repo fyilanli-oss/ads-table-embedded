@@ -1453,7 +1453,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "fb0c75c97d838270e1cf89acadfcf2cc2fd80233874ab247fe488a183161f514",
+      "app/lib/providers/stored-dataset-projection.server.js": "4403a84be598fb7890703797c5d296590925d71144f635eab39d429a7ef78f77",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "9966f1b329f9a73cc900fad92aa893cbd4b5e5af4d363564f2862cc520eee244",
       "app/lib/providers/stored-meta-dataset.server.js": "00f7e136c20ede4b1f67e949a6e65282bd69dce0d82eb14f62c08cc14d7c2480",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -6466,9 +6466,9 @@
       "date": "2026-12-07",
       "owner_approval": {
         "explicit": true,
-        "source": "The owner confirmed the existing reviewed PMax product-to-Asset Group link should be carried to the Dataset and asked to proceed, then explicitly redirected the work to that existing path."
+        "source": "The owner confirmed the existing reviewed PMax product-to-Asset Group link should be carried to the Dataset and asked to proceed, then explicitly redirected the work to that existing path. The owner requested that Spend accompany the existing Product-to-Channel work."
       },
-      "rationale": "Bind the existing PMax resolver to the Dataset sale projection in isolated replay. Confirm exact Asset Group membership using reviewed same-day owner-scoped synthetic evidence and the authenticated Product, sale and Asset Group records. No new query, historical continuity inference, scheduled writer, public report endpoint or Shopify delivery.",
+      "rationale": "Bind the existing PMax resolver to the Dataset sale projection in isolated replay. Confirm exact Asset Group membership using reviewed same-day owner-scoped synthetic evidence and the authenticated Product, sale and Asset Group records. No new query, historical continuity inference, scheduled writer, public report endpoint or Shopify delivery. Carry the currently requested product performance Spend using the same reviewed membership, and roll it up from advertised-product rows independently of sold-product quantities and revenue. No cost allocation or live write.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,

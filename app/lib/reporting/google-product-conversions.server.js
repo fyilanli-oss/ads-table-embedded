@@ -3,16 +3,29 @@ import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection
 
 const channelTypes = new Map([["PERFORMANCE_MAX", "asset_group"], ["SHOPPING", "ad_group"]]);
 const sumObserved = (total, amount) => total === null || amount === null ? null : addSourceDecimals(total, amount);
+const salesMetrics = ["purchase", "sales"];
+const spendMetrics = ["spend"];
 
-/**
- * Returns the Purchase and Sales fields at the sold-product report grain.
- * A verified Channel, when available, is carried on the row for later rollups.
- */
-export function projectGoogleProductConversionSales(bundle, options) {
-  const {rows} = projectStoredGoogleDataset(bundle, options);
+function channelIdentity(row) {
+  const {platform, businessDate, campaignType, campaignId, channelType, channelId, currency, sourceTimezone} = row;
+  return {platform, businessDate, campaignType, campaignId, channelType, channelId, currency, sourceTimezone};
+}
+
+function addRow(groups, identity, campaign, values) {
+  const key = JSON.stringify(identity);
+  const existing = groups.get(key);
+  if (!existing) {
+    groups.set(key, {...identity, campaign, ...values});
+    return;
+  }
+  for (const [metric, value] of Object.entries(values)) existing[metric] = sumObserved(existing[metric], value);
+}
+
+function productMetrics(rows, sales) {
   const products = new Map();
+  const sourceTable = sales ? "cpd_product_sales_facts" : "cpd_product_performance_facts";
   for (const {table, row} of rows) {
-    if (table !== "cpd_product_sales_facts" || !channelTypes.has(row.campaign_type)) continue;
+    if (table !== sourceTable || !channelTypes.has(row.campaign_type)) continue;
 
     const channelType = row.channel_resolution === "verified" ? row.channel_type : null;
     const channelId = row.channel_resolution === "verified" ? row.channel_id : null;
@@ -22,52 +35,62 @@ export function projectGoogleProductConversionSales(bundle, options) {
       businessDate: row.business_date,
       campaignType: row.campaign_type,
       campaignId: row.root_entity_id,
-      channelType,
-      channelId,
-      productId: row.native_sold_product_id,
-      merchantId,
-      feedLabel,
-      language,
+      channelType, channelId,
       currency: row.source_currency,
       sourceTimezone: row.source_timezone,
+      productId: sales ? row.native_sold_product_id : row.native_product_id,
+      merchantId, feedLabel, language,
     };
-    const key = JSON.stringify(identity);
-    const product = products.get(key);
     const complete = row.source_completeness === "complete";
-    const purchase = complete ? row.sales_quantity : null;
-    const sales = complete ? row.sales_value : null;
-    if (product) {
-      product.purchase = sumObserved(product.purchase, purchase);
-      product.sales = sumObserved(product.sales, sales);
-    } else {
-      products.set(key, {...identity, campaign: row.root_entity_name, purchase, sales});
-    }
+    const values = sales
+      ? {purchase: complete ? row.sales_quantity : null, sales: complete ? row.sales_value : null}
+      : {spend: complete ? row.spend_value : null};
+    addRow(products, identity, row.root_entity_name, values);
   }
-  return [...products.values()];
+  return products;
 }
 
-/** Aggregates verified Product rows without mixing currencies, days or Channels. */
-export function rollupGoogleProductConversionSales(products) {
+function channelMetrics(products, metrics) {
   const channels = new Map();
   for (const product of products) {
-    const {platform, businessDate, campaignType, campaignId, campaign, channelType, channelId,
-      currency, sourceTimezone, purchase, sales} = product;
-    if (!channelId || channelTypes.get(campaignType) !== channelType) continue;
-
-    const identity = {platform, businessDate, campaignType, campaignId, channelType, channelId, currency, sourceTimezone};
-    const key = JSON.stringify(identity);
-    const channel = channels.get(key);
-    if (channel) {
-      channel.purchase = sumObserved(channel.purchase, purchase);
-      channel.sales = sumObserved(channel.sales, sales);
-    } else {
-      channels.set(key, {...identity, campaign, purchase, sales});
-    }
+    if (!product.channelId || channelTypes.get(product.campaignType) !== product.channelType) continue;
+    const values = Object.fromEntries(metrics.map(metric => [metric, product[metric]]));
+    addRow(channels, channelIdentity(product), product.campaign, values);
   }
-  return [...channels.values()];
+  return channels;
+}
+
+function campaignDayKey({businessDate, campaignId, currency, sourceTimezone}) {
+  return JSON.stringify([businessDate, campaignId, currency, sourceTimezone]);
+}
+
+function mergeSalesAndSpend(sales, spend) {
+  return [...new Set([...sales.keys(), ...spend.keys()])].map(key => ({
+    purchase: null, sales: null, spend: null, ...sales.get(key), ...spend.get(key),
+  }));
+}
+
+export function projectGoogleProductConversionSales(bundle, options) {
+  return [...productMetrics(projectStoredGoogleDataset(bundle, options).rows, true).values()];
+}
+
+export function rollupGoogleProductConversionSales(products) {
+  return [...channelMetrics(products, salesMetrics).values()];
 }
 
 export function projectGoogleProductAndChannelConversionSales(bundle, options) {
-  const product = projectGoogleProductConversionSales(bundle, options);
-  return {product, channel: rollupGoogleProductConversionSales(product)};
+  const {rows} = projectStoredGoogleDataset(bundle, options);
+  // Spend follows the advertised item. A different sold item retains the sales,
+  // while each performance row contributes to Channel spend only once.
+  const sales = productMetrics(rows, true);
+  const spend = productMetrics(rows, false);
+  const channelSpend = channelMetrics(spend.values(), spendMetrics);
+  const unresolvedSpend = new Set([...spend.values()].filter(row => !row.channelId && row.spend !== "0").map(campaignDayKey));
+  for (const row of channelSpend.values()) {
+    if (unresolvedSpend.has(campaignDayKey(row))) row.spend = null;
+  }
+  return {
+    product: mergeSalesAndSpend(sales, spend),
+    channel: mergeSalesAndSpend(channelMetrics(sales.values(), salesMetrics), channelSpend),
+  };
 }

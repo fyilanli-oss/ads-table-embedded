@@ -20,7 +20,8 @@ test("patched real fs-routes preserves the complete existing route tree",async()
  const expected=JSON.parse(readFileSync(new URL("fixtures/pre23-route-config-baseline.json",import.meta.url),"utf8"));
  // The captured baseline is JSON: omit undefined optional properties on both sides.
  const compareRoute={id:"routes/api.reports.compare",file:"routes/api.reports.compare.ts",path:"api/reports/compare"};
- assert.deepEqual(routeGraph(JSON.parse(JSON.stringify(await routesAt(path.join(root,"app"))))),routeGraph([...expected,compareRoute]));
+ const conversionsRoute={id:"routes/api.reports.conversions.google-search",file:"routes/api.reports.conversions.google-search.ts",path:"api/reports/conversions/google-search"};
+ assert.deepEqual(routeGraph(JSON.parse(JSON.stringify(await routesAt(path.join(root,"app"))))),routeGraph([...expected,compareRoute,conversionsRoute]));
 });
 test("real route discovery retains default hidden-file and explicit file/folder ignores",async()=>{
  const directory=mkdtempSync(path.join(tmpdir(),"adstable-routes-compat-"));

@@ -1374,6 +1374,7 @@
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
       "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
       "app/lib/reporting/google-product-conversions.server.js": "9e75a19b63c617b3f13b8b3b6668ffb023c7351c8c0f4ad666f66a6f1eb91b9e",
+      "tests/eo-06a-conversions-formula-acceptance.test.js": "d862cd181bb66fc1a1f97232bcac763de2ef9839796ed4f61f99a195eeee3d2f",
       "tests/eo-06a-google-product-conversions.test.js": "ef2110ba49c9bf0b8bea79195de0cbcb257654d364502ad24d42c9eb4c530430",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "85b9aeb046ef23bd9731dd92160a9b1a7c21eb69c3af2b87c94ab9fd75b7840f",
@@ -4832,6 +4833,37 @@
       "changed_paths": [
         "contracts/a6-tech-01-f01-migration-lineage-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "eo06a-conversions-formula-acceptance-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 8 December 2026 the AdsTable owner replied \"Onaylıyorum Codex\" to registering only the EO-06-A synthetic acceptance test in the raw-source machine contract and verifying CI for PR #457. The owner subsequently replied \"Tamam onaylıyorum\" to reconciling PR #457 with current main and rerunning CI, with merge subject to separate approval."
+      },
+      "rationale": "Register the existing test-only acceptance example for Klaviyo Estimated Spend allocation, Product and Channel total parity, Sales-only rows for Meta non-catalog and Google Search, and CPC/ROAS completeness. The fixtures are synthetic report inputs and exercise no source capture, OAuth, or runtime behavior.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-06a-conversions-formula-acceptance.test.js"
+      ],
+      "tests": [
+        "tests/eo-06a-conversions-formula-acceptance.test.js",
+        "tests/raw-source-constitution.test.js",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
       ]
     }
   ],

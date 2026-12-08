@@ -56,3 +56,26 @@ Bu örnek toplama sırasını sabitler. Satış adedi veya gelir tanımı sağla
 - Kampanya tipine ve Product/Channel seviyesine göre mevcut metrikleri göster. Impressions ve Clicks kaynakta geldiği seviyede kalır. CTR ve CPC, ilgili girdiler aynı seviyede varsa toplamlar üzerinden hesaplanabilir.
 - Sağlayıcı doğrudan ürün harcaması verdiğinde o değeri kullan. Yalnızca Channel harcaması varsa Product'a dağıtım ancak güvenilir ürün ağırlığı belirlendiğinde değerlendirilecek. Search harcaması şimdilik Channel'da. Satılan ürünün tek başına biliniyor olması dağıtım anahtarı sayılmaz.
 - Klaviyo maliyet dağıtımı, Meta katalog dışı Product örnekleri, Meta Cross-sell ve PMax Asset Group bağının kayıtlı Dataset'e aktarımı açık. Bunları Conversions kapsamı ve Contributions kapsamı değerlendirilirken yeniden kontrol et.
+
+## 8 Aralık 2026 · Conversions formül kararları
+
+Bu bölüm Product ve Channel Conversions raporlarının kabul kurallarını kaydeder. Yukarıdaki kampanya tablosu kaynak alan envanteridir. Aşağıdaki kurallar raporda gösterilecek kapsamı belirler.
+
+| Kampanya | Product Conversions | Channel Conversions |
+|---|---|---|
+| Meta kataloglu, Google Merchant bağlı PMax ve Shopping, Klaviyo Campaign ve Flow | Doğrulanan ürün satırları, kullanılabilir metrikler ve varsa ürüne bağlanamayan tutar için `Unknown`. | Aynı yaprak satırları ilgili Channel altında gösterilir. Channel ara toplamı ve ürün satırları dip toplamda bir kez sayılır. |
+| Meta katalog dışı ve Google Search | Channel başına `Unknown` ürün satırı. Sales mevcutsa gösterilir. Click, Spend, CPC, Purchase, Quantity Ordered ve ROAS boş kalır. | Aynı `Unknown` satırı kendi Channel'ı altında gösterilir. Channel ara toplamı yalnız Sales'i içerir. |
+
+### Klaviyo Estimated Spend
+
+- Hesap başına aylık tahmini maliyeti 30'a bir kez böl. Aynı rapor günündeki Campaign ve Flow mesajları günlük tutarı teslim edilen mesaj sayısı oranında paylaşır. Yalnız bir tür teslimat yaptıysa günlük payın tamamı o türün mesajlarına gider.
+- Mesajın günlük payını, aynı mesaj ve gün için ölçülen link tıklamalarının ürünlere göre payıyla dağıt. Aynı ürüne giden linkler toplanır. Koleksiyon, ana sayfa ve ürüne doğrulanabilir biçimde bağlanamayan linklerin payı `Unknown` satırına gider.
+- Teslimat veya tıklama paydası sıfırsa ya da güvenilir biçimde belirlenemiyorsa dağıtılamayan maliyeti ilgili kapsamda `Unknown` olarak göster ve toplama kat. Eksik link kapsamını eldeki linkler üzerinden yüzde 100'e tamamlama. En küçük para birimiyle yuvarlama sonrası kalan birimleri küsurat sırasıyla dağıt. Eşit küsuratlarda sabit girdi kimliği sırasını kullan. Mesaj ve ürün paylarının toplamı, dağıtılan tutarı korur.
+- Klaviyo belge kontrolü 8 Aralık 2026. Metric Aggregates zamanı tıklama olayının zamanıdır. Rapor gününü gönderim günüyle eşitleme. Mesaj ve URL kırılımının gerçek hesap yanıtıyla doğrulanması ayrı kabul adımıdır. [Klaviyo Metrics API](https://developers.klaviyo.com/en/reference/metrics) · [Klaviyo Metric Aggregates kılavuzu](https://developers.klaviyo.com/en/docs/using_the_query_metric_aggregates_endpoint)
+
+### CPC, ROAS ve dip toplam
+
+- **CPC = Spend ÷ Click.** **ROAS = Sales ÷ Spend.** Satır ve ara toplam oranlarını uygun yaprak değerlerinin toplamlarından hesapla. Gerekli herhangi bir girdi eksikse, tutarlar aynı para biriminde karşılaştırılamıyorsa veya payda sıfırsa oran boş kalır. Doğrulanmış sıfır pay, pozitif payda ile sıfır sonuç verir.
+- Katalog dışı / Search Sales tutarı iki raporun Sales dip toplamına girer. Bu satırlar eksik Spend ve Click taşıdığı için onları içeren genel CPC ve ROAS boş kalır. Toplamsal metriklerden yalnız gözlenen değerler gösterilir ve kısmi toplamlar korunur. Üst satırlar tekrar eklenmez.
+- `Purchase` satın alma olayı veya sipariş sayısını, `Quantity Ordered` ürün birim adedini temsil eder. Ürün başına doğrulanmış adet, eksik Purchase yerine kullanılmaz. Klaviyo CPC ve ROAS, paydalarında veya paylarında Estimated Spend kullandıkları için tahminidir.
+- [Yerel kabul testi](../tests/eo-06a-conversions-formula-acceptance.test.js) sentetik rapor yapraklarıyla iki görünümde **190 Click, 340,00 TL Spend, 10 Purchase ve 6.044,00 TL Sales** bekler. Genel CPC ve ROAS boştur. Test ayrıca tek tür teslimat, eksik dağıtım, yuvarlama ve gerçek sıfırı kapsar. Bu karar kaydıyla gerçek hesap yanıtı veya rapor entegrasyonu kabulü verilmez.

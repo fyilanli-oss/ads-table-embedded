@@ -814,7 +814,7 @@
       "contracts/a6-eo-f5-product-route-map-v1.json": "cfae8b77fa44f27978db120865852ece9d3ea03cfc83600f7576e71f9d34067b",
       "contracts/a6-eo-f6-effort-risk-comparison-v1.json": "94ead4504333f50bd1379e3f13e4fa68c5f19bf256c5e4006033fa73dc3e9f3e",
       "contracts/a6-eo-f7-go-decision-v1.json": "c3ed10cfca08ebeab27ebd63c17be60e912b36904accce0e2e38ae174f0d4aa9",
-      "contracts/a6-eo-implementation-master-v1.json": "06be9401825781b91bd1ec7d093e686b02aecf3423fd29b5740317c6544ac224",
+      "contracts/a6-eo-implementation-master-v1.json": "84efe7ed7820359f8880f597d2e823cc0be905e35fc78a4b7fb24de74962b6f7",
       "contracts/a6-eo-secret-inventory-recovery-v1.json": "e8a3e0cc74b446507a3e8f79a9338eee28b3cea7e2ccfd5737d77be182ce7299",
       "contracts/a6-ops-local-01-safe-cleanup-v1.json": "30a77abdc5a4ed9bc92bfac8d4c14ac3e96ed2432eecf2110dc227747ea43e83",
       "contracts/a6-ops-shopify-01-isolated-preproduction-v1.json": "a6f76b340227c6bbce22e4c59959e8e8247e99204e8da773f2a55c3282f42e06",
@@ -893,14 +893,14 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "e0f906d0fc23430120a84175b3a0ecfd2696bc7c112143c6a1c11bc8aa2046f3",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "52bfb3fa2add7bc0ab43ca403c05b78dc6a9e963df5b4b1ce4f2ae67b9cbce6e",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
       "contracts/shopify/a6-eo-07-three-surface-ui-product-freeze-v1.json": "015e7946219fb40669514e965681358e1d32b53781447197f9493b47191ddcb1",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "contracts/shopify/shopify-progressive-permissions-release-candidate-v1.json": "204cc1deb525bc47cb14d769d30701cd716fe0db1a56b11be2d083314477adc7",
-      "docs/EXECUTION_PLAN.md": "cd7e926170d22c1a99c25d6557c926248d68ea4d5e91debb34c0890c93cacaf1",
+      "docs/EXECUTION_PLAN.md": "3a70d089a84ccf9aa1c973b32955810b8d07ed81c4bdc08b1a33540214a15302",
       "docs/RAW_SOURCE_CONSTITUTION.md": "8cb806f28d8b4c2ffa39c9d08ba9ff0b210af28fd726d28d3376966b79cf1422",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
       "patches/@react-router__fs-routes@7.18.2.patch": "8db744b341f8258e57f41105d65d493974e6ba6253608c0bba031d46751437f5",
@@ -4950,6 +4950,40 @@
         "tests/shopify-report-dataset-loader.test.js",
         "tools/eo05b-source-dataset-binding-probe.mjs",
         "tools/eo06a-google-conversions-probe.mjs"
+      ]
+    },
+    {
+      "id": "eo06e-zeyrose-provider-acceptance-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "8 Aralık 2026. Ürün sahibi Zey&Rose için beş gerçek sağlayıcı kabul adımının EO-06-E'ye eklenmesini ve şimdilik beklemede tutulmasını istedi."
+      },
+      "rationale": "Zey&Rose gerçek sağlayıcı kabulü için ertelenen beş plan maddesini kaydet. Bu kayıt yalnız belgeleri günceller ve canlı çalışma yetkisi vermez.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "contracts/a6-eo-implementation-master-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "docs/EXECUTION_PLAN.md"
+      ],
+      "tests": [
+        "OAuth constitution guard",
+        "Raw source constitution guard",
+        "tests/a6-docs-01-text-integrity.test.js",
+        "tests/a6-docs-01-turkish-standardization.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
       ]
     }
   ],

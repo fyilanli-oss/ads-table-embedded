@@ -18,6 +18,18 @@ Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarına aktar�
 
 Önceki EO-07-C’nin veri kabul kapsamı bu maddeye taşındı. [Rapor veri kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#sağlayıcı-ürün-ve-cross-sell-verisinin-doğrulanması) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_provider_product_truth_2026_12_02)
 
+#### Zey&Rose gerçek sağlayıcı kabulü
+
+Bu beş iş EO-06-E altında beklemede tutulur.
+
+- [ ] Zey&Rose’da Meta katalogsuz ve Google Search katalogsuz kampanyalarını aç.
+- [ ] Zey&Rose’da Klaviyo kurulumunu tamamla ve Klaviyo kampanyalarını aç.
+- [ ] Zey&Rose Google PMax ve katalogsuz Search kampanyalarının verilerini birlikte çek.
+- [ ] Zey&Rose Meta Advantage+ ve katalogsuz kampanyalarının verilerini birlikte çek.
+- [ ] Zey&Rose Klaviyo verilerini çek.
+
+[Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_zey_and_rose_live_provider_acceptance_2026_12_08)
+
 #### Meta ürün harcaması ve satış alanları, 5 Aralık 2026
 
 **Harcama kuralı.** Meta’nın ürün satırında döndürdüğü harcama önceliklidir. Aynı hesap, reklam, gün ve para birimi için ürünlerdeki gerçek tutarlar korunur. Ürün toplamı reklam toplamının altında kaldığında fark ürüne dağıtılmamış harcama olarak tutulur. Ürün harcaması hiç gelmezse ve ürün gösterimlerinin kapsamı doğrulanmışsa reklam harcaması gösterim payına göre dağıtılabilir ve ürün tutarı tahmini olarak işaretlenir. Tek ürünlü olduğu doğrulanan bir reklamda toplam tutar o ürüne bağlanabilir ve kaynağı reklam toplamı olarak belirtilir. Ürün kırılımı kullanılamıyorsa çok ürünlü reklamın harcaması reklam düzeyinde kalır. Gerçek sıfır, eksik veri ve tahmin ayrı tutulur.

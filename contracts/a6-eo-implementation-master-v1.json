@@ -54,6 +54,22 @@
     },
     "document": "docs/EO_06_V1_REPORT_READ_CONTRACT.md#sağlayıcı-ürün-ve-cross-sell-verisinin-doğrulanması"
   },
+  "eo06e_zey_and_rose_live_provider_acceptance_2026_12_08": {
+    "package": "A6-EO-06-E",
+    "decision_date": "2026-12-08",
+    "acceptance_of": "eo06e_shopify_provider_product_truth_2026_12_02",
+    "store": "Zey&Rose",
+    "status": "deferred",
+    "steps": [
+      "launch_meta_non_catalog_and_google_search_non_catalog_campaigns",
+      "set_up_klaviyo_and_launch_campaigns",
+      "read_google_pmax_and_non_catalog_search_campaign_data_together",
+      "read_meta_advantage_plus_and_non_catalog_campaign_data_together",
+      "read_klaviyo_data"
+    ],
+    "live_operations_authorized": false,
+    "document": "docs/EXECUTION_PLAN.md#zeyrose-gerçek-sağlayıcı-kabulü"
+  },
   "eo07_shopify_reporting_surface_scope_2026_12_02": {
     "package": "A6-EO-07",
     "decision_date": "2026-12-02",

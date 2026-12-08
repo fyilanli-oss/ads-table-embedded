@@ -1,0 +1,202 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.server.js";
+import {projectOtherConversionFacts} from "../app/lib/reporting/meta-klaviyo-conversions.server.js";
+import {projectGoogleConversionFacts} from "../app/lib/reporting/google-product-conversions.server.js";
+import {prepareDatasetWrite} from "../app/lib/database/dataset-storage.server.js";
+import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-projection.server.js";
+import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
+import {projectGoogleProductAndChannelConversionSales, projectGoogleProductConversionSales, rollupGoogleProductConversionSales, rollupGoogleProductConversions} from "../app/lib/reporting/google-product-conversions.server.js";
+import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
+
+async function readProductSales(options = {}) {
+  const fixture = await datasetSourceBindingFixture("google_ads", options);
+  return projectGoogleProductConversionSales(await readStoredDatasetSources(fixture));
+}
+
+test("Shopping Product Purchase and Sales use sold units and cart revenue once", async () => {
+  const rows = await readProductSales({googlePurchase: "8.5", googleRevenueMicros: "12500001", googleProducts: 2});
+  assert.deepEqual(rows.map(row => [
+    row.campaignType, row.channelType, row.channelId, row.productId, row.purchase, row.sales, row.currency,
+  ]), [
+    ["SHOPPING", "ad_group", "20", "product-1", "2", "12.500001", "USD"],
+    ["SHOPPING", "ad_group", "20", "product-2", "2", "12.500001", "USD"],
+  ]);
+});
+
+test("PMax Product sales retain the sold identity and an unresolved Asset Group", async () => {
+  const rows = await readProductSales({googleDailyReport: true, shopifyMapping: "split_sale"});
+  assert.deepEqual(rows.map(row => [
+    row.campaignType, row.channelType, row.channelId, row.productId, row.purchase, row.sales,
+  ]), [
+    ["PERFORMANCE_MAX", null, null, "shopify_US_124_457", "2", "12.5"],
+  ]);
+});
+
+test("A product performance row without a cart sale supplies no purchase or sales observation", async () => {
+  assert.deepEqual(await readProductSales({googleSalesProducts: 0}), []);
+});
+
+test("Two advertised items selling the same product contribute to one Product total", async () => {
+  const rows = await readProductSales({googleProducts: 2, googleSharedSoldProduct: true});
+  assert.deepEqual(rows.map(row => [row.productId, row.purchase, row.sales]), [["product-1", "4", "25"]]);
+});
+
+test("Shopping Channel totals come from Product rows after they consolidate", async () => {
+  const fixture = await datasetSourceBindingFixture("google_ads", {
+    googlePurchase: "8.5", googleRevenueMicros: "12500001", googleProducts: 2, googleSharedSoldProduct: true,
+  });
+  const result = projectGoogleProductAndChannelConversionSales(await readStoredDatasetSources(fixture));
+  assert.deepEqual(result.product.map(row => [row.productId, row.purchase, row.sales, row.spend]), [
+    ["product-1", "4", "25.000002", "1.234567"], ["product-2", null, null, "1.234567"],
+  ]);
+  assert.deepEqual(result.channel.map(row => [row.channelType, row.channelId, row.purchase, row.sales, row.spend, row.roas]), [
+    ["ad_group", "20", "4", "25.000002", "2.469134", "10.125008"],
+  ]);
+});
+
+test("An unresolved PMax sale stays visible in Product and rolls up to the campaign’s unknown Asset Group", async () => {
+  const fixture = await datasetSourceBindingFixture("google_ads", {googleDailyReport: true, shopifyMapping: "split_sale"});
+  const result = projectGoogleProductAndChannelConversionSales(await readStoredDatasetSources(fixture));
+  assert.equal(result.product.length, 2);
+  assert.deepEqual(result.channel.map(row => [row.channelId, row.channelLabel, row.purchase, row.sales, row.spend, row.roas]), [
+    [null, "Asset Group belirsiz", "2", "12.5", "1.234567", null],
+  ]);
+});
+
+test("PMax Channels retain separate currencies and preserve incomplete totals", async () => {
+  const [unresolved] = await readProductSales({googleDailyReport: true, shopifyMapping: "split_sale"});
+  const product = {...unresolved, channelType: "asset_group", channelId: "20"};
+  const channels = rollupGoogleProductConversionSales([
+    product, {...product, productId: "second-product", purchase: "3", sales: null},
+    {...product, currency: "EUR", sales: "8"}, {...product, channelId: "21", sales: "6"},
+    {...product, businessDate: "2026-11-02", sales: "4"}, unresolved,
+    {...product, channelType: "ad_group", channelId: "22"},
+  ]);
+  assert.deepEqual(channels.map(row => [row.channelId, row.businessDate, row.currency, row.purchase, row.sales]), [
+    ["20", "2026-11-01", "USD", "5", null],
+    ["20", "2026-11-01", "EUR", "2", "8"],
+    ["21", "2026-11-01", "USD", "2", "6"],
+    ["20", "2026-11-02", "USD", "2", "4"],
+    [null, "2026-11-01", "USD", "4", "25"],
+  ]);
+});
+
+test("Reviewed PMax membership reaches the Dataset sale and then the Channel total", async () => {
+  const fixture = await datasetSourceBindingFixture("google_ads", {
+    googleDailyReport: true, shopifyMapping: "split_sale", googlePmaxChannel: true,
+  });
+  const bundle = await readStoredDatasetSources(fixture);
+  const businessDate = bundle.scope.window.from;
+  const start = businessDate + "T00:00:00Z", end = "2026-11-02T00:00:00Z";
+  const {workspaceId, generation, connectionId, accountId} = bundle.owner;
+  const scope = {workspace_id: workspaceId, install_generation: Number(generation),
+    connection_id: connectionId, reporting_account_id: accountId};
+  const snapshot = (group, itemId) => ({
+    account_id: accountId, campaign_id: "10", asset_group_id: group, merchant_id: "99",
+    feed_label: "US", language: "en", timezone: "UTC", valid_from: start, valid_to: end,
+    tree_hash: "synthetic-reviewed-tree-" + group,
+    rows: [{customer: {id: accountId}, campaign: {id: "10"}, assetGroup: {id: group},
+      assetGroupListingGroupFilter: {type: "UNIT_INCLUDED", listingSource: "SHOPPING",
+        path: {dimensions: [{productItemId: {value: itemId}}]}}}],
+  });
+  const listingEvidence = {scope, complete: true, timezone: "UTC",
+    businessWindow: {business_date: businessDate, timezone: "UTC", start, end},
+    snapshots: [snapshot("40", "shopify_US_123_456"), snapshot("41", "shopify_US_124_457")]};
+  const review = {owner: bundle.owner, listingEvidence};
+  const options = {reviewedPmaxMembership: review};
+  const projection = projectStoredGoogleDataset(bundle, options);
+  const request = prepareDatasetWrite({owner: bundle.owner, rows: projection.rows, policy: fixture.policy, now: new Date().toISOString()});
+  const storedSale = request.body.rows.find(({table}) => table === "cpd_product_sales_facts").row;
+  const pdPage = bundle.datasets.find(dataset => dataset.dataset === "account_performance").pages
+    .find(page => page.family === "pmax_asset_group_channel_daily");
+  const performancePage = bundle.datasets.find(dataset => dataset.dataset === "product_performance").pages
+    .find(page => page.family === "pmax_product_daily");
+  for (const page of [pdPage, performancePage]) {
+    assert.ok(storedSale.provenance.sources.some(source => source.page_id === page.ref.page_id));
+  }
+  assert.deepEqual([storedSale.native_sold_product_id, storedSale.channel_type, storedSale.channel_id,
+    storedSale.channel_resolution, storedSale.sales_quantity, storedSale.sales_value],
+  ["shopify_US_124_457", "asset_group", "40", "verified", "2", "12.5"]);
+  const storedPerformance = request.body.rows.find(({table}) => table === "cpd_product_performance_facts").row;
+  assert.deepEqual([storedPerformance.native_product_id, storedPerformance.channel_id, storedPerformance.spend_value],
+    ["shopify_US_123_456", "40", "1.234567"]);
+  const report = projectGoogleProductAndChannelConversionSales(bundle, options);
+  assert.deepEqual(report.product.map(row => [row.productId, row.channelId, row.purchase, row.sales, row.spend]), [
+    ["shopify_US_124_457", "40", "2", "12.5", null], ["shopify_US_123_456", "40", null, null, "1.234567"],
+  ]);
+  assert.deepEqual(report.channel.map(row => [row.channelId, row.purchase, row.sales, row.spend, row.roas]),
+    [["40", "2", "12.5", "1.234567", "10.125007"]]);
+
+  for (const candidate of [
+    undefined,
+    {...review, owner: {...review.owner, selectionEpoch: "99"}},
+    {...review, listingEvidence: {...listingEvidence, complete: false}},
+    {...review, listingEvidence: {...listingEvidence, snapshots: [
+      snapshot("40", "shopify_US_123_456"), snapshot("41", "shopify_US_123_456"),
+    ]}},
+    {...review, listingEvidence: {...listingEvidence, snapshots: [
+      {...listingEvidence.snapshots[0], valid_to: businessDate + "T12:00:00Z"},
+    ]}},
+  ]) {
+    const unresolved = projectGoogleProductAndChannelConversionSales(bundle, {reviewedPmaxMembership: candidate});
+    assert.deepEqual(unresolved.channel.map(row => [row.channelId, row.channelLabel, row.purchase, row.sales, row.spend, row.roas]), [
+      [null, "Asset Group belirsiz", "2", "12.5", "1.234567", null],
+    ]);
+    assert.deepEqual(unresolved.product.map(row => [row.productId, row.channelId, row.purchase, row.sales, row.spend]), [
+      ["shopify_US_124_457", null, "2", "12.5", null], ["shopify_US_123_456", null, null, null, "1.234567"],
+    ]);
+  }
+  assert.equal(fixture.writes.length, 0);
+});
+
+test("Known and unknown PMax groups preserve the campaign totals without mixing scope", async () => {
+  const [unresolved] = await readProductSales({googleDailyReport: true, shopifyMapping: "split_sale"});
+  const known = {...unresolved, channelType: "asset_group", channelId: "40"};
+  const report = rollupGoogleProductConversions({
+    sales: [
+      {...known, purchase: "3", sales: "90"}, {...unresolved, purchase: "1", sales: "12"},
+      {...unresolved, productId: "another-product", purchase: "1", sales: "18"},
+      {...known, currency: "EUR", purchase: "2", sales: "30"},
+    ],
+    spend: [
+      {...known, spend: "30"}, {...unresolved, spend: "10"}, {...known, currency: "EUR", spend: "10"},
+    ],
+  });
+  assert.deepEqual(report.map(row => [row.channelId, row.channelLabel, row.currency, row.purchase, row.sales, row.spend, row.roas]), [
+    ["40", null, "USD", "3", "90", "30", null],
+    [null, "Asset Group belirsiz", "USD", "2", "30", "10", null],
+    ["40", null, "EUR", "2", "30", "10", "3"],
+  ]);
+});
+
+test("Catalog-free Meta and Search withhold traffic and purchases but retain one Sales leaf", () => {
+  const fact = {table_name: "pd_facts", business_date: "2026-12-01", root_entity_id: "campaign",
+    root_entity_name: "Video", channel_type: "ad_group", channel_id: "channel", source_currency: "USD",
+    source_timezone: "UTC", source_completeness: "complete", sales_quantity: "2", sales_value: "90",
+    ad_click: "12", spend_value: "40"};
+  const google = projectGoogleConversionFacts([{...fact, campaign_type: "SEARCH"}]);
+  const meta = projectOtherConversionFacts("meta", [{...fact, platform: "meta", channel_type: "ad"}]);
+  for (const report of [google, meta]) {
+    const result = summarizeConversions(report.product, report.channel);
+    assert.deepEqual(result.totals.product, result.totals.channel);
+    assert.deepEqual(result.channel[0].products.map(row => [row.product, row.sales]), [["Unknown", "90"]]);
+    assert.deepEqual(result.totals.product[0],
+      {currency: "USD", sales: "90", click: null, spend: null, purchase: null, quantityOrdered: null, cpc: null, roas: null});
+  }
+});
+
+test("incomplete product source preserves known subtotals without inventing a complete ROAS", () => {
+  const resolved = {platform: "meta", businessDate: "2026-12-01", campaignType: "CATALOG", campaignId: "a",
+    channelType: "ad", channelId: "x", currency: "USD", sourceTimezone: "UTC"};
+  const product = [
+    {...resolved, productId: "A", click: "10", spend: "100", purchase: "1", sales: "300"},
+    {...resolved, productId: "B", click: null, spend: null, purchase: null, sales: "200"},
+  ];
+  const channel = [{...resolved, click: null, spend: null, purchase: null, sales: "500", cpc: null, roas: null}];
+  const result = summarizeConversions(product, channel);
+  assert.deepEqual(result.totals.product, result.totals.channel);
+  assert.equal(result.channel[0].spend, "100");
+  assert.equal(result.channel[0].sales, "500");
+  assert.equal(result.totals.channel[0].roas, null);
+});

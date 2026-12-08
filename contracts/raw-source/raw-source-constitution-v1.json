@@ -640,7 +640,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "5973a1d145fcc499f7e84386e16c7d948d36c23c814a7295a75f5c1bcb7a3f3f",
+      "app/lib/providers/stored-dataset-projection.server.js": "4403a84be598fb7890703797c5d296590925d71144f635eab39d429a7ef78f77",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "9966f1b329f9a73cc900fad92aa893cbd4b5e5af4d363564f2862cc520eee244",
       "app/lib/providers/stored-meta-dataset.server.js": "00f7e136c20ede4b1f67e949a6e65282bd69dce0d82eb14f62c08cc14d7c2480",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -807,7 +807,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "a7b0c8c761a655c42a252ca8379f228e41b4c6b2e67e67ab1ad4748f6f4ca31d",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "da69900024cd383330beb4770361316251695b2f4f6e987c68e2b00e5bbb4da2",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -879,7 +879,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "cf8c160b23732e65865b6d73493612ddf1418bc6be9c61a5a8f4606b86a769d1",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "10e9412fe3fe5368cc4a24febefc83c470d48e59debaafb6a84734ecf36706af",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1109,13 +1109,12 @@
       "tests/eo-05a-refresh-work-repository.test.js": "c9c723f2b1799aa702924dcfb4fa826996009cdf101768a41fb6f3259e64ada9",
       "tests/eo-05a-refresh-work-stops.test.js": "58a010e6fd6a1812f2f48492f78bfc38a6cfbc0312402dcd1974cad0d87e655f",
       "tests/eo-05a-shared-quota.test.js": "4f0dbc974dd882b3317fbc537bb6d8dc4309eb2bd9546a34b93ff223210ba03e",
-      "tests/eo-06a-conversions-formula-acceptance.test.js": "d862cd181bb66fc1a1f97232bcac763de2ef9839796ed4f61f99a195eeee3d2f",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
-      "tests/fixtures/dataset-source-binding-fixture.js": "823ffcc042e0318dfa6723a003a4cc67d168849bff6cb1615c5274677fd26e53",
+      "tests/fixtures/dataset-source-binding-fixture.js": "14409ab2620942f4fc7b0c7f63bc48b8e6c3e9d27b0913f3efbfe16043b3231a",
       "tests/fixtures/dataset-storage-fixture.js": "33592e181bc429d3032548b6b27fff70f802323699ca1d9dfcd2d3606e33761e",
       "tests/fixtures/eo05-klaviyo-bulk-writer-378.sql": "9f91643d8c11d61318bf108dc81f217f348d404b218e0f749c360bcfeb513659",
       "tests/fixtures/google-acceptance-fixture.js": "e7bf9aa5faf8094f87366f197bfdbbf0ca65f13e9c7909be0473d96c6460cf2c",
@@ -1218,7 +1217,7 @@
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
       "tests/permission-settings.test.js": "5a53c68e019cfd23042a0b29e7062deee495f8faafec5df24e0283f9e38e481f",
       "tests/permission-setup-selection.test.js": "c767fed7b7dc4c51fb3a96bba1a8d95162d2e6db873cac0a779401e5f745b132",
-      "tests/pre23-oauth-route-dependency-compatibility.test.js": "a38b2221a9e1cb20a600cecbe5e8a1529bb6ba2c9a1b215a15b12db290890364",
+      "tests/pre23-oauth-route-dependency-compatibility.test.js": "76520658c6d8bbe0726326746760a56dff00e21045e24a01dd8f0712819f6884",
       "tests/queue-observer-canary.test.js": "baa8ab2bf40c5e51470c7e12626c99061f3dc68e5f527a1efd9b01888ce8b51b",
       "tests/raw-fixture-calendar-permission.test.js": "352a2467a5f724d13e08dd873d3c397521bbd301be9e1f2cc9fbbedb2d54f9e6",
       "tests/raw-source-constitution.test.js": "d90035e96f45ae5daec7c2beb13db25d44ce0aa00a80864a9215b2b2f5cb4c02",
@@ -1373,7 +1372,18 @@
       "tests/shopify-reread-report-delivery.test.js": "f84420b5bc4bd5b3745e6cf83afd23f5f796e4aa191634030d338f29fee541df",
       "app/lib/reporting/shopify-initial-report-schema.server.js": "45273180c41bb3879bc74271d6531776222e7d6670b588dfd2900ff209e92775",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
-      "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307"
+      "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
+      "app/lib/reporting/google-product-conversions.server.js": "9e75a19b63c617b3f13b8b3b6668ffb023c7351c8c0f4ad666f66a6f1eb91b9e",
+      "tests/eo-06a-conversions-formula-acceptance.test.js": "d862cd181bb66fc1a1f97232bcac763de2ef9839796ed4f61f99a195eeee3d2f",
+      "tests/eo-06a-google-product-conversions.test.js": "ef2110ba49c9bf0b8bea79195de0cbcb257654d364502ad24d42c9eb4c530430",
+      "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
+      "app/lib/reporting/google-conversions-request.server.js": "85b9aeb046ef23bd9731dd92160a9b1a7c21eb69c3af2b87c94ab9fd75b7840f",
+      "app/routes/api.reports.conversions.google.ts": "ab7483062b51817ab4caeeef9d65f093b94a5bf9ab61282e584de96df1b8b4ce",
+      "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql": "c13294f2fb896dd724fd7ef032b23e3cb3caf746c6b81ddabc50fb0826f5b20f",
+      "tools/eo06a-google-conversions-probe.mjs": "1ba826ba2863171dd61f102040c77ccfeaae538a1ae4b682c5661cc412c3ea90",
+      "app/lib/reporting/conversion-metrics.server.js": "96119f15b6110804b7733d8d14f2d4273aebc4f24f4913affe030be155251562",
+      "app/lib/reporting/meta-klaviyo-conversions.server.js": "c74ea12ae2d54175aeac082d308792c99be62469bda31c108a058e773a5fdf1c",
+      "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42"
     }
   },
   "revisions": [
@@ -4721,11 +4731,116 @@
       ]
     },
     {
+      "id": "eo06a-google-product-conversion-sales-2026-12-07",
+      "date": "2026-12-07",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 7 December 2026 the AdsTable owner approved binding the existing PMax and Shopping Product Conversions metrics from the Dataset: sales_quantity to Purchase and sales_value to Sales, ahead of Channel rollups. The owner then asked to continue after the completed Product step, following the stated plan to roll up Purchase and Sales to verified Channels. The owner confirmed the existing reviewed PMax product-to-Asset Group link should be carried to the Dataset and asked to proceed, then explicitly redirected the work to that existing path. The owner requested that Spend accompany the existing Product-to-Channel work. The owner expressly approved keeping unmatched PMax Product values in a per-campaign Unknown Asset Group Channel row, with ROAS only for comparable verified sales and spend. The owner approved starting with Google after agreeing to connect Search, Shopping and PMax Product and Channel to the Conversions reader. The owner expressly approved adding Meta catalog and Klaviyo to the common report before reviewing Spend and ROAS formulas. On 8 December 2026 the owner requested connecting the agreed Product and Channel Conversions formulas and displaying \"Gerçek veri kabulü bekliyor\" for Klaviyo while the live-data check remains open."
+      },
+      "rationale": "Read verified Google Dataset projections, preserve the sold-product report grain, and expose exact cart-data sold units and revenue for Product Conversions. Roll up the Product metrics for confirmed Shopping Ad Groups or PMax Asset Groups without mixing currency, day, or campaign. Unresolved Product rows remain available at Product level. Missing component data stays unknown. No raw query, OAuth, public report endpoint, or Shopify delivery changes. Bind the existing PMax resolver to the Dataset sale projection in isolated replay. Confirm exact Asset Group membership using reviewed same-day owner-scoped synthetic evidence and the authenticated Product, sale and Asset Group records. No new query, historical continuity inference, scheduled writer, public report endpoint or Shopify delivery. Carry the currently requested product performance Spend using the same reviewed membership, and roll it up from advertised-product rows independently of sold-product quantities and revenue. No cost allocation or live write. Include unresolved PMax purchases, sales and spend once at the campaign/day/currency/timezone grain under Asset Group belirsiz. The unresolved row is a report rollup only. Withhold ROAS if unresolved PMax amounts prevent complete Channel scope. Read retained, consumed Google Dataset facts behind the existing verified Shopify session and selected-account authority, and serve one read-only route with daily Product and Channel output. The private SQL function is scoped to the current installation and account. Schema preparation and tests are local, with no change to OAuth, provider reads, live database, or publish flows. Use the same private read for eligible Meta and the single connected Klaviyo account. Meta product totals can be compared to complete ad facts. Klaviyo uses Placed Order at Channel and Ordered Product at Product. No estimated spend allocation, cross-sell, Shopify delivery or live changes. Extend this unmerged report-reader revision with CPC and ROAS coverage, Sales-only Search and Meta without verified catalog evidence, exact Product/Channel rollups and a separate Quantity Ordered value. Read existing Klaviyo day-effective spend estimates and allocate once across observed Campaign and Flow deliveries. Retain the message share on Unknown pending verified URL clicks. Preserve the existing read authority and grants. No new provider call, live database write or Shopify delivery.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "official_checked_at": "2026-12-07",
+      "official_sources": [
+        "https://developers.google.com/google-ads/api/fields/v26/cart_data_sales_view",
+        "https://developers.google.com/google-ads/api/fields/v25/cart_data_sales_view",
+        "https://developers.google.com/google-ads/api/fields/v25/asset_group_listing_group_filter",
+        "https://supabase.com/docs/guides/deployment/database-migrations",
+        "https://www.postgresql.org/docs/current/sql-createfunction.html"
+      ],
+      "tests": [
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tests/dataset-source-binding.test.js",
+        "tests/eo-04c-google-reporting-runtime.test.js",
+        "tests/google-pmax-source-links.test.js",
+        "tests/google-pmax-history.test.js",
+        "tests/pd-cpd-query-standard.test.js",
+        "tools/eo06a-google-conversions-probe.mjs",
+        "tests/pre23-oauth-route-dependency-compatibility.test.js",
+        "tests/a6-tech-01-f01-migration-lineage.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "app/lib/providers/stored-dataset-projection.server.js",
+        "app/lib/reporting/conversion-metrics.server.js",
+        "app/lib/reporting/google-conversions-request.server.d.ts",
+        "app/lib/reporting/google-conversions-request.server.js",
+        "app/lib/reporting/google-product-conversions.server.js",
+        "app/lib/reporting/meta-klaviyo-conversions.server.js",
+        "app/routes/api.reports.conversions.all.ts",
+        "app/routes/api.reports.conversions.google.ts",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql",
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tests/fixtures/dataset-source-binding-fixture.js",
+        "tests/pre23-oauth-route-dependency-compatibility.test.js",
+        "tools/eo06a-google-conversions-probe.mjs"
+      ],
+      "formula_review": {
+        "date": "2026-12-08",
+        "official_sources": [
+          "https://www.postgresql.org/docs/17/queries-union.html",
+          "https://supabase.com/docs/guides/deployment/database-migrations"
+        ],
+        "pending": "Klaviyo message-and-URL live data acceptance"
+      }
+    },
+    {
+      "id": "eo06a-conversions-live-approval-record-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner chat 2026-12-08: after confirming that Conversions and Contribution share the AdsTable environment, the owner replied 'Tamam oanylıyorum devam edelim' to applying only version 20261207170403 on the shared database. After the prepared-only lineage was identified, the owner replied 'Onaylıyorum Codex' to preparing the separate draft PR for this exact approval record."
+      },
+      "rationale": "Record the separately approved exact Conversions migration version and target project, preflight and post-application checks. The draft changes no SQL or runtime behavior and performs no live database operation.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tools/check-migration-lineage.mjs",
+        "tools/check-oauth-constitution.mjs",
+        "tools/check-raw-source-constitution.mjs",
+        "tests/a6-tech-01-f01-migration-lineage.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-08",
+      "official_sources": [
+        "https://supabase.com/docs/reference/cli/supabase-db-push",
+        "https://supabase.com/docs/reference/api/v1-apply-a-migration",
+        "https://supabase.com/docs/reference/api/v1-list-migration-history"
+      ],
+      "changed_paths": [
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json"
+      ]
+    },
+    {
       "id": "eo06a-conversions-formula-acceptance-2026-12-08",
       "date": "2026-12-08",
       "owner_approval": {
         "explicit": true,
-        "source": "On 8 December 2026 the AdsTable owner replied \"Onaylıyorum Codex\" to registering only the EO-06-A synthetic acceptance test in the raw-source machine contract and verifying CI for PR #457."
+        "source": "On 8 December 2026 the AdsTable owner replied \"Onaylıyorum Codex\" to registering only the EO-06-A synthetic acceptance test in the raw-source machine contract and verifying CI for PR #457. The owner subsequently replied \"Tamam onaylıyorum\" to reconciling PR #457 with current main and rerunning CI, with merge subject to separate approval."
       },
       "rationale": "Register the existing test-only acceptance example for Klaviyo Estimated Spend allocation, Product and Channel total parity, Sales-only rows for Meta non-catalog and Google Search, and CPC/ROAS completeness. The fixtures are synthetic report inputs and exercise no source capture, OAuth, or runtime behavior.",
       "scope": {

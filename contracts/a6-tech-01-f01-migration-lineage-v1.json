@@ -1236,6 +1236,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261207170403",
+      "name": "eo06a_google_conversions_read",
+      "file": "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql",
+      "created_with": "supabase@2.121.0 migration new eo06a_google_conversions_read",
+      "repository_sql_sha256": "66e40f49e03fa43643d1581c28adebe89693eb096cb1db21671a96f4a1501737",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [
@@ -1276,6 +1286,47 @@
       "official_checked_at": "2026-11-25",
       "official_sources": [
         "https://supabase.com/docs/guides/deployment/database-migrations",
+        "https://supabase.com/docs/reference/api/v1-apply-a-migration",
+        "https://supabase.com/docs/reference/api/v1-list-migration-history"
+      ]
+    },
+    {
+      "id": "eo06a-conversions-live-approval-record-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner chat 2026-12-08: after confirming that Conversions and Contribution share the AdsTable environment, the owner replied 'Tamam oanylıyorum devam edelim' to applying only version 20261207170403 on the shared database. After the prepared-only lineage was identified, the owner replied 'Onaylıyorum Codex' to preparing the separate draft PR for this exact approval record."
+      },
+      "project_name": "ads-table-embedded",
+      "project_ref": "podpwkrpmjiksskxhwsu",
+      "version": "20261207170403",
+      "name": "eo06a_google_conversions_read",
+      "file": "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql",
+      "repository_sql_sha256": "66e40f49e03fa43643d1581c28adebe89693eb096cb1db21671a96f4a1501737",
+      "source_commit": "494a2af53746a375de83264a971fef422896e6c1",
+      "applied": false,
+      "takes_effect": "After this approval record is reviewed, passes required CI, and is merged with separate owner approval. For this exact target, version and hash only, this record supersedes the prepared entry's live-application restriction. The prepared entry remains the replay classification.",
+      "preflight": [
+        "Confirm the exact main SQL hash and target project ref. Check the migration history and exact Conversions function signature for absence.",
+        "Verify adstable_owner, adstable_runtime, the provider-account authority function, required relation columns and effective privileges. The refresh roles are optional.",
+        "Use a version-preserving scoped migration path. A dry run must list only 20261207170403. Stop if any additional SQL is pending, the history differs, or the version cannot be preserved."
+      ],
+      "post_apply": [
+        "Confirm a single new migration history entry with the exact version and name.",
+        "Read back analytics.read_conversions_facts(uuid,bigint,bigint,date,date,text), its definition, owner, stable volatility, SECURITY DEFINER, fixed search path and grants. Confirm EXECUTE for adstable_runtime and its absence for PUBLIC, anon, authenticated, service_role and the optional refresh roles.",
+        "Check rejection of an invalid range and an unbound synthetic scope without reading customer report rows. Record the observed result separately."
+      ],
+      "stop_condition": "On the first provider error or an ambiguous response, stop. No retry, alternate route or ledger repair without separate explicit owner approval.",
+      "scope": {
+        "other_migrations": false,
+        "history_repair": false,
+        "runtime_deploy": false,
+        "oauth_or_provider_mutation": false,
+        "customer_data_write": false
+      },
+      "official_checked_at": "2026-12-08",
+      "official_sources": [
+        "https://supabase.com/docs/reference/cli/supabase-db-push",
         "https://supabase.com/docs/reference/api/v1-apply-a-migration",
         "https://supabase.com/docs/reference/api/v1-list-migration-history"
       ]

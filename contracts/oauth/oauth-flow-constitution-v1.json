@@ -1854,7 +1854,7 @@
       "tools/eo05c-maturity-probe.mjs": "e66c2379b2f6781bb4b1ac2207bfe73edeb9ce5c1c01cb8cc7bde06f69fe5b47",
       "tools/eo05d-reconciliation-probe.mjs": "cfa524d612e31a13ec495f884c65110df1386cc068c9d5101e2ffcb8038d6476",
       "tools/eo05e-observability-probe.mjs": "f9aad28c4b2c062915f18dc2d000680e33afe6ca8de9714f59cccb881a291273",
-      "tools/eo06a-google-conversions-probe.mjs": "bdc625b4b8fef8122c034488be2e9d40bb3659e2351b5e412454bc8e4f686829",
+      "tools/eo06a-google-conversions-probe.mjs": "318e906372bd518ecc69c26c48a4ff9bf73b95f4bfc3adc338395ce46dfa86db",
       "tools/eo06b-report-sales-compare-probe.mjs": "b2d9a9162bb383c6eddebc949bfb85e09f8e6af9fe585ac4d65b60b1f5e740d1",
       "tools/eo06e-compare-reread-proof.mjs": "b3b51866f6e12516173900be2d11ac0b297d3301e03772d1395d28f475911c5b",
       "tools/f01-database-replay.mjs": "b23e14a8236a2ea276b15b2a016996082a4078ef401d9ed92139f5055cd36a2a",
@@ -6592,6 +6592,44 @@
         "tests/meta-raw-datasets-permission.test.js",
         "tools/eo05b-source-dataset-binding-probe.mjs",
         "tools/eo06a-google-conversions-probe.mjs"
+      ]
+    },
+    {
+      "id": "eo06a-sales-after-spend-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "8 Aralık 2026. Ürün sahibi Sales After Spend metriğini Product ve Channel Conversions grafiklerine ve tablolarına eklemeyi, tabloda Sales ile ROAS arasına koymayı ve Spend eksikse boş bırakmayı açıkça istedi."
+      },
+      "rationale": "Hesabı mevcut Conversions okuma çıktısında yap ve Product/Channel tabloları için metrik sırası ile gün ve para birimine göre grafik verisini yayın adımından önce hazırla. Bu revizyon yalnız rapor okuma koduna aittir.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tools/eo06a-google-conversions-probe.mjs"
+      ],
+      "tests": [
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tests/eo-06a-conversions-formula-acceptance.test.js",
+        "tools/eo06a-google-conversions-probe.mjs",
+        "OAuth constitution guard",
+        "Raw source constitution guard"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-08",
+      "official_sources": [
+        "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
+        "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
       ]
     }
   ],

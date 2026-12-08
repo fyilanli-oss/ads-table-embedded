@@ -77,7 +77,8 @@ export async function handleGoogleConversionsRequest(request, {authenticateAdmin
     }
     const view = combinedFacts(result.rows[0]);
     if (includeAllProviders) return json({version: "conversions-v1", ...range, ...view});
-    return json({version: "google-conversions-v1", ...range, product: view.product, channel: view.channel, totals: view.totals});
+    const {product, channel, totals, metricColumns, charts} = view;
+    return json({version: "google-conversions-v1", ...range, product, channel, totals, metricColumns, charts});
   } catch (error) {
     if (error instanceof Response) {
       const headers = new Headers(error.headers);

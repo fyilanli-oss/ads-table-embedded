@@ -1,8 +1,9 @@
 import {emptyDatasetStorageRow, datasetMetricNames, DATASET_EXTENSION_VERSION, datasetNativeKey} from "../database/dataset-storage.server.js";
+import {recordDatasetCatalogEvidence} from "../database/dataset-catalog-evidence.server.js";
 import {isStoredDatasetSource} from "../database/dataset-source-reader.server.js";
 import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
 import {sourceText, sourceDecimal, addSourceDecimals, positiveSourceDecimal, sourceScalar} from "../database/dataset-source-values.server.js";
-import {classifyGoogleCartDataRole, buildGoogleReportingQueries, GOOGLE_REPORTING_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "./google-reporting.server.js";
+import {GOOGLE_CATALOG_USAGE_FAMILY, buildGoogleCatalogUsageQuery, classifyGoogleCartDataRole, buildGoogleReportingQueries, GOOGLE_REPORTING_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "./google-reporting.server.js";
 import {buildGooglePmaxSourceLinks} from "./google-pmax-source-links.server.js";
 import {klaviyoBusinessDayTimeframe} from "./klaviyo-reporting.server.js";
 
@@ -36,10 +37,12 @@ function fields(record) {
   return out;
 }
 export {fields as storedFieldMap};
-function googleRecords(dataset, families, day, account) {
-  const query = buildGoogleReportingQueries({dateWindow: {start: day, end: day}}), found = new Set(), result = [];
+function googleRecords(dataset, families, day, account, allowCatalogUsage = false) {
+  const window = {start: day, end: day};
+  const query = {...buildGoogleReportingQueries({dateWindow: window}), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(window)};
+  const found = new Set(), result = [];
   for (const page of dataset.pages) {
-    if (!families.includes(page.family)) fail("FAMILY_INVALID");
+    if (!families.includes(page.family) && !(allowCatalogUsage && page.family === GOOGLE_CATALOG_USAGE_FAMILY)) fail("FAMILY_INVALID");
     found.add(page.family);
     if (page.payload.query !== query[page.family] || !Array.isArray(page.payload.selectedFields)
       || page.payload.selectedFields.join() !== /^SELECT\s+([\s\S]+?)\s+FROM\s/i.exec(query[page.family])[1].split(",").map(x => x.trim()).join()) fail("QUERY_CHANGED");
@@ -119,10 +122,40 @@ function reviewedPmaxProductLinks(bundle, account, accountRows, productRows, rev
   return links;
 }
 
+function addGoogleNonCatalogEvidence(account, accountRows, groups, day) {
+  const pages = account.pages.filter(page => page.family === GOOGLE_CATALOG_USAGE_FAMILY);
+  if (!pages.length || account.receipt.sourceState !== "complete"
+    || pages.some((page, index) => page.payload.ordinal !== index || page.payload.hasNextPage !== (index < pages.length - 1))) return;
+  const byCampaign = new Map();
+  for (const item of accountRows.filter(item => item.family === GOOGLE_CATALOG_USAGE_FAMILY)) {
+    const key = get(item.f, "campaign.id");
+    if (!byCampaign.has(key)) byCampaign.set(key, []);
+    byCampaign.get(key).push(item);
+  }
+  const ads = new Map();
+  for (const {row, base} of groups.values()) {
+    if (row.campaign_type !== "SEARCH") continue;
+    if (!ads.has(row.root_entity_id)) ads.set(row.root_entity_id, []);
+    ads.get(row.root_entity_id).push({row, base});
+  }
+  for (const [campaign, members] of ads) {
+    const observations = byCampaign.get(campaign);
+    if (observations?.length !== 1 || members.some(({row, base}) =>
+      !base || row.source_completeness !== "complete" || row.impression === null)) continue;
+    const [{f, page}] = observations;
+    if (f["campaign.advertising_channel_type"] !== "SEARCH" || f["segments.date"] !== day
+      || f["segments.ad_using_product_data"] !== false) continue;
+    const total = sourceDecimal(f["metrics.impressions"]);
+    const expected = members.reduce((sum, {row}) => addSourceDecimals(sum, row.impression), "0");
+    if (!positiveSourceDecimal(total) || total !== expected) continue;
+    for (const {row} of members) recordDatasetCatalogEvidence(row, "google_ads", "google_ad_product_data", page.ref, false);
+  }
+}
+
 function googleSource(bundle, reviewedPmaxMembership) {
   const account = bundle.datasets.find(d => d.dataset === "account_performance"), products = bundle.datasets.find(d => d.dataset === "product_performance");
   if (!account || !products) fail("DATASET_MISSING");
-  const day = bundle.scope.window.from, accountRows = googleRecords(account, GOOGLE_REPORTING_QUERY_FAMILIES.slice(0, 9), day, bundle.owner.accountId);
+  const day = bundle.scope.window.from, accountRows = googleRecords(account, GOOGLE_REPORTING_QUERY_FAMILIES.slice(0, 9), day, bundle.owner.accountId, true);
   const reportPlan = products.read?.reportPlan;
   if (reportPlan !== undefined && reportPlan !== GOOGLE_DAILY_PRODUCT_REPORT_PLAN) fail("GOOGLE_REPORT_PLAN_INVALID");
   const productFamilies = reportPlan === GOOGLE_DAILY_PRODUCT_REPORT_PLAN ? GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES : GOOGLE_REPORTING_QUERY_FAMILIES.slice(9);
@@ -154,6 +187,11 @@ function googleSource(bundle, reviewedPmaxMembership) {
       if (g.base !== null && g.base !== fingerprint) fail("DUPLICATE_CONFLICT");
       if (g.base !== null) continue;
       g.base = fingerprint;
+      const merchantId = get(item.f, "campaign.shopping_setting.merchant_id", true);
+      if (item.family === "pmax_asset_group_channel_daily" && r.source_completeness === "complete"
+        && /^[1-9][0-9]{0,18}$/.test(merchantId ?? "")) {
+        recordDatasetCatalogEvidence(r, "google_ads", "google_campaign_feed", item.page.ref);
+      }
       metric(r, "impression", sourceDecimal(item.f["metrics.impressions"])); metric(r, "ad_click", sourceDecimal(item.f["metrics.clicks"]));
       metric(r, "spend_value", sourceDecimal(item.f["metrics.cost_micros"], {micros: true}));
     } else {
@@ -167,6 +205,7 @@ function googleSource(bundle, reviewedPmaxMembership) {
       }
     }
   }
+  addGoogleNonCatalogEvidence(account, accountRows, groups, day);
   for (const g of groups.values()) output.push({table: "pd_facts", row: g.row});
   const pmaxLinks = products.receipt.sourceState === "complete"
     ? reviewedPmaxProductLinks(bundle, account, accountRows, productRows, reviewedPmaxMembership) : new Map();
@@ -193,6 +232,10 @@ function googleSource(bundle, reviewedPmaxMembership) {
     if (pmaxLink) Object.assign(r, {channel_type: "asset_group", channel_id: pmaxLink.channelId, channel_resolution: "verified"});
     if (performance) {
       r.native_product_id = native.product_id;
+      if (r.source_completeness === "complete" && /^[1-9][0-9]{0,18}$/.test(native.merchant_id)
+        && positiveSourceDecimal(f["metrics.impressions"])) {
+        recordDatasetCatalogEvidence(r, "google_ads", "google_product_delivery", item.page.ref);
+      }
       metric(r, "impression", sourceDecimal(f["metrics.impressions"])); metric(r, "click", sourceDecimal(f["metrics.clicks"]));
       metric(r, "spend_value", sourceDecimal(f["metrics.cost_micros"], {micros: true}));
     } else {

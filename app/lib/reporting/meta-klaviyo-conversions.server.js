@@ -1,3 +1,4 @@
+import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
 import {addReportRow, channelIdentity, mergeSalesAndSpend, reportCpc, reportRoas, sumConversionMetrics, unknownProduct} from "./conversion-metrics.server.js";
 
@@ -40,18 +41,25 @@ function projectMeta(facts) {
     addReportRow(adSales, identity, row.root_entity_name, values);
     addReportRow(sales, {...identity, productId: row.native_sold_product_id}, row.root_entity_name, values);
   }
-  const unknown = [...ads].filter(([key]) => !catalog.has(key)).map(([, ad]) =>
-    unknownProduct({...dimensions(ad), campaign: ad.root_entity_name, sales: salesFrom(ad).sales}));
-  const knownProducts = mergeSalesAndSpend(sales, spend).map(row => ({
-    ...row, cpc: reportCpc(row.click, row.spend), roas: reportRoas(row.sales, row.spend),
+  const catalogUsage = new Map([...ads].map(([key, ad]) => [
+    key, reportCatalogUsage("meta", ad.catalog_evidence, ad.business_date, catalog.has(key)),
+  ]));
+  const unknown = [...ads].filter(([key]) => catalogUsage.get(key) !== "catalog" || !catalog.has(key))
+    .map(([key, ad]) => ({
+      ...unknownProduct({...dimensions(ad), campaign: ad.root_entity_name, sales: salesFrom(ad).sales}),
+      catalogUsage: catalogUsage.get(key),
+    }));
+  const withProductEvidence = row => catalogUsage.get(JSON.stringify(channelIdentity(row))) !== "unknown";
+  const knownProducts = mergeSalesAndSpend(sales, spend).filter(withProductEvidence).map(row => ({
+    ...row, catalogUsage: "catalog", cpc: reportCpc(row.click, row.spend), roas: reportRoas(row.sales, row.spend),
   }));
-  const knownChannels = mergeSalesAndSpend(adSales, catalog).map(row => {
+  const knownChannels = mergeSalesAndSpend(adSales, catalog).filter(withProductEvidence).map(row => {
       const ad = ads.get(JSON.stringify(channelIdentity(row)));
       const complete = ad?.source_completeness === "complete" && row.purchase !== null && row.sales !== null && row.spend !== null
         && row.purchase === sourceDecimal(ad.sales_quantity) && row.sales === sourceDecimal(ad.sales_value) && row.spend === sourceDecimal(ad.spend_value);
       const matchingClicks = ad?.source_completeness === "complete" && row.click !== null
         && row.click === sourceDecimal(ad.ad_click) && row.spend !== null && row.spend === sourceDecimal(ad.spend_value);
-      return {...row, coverage: complete ? "matched_ad_totals" : "observed_products",
+      return {...row, catalogUsage: "catalog", coverage: complete ? "matched_ad_totals" : "observed_products",
         cpc: matchingClicks ? reportCpc(row.click, row.spend) : null, roas: complete ? reportRoas(row.sales, row.spend) : null};
   });
   return {product: [...knownProducts, ...unknown], channel: [...knownChannels, ...unknown]};

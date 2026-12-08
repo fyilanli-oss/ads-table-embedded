@@ -32,12 +32,17 @@ export function createShopifyReportDatasetLoader({database, projectReport, now =
     if (publication?.publicationKey !== receipt.digest || publication.businessDate !== receipt.businessDate
       || publication.provider !== owner.provider || publication.accountId !== owner.accountId
       || !receipt.batchIds.includes(publication.sourceBatchId)
-      || !Array.isArray(publication.sales) || !Array.isArray(publication.placements)) {
+      || !Array.isArray(publication.sales) || !Array.isArray(publication.placements)
+      || (publication.channelSales !== undefined && !Array.isArray(publication.channelSales))) {
       throw new Error("SHOPIFY_REPORT_DATASET_READ_INVALID");
     }
 
-    if (publication.sales.some(sale => sale.sourceCompleteness !== "complete" || sale.soldMappingMissing === true
-      || sale.advertisedMappingMissing === true)) return null;
+    const salesOnlyChannels = new Set((publication.channelSales ?? []).map(sale =>
+      JSON.stringify([sale.campaignType, sale.campaignId, sale.channelType, sale.channelId])));
+    if (publication.sales.some(sale => !salesOnlyChannels.has(
+      JSON.stringify([sale.campaignType, sale.campaignId, sale.channelType, sale.channelId]))
+      && (sale.sourceCompleteness !== "complete" || sale.soldMappingMissing === true
+        || sale.advertisedMappingMissing === true))) return null;
     const report = await projectReport(publication);
     stop();
     if (report?.coverage !== "complete") return null;

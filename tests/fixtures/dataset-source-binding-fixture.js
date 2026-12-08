@@ -4,8 +4,9 @@ import {sourceStoreFixture} from "./source-store-fixture.js";
 import {datasetStorageFixture} from "./dataset-storage-fixture.js";
 import {sourcePayloadHash} from "../../app/lib/database/source-evidence-store.server.js";
 import {reportRetentionPolicy} from "../../app/lib/database/report-retention-policy.server.js";
-import {buildGoogleReportingQueries, GOOGLE_REPORTING_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../../app/lib/providers/google-reporting.server.js";
+import {buildGoogleCatalogUsageQuery, GOOGLE_CATALOG_USAGE_FAMILY, buildGoogleReportingQueries, GOOGLE_REPORTING_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../../app/lib/providers/google-reporting.server.js";
 import {parseGoogleRawJson, projectGoogleRawPage} from "../../app/lib/providers/google-raw-projection.server.js";
+import {META_CATALOG_CONFIGURATION_FAMILY, META_CATALOG_CONFIGURATION_FIELDS, projectMetaCatalogConfiguration} from "../../app/lib/providers/meta-catalog-configuration.server.js";
 import {parseMetaRawJson, projectMetaRawPage} from "../../app/lib/providers/meta-raw-projection.server.js";
 import {createKlaviyoSourceCapture} from "../../app/lib/providers/klaviyo-source-capture.server.js";
 import {buildKlaviyoCampaignValuesRequest, buildKlaviyoFlowValuesRequest, buildKlaviyoPdValuesRequest} from "../../app/lib/providers/klaviyo-reporting.server.js";
@@ -57,7 +58,7 @@ export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurc
 
 /** All native responses/credentials/owners are synthetic. Real capture projection,
  * AEAD and decrypt paths are used; this fake DB is not SQL/native acceptance. */
-export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
+export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleSearchCatalogUsage, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
   const owner = givenOwner ? structuredClone(givenOwner) : datasetStorageFixture().owner;
   if (!givenOwner) {owner.installationId = "1"; owner.provider = provider; owner.accountId = provider === "meta" ? "act_123" : provider === "klaviyo" ? "account-1" : "123";}
   if (provider === "klaviyo") owner.selectionEpoch = null;
@@ -71,14 +72,29 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
   const native = [];
   if (provider === "google_ads") {
     if(!Number.isInteger(googlePageSize)||googlePageSize<1||googlePageSize>10000)throw Error("SYNTHETIC_GOOGLE_PAGE_SIZE_INVALID");
-    const queries = buildGoogleReportingQueries({dateWindow: {start: day, end: day}});
+    const dateWindow = {start: day, end: day};
+    const queries = {...buildGoogleReportingQueries({dateWindow}), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(dateWindow)};
+    const accountFamilies = GOOGLE_REPORTING_QUERY_FAMILIES.slice(0, 9);
+    if (googleSearchCatalogUsage) accountFamilies.push(GOOGLE_CATALOG_USAGE_FAMILY);
     const productFamilies = googleDailyReport ? GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES : GOOGLE_REPORTING_QUERY_FAMILIES.slice(9);
-    for (const [dataset, families] of [["account_performance", GOOGLE_REPORTING_QUERY_FAMILIES.slice(0, 9)], ["product_performance", productFamilies]]) {
+    for (const [dataset, families] of [["account_performance", accountFamilies], ["product_performance", productFamilies]]) {
       native.push({dataset, pages: families.flatMap(family => {
        const rows=googleDatasetNativeRows(family,owner.accountId,{nonempty,googlePurchase,googleRevenueMicros,googleProducts,googleSalesProducts,shopifyMapping,googleSharedSoldProduct});
+       if (googleSearchCatalogUsage && ["search_ad_channel_daily", "search_ad_conversion_action_daily", GOOGLE_CATALOG_USAGE_FAMILY].includes(family)) {
+         const base = {customer: {id: owner.accountId}, campaign: {id: "80", name: "Synthetic Search", advertisingChannelType: "SEARCH"}, segments: {date: day}};
+         if (family === GOOGLE_CATALOG_USAGE_FAMILY) {
+           for (const [flag, impressions] of googleSearchCatalogUsage) rows.push({...base, segments: {...base.segments, adUsingProductData: flag}, metrics: {impressions}});
+         } else {
+           const leaf = {...base, adGroup: {id: "81", name: "Synthetic Ad Group"}, adGroupAd: {ad: {id: "82", name: "Synthetic Ad"}}};
+           rows.push(family === "search_ad_channel_daily" ? {...leaf, metrics: {impressions: "20", clicks: "1", costMicros: "2000000"}}
+             : {...leaf, segments: {...leaf.segments, conversionAction: "customers/123/conversionActions/1", conversionActionCategory: "PURCHASE"},
+               metrics: {conversions: "1", conversionsValue: "30"}});
+         }
+       }
        if (family === "account_identity") rows[0].customer.currencyCode = googleCurrency;
        if (googlePmaxChannel && family === "pmax_asset_group_channel_daily") rows.push({
-         customer: {id: owner.accountId}, campaign: {id: "10", advertisingChannelType: "PERFORMANCE_MAX"},
+         customer: {id: owner.accountId}, campaign: {id: "10", advertisingChannelType: "PERFORMANCE_MAX",
+           ...(googlePmaxMerchantId === undefined ? {} : {shoppingSetting: {merchantId: googlePmaxMerchantId}})},
          assetGroup: {id: "40", name: "Synthetic Asset Group"}, segments: {date: day}, metrics: {costMicros: "5000000"},
        });
        return Array.from({length:Math.max(1,Math.ceil(rows.length/googlePageSize))},(_,ordinal)=>projectGoogleRawPage(
@@ -109,6 +125,12 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
       const projected = pages.map((data, ordinal) => projectMetaRawPage(parseMetaRawJson(JSON.stringify({data})),
         {family, ordinal, accountId: owner.accountId, window: captureWindow, requestId: "synthetic",
           productQueryVersion: dataset === "product_performance" ? metaProductQueryVersion : undefined}).page);
+      if (metaAdConfiguration && dataset === "account_performance") {
+        const configuration = projectMetaCatalogConfiguration(parseMetaRawJson(JSON.stringify(metaAdConfiguration)),
+          {adId: "30", accountId: owner.accountId, businessDate: captureWindow.from, capturedAt: "2026-11-02T00:01:00Z"});
+        if (configuration) projected.push({family: META_CATALOG_CONFIGURATION_FAMILY, ordinal: 0,
+          records: [configuration], selectedFields: META_CATALOG_CONFIGURATION_FIELDS});
+      }
       native.push({dataset, pages: [{family: "meta_permission_check", records: [], selectedFields: ["scopes"]}, ...projected]});
     }
   } else {

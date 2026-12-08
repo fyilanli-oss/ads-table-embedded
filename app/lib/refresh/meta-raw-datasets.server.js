@@ -1,6 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {buildMetaAdChannelInsightsUrl,buildMetaProductBreakdownInsightsUrl,META_PRODUCT_ACTIONS_QUERY_VERSION} from "../providers/meta-reporting.server.js";
 import {inspectMetaAccessToken,META_GRAPH_VERSION,createMetaAppSecretProof} from "../providers/meta-graph.server.js";
+import {META_CATALOG_CONFIGURATION_FAMILY,META_CATALOG_CONFIGURATION_FIELDS,projectMetaCatalogConfiguration} from "../providers/meta-catalog-configuration.server.js";
 import {parseMetaRawJson,projectMetaRawPage} from "../providers/meta-raw-projection.server.js";
 import {createIdentityRuntimeAuthorityLoader} from "../providers/identity-runtime-authority.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../database/source-evidence-config.server.js";
@@ -15,7 +16,7 @@ import {runIdentityReadDeadline} from "../providers/identity-read-deadline.serve
 export const META_RAW_DATASETS=Object.freeze({account_performance:"ad_channel_daily_insights",product_performance:"ad_product_breakdown_daily_insights"});
 const fail=code=>{throw Error(code);};
 const boundary={mappingVerified:false,DatasetWritePerformed:false,authorizesActivation:false,catalogueIdentityVerified:false};
-export function createMetaRawDatasetReader({environment,verified,tokenVault,execution,configuration,signal,now=Date.now,poolFactory,fetchFn=globalThis.fetch}){
+export function createMetaRawDatasetReader({environment,verified,tokenVault,execution,configuration,collectCatalogUsage=false,signal,now=Date.now,poolFactory,fetchFn=globalThis.fetch}){
  if(!isMetaBackgroundOwner(verified)||execution?.claim?.provider!=="meta")fail("META_RAW_OWNER_REQUIRED");
  const env={...environment},c=structuredClone(configuration),scope=structuredClone(execution),l=c.limits;
  const database=createMetaSourcePostgresClient({environment:env,poolFactory}),workStore=createRefreshWorkRepository(database),quotaStore=createSharedQuotaRepository(database);
@@ -65,6 +66,25 @@ export function createMetaRawDatasetReader({environment,verified,tokenVault,exec
      const projected=projectMetaRawPage(body,{family,ordinal:n,accountId:current.account.id,window:scope.window,requestId:response.headers.get("x-fb-trace-id"),productQueryVersion});
      await guard();checkPermission();rows+=projected.page.records.length;if(rows>l.maxRows)fail("row_limit");pages.push(projected.page);
      if(projected.cursor===null)break;if(seen.has(projected.cursor))fail("cursor_loop");seen.add(projected.cursor);after=projected.cursor;
+    }
+    if(collectCatalogUsage===true&&dataset==="account_performance"){
+     const adIds=new Set(pages.flatMap(page=>page.records.map(record=>record.fields.find(entry=>entry.field==="ad_id")?.value)));
+     const records=[];
+     for(const adId of adIds){
+      if(requests>=l.maxRequests-1||rows>=l.maxRows)break;
+      await guard();checkPermission();
+      const url=new URL(`https://graph.facebook.com/${META_GRAPH_VERSION}/${adId}`);
+      url.searchParams.set("fields",META_CATALOG_CONFIGURATION_FIELDS.join(","));
+      url.searchParams.set("appsecret_proof",createMetaAppSecretProof({accessToken:current.tokenSet.access_token,appSecret:env.META_APP_SECRET}));
+      const response=await transport(url.toString(),{method:"GET",headers:{accept:"application/json",authorization:`Bearer ${current.tokenSet.access_token}`}});
+      if(!response.ok)fail("provider_http_error");
+      const body=parseMetaRawJson(await response.text());
+      if(Object.hasOwn(body,"error")){providerFailure="provider_api_error";fail("provider_api_error");}
+      const record=projectMetaCatalogConfiguration(body,{adId,accountId:current.account.id,businessDate:scope.window.from,capturedAt:new Date(now()).toISOString()});
+      await guard();checkPermission();
+      if(record){records.push(record);rows++;}
+     }
+     if(records.length)pages.push({family:META_CATALOG_CONFIGURATION_FAMILY,ordinal:0,records,selectedFields:META_CATALOG_CONFIGURATION_FIELDS});
     }
     const count=pages.reduce((n,p)=>n+p.records.length,0);
     pages.unshift({family:"meta_permission_check",ordinal:0,records:[],selectedFields:["appId","scopes","verifiedAt","expiresAt"],appId:env.META_APP_ID,scopes:permission.scopes,verifiedAt:permission.verifiedAt,expiresAt:permission.expiresAt});

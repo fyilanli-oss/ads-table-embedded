@@ -1,3 +1,4 @@
+import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
 import {productReportEvent, channelReportEvent} from "./shopify-initial-report-schema.server.js";
 
@@ -141,9 +142,41 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
 
   const productRows = [];
   const channelRows = [];
+  if (publication.channelSales !== undefined && !Array.isArray(publication.channelSales)) {
+    return hold("catalog_evidence_invalid");
+  }
+  const salesOnlyChannels = new Set();
+  for (const sale of publication.channelSales ?? []) {
+    const key = channelIdentity(sale);
+    const campaign = usableLabel(sale.campaignName) ? sale.campaignName : sale.campaignId;
+    if (!key || !usableLabel(campaign) || salesOnlyChannels.has(key) || sale.sourceCompleteness !== "complete"
+      || reportCatalogUsage(publication.provider, sale.catalogEvidence, publication.businessDate) !== "non_catalog"
+      || sale.currency !== "TRY" || typeof sale.salesValue !== "string") {
+      return hold("catalog_evidence_invalid");
+    }
+    let value;
+    try {
+      value = exactInteger(sale.salesValue, 2, "SHOPIFY_REPORT_SALES");
+    } catch (error) {
+      if (/^SHOPIFY_REPORT_SALES_(?:INVALID|PRECISION_UNSUPPORTED|OUT_OF_RANGE)$/.test(error?.message ?? "")) {
+        return hold("metric_unrepresentable");
+      }
+      throw error;
+    }
+    salesOnlyChannels.add(key);
+    const rowKey = sourcePayloadHash(["sales-only-non-catalog", key]);
+    const dimensions = {platform, campaign, channel: sale.channelId,
+      advertised_product: unknown, sold_product: unknown};
+    const metrics = {ordered_quantity: null, contributed_quantity: null,
+      sales_delta: value, contribution_to_sales_amount: null};
+    productRows.push({rowKey, dimensions: {...dimensions, product_name: unknown}, metrics});
+    channelRows.push({rowKey, dimensions, metrics});
+  }
   const seen = new Set();
   const placements = rememberPlacements(publication.placements);
   for (const sale of publication.sales) {
+    // The verified Channel amount already covers every sale on this Channel.
+    if (sale && salesOnlyChannels.has(channelIdentity(sale))) continue;
     if (sale?.sourceCompleteness !== "complete" || sale.soldMappingMissing !== false || sale.advertisedMappingMissing !== false
       || !isProductId(sale.soldProductId) || sale.advertisedProductId !== null && !isProductId(sale.advertisedProductId)) {
       return hold("product_evidence_missing");

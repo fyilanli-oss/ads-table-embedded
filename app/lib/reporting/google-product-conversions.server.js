@@ -1,3 +1,4 @@
+import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 import {addReportRow, channelIdentity, mergeSalesAndSpend, reportCpc, reportRoas, unknownProduct} from "./conversion-metrics.server.js";
 import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection.server.js";
 
@@ -92,7 +93,7 @@ function projectShoppingAndPmax(rows) {
 /** Maps the private, shop-bound SQL read to the same output as the local replay. */
 export function projectGoogleConversionFacts(facts) {
   const productFacts = [];
-  const search = new Map();
+  const search = new Map(), catalogEvidence = new Map();
   for (const {table_name: table, ...row} of facts) {
     if (table !== "pd_facts") {
       productFacts.push({table, row});
@@ -104,14 +105,17 @@ export function projectGoogleConversionFacts(facts) {
       currency: row.source_currency, sourceTimezone: row.source_timezone,
     });
     const complete = row.source_completeness === "complete";
+    const key = JSON.stringify(identity);
+    const state = reportCatalogUsage("google_ads", complete ? row.catalog_evidence : null, row.business_date);
+    catalogEvidence.set(key, catalogEvidence.has(key) && catalogEvidence.get(key) !== state ? "unknown" : state);
     addReportRow(search, identity, row.root_entity_name, {
       sales: complete ? row.sales_value : null,
     });
   }
   const {product, channel} = projectShoppingAndPmax(productFacts);
-  const forReport = row => ({...row, quantityOrdered: row.purchase, purchase: null,
+  const forReport = row => ({...row, catalogUsage: "catalog", quantityOrdered: row.purchase, purchase: null,
     cpc: Object.hasOwn(row, "cpc") ? row.cpc : reportCpc(row.click, row.spend),
     roas: Object.hasOwn(row, "roas") ? row.roas : reportRoas(row.sales, row.spend)});
-  const unknown = [...search.values()].map(unknownProduct);
+  const unknown = [...search].map(([key, row]) => ({...unknownProduct(row), catalogUsage: catalogEvidence.get(key)}));
   return {product: [...product.map(forReport), ...unknown], channel: [...channel.map(forReport), ...unknown]};
 }

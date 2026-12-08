@@ -287,6 +287,58 @@ test("Meta's existing nonempty sales evidence hold is preserved, never consumed"
   const f = await fixture("meta"); const r = await reconcileStoredDatasetSources(f);
   assert.equal(r.status, "held");assert.equal(r.consumerReceipt, false);assert.equal(f.request(), undefined);
 });
+test("Meta native ad settings reach the scheduled Dataset with verified non-catalog Sales", async () => {
+  const adTime = "2026-10-30T12:00:00+0000";
+  const native = {id: "30", account_id: "123", campaign_id: "10", adset_id: "20", updated_time: adTime,
+    campaign: {id: "10", account_id: "123", updated_time: adTime}, adset: {id: "20", account_id: "123", campaign_id: "10", updated_time: adTime},
+    creative: {id: "40", object_story_spec: {video_data: {video_id: "50"}}, degrees_of_freedom_spec: {creative_features_spec: {product_extensions: {enroll_status: "OPT_OUT"}}}}};
+  const day = "2026-11-01";
+  for (const mode of ["confirmed", "missing_opt_out", "changed_later", "catalog_reference", "product_delivery", "missing_purchase_value"]) {
+    const configuration = structuredClone(native);
+    if (mode === "missing_opt_out") delete configuration.creative.degrees_of_freedom_spec;
+    if (mode === "changed_later") configuration.updated_time = "2026-11-01T12:00:00Z";
+    if (mode === "catalog_reference") configuration.creative.creative_sourcing_spec = {associated_product_set_id: "55"};
+    const productRows = mode === "product_delivery" ? [{product_id:"synthetic-product", impressions:"1"}] : [];
+    const purchase = {actions: [{action_type: "offsite_conversion.fb_pixel_purchase", value: "1"}],
+      ...mode === "missing_purchase_value" ? {} : {action_values: [{action_type: "offsite_conversion.fb_pixel_purchase", value: "12.5"}]}};
+    const f = await fixture("meta", {metaAdConfiguration: configuration, metaPurchaseReplay: {day, currency: "USD",
+      rows: {account_performance: [purchase], product_performance: productRows}}});
+    const result = await reconcileStoredDatasetSources({...f, scheduled: true, admittedScope: {jobId: "synthetic-binding-job", fence: "1", from: day, to: day}});
+    if (mode !== "confirmed") {
+      assert.equal(result.status, "held", mode);
+      assert.equal(f.request(), undefined, mode);
+      continue;
+    }
+    const [{table, row}] = f.request().write.rows;
+    assert.equal(result.consumerReceipt, true);
+    assert.equal(table, "pd_facts");
+    assert.equal(row.purchase_value, "12.5");
+    assert.equal(row.provenance.catalog_evidence.basis, "meta_ad_configuration");
+    assert.equal(row.provenance.catalog_evidence.usesProductCatalog, false);
+    assert.ok(row.provenance.sources.some(ref => ref.page_id === row.provenance.catalog_evidence.sourcePageId));
+  }
+});
+
+test("Google Search classifies only explicit false covering the campaign day's complete ad impressions", async () => {
+  for (const [observations, confirmed] of [
+    [[[false, "20"]], true],
+    [[[false, "19"]], false],
+    [[[undefined, "20"]], false],
+    [[[true, "20"]], false],
+    [[[false, "20"], [true, "1"]], false],
+    [[], false],
+  ]) {
+    const f = await fixture("google_ads", {googleSearchCatalogUsage: observations, googlePageSize: 1});
+    await reconcileStoredDatasetSources(f);
+    const {row} = f.request().write.rows.find(({row}) => row.entity_id === "82");
+    assert.equal(row.purchase_value, "30");
+    const proof = row.provenance.catalog_evidence;
+    assert.equal(proof?.basis, confirmed ? "google_ad_product_data" : undefined);
+    assert.equal(proof?.usesProductCatalog, confirmed ? false : undefined);
+    if (confirmed) assert.ok(row.provenance.sources.some(ref => ref.page_id === proof.sourcePageId));
+  }
+});
+
 test("verified empty submits no fake zero rows; missing metric never consumes", async () => {
   const e = await fixture("google_ads", {nonempty: false});
   assert.equal((await reconcileStoredDatasetSources(e)).rowCount, 0); assert.deepEqual(e.request().write.rows, []);

@@ -20,6 +20,26 @@ test("Meta two successful empty reports produce two encrypted verified envelopes
  assert.equal(x.f.http.filter(u=>u.hostname==="graph.facebook.com").length,3);await assert.rejects(e.run(),/EXECUTION_USED/);
  assert.doesNotMatch(JSON.stringify(r),/SYNTHETIC|ciphertext|credential|access_token|appsecret_proof/);
 });
+test("opt-in Meta catalogue evidence uses the guarded ad node and stores only selected observations", async () => {
+ const x=metaRawDatasetsFixture();
+ const updated_time="2026-10-30T00:00:00Z";
+ x.hooks.fetch=u=>{
+  if(u.pathname.endsWith("/insights")&&!u.searchParams.has("breakdowns"))return Response.json({data:[row()]});
+  if(u.pathname.endsWith("/13"))return Response.json({id:"13",account_id:"123",campaign_id:"11",adset_id:"12",updated_time,
+   campaign:{id:"11",account_id:"123",updated_time},adset:{id:"12",account_id:"123",campaign_id:"11",updated_time},
+   creative:{id:"14",object_story_spec:{video_data:{link:"https://private.example/path"}},degrees_of_freedom_spec:{creative_features_spec:{product_extensions:{enroll_status:"OPT_OUT"}}}}});
+ };
+ const execution=createMetaRawCaptureExecution({...x.options,collectCatalogUsage:true});
+ const result=await execution.run();await execution.close();
+ assert.equal(result.status,"stored",JSON.stringify(result));
+ assert.equal(x.f.http.filter(u=>u.pathname.endsWith("/13")).length,1);
+ const w=x.writes[0],p=w.pages.find(page=>page.family==="meta_ad_catalog_configuration_daily");
+ const plain=createConfiguredSourceEvidenceCipher(x.environment).open({owner:w.owner,attemptId:w.attemptId,ordinal:0,page:p});
+ assert.equal(plain.records[0].productExtensions,"OPT_OUT");
+ assert.equal(plain.records[0].catalogReference,false);
+ assert.doesNotMatch(JSON.stringify(plain),/private\.example/);
+});
+
 const row=(extra={})=>({account_id:"123",campaign_id:"11",adset_id:"12",ad_id:"13",date_start:"2026-11-01",date_stop:"2026-11-01",...extra});
 test("Meta native numeric tokens and string decimals survive encrypted roundtrip; paging secrets never enter storage",async()=>{
  const x=metaRawDatasetsFixture();x.hooks.fetch=u=>u.pathname.endsWith("/insights")?new Response('{"data":['+JSON.stringify(row({product_id:"sku"})).slice(0,-1)+',"clicks":9007199254740993,"spend":"0.1234567890123456789","private_email":"SECRET"}]}'):undefined;

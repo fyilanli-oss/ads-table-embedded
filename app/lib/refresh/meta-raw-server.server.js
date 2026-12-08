@@ -32,9 +32,9 @@ export function readMetaRawCapturePlan(environment,now=Date.now()) {
 // Dedicated server process only. No route/request/session/verified-caller input,
 // OAuth execution, SDK global hook, role provisioning or owner-table SQL.
 export function createMetaRawCaptureExecution({environment,operationId,signal,now=Date.now,fetchFn=globalThis.fetch,
- runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory}={}) {
+ runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,collectCatalogUsage=false}={}) {
  const env={...environment},configuration=readMetaRawCapturePlan(env,now()),p=configuration?.target;
- if(!p||p.operationId!==operationId||typeof now!=="function"||typeof fetchFn!=="function"
+ if(!p||p.operationId!==operationId||typeof collectCatalogUsage!=="boolean"||typeof now!=="function"||typeof fetchFn!=="function"
   ||typeof runtimePoolFactory!=="function"||signal!==undefined&&!(signal instanceof AbortSignal))fail();
  readRuntimeDatabaseConfig(env);readMetaSourceDatabaseConfig(env);readShopifyPartnerRuntimeConfig(env);
  createConfiguredSourceEvidenceCipher(env);
@@ -107,7 +107,7 @@ export function createMetaRawCaptureExecution({environment,operationId,signal,no
    if(!current()||deadline-now()<70000||!bound(await readIdentity())||!current())return stop("authority_required");
    const tokenVault=Object.freeze({loadProviderTokenSet:v=>vault.loadProviderTokenSet(v)});
    reader=createMetaRawDatasetReader({environment:env,verified,tokenVault,execution,configuration:{...configuration,operationId:p.operationId},
-    signal:controller.signal,now,fetchFn,poolFactory:readerPoolFactory});
+    signal:controller.signal,now,fetchFn,collectCatalogUsage,poolFactory:readerPoolFactory});
    captured=await reader.run();await reader.close();
    if(captured.status!=="stored")return {...await stop(["provider_permission_denied","provider_throttled"].includes(captured.reason)?captured.reason:"request_outcome_unknown"),datasets:captured.datasets,reason:captured.reason};
    for(const dataset of Object.values(captured.datasets))validateMetaRawEligibility(dataset.eligibility,{window:p.window,source});

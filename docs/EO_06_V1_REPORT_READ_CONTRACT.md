@@ -216,3 +216,19 @@ Etkileşim alan ürünün satın alınmadığı ve başka ürünlerin satıldı�
 - Başlangıç, iki bağlantının görünmesidir. Bağlantı açıldığında yükleme, veri yok, hata, kaydetme ve vazgeçme durumlarını Shopify yönetir. Settings ek bir yükleme, modal, yeniden deneme veya yeniden yetkilendirme akışı başlatmaz. Kullanıcı vazgeçerse kaydedilmiş rapor oluşmaz. Mevcut bağlantı ve OAuth akışları kapsam dışındadır.
 - Shopify’ın `Yeni keşif` bağlantısı Development’ta `/analytics/reports/explore` yoluna açıldı. URL’ye `ql` ile verilen yerleşik bir satış sorgusunun önceden dolduğu ve **Kaydet** eylemini gösterdiği 2 Aralık 2026’da kaydetmeden doğrulandı. Bu URL davranışının, iki yeni olay şeması kullanılabilir olduktan sonra her iki gerçek sorguyla da doğrulanması gerekir. [Polaris Link](https://shopify.dev/docs/api/app-home/latest/web-components/actions/link) · [App Bridge Navigation](https://shopify.dev/docs/api/app-home/latest/apis/user-interface-and-interactions/navigation-api) · [Shopify rapor kaydetme](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/custom-reports/create-custom-explorations)
 - Kabulde masaüstü ve en az 320 px gerçek mobil Shopify Admin’de iki bağlantı açılır, doğru mağaza ve sorgu doğrulanır, boş ve veri bulunan durumlar gözlemlenir, kaydetme ile vazgeçme kontrol edilir. Yeni olay tanımları hazır olmadan Settings bağlantıları mağazaya yayımlanmaz. AdsTable için yeni izin talep edilmez. Kullanıcının rapor kaydetme yetkisini Shopify uygular.
+
+## 8 Aralık 2026 · Katalog kullanımının raporlara yansıması
+
+Conversions kayıtlı faktları, Contribution kendi yayın makbuzuna bağlı faktları okur. İki rapor aynı katalog kanıtı kuralını uygular ve satış tutarını kendi okuma kapsamından alır.
+
+| Kanıt | Rapor davranışı |
+| --- | --- |
+| Doğrulanmış katalog kullanımı | Katalog akışı kullanılır. Ürün kırılımının boş gelmesi katalog durumunu değiştirmez. |
+| Doğrulanmış katalogsuz kayıt | İlgili Channel için Product `Unknown` ve yalnız Sales. Contribution'da iki ürün alanı `Unknown` olur. Aynı Channel satışları ürün satırı olarak yeniden sayılmaz. |
+| Eksik veya çelişkili kanıt | Katalog durumu belirsiz kalır. Conversions eldeki Sales tutarını korur ve katalogsuz olarak işaretlemez. Contribution'ın mevcut doğrulanmış ürün satış akışı korunur. |
+
+İzole provada aynı güne ait doğrulanmış reklam faktının `provenance.catalog_evidence` alanı kullanılır. Beklenen sağlayıcı kanıtı Meta için `meta_ad_configuration`, Google Ads için `google_ad_product_data` ve katalog kullanımı için açık boolean değerdir. Alanın eksikliği katalogsuzluk kanıtı sayılamaz. Google'da Campaign düzeyindeki gözlem ancak aynı gün için bütün Channel kayıtlarının kapsamını doğruluyorsa kullanılabilir. Kapsam dışı veya tarihsel olarak bağlanamayan kanıtlar boş kalır.
+
+Dataset katalog kanıtını satırın kaynak sayfasına ve özgün rapor gününe bağlar. Meta'nın mevcut ürün kırılımında doğrulanmış gösterimler, aynı reklam ve gün için katalog kullanımını kanıtlar. Google'ın tarihli PMax satırındaki Merchant Center kimliği feed bağlantısını ve Shopping/PMax ürün gösterimi ürün verisinin kullanımını kanıtlar. Bugünkü kampanya ayarı geçmiş güne taşınmaz. Kanıt, Dataset'in native satır anahtarını değiştirmez.
+
+Katalogsuzluk okuması sentetik yanıtlarla denenir ve normal refresh akışında kapalıdır. Meta'da basit video veya bağlantı reklamının ayarları aynı hesaba, kampanyaya ve reklam setine ait olmalı, tarih kontrollerini geçmeli, katalog referansı içermemeli ve ürün uzantısı açıkça kapalı olmalıdır. Google Search'te kampanya ve gün için `ad_using_product_data=false` satırının gösterimleri reklam satırlarının toplamını karşılamalıdır. Gerçek reklamlarla sağlayıcı kabulü ayrı aşamadır. Shopify App Events tanımı, Sales-only satırında adet, katkı tutarı ve rol alanlarının gönderilmemesine izin vermelidir. Mevcut yayımlanmış tanımın uyumu Development'ta ayrıca doğrulanır.

@@ -170,20 +170,42 @@ test("Known and unknown PMax groups preserve the campaign totals without mixing 
   ]);
 });
 
-test("Catalog-free Meta and Search withhold traffic and purchases but retain one Sales leaf", () => {
+test("Meta and Google preserve Sales while distinguishing catalogue proof from missing evidence", () => {
   const fact = {table_name: "pd_facts", business_date: "2026-12-01", root_entity_id: "campaign",
     root_entity_name: "Video", channel_type: "ad_group", channel_id: "channel", source_currency: "USD",
     source_timezone: "UTC", source_completeness: "complete", sales_quantity: "2", sales_value: "90",
     ad_click: "12", spend_value: "40"};
-  const google = projectGoogleConversionFacts([{...fact, campaign_type: "SEARCH"}]);
-  const meta = projectOtherConversionFacts("meta", [{...fact, platform: "meta", channel_type: "ad"}]);
-  for (const report of [google, meta]) {
+  const results = [
+    ["google_ads", "google_ad_product_data", input => projectGoogleConversionFacts(input)],
+    ["meta", "meta_ad_configuration", input => projectOtherConversionFacts("meta", input)],
+  ];
+  for (const [platform, basis, project] of results) {
+    const base = {...fact, platform, campaign_type: platform === "google_ads" ? "SEARCH" : "campaign",
+      channel_type: platform === "google_ads" ? "ad_group" : "ad"};
+    const missing = project([base]);
+    assert.equal(missing.product[0].catalogUsage, "unknown");
+    const configured = project([{...base, catalog_evidence: {basis, businessDate: fact.business_date, usesProductCatalog: true}}]);
+    assert.equal(configured.product[0].catalogUsage, "catalog");
+    const report = project([{...base, catalog_evidence: {basis, businessDate: fact.business_date, usesProductCatalog: false}}]);
+    assert.equal(report.product[0].catalogUsage, "non_catalog");
     const result = summarizeConversions(report.product, report.channel);
     assert.deepEqual(result.totals.product, result.totals.channel);
     assert.deepEqual(result.channel[0].products.map(row => [row.product, row.sales]), [["Unknown", "90"]]);
     assert.deepEqual(result.totals.product[0],
       {currency: "USD", sales: "90", click: null, spend: null, purchase: null, quantityOrdered: null, cpc: null, roas: null});
   }
+});
+
+test("contradictory Meta catalogue evidence preserves the ad Sales once without assigning a product", () => {
+  const ad = {table_name: "pd_facts", business_date: "2026-12-01", root_entity_id: "campaign",
+    platform: "meta", root_entity_name: "Meta", channel_type: "ad", channel_id: "ad-1",
+    source_currency: "USD", source_timezone: "UTC", source_completeness: "complete", sales_value: "90",
+    catalog_evidence: {basis: "meta_ad_configuration", businessDate: "2026-12-01", usesProductCatalog: false}};
+  const product = {...ad, table_name: "cpd_product_performance_facts", native_product_id: "lotus",
+    channel_resolution: "verified", spend_value: "10", ad_click: "3"};
+  const report = projectOtherConversionFacts("meta", [ad, product]);
+  assert.deepEqual(report.product.map(row => [row.product, row.catalogUsage, row.sales]), [["Unknown", "unknown", "90"]]);
+  assert.deepEqual(report.channel.map(row => [row.catalogUsage, row.sales]), [["unknown", "90"]]);
 });
 
 test("incomplete product source preserves known subtotals without inventing a complete ROAS", () => {

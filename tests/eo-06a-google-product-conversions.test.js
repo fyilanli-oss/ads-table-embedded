@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.server.js";
+import {projectOtherConversionFacts} from "../app/lib/reporting/meta-klaviyo-conversions.server.js";
+import {projectGoogleConversionFacts} from "../app/lib/reporting/google-product-conversions.server.js";
 import {prepareDatasetWrite} from "../app/lib/database/dataset-storage.server.js";
 import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-projection.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
@@ -165,4 +168,35 @@ test("Known and unknown PMax groups preserve the campaign totals without mixing 
     [null, "Asset Group belirsiz", "USD", "2", "30", "10", null],
     ["40", null, "EUR", "2", "30", "10", "3"],
   ]);
+});
+
+test("Catalog-free Meta and Search withhold traffic and purchases but retain one Sales leaf", () => {
+  const fact = {table_name: "pd_facts", business_date: "2026-12-01", root_entity_id: "campaign",
+    root_entity_name: "Video", channel_type: "ad_group", channel_id: "channel", source_currency: "USD",
+    source_timezone: "UTC", source_completeness: "complete", sales_quantity: "2", sales_value: "90",
+    ad_click: "12", spend_value: "40"};
+  const google = projectGoogleConversionFacts([{...fact, campaign_type: "SEARCH"}]);
+  const meta = projectOtherConversionFacts("meta", [{...fact, platform: "meta", channel_type: "ad"}]);
+  for (const report of [google, meta]) {
+    const result = summarizeConversions(report.product, report.channel);
+    assert.deepEqual(result.totals.product, result.totals.channel);
+    assert.deepEqual(result.channel[0].products.map(row => [row.product, row.sales]), [["Unknown", "90"]]);
+    assert.deepEqual(result.totals.product[0],
+      {currency: "USD", sales: "90", click: null, spend: null, purchase: null, quantityOrdered: null, cpc: null, roas: null});
+  }
+});
+
+test("incomplete product source preserves known subtotals without inventing a complete ROAS", () => {
+  const resolved = {platform: "meta", businessDate: "2026-12-01", campaignType: "CATALOG", campaignId: "a",
+    channelType: "ad", channelId: "x", currency: "USD", sourceTimezone: "UTC"};
+  const product = [
+    {...resolved, productId: "A", click: "10", spend: "100", purchase: "1", sales: "300"},
+    {...resolved, productId: "B", click: null, spend: null, purchase: null, sales: "200"},
+  ];
+  const channel = [{...resolved, click: null, spend: null, purchase: null, sales: "500", cpc: null, roas: null}];
+  const result = summarizeConversions(product, channel);
+  assert.deepEqual(result.totals.product, result.totals.channel);
+  assert.equal(result.channel[0].spend, "100");
+  assert.equal(result.channel[0].sales, "500");
+  assert.equal(result.totals.channel[0].roas, null);
 });

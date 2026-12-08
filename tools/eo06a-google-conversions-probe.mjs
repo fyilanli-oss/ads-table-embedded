@@ -84,6 +84,24 @@ try {
       (${row},'PERFORMANCE_MAX','campaign','300','PMax',${scope},null,null,'unresolved','B',${context},2,60,'{}'),
       (${metaRow},null,'campaign','400','Meta',${scope.replace("'complete',1","'complete',2")},'30','ad','verified','C','{}',null,80,'{"meta_purchase_event_count":"2"}'),
       (${klaviyoRow},null,'campaign','500','Klaviyo',${scope.replace("'complete',1","'complete',3")},'50','campaign_message','verified','D','{}',3,80,'{}');
+    alter table analytics.pd_facts add column ad_click numeric, add column impression numeric;
+    alter table analytics.cpd_product_performance_facts add column click numeric;
+    update analytics.cpd_product_performance_facts set click = 10;
+    update analytics.pd_facts set ad_click = 10 where platform = 'meta';
+    update analytics.pd_facts set impression = 3000,
+      reporting_scope = reporting_scope || '{"native_breakdowns":{"provider_medium":"email"}}' where platform = 'klaviyo';
+    insert into analytics.pd_facts select workspace_id, installation_id, installation_generation, provider_connection_id,
+      platform, platform_account_id, canonical_reporting_account_id, business_date, campaign_type,
+      'flow', '501', 'Flow', source_currency, source_timezone, source_completeness, source_batch_id,
+      retain_until, reporting_scope, parent_entity_id, 'flow_message', 'flow', null, 1, 40, '51', null, 1000
+      from analytics.pd_facts where platform = 'klaviyo';
+    create table integrations.klaviyo_email_spend_periods (
+      connection_id uuid, provider_account_id text, workspace_id uuid, install_generation bigint,
+      source_currency text, effective_from date, estimated_30_day_email_spend numeric(10,2));
+    insert into integrations.klaviyo_email_spend_periods values
+      ('${connection}', 'account-1','${workspace}',1,'USD','2026-11-30',3000),
+      ('${connection}', 'other','${workspace}',1,'USD','2026-12-01',9000),
+      ('${connection}', 'account-1','${workspace}',1,'USD','2026-12-02',6000);
     reset role;
   `);
   await db.exec(await readFile(new URL("../supabase/migrations/20261207170403_eo06a_google_conversions_read.sql", import.meta.url), "utf8"));
@@ -108,9 +126,9 @@ try {
   assert.equal(response.status, 200);
   const report = await response.json();
   const channels = new Map(report.channel.map(x => [x.campaignType, [x.channelId, x.channelLabel, x.spend, x.purchase, x.sales, x.roas]]));
-  assert.deepEqual(channels.get("SEARCH"), ["10", null, "40", "2", "90", "2.25"]);
-  assert.deepEqual(channels.get("SHOPPING"), ["20", null, "30", "3", "100", "3.333333"]);
-  assert.deepEqual(channels.get("PERFORMANCE_MAX"), [null, "Asset Group belirsiz", "20", "2", "60", null]);
+  assert.deepEqual(channels.get("SEARCH"), ["10", null, null, null, "90", null]);
+  assert.deepEqual(channels.get("SHOPPING"), ["20", null, "30", null, "100", "3.333333"]);
+  assert.deepEqual(channels.get("PERFORMANCE_MAX"), [null, "Asset Group belirsiz", "20", null, "60", null]);
   assert.equal(report.product.find(x => x.campaignType === "SEARCH").product, "Unknown");
   assert.equal(report.product.find(x => x.campaignType === "SEARCH").spend, null);
   assert.deepEqual(report.product.filter(x => x.productId !== null).map(x => x.productId).sort(), ["A", "B"]);
@@ -119,13 +137,23 @@ try {
   assert.deepEqual(combined.providers, {google_ads: "available", meta: "available", klaviyo: "available"});
   for (const [platform, expectedProduct, expectedChannel] of [
     ["meta", ["C", "2", "80", "20"], ["2", "80", "20", "4"]],
-    ["klaviyo", ["D", "3", "80", null], ["1", "80", null, null]],
+    ["klaviyo", ["D", null, "80", null], ["1", "80", "75", "1.066667"]],
   ]) {
     const product = combined.product.find(row => row.platform === platform);
     const channel = combined.channel.find(row => row.platform === platform);
     assert.deepEqual([product.productId, product.purchase, product.sales, product.spend], expectedProduct);
     assert.deepEqual([channel.purchase, channel.sales, channel.spend, channel.roas], expectedChannel);
   }
+
+  assert.equal(combined.acceptance.klaviyo.label, "Gerçek veri kabulü bekliyor");
+  assert.deepEqual(combined.totals.product, combined.totals.channel);
+  assert.deepEqual(combined.totals.product[0],
+    {currency: "USD", click: "30", spend: "170", purchase: "4", sales: "450", quantityOrdered: "8", cpc: null, roas: null});
+  const flow = combined.channel.find(row => row.campaignType === "flow");
+  assert.equal(flow.spend, "25");
+  assert.deepEqual(flow.products.map(row => [row.product, row.spend, row.purchase]), [["Unknown", "25", "1"]]);
+  assert.equal(combined.channel.find(row => row.campaignType === "SHOPPING").cpc, "3");
+  assert.equal(combined.product.find(row => row.productId === "D").quantityOrdered, "3");
 
   await db.exec("reset role; set role anon");
   await assert.rejects(db.query("select analytics.read_conversions_facts($1,1,1,$2,$2,'google_ads')", [workspace, day]), {code: "42501"});

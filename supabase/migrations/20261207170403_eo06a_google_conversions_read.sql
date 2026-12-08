@@ -53,8 +53,22 @@ begin
       case when p_provider = 'google_ads' then 'ad_group' else f.entity_type end as channel_type, 'verified'::text as channel_resolution,
       null::text as native_product_id, null::text as native_sold_product_id, '{}'::jsonb as product_context,
       f.source_currency, f.source_timezone, f.source_completeness,
-      f.spend_value::text as spend_value, f.purchase::text as sales_quantity, f.purchase_value::text as sales_value
+      f.spend_value::text as spend_value, f.purchase::text as sales_quantity, f.purchase_value::text as sales_value,
+      f.ad_click::text as ad_click, null::text as quantity_ordered,
+      case when p_provider = 'klaviyo' and f.reporting_scope->'native_breakdowns'->>'provider_medium' = 'email'
+        then f.impression::text end as klaviyo_email_delivered,
+      estimated.amount as klaviyo_monthly_estimate
     from analytics.pd_facts f join available b on b.id = f.source_batch_id
+    left join lateral (
+      select period.estimated_30_day_email_spend::text as amount
+      from integrations.klaviyo_email_spend_periods period
+      where p_provider = 'klaviyo' and f.reporting_scope->'native_breakdowns'->>'provider_medium' = 'email'
+        and period.connection_id = selected_connection and period.provider_account_id = selected_account
+        and period.workspace_id = p_workspace and period.install_generation = p_generation
+        and period.source_currency = f.source_currency and period.effective_from <= f.business_date
+      order by period.effective_from desc
+      limit 1
+    ) estimated on true
     where f.workspace_id = p_workspace and f.installation_id = p_installation and f.installation_generation = p_generation
       and f.provider_connection_id = selected_connection and f.platform = p_provider and f.platform_account_id = selected_account
       and (p_provider = 'klaviyo' or f.canonical_reporting_account_id = selected_account) and f.business_date between p_start and p_end
@@ -68,7 +82,8 @@ begin
     union all
     select 'cpd_product_performance_facts', f.platform, f.business_date, coalesce(f.campaign_type,f.root_entity_type), f.root_entity_id, f.root_entity_name,
       f.channel_id, f.channel_type, f.channel_resolution, f.native_product_id, null, f.product_context,
-      f.source_currency, f.source_timezone, f.source_completeness, f.spend_value::text, null, null
+      f.source_currency, f.source_timezone, f.source_completeness, f.spend_value::text, null, null,
+      f.click::text, null, null, null
     from analytics.cpd_product_performance_facts f join available b on b.id = f.source_batch_id
     where f.workspace_id = p_workspace and f.installation_id = p_installation and f.installation_generation = p_generation
       and f.provider_connection_id = selected_connection and f.platform = p_provider and f.platform_account_id = selected_account
@@ -81,7 +96,8 @@ begin
     select 'cpd_product_sales_facts', f.platform, f.business_date, coalesce(f.campaign_type,f.root_entity_type), f.root_entity_id, f.root_entity_name,
       f.channel_id, f.channel_type, f.channel_resolution, null, f.native_sold_product_id, f.product_context,
       f.source_currency, f.source_timezone, f.source_completeness, null,
-      case when p_provider = 'meta' then f.native_sales_metrics->>'meta_purchase_event_count' else f.sales_quantity::text end, f.sales_value::text
+      case when p_provider = 'meta' then f.native_sales_metrics->>'meta_purchase_event_count' else f.sales_quantity::text end, f.sales_value::text,
+      null, case when p_provider <> 'meta' then f.sales_quantity::text end, null, null
     from analytics.cpd_product_sales_facts f join available b on b.id = f.source_batch_id
     where f.workspace_id = p_workspace and f.installation_id = p_installation and f.installation_generation = p_generation
       and f.provider_connection_id = selected_connection and f.platform = p_provider and f.platform_account_id = selected_account

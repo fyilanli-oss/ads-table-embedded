@@ -1,10 +1,10 @@
-import {addReportRow, channelIdentity, mergeSalesAndSpend, reportRoas} from "./conversion-metrics.server.js";
+import {addReportRow, channelIdentity, mergeSalesAndSpend, reportCpc, reportRoas, unknownProduct} from "./conversion-metrics.server.js";
 import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection.server.js";
 
 const channelTypes = new Map([["PERFORMANCE_MAX", "asset_group"], ["SHOPPING", "ad_group"]]);
 const salesMetrics = ["purchase", "sales"];
 const unknownPmaxChannel = "Asset Group belirsiz";
-const spendMetrics = ["spend"];
+const spendMetrics = ["spend", "click"];
 
 function productMetrics(rows, sales) {
   const products = new Map();
@@ -29,7 +29,7 @@ function productMetrics(rows, sales) {
     const complete = row.source_completeness === "complete";
     const values = sales
       ? {purchase: complete ? row.sales_quantity : null, sales: complete ? row.sales_value : null}
-      : {spend: complete ? row.spend_value : null};
+      : {spend: complete ? row.spend_value : null, click: complete ? row.ad_click ?? row.click ?? null : null};
     addReportRow(products, identity, row.root_entity_name, values);
   }
   return products;
@@ -40,12 +40,12 @@ function channelMetrics(products, metrics) {
   for (const product of products) {
     const identity = channelIdentity(product);
     const resolved = product.channelId && channelTypes.get(product.campaignType) === product.channelType;
-    if (!resolved && product.campaignType !== "PERFORMANCE_MAX") continue;
+    if (!resolved && product.channelId !== null && product.campaignType !== "PERFORMANCE_MAX") continue;
     if (!resolved) {
       identity.channelId = null;
       identity.channelType = null;
     }
-    const values = Object.fromEntries(metrics.map(metric => [metric, product[metric]]));
+    const values = Object.fromEntries(metrics.map(metric => [metric, product[metric] ?? null]));
     addReportRow(channels, identity, product.campaign, values);
   }
   return channels;
@@ -68,7 +68,8 @@ export function rollupGoogleProductConversions({sales, spend}) {
   const unclassified = new Set(channels.filter(row => row.channelId === null).map(campaignDayKey));
   return channels.map(row => ({
     ...row,
-    channelLabel: row.channelId === null ? unknownPmaxChannel : null,
+    channelLabel: row.channelId === null ? row.campaignType === "PERFORMANCE_MAX" ? unknownPmaxChannel : "Unknown" : null,
+    cpc: unclassified.has(campaignDayKey(row)) ? null : reportCpc(row.click, row.spend),
     roas: unclassified.has(campaignDayKey(row)) ? null : reportRoas(row.sales, row.spend),
   }));
 }
@@ -104,13 +105,13 @@ export function projectGoogleConversionFacts(facts) {
     });
     const complete = row.source_completeness === "complete";
     addReportRow(search, identity, row.root_entity_name, {
-      spend: complete ? row.spend_value : null, purchase: complete ? row.sales_quantity : null, sales: complete ? row.sales_value : null,
+      sales: complete ? row.sales_value : null,
     });
   }
   const {product, channel} = projectShoppingAndPmax(productFacts);
-  for (const row of search.values()) {
-    channel.push({...row, channelLabel: null, roas: reportRoas(row.sales, row.spend)});
-    product.push({...row, productId: null, product: "Unknown", spend: null, roas: null});
-  }
-  return {product, channel};
+  const forReport = row => ({...row, quantityOrdered: row.purchase, purchase: null,
+    cpc: Object.hasOwn(row, "cpc") ? row.cpc : reportCpc(row.click, row.spend),
+    roas: Object.hasOwn(row, "roas") ? row.roas : reportRoas(row.sales, row.spend)});
+  const unknown = [...search.values()].map(unknownProduct);
+  return {product: [...product.map(forReport), ...unknown], channel: [...channel.map(forReport), ...unknown]};
 }

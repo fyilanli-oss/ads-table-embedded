@@ -2,6 +2,7 @@ import {createShopifyInstallationOwnerRepository} from "../database/shopify-inst
 import {resolveReadOnlyShopifyRouteAuthority} from "../shopify/shopify-route-authority.server.js";
 import {resolveComparisonCalendar} from "./compare-calendar.server.js";
 
+import {summarizeConversions} from "./conversion-metrics.server.js";
 import {projectGoogleConversionFacts} from "./google-product-conversions.server.js";
 import {projectOtherConversionFacts} from "./meta-klaviyo-conversions.server.js";
 
@@ -23,7 +24,10 @@ function combinedFacts(data) {
     product.push(...view.product);
     channel.push(...view.channel);
   }
-  return {providers, product, channel};
+  const acceptance = Object.hasOwn(data, "klaviyo")
+    ? {klaviyo: {status: "pending_live_acceptance", label: "Gerçek veri kabulü bekliyor"}}
+    : {};
+  return {providers, acceptance, ...summarizeConversions(product, channel)};
 }
 
 function json(body, status = 200, headers = {}) {
@@ -73,7 +77,7 @@ export async function handleGoogleConversionsRequest(request, {authenticateAdmin
     }
     const view = combinedFacts(result.rows[0]);
     if (includeAllProviders) return json({version: "conversions-v1", ...range, ...view});
-    return json({version: "google-conversions-v1", ...range, product: view.product, channel: view.channel});
+    return json({version: "google-conversions-v1", ...range, product: view.product, channel: view.channel, totals: view.totals});
   } catch (error) {
     if (error instanceof Response) {
       const headers = new Headers(error.headers);

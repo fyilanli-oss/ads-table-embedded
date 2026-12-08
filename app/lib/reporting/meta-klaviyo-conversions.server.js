@@ -1,5 +1,5 @@
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
-import {addReportRow, channelIdentity, mergeSalesAndSpend, reportRoas} from "./conversion-metrics.server.js";
+import {addReportRow, channelIdentity, mergeSalesAndSpend, reportCpc, reportRoas, sumConversionMetrics, unknownProduct} from "./conversion-metrics.server.js";
 
 function dimensions(row) {
   return channelIdentity({
@@ -23,7 +23,8 @@ function projectMeta(facts) {
     identity.campaignType = "CATALOG";
     const key = JSON.stringify(identity);
     if (row.table_name === "cpd_product_performance_facts" && row.channel_resolution === "verified") {
-      const values = {spend: row.source_completeness === "complete" ? sourceDecimal(row.spend_value) : null};
+      const complete = row.source_completeness === "complete";
+      const values = {spend: complete ? sourceDecimal(row.spend_value) : null, click: complete ? sourceDecimal(row.ad_click) : null};
       addReportRow(catalog, identity, row.root_entity_name, values);
       addReportRow(spend, {...identity, productId: row.native_product_id}, row.root_entity_name, values);
     } else if (row.table_name === "pd_facts") {
@@ -39,29 +40,141 @@ function projectMeta(facts) {
     addReportRow(adSales, identity, row.root_entity_name, values);
     addReportRow(sales, {...identity, productId: row.native_sold_product_id}, row.root_entity_name, values);
   }
-  return {
-    product: mergeSalesAndSpend(sales, spend),
-    channel: mergeSalesAndSpend(adSales, catalog).map(row => {
+  const unknown = [...ads].filter(([key]) => !catalog.has(key)).map(([, ad]) =>
+    unknownProduct({...dimensions(ad), campaign: ad.root_entity_name, sales: salesFrom(ad).sales}));
+  const knownProducts = mergeSalesAndSpend(sales, spend).map(row => ({
+    ...row, cpc: reportCpc(row.click, row.spend), roas: reportRoas(row.sales, row.spend),
+  }));
+  const knownChannels = mergeSalesAndSpend(adSales, catalog).map(row => {
       const ad = ads.get(JSON.stringify(channelIdentity(row)));
       const complete = ad?.source_completeness === "complete" && row.purchase !== null && row.sales !== null && row.spend !== null
         && row.purchase === sourceDecimal(ad.sales_quantity) && row.sales === sourceDecimal(ad.sales_value) && row.spend === sourceDecimal(ad.spend_value);
-      return {...row, coverage: complete ? "matched_ad_totals" : "observed_products", roas: complete ? reportRoas(row.sales, row.spend) : null};
-    }),
+      const matchingClicks = ad?.source_completeness === "complete" && row.click !== null
+        && row.click === sourceDecimal(ad.ad_click) && row.spend !== null && row.spend === sourceDecimal(ad.spend_value);
+      return {...row, coverage: complete ? "matched_ad_totals" : "observed_products",
+        cpc: matchingClicks ? reportCpc(row.click, row.spend) : null, roas: complete ? reportRoas(row.sales, row.spend) : null};
+  });
+  return {product: [...knownProducts, ...unknown], channel: [...knownChannels, ...unknown]};
+}
+
+// The ledger stores fixed two-decimal estimates. Keep allocations in integer cents.
+function cents(value) {
+  const [whole, fraction = ""] = value.split(".");
+  return BigInt(whole + fraction.padEnd(2, "0"));
+}
+
+function decimalAtScale(value, scale) {
+  const digits = value.toString().padStart(scale + 1, "0");
+  if (scale === 0) return digits;
+  const fraction = digits.slice(-scale).replace(/0+$/, "");
+  return digits.slice(0, -scale) + (fraction ? "." + fraction : "");
+}
+
+function unallocatedSales(nativeSales, observedSales) {
+  if (nativeSales === null || nativeSales === undefined) return null;
+  if (observedSales === null) return nativeSales;
+  const scale = Math.max(nativeSales.split(".")[1]?.length ?? 0, observedSales.split(".")[1]?.length ?? 0);
+  const integer = value => {
+    const [whole, fraction = ""] = value.split(".");
+    return BigInt(whole + fraction.padEnd(scale, "0"));
   };
+  const rest = integer(nativeSales) - integer(observedSales);
+  return rest < 0n ? null : decimalAtScale(rest, scale);
+}
+
+function allocateKlaviyoEstimates(deliveries) {
+  const byDay = new Map(), assigned = new Map(), unassigned = [];
+  for (const [channelKey, row] of deliveries) {
+    const bucket = JSON.stringify([row.businessDate, row.currency, row.sourceTimezone]);
+    if (!byDay.has(bucket)) byDay.set(bucket, []);
+    byDay.get(bucket).push({channelKey, ...row});
+  }
+  for (const rows of byDay.values()) {
+    const estimates = new Set(rows.map(row => row.estimate));
+    if (estimates.size !== 1 || rows[0].estimate == null) continue;
+    const daily = (cents(rows[0].estimate) + 15n) / 30n;
+    const wholeCounts = rows.every(row => row.delivered != null && /^\d+$/.test(row.delivered));
+    const total = wholeCounts ? rows.reduce((sum, row) => sum + BigInt(row.delivered), 0n) : 0n;
+    if (total === 0n) {
+      const row = rows[0];
+      unassigned.push({platform: "klaviyo", businessDate: row.businessDate, sourceTimezone: row.sourceTimezone,
+        currency: row.currency, campaignType: null, campaignId: null, channelType: null, channelId: null,
+        channelLabel: "Unknown", campaign: null, spend: decimalAtScale(daily, 2)});
+      continue;
+    }
+    const parts = rows.map(row => {
+      const weight = daily * BigInt(row.delivered);
+      return {key: row.channelKey, amount: weight / total, remainder: weight % total};
+    });
+    let remainder = daily - parts.reduce((sum, part) => sum + part.amount, 0n);
+    parts.sort((left, right) => left.remainder > right.remainder ? -1
+      : left.remainder < right.remainder ? 1 : left.key.localeCompare(right.key));
+    for (const part of parts) {
+      const adjustment = remainder > 0n ? 1n : 0n;
+      assigned.set(part.key, decimalAtScale(part.amount + adjustment, 2));
+      remainder -= adjustment;
+    }
+  }
+  return {assigned, unassigned};
 }
 
 function projectKlaviyo(facts) {
-  const product = new Map(), channel = new Map();
+  const product = new Map(), channel = new Map(), deliveries = new Map();
   for (const row of facts) {
     const identity = dimensions(row);
     if (row.table_name === "pd_facts") {
       addReportRow(channel, identity, row.root_entity_name, salesFrom(row));
+      if (row.klaviyo_monthly_estimate != null) {
+        addReportRow(deliveries, identity, row.root_entity_name, {
+          delivered: row.source_completeness === "complete" ? sourceDecimal(row.klaviyo_email_delivered) : null,
+        });
+        deliveries.get(JSON.stringify(identity)).estimate = sourceDecimal(row.klaviyo_monthly_estimate);
+      }
     } else if (row.table_name === "cpd_product_sales_facts") {
-      addReportRow(product, {...identity, productId: row.native_sold_product_id}, row.root_entity_name, salesFrom(row));
+      addReportRow(product, {...identity, productId: row.native_sold_product_id}, row.root_entity_name,
+        {quantityOrdered: row.source_completeness === "complete" ? sourceDecimal(row.quantity_ordered) : null, sales: salesFrom(row).sales});
     }
   }
-  const withoutCost = row => ({...row, spend: null, roas: null});
-  return {product: [...product.values()].map(withoutCost), channel: [...channel.values()].map(withoutCost)};
+
+  const productsByChannel = new Map();
+  for (const row of product.values()) {
+    const key = JSON.stringify(channelIdentity(row));
+    if (!productsByChannel.has(key)) productsByChannel.set(key, []);
+    productsByChannel.get(key).push({...row, ...(row.productId === null ? {product: "Unknown"} : {}),
+      click: null, cpc: null, spend: null, roas: null, purchase: null});
+  }
+  const {assigned, unassigned} = allocateKlaviyoEstimates(deliveries);
+  const productRows = [], channels = [];
+  for (const key of new Set([...productsByChannel.keys(), ...channel.keys()])) {
+    const rows = productsByChannel.get(key) ?? [];
+    const native = channel.get(key);
+    const anchor = native ?? rows[0];
+    const observed = sumConversionMetrics(rows).sales;
+    const spend = assigned.get(key) ?? null;
+    const remainder = unallocatedSales(native?.sales, observed);
+    if (spend !== null || native?.purchase != null || (remainder !== null && (remainder !== "0" || rows.length === 0))) {
+      const unknown = {...unknownProduct(anchor), spend, purchase: native?.purchase ?? null, sales: remainder};
+      const index = rows.findIndex(row => row.productId === null);
+      if (index >= 0) {
+        const previous = rows[index];
+        rows[index] = {...previous, ...sumConversionMetrics([previous, unknown])};
+      } else {
+        rows.push(unknown);
+      }
+    }
+    const merged = sumConversionMetrics(rows);
+    productRows.push(...rows);
+    const sameSalesScope = native?.sales != null && merged.sales === native.sales;
+    channels.push({...channelIdentity(anchor), campaign: anchor.campaign, ...merged,
+      cpc: null, roas: sameSalesScope ? reportRoas(merged.sales, merged.spend) : null,
+      ...(spend !== null ? {spendBasis: "estimated"} : {})});
+  }
+  for (const row of unassigned) {
+    const unknown = {...unknownProduct({...row, sales: null}), spend: row.spend, spendBasis: "estimated"};
+    productRows.push(unknown);
+    channels.push({...unknown});
+  }
+  return {product: productRows.map(row => ({...row, ...(row.spend != null ? {spendBasis: "estimated"} : {})})), channel: channels};
 }
 
 export function projectOtherConversionFacts(provider, facts) {

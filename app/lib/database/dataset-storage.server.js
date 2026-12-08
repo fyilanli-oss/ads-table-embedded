@@ -1,6 +1,7 @@
 import {createHash, randomUUID} from "node:crypto";
 import {canonicalSourceJson, sourceStoreOwner} from "./source-evidence-store.server.js";
 import {resolveReportWritePolicy} from "./report-retention-policy.server.js";
+import {validStoredDatasetCatalogEvidence} from "./dataset-catalog-evidence.server.js";
 import {DATASET_FX_POLICY, datasetFxPublicationDate} from "./dataset-fx-policy.server.js";
 
 // Private storage boundary, deliberately not a provider projector or report
@@ -108,7 +109,9 @@ function validateRow(owner, table, row) {
     || Object.keys(row.metric_extensions).length || Buffer.byteLength(canonicalSourceJson(row.metric_extensions)) > 16384) fail("EXTENSION_UNREGISTERED");
   const reportingProof = Object.hasOwn(row.provenance ?? {}, "reporting_currency"), fxProof = Object.hasOwn(row.provenance ?? {}, "fx_policy");
   if (reportingProof !== fxProof) fail("FX_PROOF_REQUIRED");
-  exact(row.provenance, ["projection_version", "sources", ...(Object.hasOwn(row.provenance ?? {}, "source_context") ? ["source_context"] : []), ...(reportingProof ? ["reporting_currency", "fx_policy"] : [])]);
+  const catalogProof = Object.hasOwn(row.provenance ?? {}, "catalog_evidence");
+  exact(row.provenance, ["projection_version", "sources", ...(Object.hasOwn(row.provenance ?? {}, "source_context") ? ["source_context"] : []),
+    ...(reportingProof ? ["reporting_currency", "fx_policy"] : []), ...(catalogProof ? ["catalog_evidence"] : [])]);
   if (reportingProof) {
     const c = row.provenance.reporting_currency, p = row.provenance.fx_policy;
     exact(c, ["version", "workspaceId", "installationId", "generation", "currency", "currencyVersion", "selectionOperationId", "source"]);
@@ -131,6 +134,13 @@ function validateRow(owner, table, row) {
     if (!id(ref.batch_id) || !id(ref.page_id) || !uuid.test(ref.commit_id) || !hash.test(ref.request_digest) || !hash.test(ref.payload_hash)) fail("PROVENANCE_INVALID");
   }
   if (!row.provenance.sources.some(r => r.batch_id === row.source_batch_id)) fail("PRIMARY_SOURCE_REQUIRED");
+  if (catalogProof) {
+    const proof = row.provenance.catalog_evidence;
+    exact(proof, ["basis", "businessDate", "usesProductCatalog", "sourcePageId"]);
+    if (row.source_identity?.kind !== "daily" || row.source_completeness !== "complete"
+      || !validStoredDatasetCatalogEvidence(owner.provider, proof, row.business_date) || !id(proof.sourcePageId)
+      || !row.provenance.sources.some(ref => ref.page_id === proof.sourcePageId)) fail("CATALOG_EVIDENCE_INVALID");
+  }
   for (const field of ["source_currency", "target_currency"]) if (row[field] !== null && !/^[A-Z]{3}$/.test(row[field])) fail("CURRENCY_INVALID");
   if (!["identity", "verified", "missing", "unsupported", "conflicting"].includes(row.fx_state) || row.fx_rate_id !== null && !id(row.fx_rate_id)
     || !text(row.fx_engine_version, true)) fail("FX_INVALID");

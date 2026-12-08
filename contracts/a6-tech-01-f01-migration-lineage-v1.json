@@ -1252,7 +1252,17 @@
       "name": "eo06_report_catalog_evidence",
       "file": "supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql",
       "created_with": "Prepared in the EO-06 catalogue evidence report worktree",
-      "repository_sql_sha256": "816cef6d0ebd547d22ee6b94314f1a5def7d60b30050a456b8797373aa36d5c7",
+      "repository_sql_sha256": "daedbbcb35cc2d6ec0f880ea9069148420a051d0b6a281473369f5fcba0a07c0",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261208174500",
+      "name": "eo06_dataset_catalog_provenance",
+      "file": "supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql",
+      "created_with": "Prepared in the EO-06 catalogue evidence report worktree",
+      "repository_sql_sha256": "e18677bbbec2b9d9da86fb212c2518e6c6c7836d338c1ae5370926282750e07c",
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false

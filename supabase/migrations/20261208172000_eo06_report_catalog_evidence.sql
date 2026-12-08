@@ -112,9 +112,9 @@ begin
       f.source_completeness = 'complete' and f.source_currency is not null and f.purchase_value is not null
       and f.metric_support->>'purchase_value' = 'supported'
       and f.observation_state->>'purchase_value' = 'present'
-      and f.reporting_scope->'native_breakdowns'->'catalog_evidence'->>'basis' = f.expected_catalog_basis
-      and f.reporting_scope->'native_breakdowns'->'catalog_evidence'->>'businessDate' = to_char(p_day,'YYYY-MM-DD')
-      and f.reporting_scope->'native_breakdowns'->'catalog_evidence'->'usesProductCatalog' = 'false'::jsonb,
+      and f.provenance->'catalog_evidence'->>'basis' = f.expected_catalog_basis
+      and f.provenance->'catalog_evidence'->>'businessDate' = to_char(p_day,'YYYY-MM-DD')
+      and f.provenance->'catalog_evidence'->'usesProductCatalog' = 'false'::jsonb,
       false))
   )
   select coalesce(jsonb_agg(jsonb_build_object(
@@ -242,7 +242,7 @@ begin
         then f.impression::text end as klaviyo_email_delivered,
       estimated.amount as klaviyo_monthly_estimate,
       case when f.source_completeness = 'complete' and p_provider <> 'klaviyo'
-        then f.reporting_scope->'native_breakdowns'->'catalog_evidence' end as catalog_evidence
+        then f.provenance->'catalog_evidence' end as catalog_evidence
     from analytics.pd_facts f join available b on b.id = f.source_batch_id
     left join lateral (
       select period.estimated_30_day_email_spend::text as amount
@@ -268,7 +268,7 @@ begin
     select 'cpd_product_performance_facts', f.platform, f.business_date, coalesce(f.campaign_type,f.root_entity_type), f.root_entity_id, f.root_entity_name,
       f.channel_id, f.channel_type, f.channel_resolution, f.native_product_id, null, f.product_context,
       f.source_currency, f.source_timezone, f.source_completeness, f.spend_value::text, null, null,
-      f.click::text, null, null, null, null::jsonb
+      f.click::text, null, null, null, f.provenance->'catalog_evidence'
     from analytics.cpd_product_performance_facts f join available b on b.id = f.source_batch_id
     where f.workspace_id = p_workspace and f.installation_id = p_installation and f.installation_generation = p_generation
       and f.provider_connection_id = selected_connection and f.platform = p_provider and f.platform_account_id = selected_account
@@ -282,7 +282,7 @@ begin
       f.channel_id, f.channel_type, f.channel_resolution, null, f.native_sold_product_id, f.product_context,
       f.source_currency, f.source_timezone, f.source_completeness, null,
       case when p_provider = 'meta' then f.native_sales_metrics->>'meta_purchase_event_count' else f.sales_quantity::text end, f.sales_value::text,
-      null, case when p_provider <> 'meta' then f.sales_quantity::text end, null, null, null::jsonb
+      null, case when p_provider <> 'meta' then f.sales_quantity::text end, null, null, f.provenance->'catalog_evidence'
     from analytics.cpd_product_sales_facts f join available b on b.id = f.source_batch_id
     where f.workspace_id = p_workspace and f.installation_id = p_installation and f.installation_generation = p_generation
       and f.provider_connection_id = selected_connection and f.platform = p_provider and f.platform_account_id = selected_account

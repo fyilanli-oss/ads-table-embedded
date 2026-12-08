@@ -1,4 +1,5 @@
 import {emptyDatasetStorageRow, datasetMetricNames, DATASET_EXTENSION_VERSION, datasetNativeKey} from "../database/dataset-storage.server.js";
+import {recordDatasetCatalogEvidence} from "../database/dataset-catalog-evidence.server.js";
 import {isStoredDatasetSource} from "../database/dataset-source-reader.server.js";
 import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
 import {sourceText, sourceDecimal, addSourceDecimals, positiveSourceDecimal, sourceScalar} from "../database/dataset-source-values.server.js";
@@ -154,6 +155,11 @@ function googleSource(bundle, reviewedPmaxMembership) {
       if (g.base !== null && g.base !== fingerprint) fail("DUPLICATE_CONFLICT");
       if (g.base !== null) continue;
       g.base = fingerprint;
+      const merchantId = get(item.f, "campaign.shopping_setting.merchant_id", true);
+      if (item.family === "pmax_asset_group_channel_daily" && r.source_completeness === "complete"
+        && /^[1-9][0-9]{0,18}$/.test(merchantId ?? "")) {
+        recordDatasetCatalogEvidence(r, "google_ads", "google_campaign_feed", item.page.ref);
+      }
       metric(r, "impression", sourceDecimal(item.f["metrics.impressions"])); metric(r, "ad_click", sourceDecimal(item.f["metrics.clicks"]));
       metric(r, "spend_value", sourceDecimal(item.f["metrics.cost_micros"], {micros: true}));
     } else {
@@ -193,6 +199,10 @@ function googleSource(bundle, reviewedPmaxMembership) {
     if (pmaxLink) Object.assign(r, {channel_type: "asset_group", channel_id: pmaxLink.channelId, channel_resolution: "verified"});
     if (performance) {
       r.native_product_id = native.product_id;
+      if (r.source_completeness === "complete" && /^[1-9][0-9]{0,18}$/.test(native.merchant_id)
+        && positiveSourceDecimal(f["metrics.impressions"])) {
+        recordDatasetCatalogEvidence(r, "google_ads", "google_product_delivery", item.page.ref);
+      }
       metric(r, "impression", sourceDecimal(f["metrics.impressions"])); metric(r, "click", sourceDecimal(f["metrics.clicks"]));
       metric(r, "spend_value", sourceDecimal(f["metrics.cost_micros"], {micros: true}));
     } else {

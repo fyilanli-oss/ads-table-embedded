@@ -105,6 +105,11 @@ try {
     reset role;
   `);
   await db.exec(await readFile(new URL("../supabase/migrations/20261207170403_eo06a_google_conversions_read.sql", import.meta.url), "utf8"));
+  await db.exec(`
+    alter table analytics.pd_facts add column provenance jsonb;
+    alter table analytics.cpd_product_performance_facts add column provenance jsonb;
+    alter table analytics.cpd_product_sales_facts add column provenance jsonb;
+  `);
   await db.exec(await readFile(new URL("../supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql", import.meta.url), "utf8"));
   const invoke = async (includeAllProviders = false) => {
     const database = {query: async (sql, args) => {

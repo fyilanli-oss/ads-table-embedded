@@ -1,11 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {resolve} from "node:path";
+import {pathToFileURL} from "node:url";
 import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
 import {bindStoredDatasetSources} from "../app/lib/database/dataset-source-binding.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
 import {sourceDecimal, addSourceDecimals} from "../app/lib/database/dataset-source-values.server.js";
 import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-projection.server.js";
 import {projectStoredKlaviyoDataset} from "../app/lib/providers/stored-klaviyo-dataset.server.js";
+import {datasetNativeKey, prepareDatasetWrite} from "../app/lib/database/dataset-storage.server.js";
 import {projectStoredMetaDataset} from "../app/lib/providers/stored-meta-dataset.server.js";
 import {isReviewedNonOrderRawPage} from "../app/lib/database/customer-source-non-order.server.js";
 import {prepareKlaviyoRawDatasetPackages} from "../app/lib/database/klaviyo-dataset-source-store.server.js";
@@ -42,6 +46,38 @@ test("Meta preserves exact PD and product performance, while holding the unprove
   assert.equal(f.writes[0].rows.find(x => x.table === "pd_facts").row.ad_click, "4");
   assert.equal(f.writes[0].rows.find(x => x.table === "pd_facts").row.spend_value, "1.234567890123456789");
   assert.equal(f.writes[0].rows.some(x => x.table === "cpd_product_sales_facts"), false);
+});
+
+test("Meta and Google store day-bound catalogue proof alongside the existing native key", async () => {
+  for (const [provider, options, project, basis, sourceFamily] of [
+    ["meta", {}, projectStoredMetaDataset, "meta_product_delivery", "ad_product_breakdown_daily_insights"],
+    ["google_ads", {googlePmaxChannel: true, googlePmaxMerchantId: "99"}, projectStoredGoogleDataset,
+      "google_campaign_feed", "pmax_asset_group_channel_daily"],
+  ]) {
+    const fixture = await datasetSourceBindingFixture(provider, options);
+    const bundle = await readStoredDatasetSources(fixture);
+    const result = project(bundle);
+    const fact = result.rows.find(item => item.table === "pd_facts" && item.row.provenance.catalog_evidence);
+    assert.ok(fact);
+    const {row, table} = fact;
+    const source = bundle.datasets.flatMap(dataset => dataset.pages).find(page => page.family === sourceFamily);
+    const proof = {basis, businessDate: bundle.scope.window.from, usesProductCatalog: true, sourcePageId: source.ref.page_id};
+    assert.deepEqual(row.provenance.catalog_evidence, proof);
+    assert.ok(row.provenance.sources.some(ref => ref.page_id === proof.sourcePageId));
+    const input = {owner: bundle.owner, rows: [fact], policy: fixture.policy, now: new Date().toISOString()};
+    const stored = prepareDatasetWrite(input).body.rows[0].row;
+    assert.deepEqual(stored.provenance.catalog_evidence, proof);
+    const legacy = structuredClone(row);
+    delete legacy.provenance.catalog_evidence;
+    assert.equal(stored.native_key_hash, datasetNativeKey({owner: bundle.owner, table, row: legacy}).hash);
+    function expectInvalid(catalog_evidence) {
+      const forged = {...row, provenance: {...row.provenance, catalog_evidence}};
+      assert.throws(() => prepareDatasetWrite({...input, rows: [{table, row: forged}]}), /CATALOG_EVIDENCE_INVALID/);
+    }
+    expectInvalid({...proof, usesProductCatalog: false});
+    expectInvalid({...proof, businessDate: "2026-10-30"});
+    expectInvalid({...proof, sourcePageId: "999999"});
+  }
 });
 
 test("Meta original and revised encrypted product pages stay readable without projecting sales", async () => {
@@ -252,4 +288,59 @@ test("lost Dataset write acknowledgement never triggers readback or a retry", as
   f.hooks.query = sql => {if (sql.includes("commit_dataset_storage")) {sent++; throw Error("synthetic lost acknowledgement");}};
   await assert.rejects(bindStoredDatasetSources(f), /WRITE_UNCONFIRMED/);
   assert.equal(sent, 1); assert.equal(f.queries.some(q => q.includes("inspect_dataset_storage")), false);
+});
+
+test("isolated PostgreSQL rejects evidence that points at the wrong native page", {
+  skip: process.env.ADSTABLE_REPORT_REHEARSAL_PGLITE ? false : "Opt-in isolated PostgreSQL rehearsal",
+}, async () => {
+  const {PGlite} = await import(pathToFileURL(resolve(process.env.ADSTABLE_REPORT_REHEARSAL_PGLITE)).href);
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role adstable_owner;
+      create schema evidence authorization adstable_owner;
+      create schema analytics authorization adstable_owner;
+      create schema identity authorization adstable_owner;
+      set role adstable_owner;
+      create table evidence.source_batches (
+        workspace_id uuid, installation_id bigint, installation_generation bigint, id bigint,
+        authority jsonb, retain_until timestamptz
+      );
+      create table evidence.source_pages (
+        workspace_id uuid, installation_id bigint, installation_generation bigint, id bigint,
+        origin text, family text
+      );
+      create table identity.product_identity_mappings (id bigint);
+      create table analytics.fx_rates (id bigint);
+      create function evidence.assert_source_owner(jsonb) returns void language sql as 'select null::void';
+      create function analytics.dataset_json(jsonb) returns text language sql as 'select $1::text';
+      create table analytics.pd_facts (
+        workspace_id uuid, installation_id bigint, installation_generation bigint, source_batch_id bigint,
+        platform text, platform_account_id text, provider_connection_id uuid, canonical_reporting_account_id text,
+        retain_until timestamptz, provenance jsonb, source_identity jsonb, source_completeness text, business_date date
+      );
+      insert into evidence.source_batches values ('00000000-0000-4000-8000-000000000001',1,1,1,
+        '{"provider":"meta","accountId":"act_123","connectionId":"00000000-0000-4000-8000-000000000002"}','2099-01-01');
+      insert into evidence.source_pages values
+        ('00000000-0000-4000-8000-000000000001',1,1,1,'meta','ad_channel_daily_insights'),
+        ('00000000-0000-4000-8000-000000000001',1,1,2,'meta','ad_product_breakdown_daily_insights');
+      reset role;
+    `);
+    const migration = new URL("../supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql", import.meta.url);
+    await db.exec(readFileSync(migration, "utf8"));
+    await db.exec("set role adstable_owner; create trigger catalogue_check before insert on analytics.pd_facts for each row execute function analytics.validate_dataset_fact()");
+    const insert = proof => db.query(`
+      insert into analytics.pd_facts values ('00000000-0000-4000-8000-000000000001',1,1,1,
+        'meta','act_123','00000000-0000-4000-8000-000000000002','act_123','2098-01-01',
+        $1,'{"kind":"daily"}','complete','2026-11-01')
+    `, [JSON.stringify({projection_version: "test", sources: [{page_id: "1"}, {page_id: "2"}],
+      catalog_evidence: proof, source_context: {}})]);
+    const proof = {basis: "meta_product_delivery", businessDate: "2026-11-01", usesProductCatalog: true, sourcePageId: "2"};
+    await assert.rejects(insert({...proof, sourcePageId: "1"}), /DATASET_CATALOG_EVIDENCE_INVALID/);
+    await assert.rejects(insert({...proof, businessDate: "2026-11-02"}), /DATASET_CATALOG_EVIDENCE_INVALID/);
+    // A valid catalogue proof reaches the unchanged source-context check.
+    await assert.rejects(insert(proof), /DATASET_CONTEXT_INVALID/);
+  } finally {
+    await db.close();
+  }
 });

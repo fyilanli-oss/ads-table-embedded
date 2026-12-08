@@ -1306,7 +1306,7 @@
       "app/lib/database/dataset-source-binding.server.js": "755b72bb1204467530b49a6ba604157bf3fb33053b12a1cd55ecbcba3f8ee3e9",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "fabae3d81b7c056249ff12c3978af0ebcf3caf77145c7fa84e2b7d819de6dbbf",
+      "app/lib/database/dataset-storage.server.js": "a9bdac5441cf70ecb9ce1cf0c9d2c9cadb16ab72c0d6c0f30a7a8a47de3ed679",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
@@ -1453,9 +1453,9 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "4403a84be598fb7890703797c5d296590925d71144f635eab39d429a7ef78f77",
+      "app/lib/providers/stored-dataset-projection.server.js": "d7ccc24cde8e16f1241c6ddcea3ac213da052e6579409b3f30a330a6399cb110",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "9966f1b329f9a73cc900fad92aa893cbd4b5e5af4d363564f2862cc520eee244",
-      "app/lib/providers/stored-meta-dataset.server.js": "00f7e136c20ede4b1f67e949a6e65282bd69dce0d82eb14f62c08cc14d7c2480",
+      "app/lib/providers/stored-meta-dataset.server.js": "7adf02babca0e77000e6d6bd6a466a11246f6fe7580f67abaf0710d7b47fe978",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
       "app/lib/refresh/dataset-bootstrap.server.js": "0422579ac101e77df174660aa74fd7c40574f986e62127f44a3c279580ce62df",
@@ -1839,7 +1839,7 @@
       "tools/eo05b-demo-fixture.mjs": "c91cf0e2b82ae6bb4db46d4dfa4ffbc0e1415877075995a5bf5cbc1f30afdd73",
       "tools/eo05b-fx-reporting-currency-probe.mjs": "c5decd13fad2a1aebccacbdf6229bcfec590c429db8ab3380008c318c479a9d5",
       "tools/eo05b-report-retention-probe.mjs": "ed1015ae7b31557a03a575d4786125cdff3f4f7c63524485455a5dbdeda676a8",
-      "tools/eo05b-source-dataset-binding-probe.mjs": "52c34872817f45d70ca823ab6fc53574020389038dab6ebb92062a2af6886d74",
+      "tools/eo05b-source-dataset-binding-probe.mjs": "421dd07b8323101b9095dde7f3159bc47beae9ced296b7c0ddcb0e22fe60022c",
       "tools/eo05c-maturity-probe.mjs": "e66c2379b2f6781bb4b1ac2207bfe73edeb9ce5c1c01cb8cc7bde06f69fe5b47",
       "tools/eo05d-reconciliation-probe.mjs": "cfa524d612e31a13ec495f884c65110df1386cc068c9d5101e2ffcb8038d6476",
       "tools/eo05e-observability-probe.mjs": "f9aad28c4b2c062915f18dc2d000680e33afe6ca8de9714f59cccb881a291273",
@@ -1870,9 +1870,11 @@
       "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
       "app/routes/api.reports.conversions.google.ts": "ab7483062b51817ab4caeeef9d65f093b94a5bf9ab61282e584de96df1b8b4ce",
       "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql": "c13294f2fb896dd724fd7ef032b23e3cb3caf746c6b81ddabc50fb0826f5b20f",
-      "tools/eo06a-google-conversions-probe.mjs": "830d9aeb65f97f52953be3c4d471d51e82251cec26c6f640a214a32c18fa09bf",
+      "tools/eo06a-google-conversions-probe.mjs": "bdc625b4b8fef8122c034488be2e9d40bb3659e2351b5e412454bc8e4f686829",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
-      "supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql": "bef75fecb2dfe519a9701b4885031cb3b1d5b32fb6a06e7d167204a8b7e0d102"
+      "supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql": "770bcacc1c1e69a84506a09213d972c654289362472060c5013686bc68875d78",
+      "app/lib/database/dataset-catalog-evidence.server.js": "43ea3b63c67b8a16e6df5b4207588f53f628f9de21155d8e5979e7db69ff12f3",
+      "supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql": "bc88ba8b4278e88826748110824b096ec4df8a77bc08546df3e8b02e3be08b2f"
     }
   },
   "revisions": [
@@ -6528,9 +6530,9 @@
       "date": "2026-12-08",
       "owner_approval": {
         "explicit": true,
-        "source": "On 8 December 2026 the AdsTable owner replied \"katalogdan bağlama önerin çok güçlü mutabıkız başlayabilirsin\" to implementing the common catalogue evidence rule in the independent Conversions and Contribution readers, with synthetic verification and a draft PR. Live advertisement acceptance was deferred."
+        "source": "On 8 December 2026 the AdsTable owner replied \"katalogdan bağlama önerin çok güçlü mutabıkız başlayabilirsin\" to implementing the common catalogue evidence rule in the independent Conversions and Contribution readers, with synthetic verification and a draft PR. Live advertisement acceptance was deferred. The owner subsequently authorized connecting Meta and Google catalogue evidence to the Dataset and local tests, deferring real advertisement acceptance and withholding Shopify delivery, merge, and deployment."
       },
-      "rationale": "Teach both independent report readers to use receipt-bound documented catalogue evidence. The Conversions fallback retains Sales with an explicit unknown catalogue state. The Contribution reader projects a Sales-only Channel only with complete positive evidence of no catalogue use. This prepares SQL for isolated replay only. No OAuth transition, permission, scope, role grant or provider collection is changed.",
+      "rationale": "Teach both independent report readers to use receipt-bound documented catalogue evidence. The Conversions fallback retains Sales with an explicit unknown catalogue state. The Contribution reader projects a Sales-only Channel only with complete positive evidence of no catalogue use. This prepares SQL for isolated replay only. No OAuth transition, permission, scope, role grant or provider collection is changed. Carry positive date-bound observations from the existing verified Meta and Google source families into Dataset provenance without altering native fact identity. Reject missing, wrong-family and wrong-day proof. The storage boundary does not accept a missing provider field as absence of a catalogue.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -6547,7 +6549,9 @@
         "tools/eo06a-google-conversions-probe.mjs",
         "tools/check-migration-lineage.mjs",
         "tools/check-raw-source-constitution.mjs",
-        "tools/check-oauth-constitution.mjs"
+        "tools/check-oauth-constitution.mjs",
+        "tests/dataset-source-binding.test.js",
+        "tools/eo05b-source-dataset-binding-probe.mjs"
       ],
       "acceptance_required": [
         "required_CI",
@@ -6562,8 +6566,14 @@
         "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration"
       ],
       "changed_paths": [
+        "app/lib/database/dataset-catalog-evidence.server.js",
+        "app/lib/database/dataset-storage.server.js",
+        "app/lib/providers/stored-dataset-projection.server.js",
+        "app/lib/providers/stored-meta-dataset.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql",
+        "supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql",
+        "tools/eo05b-source-dataset-binding-probe.mjs",
         "tools/eo06a-google-conversions-probe.mjs"
       ]
     }

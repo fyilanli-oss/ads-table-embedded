@@ -132,6 +132,7 @@ async function seed(db, {receipts = true, catalog = false} = {}) {
       alter table analytics.pd_facts add column reporting_scope jsonb;
       alter table analytics.pd_facts add column metric_support jsonb;
       alter table analytics.pd_facts add column observation_state jsonb;
+      alter table analytics.pd_facts add column provenance jsonb;
       alter table analytics.cpd_product_performance_facts add column native_product_id text;
       reset role;
     `);
@@ -516,14 +517,15 @@ test("receipt-bound catalogue-free Channel Sales replace product allocations in 
   try {
     await seed(db, {catalog: true});
     await db.exec(`update analytics.cpd_product_performance_facts set channel_id = 'other-channel', native_product_id = 'another-item'`);
-    const scope = {conversion_scope: "normal", time_basis: "native_query_business_date",
-      native_breakdowns: {catalog_evidence: {basis: "google_ad_product_data", businessDate: receipt.businessDate, usesProductCatalog: false}}};
+    const scope = {conversion_scope: "normal", time_basis: "native_query_business_date"};
+    const provenance = {catalog_evidence: {basis: "google_ad_product_data", businessDate: receipt.businessDate,
+      usesProductCatalog: false, sourcePageId: "1"}};
     await db.query(`
       insert into analytics.pd_facts
       values ($1,1,2,$2,'google_ads','1001','2026-11-23','America/New_York',102,'2029-11-24',
         '1001','campaign','campaign-1','Campaign one','ad-1','ad','channel-1','ad_group','SEARCH',
-        'TRY',125.00,'complete',$3,'{"purchase_value":"supported"}','{"purchase_value":"present"}')
-    `, [workspaceId, connectionId, JSON.stringify(scope)]);
+        'TRY',125.00,'complete',$3,'{"purchase_value":"supported"}','{"purchase_value":"present"}',$4)
+    `, [workspaceId, connectionId, JSON.stringify(scope), JSON.stringify(provenance)]);
     const extendedReceipt = {...receipt, rowCount: 3};
     await db.query("update evidence.source_batches set manifest = $1 where id = 101",
       [JSON.stringify({googleDailyReceipt: extendedReceipt})]);
@@ -545,10 +547,10 @@ test("receipt-bound catalogue-free Channel Sales replace product allocations in 
       for (const absent of ["ordered_quantity", "contributed_quantity", "contribution_to_sales_amount",
         "sales_role", "contribution_role"]) assert.equal(Object.hasOwn(payload.attributes, absent), false);
     }
-    await db.query("update analytics.pd_facts set reporting_scope = reporting_scope - 'native_breakdowns'");
+    await db.query("update analytics.pd_facts set provenance = '{}'::jsonb");
     const unresolved = await load({...input, receipt: extendedReceipt});
     assert.equal(unresolved.views[0].rows[0].dimensions.sold_product, "gid://shopify/Product/22");
-    await db.query("update analytics.pd_facts set reporting_scope = $1", [JSON.stringify(scope)]);
+    await db.query("update analytics.pd_facts set provenance = $1", [JSON.stringify(provenance)]);
     await db.query("update analytics.cpd_product_performance_facts set channel_id = 'channel-1'");
     const conflicting = await load({...input, receipt: extendedReceipt});
     assert.equal(conflicting.views[0].rows.length, 2);

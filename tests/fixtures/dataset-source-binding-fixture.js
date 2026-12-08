@@ -57,7 +57,7 @@ export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurc
 
 /** All native responses/credentials/owners are synthetic. Real capture projection,
  * AEAD and decrypt paths are used; this fake DB is not SQL/native acceptance. */
-export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
+export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
   const owner = givenOwner ? structuredClone(givenOwner) : datasetStorageFixture().owner;
   if (!givenOwner) {owner.installationId = "1"; owner.provider = provider; owner.accountId = provider === "meta" ? "act_123" : provider === "klaviyo" ? "account-1" : "123";}
   if (provider === "klaviyo") owner.selectionEpoch = null;
@@ -78,7 +78,8 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
        const rows=googleDatasetNativeRows(family,owner.accountId,{nonempty,googlePurchase,googleRevenueMicros,googleProducts,googleSalesProducts,shopifyMapping,googleSharedSoldProduct});
        if (family === "account_identity") rows[0].customer.currencyCode = googleCurrency;
        if (googlePmaxChannel && family === "pmax_asset_group_channel_daily") rows.push({
-         customer: {id: owner.accountId}, campaign: {id: "10", advertisingChannelType: "PERFORMANCE_MAX"},
+         customer: {id: owner.accountId}, campaign: {id: "10", advertisingChannelType: "PERFORMANCE_MAX",
+           ...(googlePmaxMerchantId === undefined ? {} : {shoppingSetting: {merchantId: googlePmaxMerchantId}})},
          assetGroup: {id: "40", name: "Synthetic Asset Group"}, segments: {date: day}, metrics: {costMicros: "5000000"},
        });
        return Array.from({length:Math.max(1,Math.ceil(rows.length/googlePageSize))},(_,ordinal)=>projectGoogleRawPage(

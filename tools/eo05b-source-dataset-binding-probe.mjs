@@ -55,7 +55,20 @@ export async function sourceDatasetBindingProbe(client, {ownerFixture}) {
     assert.equal(pd.length, 1); assert.equal(pd[0].impression, "9007199254740993");
     assert.equal(pd[0].source_currency, "USD"); assert.equal(pd[0].source_timezone, "UTC");
     assert.equal(pd[0].provenance.source_context.snapshot.accountId, owner.accountId);
-    if (provider === "google_ads") assert.equal(pd[0].spend_value, "1.234567");
+    if (provider === "google_ads") {
+      assert.equal(pd[0].spend_value, "1.234567");
+      const {rows: [product]} = await client.query("select provenance from analytics.cpd_product_performance_facts where installation_id=$1", [owner.installationId]);
+      const proof = product.provenance.catalog_evidence;
+      assert.deepEqual(proof, {basis: "google_product_delivery", businessDate: "2026-11-01",
+        usesProductCatalog: true, sourcePageId: product.provenance.sources[0].page_id});
+    }
+    if (provider === "meta") {
+      const proof = pd[0].provenance.catalog_evidence;
+      assert.equal(proof.basis, "meta_product_delivery");
+      assert.equal(proof.businessDate, "2026-11-01");
+      assert.equal(proof.usesProductCatalog, true);
+      assert.ok(pd[0].provenance.sources.some(source => source.page_id === proof.sourcePageId));
+    }
     if (provider === "klaviyo") assert.equal(pd[0].spend_value, null);
     assert.equal((await client.query("select count(*)::int n from evidence.source_batches where installation_id=$1 and handoff_state<>'pending'", [owner.installationId])).rows[0].n, 0);
     if (provider === "google_ads") {

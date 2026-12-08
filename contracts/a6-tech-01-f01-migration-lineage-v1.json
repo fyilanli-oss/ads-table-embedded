@@ -1246,6 +1246,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261208172000",
+      "name": "eo06_report_catalog_evidence",
+      "file": "supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql",
+      "created_with": "Prepared in the EO-06 catalogue evidence report worktree",
+      "repository_sql_sha256": "816cef6d0ebd547d22ee6b94314f1a5def7d60b30050a456b8797373aa36d5c7",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

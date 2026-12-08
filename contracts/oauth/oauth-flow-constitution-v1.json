@@ -1870,8 +1870,9 @@
       "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql": "68cc013fa9e613b1fbe3563fa2d3b65b56252845e6af03fe4409315d316dc307",
       "app/routes/api.reports.conversions.google.ts": "ab7483062b51817ab4caeeef9d65f093b94a5bf9ab61282e584de96df1b8b4ce",
       "supabase/migrations/20261207170403_eo06a_google_conversions_read.sql": "c13294f2fb896dd724fd7ef032b23e3cb3caf746c6b81ddabc50fb0826f5b20f",
-      "tools/eo06a-google-conversions-probe.mjs": "1ba826ba2863171dd61f102040c77ccfeaae538a1ae4b682c5661cc412c3ea90",
-      "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42"
+      "tools/eo06a-google-conversions-probe.mjs": "830d9aeb65f97f52953be3c4d471d51e82251cec26c6f640a214a32c18fa09bf",
+      "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
+      "supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql": "bef75fecb2dfe519a9701b4885031cb3b1d5b32fb6a06e7d167204a8b7e0d102"
     }
   },
   "revisions": [
@@ -6521,6 +6522,50 @@
         ],
         "pending": "Klaviyo message-and-URL live data acceptance"
       }
+    },
+    {
+      "id": "eo06-catalog-report-evidence-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 8 December 2026 the AdsTable owner replied \"katalogdan bağlama önerin çok güçlü mutabıkız başlayabilirsin\" to implementing the common catalogue evidence rule in the independent Conversions and Contribution readers, with synthetic verification and a draft PR. Live advertisement acceptance was deferred."
+      },
+      "rationale": "Teach both independent report readers to use receipt-bound documented catalogue evidence. The Conversions fallback retains Sales with an explicit unknown catalogue state. The Contribution reader projects a Sales-only Channel only with complete positive evidence of no catalogue use. This prepares SQL for isolated replay only. No OAuth transition, permission, scope, role grant or provider collection is changed.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tests/shopify-report-dataset-loader.test.js",
+        "tests/shopify-report-row.test.js",
+        "tests/shopify-report-event.test.js",
+        "tools/eo06a-google-conversions-probe.mjs",
+        "tools/check-migration-lineage.mjs",
+        "tools/check-raw-source-constitution.mjs",
+        "tools/check-oauth-constitution.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-08",
+      "official_sources": [
+        "https://developers.facebook.com/documentation/ads-commerce/marketing-api/advantage-catalog-ads/product-extensions",
+        "https://developers.google.com/google-ads/api/fields/v25/segments#segments.ad_using_product_data",
+        "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql",
+        "tools/eo06a-google-conversions-probe.mjs"
+      ]
     }
   ],
   "coverage": {

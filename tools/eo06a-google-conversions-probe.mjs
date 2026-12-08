@@ -105,6 +105,7 @@ try {
     reset role;
   `);
   await db.exec(await readFile(new URL("../supabase/migrations/20261207170403_eo06a_google_conversions_read.sql", import.meta.url), "utf8"));
+  await db.exec(await readFile(new URL("../supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql", import.meta.url), "utf8"));
   const invoke = async (includeAllProviders = false) => {
     const database = {query: async (sql, args) => {
       if (sql.includes("shopify.resolve_active_installation")) return {rows: [
@@ -135,6 +136,8 @@ try {
 
   const combined = await (await invoke(true)).json();
   assert.deepEqual(combined.providers, {google_ads: "available", meta: "available", klaviyo: "available"});
+  assert.equal(combined.product.find(item => item.campaignId === "100").catalogUsage, "unknown");
+  assert.equal(combined.product.find(item => item.platform === "meta").catalogUsage, "catalog");
   for (const [platform, expectedProduct, expectedChannel] of [
     ["meta", ["C", "2", "80", "20"], ["2", "80", "20", "4"]],
     ["klaviyo", ["D", null, "80", null], ["1", "80", "75", "1.066667"]],

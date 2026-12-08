@@ -64,7 +64,7 @@ test("the loader holds missing identity and preserves an explicitly complete emp
   assert.deepEqual(observed, [[]]);
 });
 
-async function seed(db, {receipts = true} = {}) {
+async function seed(db, {receipts = true, catalog = false} = {}) {
   await db.exec(`
     create role adstable_owner;
     create role anon;
@@ -115,6 +115,29 @@ async function seed(db, {receipts = true} = {}) {
   await db.exec(readFileSync(new URL("../supabase/migrations/20261130205325_eo06e_shopify_report_snapshot_storage.sql", import.meta.url), "utf8"));
   await db.exec(readFileSync(new URL("../supabase/migrations/20261130193237_eo06e_shopify_report_delivery_ledger.sql", import.meta.url), "utf8"));
   await db.exec("set role adstable_owner");
+  if (catalog) {
+    await db.exec(`
+      alter table analytics.pd_facts add column canonical_reporting_account_id text;
+      alter table analytics.pd_facts add column root_entity_type text;
+      alter table analytics.pd_facts add column root_entity_id text;
+      alter table analytics.pd_facts add column root_entity_name text;
+      alter table analytics.pd_facts add column entity_id text;
+      alter table analytics.pd_facts add column entity_type text;
+      alter table analytics.pd_facts add column parent_entity_id text;
+      alter table analytics.pd_facts add column parent_entity_type text;
+      alter table analytics.pd_facts add column campaign_type text;
+      alter table analytics.pd_facts add column source_currency text;
+      alter table analytics.pd_facts add column purchase_value numeric;
+      alter table analytics.pd_facts add column source_completeness text;
+      alter table analytics.pd_facts add column reporting_scope jsonb;
+      alter table analytics.pd_facts add column metric_support jsonb;
+      alter table analytics.pd_facts add column observation_state jsonb;
+      alter table analytics.cpd_product_performance_facts add column native_product_id text;
+      reset role;
+    `);
+    await db.exec(readFileSync(new URL("../supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql", import.meta.url), "utf8"));
+    await db.exec("set role adstable_owner");
+  }
   if (!receipts) return;
   await db.query("insert into app.workspaces values ($1,'active')", [workspaceId]);
   await db.query("insert into shopify.installations values (1,$1,2,$2,'active')", [workspaceId, owner.shopId]);
@@ -482,5 +505,55 @@ test("the queue closes the two Meta purchase jobs with verified synthetic mappin
         product_performance: [{product_id: "900", ...actions("onsite_web_purchase", amount)}],
       }});
     } finally { await db.close(); }
+  }
+});
+
+test("receipt-bound catalogue-free Channel Sales replace product allocations in both Contribution payloads", {
+  skip: pglitePath ? false : "Opt-in isolated replay uses external PGlite 0.3.14",
+}, async () => {
+  const {PGlite} = await import(pathToFileURL(resolve(pglitePath)).href);
+  const db = new PGlite();
+  try {
+    await seed(db, {catalog: true});
+    await db.exec(`update analytics.cpd_product_performance_facts set channel_id = 'other-channel', native_product_id = 'another-item'`);
+    const scope = {conversion_scope: "normal", time_basis: "native_query_business_date",
+      native_breakdowns: {catalog_evidence: {basis: "google_ad_product_data", businessDate: receipt.businessDate, usesProductCatalog: false}}};
+    await db.query(`
+      insert into analytics.pd_facts
+      values ($1,1,2,$2,'google_ads','1001','2026-11-23','America/New_York',102,'2029-11-24',
+        '1001','campaign','campaign-1','Campaign one','ad-1','ad','channel-1','ad_group','SEARCH',
+        'TRY',125.00,'complete',$3,'{"purchase_value":"supported"}','{"purchase_value":"present"}')
+    `, [workspaceId, connectionId, JSON.stringify(scope)]);
+    const extendedReceipt = {...receipt, rowCount: 3};
+    await db.query("update evidence.source_batches set manifest = $1 where id = 101",
+      [JSON.stringify({googleDailyReceipt: extendedReceipt})]);
+    const load = createShopifyReportDatasetLoader({database: db, projectReport: projectShopifyReportDataset, now: () => baseTime});
+    const result = await load({...input, receipt: extendedReceipt});
+    for (const {eventHandle, rows} of result.views) {
+      assert.equal(rows.length, 1);
+      const [row] = rows;
+      assert.deepEqual(row.metrics, {ordered_quantity: null, contributed_quantity: null, sales_delta: 12500,
+        contribution_to_sales_amount: null});
+      const {payload} = prepareShopifyReportEvent({
+        shopId: owner.shopId, eventHandle, publicationKey: extendedReceipt.digest, rowKey: row.rowKey,
+        timestamp: "2026-11-23T12:00:00.000Z", attributes: {...row.dimensions, ...row.metrics},
+      });
+      assert.equal(payload.attributes.advertised_product, "Unknown");
+      assert.equal(payload.attributes.sold_product, "Unknown");
+      assert.equal(payload.attributes.channel, "channel-1");
+      assert.equal(payload.attributes.sales_delta, 12500);
+      for (const absent of ["ordered_quantity", "contributed_quantity", "contribution_to_sales_amount",
+        "sales_role", "contribution_role"]) assert.equal(Object.hasOwn(payload.attributes, absent), false);
+    }
+    await db.query("update analytics.pd_facts set reporting_scope = reporting_scope - 'native_breakdowns'");
+    const unresolved = await load({...input, receipt: extendedReceipt});
+    assert.equal(unresolved.views[0].rows[0].dimensions.sold_product, "gid://shopify/Product/22");
+    await db.query("update analytics.pd_facts set reporting_scope = $1", [JSON.stringify(scope)]);
+    await db.query("update analytics.cpd_product_performance_facts set channel_id = 'channel-1'");
+    const conflicting = await load({...input, receipt: extendedReceipt});
+    assert.equal(conflicting.views[0].rows.length, 2);
+    assert.ok(conflicting.views[0].rows.every(row => row.dimensions.sold_product !== "Unknown"));
+  } finally {
+    await db.close();
   }
 });

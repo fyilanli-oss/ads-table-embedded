@@ -23,11 +23,20 @@ export function isInitialShopifyReportEvent(eventHandle) {
   return schemas.has(eventHandle);
 }
 
+const salesOnlyFields = new Set([
+  "platform", "campaign", "channel", "advertised_product", "sold_product", "sales_delta",
+]);
+
 export function validateInitialShopifyReportFields(eventHandle, attributes) {
   const {required, optional} = schemas.get(eventHandle);
   if (Object.keys(attributes).some(field => !required.has(field) && !optional.has(field))) {
     throw new TypeError("SHOPIFY_REPORT_EVENT_FIELD_NOT_ALLOWED_FOR_SOURCE");
   }
+  if (attributes.advertised_product === "Unknown" && attributes.sold_product === "Unknown"
+    && [...salesOnlyFields].every(field => Object.hasOwn(attributes, field))
+    && (eventHandle === productReportEvent
+      ? attributes.product_name === "Unknown" && Object.keys(attributes).length === salesOnlyFields.size + 1
+      : Object.keys(attributes).length === salesOnlyFields.size)) return;
   if ([...required].some(field => !Object.hasOwn(attributes, field))) {
     throw new TypeError("SHOPIFY_REPORT_EVENT_FIELD_REQUIRED");
   }

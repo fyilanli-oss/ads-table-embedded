@@ -807,7 +807,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "9d094068924b7d6d86848066241a6e1e2789082ca344f775140d511e98876173",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "da69900024cd383330beb4770361316251695b2f4f6e987c68e2b00e5bbb4da2",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -4795,6 +4795,44 @@
         ],
         "pending": "Klaviyo message-and-URL live data acceptance"
       }
+    },
+    {
+      "id": "eo06a-conversions-live-approval-record-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner chat 2026-12-08: after confirming that Conversions and Contribution share the AdsTable environment, the owner replied 'Tamam oanylıyorum devam edelim' to applying only version 20261207170403 on the shared database. After the prepared-only lineage was identified, the owner replied 'Onaylıyorum Codex' to preparing the separate draft PR for this exact approval record."
+      },
+      "rationale": "Record the separately approved exact Conversions migration version and target project, preflight and post-application checks. The draft changes no SQL or runtime behavior and performs no live database operation.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tools/check-migration-lineage.mjs",
+        "tools/check-oauth-constitution.mjs",
+        "tools/check-raw-source-constitution.mjs",
+        "tests/a6-tech-01-f01-migration-lineage.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-08",
+      "official_sources": [
+        "https://supabase.com/docs/reference/cli/supabase-db-push",
+        "https://supabase.com/docs/reference/api/v1-apply-a-migration",
+        "https://supabase.com/docs/reference/api/v1-list-migration-history"
+      ],
+      "changed_paths": [
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json"
+      ]
     }
   ],
   "dataset_retention_decision": {

@@ -24,10 +24,10 @@ function combinedFacts(data) {
     product.push(...view.product);
     channel.push(...view.channel);
   }
-  const acceptance = Object.hasOwn(data, "klaviyo")
-    ? {klaviyo: {status: "pending_live_acceptance", label: "Gerçek veri kabulü bekliyor"}}
+  const dataReadiness = Object.hasOwn(data, "klaviyo")
+    ? {klaviyo: {status: "pending_live_data", label: "Gerçek veri kabulü bekliyor"}}
     : {};
-  return {providers, acceptance, ...summarizeConversions(product, channel)};
+  return {providers, dataReadiness, ...summarizeConversions(product, channel)};
 }
 
 function json(body, status = 200, headers = {}) {

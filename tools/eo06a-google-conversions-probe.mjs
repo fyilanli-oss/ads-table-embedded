@@ -145,7 +145,7 @@ try {
     assert.deepEqual([channel.purchase, channel.sales, channel.spend, channel.roas], expectedChannel);
   }
 
-  assert.equal(combined.acceptance.klaviyo.label, "Gerçek veri kabulü bekliyor");
+  assert.equal(combined.dataReadiness.klaviyo.label, "Gerçek veri kabulü bekliyor");
   assert.deepEqual(combined.totals.product, combined.totals.channel);
   assert.deepEqual(combined.totals.product[0],
     {currency: "USD", click: "30", spend: "170", purchase: "4", sales: "450", quantityOrdered: "8", cpc: null, roas: null});

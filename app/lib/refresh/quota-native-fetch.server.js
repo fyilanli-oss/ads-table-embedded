@@ -5,6 +5,7 @@ import {shopifyAdminIdentityFamily,shopifyAdminCostFeedback} from "./shopify-adm
 import {SHOPIFY_ADMIN_COST_UNIT} from "./shared-quota.server.js";
 import {shopifyOrderReadFamily,SHOPIFY_ORDER_READ_API_VERSION} from "../shopify/order-read-protocol.server.js";
 import {shopifyPermissionScopeFamily} from "../shopify/permission-scope-protocol.server.js";
+import {META_CATALOG_CONFIGURATION_FIELDS} from "../providers/meta-catalog-configuration.server.js";
 const controls=new WeakMap();
 const managed=new WeakMap();
 const readExecutions=new WeakMap();
@@ -28,7 +29,9 @@ const metaIdentityFields = Object.freeze([
 function metaIdentityFamily(url, catalog, init) {
   const allowed = catalog ? ["fields", "appsecret_proof", "limit", "after"] : ["fields", "appsecret_proof"];
   if (init?.body != null || [...url.searchParams.keys()].some(k => !allowed.includes(k) || url.searchParams.getAll(k).length !== 1)) return null;
-  const fields = (url.searchParams.get("fields") ?? "").split(",");
+  const requested = url.searchParams.get("fields");
+  if (!catalog && requested === META_CATALOG_CONFIGURATION_FIELDS.join(",")) return "identity_ad";
+  const fields = (requested ?? "").split(",");
   if (fields.some(f => !/^[a-z_]+$/.test(f)) || new Set(fields).size !== fields.length
     || catalog && url.searchParams.get("limit") !== "100") return null;
   const key = fields.sort().join(","), selected = metaIdentityFields.find(([, expected]) => expected === key)?.[0];

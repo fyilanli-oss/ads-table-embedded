@@ -1,5 +1,6 @@
 import {randomUUID} from "node:crypto";
 import {readStoredDatasetSources} from "./dataset-source-reader.server.js";
+import {validStoredDatasetCatalogEvidence} from "./dataset-catalog-evidence.server.js";
 import {prepareDatasetWrite} from "./dataset-storage.server.js";
 import {canonicalSourceJson, sourceStoreOwner, sourcePayloadHash} from "./source-evidence-store.server.js";
 import {reportRetentionPolicy, resolveReportRetentionPolicy} from "./report-retention-policy.server.js";
@@ -28,8 +29,12 @@ function hasUnresolvedMetaSales({rows, purchaseObservations, purchaseComparisons
   // The projector emits sale facts for an ad only when its whole observed
   // purchase group reconciles and every nonzero observation has a mapping.
   const resolvedAds = new Set(rows.filter(({table}) => table === "cpd_product_sales_facts").map(({row}) => row.channel_id));
+  const nonCatalogAds = new Set(rows.filter(({table, row}) => table === "pd_facts"
+    && row.purchase !== null && row.purchase_value !== null
+    && row.provenance.catalog_evidence?.usesProductCatalog === false
+    && validStoredDatasetCatalogEvidence("meta", row.provenance.catalog_evidence, row.business_date)).map(({row}) => row.entity_id));
   return rows.some(({table, row}) => table === "pd_facts"
-    && !resolvedAds.has(row.entity_id)
+    && !resolvedAds.has(row.entity_id) && !nonCatalogAds.has(row.entity_id)
     && (row.purchase !== "0" || (row.purchase_value ?? "0") !== "0"))
     || purchaseComparisons.some(({ad_event_count}) => ad_event_count === null)
     || purchaseObservations.some(({ad_id, purchase_event_count, purchase_event_value}) =>

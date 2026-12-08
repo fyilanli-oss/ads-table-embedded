@@ -103,6 +103,12 @@ function leafConversionQuery(resource, identity, filter, window) {
   ], resource, `${filter} AND segments.conversion_action_category IN ('ADD_TO_CART', 'BEGIN_CHECKOUT', 'PURCHASE')`, window);
 }
 
+export const GOOGLE_CATALOG_USAGE_FAMILY = "search_campaign_catalog_usage_daily";
+export function buildGoogleCatalogUsageQuery(requestedWindow) {
+  return datedQuery(["customer.id", "campaign.id", "campaign.advertising_channel_type", "segments.date",
+    "segments.ad_using_product_data", "metrics.impressions"], "campaign", "campaign.advertising_channel_type = 'SEARCH'", dateWindow(requestedWindow));
+}
+
 export function buildGoogleReportingQueries({dateWindow: requestedWindow}) {
   const window = dateWindow(requestedWindow);
   const cartFields = [

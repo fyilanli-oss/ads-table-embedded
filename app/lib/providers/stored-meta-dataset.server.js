@@ -1,5 +1,6 @@
 import {META_PD_METRIC_SOURCES, META_AD_CHANNEL_INSIGHTS_FIELDS, metaProductQueryFields} from "./meta-reporting.server.js";
 import {baseStoredFact, setStoredMetric, storedFieldMap, validateStoredProjectionScope, finalizeStoredProjection} from "./stored-dataset-projection.server.js";
+import {META_CATALOG_CONFIGURATION_FAMILY, META_CATALOG_CONFIGURATION_FIELDS, confirmsMetaWithoutCatalog} from "./meta-catalog-configuration.server.js";
 import {recordDatasetCatalogEvidence} from "../database/dataset-catalog-evidence.server.js";
 import {sourceText, sourceDecimal, addSourceDecimals, positiveSourceDecimal} from "../database/dataset-source-values.server.js";
 import {validateCurrentMappingEvidence} from "../database/verified-mapping-store.server.js";
@@ -108,7 +109,7 @@ export function projectStoredMetaDataset(bundle, {observeProductPurchases = fals
   validateStoredProjectionScope(bundle); if (bundle.owner.provider !== "meta") fail("PROVIDER_MISMATCH");
   if (!bundle.datasets.some(d => d.dataset === "account_performance") || !bundle.datasets.some(d => d.dataset === "product_performance")) fail("DATASET_MISSING");
   const rows = [], holds = [], auxiliary = [];
-  const productDelivery = new Map();
+  const productDelivery = new Map(), configurations = new Map();
   const adKey = (row, adId) => JSON.stringify([row.business_date, row.source_timezone, row.source_currency,
     row.root_entity_id, row.parent_entity_id, adId]);
   const observations = observeProductPurchases === true || saleEvidence !== undefined ? new Map() : null;
@@ -118,6 +119,16 @@ export function projectStoredMetaDataset(bundle, {observeProductPurchases = fals
     let found = false, permission = false;
     for (const page of dataset.pages) {
       if (page.family === "meta_permission_check") {permission = true; auxiliary.push(page.family); continue;}
+      if (!product && page.family === META_CATALOG_CONFIGURATION_FAMILY) {
+        if (page.payload.selectedFields?.join() !== META_CATALOG_CONFIGURATION_FIELDS.join()) fail("QUERY_CHANGED");
+        if (dataset.receipt.sourceState === "complete") {
+          for (const record of page.payload.records) {
+            if (configurations.has(record.adId)) fail("META_CATALOG_CONFIGURATION_DUPLICATE");
+            configurations.set(record.adId, {record, source: page.ref});
+          }
+        }
+        continue;
+      }
       if (page.family !== family) fail("FAMILY_INVALID"); found = true;
       const version = page.payload.request?.productQueryVersion;
       const productFields = product ? metaProductQueryFields(version) : null;
@@ -168,7 +179,13 @@ export function projectStoredMetaDataset(bundle, {observeProductPurchases = fals
   for (const {table, row} of rows) {
     if (table !== "pd_facts" || row.source_completeness !== "complete") continue;
     const source = productDelivery.get(adKey(row, row.entity_id));
-    if (source) recordDatasetCatalogEvidence(row, "meta", "meta_product_delivery", source);
+    const configuration = configurations.get(row.entity_id);
+    const nonCatalog = configuration && confirmsMetaWithoutCatalog(configuration.record,
+      {accountId: bundle.owner.accountId, businessDate: row.business_date, timeZone: row.source_timezone, row});
+    if (source && !nonCatalog) recordDatasetCatalogEvidence(row, "meta", "meta_product_delivery", source);
+    if (!source && nonCatalog && bundle.datasets.every(dataset => dataset.receipt.sourceState === "complete")) {
+      recordDatasetCatalogEvidence(row, "meta", "meta_ad_configuration", configuration.source, false);
+    }
   }
   const result = finalizeStoredProjection(bundle, {rows, holds, auxiliary: [...new Set(auxiliary)]});
   // Only the explicit, read-only inspection opts in. These observations are

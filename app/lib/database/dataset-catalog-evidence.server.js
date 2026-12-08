@@ -16,11 +16,11 @@ export function validDatasetCatalogEvidence(provider, proof, businessDate) {
 
 export function validStoredDatasetCatalogEvidence(provider, proof, businessDate) {
   return validDatasetCatalogEvidence(provider, proof, businessDate)
-    && positiveBasis.get(proof.basis) === provider;
+    && (positiveBasis.get(proof.basis) === provider || proof.usesProductCatalog === false);
 }
 
-export function recordDatasetCatalogEvidence(row, provider, basis, source) {
-  const proof = {basis, businessDate: row.business_date, usesProductCatalog: true, sourcePageId: source.page_id};
+export function recordDatasetCatalogEvidence(row, provider, basis, source, usesProductCatalog = true) {
+  const proof = {basis, businessDate: row.business_date, usesProductCatalog, sourcePageId: source.page_id};
   if (!validStoredDatasetCatalogEvidence(provider, proof, row.business_date)) throw new TypeError("DATASET_CATALOG_EVIDENCE_INVALID");
   if (!row.provenance.sources.some(ref => ref.batch_id === source.batch_id && ref.page_id === source.page_id)) {
     row.provenance.sources.push(source);

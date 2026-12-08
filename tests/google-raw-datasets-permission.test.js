@@ -65,6 +65,23 @@ for(const merchant of [false,true])test("three fixed datasets: successful Ads ze
  assert.doesNotMatch(JSON.stringify(r),/SYNTHETIC|ciphertext|access_token|refresh_token/);
 });
 
+test("opt-in Google Search catalogue segment passes through guarded native collection and encrypted readback", async () => {
+ const x=googleRawDatasetsFixture();
+ x.hooks.fetch=(url,init)=>{
+  if(url.hostname!=="googleads.googleapis.com"||!JSON.parse(init.body).query.includes("segments.ad_using_product_data"))return;
+  return Response.json({results:[{customer:{id:"123"},campaign:{id:"80",advertisingChannelType:"SEARCH"},
+   segments:{date:"2026-11-01",adUsingProductData:false},metrics:{impressions:"20"}}]});
+ };
+ const execution=createGoogleRawCaptureExecution({...x.options, collectCatalogUsage:true});
+ const result=await execution.run();await execution.close();
+ assert.equal(result.status,"partial",JSON.stringify(result));
+ assert.equal(result.datasets.account_performance.status,"stored");
+ const w=x.writes[0],p=w.pages.find(page=>page.family==="search_campaign_catalog_usage_daily");
+ const plain=createConfiguredSourceEvidenceCipher(x.environment).open({owner:w.owner,attemptId:w.attemptId,ordinal:0,page:p});
+ assert.deepEqual(plain.records[0].fields.find(entry=>entry.field==="segments.ad_using_product_data"),
+  {field:"segments.ad_using_product_data",value:false});
+});
+
 test("nonempty performance is encrypted; exact decimal and unsafe integer lexical tokens survive decrypt",async()=>{
  const x=googleRawDatasetsFixture();x.hooks.fetch=(u,init)=>{
   if(u.hostname==="googleads.googleapis.com"&&JSON.parse(init.body).query.includes("FROM ad_group_ad")&&!JSON.parse(init.body).query.includes("conversion_action"))

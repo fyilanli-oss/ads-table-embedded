@@ -65,14 +65,15 @@ begin
     or coalesce(catalog_proof->>'sourcePageId','') !~ '^[1-9][0-9]{0,18}$'
     or not exists(select 1 from jsonb_array_elements(new.provenance->'sources') s
       where s->>'page_id'=catalog_proof->>'sourcePageId')
-    or catalog_proof->'usesProductCatalog' is distinct from 'true'::jsonb
     or not exists(select 1 from evidence.source_pages p
       where p.id::text = catalog_proof->>'sourcePageId' and p.workspace_id = new.workspace_id
         and p.installation_id = new.installation_id and p.installation_generation = new.installation_generation
         and p.origin = new.platform and case catalog_proof->>'basis'
-          when 'meta_product_delivery' then new.platform = 'meta' and p.family = 'ad_product_breakdown_daily_insights'
-          when 'google_campaign_feed' then new.platform = 'google_ads' and p.family = 'pmax_asset_group_channel_daily'
-          when 'google_product_delivery' then new.platform = 'google_ads' and p.family in ('shopping_product_daily','pmax_product_daily')
+          when 'meta_product_delivery' then catalog_proof->'usesProductCatalog' = 'true'::jsonb and new.platform = 'meta' and p.family = 'ad_product_breakdown_daily_insights'
+          when 'google_campaign_feed' then catalog_proof->'usesProductCatalog' = 'true'::jsonb and new.platform = 'google_ads' and p.family = 'pmax_asset_group_channel_daily'
+          when 'google_product_delivery' then catalog_proof->'usesProductCatalog' = 'true'::jsonb and new.platform = 'google_ads' and p.family in ('shopping_product_daily','pmax_product_daily')
+          when 'meta_ad_configuration' then catalog_proof->'usesProductCatalog' = 'false'::jsonb and new.platform = 'meta' and p.family = 'meta_ad_catalog_configuration_daily'
+          when 'google_ad_product_data' then catalog_proof->'usesProductCatalog' = 'false'::jsonb and new.platform = 'google_ads' and p.family = 'search_campaign_catalog_usage_daily'
           else false end)
   then raise exception 'DATASET_CATALOG_EVIDENCE_INVALID';end if;
  end if;

@@ -44,9 +44,9 @@ export function readGoogleRawCapturePlan(environment,now=Date.now()) {
 // Dedicated server process only. No route/request/session/verified-caller input,
 // OAuth execution, SDK global hook, role provisioning or owner-table SQL.
 export function createGoogleRawCaptureExecution({environment,operationId,signal,now=Date.now,fetchFn=globalThis.fetch,
- runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory}={}) {
+ runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,collectCatalogUsage=false}={}) {
  const env={...environment},configuration=readGoogleRawCapturePlan(env,now()),p=configuration?.target;
- if(!p||p.operationId!==operationId||typeof now!=="function"||typeof fetchFn!=="function"
+ if(!p||p.operationId!==operationId||typeof collectCatalogUsage!=="boolean"||typeof now!=="function"||typeof fetchFn!=="function"
   ||typeof runtimePoolFactory!=="function"||signal!==undefined&&!(signal instanceof AbortSignal))fail();
  readRuntimeDatabaseConfig(env);readGoogleSourceDatabaseConfig(env);readShopifyPartnerRuntimeConfig(env);
  createConfiguredSourceEvidenceCipher(env);
@@ -125,7 +125,7 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
     const result=await vault.renewGoogleIdentityCredential(v);renewal=result;return result;
    }});
    reader=datasetMode?createGoogleRawDatasetReader({environment:env,verified,tokenVault,execution,configuration:{...configuration,operationId:p.operationId},
-    signal:controller.signal,now,fetchFn,poolFactory:readerPoolFactory}):createGoogleRawReader({environment:env,verified,tokenVault,execution,configuration:{merchantId:p.merchantId,
+    signal:controller.signal,now,fetchFn,collectCatalogUsage,poolFactory:readerPoolFactory}):createGoogleRawReader({environment:env,verified,tokenVault,execution,configuration:{merchantId:p.merchantId,
     limits:configuration.limits,storageLimits:configuration.storageLimits,sourcePolicy:configuration.sourcePolicy},
     signal:controller.signal,now,fetchFn,poolFactory:readerPoolFactory});
    captured=await reader.run();await reader.close();

@@ -301,7 +301,9 @@ test("isolated PostgreSQL rejects evidence that points at the wrong native page"
       create schema evidence authorization adstable_owner;
       create schema analytics authorization adstable_owner;
       create schema identity authorization adstable_owner;
+      create schema operations authorization adstable_owner;
       set role adstable_owner;
+      create table operations.refresh_work_bindings (job_id text);
       create table evidence.source_batches (
         workspace_id uuid, installation_id bigint, installation_generation bigint, id bigint,
         authority jsonb, retain_until timestamptz
@@ -323,23 +325,29 @@ test("isolated PostgreSQL rejects evidence that points at the wrong native page"
         '{"provider":"meta","accountId":"act_123","connectionId":"00000000-0000-4000-8000-000000000002"}','2099-01-01');
       insert into evidence.source_pages values
         ('00000000-0000-4000-8000-000000000001',1,1,1,'meta','ad_channel_daily_insights'),
-        ('00000000-0000-4000-8000-000000000001',1,1,2,'meta','ad_product_breakdown_daily_insights');
+        ('00000000-0000-4000-8000-000000000001',1,1,2,'meta','ad_product_breakdown_daily_insights'),
+        ('00000000-0000-4000-8000-000000000001',1,1,3,'meta','meta_ad_catalog_configuration_daily');
       reset role;
     `);
     const migration = new URL("../supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql", import.meta.url);
     await db.exec(readFileSync(migration, "utf8"));
+    await db.exec(readFileSync(new URL("../supabase/migrations/20261208180000_eo06_catalog_source_families.sql", import.meta.url), "utf8"));
     await db.exec("set role adstable_owner; create trigger catalogue_check before insert on analytics.pd_facts for each row execute function analytics.validate_dataset_fact()");
     const insert = proof => db.query(`
       insert into analytics.pd_facts values ('00000000-0000-4000-8000-000000000001',1,1,1,
         'meta','act_123','00000000-0000-4000-8000-000000000002','act_123','2098-01-01',
         $1,'{"kind":"daily"}','complete','2026-11-01')
-    `, [JSON.stringify({projection_version: "test", sources: [{page_id: "1"}, {page_id: "2"}],
+    `, [JSON.stringify({projection_version: "test", sources: [{page_id: "1"}, {page_id: "2"}, {page_id: "3"}],
       catalog_evidence: proof, source_context: {}})]);
     const proof = {basis: "meta_product_delivery", businessDate: "2026-11-01", usesProductCatalog: true, sourcePageId: "2"};
     await assert.rejects(insert({...proof, sourcePageId: "1"}), /DATASET_CATALOG_EVIDENCE_INVALID/);
     await assert.rejects(insert({...proof, businessDate: "2026-11-02"}), /DATASET_CATALOG_EVIDENCE_INVALID/);
     // A valid catalogue proof reaches the unchanged source-context check.
     await assert.rejects(insert(proof), /DATASET_CONTEXT_INVALID/);
+    const nonCatalog = {...proof, basis: "meta_ad_configuration", usesProductCatalog: false, sourcePageId: "3"};
+    await assert.rejects(insert(nonCatalog), /DATASET_CONTEXT_INVALID/);
+    await assert.rejects(insert({...nonCatalog, sourcePageId: "2"}), /DATASET_CATALOG_EVIDENCE_INVALID/);
+    await assert.rejects(insert({...nonCatalog, usesProductCatalog: true}), /DATASET_CATALOG_EVIDENCE_INVALID/);
   } finally {
     await db.close();
   }

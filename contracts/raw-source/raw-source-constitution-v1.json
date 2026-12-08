@@ -458,8 +458,10 @@
       "docs/RAW_SOURCE_CONSTITUTION.md"
     ],
     "sha256": {
+      "app/lib/providers/klaviyo-email-click-aggregate.server.js": "2231554776658963d9fde39750b4a9f2a17a40ac2229e16c0f4a12f475b1a337",
       "app/lib/reporting/shopify-report-templates.d.ts": "430e288e0a9f15718849e56bd2b5f8f4efd3adbf6c3e8e0f5ee4aaa2f1730504",
       "app/lib/reporting/shopify-report-templates.js": "4fa2b4be5f4463bd8eb81424eb8383acfa715b61cc804cd253921d128fdd76a1",
+      "tests/eo-06a-klaviyo-email-click-aggregate.test.js": "d3ed5dbba3d4ed4a076783eb9dfaba9d9125dc0f516aab7bab66c49495280732",
       "tests/shopify-report-template-links.test.js": "e5d5784e7d278e715aae9da5b440a2e264325e306fe2b6e710cc77ce6007a876",
       "tools/eo06e-compare-reread-proof.mjs": "b3b51866f6e12516173900be2d11ac0b297d3301e03772d1395d28f475911c5b",
       "supabase/migrations/20261125201832_eo06d_klaviyo_verified_empty_reread.sql": "299770fd1f0413c197292a1dcf85ff5feb07323104e64b99409affb27b4c4a6f",
@@ -698,9 +700,9 @@
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
       "app/lib/refresh/quota-authority-binding.server.js": "c5995ff29f81183df741a514f0c7a114f5773ed6906a924327fd14d734e8c9c6",
-      "app/lib/refresh/quota-native-fetch.server.js": "151f65a13e48b17ba9975bfb28748922dd3f72172710093c1d08da711351f2d8",
+      "app/lib/refresh/quota-native-fetch.server.js": "147314b2f3d29863b38d360c7723374a300d757e83c9ea012a9acccad74d8762",
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
-      "app/lib/refresh/quota-scope-resolver.server.js": "ff38b878371213d4ba5047b8bcd0005f75342e9c178281df72f85505fd13507f",
+      "app/lib/refresh/quota-scope-resolver.server.js": "f1d8d1fbd8094a9fe9699885b2743370880be2e3d055ec554dd0cc0f832f0cbb",
       "app/lib/refresh/quota-work-wait.server.js": "241ae261ce805bf76fe4c2f027969bbc67be6cf774f511201fb2381308f2cfcd",
       "app/lib/refresh/scheduled-queue-check.server.js": "ad098a3e78f3d1a2f1e06636e930158b7a61d2829932f38c79ad8f882a521eb1",
       "app/lib/refresh/setup-proof-review.server.js": "4f2c59b4b72c791b944c3bb040fa1531eae96b91ba78b49e92aef2c952aeae91",
@@ -879,7 +881,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "cf8c160b23732e65865b6d73493612ddf1418bc6be9c61a5a8f4606b86a769d1",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "fa92e1d95b255417a1e2765473a011b669032281b378d458547a8cc94e996ef3",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -4717,6 +4719,48 @@
         "tests/meta-purchase-raw-replay.test.js",
         "tests/shopify-report-dataset-loader.test.js",
         "tests/shopify-report-row.test.js"
+      ]
+    },
+    {
+      "id": "eo06a-klaviyo-development-email-click-aggregate-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 8 December 2026 the AdsTable owner replied \"Onaylıyorum\" to implementing and testing locally a fixed read-only Development Klaviyo query for one bound account, seven completed days and click counts by email message and URL. Live execution and deployment were separate."
+      },
+      "rationale": "Add a server-only one-page Clicked Email aggregate probe through the existing quota guard. Retain the current account and credential checks, project only local dates, message IDs, redacted link destinations and click counts, and expose partial or unobserved evidence. No live route, OAuth or token refresh changes, source persistence, quota configuration, or report changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "official_checked_at": "2026-12-08",
+      "official_sources": [
+        "https://developers.klaviyo.com/en/reference/query_metric_aggregates",
+        "https://developers.klaviyo.com/en/docs/using_the_query_metric_aggregates_endpoint",
+        "https://developers.klaviyo.com/en/docs/supported_metrics_and_attributes"
+      ],
+      "tests": [
+        "tests/eo-06a-klaviyo-email-click-aggregate.test.js",
+        "tests/eo-05a-quota-native-transport.test.js",
+        "tests/eo-05a-quota-scope-resolver.test.js",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "app/lib/providers/klaviyo-email-click-aggregate.server.js",
+        "app/lib/refresh/quota-native-fetch.server.js",
+        "app/lib/refresh/quota-scope-resolver.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-06a-klaviyo-email-click-aggregate.test.js"
       ]
     }
   ],

@@ -1278,6 +1278,7 @@
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json"
     ],
     "sha256": {
+      "app/lib/providers/klaviyo-email-click-aggregate.server.js": "2231554776658963d9fde39750b4a9f2a17a40ac2229e16c0f4a12f475b1a337",
       "tools/eo06e-compare-reread-proof.mjs": "b3b51866f6e12516173900be2d11ac0b297d3301e03772d1395d28f475911c5b",
       "supabase/migrations/20261125201832_eo06d_klaviyo_verified_empty_reread.sql": "299770fd1f0413c197292a1dcf85ff5feb07323104e64b99409affb27b4c4a6f",
       "supabase/migrations/20261125185757_eo06d_klaviyo_multipart_revision.sql": "9fdff139710505b6de7d29a1854f8bad9258652eb9c44c6693cc406f94d91e7b",
@@ -1511,9 +1512,9 @@
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
       "app/lib/refresh/quota-authority-binding.server.js": "c5995ff29f81183df741a514f0c7a114f5773ed6906a924327fd14d734e8c9c6",
-      "app/lib/refresh/quota-native-fetch.server.js": "151f65a13e48b17ba9975bfb28748922dd3f72172710093c1d08da711351f2d8",
+      "app/lib/refresh/quota-native-fetch.server.js": "147314b2f3d29863b38d360c7723374a300d757e83c9ea012a9acccad74d8762",
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
-      "app/lib/refresh/quota-scope-resolver.server.js": "ff38b878371213d4ba5047b8bcd0005f75342e9c178281df72f85505fd13507f",
+      "app/lib/refresh/quota-scope-resolver.server.js": "f1d8d1fbd8094a9fe9699885b2743370880be2e3d055ec554dd0cc0f832f0cbb",
       "app/lib/refresh/quota-work-wait.server.js": "241ae261ce805bf76fe4c2f027969bbc67be6cf774f511201fb2381308f2cfcd",
       "app/lib/refresh/scheduled-queue-check.server.js": "ad098a3e78f3d1a2f1e06636e930158b7a61d2829932f38c79ad8f882a521eb1",
       "app/lib/refresh/setup-proof-review.server.js": "4f2c59b4b72c791b944c3bb040fa1531eae96b91ba78b49e92aef2c952aeae91",
@@ -6459,6 +6460,47 @@
         "app/lib/providers/stored-meta-dataset.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261206115254_eo06e_meta_report_purchase_events.sql"
+      ]
+    },
+    {
+      "id": "eo06a-klaviyo-development-email-click-aggregate-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 8 December 2026 the AdsTable owner replied \"Onaylıyorum\" to implementing and testing locally a fixed read-only Development Klaviyo query for one bound account, seven completed days and click counts by email message and URL. Live execution and deployment were separate."
+      },
+      "rationale": "Add a server-only one-page Clicked Email aggregate probe through the existing quota guard. Retain the current account and credential checks, project only local dates, message IDs, redacted link destinations and click counts, and expose partial or unobserved evidence. No live route, OAuth or token refresh changes, source persistence, quota configuration, or report changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "official_checked_at": "2026-12-08",
+      "official_sources": [
+        "https://developers.klaviyo.com/en/reference/query_metric_aggregates",
+        "https://developers.klaviyo.com/en/docs/using_the_query_metric_aggregates_endpoint",
+        "https://developers.klaviyo.com/en/docs/supported_metrics_and_attributes"
+      ],
+      "tests": [
+        "tests/eo-06a-klaviyo-email-click-aggregate.test.js",
+        "tests/eo-05a-quota-native-transport.test.js",
+        "tests/eo-05a-quota-scope-resolver.test.js",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/providers/klaviyo-email-click-aggregate.server.js",
+        "app/lib/refresh/quota-native-fetch.server.js",
+        "app/lib/refresh/quota-scope-resolver.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

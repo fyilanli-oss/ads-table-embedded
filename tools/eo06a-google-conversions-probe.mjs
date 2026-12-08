@@ -137,6 +137,10 @@ try {
   assert.deepEqual(channels.get("PERFORMANCE_MAX"), [null, "Asset Group belirsiz", "20", null, "60", null]);
   assert.equal(report.product.find(x => x.campaignType === "SEARCH").product, "Unknown");
   assert.equal(report.product.find(x => x.campaignType === "SEARCH").spend, null);
+  assert.equal(report.product.find(x => x.campaignType === "SEARCH").salesAfterSpend, null);
+  assert.equal(report.channel.find(x => x.campaignType === "SHOPPING").salesAfterSpend, "70");
+  assert.deepEqual(report.metricColumns.slice(-3).map(column => column.label), ["Sales", "Sales After Spend", "ROAS"]);
+  assert.deepEqual(report.charts.channel.points, [{businessDate: day, currency: "USD", salesAfterSpend: null}]);
   assert.deepEqual(report.product.filter(x => x.productId !== null).map(x => x.productId).sort(), ["A", "B"]);
 
   const combined = await (await invoke(true)).json();
@@ -156,12 +160,16 @@ try {
   assert.equal(combined.dataReadiness.klaviyo.label, "Gerçek veri kabulü bekliyor");
   assert.deepEqual(combined.totals.product, combined.totals.channel);
   assert.deepEqual(combined.totals.product[0],
-    {currency: "USD", click: "30", spend: "170", purchase: "4", sales: "450", quantityOrdered: "8", cpc: null, roas: null});
+    {currency: "USD", click: "30", spend: "170", purchase: "4", sales: "450", quantityOrdered: "8", salesAfterSpend: null, cpc: null, roas: null});
   const flow = combined.channel.find(row => row.campaignType === "flow");
   assert.equal(flow.spend, "25");
   assert.deepEqual(flow.products.map(row => [row.product, row.spend, row.purchase]), [["Unknown", "25", "1"]]);
   assert.equal(combined.channel.find(row => row.campaignType === "SHOPPING").cpc, "3");
   assert.equal(combined.product.find(row => row.productId === "D").quantityOrdered, "3");
+  assert.equal(combined.product.find(row => row.productId === "D").salesAfterSpend, null);
+  assert.equal(combined.channel.find(row => row.platform === "klaviyo" && row.campaignType === "campaign").salesAfterSpend, "5");
+  assert.equal(combined.channel.find(row => row.platform === "meta" && row.catalogUsage === "catalog").salesAfterSpend, "60");
+  assert.equal(combined.charts.product.points[0].salesAfterSpend, null);
 
   await db.exec("reset role; set role anon");
   await assert.rejects(db.query("select analytics.read_conversions_facts($1,1,1,$2,$2,'google_ads')", [workspace, day]), {code: "42501"});

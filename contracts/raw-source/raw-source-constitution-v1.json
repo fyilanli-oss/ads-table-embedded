@@ -1109,6 +1109,7 @@
       "tests/eo-05a-refresh-work-repository.test.js": "c9c723f2b1799aa702924dcfb4fa826996009cdf101768a41fb6f3259e64ada9",
       "tests/eo-05a-refresh-work-stops.test.js": "58a010e6fd6a1812f2f48492f78bfc38a6cfbc0312402dcd1974cad0d87e655f",
       "tests/eo-05a-shared-quota.test.js": "4f0dbc974dd882b3317fbc537bb6d8dc4309eb2bd9546a34b93ff223210ba03e",
+      "tests/eo-06a-conversions-formula-acceptance.test.js": "d862cd181bb66fc1a1f97232bcac763de2ef9839796ed4f61f99a195eeee3d2f",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
@@ -4717,6 +4718,37 @@
         "tests/meta-purchase-raw-replay.test.js",
         "tests/shopify-report-dataset-loader.test.js",
         "tests/shopify-report-row.test.js"
+      ]
+    },
+    {
+      "id": "eo06a-conversions-formula-acceptance-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 8 December 2026 the AdsTable owner replied \"Onaylıyorum Codex\" to registering only the EO-06-A synthetic acceptance test in the raw-source machine contract and verifying CI for PR #457."
+      },
+      "rationale": "Register the existing test-only acceptance example for Klaviyo Estimated Spend allocation, Product and Channel total parity, Sales-only rows for Meta non-catalog and Google Search, and CPC/ROAS completeness. The fixtures are synthetic report inputs and exercise no source capture, OAuth, or runtime behavior.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-06a-conversions-formula-acceptance.test.js"
+      ],
+      "tests": [
+        "tests/eo-06a-conversions-formula-acceptance.test.js",
+        "tests/raw-source-constitution.test.js",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
       ]
     }
   ],

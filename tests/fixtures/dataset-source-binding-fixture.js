@@ -34,7 +34,7 @@ async function nativeKlaviyoPage(path, body, request = null) {
 
 // Shared synthetic native rows for capture and stored-source tests. Cardinalities
 // describe the input; no projected report row is removed to meet a target count.
-export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurchase="2.5",googleRevenueMicros,googleProducts=1,googleSalesProducts=googleProducts,shopifyMapping=false,mappedTimingSample=false}={}) {
+export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurchase="2.5",googleRevenueMicros,googleProducts=1,googleSalesProducts=googleProducts,shopifyMapping=false,mappedTimingSample=false,googleSharedSoldProduct=false}={}) {
   if(!Number.isInteger(googleProducts)||googleProducts<1||googleProducts>500||shopifyMapping&&googleProducts!==1
     ||!Number.isInteger(googleSalesProducts)||googleSalesProducts<0||googleSalesProducts>googleProducts)throw Error("SYNTHETIC_GOOGLE_PRODUCTS_INVALID");
   if(shopifyMapping&&["shopping_product_daily","shopping_cart_data_product_sales_daily","cart_data_product_sales_daily"].includes(family))return [];
@@ -51,13 +51,13 @@ export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurc
     if(!["shopping_product_daily","shopping_cart_data_product_sales_daily","cart_data_product_sales_daily"].includes(family))return [row];
     const sales=family.includes("cart_data");
     return Array.from({length:sales?googleSalesProducts:googleProducts},(_,n)=>({...row,segments:{...row.segments,
-      productItemId:"product-"+(n+1),...(sales?{productSoldItemId:"product-"+(n+1)}:{})}})).slice(mappedTimingSample?1:0);
+      productItemId:"product-"+(n+1),...(sales?{productSoldItemId:googleSharedSoldProduct?"product-1":"product-"+(n+1)}:{})}})).slice(mappedTimingSample?1:0);
   });
 }
 
 /** All native responses/credentials/owners are synthetic. Real capture projection,
  * AEAD and decrypt paths are used; this fake DB is not SQL/native acceptance. */
-export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
+export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
   const owner = givenOwner ? structuredClone(givenOwner) : datasetStorageFixture().owner;
   if (!givenOwner) {owner.installationId = "1"; owner.provider = provider; owner.accountId = provider === "meta" ? "act_123" : provider === "klaviyo" ? "account-1" : "123";}
   if (provider === "klaviyo") owner.selectionEpoch = null;
@@ -75,8 +75,12 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
     const productFamilies = googleDailyReport ? GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES : GOOGLE_REPORTING_QUERY_FAMILIES.slice(9);
     for (const [dataset, families] of [["account_performance", GOOGLE_REPORTING_QUERY_FAMILIES.slice(0, 9)], ["product_performance", productFamilies]]) {
       native.push({dataset, pages: families.flatMap(family => {
-       const rows=googleDatasetNativeRows(family,owner.accountId,{nonempty,googlePurchase,googleRevenueMicros,googleProducts,googleSalesProducts,shopifyMapping});
+       const rows=googleDatasetNativeRows(family,owner.accountId,{nonempty,googlePurchase,googleRevenueMicros,googleProducts,googleSalesProducts,shopifyMapping,googleSharedSoldProduct});
        if (family === "account_identity") rows[0].customer.currencyCode = googleCurrency;
+       if (googlePmaxChannel && family === "pmax_asset_group_channel_daily") rows.push({
+         customer: {id: owner.accountId}, campaign: {id: "10", advertisingChannelType: "PERFORMANCE_MAX"},
+         assetGroup: {id: "40", name: "Synthetic Asset Group"}, segments: {date: day}, metrics: {costMicros: "5000000"},
+       });
        return Array.from({length:Math.max(1,Math.ceil(rows.length/googlePageSize))},(_,ordinal)=>projectGoogleRawPage(
         parseGoogleRawJson(JSON.stringify({results:rows.slice(ordinal*googlePageSize,(ordinal+1)*googlePageSize),...((ordinal+1)*googlePageSize<rows.length)?{nextPageToken:"synthetic-"+(ordinal+1)}:{}})),
         {family,query:queries[family],ordinal,accountId:owner.accountId,requestId:"synthetic"}));

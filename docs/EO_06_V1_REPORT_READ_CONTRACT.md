@@ -143,6 +143,8 @@ Her sorguda beklenen sonuç, ilgili kırılımda tek rapor satırı, **1 adet ve
 
 ### V1 kararı · Shopify yedinci gün düzeltmesi
 
+Shopify raporundaki görünürlük şartının takibi EO-07-A’dadır.
+
 1 Aralık 2026’da ürün sahibi yedinci gün tekrar okumasının ve koşulları sağlayan ikinci Dataset yayınının korunmasını onayladı. Shopify Product ve Channel raporlarına otomatik fark gönderimi **canlı kabulde açık**. İlk yayının aynı mağaza, rapor ve özgün gün için gerçekten göründüğünü doğrulayan güvenilir kanıt bulunana kadar fark gönderimi bekler.
 
 Örneğin ilk ₺100 rapora düşmediyse, tek başına −₺20 göndermek Shopify raporunda yanlış tutar gösterir. App Events teslim makbuzu rapor görünürlüğünü doğrulamaz. Development’ta iki raporda görülen 1 adet ve ₺80 prova kanıtı olarak korunur. AdsTable bu doğrulama için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep etmez. [Ana paket kabul kaydı](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
@@ -191,6 +193,8 @@ Bağlı işler: [rapor tanımları #425](https://github.com/fyilanli-oss/ads-tab
 
 ### Development kabulü
 
+Rapor hazırlığı ve sentetik prova EO-07-A’da, gerçek Shopify Admin kabulü EO-07-F’de yürütülür.
+
 İki olaylı temiz App Events sürümü 2 Aralık 2026’da etkinleştirildi. İlk gönderim yalnız bu iki olayı kabul eder. Development’ta Product raporuna gönderilen iki sentetik satır **2 adet ve ₺130** olarak görüldü. [Shopify sürümü](https://dev.shopify.com/dashboard/239318688/apps/432251994113/versions/1276736536577)
 
 - **Otomatik 7. gün düzeltmesi** için 1 Aralık 2026’daki forum sorusu takip edilir. [Shopify geliştirici forumu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)
@@ -205,11 +209,11 @@ Temizlik ve yeni veri gönderimi ayrı işlem adımları olarak izlenir. [Shopif
 
 Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarını besleyen veride güvenilir en alt analiz seviyesi belirlenir. Reklamı yapılan ve satılan ürünün doğrulanmış Shopify ürün kimlikleri, sağlayıcının gösterdiği etkileşim, satış adedi ve satış tutarı kaynak kanıtıyla karşılaştırılır.
 
-Etkileşim alan ürünün satın alınmadığı ve başka ürünlerin satıldığı senaryo ile etkileşim alan ürünün başka ürünlerle birlikte satın alındığı senaryo sağlayıcı bazında doğrulanır. Mevcut kanıt yeniden kullanılır. Açık kalan doğrulamalar EO-06-E kabulüne işlenir. Eksik eşleme veya desteklenmeyen ilişki, doğrulanmış satış ya da sıfır olarak yayımlanmaz.
+Etkileşim alan ürünün satın alınmadığı ve başka ürünlerin satıldığı senaryo ile etkileşim alan ürünün başka ürünlerle birlikte satın alındığı senaryo sağlayıcı bazında doğrulanır. Mevcut kanıt yeniden kullanılır. EO-06-E gerçek sağlayıcı kanıtlarını toplar. Sonuçlar EO-07-F’deki gerçek sağlayıcı kabulünde onaylanır. Eksik eşleme veya desteklenmeyen ilişki, doğrulanmış satış ya da sıfır olarak yayımlanmaz.
 
 ### Settings’ten rapor açma · EO-07-A analist özeti
 
-2 Aralık 2026 ürün sahibi kararı. EO-06-E’deki sütun etiketi öneki çözüldüğünde AdsTable’ın sağ üstüne **Home Page | Reports | Settings** sekmeleri eklenir. Home Page boş kalır, mevcut iki rapor bağlantısı Reports altında sunulur, Settings ekranı ve ayar akışları korunur. Aşağıdaki özet mevcut Settings bağlantılarını kaydeder. [EO-07-A kararı](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
+2 Aralık 2026 ürün sahibi kararı. EO-07-A’daki sütun etiketi öneki çözüldüğünde AdsTable’ın sağ üstüne **Home Page | Reports | Settings** sekmeleri eklenir. Home Page boş kalır, mevcut iki rapor bağlantısı Reports altında sunulur, Settings ekranı ve ayar akışları korunur. Aşağıdaki özet mevcut Settings bağlantılarını kaydeder. [EO-07-A kararı](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
 
 - Amaç, mağaza sahibinin AdsTable Settings’te bir rapor seçip Shopify Analizler’de hazır sorguyu açması ve kendi mağazasında kaydetmesidir. Mevcut Settings sayfasının başında **Reports** bölümü, **Product level ad analysis** ve **Channel level ad analysis** bağlantıları ve **Open a report in Shopify Analytics, then select Save to add it to your reports.** metni görünür.
 - Masaüstünde ve mobilde `s-section` içinde blok yönünde `s-stack`, `s-paragraph` ve `s-link` kullanılır. Bağlantılar `href` ve `target="_top"` ile App Bridge üzerinden etkin mağazanın Shopify Admin’ine gider. Tek rapor listesine türev eklemek, ilgili temel olay kaynağını kullanan sorgu dosyası ve bağlantı eklemekle yapılır.
@@ -231,4 +235,4 @@ Conversions kayıtlı faktları, Contribution kendi yayın makbuzuna bağlı fak
 
 Dataset katalog kanıtını satırın kaynak sayfasına ve özgün rapor gününe bağlar. Meta'nın mevcut ürün kırılımında doğrulanmış gösterimler, aynı reklam ve gün için katalog kullanımını kanıtlar. Google'ın tarihli PMax satırındaki Merchant Center kimliği feed bağlantısını ve Shopping/PMax ürün gösterimi ürün verisinin kullanımını kanıtlar. Bugünkü kampanya ayarı geçmiş güne taşınmaz. Kanıt, Dataset'in native satır anahtarını değiştirmez.
 
-Katalogsuzluk okuması sentetik yanıtlarla denenir ve normal refresh akışında kapalıdır. Meta'da basit video veya bağlantı reklamının ayarları aynı hesaba, kampanyaya ve reklam setine ait olmalı, tarih kontrollerini geçmeli, katalog referansı içermemeli ve ürün uzantısı açıkça kapalı olmalıdır. Google Search'te kampanya ve gün için `ad_using_product_data=false` satırının gösterimleri reklam satırlarının toplamını karşılamalıdır. Gerçek reklamlarla sağlayıcı kabulü ayrı aşamadır. Shopify App Events tanımı, Sales-only satırında adet, katkı tutarı ve rol alanlarının gönderilmemesine izin vermelidir. Mevcut yayımlanmış tanımın uyumu Development'ta ayrıca doğrulanır.
+Katalogsuzluk okuması sentetik yanıtlarla denenir ve normal refresh akışında kapalıdır. Meta'da basit video veya bağlantı reklamının ayarları aynı hesaba, kampanyaya ve reklam setine ait olmalı, tarih kontrollerini geçmeli, katalog referansı içermemeli ve ürün uzantısı açıkça kapalı olmalıdır. Google Search'te kampanya ve gün için `ad_using_product_data=false` satırının gösterimleri reklam satırlarının toplamını karşılamalıdır. Gerçek reklam kanıtları EO-06-E’de toplanır ve EO-07-F’de kabul edilir. Shopify App Events tanımı, Sales-only satırında adet, katkı tutarı ve rol alanlarının gönderilmemesine izin vermelidir. Mevcut yayımlanmış tanımın uyumu Development'ta ayrıca doğrulanır.

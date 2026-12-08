@@ -124,7 +124,7 @@ EO-05 başında başlayan çalışma tek kayıt olarak EO-05 altında izlenir. [
 
 ## EO-06 — Formül, sorgu ve aynı-origin BFF/API
 
-**26 adımlık çalışmadan kabul referansları.** EO-06-A kapsam kararında 24–25, EO-06-E teknik kabulünde 20 ve 26 gözden geçirilir. EO-06-E sağlayıcı ürün verisi kabulünde 08–10, 16–19 ve 21’deki açık kanıtlar da izlenir. [Açık kabul tablosu](plans/EO_05_06_REVISED_PLAN_2026_10_27.md#eo-05-26-adımlık-çalışma-ve-açık-kabul-maddeleri)
+**26 adımlık çalışmadan kabul referansları.** EO-06-A kapsam kararında 24–25, EO-06-E teknik kabulünde 20 ve 26 gözden geçirilir. EO-07-F sağlayıcı ürün verisi kabulünde 08–10, 16–19 ve 21’deki açık kanıtlar da izlenir. [Açık kabul tablosu](plans/EO_05_06_REVISED_PLAN_2026_10_27.md#eo-05-26-adımlık-çalışma-ve-açık-kabul-maddeleri)
 
 22 Kasım 2026'da [EO-06-A formül motoru başlangıç notu](EO_06A_FORMULA_ENGINE_START_BRIEF.md) hazırlandı. Paket uygulamasının açılışı ayrı izlenir.
 
@@ -133,7 +133,7 @@ EO-05 başında başlayan çalışma tek kayıt olarak EO-05 altında izlenir. [
 - **EO-06-C — BFF yolları ve DTO yanıt yapısı:** Çalışma alanını oturumdan türeten aynı-origin BFF yolları ve üç yüzey için kararlı DTO yanıt yapıları hazırlanacak.
 - **EO-06-D — Destek, null ve güncellik anlamları:** Unknown, unsupported, stale, partial ve gerçek zero durumları API boyunca birbirinden ayrı tutulacak.
 - **EO-06-E — Sözleşme ve güvenlik kabulü:** Müşteri kapsamı bozma, formül, sorgu ve API sözleşme/güvenlik testleriyle bu katmanın kabulü kanıtlanacak.
-- **EO-06-E — Shopify raporlarının sağlayıcı veri kabulü:** Meta, Google Ads ve Klaviyo için kanıtlanabilir en alt ürün/etkileşim seviyesi, reklamı yapılan ve satılan Shopify ürün kimlikleri, satış adedi ve tutarı kaynağa karşı doğrulanır. Etkileşim alan ürünün satın alındığı ve alınmadığı iki Cross-sell senaryosu kapsanır. Mevcut kanıtlar kullanılır ve açık kalan kontroller tamamlanır. [Rapor veri kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#sağlayıcı-ürün-ve-cross-sell-verisinin-doğrulanması)
+- **EO-07-F — Shopify raporlarının gerçek sağlayıcı veri kabulü:** Meta, Google Ads ve Klaviyo için kanıtlanabilir en alt ürün/etkileşim seviyesi, reklamı yapılan ve satılan Shopify ürün kimlikleri, satış adedi ve tutarı kaynağa karşı doğrulanır. Etkileşim alan ürünün satın alındığı ve alınmadığı iki Cross-sell senaryosu kapsanır. Mevcut kanıtlar kullanılır ve açık kalan kontroller tamamlanır. [Rapor veri kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#sağlayıcı-ürün-ve-cross-sell-verisinin-doğrulanması)
 
 Çıktı: eksik/bilinmeyeni sıfır yapmayan API.
 Referans: A6-RM-08/09, E11 ve Dataset V2 sözleşmeleri.
@@ -222,14 +222,6 @@ KPI, metrik formülleri ve maliyet dağıtımı V1 kapsam kararına göre ertele
 
 **1 Aralık 2026 · Shopify raporlarının canlı kabulü**
 
-- [ ] **EO-06-E · Yedinci gün farkının Shopify raporlarına otomatik gönderimi.** Sağlayıcı tekrar okuması ve doğrulanmış ikinci Dataset yayını korunur. Açık kabul koşulu, ilk yayının aynı mağaza, rapor ve özgün gün için Shopify raporunda göründüğünün ikinci düzey korunan müşteri verisi izni istemeden güvenilir biçimde doğrulanmasıdır. Kanıt yoksa fark bekler. Development’taki ₺100 → ₺80 prova sonucu kayıtlıdır. [Rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
-- [ ] **EO-06-E · Shopify App Events geçmiş düzeltme takibi.** Haftalık olarak Shopify yanıtı ile resmî belge ve değişiklik kayıtlarında izin genişletmeden olayın Analizler’de göründüğünü doğrulayan makbuzu veya geçmiş olay için güncelleme/silme/yeniden eşitleme desteğini kontrol et. Son kontrol 1 Aralık 2026. Desteklenen yöntem doğrulanırsa geliştirme öncesi izinlerin kimden isteneceğini bildir ve yedinci gün kabul provasını yeniden değerlendir. [Forum başlığı](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236) · [App Events API](https://shopify.dev/docs/api/app-events/latest) · [Shopify geliştirici değişiklik kayıtları](https://shopify.dev/changelog) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
-
-**2 Aralık 2026 · İki temel raporun Development kabulü**
-
-- [ ] **Sütun etiketleri.** Shopify’a, özel olay etiketinin boyut adının başına ve metrik adının sonuna hangi koşulda eklendiği ve bu gösterimin gizlenip gizlenemediği sorulur.
-- [ ] **Sentetik veri yenileme.** Fırat’ın yeni seti geldiğinde Development’taki mevcut AdsTable sentetik verisi temizlenir. Temizlik doğrulandıktan sonra yeni set iki temel rapora yüklenir. [Development kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü)
-
 ### EO-06-B/C V1 rapor okuma kapsamı
 
 **26 Kasım 2026.** `AdsTable_Campaign_V37.html` ve ürün sahibinin sonraki kararları, `main` sürümü `0598808c89ceff7fd538371301afd95c0dc03a43` üzerindeki Compare API ve SQL ile karşılaştırıldı. V1 yüzeyleri bu incelemede Dashboard ve EcoSystem olarak ele alındı. Compare, EcoSystem içinde bir tarih karşılaştırmasıdır. V37'de Dashboard üzerinde de görünen Compare kontrolü ürün sahibinin sonraki kararıyla kapsam dışında kalır. [API işleyicisi](../app/lib/reporting/compare-request.server.js) · [Compare sorgusu](../supabase/migrations/20261125093522_eo06b_report_sales_compare.sql)
@@ -249,8 +241,16 @@ Takvim okumasında önceki dönem, önceki yıl ve özel tarih aralığı var. �
 **26 adımlık çalışmadan kabul referansları.** EO-07-A’da 07 ve 15’in ayar/teslim kapsamı gözden geçirilir. [Açık kabul tablosu](plans/EO_05_06_REVISED_PLAN_2026_10_27.md#eo-05-26-adımlık-çalışma-ve-açık-kabul-maddeleri)
 
 - **EO-07-A — Settings yüzeyi:** Eski çalışan Settings kullanıcı akışı referans alınarak Reporting Currency, sağlayıcı bağlantıları/hesap seçimleri, salt okunur kurulu Shopify mağazası bağlamı, Klaviyo Email Monthly Plan Cost, Shopify aboneliği ve iki aşamalı Delete my data Shopify'a özgü Settings içinde kurulacak; mağaza seçicisi ve grafik olmayacak, eski UI kodu aynen taşınmayacak.
-- **EO-07-A — AdsTable sekmeleri:** EO-06-E’deki önek sorunu çözüldükten sonra **Uygulamalar → AdsTable** açılışında sağ üstte **Home Page | Reports | Settings** olacak. Home Page boş kalacak. Reports mevcut Product ve Channel rapor bağlantılarını gösterecek. Settings mevcut ekranı ve ayar akışlarını koruyacak. [Execution Plan](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
-- **EO-07-F — Masaüstü, gerçek mobil ve erişilebilirlik kabulü:** Geçerli AdsTable sekmeleri, rapor bağlantıları ve ayar akışları gerçek masaüstü ve mobil Shopify Admin’de erişilebilirlik ve ürün sahibi kabulünden geçirilir.
+- **EO-07-A — AdsTable sekmeleri:** EO-07-A’daki önek sorunu çözüldükten sonra **Uygulamalar → AdsTable** açılışında sağ üstte **Home Page | Reports | Settings** olacak. Home Page boş kalacak. Reports mevcut Product ve Channel rapor bağlantılarını gösterecek. Settings mevcut ekranı ve ayar akışlarını koruyacak. [Execution Plan](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
+- **EO-07-F — Gerçek sağlayıcı, masaüstü, mobil ve erişilebilirlik kabulü:** EO-06-E’nin gerçek sağlayıcı kanıtları ile ürün eşlemeleri, adet, tutar ve Cross-sell doğrulanır. AdsTable sekmeleri, rapor bağlantıları ve ayar akışları gerçek masaüstü ve mobil Shopify Admin’de ürün sahibi kabulünden geçirilir.
+
+- [ ] **EO-07-A · Yedinci gün farkının Shopify raporlarına otomatik gönderimi.** Sağlayıcı tekrar okuması ve doğrulanmış ikinci Dataset yayını korunur. Açık kabul koşulu, ilk yayının aynı mağaza, rapor ve özgün gün için Shopify raporunda göründüğünün ikinci düzey korunan müşteri verisi izni istemeden güvenilir biçimde doğrulanmasıdır. Kanıt yoksa fark bekler. Development’taki ₺100 → ₺80 prova sonucu kayıtlıdır. [Rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
+- [ ] **EO-07-A · Shopify App Events geçmiş düzeltme takibi.** Haftalık olarak Shopify yanıtı ile resmî belge ve değişiklik kayıtlarında izin genişletmeden olayın Analizler’de göründüğünü doğrulayan makbuzu veya geçmiş olay için güncelleme/silme/yeniden eşitleme desteğini kontrol et. Son kontrol 1 Aralık 2026. Desteklenen yöntem doğrulanırsa geliştirme öncesi izinlerin kimden isteneceğini bildir ve yedinci gün kabul provasını yeniden değerlendir. [Forum başlığı](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236) · [App Events API](https://shopify.dev/docs/api/app-events/latest) · [Shopify geliştirici değişiklik kayıtları](https://shopify.dev/changelog) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
+
+**İki temel raporun Development hazırlığı ve provası**
+
+- [ ] **Shopify rapor soruları.** Olay etiketi öneki, döviz seçicisinin özel metriklerdeki davranışı ve ara toplamlarda yüzde gösterimi Shopify ile netleştirilir.
+- [ ] **Sentetik veri yenileme.** Fırat’ın yeni seti geldiğinde Development’taki mevcut AdsTable sentetik verisi temizlenir. Temizlik doğrulandıktan sonra yeni set iki temel rapora yüklenir. Raporlar linkten açılır. Satırlar, dip toplamları, Sales sırası ve `Unknown` + yalnız `Sales` satırı kontrol edilir. [Development kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü)
 
 **Çıktı** AdsTable uygulama girişi, mevcut Settings ve Shopify Analizler’deki raporlara erişim. Funnel App Home, ayrı Ad Analysis ekranı ve Attribution Differences aktif kapsamdan çıkarıldı. Önceki üç yüzeyli tasarım tarihsel referans olarak korunur. [Güncel kapsam kararı](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)
 
@@ -260,7 +260,7 @@ Tarihsel tasarım kayıtları `docs/A6_EO_07_THREE_SURFACE_UI_PRODUCT_FREEZE.md`
 
 **26 adımlık çalışmadan kabul referansları.** EO-08-B’de 03–06, 13, 23–24 ve 26’nın kaynak eşliği, EO-08-C’de 15’in geri yükleme kanıtı, EO-08-D’de 15 ve 26’nın gerçek teslim/pilot kanıtı gözden geçirilir. 24’teki kesin Overlap araştırmasının hedef paketi açık kalır. [Açık kabul tablosu](plans/EO_05_06_REVISED_PLAN_2026_10_27.md#eo-05-26-adımlık-çalışma-ve-açık-kabul-maddeleri)
 
-- **EO-08-A — Sınırlı veri ve kapalı token taşıma provası:** Yalnız izin listesindeki veri ve kapalı token'lar geçici/Preview sınırında gerçek Production'a dokunmadan taşıma provasından geçirilecek.
+- **EO-08-A — Shopify review öncesi son paket:** EO-07-F’nin gerçek kabulünden sonra taşıma provası ve review kanıtları bu pakette tamamlanır. Yalnız izin listesindeki veri ve kapalı token'lar geçici/Preview sınırında gerçek Production'a dokunmadan taşıma provasından geçirilecek.
 - **EO-08-B — Sağlayıcı, Dataset, API ve arayüz eşliği:** Sağlayıcı ham gerçeği, Dataset V2, API ve UI sonuçları sahte sıfır üretmeden uçtan uca karşılaştırılacak.
 - **EO-08-C — Kasıtlı hata ve geri alma provası:** Kimlik doğrulama, sağlayıcı, veritabanı, iş ve UI arızalarında güvenli durma ve geri alma davranışı kanıtlanacak.
 - **EO-08-D — Review kanıtı ve hazır olma kararı:** Shopify yaşam döngüsü ve ürün kanıtları toplanacak; review'a hazır olma kararı ayrıca açık insan onayıyla verilecek.

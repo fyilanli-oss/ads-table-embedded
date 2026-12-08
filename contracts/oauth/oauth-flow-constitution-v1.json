@@ -1598,12 +1598,12 @@
       "app/routes/settings.provider-live-evidence.ts": "89fbcb7087fc480fefba708bbc730146f1ba41af48d98f1b0a10fe1427120495",
       "app/routes/webhooks.shopify.tsx": "eac0ea30fcca28d6bba3c11105a5c4fda7778d1398c23f21fcb02f717d8bd056",
       "app/shopify.server.ts": "cc5959867dd5c413b222d51c4aad7d9a39c7c3d15e590aada86a1ddfefdc6fad",
-      "contracts/a6-eo-implementation-master-v1.json": "84efe7ed7820359f8880f597d2e823cc0be905e35fc78a4b7fb24de74962b6f7",
+      "contracts/a6-eo-implementation-master-v1.json": "60dbddae1128b5feb1abb506b0596b38f1f4dcbc0e2ff9b2a18ff8ce7e6e2ca9",
       "contracts/eo-05-oauth-setup-permission-policy-v1.json": "c1914f91011464d3b16b4b0a7710e49878ce6dbb57427e3d0f7c68d9ec4ec681",
       "contracts/eo-05-permission-explanation-design-v1.json": "ad4753b9ad4a6becd14764b7b33fb917f0cc491ad774cc1f1fe9053c5f189f35",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "docs/EO_05_STEP07_SETTINGS_CORRECTIONS_BRIEF.md": "c602fd4d7760e8f32c109e1f0456907c739c12906d71becf88476cad2007d6a1",
-      "docs/EXECUTION_PLAN.md": "3a70d089a84ccf9aa1c973b32955810b8d07ed81c4bdc08b1a33540214a15302",
+      "docs/EXECUTION_PLAN.md": "7a6c81be8c295865bd35c02b0605bae2f710ed4b27f4821a3008a657e97a9128",
       "docs/OAUTH_FLOW_CONSTITUTION.md": "74d7a8f327a9558712c3ac8bb54a6633fff7a7e2045405d236d35f265d124b28",
       "docs/templates/SHOPIFY_EMBEDDED_UI_TASK_TEMPLATE.md": "49e253b08959faa9f0b2bf208ed5eb6d3c078a0ddf9097e667a9bf1483dc7350",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
@@ -6599,9 +6599,9 @@
       "date": "2026-12-08",
       "owner_approval": {
         "explicit": true,
-        "source": "8 Aralık 2026. Ürün sahibi Zey&Rose için beş gerçek sağlayıcı kabul adımının EO-06-E'ye eklenmesini ve şimdilik beklemede tutulmasını istedi."
+        "source": "8 Aralık 2026. Ürün sahibi Zey&Rose için beş gerçek sağlayıcı kabul adımının EO-06-E'ye eklenmesini ve şimdilik beklemede tutulmasını istedi. Ürün sahibi ardından ilk üç açık rapor işinin EO-07-A'ya, gerçek sağlayıcı kabulünün EO-07-F'ye taşınmasını ve EO-08-A'nın review öncesi son paket olmasını istedi. Beş kanıt toplama adımı EO-06-E'de kalır."
       },
-      "rationale": "Zey&Rose gerçek sağlayıcı kabulü için ertelenen beş plan maddesini kaydet. Bu kayıt yalnız belgeleri günceller ve canlı çalışma yetkisi vermez.",
+      "rationale": "Zey&Rose gerçek sağlayıcı kanıtlarının bekleyen beş hazırlık adımını EO-06-E'de kaydet. Development rapor hazırlığını, Shopify sorularını ve yedinci gün düzeltme işini EO-07-A'ya, gerçek sağlayıcı kabulünü EO-07-F'ye bağla. EO-08-A'yı Shopify review öncesi son hazırlık paketi olarak kaydet. Değişiklik belge ve makine sözleşmesi kapsamındadır.",
       "scope": {
         "runtime_code": false,
         "live_provider": false,

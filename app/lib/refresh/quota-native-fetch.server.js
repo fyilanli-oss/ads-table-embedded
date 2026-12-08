@@ -92,6 +92,7 @@ function descriptor(provider,input,init) {
     const families={"/api/metrics":["GET","metrics"],"/api/events":["GET","events"],"/api/accounts":["GET","account_discovery"],
       "/api/campaign-values-reports":["POST","campaign_values"],"/api/flow-values-reports":["POST","flow_values"],"/oauth/token":["POST","token"],"/oauth/revoke":["POST","revoke"]};
     if(families[path]?.[0]===method) family=families[path][1];
+    if(path==="/api/metric-aggregates"&&method==="POST"&&!url.search&&typeof init?.body==="string") family="email_click_aggregate";
     // Event detail has its own native rate limit. Never reuse the list-events quota.
     if(/^\/api\/events\/[A-Za-z0-9_-]{1,256}$/.test(path)&&method==="GET"&&init?.body==null
       &&[...url.searchParams.keys()].length===3

@@ -192,7 +192,7 @@ test("Meta and Google preserve Sales while distinguishing catalogue proof from m
     assert.deepEqual(result.totals.product, result.totals.channel);
     assert.deepEqual(result.channel[0].products.map(row => [row.product, row.sales]), [["Unknown", "90"]]);
     assert.deepEqual(result.totals.product[0],
-      {currency: "USD", sales: "90", click: null, spend: null, purchase: null, quantityOrdered: null, cpc: null, roas: null});
+      {currency: "USD", sales: "90", click: null, spend: null, purchase: null, quantityOrdered: null, salesAfterSpend: null, cpc: null, roas: null});
   }
 });
 
@@ -220,5 +220,39 @@ test("incomplete product source preserves known subtotals without inventing a co
   assert.deepEqual(result.totals.product, result.totals.channel);
   assert.equal(result.channel[0].spend, "100");
   assert.equal(result.channel[0].sales, "500");
+  assert.equal(result.channel[0].salesAfterSpend, null);
+  assert.equal(result.totals.channel[0].salesAfterSpend, null);
   assert.equal(result.totals.channel[0].roas, null);
+});
+
+test("Sales After Spend appears between Sales and ROAS and shares exact values with both charts", () => {
+  const identity = {platform: "meta", campaignType: "CATALOG", campaignId: "a", channelType: "ad",
+    sourceTimezone: "UTC", currency: "USD", businessDate: "2026-12-01"};
+  const channel = [
+    {...identity, channelId: "positive", sales: "9007199254740993.0001", spend: "9007199254740993"},
+    {...identity, channelId: "negative", sales: "0", spend: "1.5"},
+    {...identity, platform: "klaviyo", channelId: "zero-spend", sales: "3.5", spend: "0", spendBasis: "estimated"},
+    {...identity, channelId: "same-amounts", sales: "1.25", spend: "1.25"},
+    {...identity, channelId: "missing-spend", businessDate: "2026-12-02", sales: "90", spend: null},
+    {...identity, channelId: "missing-sales", currency: "EUR", sales: null, spend: "9"},
+    {...identity, channelId: "other-currency", currency: "TRY", sales: "2", spend: "3"},
+  ];
+  const product = channel.map(row => ({...row, productId: "product-" + row.channelId}));
+  const result = summarizeConversions(product, channel);
+  assert.deepEqual(result.metricColumns.slice(-3).map(({label}) => label), ["Sales", "Sales After Spend", "ROAS"]);
+  assert.equal(result.metricColumns.at(-2).emptyDisplay, "—");
+  const expected = ["0.0001", "-1.5", "3.5", "0", null, null, "-1"];
+  assert.deepEqual(result.product.map(row => row.salesAfterSpend), expected);
+  assert.deepEqual(result.channel.map(row => row.salesAfterSpend), expected);
+  assert.deepEqual(result.channel.map(row => row.products[0].salesAfterSpend), expected);
+  for (const scope of ["product", "channel"]) {
+    assert.equal(result.charts[scope].metric, "salesAfterSpend");
+    assert.deepEqual(result.charts[scope].points, [
+      {businessDate: "2026-12-01", currency: "EUR", salesAfterSpend: null},
+      {businessDate: "2026-12-01", currency: "TRY", salesAfterSpend: "-1"},
+      {businessDate: "2026-12-01", currency: "USD", salesAfterSpend: "2.0001", salesAfterSpendEstimated: true},
+      {businessDate: "2026-12-02", currency: "USD", salesAfterSpend: null},
+    ]);
+    assert.equal(result.totals[scope].find(row => row.currency === "USD").salesAfterSpend, null);
+  }
 });

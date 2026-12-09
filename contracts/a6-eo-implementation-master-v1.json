@@ -113,6 +113,22 @@
       "status": "waiting_for_owner_dataset",
       "required_order": ["receive_owner_dataset", "remove_existing_adstable_synthetic_data", "verify_cleanup", "load_product_and_channel_reports"]
     },
+    "comparison_acceptance": {
+      "status": "pending_report_analysis",
+      "validation": "one_shopify_development_report_acceptance_pass",
+      "default_periods": ["last_7_complete_days", "previous_7_days"],
+      "yesterday_default": "same_weekday_previous_week",
+      "yesterday_optional": "previous_day",
+      "metrics": ["spend", "sales", "sales_after_spend"],
+      "verify": [
+        "identify_product_or_channel_driving_change",
+        "sort_sales_after_spend_largest_decline_first",
+        "show_product_rows_under_channel",
+        "unknown_when_product_identity_unverified",
+        "blank_sales_after_spend_delta_when_spend_missing",
+        "no_parent_and_leaf_double_count"
+      ]
+    },
     "document": "docs/EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü"
   },
   "eo06e_shopify_clean_initial_delivery_2026_12_02": {

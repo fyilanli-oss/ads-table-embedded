@@ -712,9 +712,9 @@
       "app/lib/reporting/compare-calendar.server.js": "835612ae103397bcf9bffab07ab7204c1d60a128552d6693ca6fbb1ba435f180",
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
-      "app/lib/reporting/conversion-metrics.server.js": "96119f15b6110804b7733d8d14f2d4273aebc4f24f4913affe030be155251562",
+      "app/lib/reporting/conversion-metrics.server.js": "1cec254fa636623439e42dbe53f1c26ca02815d552dfbd20f9c7410fee31095e",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
-      "app/lib/reporting/google-conversions-request.server.js": "85b9aeb046ef23bd9731dd92160a9b1a7c21eb69c3af2b87c94ab9fd75b7840f",
+      "app/lib/reporting/google-conversions-request.server.js": "e11493106c900d79d9794eecc998b7554e22d13ff2efbe4213e12b6c100063bc",
       "app/lib/reporting/google-product-conversions.server.js": "3811ae36f32f25630e813b1f91c81f7837b160def3d28b8ae3c24392431b9071",
       "app/lib/reporting/meta-klaviyo-conversions.server.js": "2def5a436d377de150ad1a786ec655c3c46902e8bce40b04ef2748a24f9c5376",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
@@ -814,7 +814,7 @@
       "contracts/a6-eo-f5-product-route-map-v1.json": "cfae8b77fa44f27978db120865852ece9d3ea03cfc83600f7576e71f9d34067b",
       "contracts/a6-eo-f6-effort-risk-comparison-v1.json": "94ead4504333f50bd1379e3f13e4fa68c5f19bf256c5e4006033fa73dc3e9f3e",
       "contracts/a6-eo-f7-go-decision-v1.json": "c3ed10cfca08ebeab27ebd63c17be60e912b36904accce0e2e38ae174f0d4aa9",
-      "contracts/a6-eo-implementation-master-v1.json": "60dbddae1128b5feb1abb506b0596b38f1f4dcbc0e2ff9b2a18ff8ce7e6e2ca9",
+      "contracts/a6-eo-implementation-master-v1.json": "031ab9bf581ba0e1175920c06ae1377ced08296d889c607c86e0193e8aac921d",
       "contracts/a6-eo-secret-inventory-recovery-v1.json": "e8a3e0cc74b446507a3e8f79a9338eee28b3cea7e2ccfd5737d77be182ce7299",
       "contracts/a6-ops-local-01-safe-cleanup-v1.json": "30a77abdc5a4ed9bc92bfac8d4c14ac3e96ed2432eecf2110dc227747ea43e83",
       "contracts/a6-ops-shopify-01-isolated-preproduction-v1.json": "a6f76b340227c6bbce22e4c59959e8e8247e99204e8da773f2a55c3282f42e06",
@@ -893,14 +893,14 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "25e0e8e427479b8c52929dda204cb8872eca6e835873c1f1fdd8f91433256d73",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "9bf3277a46abeb95ce1a31d8ba7058e129f1dde481f5f1ccfeacdc762418ac2c",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
       "contracts/shopify/a6-eo-07-three-surface-ui-product-freeze-v1.json": "015e7946219fb40669514e965681358e1d32b53781447197f9493b47191ddcb1",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "contracts/shopify/shopify-progressive-permissions-release-candidate-v1.json": "204cc1deb525bc47cb14d769d30701cd716fe0db1a56b11be2d083314477adc7",
-      "docs/EXECUTION_PLAN.md": "7a6c81be8c295865bd35c02b0605bae2f710ed4b27f4821a3008a657e97a9128",
+      "docs/EXECUTION_PLAN.md": "c69344b8325bb6f8f8099aa59515f5c0e7b9799cf2a5863ef190f512dc2bae63",
       "docs/RAW_SOURCE_CONSTITUTION.md": "8cb806f28d8b4c2ffa39c9d08ba9ff0b210af28fd726d28d3376966b79cf1422",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
       "patches/@react-router__fs-routes@7.18.2.patch": "8db744b341f8258e57f41105d65d493974e6ba6253608c0bba031d46751437f5",
@@ -1137,7 +1137,7 @@
       "tests/eo-05a-refresh-work-stops.test.js": "58a010e6fd6a1812f2f48492f78bfc38a6cfbc0312402dcd1974cad0d87e655f",
       "tests/eo-05a-shared-quota.test.js": "4f0dbc974dd882b3317fbc537bb6d8dc4309eb2bd9546a34b93ff223210ba03e",
       "tests/eo-06a-conversions-formula-acceptance.test.js": "d862cd181bb66fc1a1f97232bcac763de2ef9839796ed4f61f99a195eeee3d2f",
-      "tests/eo-06a-google-product-conversions.test.js": "db3aec2da9369755dc488529c65af17456fdf9a46e51ac18a16c894bff652fa6",
+      "tests/eo-06a-google-product-conversions.test.js": "aba2b7f79dc7a7271f6e625b5425fe7a490d1385c2e7c48f0a0e507def2b8409",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
@@ -1366,7 +1366,7 @@
       "tools/eo05c-maturity-probe.mjs": "e66c2379b2f6781bb4b1ac2207bfe73edeb9ce5c1c01cb8cc7bde06f69fe5b47",
       "tools/eo05d-reconciliation-probe.mjs": "cfa524d612e31a13ec495f884c65110df1386cc068c9d5101e2ffcb8038d6476",
       "tools/eo05e-observability-probe.mjs": "f9aad28c4b2c062915f18dc2d000680e33afe6ca8de9714f59cccb881a291273",
-      "tools/eo06a-google-conversions-probe.mjs": "bdc625b4b8fef8122c034488be2e9d40bb3659e2351b5e412454bc8e4f686829",
+      "tools/eo06a-google-conversions-probe.mjs": "318e906372bd518ecc69c26c48a4ff9bf73b95f4bfc3adc338395ce46dfa86db",
       "tools/eo06b-report-sales-compare-probe.mjs": "b2d9a9162bb383c6eddebc949bfb85e09f8e6af9fe585ac4d65b60b1f5e740d1",
       "tools/eo06e-compare-reread-proof.mjs": "b3b51866f6e12516173900be2d11ac0b297d3301e03772d1395d28f475911c5b",
       "tools/f01-database-replay.mjs": "b23e14a8236a2ea276b15b2a016996082a4078ef401d9ed92139f5055cd36a2a",
@@ -4953,13 +4953,55 @@
       ]
     },
     {
+      "id": "eo06a-sales-after-spend-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "8 Aralık 2026. Ürün sahibi Sales After Spend metriğini Product ve Channel Conversions grafiklerine ve tablolarına eklemeyi, tabloda Sales ile ROAS arasına koymayı ve Spend eksikse boş bırakmayı açıkça istedi."
+      },
+      "rationale": "Hesabı mevcut Conversions okuma çıktısında yap ve Product/Channel tabloları için metrik sırası ile gün ve para birimine göre grafik verisini yayın adımından önce hazırla. Bu revizyon yalnız rapor okuma koduna aittir.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "app/lib/reporting/conversion-metrics.server.js",
+        "app/lib/reporting/google-conversions-request.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tools/eo06a-google-conversions-probe.mjs"
+      ],
+      "tests": [
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tests/eo-06a-conversions-formula-acceptance.test.js",
+        "tools/eo06a-google-conversions-probe.mjs",
+        "OAuth constitution guard",
+        "Raw source constitution guard"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-08",
+      "official_sources": [
+        "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
+        "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
+      ]
+    },
+    {
       "id": "eo06e-zeyrose-provider-acceptance-2026-12-08",
       "date": "2026-12-08",
       "owner_approval": {
         "explicit": true,
-        "source": "8 Aralık 2026. Ürün sahibi Zey&Rose için beş gerçek sağlayıcı kabul adımının EO-06-E'ye eklenmesini ve şimdilik beklemede tutulmasını istedi. Ürün sahibi ardından ilk üç açık rapor işinin EO-07-A'ya, gerçek sağlayıcı kabulünün EO-07-F'ye taşınmasını ve EO-08-A'nın review öncesi son paket olmasını istedi. Beş kanıt toplama adımı EO-06-E'de kalır."
+        "source": "8 Aralık 2026. Ürün sahibi Zey&Rose için beş gerçek sağlayıcı kabul adımının EO-06-E'ye eklenmesini ve şimdilik beklemede tutulmasını istedi. Ürün sahibi ardından ilk üç açık rapor işinin EO-07-A'ya, gerçek sağlayıcı kabulünün EO-07-F'ye taşınmasını ve EO-08-A'nın review öncesi son paket olmasını istedi. Beş kanıt toplama adımı EO-06-E'de kalır. 9 Aralık 2026. Ürün sahibi Comparison dönemleri, Product/Channel farkı ve Channel altındaki ürünlerin Shopify kabul listesine eklenmesini istedi. Shopify kontrolü tüm raporların analizi sonrasında yapılacak."
       },
-      "rationale": "Zey&Rose gerçek sağlayıcı kanıtlarının bekleyen beş hazırlık adımını EO-06-E'de kaydet. Development rapor hazırlığını, Shopify sorularını ve yedinci gün düzeltme işini EO-07-A'ya, gerçek sağlayıcı kabulünü EO-07-F'ye bağla. EO-08-A'yı Shopify review öncesi son hazırlık paketi olarak kaydet. Değişiklik belge ve makine sözleşmesi kapsamındadır.",
+      "rationale": "Zey&Rose gerçek sağlayıcı kanıtlarının bekleyen beş hazırlık adımını EO-06-E'de kaydet. Development rapor hazırlığını, Shopify sorularını ve yedinci gün düzeltme işini EO-07-A'ya, gerçek sağlayıcı kabulünü EO-07-F'ye bağla. EO-08-A'yı Shopify review öncesi son hazırlık paketi olarak kaydet. Değişiklik belge ve makine sözleşmesi kapsamındadır. Comparison için ortak Shopify Development kabul senaryosunu kaydet.",
       "scope": {
         "runtime_code": false,
         "live_provider": false,

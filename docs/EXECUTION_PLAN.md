@@ -38,6 +38,13 @@ Bu kayıt tasarım ve kabul planıdır. Uygulama ve canlı doğrulama ayrı onay
 
 [Development provası](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_acceptance_followups_2026_12_02)
 
+### Comparison kabulü · Product ve Channel
+
+- [ ] Tüm raporların analizi tamamlandıktan sonra Comparison’ı diğer raporlarla birlikte tek Shopify Development kabul turunda doğrula.
+- [ ] Açılışta son 7 tamamlanmış günü önceki 7 günle kıyasla. Dün görünümünde geçen haftanın aynı gününü varsayılan kullan. Dün ile önceki gün kıyasını da kontrol et.
+- [ ] Spend, Sales ve Sales After Spend farklarının hangi Product veya Channel’dan geldiğini tutar olarak gör. Düşüş incelenirken Sales After Spend farkına göre en büyük düşüşü en üstte göster. Channel satırını açınca bağlı ürünleri göster. Örnek provada Bracelets farkı −$20, altında Lotus Bileklik −$25 ve Kare Zirkon Bileklik +$5.
+- [ ] Ürün kimliği doğrulanamayan satırı Unknown göster. Spend eksikse Sales After Spend farkını boş bırak. Genel toplamda Channel ara toplamını ve altındaki ürünleri bir kez say.
+
 ### Shopify yedinci gün düzeltmesi, 1 Aralık 2026
 
 Ürün sahibi yedinci gün sağlayıcı tekrar okumasının ve doğrulanmış ikinci Dataset yayınının korunmasını onayladı. Shopify Product ve Channel raporlarına otomatik fark gönderimi **canlı kabulde açık**. İlk yayının aynı mağaza, rapor ve özgün gün için Shopify raporunda göründüğünü doğrulayan güvenilir kanıt bulunana kadar fark gönderimi bekler. Bu amaç için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep edilmez. [EO-06-E kabul tablosu](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)

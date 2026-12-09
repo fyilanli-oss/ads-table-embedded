@@ -250,6 +250,7 @@ Takvim okumasında önceki dönem, önceki yıl ve özel tarih aralığı var. �
 **İki temel raporun Development hazırlığı ve provası**
 
 - [ ] **Shopify rapor soruları.** Olay etiketi öneki, döviz seçicisinin özel metriklerdeki davranışı ve ara toplamlarda yüzde gösterimi Shopify ile netleştirilir.
+- [ ] **Comparison · Product ve Channel.** Kullanıcı dönem farkını taşıyan Product veya Channel’ı görür ve Channel’ı açınca ürünlere iner. Tüm raporların analizi tamamlanınca birlikte Shopify Development’ta sınanır. [Kabul senaryosu](EXECUTION_PLAN.md#comparison-kabulü--product-ve-channel)
 - [ ] **Sentetik veri yenileme.** Fırat’ın yeni seti geldiğinde Development’taki mevcut AdsTable sentetik verisi temizlenir. Temizlik doğrulandıktan sonra yeni set iki temel rapora yüklenir. Raporlar linkten açılır. Satırlar, dip toplamları, Sales sırası ve `Unknown` + yalnız `Sales` satırı kontrol edilir. [Development kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü)
 
 **Çıktı** AdsTable uygulama girişi, mevcut Settings ve Shopify Analizler’deki raporlara erişim. Funnel App Home, ayrı Ad Analysis ekranı ve Attribution Differences aktif kapsamdan çıkarıldı. Önceki üç yüzeyli tasarım tarihsel referans olarak korunur. [Güncel kapsam kararı](EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026)

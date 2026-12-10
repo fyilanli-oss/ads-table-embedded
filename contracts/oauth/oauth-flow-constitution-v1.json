@@ -6631,6 +6631,48 @@
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
       ]
+    },
+    {
+      "id": "eo07a-shopify-intent-development-proof-2026-12-10",
+      "date": "2026-12-10",
+      "owner_approval": {
+        "explicit": true,
+        "source": "10 December 2026. Owner expressly approved one Shopify App Events client_credentials request and six synthetic Intent events dated 8 and 9 December for AdsTable Development only."
+      },
+      "rationale": "Verify the four native Intent transition ratios, period comparison and totals from the active Shopify schema. The scope is four synthetic Product inputs and two Channel inputs for the isolated named test campaign.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_build_only_job_one_app_event_client_credentials_request_six_synthetic_intent_events_to_shop_75618484313",
+      "evidence_paths": [
+        "docs/evidence/eo07a-shopify-intent-development-proof/send-intent-proof.mjs"
+      ],
+      "tests": [
+        "isolated fixture assertions for six unique events, exact scope and reconciled Product and Channel counts",
+        "OAuth constitution guard",
+        "Raw source constitution guard",
+        "Shopify 202 receipts and two Intent report readbacks"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-10",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events/send-events",
+        "https://shopify.dev/docs/api/app-events/latest/creating-events",
+        "https://vercel.com/docs/project-configuration/vercel-json"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
     }
   ],
   "coverage": {

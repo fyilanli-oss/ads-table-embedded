@@ -712,11 +712,11 @@
       "app/lib/reporting/compare-calendar.server.js": "835612ae103397bcf9bffab07ab7204c1d60a128552d6693ca6fbb1ba435f180",
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
-      "app/lib/reporting/conversion-metrics.server.js": "1cec254fa636623439e42dbe53f1c26ca02815d552dfbd20f9c7410fee31095e",
+      "app/lib/reporting/conversion-metrics.server.js": "5b961c06573c76ac91fd62ef1029c02fbfcb4deca3a4bc9039a8f11339fc4c05",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "e11493106c900d79d9794eecc998b7554e22d13ff2efbe4213e12b6c100063bc",
-      "app/lib/reporting/google-product-conversions.server.js": "3811ae36f32f25630e813b1f91c81f7837b160def3d28b8ae3c24392431b9071",
-      "app/lib/reporting/meta-klaviyo-conversions.server.js": "2def5a436d377de150ad1a786ec655c3c46902e8bce40b04ef2748a24f9c5376",
+      "app/lib/reporting/google-product-conversions.server.js": "aaeba67c712aa1fdb66403ae98b39af61396ddce07ff6941aa3343cfc8b35810",
+      "app/lib/reporting/meta-klaviyo-conversions.server.js": "b86c43568395a92147b306ef2363bccd7815aeb3ef1d9b69a4f95a805bb67382",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-initial-report-dispatch.server.js": "d7acf7e0ae4e86063d9e576d7007071be2222d0eb9b471b315f9dbb985f35736",
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
@@ -1137,7 +1137,7 @@
       "tests/eo-05a-refresh-work-stops.test.js": "58a010e6fd6a1812f2f48492f78bfc38a6cfbc0312402dcd1974cad0d87e655f",
       "tests/eo-05a-shared-quota.test.js": "4f0dbc974dd882b3317fbc537bb6d8dc4309eb2bd9546a34b93ff223210ba03e",
       "tests/eo-06a-conversions-formula-acceptance.test.js": "d862cd181bb66fc1a1f97232bcac763de2ef9839796ed4f61f99a195eeee3d2f",
-      "tests/eo-06a-google-product-conversions.test.js": "aba2b7f79dc7a7271f6e625b5425fe7a490d1385c2e7c48f0a0e507def2b8409",
+      "tests/eo-06a-google-product-conversions.test.js": "5d6301a8425e5a41899e42ec801c6395fc6f382f72ebd6f46e34e66d7103c899",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
@@ -4992,6 +4992,45 @@
       "official_sources": [
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
+      ]
+    },
+    {
+      "id": "eo07a-non-catalog-channel-native-metrics-2026-12-10",
+      "date": "2026-12-10",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 10 December 2026 the AdsTable owner replied \"Onaylıyorum Codex\" to removing proven non-catalog rows from Product Conversions, reading Click, Spend and Sales for their Channel from the existing Dataset, and verifying the calculations locally for Meta and Google while preserving existing catalog Channel behavior."
+      },
+      "rationale": "Use stored Channel facts for proven non-catalog Meta ads and Google Search ad groups. Exclude these sales and expenses from Product totals and retain the existing fallback for missing or contradictory catalog evidence. Calculate Channel CPC, Sales After Spend and ROAS from the native metrics. No provider ingestion, authorization, SQL, Shopify event projection or delivery is changed.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "app/lib/reporting/conversion-metrics.server.js",
+        "app/lib/reporting/google-product-conversions.server.js",
+        "app/lib/reporting/meta-klaviyo-conversions.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-06a-google-product-conversions.test.js"
+      ],
+      "tests": [
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tests/eo-06a-conversions-formula-acceptance.test.js",
+        "tests/raw-source-constitution.test.js",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-10",
+      "official_sources": [
+        "https://shopify.dev/docs/api/shopifyql/2026-07/syntax/with"
       ]
     }
   ],

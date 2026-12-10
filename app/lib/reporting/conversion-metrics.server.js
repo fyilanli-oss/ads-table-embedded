@@ -77,6 +77,12 @@ export function unknownProduct(row) {
     quantityOrdered: null, sales: row.sales, cpc: null, roas: null};
 }
 
+export function nonCatalogChannel(row) {
+  const {click, spend, sales} = row;
+  return {...unknownProduct(row), catalogUsage: "non_catalog", click, spend,
+    cpc: reportCpc(click, spend), roas: reportRoas(sales, spend)};
+}
+
 function groupRows(rows, keyOf) {
   const groups = new Map();
   for (const row of rows) {
@@ -137,9 +143,10 @@ export function summarizeConversions(product, channel) {
         roas: completeRoas ? reportRoas(result.sales, result.spend) : null};
     });
   }
-  // Both views use identical Channel coverage for ratios, independently of display nesting.
   const aggregate = totals(withProducts);
-  const channelByCurrency = new Map(aggregate.map(row => [row.currency, row]));
+  // Channel-only sales and spend must not change ratios over the Product scope.
+  const productCoverage = totals(withProducts.filter(row => row.catalogUsage !== "non_catalog"));
+  const channelByCurrency = new Map(productCoverage.map(row => [row.currency, row]));
   const productTotals = totals(productRows).map(row => {
     const channelTotal = channelByCurrency.get(row.currency);
     return {...row, cpc: channelTotal?.cpc ?? null, roas: channelTotal?.roas ?? null};

@@ -6631,6 +6631,48 @@
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
       ]
+    },
+    {
+      "id": "eo07a-shopify-comparison-ranking-proof-2026-12-10",
+      "date": "2026-12-10",
+      "owner_approval": {
+        "explicit": true,
+        "source": "10 December 2026. Owner explicitly approved one Shopify App Events client_credentials request and four synthetic events dated 8 December, two per approved Product and Channel event source, to the AdsTable Development shop."
+      },
+      "rationale": "Use the existing synthetic 9 December Sales rows as the current period and add four synthetic prior-period events. Prove the native Product and Channel ordering by relative Sales decline with two positive comparison values (-80% and -60%) and opposite order by absolute Sales change.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_build_only_job_one_app_event_client_credentials_request_four_synthetic_comparison_events_to_shop_75618484313",
+      "evidence_paths": [
+        "docs/evidence/eo07a-comparison-ranking-proof/send-comparison-proof.mjs"
+      ],
+      "tests": [
+        "isolated fixture assertions for four events, scope and expected relative ordering",
+        "OAuth constitution guard",
+        "Raw source constitution guard",
+        "Shopify 202 receipts and two ShopifyQL rankings"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-10",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events/send-events",
+        "https://shopify.dev/docs/api/app-events/latest/creating-events",
+        "https://vercel.com/docs/project-configuration/vercel-json"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
     }
   ],
   "coverage": {

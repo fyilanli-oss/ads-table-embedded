@@ -1,0 +1,175 @@
+# Development-only Analytics App Events declaration for the Conversions preview.
+# The release package must include the already released Contribution events.
+[[extensions]]
+type = "analytics_app_events"
+handle = "adstable-report-events"
+
+[[extensions.events]]
+name = "adstable-1.product_conversions_usd"
+kind = "custom"
+label = "Product Conversions"
+category = "Marketing"
+currency = "USD"
+
+[extensions.events.dimensions.product]
+label = "Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.platform]
+label = "Platform"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.campaign]
+label = "Campaign"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.channel]
+label = "Channel"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.click_count]
+label = "Click source"
+type = "float"
+
+[extensions.events.dimensions.spend_amount]
+label = "Spend source"
+type = "int"
+semantic_type = "money"
+
+[extensions.events.dimensions.quantity_ordered_count]
+label = "Quantity ordered source"
+type = "float"
+
+[extensions.events.dimensions.sales_amount]
+label = "Sales source"
+type = "int"
+semantic_type = "money"
+
+[extensions.events.dimensions.sales_after_spend_amount]
+label = "Sales after spend source"
+type = "int"
+semantic_type = "money"
+
+[[extensions.events]]
+name = "adstable-1.channel_conversions_usd"
+kind = "custom"
+label = "Channel Conversions"
+category = "Marketing"
+currency = "USD"
+
+[extensions.events.dimensions.purchase_count]
+label = "Purchase source"
+type = "float"
+
+[extensions.events.dimensions.product]
+label = "Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.platform]
+label = "Platform"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.campaign]
+label = "Campaign"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.channel]
+label = "Channel"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.click_count]
+label = "Click source"
+type = "float"
+
+[extensions.events.dimensions.spend_amount]
+label = "Spend source"
+type = "int"
+semantic_type = "money"
+
+[extensions.events.dimensions.quantity_ordered_count]
+label = "Quantity ordered source"
+type = "float"
+
+[extensions.events.dimensions.sales_amount]
+label = "Sales source"
+type = "int"
+semantic_type = "money"
+
+[extensions.events.dimensions.sales_after_spend_amount]
+label = "Sales after spend source"
+type = "int"
+semantic_type = "money"
+
+[[extensions.metrics]]
+handle = "click"
+label = "Click"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "click_count" }
+
+[[extensions.metrics]]
+handle = "spend"
+label = "Spend"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "spend_amount" }
+
+[[extensions.metrics]]
+handle = "quantity_ordered"
+label = "Quantity Ordered"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "quantity_ordered_count" }
+
+[[extensions.metrics]]
+handle = "sales"
+label = "Sales"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "sales_amount" }
+
+[[extensions.metrics]]
+handle = "sales_after_spend"
+label = "Sales After Spend"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "sales_after_spend_amount" }
+
+[[extensions.metrics]]
+handle = "click"
+label = "Click"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "click_count" }
+
+[[extensions.metrics]]
+handle = "spend"
+label = "Spend"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "spend_amount" }
+
+[[extensions.metrics]]
+handle = "quantity_ordered"
+label = "Quantity Ordered"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "quantity_ordered_count" }
+
+[[extensions.metrics]]
+handle = "purchase"
+label = "Purchase"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "purchase_count" }
+
+[[extensions.metrics]]
+handle = "sales"
+label = "Sales"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "sales_amount" }
+
+[[extensions.metrics]]
+handle = "sales_after_spend"
+label = "Sales After Spend"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "sales_after_spend_amount" }

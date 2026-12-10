@@ -1,0 +1,457 @@
+# Standalone AdsTable definition for the two report sources.
+# Use this file in the separately approved Shopify draft.
+
+[[extensions]]
+type = "analytics_app_events"
+handle = "adstable-report-events"
+
+[[extensions.events]]
+name = "adstable-1.product_ad_analysis_usd"
+kind = "custom"
+label = "Product ad analysis"
+category = "Marketing"
+currency = "USD"
+
+[extensions.events.dimensions.advertised_product]
+label = "Advertised Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sold_product]
+label = "Sold Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.campaign]
+label = "Campaign"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sales_delta]
+label = "Sales change"
+type = "int"
+semantic_type = "money"
+optional = false
+
+[extensions.events.dimensions.contribution_role]
+label = "Contribution Roles"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.contribution_to_sales_amount]
+label = "Contribution To amount"
+type = "int"
+semantic_type = "money"
+optional = true
+
+[extensions.events.dimensions.platform]
+label = "Platform"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.channel]
+label = "Channel"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.product_name]
+label = "Product Title"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.sales_role]
+label = "Sales Roles"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.ordered_quantity]
+label = "Ordered quantity source"
+type = "int"
+optional = false
+
+[extensions.events.dimensions.contributed_quantity]
+label = "Contributed quantity source"
+type = "int"
+optional = false
+
+[extensions.events.dimensions.advertised_sku]
+label = "SKU of Adv"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.sold_sku]
+label = "SKU of Sold"
+type = "string"
+optional = true
+
+[[extensions.events]]
+name = "adstable-1.channel_ad_analysis_usd"
+kind = "custom"
+label = "Channel ad analysis"
+category = "Marketing"
+currency = "USD"
+
+[extensions.events.dimensions.platform]
+label = "Platform"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.campaign]
+label = "Campaign"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.channel]
+label = "Channel"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.interactivity]
+label = "Interactivity"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.interacted_channel]
+label = "Interacted Channel"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.contribution_role]
+label = "Contribution Roles"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sales_role]
+label = "Sales Roles"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.advertised_product]
+label = "Advertised Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sold_product]
+label = "Sold Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.sales_delta]
+label = "Sales amount"
+type = "int"
+semantic_type = "money"
+optional = false
+
+[extensions.events.dimensions.contribution_to_sales_amount]
+label = "Contribution To amount"
+type = "int"
+semantic_type = "money"
+optional = false
+
+[extensions.events.dimensions.ordered_quantity]
+label = "Ordered quantity source"
+type = "int"
+optional = true
+
+[extensions.events.dimensions.advertised_sku]
+label = "SKU of Adv"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.sold_sku]
+label = "SKU of Sold"
+type = "string"
+optional = true
+
+[extensions.events.dimensions.contributed_quantity]
+label = "Contributed quantity source"
+type = "int"
+optional = true
+
+[[extensions.metrics]]
+handle = "quantity_ordered"
+label = "Quantity Ordered"
+aggregation = "sum"
+source = { event = "adstable-1.product_ad_analysis_usd", field = "ordered_quantity" }
+
+[[extensions.metrics]]
+handle = "sales"
+label = "Sales"
+aggregation = "sum"
+source = { event = "adstable-1.product_ad_analysis_usd", field = "sales_delta" }
+
+[[extensions.metrics]]
+handle = "quantity_contributed_to"
+label = "Quantity Contributed To"
+aggregation = "sum"
+source = { event = "adstable-1.product_ad_analysis_usd", field = "contributed_quantity" }
+
+[[extensions.metrics]]
+handle = "contribution_to"
+label = "Contribution To"
+aggregation = "sum"
+source = { event = "adstable-1.product_ad_analysis_usd", field = "contribution_to_sales_amount" }
+
+[[extensions.metrics]]
+handle = "quantity_ordered"
+label = "Quantity Ordered"
+aggregation = "sum"
+source = { event = "adstable-1.channel_ad_analysis_usd", field = "ordered_quantity" }
+
+[[extensions.metrics]]
+handle = "sales"
+label = "Sales"
+aggregation = "sum"
+source = { event = "adstable-1.channel_ad_analysis_usd", field = "sales_delta" }
+
+[[extensions.metrics]]
+handle = "quantity_contributed_to"
+label = "Quantity Contributed To"
+aggregation = "sum"
+source = { event = "adstable-1.channel_ad_analysis_usd", field = "contributed_quantity" }
+
+[[extensions.metrics]]
+handle = "contribution_to"
+label = "Contribution To"
+aggregation = "sum"
+source = { event = "adstable-1.channel_ad_analysis_usd", field = "contribution_to_sales_amount" }
+
+[[extensions.events]]
+name = "adstable-1.product_conversions_usd"
+kind = "custom"
+label = "Product Conversions"
+category = "Marketing"
+currency = "USD"
+
+[extensions.events.dimensions.product]
+label = "Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.platform]
+label = "Platform"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.campaign]
+label = "Campaign"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.channel]
+label = "Channel"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.click_count]
+label = "Click source"
+type = "float"
+
+[extensions.events.dimensions.spend_amount]
+label = "Spend source"
+type = "int"
+semantic_type = "money"
+
+[extensions.events.dimensions.quantity_ordered_count]
+label = "Quantity ordered source"
+type = "float"
+
+[extensions.events.dimensions.sales_amount]
+label = "Sales source"
+type = "int"
+semantic_type = "money"
+
+[extensions.events.dimensions.sales_after_spend_amount]
+label = "Sales after spend source"
+type = "int"
+semantic_type = "money"
+
+[extensions.events.dimensions.product_view_count]
+label = "Product Views source"
+type = "float"
+
+[extensions.events.dimensions.add_to_cart_count]
+label = "Add to Cart source"
+type = "float"
+
+[extensions.events.dimensions.checkout_count]
+label = "Checkout source"
+type = "float"
+
+[extensions.events.dimensions.purchase_count]
+label = "Purchases source"
+type = "float"
+
+[[extensions.events]]
+name = "adstable-1.channel_conversions_usd"
+kind = "custom"
+label = "Channel Conversions"
+category = "Marketing"
+currency = "USD"
+
+[extensions.events.dimensions.purchase_count]
+label = "Purchase source"
+type = "float"
+
+[extensions.events.dimensions.product]
+label = "Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.platform]
+label = "Platform"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.campaign]
+label = "Campaign"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.channel]
+label = "Channel"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.click_count]
+label = "Click source"
+type = "float"
+
+[extensions.events.dimensions.spend_amount]
+label = "Spend source"
+type = "int"
+semantic_type = "money"
+
+[extensions.events.dimensions.quantity_ordered_count]
+label = "Quantity ordered source"
+type = "float"
+
+[extensions.events.dimensions.sales_amount]
+label = "Sales source"
+type = "int"
+semantic_type = "money"
+
+[extensions.events.dimensions.sales_after_spend_amount]
+label = "Sales after spend source"
+type = "int"
+semantic_type = "money"
+
+[extensions.events.dimensions.product_view_count]
+label = "Product Views source"
+type = "float"
+
+[extensions.events.dimensions.add_to_cart_count]
+label = "Add to Cart source"
+type = "float"
+
+[extensions.events.dimensions.checkout_count]
+label = "Checkout source"
+type = "float"
+
+[[extensions.metrics]]
+handle = "click"
+label = "Click"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "click_count" }
+
+[[extensions.metrics]]
+handle = "spend"
+label = "Spend"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "spend_amount" }
+
+[[extensions.metrics]]
+handle = "quantity_ordered"
+label = "Quantity Ordered"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "quantity_ordered_count" }
+
+[[extensions.metrics]]
+handle = "sales"
+label = "Sales"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "sales_amount" }
+
+[[extensions.metrics]]
+handle = "sales_after_spend"
+label = "Sales After Spend"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "sales_after_spend_amount" }
+
+[[extensions.metrics]]
+handle = "click"
+label = "Click"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "click_count" }
+
+[[extensions.metrics]]
+handle = "spend"
+label = "Spend"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "spend_amount" }
+
+[[extensions.metrics]]
+handle = "quantity_ordered"
+label = "Quantity Ordered"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "quantity_ordered_count" }
+
+[[extensions.metrics]]
+handle = "purchase"
+label = "Purchase"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "purchase_count" }
+
+[[extensions.metrics]]
+handle = "sales"
+label = "Sales"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "sales_amount" }
+
+[[extensions.metrics]]
+handle = "sales_after_spend"
+label = "Sales After Spend"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "sales_after_spend_amount" }
+
+[[extensions.metrics]]
+handle = "product_views"
+label = "Product Views"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "product_view_count" }
+
+[[extensions.metrics]]
+handle = "add_to_cart"
+label = "Add to Cart"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "add_to_cart_count" }
+
+[[extensions.metrics]]
+handle = "checkout"
+label = "Checkout"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "checkout_count" }
+
+[[extensions.metrics]]
+handle = "purchase"
+label = "Purchases"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "purchase_count" }
+
+[[extensions.metrics]]
+handle = "product_views"
+label = "Product Views"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "product_view_count" }
+
+[[extensions.metrics]]
+handle = "add_to_cart"
+label = "Add to Cart"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "add_to_cart_count" }
+
+[[extensions.metrics]]
+handle = "checkout"
+label = "Checkout"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "checkout_count" }

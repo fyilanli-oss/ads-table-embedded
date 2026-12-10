@@ -6631,6 +6631,48 @@
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
       ]
+    },
+    {
+      "id": "eo07a-shopify-channel-purchase-proof-2026-12-10",
+      "date": "2026-12-10",
+      "owner_approval": {
+        "explicit": true,
+        "source": "10 December 2026. Owner approved one synthetic Shopify Development Channel event with purchase_count = 3, then separately approved one Shopify App Events client_credentials request using the existing AdsTable credential in the isolated Vercel build-only job."
+      },
+      "rationale": "Verify the published Shopify Analytics Channel Purchase metric on the selected Development shop using one isolated synthetic non-catalog event. Verify Purchase = 3 and record Shopify presentation of omitted Quantity Ordered.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_build_only_job_one_app_event_client_credentials_request_one_synthetic_event_to_shop_75618484313",
+      "evidence_paths": [
+        "docs/evidence/eo07a-shopify-purchase-development-proof/send-purchase-proof.mjs"
+      ],
+      "tests": [
+        "isolated fixture assertions",
+        "OAuth constitution guard",
+        "Raw source constitution guard",
+        "Shopify 202 receipt and Channel Conversions readback"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-10",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events/send-events",
+        "https://shopify.dev/docs/api/app-events/latest/creating-events",
+        "https://vercel.com/docs/project-configuration/vercel-json"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
     }
   ],
   "coverage": {

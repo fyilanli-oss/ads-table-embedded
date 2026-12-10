@@ -1,0 +1,18 @@
+FROM app_events
+SHOW event."adstable-1".channel_conversions_usd.platform,
+  event."adstable-1".channel_conversions_usd.campaign,
+  event."adstable-1".channel_conversions_usd.channel,
+  event."adstable-1".channel_conversions_usd.click AS click,
+  event."adstable-1".channel_conversions_usd.spend AS spend,
+  spend / click AS cpc,
+  event."adstable-1".channel_conversions_usd.quantity_ordered,
+  event."adstable-1".channel_conversions_usd.purchase,
+  event."adstable-1".channel_conversions_usd.sales AS sales,
+  event."adstable-1".channel_conversions_usd.sales_after_spend AS sales_after_spend,
+  sales / spend AS roas
+GROUP BY event."adstable-1".channel_conversions_usd.platform, event."adstable-1".channel_conversions_usd.campaign, event."adstable-1".channel_conversions_usd.channel
+WITH GROUP_TOTALS, TOTALS, PERCENT_CHANGE
+DURING yesterday
+COMPARE TO previous_period
+ORDER BY percent_change_sales__previous_period ASC, comparison_sales__previous_period DESC
+VISUALIZE sales_after_spend TYPE table

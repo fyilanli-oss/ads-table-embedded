@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: Type DEPLOY to create and release a Shopify app version
+        description: Type DRAFT-ONLY to create one unpublished AdsTable version
         required: true
         type: string
 
@@ -17,8 +17,8 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy Shopify app configuration
-    if: ${{ inputs.confirmation == 'DEPLOY' }}
+    name: Create one unpublished AdsTable version
+    if: ${{ (github.ref == 'refs/heads/codex/eo07a-shopify-channel-purchase-version' && github.run_attempt == 1 && inputs.confirmation == 'DRAFT-ONLY') || (github.ref == 'refs/heads/main' && inputs.confirmation == 'DEPLOY') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -43,12 +43,88 @@ jobs:
         run: npm install --global @shopify/cli@4.8.5
 
       - name: Validate Shopify app configuration
+        if: ${{ github.ref == 'refs/heads/main' }}
         env:
           SHOPIFY_APP_AUTOMATION_TOKEN: ${{ secrets.SHOPIFY_APP_AUTOMATION_TOKEN }}
         run: shopify app config validate --no-color
 
-      - name: Create and release Shopify app version
+      - name: Stage the four USD events with Channel Purchase
+        if: ${{ github.ref == 'refs/heads/codex/eo07a-shopify-channel-purchase-version' }}
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          from tomllib import loads
+
+          app = Path('shopify.app.toml').read_bytes()
+          schema = Path('docs/evidence/eo06-shopify-report-foundations/shopify.extension.toml').read_bytes()
+          assert sha256(app).hexdigest() == '6ce5b653102ea4f05fbc8f9777e049da2b34f224cc5499dd0a9ccd5d58b52d4e'
+          assert sha256(schema).hexdigest() == '2c98e1caff3ae86bc7e756ec32b5e9e6e8f0348ebda62a38d0e8ea2b0d8d242e'
+          conversions = Path('docs/evidence/eo07a-shopify-conversions-draft/shopify.extension.toml').read_bytes()
+          assert sha256(conversions).hexdigest() == 'fafb6ab5fcc651bf993fe87a3068f88fef79351d9d1eca25ef6cc44775cd0fe8'
+          config = loads(app.decode())
+          assert config['client_id'] == '58c91f39f69ca282a94ba06e9648be9e'
+          assert not config.get('extension_directories') and not config.get('extensions')
+          assert not Path('extensions').exists()
+          extension, = loads(schema.decode())['extensions']
+          assert extension['handle'] == 'adstable-report-events' and extension['type'] == 'analytics_app_events'
+          names = ['adstable-1.product_ad_analysis', 'adstable-1.channel_ad_analysis']
+          assert [event['name'] for event in extension['events']] == names
+          assert [len(event['dimensions']) for event in extension['events']] == [14, 15]
+          assert [event['currency'] for event in extension['events']] == ['TRY', 'TRY']
+          usd_names = [name + '_usd' for name in names]
+          usd_schema = schema.decode()
+          for name, usd_name in zip(names, usd_names):
+              usd_schema = usd_schema.replace('"' + name + '"', '"' + usd_name + '"')
+          usd_schema = usd_schema.replace('currency = "TRY"', 'currency = "USD"')
+          usd_extension, = loads(usd_schema)['extensions']
+          assert [event['name'] for event in usd_extension['events']] == usd_names
+          assert [event['currency'] for event in usd_extension['events']] == ['USD', 'USD']
+          assert [len(event['dimensions']) for event in usd_extension['events']] == [14, 15]
+          assert len(usd_extension['metrics']) == 8
+          assert sorted(metric['source']['event'] for metric in usd_extension['metrics']) == sorted(usd_names * 4)
+          for event in usd_extension['events']:
+              assert {key for key, field in event['dimensions'].items() if field.get('semantic_type') == 'money'} == {'sales_delta', 'contribution_to_sales_amount'}
+          assert sorted(metric['source']['event'] for metric in extension['metrics']) == sorted(names * 4)
+          conv, = loads(conversions.decode())['extensions']
+          assert conv['handle'] == usd_extension['handle']
+          assert conv['type'] == usd_extension['type']
+          conv_names = ['adstable-1.product_conversions_usd', 'adstable-1.channel_conversions_usd']
+          assert [e['name'] for e in conv['events']] == conv_names
+          assert all(e['currency'] == 'USD' for e in conv['events'])
+          assert sorted(metric['source']['event'] for metric in conv['metrics']) == sorted([conv_names[0]] * 5 + [conv_names[1]] * 6)
+          assert 'purchase_count' not in conv['events'][0]['dimensions']
+          assert conv['events'][1]['dimensions']['purchase_count'] == {'label': 'Purchase source', 'type': 'float'}
+          assert [metric for metric in conv['metrics'] if metric['handle'] == 'purchase'] == [
+              {'handle': 'purchase', 'label': 'Purchase', 'aggregation': 'sum', 'source': {'event': conv_names[1], 'field': 'purchase_count'}},
+          ]
+          combined = usd_schema.rstrip() + '\n\n' + '[[extensions.events]]' + conversions.decode().split('[[extensions.events]]', 1)[1]
+          packaged, = loads(combined)['extensions']
+          assert packaged['events'] == usd_extension['events'] + conv['events']
+          assert packaged['metrics'] == usd_extension['metrics'] + conv['metrics']
+          target = Path('extensions/adstable-report-events/shopify.extension.toml')
+          target.parent.mkdir(parents=True)
+          target.write_bytes(combined.encode())
+          print('Packaged four USD events and 19 metrics, including Channel Purchase.')
+          PY
+
+      - name: Create the requested Shopify app version
         env:
           SHOPIFY_APP_AUTOMATION_TOKEN: ${{ secrets.SHOPIFY_APP_AUTOMATION_TOKEN }}
           COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
-        run: shopify app deploy --allow-updates --no-color --source-control-url "$COMMIT_URL"
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            shopify app deploy --allow-updates --no-color --source-control-url "$COMMIT_URL"
+            exit
+          fi
+
+          version=eo07a-channel-purchase-draft
+          baseline=eo07a-shopify-conversions-version
+          baseline_id=gid://shopify/Version/1289295069185
+          test -n "$SHOPIFY_APP_AUTOMATION_TOKEN"
+          shopify app versions list --json > "$RUNNER_TEMP/shopify-versions-before.json"
+          python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert any(x["versionTag"] == sys.argv[2] and x["status"] == "active" and x["versionId"] == sys.argv[3] for x in v), "Expected active AdsTable version missing"; assert not any(x["versionTag"] == sys.argv[4] for x in v), "This draft already exists"' "$RUNNER_TEMP/shopify-versions-before.json" "$baseline" "$baseline_id" "$version"
+          shopify app deploy --no-release --no-color --version "$version" --source-control-url "$COMMIT_URL"
+          shopify app versions list --json > "$RUNNER_TEMP/shopify-versions-after.json"
+          python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); selected={x["versionTag"]: x for x in v}; assert selected[sys.argv[2]]["status"] == "active" and selected[sys.argv[2]]["versionId"] == sys.argv[3]; assert selected[sys.argv[4]]["status"] == "inactive"; print(json.dumps({tag: selected[tag] for tag in [sys.argv[2], sys.argv[4]]}))' "$RUNNER_TEMP/shopify-versions-after.json" "$baseline" "$baseline_id" "$version"

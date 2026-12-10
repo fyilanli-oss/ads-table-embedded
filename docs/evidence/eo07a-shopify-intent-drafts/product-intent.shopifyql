@@ -1,0 +1,19 @@
+FROM app_events
+SHOW event."adstable-1".product_conversions_usd.product,
+  event."adstable-1".product_conversions_usd.platform,
+  event."adstable-1".product_conversions_usd.campaign,
+  event."adstable-1".product_conversions_usd.channel,
+  event."adstable-1".product_conversions_usd.product_views AS "Product Views",
+  event."adstable-1".product_conversions_usd.add_to_cart AS "Add to Cart",
+  "Add to Cart" / "Product Views" * 100 AS "View-to-Cart Rate",
+  event."adstable-1".product_conversions_usd.checkout AS "Checkout",
+  "Checkout" / "Add to Cart" * 100 AS "Cart-to-Checkout Rate",
+  event."adstable-1".product_conversions_usd.purchase AS "Purchases",
+  "Purchases" / "Checkout" * 100 AS "Checkout-to-Purchase Rate",
+  "Purchases" / "Product Views" * 100 AS "View-to-Purchase Rate"
+WHERE event."adstable-1".product_conversions_usd.campaign = 'EO-07-A Intent Proof' AND event."adstable-1".product_conversions_usd.product != 'Unknown'
+GROUP BY event."adstable-1".product_conversions_usd.product, event."adstable-1".product_conversions_usd.platform, event."adstable-1".product_conversions_usd.campaign, event."adstable-1".product_conversions_usd.channel
+WITH GROUP_TOTALS, TOTALS, PERCENT_CHANGE
+DURING yesterday
+COMPARE TO previous_period
+VISUALIZE "View-to-Purchase Rate" TYPE table

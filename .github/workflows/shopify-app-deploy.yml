@@ -120,6 +120,6 @@ jobs:
           test -n "$SHOPIFY_APP_AUTOMATION_TOKEN"
           shopify app versions list --json > "$RUNNER_TEMP/shopify-versions-before.json"
           python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert any(x["versionTag"] == sys.argv[2] and x["status"] == "active" and x["versionId"] == sys.argv[3] for x in v), "Expected active AdsTable version missing"; assert not any(x["versionTag"] == sys.argv[4] for x in v), "This draft already exists"' "$RUNNER_TEMP/shopify-versions-before.json" "$baseline" "$baseline_id" "$version"
-          shopify app deploy --no-release --no-input --no-color --version "$version" --source-control-url "$COMMIT_URL"
+          shopify app deploy --no-release --no-color --version "$version" --source-control-url "$COMMIT_URL"
           shopify app versions list --json > "$RUNNER_TEMP/shopify-versions-after.json"
           python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); selected={x["versionTag"]: x for x in v}; assert selected[sys.argv[2]]["status"] == "active" and selected[sys.argv[2]]["versionId"] == sys.argv[3]; assert selected[sys.argv[4]]["status"] == "inactive"; print(json.dumps({tag: selected[tag] for tag in [sys.argv[2], sys.argv[4]]}))' "$RUNNER_TEMP/shopify-versions-after.json" "$baseline" "$baseline_id" "$version"

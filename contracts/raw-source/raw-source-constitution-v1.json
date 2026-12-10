@@ -712,12 +712,14 @@
       "app/lib/reporting/compare-calendar.server.js": "835612ae103397bcf9bffab07ab7204c1d60a128552d6693ca6fbb1ba435f180",
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
-      "app/lib/reporting/conversion-metrics.server.js": "1cec254fa636623439e42dbe53f1c26ca02815d552dfbd20f9c7410fee31095e",
+      "app/lib/reporting/conversion-metrics.server.js": "1cc67074dd535d9fc9cb88af497bfda95b91fea2e7964a4408d96694420bff11",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "e11493106c900d79d9794eecc998b7554e22d13ff2efbe4213e12b6c100063bc",
-      "app/lib/reporting/google-product-conversions.server.js": "3811ae36f32f25630e813b1f91c81f7837b160def3d28b8ae3c24392431b9071",
-      "app/lib/reporting/meta-klaviyo-conversions.server.js": "2def5a436d377de150ad1a786ec655c3c46902e8bce40b04ef2748a24f9c5376",
+      "app/lib/reporting/google-product-conversions.server.js": "91ed796417bde6936049b897dd0cb5a43a469526e8ce10ecffc2492509a90feb",
+      "app/lib/reporting/meta-klaviyo-conversions.server.js": "052e9f3a0d57ae6e7abe6fd862fbe492806313ce580af628526283a24612ba4e",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
+      "app/lib/reporting/shopify-conversions-draft-templates.js": "d9cf3691968cdb5d9466b046f750a3db57df87b1539da6955b0cec783e1899f7",
+      "app/lib/reporting/shopify-conversions-draft.server.js": "6aaf369cf4bebe829b47cfed87dc4a3733133f9408aa66eaff3c4cf0faddb87a",
       "app/lib/reporting/shopify-initial-report-dispatch.server.js": "d7acf7e0ae4e86063d9e576d7007071be2222d0eb9b471b315f9dbb985f35736",
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
       "app/lib/reporting/shopify-initial-report-schema.server.js": "664553738e8d56afd4b08392dd62960bc08597f253843b76bd71d6e1505fdf07",
@@ -1137,7 +1139,7 @@
       "tests/eo-05a-refresh-work-stops.test.js": "58a010e6fd6a1812f2f48492f78bfc38a6cfbc0312402dcd1974cad0d87e655f",
       "tests/eo-05a-shared-quota.test.js": "4f0dbc974dd882b3317fbc537bb6d8dc4309eb2bd9546a34b93ff223210ba03e",
       "tests/eo-06a-conversions-formula-acceptance.test.js": "d862cd181bb66fc1a1f97232bcac763de2ef9839796ed4f61f99a195eeee3d2f",
-      "tests/eo-06a-google-product-conversions.test.js": "aba2b7f79dc7a7271f6e625b5425fe7a490d1385c2e7c48f0a0e507def2b8409",
+      "tests/eo-06a-google-product-conversions.test.js": "dc67a72e3d129e9300fc156ff854c3e0da33a80b74447168b951fd72d174dd47",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
@@ -1259,6 +1261,7 @@
       "tests/shopify-app-deploy-workflow.test.js": "4cf022e9e282e610eb824ad51f1a85ee06aa4fecc68a502df58b1bd5ad5102c0",
       "tests/shopify-boundary-production-build.test.js": "7e7d4ac5088a5b58a9c2bffbc355e81132ba2347d696270d08c6e090652c8488",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
+      "tests/shopify-conversions-draft.test.js": "7b6847f172ef3e618e8e2a4a10c8d537d85d91b9940524de831cdc7479e4951b",
       "tests/shopify-initial-report-dispatch.test.js": "bb625cbf4ea3f913289288000d1e37faf3028e100c9be447221b9da06a5fdd88",
       "tests/shopify-initial-report-snapshot-writer.test.js": "dcceac9f42c0aa4170e213f0176cc0dbdf88b15defd8081b78a3d3c015d6101b",
       "tests/shopify-order-background-dispatcher.test.js": "c196176d07f65417f1e6d5cdce6fc2114241a5ff49ed358a684a18d59c1beb67",
@@ -4992,6 +4995,54 @@
       "official_sources": [
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
+      ]
+    },
+    {
+      "id": "eo07a-separate-channel-ordered-units-and-purchases-2026-12-10",
+      "date": "2026-12-10",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 10 December 2026 the AdsTable owner approved the #466 adjustment to leave verified non-catalog rows out of Product Conversions and use channel Click, Spend and Sales from the Dataset. The owner then agreed to continue with separate Channel Quantity Ordered and Purchase columns, preserving catalog product unit rollups and using Channel native purchase events for non-catalog rows."
+      },
+      "rationale": "Prepare the integrated #466 report behavior and #463 Shopify Development drafts against current main. Preserve catalog child rows and product unit quantities. Export Channel Purchase only from complete verified non-catalog source facts; legacy child purchase values do not become Channel event counts. Missing remains unset in event attributes. Shopify native missing-value rendering requires separate Development acceptance.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "app/lib/reporting/conversion-metrics.server.js",
+        "app/lib/reporting/google-product-conversions.server.js",
+        "app/lib/reporting/meta-klaviyo-conversions.server.js",
+        "app/lib/reporting/shopify-conversions-draft-templates.js",
+        "app/lib/reporting/shopify-conversions-draft.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tests/shopify-conversions-draft.test.js"
+      ],
+      "evidence_paths": [
+        "docs/evidence/eo07a-shopify-conversions-draft/shopify.extension.toml"
+      ],
+      "tests": [
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tests/eo-06a-conversions-formula-acceptance.test.js",
+        "tests/shopify-conversions-draft.test.js",
+        "tests/raw-source-constitution.test.js",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-10",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration",
+        "https://developers.google.com/google-ads/api/fields/v25/segments",
+        "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
       ]
     }
   ],

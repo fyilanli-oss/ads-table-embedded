@@ -6631,6 +6631,47 @@
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
       ]
+    },
+    {
+      "id": "eo07a-shopify-development-conversions-proof-2026-12-10",
+      "date": "2026-12-10",
+      "owner_approval": {
+        "explicit": true,
+        "source": "10 Aralık 2026. Ürün sahibi mevcut AdsTable Vercel kimliğiyle sadece ads-table Development mağazasına iki Conversions olay türünden toplam altı sentetik olay gönderen bir defalık işi hazırlayıp çalıştırmayı \"Onaylıyorum\" diyerek onayladı."
+      },
+      "rationale": "Prove existing standard ShopifyQL reports with one set of measured, missing, and zero Spend events. Preserve the running app and send only fixed synthetic attributes to the verified Development shop from the existing Vercel build environment.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_build_only_vercel_job_and_six_synthetic_app_events_to_shop_75618484313",
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ],
+      "evidence_paths": [
+        "docs/evidence/eo07a-shopify-conversions-proof/send-conversions-proof.mjs"
+      ],
+      "tests": [
+        "isolated fixture assertions",
+        "Shopify App Events receipts",
+        "OAuth constitution guard",
+        "Raw source constitution guard"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-10",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-events/latest",
+        "https://vercel.com/docs/rest-api/deployments/create-a-new-deployment"
+      ]
     }
   ],
   "coverage": {

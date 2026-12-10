@@ -6631,6 +6631,48 @@
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
       ]
+    },
+    {
+      "id": "eo07a-native-channel-shopify-development-proof-2026-12-10",
+      "date": "2026-12-10",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 10 December 2026 the AdsTable owner explicitly approved one Shopify Development submission for the approved Catalog Product and Catalog and Non-Catalog Channel scenarios, then separately replied \"Onaylıyorum\" to one Shopify App Events client_credentials token request using the existing AdsTable credential inside the scoped Vercel build-only job."
+      },
+      "rationale": "Check native ShopifyQL display for the three synthetic rows and the approved #466 reconciliation: Product ROAS 2.50, non-catalog Channel ROAS 4.00 and Channel total ROAS 3.00. The selected Development shop and earlier proof date are fixed, with a unique campaign and idempotency keys. No app release, runtime change, alias change, or database change.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_existing_vercel_build_only_job_one_app_event_client_credentials_request_and_three_synthetic_events_to_shop_75618484313",
+      "evidence_paths": [
+        "docs/evidence/eo07a-native-channel-development-proof/send-conversions-proof.mjs"
+      ],
+      "tests": [
+        "isolated fixture assertions",
+        "OAuth constitution guard",
+        "Raw source constitution guard",
+        "Shopify 202 receipts and report totals"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-10",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events/send-events",
+        "https://shopify.dev/docs/api/app-events/latest/creating-events",
+        "https://vercel.com/docs/project-configuration/vercel-json"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
     }
   ],
   "coverage": {

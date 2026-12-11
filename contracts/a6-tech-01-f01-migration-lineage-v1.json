@@ -1302,7 +1302,7 @@
       "name": "eo07a_klaviyo_channel_intent",
       "file": "supabase/migrations/20261211113313_eo07a_klaviyo_channel_intent.sql",
       "created_with": "supabase@3.5.0 migration new eo07a_klaviyo_channel_intent",
-      "repository_sql_sha256": "780b530056b273879d886bae5f05f3787616cf69f775105d4d2429a0efab0906",
+      "repository_sql_sha256": "ae99ad557d95117627eaa2da84bab13191be5beb40bc14d7f4f4b6fb48418b71",
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false

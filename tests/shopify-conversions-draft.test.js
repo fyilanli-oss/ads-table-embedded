@@ -188,7 +188,7 @@ test("Meta Product Intent joins by product, ad and day and preserves the Channel
       {...productIntentScope, productId: "1", businessDate: "2026-12-06", productViews: "20"},
     ]},
     channelIntent: {meta: {status: "available", rows: [
-      row({campaignType: "campaign", addToCart: "4", checkout: "2", purchase: "1"}),
+      row({campaignType: "campaign", productViews: "7", addToCart: "4", checkout: "2", purchase: "1"}),
     ]}},
   });
   assert.deepEqual(output.product.map(event => event.attributes), [
@@ -196,7 +196,7 @@ test("Meta Product Intent joins by product, ad and day and preserves the Channel
     {...baseline.product[1].attributes, add_to_cart_count: 0},
   ]);
   assert.deepEqual(output.channel.map(event => event.attributes), [
-    {...baseline.channel[0].attributes, add_to_cart_count: 4, checkout_count: 2, intent_purchase_count: 1},
+    {...baseline.channel[0].attributes, product_view_count: 7, add_to_cart_count: 4, checkout_count: 2, intent_purchase_count: 1},
     baseline.channel[1].attributes,
   ]);
   assert.equal(output.unmatchedChannelIntent, undefined);

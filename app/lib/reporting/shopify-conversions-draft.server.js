@@ -8,6 +8,7 @@ export const conversionsEventHandles = Object.freeze({
 
 const platformLabels = Object.freeze({google_ads: "Google Ads", meta: "Meta", klaviyo: "Klaviyo"});
 const channelIntentFields = Object.freeze({
+  productViews: "product_view_count",
   addToCart: "add_to_cart_count",
   checkout: "checkout_count",
   purchase: "intent_purchase_count",

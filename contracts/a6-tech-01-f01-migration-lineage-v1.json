@@ -1276,6 +1276,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261211080319",
+      "name": "eo07a_meta_google_channel_intent",
+      "file": "supabase/migrations/20261211080319_eo07a_meta_google_channel_intent.sql",
+      "created_with": "supabase@3.5.0 migration new eo07a_meta_google_channel_intent",
+      "repository_sql_sha256": "069853eaef797946f6dac691a0d991bc23da9cd8a10ef77e580913fbd1573d7f",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

@@ -65,5 +65,23 @@
   "open_at_acceptance": [
     "Channel Add to Cart and Checkout rendering",
     "Live Google Ads Product Intent validation after account verification"
+  ],
+  "channel_followup": {
+    "status": "accepted_shopify_development_synthetic_rendering",
+    "observed_by": "product_owner",
+    "checked_on": "2026-12-11",
+    "business_date": "2026-12-10",
+    "campaign": "EO-07-A Channel Purchases Proof",
+    "channel": "Bracelets",
+    "fixture": "https://github.com/fyilanli-oss/ads-table-embedded/pull/481",
+    "observed": {
+      "add_to_cart": 4,
+      "checkout": 2,
+      "purchases": 1
+    },
+    "scope": "Shopify Analytics rendering of the two previously delivered synthetic Channel events"
+  },
+  "open_after_channel_followup": [
+    "Live Google Ads Product Intent validation after account verification"
   ]
 }

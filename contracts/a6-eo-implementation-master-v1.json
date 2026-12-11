@@ -41,7 +41,9 @@
     "document": "docs/EXECUTION_PLAN.md#meta-ürün-harcaması-ve-satış-alanları-5-aralık-2026"
   },
   "eo06e_shopify_provider_product_truth_2026_12_02": {
-    "package": "A6-EO-06-E",
+    "package": "A6-EO-07-F",
+    "moved_from_package": "A6-EO-06-E",
+    "upstream_evidence_preparation": "eo06e_zey_and_rose_live_provider_acceptance_2026_12_08",
     "decision_date": "2026-12-02",
     "moved_from": "A6-EO-07-C",
     "providers": ["meta", "google_ads", "klaviyo"],
@@ -54,17 +56,33 @@
     },
     "document": "docs/EO_06_V1_REPORT_READ_CONTRACT.md#sağlayıcı-ürün-ve-cross-sell-verisinin-doğrulanması"
   },
+  "eo06e_zey_and_rose_live_provider_acceptance_2026_12_08": {
+    "package": "A6-EO-06-E",
+    "decision_date": "2026-12-08",
+    "provides_evidence_for": "eo06e_shopify_provider_product_truth_2026_12_02",
+    "store": "Zey&Rose",
+    "status": "deferred",
+    "steps": [
+      "launch_meta_non_catalog_and_google_search_non_catalog_campaigns",
+      "set_up_klaviyo_and_launch_campaigns",
+      "read_google_pmax_and_non_catalog_search_campaign_data_together",
+      "read_meta_advantage_plus_and_non_catalog_campaign_data_together",
+      "read_klaviyo_data"
+    ],
+    "live_operations_authorized": false,
+    "document": "docs/EXECUTION_PLAN.md#eo-06-e--zeyrose-gerçek-sağlayıcı-kanıtlarının-toplanması"
+  },
   "eo07_shopify_reporting_surface_scope_2026_12_02": {
     "package": "A6-EO-07",
     "decision_date": "2026-12-02",
     "removed_active_children": ["A6-EO-07-B", "A6-EO-07-D", "A6-EO-07-E"],
-    "moved_data_acceptance": {"from": "A6-EO-07-C", "to": "A6-EO-06-E"},
+    "moved_data_acceptance": {"from": "A6-EO-07-C", "via": "A6-EO-06-E", "to": "A6-EO-07-F"},
     "historical_design_reference": "docs/A6_EO_07_THREE_SURFACE_UI_PRODUCT_FREEZE.md"
   },
   "eo07a_shopify_app_tabs_followup_2026_12_02": {
     "package": "A6-EO-07-A",
     "decision_date": "2026-12-02",
-    "status": "waiting_for_eo06e_column_event_label_resolution",
+    "status": "waiting_for_eo07a_column_event_label_resolution",
     "prerequisite": "eo06e_shopify_acceptance_followups_2026_12_02.report_column_event_labels",
     "entry": "Shopify Admin > Apps > AdsTable",
     "tab_position": "upper_right",
@@ -76,7 +94,8 @@
     "document": "docs/EXECUTION_PLAN.md#eo-07-a--adstable-sekmeleri-2-aralık-2026"
   },
   "eo06e_shopify_acceptance_followups_2026_12_02": {
-    "package": "A6-EO-06-E",
+    "package": "A6-EO-07-A",
+    "moved_from_package": "A6-EO-06-E",
     "decision_date": "2026-12-02",
     "status": "open_development_acceptance",
     "automatic_day_seven_correction": {
@@ -87,11 +106,45 @@
     "report_column_event_labels": {
       "status": "ask_shopify",
       "columns": ["dimensions", "metrics"],
-      "question": "conditions_for_event_label_affix_and_supported_way_to_hide_it"
+      "question": "conditions_for_event_label_affix_and_supported_way_to_hide_it",
+      "additional_questions": ["report_currency_selector_for_custom_metrics", "percentage_subtotals"]
     },
     "development_synthetic_data_replacement": {
       "status": "waiting_for_owner_dataset",
       "required_order": ["receive_owner_dataset", "remove_existing_adstable_synthetic_data", "verify_cleanup", "load_product_and_channel_reports"]
+    },
+    "comparison_acceptance": {
+      "status": "sales_ranking_verified_in_development_remaining_checks_open",
+      "validation": "one_shopify_development_report_acceptance_pass",
+      "default_periods": ["last_7_complete_days", "previous_7_days"],
+      "yesterday_default": "same_weekday_previous_week",
+      "yesterday_optional": "previous_day",
+      "metrics": ["spend", "sales", "sales_after_spend"],
+      "verify": [
+        "identify_product_or_channel_driving_change",
+        "sort_sales_after_spend_largest_decline_first",
+        "show_product_rows_under_channel",
+        "unknown_when_product_identity_unverified",
+        "blank_sales_after_spend_delta_when_spend_missing",
+        "no_parent_and_leaf_double_count"
+      ]
+    },
+    "shopify_development_proofs": {
+      "scope": "synthetic_shopify_analytics_rendering",
+      "passed": [
+        {"check": "catalog_product_and_mixed_channel_conversions_totals", "proof_prs": [467], "implementation_pr": 468},
+        {"check": "two_period_product_and_channel_sales_decline_ranking", "proof_prs": [471], "implementation_pr": 472},
+        {"check": "two_period_product_and_channel_intent_rates", "proof_prs": [475], "implementation_pr": 473},
+        {"check": "channel_intent_counts_separate_from_conversions_quantity_ordered", "proof_prs": [481, 482], "implementation_pr": 477},
+        {"check": "meta_product_intent_counts_and_control", "proof_prs": [482], "implementation_pr": 477}
+      ],
+      "open_findings": [
+        {"check": "missing_sum_measure_displayed_as_zero_and_mixed_total_ratios", "proof_prs": [465, 481]},
+        {"check": "remaining_comparison_periods_sales_after_spend_ranking_and_channel_product_drilldown", "proof_prs": [471]}
+      ],
+      "live_provider_acceptance_package": "A6-EO-07-F",
+      "live_acceptance_completed": false,
+      "document": "docs/EO_06_V1_REPORT_READ_CONTRACT.md#10-ve-11-aralık-2026-shopify-development-prova-sonuçları"
     },
     "document": "docs/EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü"
   },
@@ -140,7 +193,8 @@
     "runtime_or_live_change_authorized": false
   },
   "eo06e_shopify_day_seven_visibility_gate_2026_12_01": {
-    "package": "A6-EO-06-E",
+    "package": "A6-EO-07-A",
+    "moved_from_package": "A6-EO-06-E",
     "ordered_step": 26,
     "decision_date": "2026-12-01",
     "owner_approved": true,
@@ -2286,9 +2340,8 @@
         {
           "id": "A6-EO-06-E",
           "title": "Contract and security acceptance",
-          "objective": "Verify tenant isolation, formula, query and API contracts and remaining provider product and cross-sell evidence for Shopify Product and Channel reports.",
-          "provider_product_acceptance": "eo06e_shopify_provider_product_truth_2026_12_02",
-          "provider_product_acceptance_remediation_refs": [8, 9, 10, 16, 17, 18, 19, 21]
+          "objective": "Verify tenant isolation, formula, query and API contracts and collect provider evidence for EO-07-F.",
+          "provider_evidence_preparation": "eo06e_zey_and_rose_live_provider_acceptance_2026_12_08"
         }
       ],
       "outputs": [
@@ -2326,12 +2379,16 @@
           "id": "A6-EO-07-A",
           "title": "Settings surface",
           "objective": "Preserve the proven Settings interaction flow while building currency, provider/account authority, read-only installed-shop context, Klaviyo cost, billing and privacy; no charts and no store selector.",
+          "shopify_report_followups": "eo06e_shopify_acceptance_followups_2026_12_02",
+          "shopify_day_seven_visibility_gate": "eo06e_shopify_day_seven_visibility_gate_2026_12_01",
           "deferred_step15_customer_disclosure_gate": "Step15_customer_disclosure_deferral_2026_11_05"
         },
         {
           "id": "A6-EO-07-F",
-          "title": "Desktop, real-mobile and accessibility acceptance",
-          "objective": "Exact component mapping and explicit product-owner visual acceptance."
+          "title": "Live provider, desktop, real-mobile and accessibility acceptance",
+          "objective": "Verify real provider and Shopify report evidence, with explicit product-owner and visual acceptance.",
+          "provider_product_acceptance": "eo06e_shopify_provider_product_truth_2026_12_02",
+          "provider_product_acceptance_remediation_refs": [8, 9, 10, 16, 17, 18, 19, 21]
         }
       ],
       "outputs": [
@@ -2382,7 +2439,8 @@
         {
           "id": "A6-EO-08-A",
           "title": "Restricted data and sealed-token carry rehearsal",
-          "objective": "Apply EO-F4 manifest in disposable/preview boundary."
+          "objective": "Apply EO-F4 manifest in disposable/preview boundary and assemble the final pre-review package after EO-07-F acceptance.",
+          "final_pre_review_package": true
         },
         {
           "id": "A6-EO-08-B",

@@ -4,19 +4,17 @@ AdsTable’ın Shopify Analizler raporları iki olay kaynağına dayanır. **Pro
 
 Temiz App Events sürümü Development’ta etkin. İlk gönderim yalnız iki temel raporun olaylarını kabul eder. Bağımsız test eski olayların reddedildiğini ve aynı işin tekrarında ikinci gönderim oluşmadığını doğrular.
 
-EO-06-E kabulünde üç takip maddesi açık:
+## EO-06-E — Zey&Rose gerçek sağlayıcı kanıtlarının toplanması
 
-1. **7. gün otomatik düzeltmesi.** 1 Aralık 2026 tarihli Shopify forum sorusu takip edilir. [Forum sorusu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)
-2. **Boyut ve metrik başlıkları.** Shopify’a olay etiketinin sütun adlarına hangi koşulda eklendiği ve desteklenen bir gizleme yolu olup olmadığı sorulur.
-3. **Sentetik veri yenileme.** Fırat yeni seti verdiğinde Development’taki mevcut AdsTable sentetik verisi önce temizlenir. Temizlik doğrulandıktan sonra yeni set Product ve Channel raporlarına yüklenir.
+Bu beş iş EO-06-E altında beklemede tutulur. Elde edilen Meta, Google Ads ve Klaviyo kanıtları EO-07-F’deki gerçek sağlayıcı kabulünü besler.
 
-[Development kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_acceptance_followups_2026_12_02)
+- [ ] Zey&Rose’da Meta katalogsuz ve Google Search katalogsuz kampanyalarını aç.
+- [ ] Zey&Rose’da Klaviyo kurulumunu tamamla ve Klaviyo kampanyalarını aç.
+- [ ] Zey&Rose Google PMax ve katalogsuz Search kampanyalarının verilerini birlikte çek.
+- [ ] Zey&Rose Meta Advantage+ ve katalogsuz kampanyalarının verilerini birlikte çek.
+- [ ] Zey&Rose Klaviyo verilerini çek.
 
-### EO-06-E — Sağlayıcı ürün ve Cross-sell verisinin doğrulanması
-
-Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarına aktarılacak verinin güvenilir en alt seviyesini sağlayıcı bazında doğrula. Reklamı veya mesajı etkileşim alan ürün ile satılan ürünün Shopify ürün kimliğine doğrulanmış eşlemesini, adet ve tutarı kaynağa karşı kontrol et. İki kabul senaryosunu kapsa: etkileşim alan ürün satın alınmadan başka ürünler satılır ve etkileşim alan ürünle birlikte başka ürünler satılır. Mevcut kanıtı kullan ve açık kalan kontrolleri tamamla. Sağlayıcının desteklemediği veya doğrulanamayan ilişkiler, satış raporuna kesin atıf ya da sıfır olarak yazılmaz.
-
-Önceki EO-07-C’nin veri kabul kapsamı bu maddeye taşındı. [Rapor veri kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#sağlayıcı-ürün-ve-cross-sell-verisinin-doğrulanması) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_provider_product_truth_2026_12_02)
+[Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_zey_and_rose_live_provider_acceptance_2026_12_08)
 
 #### Meta ürün harcaması ve satış alanları, 5 Aralık 2026
 
@@ -32,27 +30,56 @@ Bu kayıt tasarım ve kabul planıdır. Uygulama ve canlı doğrulama ayrı onay
 
 **İzole satın alma gözlemi.** 23 ve 30 Kasım Graph Explorer yanıtlarının kimlikleri değiştirilmiş kesitleri yerel şifreli kayıt üzerinden doğrulandı. AdsTable'ın izole okuması, ürün satırındaki `onsite_web_purchase` olay sayısı ve tutarını aynı reklam, gün ve para birimindeki web Pixel toplamıyla karşılaştırır. Gözlenen toplamın eşleşmesi ürün kapsamının tam olduğunu kanıtlamaz. Kalıcı satış satırı ve Shopify gönderim akışı bu adımın dışındadır.
 
-## EO-06-E — Shopify yedinci gün düzeltmesi, 1 Aralık 2026
+## EO-07-A — Shopify raporları ve gereksinimleri
+
+1. **Development rapor hazırlığı ve sentetik prova.** Fırat yeni seti verdiğinde önce mevcut AdsTable sentetik verisini temizle ve temizliği doğrula. Product ve Channel raporlarını adlarıyla eşleşen linklerden aç. Satırları, dip toplamları, Sales sıralamasını ve `Unknown` + yalnız `Sales` satırının Shopify tarafından kabulünü doğrula.
+2. **Shopify rapor soruları.** Özel olay etiketinin sütun adına eklenme koşulunu ve gizlenmesini, döviz seçicisinin özel metriklerdeki davranışını ve ara toplamlarda yüzde gösterimini Shopify ile netleştir.
+3. **7. gün otomatik düzeltmesi.** Shopify’da ilk yayının raporda göründüğünü doğrulayacak güvenilir yolu takip et. [Forum sorusu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)
+
+- [x] 10–11 Aralık Shopify Development provalarında kataloglu ve katalogsuz Channel toplamı, iki dönemli Comparison Sales sırası, Product ve Channel Intent oranları ve Meta Product Intent satırları doğrulandı. [Kabul sonuçları](EO_06_V1_REPORT_READ_CONTRACT.md#10-ve-11-aralık-2026-shopify-development-prova-sonuçları)
+- [ ] Shopify boş toplama ölçülerini bazı satırlarda `0` gösteriyor. Eksik ölçü ile doğrulanmış sıfırın gösterimi ve karma toplamlara etkisi açık. [#465](https://github.com/fyilanli-oss/ads-table-embedded/pull/465)
+
+[Development provası](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_acceptance_followups_2026_12_02)
+
+### Comparison kabulü · Product ve Channel
+
+- [x] İki günlük sentetik veride Product ve Channel satırları Sales düşüşüne göre −%80, ardından −%60 sıralandı. Shopify dip toplamda $130 / $400 ve yuvarlanmış %68 düşüş gösterdi. [#471](https://github.com/fyilanli-oss/ads-table-embedded/pull/471)
+- [ ] Tüm raporların analizi tamamlandıktan sonra Comparison’ı diğer raporlarla birlikte tek Shopify Development kabul turunda doğrula.
+- [ ] Açılışta son 7 tamamlanmış günü önceki 7 günle kıyasla. Dün görünümünde geçen haftanın aynı gününü varsayılan kullan. Dün ile önceki gün kıyasını da kontrol et.
+- [ ] Spend, Sales ve Sales After Spend farklarının hangi Product veya Channel’dan geldiğini tutar olarak gör. Düşüş incelenirken Sales After Spend farkına göre en büyük düşüşü en üstte göster. Channel satırını açınca bağlı ürünleri göster. Örnek provada Bracelets farkı −$20, altında Lotus Bileklik −$25 ve Kare Zirkon Bileklik +$5.
+- [ ] Ürün kimliği doğrulanamayan satırı Unknown göster. Spend eksikse Sales After Spend farkını boş bırak. Genel toplamda Channel ara toplamını ve altındaki ürünleri bir kez say.
+
+### Shopify yedinci gün düzeltmesi, 1 Aralık 2026
 
 Ürün sahibi yedinci gün sağlayıcı tekrar okumasının ve doğrulanmış ikinci Dataset yayınının korunmasını onayladı. Shopify Product ve Channel raporlarına otomatik fark gönderimi **canlı kabulde açık**. İlk yayının aynı mağaza, rapor ve özgün gün için Shopify raporunda göründüğünü doğrulayan güvenilir kanıt bulunana kadar fark gönderimi bekler. Bu amaç için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep edilmez. [EO-06-E kabul tablosu](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
 
 ## EO-07-A — AdsTable sekmeleri, 2 Aralık 2026
 
-Ürün sahibi kararı. EO-06-E’deki [sütun etiketi öneki sorunu](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) çözüldükten sonra Shopify Admin’de **Uygulamalar → AdsTable** açıldığında sağ üstte sırasıyla **Home Page | Reports | Settings** sekmeleri yer alır.
+Ürün sahibi kararı. EO-07-A’daki [sütun etiketi öneki sorunu](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) çözüldükten sonra Shopify Admin’de **Uygulamalar → AdsTable** açıldığında sağ üstte sırasıyla **Home Page | Reports | Settings** sekmeleri yer alır.
 
 - **Home Page** boş kalır.
 - **Reports** mevcut Product ve Channel rapor bağlantılarını gösterir.
 - **Settings** mevcut ekranı ve ayar akışlarını korur.
 
-Sekmelerin uygulanması EO-06-E’deki önek sorununun çözümüne bağlıdır. [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo07a_shopify_app_tabs_followup_2026_12_02)
+Sekmelerin uygulanması EO-07-A’daki önek sorununun çözümüne bağlıdır. [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo07a_shopify_app_tabs_followup_2026_12_02)
 
-Shopify Analizler’in raporlama yüzeyi olarak seçilmesiyle EO-07-B Funnel App Home, EO-07-D ayrı Ad Analysis ekranı ve EO-07-E Attribution Differences aktif plandan çıkarıldı. EO-07’nin geçerli kapsamı A’daki uygulama girişi ve Settings ile F’deki görsel ve erişilebilirlik kabulüdür.
+Shopify Analizler’in raporlama yüzeyi olarak seçilmesiyle EO-07-B Funnel App Home, EO-07-D ayrı Ad Analysis ekranı ve EO-07-E Attribution Differences aktif plandan çıkarıldı. EO-07-A raporları, gereksinimleri, uygulama girişini ve Settings’i hazırlar. EO-07-F gerçek sağlayıcı, görsel ve erişilebilirlik kabulünü onaylar.
 
 ## EO-07-A — AdsTable uygulama girişi, 29 Kasım 2026
 
 Ürün sahibi AdsTable açılışının Settings olmasını ve üç eski önizleme menü bağlantısının kaldırılmasını onayladı. Shopify Admin'deki AdsTable girişi mevcut Settings ekranını açar. Product level ad analysis ve Channel level ad analysis raporları Shopify Analizler → Raporlar altında erişilir. Bu karar, eski önizleme gezinme kararının yerini alır. [Gezinme sözleşmesi](../contracts/eo-01c-three-route-preview-shell-v1.json#currentNavigation)
 
 Settings'in mevcut bağlantı durumları ve eylemleri korunur. Development'ta iki rapor listeden açılarak doğrulandı. Yeni uygulama girişinin gerçek masaüstü ve mobil kabulü bekleniyor.
+
+## EO-07-F — Gerçek sağlayıcı, rapor ve arayüz kabulü
+
+Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarına aktarılacak verinin güvenilir en alt seviyesini sağlayıcı bazında doğrula. Reklamı veya mesajı etkileşim alan ürün ile satılan ürünün Shopify ürün kimliğine doğrulanmış eşlemesini, adet ve tutarı kaynağa karşı kontrol et. İki kabul senaryosunu kapsa: etkileşim alan ürün satın alınmadan başka ürünler satılır ve etkileşim alan ürünle birlikte başka ürünler satılır. Mevcut kanıtı kullan ve açık kalan kontrolleri tamamla. Sağlayıcının desteklemediği veya doğrulanamayan ilişkiler, satış raporuna kesin atıf ya da sıfır olarak yazılmaz.
+
+EO-06-E’de toplanan gerçek Zey&Rose kanıtlarıyla Meta ve Google’ın kataloglu ve katalogsuz kayıtlarını, gerçek ürün eşlemelerini ve Klaviyo verisini doğrula. Shopify Admin’de Product ve Channel raporlarını, rapor linklerini ve AdsTable sekmelerini gerçek masaüstü ve mobilde kontrol et. Sonuçları ürün sahibi kabulüne sun. [Rapor veri kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#sağlayıcı-ürün-ve-cross-sell-verisinin-doğrulanması) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_provider_product_truth_2026_12_02)
+
+## EO-08-A — Shopify review öncesi son paket
+
+EO-07-F gerçek kabulünden sonra sınırlı veri ve kapalı token taşıma provasını Preview sınırında yap. Review öncesi son hazırlık paketini ve kanıtlarını EO-08-A’da bir araya getir. Shopify review’a gönderme kararı açık ürün sahibi onayıyla verilir. [Ana paket tablosu](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-08--taşıma-provası-eşlik-kontrollü-pilot-ve-geri-alma)
 
 ## EO-05 26 adımlık çalışma ve açık kabul maddeleri
 

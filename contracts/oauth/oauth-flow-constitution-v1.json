@@ -1598,12 +1598,12 @@
       "app/routes/settings.provider-live-evidence.ts": "89fbcb7087fc480fefba708bbc730146f1ba41af48d98f1b0a10fe1427120495",
       "app/routes/webhooks.shopify.tsx": "eac0ea30fcca28d6bba3c11105a5c4fda7778d1398c23f21fcb02f717d8bd056",
       "app/shopify.server.ts": "cc5959867dd5c413b222d51c4aad7d9a39c7c3d15e590aada86a1ddfefdc6fad",
-      "contracts/a6-eo-implementation-master-v1.json": "06be9401825781b91bd1ec7d093e686b02aecf3423fd29b5740317c6544ac224",
+      "contracts/a6-eo-implementation-master-v1.json": "9d2ba714ada41a27eef1cbdece1bef0ed3f14906d5224f9ab9bcfc0073fbd94b",
       "contracts/eo-05-oauth-setup-permission-policy-v1.json": "c1914f91011464d3b16b4b0a7710e49878ce6dbb57427e3d0f7c68d9ec4ec681",
       "contracts/eo-05-permission-explanation-design-v1.json": "ad4753b9ad4a6becd14764b7b33fb917f0cc491ad774cc1f1fe9053c5f189f35",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "docs/EO_05_STEP07_SETTINGS_CORRECTIONS_BRIEF.md": "c602fd4d7760e8f32c109e1f0456907c739c12906d71becf88476cad2007d6a1",
-      "docs/EXECUTION_PLAN.md": "cd7e926170d22c1a99c25d6557c926248d68ea4d5e91debb34c0890c93cacaf1",
+      "docs/EXECUTION_PLAN.md": "e69c6783b19b816b73e55312e9a0b98c601ef1b3d0dcb81ea5c0428bc601587e",
       "docs/OAUTH_FLOW_CONSTITUTION.md": "74d7a8f327a9558712c3ac8bb54a6633fff7a7e2045405d236d35f265d124b28",
       "docs/templates/SHOPIFY_EMBEDDED_UI_TASK_TEMPLATE.md": "49e253b08959faa9f0b2bf208ed5eb6d3c078a0ddf9097e667a9bf1483dc7350",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
@@ -6697,6 +6697,39 @@
         "https://developers.google.com/google-ads/api/fields/v25/shopping_performance_view",
         "https://developers.klaviyo.com/en/reference/query_campaign_values",
         "https://developers.klaviyo.com/en/reference/query_flow_values"
+      ]
+    },
+    {
+      "id": "eo06e-zeyrose-provider-acceptance-2026-12-08",
+      "date": "2026-12-08",
+      "owner_approval": {
+        "explicit": true,
+        "source": "8 Aralık 2026. Ürün sahibi Zey&Rose için beş gerçek sağlayıcı kabul adımının EO-06-E'ye eklenmesini ve şimdilik beklemede tutulmasını istedi. Ürün sahibi ardından ilk üç açık rapor işinin EO-07-A'ya, gerçek sağlayıcı kabulünün EO-07-F'ye taşınmasını ve EO-08-A'nın review öncesi son paket olmasını istedi. Beş kanıt toplama adımı EO-06-E'de kalır. 9 Aralık 2026. Ürün sahibi Comparison dönemleri, Product/Channel farkı ve Channel altındaki ürünlerin Shopify kabul listesine eklenmesini istedi. Shopify kontrolü tüm raporların analizi sonrasında yapılacak. 11 Aralık 2026. Ürün sahibi #461’in güncel main ile eşitlenmesini ve geçen Shopify provalarının kabul listesine işlenmesini açıkça onayladı."
+      },
+      "rationale": "Zey&Rose gerçek sağlayıcı kanıtlarının bekleyen beş hazırlık adımını EO-06-E'de kaydet. Development rapor hazırlığını, Shopify sorularını ve yedinci gün düzeltme işini EO-07-A'ya, gerçek sağlayıcı kabulünü EO-07-F'ye bağla. EO-08-A'yı Shopify review öncesi son hazırlık paketi olarak kaydet. Değişiklik belge ve makine sözleşmesi kapsamındadır. Comparison için ortak Shopify Development kabul senaryosunu kaydet. Geçen Shopify Development provalarının kaynak PR’larını ve gözlemlerini kaydet. Eksik toplama ölçüsünün sıfır görünmesini, yedinci gün düzeltmesini ve gerçek EO-07-F kabulünü açık tut.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "contracts/a6-eo-implementation-master-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "docs/EXECUTION_PLAN.md"
+      ],
+      "tests": [
+        "OAuth constitution guard",
+        "Raw source constitution guard",
+        "tests/a6-docs-01-text-integrity.test.js",
+        "tests/a6-docs-01-turkish-standardization.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
       ]
     }
   ],

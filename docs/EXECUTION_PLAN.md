@@ -41,6 +41,30 @@ Bu kayıt tasarım ve kabul planıdır. Uygulama ve canlı doğrulama ayrı onay
 
 [Development provası](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_acceptance_followups_2026_12_02)
 
+### Bağımsız refresh ve Shopify gönderim hattı
+
+EO-07-A açık geliştirme işi. Önce paket içindeki açık konular birlikte gözden geçirilir. Geliştirme kapsamı ayrı onaylanır.
+
+1. Meta, Google Ads ve Klaviyo veriyi bağımsız toplar. Aynı Shopify mağazasında doğrulanmış varyant → ana Product ID eşlemesi yeniden kullanılabilir. Sağlayıcının ham kimliği, eşleme kanıtı ve raporda kullanılan ana Product ID ayrı saklanır.
+2. `ready_for_dataset` aşamasına gelen işler Dataset yazımı, geri okuma ve iş kapanışı için sıraya alınır. İşin mevcut süre sınırı korunur. Sırada süresi dolan iş yazıma başlamaz ve süre aşımı görünür. Aynı işin tekrar yazılması engellenir.
+3. Shopify gönderimi ayrı bir iş olarak doğrulanmış Dataset sürümünü okur. Ortak günlük rapor, mağazanın o gün için gerekli bağlı sağlayıcıları hazır olduğunda gönderilir. Shopify gönderim hatası sağlayıcı verisinin yeniden çekilmesini gerektirmez. Gönderim sonucu belirsizse mevcut makbuz ve tekrar kontrolü kullanılır.
+
+**Yerel prova kanıtı.** İzole PostgreSQL 17’de Meta ve Google biner sentetik satır yazdı. Eşzamanlı yazımda ortak kilit beklemesi görüldü. Bir koşuda Google Dataset’i doğrulandı fakat 120 saniye sınırında işi kapanmadı. Kontrollü sırada iki 120 saniye koşusu 95,5 ve 83,8 saniyede, iki 90 saniye koşusu 81,5 ve 82,0 saniyede kapandı. Sırada süresi dolan işin sıfır Dataset çağrısı ve sıfır yazılmış satırı olduğu doğrulandı. Bu ölçümler Dataset aşamasına ait. Tam refresh, Klaviyo ile birlikte eşzamanlı yük ve Supabase kapasite kabulü açık. [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo07a_independent_refresh_and_shopify_delivery_plan)
+
+### EO-07-A açık işlerin özeti
+
+| Alan | Açık iş |
+|---|---|
+| Refresh ve gönderim | Bağımsız sağlayıcı toplama, ortak ürün eşlemesi, kontrollü Dataset yazımı, ayrı Shopify gönderim işi ve uçtan uca yük provası. |
+| Shopify rapor görünümü | Eksik ölçü ile doğrulanmış sıfırın görünümü ve karma toplamlar. Sütun etiketi öneki, döviz seçici ve ara toplam yüzdeleri. |
+| Comparison | Dönem varsayılanları, Sales After Spend düşüş sırası, Channel altındaki Product satırları ve tek sayım. İki dönemli Sales sıralama provası geçti. |
+| Development rapor kabulü | Sahipten yeni örnek set geldiğinde temizlik yöntemini ve sonucu doğrula. Ardından rapor bağlantılarını, satırları, sıralamayı ve toplamları kontrol et. |
+| Yedinci gün düzeltmesi | Özgün gönderimin Shopify raporunda görünür olduğunu doğrulayan kanıt ve geçmiş olay desteği takibi. |
+| AdsTable girişi ve Settings | Sekmeler ve rapor bağlantıları. Sekmelerin ön koşulu sütun etiketi öneki kararı. Settings kapsamı ana paket tablosunda. |
+| Gizlilik | Dolu müşteri veri talebinin doğrulanmış mağaza sahibine güvenli teslimi ve gerçekleşen teslimin yetkili kanıtı. [Mevcut kabul kapısı](#5-kasım-2026--kalan-müşteri-veri-tesliminin-eo-07-aya-ertelenmesi) |
+
+Zey&Rose kanıt toplama EO-06-E’de. Gerçek sağlayıcı, Shopify raporu ve masaüstü/mobil kabulü EO-07-F’de.
+
 ### Comparison kabulü · Product ve Channel
 
 - [x] İki günlük sentetik veride Product ve Channel satırları Sales düşüşüne göre −%80, ardından −%60 sıralandı. Shopify dip toplamda $130 / $400 ve yuvarlanmış %68 düşüş gösterdi. [#471](https://github.com/fyilanli-oss/ads-table-embedded/pull/471)

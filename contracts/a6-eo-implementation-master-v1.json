@@ -148,6 +148,36 @@
     },
     "document": "docs/EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü"
   },
+  "eo07a_independent_refresh_and_shopify_delivery_plan": {
+    "package": "A6-EO-07-A",
+    "status": "open_pending_package_review_and_implementation_approval",
+    "provider_refresh_lanes": ["meta", "google_ads", "klaviyo"],
+    "shopify_variant_mapping": "reuse_verified_parent_product_within_the_same_shop_and_installation",
+    "dataset_write": {
+      "handoff_stage": "ready_for_dataset",
+      "execution": "serialize_write_readback_and_job_closure",
+      "preserve_existing_deadline": true,
+      "expired_while_queued": "visible_expiry_no_dataset_write"
+    },
+    "shopify_delivery": {
+      "execution": "separate_work_after_verified_dataset_revision",
+      "readiness": "required_connected_provider_publications_for_shop_day",
+      "retain_delivery_receipt_and_deduplication": true
+    },
+    "isolated_probe": {
+      "environment": "local_postgresql_17_synthetic",
+      "dataset_rows_per_provider": 1000,
+      "controlled_120s_wall_seconds": [95.5, 83.8],
+      "controlled_90s_wall_seconds": [81.5, 82.0],
+      "expired_waiter_dataset_calls": 0,
+      "expired_waiter_written_rows": 0,
+      "concurrent_write_closure_deadline_failure_observed": true,
+      "verified_capacity_scope": "dataset_only"
+    },
+    "implementation_authorized": false,
+    "live_operations_authorized": false,
+    "document": "docs/EXECUTION_PLAN.md#bağımsız-refresh-ve-shopify-gönderim-hattı"
+  },
   "eo06e_shopify_clean_initial_delivery_2026_12_02": {
     "package": "A6-EO-06-E",
     "owner_approved_scope": "standalone_two_event_schema_initial_delivery_and_independent_local_test",
@@ -2380,6 +2410,7 @@
           "title": "Settings surface",
           "objective": "Preserve the proven Settings interaction flow while building currency, provider/account authority, read-only installed-shop context, Klaviyo cost, billing and privacy; no charts and no store selector.",
           "shopify_report_followups": "eo06e_shopify_acceptance_followups_2026_12_02",
+          "independent_refresh_and_shopify_delivery": "eo07a_independent_refresh_and_shopify_delivery_plan",
           "shopify_day_seven_visibility_gate": "eo06e_shopify_day_seven_visibility_gate_2026_12_01",
           "deferred_step15_customer_disclosure_gate": "Step15_customer_disclosure_deferral_2026_11_05"
         },

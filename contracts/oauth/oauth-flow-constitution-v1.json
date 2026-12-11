@@ -1301,7 +1301,7 @@
       "app/lib/database/dataset-source-binding.server.js": "755b72bb1204467530b49a6ba604157bf3fb33053b12a1cd55ecbcba3f8ee3e9",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "a9bdac5441cf70ecb9ce1cf0c9d2c9cadb16ab72c0d6c0f30a7a8a47de3ed679",
+      "app/lib/database/dataset-storage.server.js": "2ef1f9f99746f03f1e4d289e7c7adcdd80d843fd38aab69c4920889c25218dca",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
@@ -1451,7 +1451,7 @@
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
       "app/lib/providers/stored-dataset-projection.server.js": "5995f91fb4f8ba1d57ea4de1f2fa43f1c00b33acc87f88e52716bc389c91ac8e",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "9966f1b329f9a73cc900fad92aa893cbd4b5e5af4d363564f2862cc520eee244",
-      "app/lib/providers/stored-meta-dataset.server.js": "8c5f46170ecd63165eed3c909c043d07f8ef19266fedd74680b12235f571fe03",
+      "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
       "app/lib/refresh/dataset-bootstrap.server.js": "0422579ac101e77df174660aa74fd7c40574f986e62127f44a3c279580ce62df",
@@ -1730,6 +1730,7 @@
       "supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql": "770bcacc1c1e69a84506a09213d972c654289362472060c5013686bc68875d78",
       "supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql": "12c9a0fa63baf902b949c2d6a529d7b1e5a83e320d68a7c4febcedc9cba559e6",
       "supabase/migrations/20261208180000_eo06_catalog_source_families.sql": "dfabd4850671e31347fd64e1f5875dda2d43f9d74a4e560426e91ee2ee80c64b",
+      "supabase/migrations/20261211083031_eo07a_meta_product_intent.sql": "18d18e71b2f0a2eab94b2d9600b1b0f7863cf38b31a746f34de7907342ab2419",
       "tests/a6-docs-01-turkish-standardization.test.js": "004d8e93e79d0b0d9896c180e1fb4a7c34c7229fc6c88229ba16ded74f1f3a0a",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "c7808cc3e98c70289e37bcf16645e4478f3b6afcfa11028f2705e395fd8507d2",
@@ -6630,6 +6631,49 @@
       "official_sources": [
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
+      ]
+    },
+    {
+      "id": "eo07a-meta-product-intent-dataset-2026-12-11",
+      "date": "2026-12-11",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 11 December 2026 the owner answered \"Meta Product Intent yerel geliştirmesini onaylıyorum\" to persisting the four observed onsite_web actions from the existing Meta product query into Dataset and Product Intent, with a local-only migration and no Google or Klaviyo ingestion change, Shopify delivery, live database use or merge."
+      },
+      "rationale": "Replay a sanitized v26 product observation. Register four count fields for existing Meta product-performance rows under a typed extension and keep legacy rows readable. Retain the active installation, selected account, complete retained source references, and existing expiry. Do not mix alias action types or repurpose the existing sales projector. Read complete observations privately and compute rates only over available positive denominators.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "app/lib/database/dataset-storage.server.js",
+        "app/lib/providers/stored-meta-dataset.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261211083031_eo07a_meta_product_intent.sql"
+      ],
+      "tests": [
+        "tests/eo-07a-meta-product-intent.test.js",
+        "tests/meta-purchase-raw-replay.test.js",
+        "tests/dataset-source-binding.test.js",
+        "tests/a6-tech-01-f01-migration-lineage.test.js",
+        "Isolated PostgreSQL registry and report read",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "official_checked_at": "2026-12-11",
+      "official_sources": [
+        "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/",
+        "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns",
+        "https://supabase.com/docs/guides/database/functions#function-privileges"
       ]
     }
   ],

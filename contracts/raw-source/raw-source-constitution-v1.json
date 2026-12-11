@@ -482,7 +482,7 @@
       "app/lib/database/dataset-source-binding.server.js": "755b72bb1204467530b49a6ba604157bf3fb33053b12a1cd55ecbcba3f8ee3e9",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "a9bdac5441cf70ecb9ce1cf0c9d2c9cadb16ab72c0d6c0f30a7a8a47de3ed679",
+      "app/lib/database/dataset-storage.server.js": "2ef1f9f99746f03f1e4d289e7c7adcdd80d843fd38aab69c4920889c25218dca",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
@@ -635,7 +635,7 @@
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
       "app/lib/providers/stored-dataset-projection.server.js": "5995f91fb4f8ba1d57ea4de1f2fa43f1c00b33acc87f88e52716bc389c91ac8e",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "9966f1b329f9a73cc900fad92aa893cbd4b5e5af4d363564f2862cc520eee244",
-      "app/lib/providers/stored-meta-dataset.server.js": "8c5f46170ecd63165eed3c909c043d07f8ef19266fedd74680b12235f571fe03",
+      "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
       "app/lib/refresh/dataset-bootstrap.server.js": "0422579ac101e77df174660aa74fd7c40574f986e62127f44a3c279580ce62df",
@@ -714,9 +714,10 @@
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
       "app/lib/reporting/conversion-metrics.server.js": "1cc67074dd535d9fc9cb88af497bfda95b91fea2e7964a4408d96694420bff11",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
-      "app/lib/reporting/google-conversions-request.server.js": "e11493106c900d79d9794eecc998b7554e22d13ff2efbe4213e12b6c100063bc",
+      "app/lib/reporting/google-conversions-request.server.js": "f4f4a89d5a21f70654f45b5cd836014aaed2f35350dbf51bb15c5198777f88f1",
       "app/lib/reporting/google-product-conversions.server.js": "91ed796417bde6936049b897dd0cb5a43a469526e8ce10ecffc2492509a90feb",
       "app/lib/reporting/meta-klaviyo-conversions.server.js": "052e9f3a0d57ae6e7abe6fd862fbe492806313ce580af628526283a24612ba4e",
+      "app/lib/reporting/meta-product-intent.server.js": "b0565be5171b3db996db9eb576e14bdd9e9f11becb6678d98a15bba5b86e5e17",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "d9cf3691968cdb5d9466b046f750a3db57df87b1539da6955b0cec783e1899f7",
       "app/lib/reporting/shopify-conversions-draft.server.js": "6aaf369cf4bebe829b47cfed87dc4a3733133f9408aa66eaff3c4cf0faddb87a",
@@ -823,7 +824,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "fac916475f7b87a1e62d34de6ed43cb56e3eeb6ef01e00fd16d643aab359a5c0",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "dadf418081a35e078c3f33fbe60d524520bd6f6385733056efb2ede41c7e9474",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -895,7 +896,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "0aca1df86a994c0f2bd021b9dfa42f854d70f109da5862b8e79d45ffaa1226df",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "70ae96af753dd49ff431c30910a9b2efa947bb3789319208d52b02dd9d6e8a4e",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1030,6 +1031,7 @@
       "supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql": "770bcacc1c1e69a84506a09213d972c654289362472060c5013686bc68875d78",
       "supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql": "12c9a0fa63baf902b949c2d6a529d7b1e5a83e320d68a7c4febcedc9cba559e6",
       "supabase/migrations/20261208180000_eo06_catalog_source_families.sql": "dfabd4850671e31347fd64e1f5875dda2d43f9d74a4e560426e91ee2ee80c64b",
+      "supabase/migrations/20261211083031_eo07a_meta_product_intent.sql": "18d18e71b2f0a2eab94b2d9600b1b0f7863cf38b31a746f34de7907342ab2419",
       "tests/a6-docs-01-text-integrity.test.js": "7fc1daa89371488ea5c1a74ed9eae65b0de5d6b4bfa08887dc5a62ffc3357d24",
       "tests/a6-docs-01-turkish-standardization.test.js": "004d8e93e79d0b0d9896c180e1fb4a7c34c7229fc6c88229ba16ded74f1f3a0a",
       "tests/a6-eo-07-funnel-visualization-reference.test.js": "9b049ced97ee895f82c44338b3c13389d4d4c99dbf998402a9963e009d496c0b",
@@ -1142,6 +1144,7 @@
       "tests/eo-06a-google-product-conversions.test.js": "dc67a72e3d129e9300fc156ff854c3e0da33a80b74447168b951fd72d174dd47",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
+      "tests/eo-07a-meta-product-intent.test.js": "4682ec02ac285581135d01860c43ba55bf921e7135542546c0deea76471344c0",
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
@@ -5043,6 +5046,53 @@
         "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration",
         "https://developers.google.com/google-ads/api/fields/v25/segments",
         "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+      ]
+    },
+    {
+      "id": "eo07a-meta-product-intent-dataset-2026-12-11",
+      "date": "2026-12-11",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 11 December 2026 the owner answered \"Meta Product Intent yerel geliştirmesini onaylıyorum\" to persisting the four observed onsite_web actions from the existing Meta product query into Dataset and Product Intent, with a local-only migration and no Google or Klaviyo ingestion change, Shopify delivery, live database use or merge."
+      },
+      "rationale": "Replay a sanitized v26 product observation. Register four count fields for existing Meta product-performance rows under a typed extension and keep legacy rows readable. Retain the active installation, selected account, complete retained source references, and existing expiry. Do not mix alias action types or repurpose the existing sales projector. Read complete observations privately and compute rates only over available positive denominators.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "app/lib/database/dataset-storage.server.js",
+        "app/lib/providers/stored-meta-dataset.server.js",
+        "app/lib/reporting/google-conversions-request.server.js",
+        "app/lib/reporting/meta-product-intent.server.js",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261211083031_eo07a_meta_product_intent.sql",
+        "tests/eo-07a-meta-product-intent.test.js"
+      ],
+      "tests": [
+        "tests/eo-07a-meta-product-intent.test.js",
+        "tests/meta-purchase-raw-replay.test.js",
+        "tests/dataset-source-binding.test.js",
+        "tests/a6-tech-01-f01-migration-lineage.test.js",
+        "Isolated PostgreSQL registry and report read",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-11",
+      "official_sources": [
+        "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/",
+        "https://developers.facebook.com/documentation/ads-commerce/marketing-api/insights/breakdowns",
+        "https://supabase.com/docs/guides/database/functions#function-privileges"
       ]
     }
   ],

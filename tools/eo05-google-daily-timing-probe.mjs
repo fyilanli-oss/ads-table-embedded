@@ -15,7 +15,8 @@ import {createTokenVault} from "../app/lib/oauth/token-vault.server.js";
 import {createTokenEnvelopeCipher,readProviderTokenKeyring} from "../app/lib/oauth/token-envelope.server.js";
 import {oauthPermissionScopes} from "../app/lib/oauth/oauth-permission-profile.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-evidence-config.server.js";
-import {buildGoogleReportingQueries} from "../app/lib/providers/google-reporting.server.js";
+import {buildGoogleProductIntentQueries, buildGoogleReportingQueries} from "../app/lib/providers/google-reporting.server.js";
+import {GOOGLE_PRODUCT_INTENT_READY_SQL} from "../app/lib/database/google-source-postgres.server.js";
 import {googleDatasetNativeRows} from "../tests/fixtures/dataset-source-binding-fixture.js";
 import {sourceStoreFixture} from "../tests/fixtures/source-store-fixture.js";
 import {quotaRouteIdentity} from "../app/lib/refresh/quota-scope-resolver.server.js";
@@ -814,7 +815,10 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
   const appId="gid://shopify/App/456",entitlementVerifier=sharedRefresh?.partnerVerifier({store,owner,now,limits})??createRefreshEntitlementVerifier({store,appId,now,limits,authorizeRead:async()=>true,
    partnerApi:{appId,activeSubscription:async()=>({data:{activeSubscription:{shop:{id:owner.shopId,myshopifyDomain:owner.shopDomain},billingPeriod:"EVERY_30_DAYS",cancelAtEndOfCycle:false,trialEndsAt:null,
     currentBillingCycle:{startTime:new Date(now()-86400000).toISOString(),endTime:new Date(now()+86400000).toISOString()},items:[{handle:"monthly",price:{active:true}}]}}})}});
-  const queries=buildGoogleReportingQueries({dateWindow:{start:day,end:day}}),batches=[];let requests=0,claimId,scope;
+  const intentEnabled=dailyReport&&(await client.query(GOOGLE_PRODUCT_INTENT_READY_SQL)).rows[0].enabled===true;
+  const dateWindow={start:day,end:day};
+  const queries={...buildGoogleReportingQueries({dateWindow}),...buildGoogleProductIntentQueries(dateWindow)};
+  const batches=[];let requests=0,claimId,scope;
   ledger.start();
   if(!sharedRefresh)await store.checkQueueFromAuthority({expectedRevision:(await store.readQueueCheck()).revision});
   ledger.phaseAt("queueAndAdmission");
@@ -838,7 +842,11 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
       const sample=shopifyPublicationProof
         ?{shopifyMapping:true,googleRevenueMicros:"100000000"}
         :{googleProducts:500,googleSalesProducts:499,mappedTimingSample:shopifyMapping};
-      const results=googleDatasetNativeRows(family,owner.accountId,sample);
+      const results=family==="pmax_product_intent_daily"&&sharedRefresh
+        ?googleDatasetNativeRows("pmax_product_daily",owner.accountId,sample).slice(0,1).map(row=>({
+          ...row, segments:{...row.segments,conversionActionCategory:"ADD_TO_CART"}, metrics:{conversions:"2.5"},
+        }))
+        :googleDatasetNativeRows(family,owner.accountId,sample);
       for(const row of results){
        if(dailyReport&&row.segments?.date)row.segments={...row.segments,date:day};
        if(shopifyPublicationProof&&row.customer?.currencyCode)row.customer={...row.customer,currencyCode:"TRY"};
@@ -848,7 +856,7 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
     if(failed)throw Object.assign(Error(failed.message),failed);
     assert.equal(capture.status,"partial",JSON.stringify({capture,failed}));assert.equal(capture.contentVerified,true);
     assert.equal(capture.datasets.account_performance.recordCount,3);
-    assert.equal(capture.datasets.product_performance.recordCount,shopifyPublicationProof?2:sharedRefresh?999:shopifyMapping?1497:1498);
+    assert.equal(capture.datasets.product_performance.recordCount,shopifyPublicationProof?2:sharedRefresh?999+Number(intentEnabled):shopifyMapping?1497:1498);
     for(const kind of ["account_performance","product_performance"]){const d=capture.datasets[kind];for(const p of d.packageReceipts??[d])batches.push({attemptId:p.attemptId,ordinal:p.ordinal});}
     ledger.phaseAt("handoff");return {kind:"complete",payload:{batchCount:batches.length}};
    },validatePage:({payload})=>({complete:payload.batchCount>=2,rows:[]}),
@@ -860,12 +868,18 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
   const measured=ledger.stop();if(failed)throw Object.assign(Error(failed.message),failed);
   if(shopifyPublicationProof)return shopifyPublicationProof.verify({owner,day,run,claimId});
   if(sharedRefresh)await sharedRefresh.afterClose(owner,run);
-  assert.equal(run.work?.status,"completed",JSON.stringify(run));assert.equal(requests,sharedRefresh?17:18);assert.equal(measured.rawDatasets,3);assert.ok(roleChecks>0);
+  assert.equal(run.work?.status,"completed",JSON.stringify(run));assert.equal(requests,(sharedRefresh?17:18)+(intentEnabled?2:0));assert.equal(measured.rawDatasets,3);assert.ok(roleChecks>0);
   if(finalSynthetic)assert.ok(profileReuses>0&&profileReuses<=roleChecks);
   const rows=(await client.query(`select (select count(*)::int from analytics.pd_facts where installation_id=$1 and platform='google_ads') pd,
    (select count(*)::int from analytics.cpd_product_performance_facts where installation_id=$1 and platform='google_ads') performance,
    (select count(*)::int from analytics.cpd_product_sales_facts where installation_id=$1 and platform='google_ads') sales`,[owner.installationId])).rows[0];
   assert.deepEqual(rows,{pd:1,performance:500,sales:499});
+  if(sharedRefresh&&intentEnabled){
+   const {rows:[intentFact]}=await client.query(`select metric_extensions,channel_resolution
+     from analytics.cpd_product_performance_facts where installation_id=$1
+      and extension_schema_version='eo07a-google-product-intent-v1'`,[owner.installationId]);
+   assert.deepEqual(intentFact,{metric_extensions:{add_to_cart:"2.5"},channel_resolution:"unresolved"});
+  }
   let shopifyMappingMeasurement;
   if(mapping){
    const {rows:[linked]}=await client.query(`select
@@ -902,7 +916,7 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
   const quotaDebits=sharedRefresh?(await client.query(`select count(*)::int reserved,count(*) filter(where settled)::int settled
     from operations.api_quota_debits where policy_id=$1`,[policyId])).rows[0]:undefined;
   if(sharedRefresh)assert.deepEqual(quotaDebits,{reserved:requests,settled:requests});
-  return {provider:"google_ads",synthetic:true,rollbackOnly:true,combinedCandidate,reportCandidate,reportRows:1000,nativeRows:sharedRefresh?1002:shopifyMapping?1500:1501,requests,reportPackages:5,receipts:1,completed:true,roleChecks,...measured,quotaDebits,
+  return {provider:"google_ads",synthetic:true,rollbackOnly:true,combinedCandidate,reportCandidate,reportRows:1000,nativeRows:sharedRefresh?1002+Number(intentEnabled):shopifyMapping?1500:1501,requests,reportPackages:5,receipts:1,completed:true,roleChecks,...measured,quotaDebits,
    ...(shopifyMappingMeasurement?{shopifyMappingMeasurement}:{}),
    ...(finalSynthetic?{profileReuses}:{}),
    adstableWallMs:measured.totalMs-measured.postgresCallWallMs,providerNetworkMeasured:false,sqlInnerTimers:collectionDiagnostics||publishTrace||comparableReport,durableCommitMeasured:false,

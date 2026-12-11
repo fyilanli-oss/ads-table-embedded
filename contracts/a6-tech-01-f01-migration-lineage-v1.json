@@ -1276,6 +1276,46 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261211080319",
+      "name": "eo07a_meta_google_channel_intent",
+      "file": "supabase/migrations/20261211080319_eo07a_meta_google_channel_intent.sql",
+      "created_with": "supabase@3.5.0 migration new eo07a_meta_google_channel_intent",
+      "repository_sql_sha256": "069853eaef797946f6dac691a0d991bc23da9cd8a10ef77e580913fbd1573d7f",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261211083031",
+      "name": "eo07a_meta_product_intent",
+      "file": "supabase/migrations/20261211083031_eo07a_meta_product_intent.sql",
+      "created_with": "supabase@3.5.0 migration new eo07a_meta_product_intent",
+      "repository_sql_sha256": "c78415a17e559961f9a9772a118b19fc7a613c38b989deb3e2e8eff249623faa",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261211104313",
+      "name": "eo07a_google_product_intent",
+      "file": "supabase/migrations/20261211104313_eo07a_google_product_intent.sql",
+      "created_with": "supabase@3.5.0 migration new eo07a_google_product_intent",
+      "repository_sql_sha256": "df66a345a93aadfcb37b016874d92f4f2ad6a14042916254cf6dda6b452d32b2",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261211113313",
+      "name": "eo07a_klaviyo_channel_intent",
+      "file": "supabase/migrations/20261211113313_eo07a_klaviyo_channel_intent.sql",
+      "created_with": "supabase@3.5.0 migration new eo07a_klaviyo_channel_intent",
+      "repository_sql_sha256": "6fab7fc520453486c5ef48c4852b305629edc37ce24e3011613eab53b86f66f3",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

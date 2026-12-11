@@ -33,6 +33,25 @@ export const GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES = Object.freeze(
   GOOGLE_REPORTING_QUERY_FAMILIES.slice(9).filter(family => family !== "cart_data_product_sales_daily"),
 );
 
+export const GOOGLE_DAILY_PRODUCT_INTENT_PLAN = "google-daily-product-intent-v2";
+export const GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES = Object.freeze([
+  "shopping_product_intent_daily", "pmax_product_intent_daily",
+]);
+
+export function buildGoogleProductIntentQueries(requestedWindow) {
+  const window = dateWindow(requestedWindow);
+  const fields = ["customer.id", "campaign.id", "campaign.advertising_channel_type", "segments.date",
+    "segments.product_merchant_id", "segments.product_feed_label", "segments.product_item_id",
+    "segments.conversion_action_category", "metrics.conversions"];
+  const categories = "segments.conversion_action_category IN ('ADD_TO_CART', 'BEGIN_CHECKOUT', 'PURCHASE')";
+  return {
+    shopping_product_intent_daily: datedQuery([...fields, "ad_group.id"], "shopping_performance_view",
+      "campaign.advertising_channel_type = 'SHOPPING' AND " + categories, window),
+    pmax_product_intent_daily: datedQuery([...fields, "segments.product_language"], "shopping_performance_view",
+      "campaign.advertising_channel_type = 'PERFORMANCE_MAX' AND campaign.shopping_setting.merchant_id IS NOT NULL AND " + categories, window),
+  };
+}
+
 export class GoogleReportingError extends Error {
   constructor(code, message, details = null) {
     super(message);

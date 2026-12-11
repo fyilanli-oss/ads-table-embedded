@@ -289,6 +289,10 @@ label = "Channel Conversions"
 category = "Marketing"
 currency = "USD"
 
+[extensions.events.dimensions.intent_purchase_count]
+label = "Intent purchases source"
+type = "float"
+
 [extensions.events.dimensions.purchase_count]
 label = "Purchase source"
 type = "float"
@@ -455,3 +459,9 @@ handle = "checkout"
 label = "Checkout"
 aggregation = "sum"
 source = { event = "adstable-1.channel_conversions_usd", field = "checkout_count" }
+
+[[extensions.metrics]]
+handle = "intent_purchases"
+label = "Intent Purchases"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "intent_purchase_count" }

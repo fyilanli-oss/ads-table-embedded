@@ -2,8 +2,8 @@ import {randomBytes,randomUUID,createHash} from "node:crypto";
 import {googleAcceptanceFixture} from "./google-acceptance-fixture.js";
 import {sourceStoreFixture} from "./source-store-fixture.js";
 import {createTokenEnvelopeCipher,readProviderTokenKeyring} from "../../app/lib/oauth/token-envelope.server.js";
-import {KLAVIYO_SOURCE_ROLE_CHECK_SQL} from "../../app/lib/database/klaviyo-source-postgres.server.js";
-export function klaviyoRawDatasetsFixture(){
+import {KLAVIYO_SOURCE_ROLE_CHECK_SQL,KLAVIYO_CHANNEL_INTENT_READY_SQL} from "../../app/lib/database/klaviyo-source-postgres.server.js";
+export function klaviyoRawDatasetsFixture({intentReady=false}={}){
  const f=googleAcceptanceFixture(),key=()=>randomBytes(32).toString("base64url"),hooks={},writes=[],calls=[],receipts=new Map();let pageId=0;
  const {merchantId,merchantQuotaAccountId,merchantBindingEpoch,...target}=f.plan;target.accountId="klaviyo_a";target.selectionId=null;
  Object.assign(f.source,{provider:"klaviyo",accountId:target.accountId,selectionId:null});Object.assign(f.authority,{provider:"klaviyo",accountId:target.accountId});
@@ -35,7 +35,8 @@ export function klaviyoRawDatasetsFixture(){
   if(sql.includes("resolve_shared_api_quota_route"))return result(args[0]);
   if(sql.includes("reserve_shared_api_quota"))return result({status:"reserved",operationKey:args[0],attemptId:args[1],dispatchBeforeMs:now()+10000,dispatchBudgetMs:10000});
   if(/settle_shared_api_quota|record_shared_api_quota_feedback|stop_shared_api_quota/.test(sql))return result(true);
-  if(sql.includes("commit_klaviyo_dataset_source")){
+  if(sql===KLAVIYO_CHANNEL_INTENT_READY_SQL)return {rows:[{enabled:intentReady}]};
+  if(sql.startsWith("select evidence.commit_klaviyo_dataset_source(")){
    const body=JSON.parse(args[3]),read=JSON.parse(args[4]),receipt={status:"committed",batchId:String(91+writes.length),commitId:randomUUID(),digest:createHash("sha256").update(args[3]).digest("hex"),sourceState:body.sourceState,
     manifest:{counts:Object.fromEntries(["pages","references","rules","mappings","orders","lines","journeys","claims","links"].map(k=>[k,body[k].length])),
      klaviyoRawEligibility:{kind:"klaviyo_raw_native_business_day_v1",businessDate:read.window.from,timezone:f.source.timezone,eligibleFromMs:f.source.eligibleFromMs,

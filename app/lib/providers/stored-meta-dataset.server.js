@@ -1,3 +1,4 @@
+import {META_PRODUCT_INTENT_EXTENSION_VERSION} from "../database/dataset-storage.server.js";
 import {META_PD_METRIC_SOURCES, META_AD_CHANNEL_INSIGHTS_FIELDS, metaProductQueryFields} from "./meta-reporting.server.js";
 import {baseStoredFact, setStoredMetric, storedFieldMap, validateStoredProjectionScope, finalizeStoredProjection} from "./stored-dataset-projection.server.js";
 import {META_CATALOG_CONFIGURATION_FAMILY, META_CATALOG_CONFIGURATION_FIELDS, confirmsMetaWithoutCatalog} from "./meta-catalog-configuration.server.js";
@@ -7,6 +8,12 @@ import {validateCurrentMappingEvidence} from "../database/verified-mapping-store
 
 const fail = code => {throw Error("DATASET_PROJECTION_" + code);};
 const PRODUCT_PURCHASE = "onsite_web_purchase";
+const productIntentActions = {
+  product_views: "onsite_web_view_content",
+  add_to_cart: "onsite_web_add_to_cart",
+  checkout: "onsite_web_initiate_checkout",
+  purchase: PRODUCT_PURCHASE,
+};
 function value(f, spec) {
   const raw = f[spec.field];
   if (!spec.action_type) return sourceDecimal(raw);
@@ -153,6 +160,13 @@ export function projectStoredMetaDataset(bundle, {observeProductPurchases = fals
           if (r.source_completeness === "complete" && positiveSourceDecimal(f.impressions)) {
             const key = adKey(r, ad);
             if (!productDelivery.has(key)) productDelivery.set(key, page.ref);
+          }
+          if (version !== undefined) {
+            for (const [metric, action_type] of Object.entries(productIntentActions)) {
+              const observed = value(f, {field: "actions", action_type});
+              if (observed !== null) r.metric_extensions[metric] = observed;
+            }
+            if (Object.keys(r.metric_extensions).length) r.extension_schema_version = META_PRODUCT_INTENT_EXTENSION_VERSION;
           }
           if (observations && version !== undefined) {
             const key = JSON.stringify([ad, r.business_date, productId]);

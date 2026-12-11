@@ -1730,6 +1730,7 @@
       "supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql": "770bcacc1c1e69a84506a09213d972c654289362472060c5013686bc68875d78",
       "supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql": "12c9a0fa63baf902b949c2d6a529d7b1e5a83e320d68a7c4febcedc9cba559e6",
       "supabase/migrations/20261208180000_eo06_catalog_source_families.sql": "dfabd4850671e31347fd64e1f5875dda2d43f9d74a4e560426e91ee2ee80c64b",
+      "supabase/migrations/20261211080319_eo07a_meta_google_channel_intent.sql": "eebc368c0378fc8d49f4a4ac336ebaedccf18929a814ee5540505cfabfd6d270",
       "tests/a6-docs-01-turkish-standardization.test.js": "004d8e93e79d0b0d9896c180e1fb4a7c34c7229fc6c88229ba16ded74f1f3a0a",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "c7808cc3e98c70289e37bcf16645e4478f3b6afcfa11028f2705e395fd8507d2",
@@ -6630,6 +6631,43 @@
       "official_sources": [
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
+      ]
+    },
+    {
+      "id": "eo07a-meta-google-channel-intent-read-2026-12-11",
+      "date": "2026-12-11",
+      "owner_approval": {
+        "explicit": true,
+        "source": "The owner asked to connect the existing Meta and Google Channel Intent data before Klaviyo. On 11 December 2026 the owner answered \"Yerel migration ve taslak PR’ı onaylıyorum\" to adding only the three native counts to the private reader with the existing shop, account and role boundaries. The approval excludes live application and merge."
+      },
+      "rationale": "Read native Channel Add to Cart, Checkout and Purchase for Meta ads and Google Search, Shopping and PMax. Preserve nulls, observed zero and Conversions totals. Keep Product Views absent. Reuse the retained consumed Dataset, verified installation and selected account, existing grants and collection. No OAuth transitions, additional access, provider queries, or Shopify delivery.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261211080319_eo07a_meta_google_channel_intent.sql"
+      ],
+      "tests": [
+        "tests/eo-07a-channel-intent.test.js",
+        "Isolated PostgreSQL replay of the report read and existing Conversions assertions",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "official_checked_at": "2026-12-11",
+      "official_sources": [
+        "https://supabase.com/docs/guides/database/functions#function-privileges",
+        "https://www.postgresql.org/docs/current/sql-createfunction.html"
       ]
     }
   ],

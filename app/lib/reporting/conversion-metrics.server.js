@@ -23,18 +23,19 @@ export function mergeSalesAndSpend(sales, spend) {
   }));
 }
 
-export function reportRoas(sales, spend) {
-  if (sales === null || spend === null || spend === "0") return null;
-  const [wholeSales, fractionSales = ""] = sales.split(".");
-  const [wholeSpend, fractionSpend = ""] = spend.split(".");
-  const numerator = BigInt(wholeSales + fractionSales) * 10n ** BigInt(fractionSpend.length + 6);
-  const divisor = BigInt(wholeSpend + fractionSpend) * 10n ** BigInt(fractionSales.length);
+export function reportRatio(numeratorValue, denominatorValue) {
+  if (numeratorValue === null || denominatorValue === null || denominatorValue === "0") return null;
+  const [wholeNumerator, fractionNumerator = ""] = numeratorValue.split(".");
+  const [wholeDenominator, fractionDenominator = ""] = denominatorValue.split(".");
+  const numerator = BigInt(wholeNumerator + fractionNumerator) * 10n ** BigInt(fractionDenominator.length + 6);
+  const divisor = BigInt(wholeDenominator + fractionDenominator) * 10n ** BigInt(fractionNumerator.length);
   if (divisor === 0n) return null;
   const digits = ((numerator + divisor / 2n) / divisor).toString().padStart(7, "0");
   const fraction = digits.slice(-6).replace(/0+$/, "");
   return digits.slice(0, -6) + (fraction ? "." + fraction : "");
 }
 
+export const reportRoas = reportRatio;
 export const reportCpc = (click, spend) => reportRoas(spend ?? null, click ?? null);
 
 function reportSalesAfterSpend(sales, spend) {

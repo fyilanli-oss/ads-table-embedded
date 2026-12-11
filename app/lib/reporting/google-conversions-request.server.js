@@ -2,6 +2,7 @@ import {createShopifyInstallationOwnerRepository} from "../database/shopify-inst
 import {resolveReadOnlyShopifyRouteAuthority} from "../shopify/shopify-route-authority.server.js";
 import {resolveComparisonCalendar} from "./compare-calendar.server.js";
 
+import {projectChannelIntent} from "./channel-intent.server.js";
 import {summarizeConversions} from "./conversion-metrics.server.js";
 import {projectGoogleConversionFacts} from "./google-product-conversions.server.js";
 import {projectOtherConversionFacts} from "./meta-klaviyo-conversions.server.js";
@@ -12,22 +13,24 @@ const READ_SQL = `select ${scopedRead("google_ads")} as google_ads`;
 const ALL_SQL = `select ${scopedRead("google_ads")} as google_ads, ${scopedRead("meta")} as meta, ${scopedRead("klaviyo")} as klaviyo`;
 
 function combinedFacts(data) {
-  const product = [], channel = [], providers = {};
+  const product = [], channel = [], providers = {}, channelIntent = {};
   for (const [provider, facts] of Object.entries(data)) {
+    if (provider === "meta" || provider === "google_ads") channelIntent[provider] = projectChannelIntent(provider, facts);
     if (facts === null) {
       providers[provider] = "unavailable";
       continue;
     }
     if (!Array.isArray(facts)) throw new Error("CONVERSIONS_RESULT_INVALID");
     providers[provider] = "available";
-    const view = provider === "google_ads" ? projectGoogleConversionFacts(facts) : projectOtherConversionFacts(provider, facts);
+    const conversionFacts = facts.filter(row => row.table_name !== "channel_intent" && row.table_name !== "channel_intent_range_too_wide");
+    const view = provider === "google_ads" ? projectGoogleConversionFacts(conversionFacts) : projectOtherConversionFacts(provider, conversionFacts);
     product.push(...view.product);
     channel.push(...view.channel);
   }
   const dataReadiness = Object.hasOwn(data, "klaviyo")
     ? {klaviyo: {status: "pending_live_data", label: "Gerçek veri kabulü bekliyor"}}
     : {};
-  return {providers, dataReadiness, ...summarizeConversions(product, channel)};
+  return {providers, dataReadiness, channelIntent, ...summarizeConversions(product, channel)};
 }
 
 function json(body, status = 200, headers = {}) {

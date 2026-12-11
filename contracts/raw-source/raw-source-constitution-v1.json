@@ -709,12 +709,13 @@
       "app/lib/refresh/shopify-order-reconciliation.server.js": "ce5447273a67f1389f74e11dcc49e9433ae03789b6ad36a0bd1274e2009bb30d",
       "app/lib/refresh/shopify-order-work-reservation.server.js": "fda53410962e762c15bbfcb3bee2b1514562c4b66a43e86127370421be8add4e",
       "app/lib/refresh/work-stop-policy.server.js": "807206c9e6532d0f56d0495021ec2cd9647fcdf5b69ba81bc1602b36e2d1bea5",
+      "app/lib/reporting/channel-intent.server.js": "ed5b2c9ac2ad3652467f00988440c749137c39306430b319abc8427702becd3f",
       "app/lib/reporting/compare-calendar.server.js": "835612ae103397bcf9bffab07ab7204c1d60a128552d6693ca6fbb1ba435f180",
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
-      "app/lib/reporting/conversion-metrics.server.js": "1cc67074dd535d9fc9cb88af497bfda95b91fea2e7964a4408d96694420bff11",
+      "app/lib/reporting/conversion-metrics.server.js": "bae34d0fd78abd786aa3863f594415159d79454cafaa7b3dc94e73813ccb578e",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
-      "app/lib/reporting/google-conversions-request.server.js": "e11493106c900d79d9794eecc998b7554e22d13ff2efbe4213e12b6c100063bc",
+      "app/lib/reporting/google-conversions-request.server.js": "7e41a7181c75ab64f35d8964bf3d5371485924c819653a281c6592b46b2c8875",
       "app/lib/reporting/google-product-conversions.server.js": "91ed796417bde6936049b897dd0cb5a43a469526e8ce10ecffc2492509a90feb",
       "app/lib/reporting/meta-klaviyo-conversions.server.js": "052e9f3a0d57ae6e7abe6fd862fbe492806313ce580af628526283a24612ba4e",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
@@ -895,7 +896,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "0aca1df86a994c0f2bd021b9dfa42f854d70f109da5862b8e79d45ffaa1226df",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "ab639214b4a03454e38a2fbe3c5bbb7146f3ad5afb4d43ef1b067319eb062c57",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1030,6 +1031,7 @@
       "supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql": "770bcacc1c1e69a84506a09213d972c654289362472060c5013686bc68875d78",
       "supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql": "12c9a0fa63baf902b949c2d6a529d7b1e5a83e320d68a7c4febcedc9cba559e6",
       "supabase/migrations/20261208180000_eo06_catalog_source_families.sql": "dfabd4850671e31347fd64e1f5875dda2d43f9d74a4e560426e91ee2ee80c64b",
+      "supabase/migrations/20261211080319_eo07a_meta_google_channel_intent.sql": "eebc368c0378fc8d49f4a4ac336ebaedccf18929a814ee5540505cfabfd6d270",
       "tests/a6-docs-01-text-integrity.test.js": "7fc1daa89371488ea5c1a74ed9eae65b0de5d6b4bfa08887dc5a62ffc3357d24",
       "tests/a6-docs-01-turkish-standardization.test.js": "004d8e93e79d0b0d9896c180e1fb4a7c34c7229fc6c88229ba16ded74f1f3a0a",
       "tests/a6-eo-07-funnel-visualization-reference.test.js": "9b049ced97ee895f82c44338b3c13389d4d4c99dbf998402a9963e009d496c0b",
@@ -1142,6 +1144,7 @@
       "tests/eo-06a-google-product-conversions.test.js": "dc67a72e3d129e9300fc156ff854c3e0da33a80b74447168b951fd72d174dd47",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
+      "tests/eo-07a-channel-intent.test.js": "509cefa1ebf420b07c0b1f0c5361013cfc2522906454a21242a3ec7c5f8e3a1a",
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
@@ -5043,6 +5046,47 @@
         "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration",
         "https://developers.google.com/google-ads/api/fields/v25/segments",
         "https://developers.facebook.com/docs/marketing-api/reference/ads-action-stats/"
+      ]
+    },
+    {
+      "id": "eo07a-meta-google-channel-intent-read-2026-12-11",
+      "date": "2026-12-11",
+      "owner_approval": {
+        "explicit": true,
+        "source": "The owner asked to connect the existing Meta and Google Channel Intent data before Klaviyo. On 11 December 2026 the owner answered \"Yerel migration ve taslak PR’ı onaylıyorum\" to adding only the three native counts to the private reader with the existing shop, account and role boundaries. The approval excludes live application and merge."
+      },
+      "rationale": "Read native Channel Add to Cart, Checkout and Purchase for Meta ads and Google Search, Shopping and PMax. Preserve nulls, observed zero and Conversions totals. Keep Product Views absent. Reuse the retained consumed Dataset, verified installation and selected account, existing grants and collection. No OAuth transitions, additional access, provider queries, or Shopify delivery.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "app/lib/reporting/channel-intent.server.js",
+        "app/lib/reporting/conversion-metrics.server.js",
+        "app/lib/reporting/google-conversions-request.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261211080319_eo07a_meta_google_channel_intent.sql",
+        "tests/eo-07a-channel-intent.test.js"
+      ],
+      "tests": [
+        "tests/eo-07a-channel-intent.test.js",
+        "Isolated PostgreSQL replay of the report read and existing Conversions assertions",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-11",
+      "official_sources": [
+        "https://supabase.com/docs/guides/database/functions#function-privileges",
+        "https://www.postgresql.org/docs/current/sql-createfunction.html"
       ]
     }
   ],

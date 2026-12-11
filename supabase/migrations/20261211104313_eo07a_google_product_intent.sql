@@ -218,20 +218,20 @@ begin
       and p.installation_generation=new.installation_generation and p.origin='google_ads'
       and p.capture_layer='native_response_projection'
       and exists (
-        select 1 from evidence.source_batches b
-        where b.id=p.batch_id and b.workspace_id=new.workspace_id and b.installation_id=new.installation_id
-          and b.installation_generation=new.installation_generation
-          and b.manifest->'googleDatasetRead'->>'reportPlan'='google-daily-product-intent-v2'
+        select 1 from evidence.source_batches intent_batch
+        where intent_batch.id=p.batch_id and intent_batch.workspace_id=new.workspace_id and intent_batch.installation_id=new.installation_id
+          and intent_batch.installation_generation=new.installation_generation
+          and intent_batch.manifest->'googleDatasetRead'->>'reportPlan'='google-daily-product-intent-v2'
           and (
-            b.source_state='complete' or (
-              coalesce(b.manifest->'googleDatasetRead'->>'packageCount','') ~ '^([2-9]|1[0-9]|20)$'
+            intent_batch.source_state='complete' or (
+              coalesce(intent_batch.manifest->'googleDatasetRead'->>'packageCount','') ~ '^([2-9]|1[0-9]|20)$'
               and (select count(*) from evidence.source_batches member
-                where member.workspace_id=b.workspace_id and member.installation_id=b.installation_id
-                  and member.installation_generation=b.installation_generation and member.attempt_id=b.attempt_id
-                  and member.authority=b.authority and member.storage_state='committed'
-                  and member.manifest->'googleDatasetRead'=b.manifest->'googleDatasetRead'
-                  and member.batch_ordinal < (b.manifest->'googleDatasetRead'->>'packageCount')::int)
-                = (b.manifest->'googleDatasetRead'->>'packageCount')::int
+                where member.workspace_id=intent_batch.workspace_id and member.installation_id=intent_batch.installation_id
+                  and member.installation_generation=intent_batch.installation_generation and member.attempt_id=intent_batch.attempt_id
+                  and member.authority=intent_batch.authority and member.storage_state='committed'
+                  and member.manifest->'googleDatasetRead'=intent_batch.manifest->'googleDatasetRead'
+                  and member.batch_ordinal < (intent_batch.manifest->'googleDatasetRead'->>'packageCount')::int)
+                = (intent_batch.manifest->'googleDatasetRead'->>'packageCount')::int
             )
           )
       )

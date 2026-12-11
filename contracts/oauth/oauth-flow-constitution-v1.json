@@ -6631,6 +6631,51 @@
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
       ]
+    },
+    {
+      "id": "eo07a-shopify-channel-purchases-development-proof-2026-12-11",
+      "date": "2026-12-11",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 11 December 2026 the owner reported activating the draft from #480, then approved \"İki sentetik prova olayını gönder\" for exactly two Channel events on the existing proof shop, under the isolated campaign EO-07-A Channel Purchases Proof. No real orders, release, or merge are authorized."
+      },
+      "rationale": "Verify the revised Channel Intent purchase measure in Shopify using two synthetic product rows attached to one Channel. Both events use the existing Channel analytics handle. The installation command runs only the reviewed proof sender and always exits with status 78 before a serving build. Stop on the first missing or ambiguous receipt.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_build_only_job_one_app_event_client_credentials_request_two_synthetic_channel_events_to_shop_75618484313",
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ],
+      "evidence_paths": [
+        "docs/evidence/eo07a-shopify-channel-purchases-proof/send-channel-purchases-proof.mjs",
+        "docs/evidence/eo07a-shopify-channel-purchases-proof/channel-intent-proof.shopifyql",
+        "docs/evidence/eo07a-shopify-channel-purchases-proof/channel-conversions-proof.shopifyql"
+      ],
+      "tests": [
+        "isolated fixture assertions for two distinct events and exact counts",
+        "OAuth constitution guard",
+        "Raw source constitution guard",
+        "Shopify HTTP 202 receipts"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "shopify_development_rendering",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "official_checked_at": "2026-12-11",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events/send-events",
+        "https://shopify.dev/docs/api/app-events/latest/creating-events",
+        "https://vercel.com/docs/rest-api/deployments/create-a-new-deployment"
+      ]
     }
   ],
   "coverage": {

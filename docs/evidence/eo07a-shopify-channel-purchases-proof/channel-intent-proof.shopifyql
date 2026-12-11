@@ -1,0 +1,10 @@
+FROM app_events
+SHOW event."adstable-1".channel_conversions_usd.platform,
+  event."adstable-1".channel_conversions_usd.campaign,
+  event."adstable-1".channel_conversions_usd.channel,
+  event."adstable-1".channel_conversions_usd.checkout AS checkout,
+  event."adstable-1".channel_conversions_usd.intent_purchases AS purchases,
+  purchases / checkout * 100 AS "Checkout-to-Purchase Rate"
+WHERE event."adstable-1".channel_conversions_usd.campaign = 'EO-07-A Channel Purchases Proof'
+GROUP BY event."adstable-1".channel_conversions_usd.platform, event."adstable-1".channel_conversions_usd.campaign, event."adstable-1".channel_conversions_usd.channel
+SINCE 2026-12-10 UNTIL 2026-12-10

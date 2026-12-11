@@ -52,6 +52,7 @@ export const KLAVIYO_SOURCE_RPC=Object.freeze([
   "evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)"
  ]
 ].map(Object.freeze));
+export const KLAVIYO_CHANNEL_INTENT_READY_SQL = "select pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') = 'klaviyo-channel-intent-v1' as enabled";
 const queries=new Map(KLAVIYO_SOURCE_RPC.map(([sql])=>[sql,Math.max(...[...sql.matchAll(/\$(\d+)/g)].map(x=>Number(x[1])))]));
 const receiptQueries=new Set(KLAVIYO_SOURCE_RPC.filter(([,name])=>name==="evidence.read_source_receipt(jsonb,uuid,integer)").map(([sql])=>sql));
 const signatures=Object.freeze([...new Set(KLAVIYO_SOURCE_RPC.map(x=>x[1]))]);
@@ -91,6 +92,7 @@ export function createKlaviyoSourcePostgresClient({environment,poolFactory=confi
  if(typeof inspectionOnly!=="boolean"||typeof datasetMode!=="boolean"||typeof poolFactory!=="function")throw failure();
  const rpc=KLAVIYO_SOURCE_RPC;
  const allowedQueries=datasetMode?new Map(rpc.map(([sql])=>[sql,Math.max(...[...sql.matchAll(/\$(\d+)/g)].map(x=>Number(x[1])))])):queries;
+ if(datasetMode)allowedQueries.set(KLAVIYO_CHANNEL_INTENT_READY_SQL,0);
  const requiredSignatures=datasetMode?[...new Set(rpc.map(x=>x[1]))]:signatures;
  const c=readKlaviyoSourceDatabaseConfig(environment);let pool;
  try{pool=poolFactory({connectionString:c.connectionString,ssl:c.ssl,max:1,query_timeout:c.timeoutMs,

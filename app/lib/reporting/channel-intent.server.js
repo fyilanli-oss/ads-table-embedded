@@ -25,14 +25,16 @@ export function projectChannelIntent(platform, facts) {
     channels.get(JSON.stringify(identity)).channelLabel ??= row.channel_name ?? null;
   }
 
-  return {status: channels.size ? "available" : "no_data", rows: [...channels.values()].map(row => ({
+  const rows = [...channels.values()].map(row => ({
     ...row,
     productViews: null,
     viewToCartRate: null,
     cartToCheckoutRate: reportRatio(row.checkout, row.addToCart),
     checkoutToPurchaseRate: reportRatio(row.purchase, row.checkout),
     viewToPurchaseRate: null,
-  }))};
+    ...(platform === "klaviyo" ? {coverage: [row.addToCart, row.checkout, row.purchase].includes(null) ? "partial" : "complete"} : {}),
+  }));
+  return {status: !rows.length ? "no_data" : rows.some(row => row.coverage === "partial") ? "partial" : "available", rows};
 }
 
 const googleCatalogChannels = new Map([["SHOPPING", "ad_group"], ["PERFORMANCE_MAX", "asset_group"]]);

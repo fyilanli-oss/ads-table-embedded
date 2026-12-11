@@ -4,6 +4,7 @@ import {projectChannelIntent, projectGoogleIntent} from "../app/lib/reporting/ch
 
 import {prepareDatasetWrite} from "../app/lib/database/dataset-storage.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
+import {projectStoredKlaviyoDataset} from "../app/lib/providers/stored-klaviyo-dataset.server.js";
 import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-projection.server.js";
 import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
 
@@ -116,4 +117,25 @@ test("Google Product Intent survives a complete multipart capture and stops on a
   const {product} = projectGoogleIntent([{table_name: "cpd_product_performance_facts", ...row, intent_counts: row.metric_extensions}]);
   assert.deepEqual(product.rows.map(row => [row.addToCart,row.checkout,row.purchase]), [["2.5","1","0"]]);
   await assert.rejects(() => readStoredDatasetSources({...fixture, batches: fixture.batches.slice(0,-1)}), /PACKAGE_INCOMPLETE/);
+});
+
+test("Klaviyo Channel Intent reads Message counts from Dataset, including historical Purchase-only rows", async () => {
+  for (const purchaseOnly of [false,true]) {
+    const fixture = await datasetSourceBindingFixture("klaviyo", {klaviyoDailyPurchaseOnly:purchaseOnly});
+    const {rows} = projectStoredKlaviyoDataset(await readStoredDatasetSources(fixture));
+    const {row:message} = rows.find(row=>row.table==="pd_facts");
+    const fact = {...message, table_name:"channel_intent", campaign_type:message.root_entity_type,
+      channel_id:message.entity_id, channel_type:message.entity_type, channel_name:message.entity_name};
+    const channel = projectChannelIntent("klaviyo",[fact]);
+    const [intent] = channel.rows;
+    assert.equal(intent.channelType,"campaign_message");
+    assert.equal(intent.purchase,"2.5");
+    assert.equal(intent.productViews,null);
+    assert.deepEqual([intent.addToCart,intent.checkout,intent.cartToCheckoutRate,intent.checkoutToPurchaseRate],
+      purchaseOnly ? [null,null,null,null] : ["2.5","2.5","1","1"]);
+    assert.equal(channel.status,purchaseOnly?"partial":"available");
+  }
+  const {rows} = projectChannelIntent("klaviyo",[channel({campaign_type:"flow",channel_type:"flow_message",
+    add_to_cart:"4",checkout:"2",purchase:"1"})]);
+  assert.equal(rows[0].checkoutToPurchaseRate,"0.5");
 });

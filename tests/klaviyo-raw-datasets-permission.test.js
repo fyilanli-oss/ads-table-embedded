@@ -42,7 +42,7 @@ test("Klaviyo first failure stops with unknown counts and no replay: "+mode,asyn
   if(mode==="wrong_date"&&u.pathname==="/api/events")return Response.json({data:[{type:"event",id:"e",attributes:{datetime:"2000-01-01",event_properties:{}},relationships:{metric:{data:{type:"metric",id:"metric3"}}}}],links:{next:null}});
  };
  x.hooks.source=(sql,args)=>{
-  if(sql.includes("commit_klaviyo_dataset_source")){commits++;if(mode==="lost_write"&&commits===2)throw Error("SECRET");}
+  if(sql.startsWith("select evidence.commit_klaviyo_dataset_source(")){commits++;if(mode==="lost_write"&&commits===2)throw Error("SECRET");}
   if(x.writes.length===2&&sql.startsWith("select evidence.read_source_receipt(")&&mode==="lost_receipt")return {rows:[{result:{status:"unknown"}}]};
   if(x.writes.length===2&&sql.startsWith("select evidence.read_source_pages(")){
    if(mode==="tampered_page")x.writes[1].pages[0].ciphertext="00";
@@ -194,4 +194,66 @@ test("cursor rebuild retains fixed request and stores all metric pages without c
  const r=await createKlaviyoRawCaptureExecution(x.options).run();assert.equal(r.status,"stored",JSON.stringify(r));assert.equal(n,2);
  const w=x.writes[0],cipher=createConfiguredSourceEvidenceCipher(x.environment);assert.equal(w.pages.filter(p=>p.family==="klaviyo_metrics").length,2);
  for(const p of w.pages)assert.doesNotMatch(JSON.stringify(cipher.open({owner:w.owner,attemptId:w.attemptId,ordinal:0,page:p})),/opaque|page%5Bcursor%5D/);
+});
+
+test("Klaviyo Intent uses both paced endpoints and closes a complete synthetic capture within 90 seconds", async () => {
+  const x = klaviyoRawDatasetsFixture({intentReady:true});
+  const started = x.options.now(), calls = [];
+  x.hooks.fetch = (url, init) => {
+    if (url.pathname.includes("values-reports")) {
+      calls.push({path:url.pathname, metric:JSON.parse(init.body).data.attributes.conversion_metric_id, at:x.options.now()-started});
+    }
+  };
+  const result = await createKlaviyoRawCaptureExecution(x.options).run();
+  assert.equal(result.status, "stored", JSON.stringify(result));
+  assert.equal(result.jobPaused,true);
+  assert.deepEqual(calls.map(call => call.metric), ["metric0","metric0","metric1","metric1","metric2","metric2"]);
+  for (const kind of ["campaign","flow"]) {
+    const times = calls.filter(call=>call.path.includes(kind)).map(call=>call.at);
+    assert.deepEqual(times.slice(1).map((time,index)=>time-times[index]), [31_000,31_000]);
+  }
+  assert.ok(x.options.now()-started >= 62_000 && x.options.now()-started < 90_000);
+  assert.equal(x.writes[1].read.coverage.length,6);
+});
+
+test("Klaviyo keeps Purchase and the available Intent metric when the other metric is absent", async () => {
+  const x=klaviyoRawDatasetsFixture({intentReady:true});
+  x.hooks.fetch=url=>url.pathname==="/api/metrics"?metrics(["Placed Order","Added to Cart","Ordered Product"]):undefined;
+  const result=await createKlaviyoRawCaptureExecution(x.options).run();
+  assert.equal(result.status,"stored",JSON.stringify(result));
+  assert.deepEqual(x.writes[1].read.coverage.map(({family})=>family),[
+    "campaign:Placed Order","flow:Placed Order","campaign:Added to Cart","flow:Added to Cart",
+  ]);
+});
+
+test("Klaviyo daily Intent cannot dispatch another report beyond the 90-second limit", async () => {
+  const x=klaviyoRawDatasetsFixture({intentReady:true});
+  const times=[],started=x.options.now();
+  x.hooks.fetch=url=>{
+    if(!url.pathname.includes("values-reports"))return;
+    times.push(x.options.now()-started);
+    if(times.length===1)return Response.json({
+      data:{type:"campaign-values-report",attributes:{results:[]}},
+      links:{next:"https://a.klaviyo.com/api/campaign-values-reports?page_cursor=next"},
+    });
+  };
+  const result=await createKlaviyoRawCaptureExecution(x.options).run();
+  assert.equal(result.reason,"read_deadline_exceeded",JSON.stringify(result));
+  assert.equal(result.empty,null);
+  assert.ok(times.length<6&&times.every(t=>t<90_000));
+  assert.equal(x.writes.some(({read})=>read.dataset==="account_performance"),false);
+});
+
+test("Klaviyo Intent does not retry the first throttled report or commit a partial reporting snapshot", async () => {
+  const x=klaviyoRawDatasetsFixture({intentReady:true});
+  const sent=[];
+  x.hooks.fetch=(url,init)=>{
+    if(!url.pathname.includes("values-reports"))return;
+    sent.push(JSON.parse(init.body).data.attributes.conversion_metric_id);
+    if(sent.length===3)return Response.json({errors:[{code:"throttled"}]}, {status:429,headers:{"retry-after":"31"}});
+  };
+  const result=await createKlaviyoRawCaptureExecution(x.options).run();
+  assert.equal(result.reason,"provider_throttled");
+  assert.deepEqual(sent,["metric0","metric0","metric1"]);
+  assert.deepEqual(x.writes.map(({read})=>read.dataset),["configuration"]);
 });

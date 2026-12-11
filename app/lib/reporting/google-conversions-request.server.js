@@ -17,7 +17,7 @@ function combinedFacts(data) {
   const googleIntent = projectGoogleIntent(data.google_ads ?? null);
   if (Object.hasOwn(data, "google_ads")) channelIntent.google_ads = googleIntent.channel;
   for (const [provider, facts] of Object.entries(data)) {
-    if (provider === "meta") channelIntent[provider] = projectChannelIntent(provider, facts);
+    if (provider === "meta" || provider === "klaviyo") channelIntent[provider] = projectChannelIntent(provider, facts);
     if (facts === null) {
       providers[provider] = "unavailable";
       continue;

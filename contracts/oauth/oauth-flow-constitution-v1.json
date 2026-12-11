@@ -6631,6 +6631,50 @@
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
       ]
+    },
+    {
+      "id": "eo07a-shopify-meta-product-intent-development-proof-2026-12-11",
+      "date": "2026-12-11",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 11 December 2026 the owner approved the two Product Intent proof events, then explicitly answered \"Tek seferlik belirteç ve iki Development olayını onaylıyorum\" to one client credentials token and exactly two synthetic Product events in the existing Development proof store using the prior Vercel build-only route."
+      },
+      "rationale": "Verify the four Meta Product Intent metrics on the existing Product event with one populated product and one control in the same ad. Run only the reviewed proof sender, stop on the first ambiguous or unsuccessful receipt, and abort the build before any serving artifact.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_build_only_job_one_app_event_client_credentials_request_two_synthetic_product_events_to_shop_75618484313",
+      "evidence_paths": [
+        "docs/evidence/eo07a-shopify-meta-product-intent-proof/send-product-intent-proof.mjs",
+        "docs/evidence/eo07a-shopify-meta-product-intent-proof/product-intent-proof.shopifyql"
+      ],
+      "tests": [
+        "two Product payloads under the isolated campaign with exact counts and distinct idempotency keys",
+        "OAuth constitution guard",
+        "Raw source constitution guard",
+        "Shopify HTTP 202 receipts"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "shopify_development_rendering",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "official_checked_at": "2026-12-11",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events",
+        "https://shopify.dev/docs/api/app-events/latest/creating-events",
+        "https://vercel.com/docs/rest-api/deployments/create-a-new-deployment"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
     }
   ],
   "coverage": {

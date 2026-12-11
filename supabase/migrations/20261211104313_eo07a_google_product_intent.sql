@@ -87,6 +87,9 @@ begin
 end $fn$;
 
 
+comment on function evidence.commit_google_dataset_source(jsonb,uuid,integer,jsonb,jsonb)
+  is 'google-daily-product-intent-v2';
+
 create or replace function analytics.validate_dataset_fact() returns trigger
 language plpgsql security definer set search_path='' as $fn$
 declare j jsonb:=to_jsonb(new); b evidence.source_batches%rowtype; o jsonb; ref jsonb; m identity.product_identity_mappings%rowtype;

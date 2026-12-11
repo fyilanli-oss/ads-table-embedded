@@ -1,12 +1,12 @@
 import {randomUUID} from "node:crypto";
-import {buildGoogleProductIntentQueries,GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_INTENT_PLAN,buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY,buildGoogleReportingQueries,GOOGLE_REPORTING_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES} from "../providers/google-reporting.server.js";
+import {buildGoogleProductIntentQueries,GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_INTENT_PLAN,buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY,buildGoogleReportingQueries,GOOGLE_REPORTING_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../providers/google-reporting.server.js";
 import {createGoogleAdsRestClient} from "../providers/google-ads-rest.server.js";
 import {GOOGLE_MERCHANT_LINK_QUERY} from "../providers/google-merchant-account-link.server.js";
 import {readMerchantProductSourceSnapshot,takeMerchantSourcePages} from "../providers/google-product-identity-reader.server.js";
 import {parseGoogleRawJson,projectGoogleRawPage,googleRawScalar} from "../providers/google-raw-projection.server.js";
 import {createIdentityRuntimeAuthorityLoader} from "../providers/identity-runtime-authority.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../database/source-evidence-config.server.js";
-import {createGoogleSourcePostgresClient} from "../database/google-source-postgres.server.js";
+import {createGoogleSourcePostgresClient,GOOGLE_PRODUCT_INTENT_READY_SQL} from "../database/google-source-postgres.server.js";
 import {createRefreshWorkRepository} from "../database/refresh-work-repository.server.js";
 import {createSharedQuotaRepository} from "../database/shared-quota-repository.server.js";
 import {storeGoogleRawDataset} from "../database/google-dataset-source-store.server.js";
@@ -40,6 +40,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
   let bytes=0,requests=0,totalRows=0,writeSent=false,writeKnown=false,activeDataset=null,httpFailure=null;
   try{return await runIdentityReadDeadline({signal,timeoutMs:l.maxElapsedMs,run:async child=>{
    const started=now();
+   const intentEnabled=dailyReport&&(await database.query(GOOGLE_PRODUCT_INTENT_READY_SQL)).rows?.[0]?.enabled===true;
    const check=()=>{if(child.aborted)fail("stopped");};
    const transport=createRefreshGoogleRawTransport({workStore,quotaStore,...scope,now,fetchFn:async(url,init)=>{
     check();if(++requests>l.maxRequests)fail("request_limit");
@@ -77,7 +78,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
    }});
    const save=async(dataset,pages,complete,reason=null)=>{
     await guard();const recordCount=pages.reduce((n,p)=>n+(p.records?.length??0),0);
-    const reportPlan=dailyReport&&dataset==="product_performance"?{reportPlan:GOOGLE_DAILY_PRODUCT_INTENT_PLAN}:{};
+    const reportPlan=dailyReport&&dataset==="product_performance"?{reportPlan:intentEnabled?GOOGLE_DAILY_PRODUCT_INTENT_PLAN:GOOGLE_DAILY_PRODUCT_REPORT_PLAN}:{};
     writeSent=true;writeKnown=false;
     const receipt=await storeGoogleRawDataset({database,owner,attemptId:randomUUID(),dataset,pages,complete,cipher,policy:c.sourcePolicy,limits:c.storageLimits,now:new Date(now()).toISOString(),guard,onSending:()=>{writeKnown=false;},onCommitted:()=>{writeKnown=true;},
      read:{...reportPlan,jobId:scope.claim.id,fence:String(scope.claim.fence),window:scope.window,observedAt:scope.entitlementReceipt.observedAt,
@@ -86,7 +87,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
     datasets[dataset]={status:complete?"stored":"unavailable",reason,recordCount:complete?recordCount:null,empty:complete?recordCount===0:null,...receipt};
    };
    for(const dataset of ["account_performance","product_performance"]){activeDataset=dataset;writeSent=false;writeKnown=false;const pages=[];
-    const baseFamilies=dailyReport&&dataset==="product_performance"?[...GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES,...GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES]:GOOGLE_RAW_DATASETS[dataset];
+    const baseFamilies=dailyReport&&dataset==="product_performance"?[...GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES,...(intentEnabled?GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES:[])]:GOOGLE_RAW_DATASETS[dataset];
     const families=collectCatalogUsage===true&&dataset==="account_performance"?[...baseFamilies,GOOGLE_CATALOG_USAGE_FAMILY]:baseFamilies;
     for(const family of families){let cursor=null,queryRows=0,expectedTotal=null;const seen=new Set();
      for(let n=0;;n++){

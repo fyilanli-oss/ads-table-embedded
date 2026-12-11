@@ -1308,7 +1308,7 @@
       "app/lib/database/google-dataset-source-store.server.js": "255d13f9e40197a80cc9b8341283e6cc17c1e9e528d25697f6c55e460debacb6",
       "app/lib/database/google-pmax-history.server.js": "d880bab9f8bf60ffec3e8e5e9a4546bb78cfbf1ed43a66611dc2d1994a7aba7c",
       "app/lib/database/google-report-product-registration.server.js": "920a270a3dd4a4ec159356fa14b7f8c4d5b0c630c6566d1109297b997cad80a9",
-      "app/lib/database/google-source-postgres.server.js": "2fcc8493452ab5641594e0d9e282b739f8fa1100dc53284b8d5dc2c7aa7cbe37",
+      "app/lib/database/google-source-postgres.server.js": "651a702909566e90bb37b99954ffadc8c877eafd80673cf6b283255bfcf96420",
       "app/lib/database/identity-authority-repository.server.js": "a4d157e77dde93c26e2fb28c915f1c5a92fc3ebf11ccc59ca649dca2df032f0c",
       "app/lib/database/klaviyo-dataset-source-store.server.js": "05f2c72c37822ddcf8b91223f43b5e5e875b7b45985cb3a694a1ee5c0516b83c",
       "app/lib/database/klaviyo-raw-coordinator-postgres.server.js": "e16cbf3c5d0570706d60577f5d1c39683b4e83a7229b5bff5d7af925f8362344",
@@ -1469,7 +1469,7 @@
       "app/lib/refresh/google-private-request.server.js": "7b0478039ba92f5edf5c885ff73f7d8c47b68372114f1b095b4454cc11bf4dfd",
       "app/lib/refresh/google-quota-observation.server.js": "9eb32e1a3139ee0308e3cf5f47978f680bda37685321f6bdd81b26975e424f2a",
       "app/lib/refresh/google-raw-dataset-plan.server.js": "a29082b72a0879d46a46406c00802b920a22c12b7925ff2156ebcb0d924a20f5",
-      "app/lib/refresh/google-raw-datasets.server.js": "8e35e4ebbb147b32f1cda0292aab79a192befd83f4d8ce239a0a9a182c9198cc",
+      "app/lib/refresh/google-raw-datasets.server.js": "0c03e487ef0461f334d699a00ace335fb779aff8f724f4a659e4942417b6c794",
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
@@ -1731,7 +1731,7 @@
       "supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql": "12c9a0fa63baf902b949c2d6a529d7b1e5a83e320d68a7c4febcedc9cba559e6",
       "supabase/migrations/20261208180000_eo06_catalog_source_families.sql": "dfabd4850671e31347fd64e1f5875dda2d43f9d74a4e560426e91ee2ee80c64b",
       "supabase/migrations/20261211080319_eo07a_meta_google_channel_intent.sql": "eebc368c0378fc8d49f4a4ac336ebaedccf18929a814ee5540505cfabfd6d270",
-      "supabase/migrations/20261211104313_eo07a_google_product_intent.sql": "d9fd84bb7012ccf68ab7ae94c3ef438d850dd2ac8c694dc6ac570447aa2698f9",
+      "supabase/migrations/20261211104313_eo07a_google_product_intent.sql": "fe536eee52e1ce6d57047ef835a0a1835f2c7ccedbcf25a13795d7db671c2f7b",
       "tests/a6-docs-01-turkish-standardization.test.js": "004d8e93e79d0b0d9896c180e1fb4a7c34c7229fc6c88229ba16ded74f1f3a0a",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "c7808cc3e98c70289e37bcf16645e4478f3b6afcfa11028f2705e395fd8507d2",
@@ -6641,7 +6641,7 @@
         "explicit": true,
         "source": "The owner asked to connect the existing Meta and Google Channel Intent data before Klaviyo. On 11 December 2026 the owner answered \"Yerel migration ve taslak PR’ı onaylıyorum\" to adding only the three native counts to the private reader with the existing shop, account and role boundaries. The approval excludes live application and merge. Following the proposal to connect Google Shopping and PMax Intent from query through raw storage, Dataset and report with local tests, the owner replied \"Tamam onaylıyorum\". No native request, live application, Shopify send, publication or merge is permitted."
       },
-      "rationale": "Read native Channel Add to Cart, Checkout and Purchase for Meta ads and Google Search, Shopping and PMax. Preserve nulls, observed zero and Conversions totals. Keep Product Views absent. Reuse the retained consumed Dataset, verified installation and selected account, existing grants and collection. No OAuth transitions, additional access, provider queries, or Shopify delivery. Retain existing credentials and authority. Register the bounded daily Google Intent queries, their versioned proof and isolated database replay.",
+      "rationale": "Read native Channel Add to Cart, Checkout and Purchase for Meta ads and Google Search, Shopping and PMax. Preserve nulls, observed zero and Conversions totals. Keep Product Views absent. Reuse the retained consumed Dataset, verified installation and selected account, existing grants and collection. No OAuth transitions, additional access, provider queries, or Shopify delivery. Retain existing credentials and authority. Register the bounded daily Google Intent queries, their versioned proof and isolated database replay. Use an exact read-only database capability check inside the existing source role before switching daily capture to v2. Keep the existing plan on older schemas.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -6653,6 +6653,7 @@
       "changed_paths": [
         "app/lib/database/dataset-reconciliation.server.js",
         "app/lib/database/dataset-storage.server.js",
+        "app/lib/database/google-source-postgres.server.js",
         "app/lib/database/source-evidence-store.server.js",
         "app/lib/providers/google-reporting.server.d.ts",
         "app/lib/providers/google-reporting.server.js",

@@ -1288,6 +1288,16 @@
       "live_apply_authorized": false
     },
     {
+      "version": "20261211083031",
+      "name": "eo07a_meta_product_intent",
+      "file": "supabase/migrations/20261211083031_eo07a_meta_product_intent.sql",
+      "created_with": "supabase@3.5.0 migration new eo07a_meta_product_intent",
+      "repository_sql_sha256": "c78415a17e559961f9a9772a118b19fc7a613c38b989deb3e2e8eff249623faa",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
       "version": "20261211104313",
       "name": "eo07a_google_product_intent",
       "file": "supabase/migrations/20261211104313_eo07a_google_product_intent.sql",

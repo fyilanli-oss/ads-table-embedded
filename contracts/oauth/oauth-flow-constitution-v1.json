@@ -1301,7 +1301,7 @@
       "app/lib/database/dataset-source-binding.server.js": "755b72bb1204467530b49a6ba604157bf3fb33053b12a1cd55ecbcba3f8ee3e9",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "22039da5a8f93c919ff0f0121d357144392c16918b04a0df78ebe20443493866",
+      "app/lib/database/dataset-storage.server.js": "76bb3163c685dd60876ab377d56803419850aad188d78e07de94aba1bd384912",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
@@ -1451,7 +1451,7 @@
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
       "app/lib/providers/stored-dataset-projection.server.js": "7b32a78af2d62be016fb6915c633248ccf06c904787ab25d6d1292d1857623ab",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "9966f1b329f9a73cc900fad92aa893cbd4b5e5af4d363564f2862cc520eee244",
-      "app/lib/providers/stored-meta-dataset.server.js": "8c5f46170ecd63165eed3c909c043d07f8ef19266fedd74680b12235f571fe03",
+      "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
       "app/lib/refresh/dataset-bootstrap.server.js": "0422579ac101e77df174660aa74fd7c40574f986e62127f44a3c279580ce62df",
@@ -1731,6 +1731,7 @@
       "supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql": "12c9a0fa63baf902b949c2d6a529d7b1e5a83e320d68a7c4febcedc9cba559e6",
       "supabase/migrations/20261208180000_eo06_catalog_source_families.sql": "dfabd4850671e31347fd64e1f5875dda2d43f9d74a4e560426e91ee2ee80c64b",
       "supabase/migrations/20261211080319_eo07a_meta_google_channel_intent.sql": "eebc368c0378fc8d49f4a4ac336ebaedccf18929a814ee5540505cfabfd6d270",
+      "supabase/migrations/20261211083031_eo07a_meta_product_intent.sql": "18d18e71b2f0a2eab94b2d9600b1b0f7863cf38b31a746f34de7907342ab2419",
       "supabase/migrations/20261211104313_eo07a_google_product_intent.sql": "9ebd133384d23e5c2d3e64a62b5fecdfca75be9c9a75c8798eb7edd88b730c07",
       "supabase/migrations/20261211113313_eo07a_klaviyo_channel_intent.sql": "71cdb6800115a11a83617ca2342ab09fd365099d6bbc7e28606d4f4dfc832e76",
       "tests/a6-docs-01-turkish-standardization.test.js": "004d8e93e79d0b0d9896c180e1fb4a7c34c7229fc6c88229ba16ded74f1f3a0a",
@@ -6640,9 +6641,9 @@
       "date": "2026-12-11",
       "owner_approval": {
         "explicit": true,
-        "source": "The owner asked to connect the existing Meta and Google Channel Intent data before Klaviyo. On 11 December 2026 the owner answered \"Yerel migration ve taslak PR’ı onaylıyorum\" to adding only the three native counts to the private reader with the existing shop, account and role boundaries. The approval excludes live application and merge. Following the proposal to connect Google Shopping and PMax Intent from query through raw storage, Dataset and report with local tests, the owner replied \"Tamam onaylıyorum\". No native request, live application, Shopify send, publication or merge is permitted. On 11 December 2026 the owner replied \"Tamam onaylıyorum Codex\" after approving the exact Klaviyo daily raw capture and Channel Intent mapping with local throttling, missing data and 90-second tests. Existing Purchase, scopes and report events are reused. Live provider calls, DB application, Shopify delivery, publication and merge are outside scope. The owner replied \"onaylıyorum\" to the specific F01 probe correction that matches only the Klaviyo write RPC and reruns the same checks."
+        "source": "The owner asked to connect the existing Meta and Google Channel Intent data before Klaviyo. On 11 December 2026 the owner answered \"Yerel migration ve taslak PR’ı onaylıyorum\" to adding only the three native counts to the private reader with the existing shop, account and role boundaries. The approval excludes live application and merge. Following the proposal to connect Google Shopping and PMax Intent from query through raw storage, Dataset and report with local tests, the owner replied \"Tamam onaylıyorum\". No native request, live application, Shopify send, publication or merge is permitted. On 11 December 2026 the owner replied \"Tamam onaylıyorum Codex\" after approving the exact Klaviyo daily raw capture and Channel Intent mapping with local throttling, missing data and 90-second tests. Existing Purchase, scopes and report events are reused. Live provider calls, DB application, Shopify delivery, publication and merge are outside scope. The owner replied \"onaylıyorum\" to the specific F01 probe correction that matches only the Klaviyo write RPC and reruns the same checks. The owner replied \"Tamam onaylıyorum devam edelim\" on 11 December 2026 to resolving the #477, #478 and #479 conflicts and verifying the integrated Intent path. Live application, transmission, release and merge remain outside the scope."
       },
-      "rationale": "Read native Channel Add to Cart, Checkout and Purchase for Meta ads and Google Search, Shopping and PMax. Preserve nulls, observed zero and Conversions totals. Keep Product Views absent. Reuse the retained consumed Dataset, verified installation and selected account, existing grants and collection. No OAuth transitions, additional access, provider queries, or Shopify delivery. Retain existing credentials and authority. Register the bounded daily Google Intent queries, their versioned proof and isolated database replay. Use an exact read-only database capability check inside the existing source role before switching daily capture to v2. Keep the existing plan on older schemas. Rehearse the two documented additional requests and a fractional PMax Intent fact in the existing isolated refresh probe. Keep native Intent counts from fully assembled encrypted packages while retaining their original physical completeness flags. Reject count extensions without the complete authorized package group. For Klaviyo, retain the original Placed Order report family, include each configured optional Shopify funnel metric on both paced Campaign and Flow endpoints after the local migration is installed, and accept existing purchase-only coverage. Use one bounded admission and no retry after a provider failure. Preserve Message grain and incomplete counts in the private Channel Intent read. Match the exact Klaviyo write SQL in the first-day proof so read-only capability discovery cannot advance the write counter.",
+      "rationale": "Read native Channel Add to Cart, Checkout and Purchase for Meta ads and Google Search, Shopping and PMax. Preserve nulls, observed zero and Conversions totals. Keep Product Views absent. Reuse the retained consumed Dataset, verified installation and selected account, existing grants and collection. No OAuth transitions, additional access, provider queries, or Shopify delivery. Retain existing credentials and authority. Register the bounded daily Google Intent queries, their versioned proof and isolated database replay. Use an exact read-only database capability check inside the existing source role before switching daily capture to v2. Keep the existing plan on older schemas. Rehearse the two documented additional requests and a fractional PMax Intent fact in the existing isolated refresh probe. Keep native Intent counts from fully assembled encrypted packages while retaining their original physical completeness flags. Reject count extensions without the complete authorized package group. For Klaviyo, retain the original Placed Order report family, include each configured optional Shopify funnel metric on both paced Campaign and Flow endpoints after the local migration is installed, and accept existing purchase-only coverage. Use one bounded admission and no retry after a provider failure. Preserve Message grain and incomplete counts in the private Channel Intent read. Match the exact Klaviyo write SQL in the first-day proof so read-only capability discovery cannot advance the write counter. Integrate the previously approved Meta Product Intent and Shopify draft into the existing Intent candidate while retaining Google Product and Klaviyo Channel. Reuse the two product extension registrations, scoped reader, and source-specific Channel aggregation.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -6660,11 +6661,13 @@
         "app/lib/providers/google-reporting.server.d.ts",
         "app/lib/providers/google-reporting.server.js",
         "app/lib/providers/stored-dataset-projection.server.js",
+        "app/lib/providers/stored-meta-dataset.server.js",
         "app/lib/refresh/google-raw-datasets.server.js",
         "app/lib/refresh/klaviyo-raw-collection.server.js",
         "app/lib/refresh/klaviyo-raw-datasets.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261211080319_eo07a_meta_google_channel_intent.sql",
+        "supabase/migrations/20261211083031_eo07a_meta_product_intent.sql",
         "supabase/migrations/20261211104313_eo07a_google_product_intent.sql",
         "supabase/migrations/20261211113313_eo07a_klaviyo_channel_intent.sql",
         "tests/klaviyo-raw-datasets-permission.test.js",
@@ -6678,7 +6681,8 @@
         "tests/google-daily-timing-probe.test.js",
         "tests/klaviyo-raw-datasets-permission.test.js",
         "Isolated PostgreSQL execution of the scoped Klaviyo Channel read",
-        "F01 Klaviyo first-day SQL replay"
+        "F01 Klaviyo first-day SQL replay",
+        "Scoped combined Meta, Google and Klaviyo report to Shopify draft integration"
       ],
       "acceptance_required": [
         "required_CI",

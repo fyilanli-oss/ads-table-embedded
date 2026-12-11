@@ -1,5 +1,5 @@
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
-import {reportCpc, reportRoas} from "./conversion-metrics.server.js";
+import {channelIdentity, reportCpc, reportRoas} from "./conversion-metrics.server.js";
 
 export const conversionsEventHandles = Object.freeze({
   product: "adstable-1.product_conversions_usd",
@@ -7,6 +7,18 @@ export const conversionsEventHandles = Object.freeze({
 });
 
 const platformLabels = Object.freeze({google_ads: "Google Ads", meta: "Meta", klaviyo: "Klaviyo"});
+const channelIntentFields = Object.freeze({
+  productViews: "product_view_count",
+  addToCart: "add_to_cart_count",
+  checkout: "checkout_count",
+  purchase: "intent_purchase_count",
+});
+const productIntentFields = Object.freeze({
+  productViews: "product_view_count",
+  addToCart: "add_to_cart_count",
+  checkout: "checkout_count",
+  purchase: "purchase_count",
+});
 
 function reportLabel(value) {
   const label = value ?? "Unknown";
@@ -80,20 +92,93 @@ function reportRow(row, grain, {productNames, channelNames}, channelPurchase) {
   };
 }
 
+function observedIntentCounts(row, fields) {
+  return Object.fromEntries(Object.entries(fields).flatMap(([metric, attribute]) => {
+    const count = reportNumber(row[metric], attribute);
+    return count === undefined ? [] : [[metric, count]];
+  }));
+}
+
+function intentEventAttributes(counts, fields) {
+  return Object.fromEntries(Object.entries(counts ?? {}).map(([metric, count]) => [fields[metric], count]));
+}
+
+function channelIntentIdentity(row) {
+  const identity = channelIdentity(row);
+  // Meta uses CATALOG for some Conversions rows. It is a report label, not a native ID.
+  if (identity.platform === "meta") delete identity.campaignType;
+  return identity;
+}
+
+function productIntentIdentity(row) {
+  const identity = channelIntentIdentity(row);
+  if (row.platform === "google_ads") {
+    const {merchantId, feedLabel, language} = row;
+    return {...identity, productId: row.productId, merchantId, feedLabel, language: language ?? null};
+  }
+  // Meta Product Intent supplies counts without a currency. The draft itself is USD-only.
+  delete identity.currency;
+  return {...identity, productId: row.productId};
+}
+
 /** Prepare draft event attributes from the existing summarized Conversions output.
  * The caller supplies verified display names keyed in the source scope, when present.
  */
 export function projectShopifyConversionsDraft(summary, {productNames = new Map(), channelNames = new Map()} = {}) {
   const labels = {productNames, channelNames};
-  const product = summary.product.map(row => reportRow(row, "product", labels));
+  const productIntent = new Map();
+  for (const row of [...(summary.metaProductIntent?.rows ?? []), ...(summary.googleProductIntent?.rows ?? [])]) {
+    const counts = observedIntentCounts(row, productIntentFields);
+    if (!Object.keys(counts).length) continue;
+    const key = JSON.stringify(productIntentIdentity(row));
+    if (productIntent.has(key)) throw new TypeError("SHOPIFY_PRODUCT_INTENT_DUPLICATE");
+    productIntent.set(key, counts);
+  }
+  const product = summary.product.map(row => {
+    const key = JSON.stringify(productIntentIdentity(row));
+    const event = reportRow(row, "product", labels);
+    Object.assign(event.attributes, intentEventAttributes(productIntent.get(key), productIntentFields));
+    productIntent.delete(key);
+    return event;
+  });
+
+  const channelIntent = new Map();
+  for (const {rows} of Object.values(summary.channelIntent ?? {})) {
+    for (const row of rows) {
+      const counts = observedIntentCounts(row, channelIntentFields);
+      if (!Object.keys(counts).length) continue;
+      const key = JSON.stringify(channelIntentIdentity(row));
+      if (channelIntent.has(key)) throw new TypeError("SHOPIFY_CHANNEL_INTENT_DUPLICATE");
+      channelIntent.set(key, {scope: channelIdentity(row), counts});
+    }
+  }
   const channel = summary.channel.flatMap(row => {
     if (!Array.isArray(row.products)) throw new TypeError("SHOPIFY_CONVERSIONS_CHANNEL_PRODUCTS_REQUIRED");
+    const key = JSON.stringify(channelIntentIdentity(row));
+    const counts = channelIntent.get(key)?.counts;
+    channelIntent.delete(key);
+    const intentAttributes = intentEventAttributes(counts, channelIntentFields);
     if (row.products.length === 0) {
       const purchase = row.catalogUsage === "non_catalog" ? row.purchase : null;
-      return [reportRow({...row, product: "Unknown", productId: null}, "channel", labels, purchase)];
+      const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels, purchase);
+      Object.assign(event.attributes, intentAttributes);
+      return [event];
     }
-    // Product children contribute units. They do not carry the Channel's purchase count.
-    return row.products.map(child => reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels));
+    // Write the Channel-level metrics on one stable existing event so Shopify sums them once.
+    const carrier = counts && row.products.reduce((first, child) =>
+      String(child.productId) < String(first.productId) ? child : first);
+    return row.products.map(child => {
+      const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels);
+      if (child === carrier) Object.assign(event.attributes, intentAttributes);
+      return event;
+    });
   });
-  return {product, channel};
+  const result = {product, channel};
+  if (productIntent.size) result.unmatchedProductIntent = Array.from(productIntent, ([key, counts]) => ({
+    ...JSON.parse(key), ...counts,
+  }));
+  if (channelIntent.size) result.unmatchedChannelIntent = Array.from(channelIntent.values(), ({scope, counts}) => ({
+    ...scope, ...counts,
+  }));
+  return result;
 }

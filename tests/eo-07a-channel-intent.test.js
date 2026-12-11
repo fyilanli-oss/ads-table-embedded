@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {projectChannelIntent} from "../app/lib/reporting/channel-intent.server.js";
+import {projectChannelIntent, projectGoogleIntent} from "../app/lib/reporting/channel-intent.server.js";
+
+import {prepareDatasetWrite} from "../app/lib/database/dataset-storage.server.js";
+import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
+import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-projection.server.js";
+import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
 
 const channel = (overrides = {}) => ({
   table_name: "channel_intent", business_date: "2026-12-01",
@@ -39,4 +44,59 @@ test("preserves observed zero, partial rows and missing rates", () => {
   assert.deepEqual(projectChannelIntent("meta", []), {status: "no_data", rows: []});
   assert.deepEqual(projectChannelIntent("meta", [{table_name: "channel_intent_range_too_wide"}]),
     {status: "range_too_wide", rows: []});
+});
+
+test("encrypted Google Shopping and PMax Intent observations reach their product facts without changing performance", async () => {
+  for (const shopifyMapping of [false, true]) {
+    const fixture = await datasetSourceBindingFixture("google_ads", {googleProductIntent: true, shopifyMapping});
+    const bundle = await readStoredDatasetSources(fixture);
+    const projection = projectStoredGoogleDataset(bundle);
+    const prepared = prepareDatasetWrite({
+      owner: bundle.owner, rows: projection.rows, policy: fixture.policy, now: new Date().toISOString(),
+    });
+    const performance = prepared.body.rows.filter(({table}) => table === "cpd_product_performance_facts");
+    assert.equal(performance.length, 1);
+    const [{row}] = performance;
+    assert.equal(row.campaign_type, shopifyMapping ? "PERFORMANCE_MAX" : "SHOPPING");
+    assert.equal(row.channel_id, shopifyMapping ? null : "20");
+    assert.equal(row.spend_value, "1.234567");
+    assert.equal(row.click, "2");
+    assert.equal(row.extension_schema_version, "eo07a-google-product-intent-v1");
+    assert.deepEqual(row.metric_extensions, {add_to_cart: "2.5", checkout: "1", purchase: "0"});
+
+    const intentPage = bundle.datasets.find(dataset => dataset.dataset === "product_performance").pages
+      .find(page => page.family === (shopifyMapping ? "pmax_product_intent_daily" : "shopping_product_intent_daily"));
+    assert.ok(row.provenance.sources.some(source => source.page_id === intentPage.ref.page_id));
+    const facts = [{table_name: "cpd_product_performance_facts", ...row, intent_counts: row.metric_extensions}];
+    const report = projectGoogleIntent(facts);
+    assert.deepEqual(report.product.rows.map(row => [row.addToCart,row.checkout,row.purchase,row.productViews]), [["2.5","1","0",null]]);
+    assert.equal(report.channel.rows.length, shopifyMapping ? 0 : 1);
+  }
+});
+
+test("Google Channel Intent uses verified product sums, requires complete counts and preserves Search", () => {
+  const product = (overrides = {}) => channel({
+    table_name: "cpd_product_performance_facts", campaign_type: "SHOPPING", native_product_id: "one",
+    channel_resolution: "verified", product_context: {merchant_id: "2", feed_label: "US"},
+    intent_counts: {add_to_cart: "3.5", checkout: "1", purchase: "0"}, ...overrides,
+  });
+  const shopping = product();
+  const pmax = product({campaign_type: "PERFORMANCE_MAX", channel_type: "asset_group", channel_id: "10"});
+  const nativeCatalog = channel({campaign_type: "SHOPPING", purchase: "99"});
+  const search = channel({purchase: "4"});
+  const rows = [shopping, product({native_product_id: "two", intent_counts: {add_to_cart: "2.5", checkout: "3"}}),
+    pmax, {...pmax, native_product_id: "two"}, nativeCatalog, search];
+  const result = projectGoogleIntent(rows);
+  const fields = row => [row.campaignType,row.channelType,row.addToCart,row.checkout,row.purchase,row.coverage];
+  assert.deepEqual(result.channel.rows.map(fields), [
+    ["SHOPPING","ad_group","6","4",null,"partial"],
+    ["PERFORMANCE_MAX","asset_group","7","2","0","complete"],
+    ["SEARCH","ad_group",null,null,"4",undefined],
+  ]);
+  assert.equal(result.channel.rows[0].cartToCheckoutRate,"0.666667");
+  assert.equal(result.channel.rows[0].checkoutToPurchaseRate,null);
+  const unresolved = {...pmax, native_product_id: "three", channel_id: null, channel_resolution: "unresolved"};
+  const partial = projectGoogleIntent([...rows, unresolved]);
+  assert.deepEqual(fields(partial.channel.rows[1]), ["PERFORMANCE_MAX","asset_group",null,null,null,"partial"]);
+  assert.ok(partial.product.rows.some(row => row.productId === "three" && row.channelId === null));
 });

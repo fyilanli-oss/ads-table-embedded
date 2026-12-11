@@ -84,7 +84,7 @@ test("PMax Channels retain separate currencies and preserve incomplete totals", 
 
 test("Reviewed PMax membership reaches the Dataset sale and then the Channel total", async () => {
   const fixture = await datasetSourceBindingFixture("google_ads", {
-    googleDailyReport: true, shopifyMapping: "split_sale", googlePmaxChannel: true,
+    googleDailyReport: true, googleProductIntent: true, shopifyMapping: "split_sale", googlePmaxChannel: true,
   });
   const bundle = await readStoredDatasetSources(fixture);
   const businessDate = bundle.scope.window.from;
@@ -121,6 +121,7 @@ test("Reviewed PMax membership reaches the Dataset sale and then the Channel tot
   const storedPerformance = request.body.rows.find(({table}) => table === "cpd_product_performance_facts").row;
   assert.deepEqual([storedPerformance.native_product_id, storedPerformance.channel_id, storedPerformance.spend_value],
     ["shopify_US_123_456", "40", "1.234567"]);
+  assert.deepEqual(storedPerformance.metric_extensions, {add_to_cart: "2.5", checkout: "1", purchase: "0"});
   const report = projectGoogleProductAndChannelConversionSales(bundle, options);
   assert.deepEqual(report.product.map(row => [row.productId, row.channelId, row.purchase, row.sales, row.spend]), [
     ["shopify_US_124_457", "40", "2", "12.5", null], ["shopify_US_123_456", "40", null, null, "1.234567"],

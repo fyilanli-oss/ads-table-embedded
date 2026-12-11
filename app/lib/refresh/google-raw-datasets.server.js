@@ -1,5 +1,5 @@
 import {randomUUID} from "node:crypto";
-import {buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY,buildGoogleReportingQueries,GOOGLE_REPORTING_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../providers/google-reporting.server.js";
+import {buildGoogleProductIntentQueries,GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_INTENT_PLAN,buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY,buildGoogleReportingQueries,GOOGLE_REPORTING_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES} from "../providers/google-reporting.server.js";
 import {createGoogleAdsRestClient} from "../providers/google-ads-rest.server.js";
 import {GOOGLE_MERCHANT_LINK_QUERY} from "../providers/google-merchant-account-link.server.js";
 import {readMerchantProductSourceSnapshot,takeMerchantSourcePages} from "../providers/google-product-identity-reader.server.js";
@@ -64,7 +64,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
     provider:"google_ads",connectionId:current.connectionId,connectionVersion:String(current.connectionVersion),credentialId:current.credentialId,
     accountId:current.account.id,selectionEpoch:current.selectionEpoch};
    const dateWindow={start:scope.window.from,end:scope.window.to};
-   const queries={...buildGoogleReportingQueries({dateWindow}),[GOOGLE_CATALOG_USAGE_FAMILY]:buildGoogleCatalogUsageQuery(dateWindow)};
+   const queries={...buildGoogleReportingQueries({dateWindow}),...buildGoogleProductIntentQueries(dateWindow),[GOOGLE_CATALOG_USAGE_FAMILY]:buildGoogleCatalogUsageQuery(dateWindow)};
    let active=null,captured=null,linkTotal=null;
    const client=createGoogleAdsRestClient({accessToken:current.tokenSet.access_token,developerToken:env.GOOGLE_ADS_DEVELOPER_TOKEN,
     loginCustomerId:current.account.login_account_id,fetchFn:async(url,init)=>{
@@ -77,7 +77,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
    }});
    const save=async(dataset,pages,complete,reason=null)=>{
     await guard();const recordCount=pages.reduce((n,p)=>n+(p.records?.length??0),0);
-    const reportPlan=dailyReport&&dataset==="product_performance"?{reportPlan:GOOGLE_DAILY_PRODUCT_REPORT_PLAN}:{};
+    const reportPlan=dailyReport&&dataset==="product_performance"?{reportPlan:GOOGLE_DAILY_PRODUCT_INTENT_PLAN}:{};
     writeSent=true;writeKnown=false;
     const receipt=await storeGoogleRawDataset({database,owner,attemptId:randomUUID(),dataset,pages,complete,cipher,policy:c.sourcePolicy,limits:c.storageLimits,now:new Date(now()).toISOString(),guard,onSending:()=>{writeKnown=false;},onCommitted:()=>{writeKnown=true;},
      read:{...reportPlan,jobId:scope.claim.id,fence:String(scope.claim.fence),window:scope.window,observedAt:scope.entitlementReceipt.observedAt,
@@ -86,7 +86,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
     datasets[dataset]={status:complete?"stored":"unavailable",reason,recordCount:complete?recordCount:null,empty:complete?recordCount===0:null,...receipt};
    };
    for(const dataset of ["account_performance","product_performance"]){activeDataset=dataset;writeSent=false;writeKnown=false;const pages=[];
-    const baseFamilies=dailyReport&&dataset==="product_performance"?GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES:GOOGLE_RAW_DATASETS[dataset];
+    const baseFamilies=dailyReport&&dataset==="product_performance"?[...GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES,...GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES]:GOOGLE_RAW_DATASETS[dataset];
     const families=collectCatalogUsage===true&&dataset==="account_performance"?[...baseFamilies,GOOGLE_CATALOG_USAGE_FAMILY]:baseFamilies;
     for(const family of families){let cursor=null,queryRows=0,expectedTotal=null;const seen=new Set();
      for(let n=0;;n++){

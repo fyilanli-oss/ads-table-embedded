@@ -2,7 +2,7 @@ import {createShopifyInstallationOwnerRepository} from "../database/shopify-inst
 import {resolveReadOnlyShopifyRouteAuthority} from "../shopify/shopify-route-authority.server.js";
 import {resolveComparisonCalendar} from "./compare-calendar.server.js";
 
-import {projectChannelIntent} from "./channel-intent.server.js";
+import {projectChannelIntent, projectGoogleIntent} from "./channel-intent.server.js";
 import {summarizeConversions} from "./conversion-metrics.server.js";
 import {projectGoogleConversionFacts} from "./google-product-conversions.server.js";
 import {projectOtherConversionFacts} from "./meta-klaviyo-conversions.server.js";
@@ -14,8 +14,10 @@ const ALL_SQL = `select ${scopedRead("google_ads")} as google_ads, ${scopedRead(
 
 function combinedFacts(data) {
   const product = [], channel = [], providers = {}, channelIntent = {};
+  const googleIntent = projectGoogleIntent(data.google_ads ?? null);
+  if (Object.hasOwn(data, "google_ads")) channelIntent.google_ads = googleIntent.channel;
   for (const [provider, facts] of Object.entries(data)) {
-    if (provider === "meta" || provider === "google_ads") channelIntent[provider] = projectChannelIntent(provider, facts);
+    if (provider === "meta") channelIntent[provider] = projectChannelIntent(provider, facts);
     if (facts === null) {
       providers[provider] = "unavailable";
       continue;
@@ -30,7 +32,7 @@ function combinedFacts(data) {
   const dataReadiness = Object.hasOwn(data, "klaviyo")
     ? {klaviyo: {status: "pending_live_data", label: "Gerçek veri kabulü bekliyor"}}
     : {};
-  return {providers, dataReadiness, channelIntent, ...summarizeConversions(product, channel)};
+  return {providers, dataReadiness, channelIntent, googleProductIntent: googleIntent.product, ...summarizeConversions(product, channel)};
 }
 
 function json(body, status = 200, headers = {}) {

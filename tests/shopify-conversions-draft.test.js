@@ -109,3 +109,48 @@ test("draft queries use the declared USD events, explicit aliases and Sales orde
   assert.match(shopifyConversionsDraftTemplates[1].query, /^FROM app_events\nSHOW .*\.platform,/);
   assert.match(shopifyConversionsDraftTemplates[1].query, /\.quantity_ordered,\n  .*\.purchase,/);
 });
+
+test("Channel Intent writes Purchases once and preserves the Conversions fields", () => {
+  const product = [
+    row({productId: "2", quantityOrdered: "1", sales: "40", click: "5", spend: "20"}),
+    row({productId: "1", quantityOrdered: "2", sales: "60", click: "5", spend: "20"}),
+  ];
+  const catalog = row({catalogUsage: "catalog", sales: "100", click: "10", spend: "40"});
+  const nonCatalog = row({channelId: "ad-non-catalog", catalogUsage: "non_catalog", purchase: "3"});
+  const missing = row({channelId: "ad-missing", catalogUsage: "non_catalog"});
+  const absentDay = row({channelId: "ad1", businessDate: "2026-12-06", purchase: "2"});
+  const summary = summarizeConversions(product, [catalog, nonCatalog, missing]);
+  const output = projectShopifyConversionsDraft({...summary, channelIntent: {
+    meta: {status: "available", rows: [
+      row({purchase: "1"}), {...nonCatalog, purchase: "0"}, {...missing, purchase: null}, absentDay,
+    ]},
+  }});
+  const baseline = projectShopifyConversionsDraft(summary);
+  assert.deepEqual(output.product, baseline.product);
+  assert.deepEqual(output.channel.map(row => {
+    const {intent_purchase_count, ...attributes} = row.attributes;
+    return {...row, attributes};
+  }), baseline.channel);
+  assert.deepEqual(output.channel.map(({attributes}) =>
+    [attributes.quantity_ordered_count, attributes.purchase_count, attributes.intent_purchase_count]), [
+    [1, undefined, undefined], [2, undefined, 1], [undefined, 3, 0], [undefined, undefined, undefined],
+  ]);
+  assert.equal(output.unmatchedChannelIntent.length, 1);
+  assert.equal(output.unmatchedChannelIntent[0].businessDate, "2026-12-06");
+  assert.equal(output.unmatchedChannelIntent[0].purchase, 2);
+  assert.throws(() => projectShopifyConversionsDraft({...summary, channelIntent: {
+    meta: {status: "available", rows: [row({purchase: "1"}), row({purchase: "1"})]},
+  }}), /SHOPIFY_CHANNEL_INTENT_DUPLICATE/);
+});
+
+test("Channel Intent's Purchases alias reads the new field on the existing Shopify event", () => {
+  const base = "../docs/evidence/eo07a-shopify-intent-drafts/";
+  const schema = readFileSync(new URL(base + "shopify.extension.toml", import.meta.url), "utf8");
+  const query = readFileSync(new URL(base + "channel-intent.shopifyql", import.meta.url), "utf8");
+  assert.match(schema, /handle = "purchase"\r?\nlabel = "Purchase"\r?\naggregation = "sum"\r?\nsource = \{ event = "adstable-1\.channel_conversions_usd", field = "purchase_count" \}/);
+  assert.match(schema, /handle = "intent_purchases"\r?\nlabel = "Intent Purchases"\r?\naggregation = "sum"\r?\nsource = \{ event = "adstable-1\.channel_conversions_usd", field = "intent_purchase_count" \}/);
+  assert.match(query, /\.channel_conversions_usd\.intent_purchases AS purchases,/);
+  assert.match(query, /purchases \/ checkout \* 100 AS "Checkout-to-Purchase Rate"/);
+  assert.match(query, /purchases \/ product_views \* 100 AS "View-to-Purchase Rate"/);
+  assert.doesNotMatch(query, /quantity_ordered|\.channel_conversions_usd\.purchase AS purchases/);
+});

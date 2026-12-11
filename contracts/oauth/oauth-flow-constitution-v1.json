@@ -1449,7 +1449,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "8f09767922ce4967c9d884a91053ffe702f8a1de38c1e0637bd1a64f2a7e0acc",
+      "app/lib/providers/stored-dataset-projection.server.js": "7b32a78af2d62be016fb6915c633248ccf06c904787ab25d6d1292d1857623ab",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "9966f1b329f9a73cc900fad92aa893cbd4b5e5af4d363564f2862cc520eee244",
       "app/lib/providers/stored-meta-dataset.server.js": "8c5f46170ecd63165eed3c909c043d07f8ef19266fedd74680b12235f571fe03",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -1731,7 +1731,7 @@
       "supabase/migrations/20261208174500_eo06_dataset_catalog_provenance.sql": "12c9a0fa63baf902b949c2d6a529d7b1e5a83e320d68a7c4febcedc9cba559e6",
       "supabase/migrations/20261208180000_eo06_catalog_source_families.sql": "dfabd4850671e31347fd64e1f5875dda2d43f9d74a4e560426e91ee2ee80c64b",
       "supabase/migrations/20261211080319_eo07a_meta_google_channel_intent.sql": "eebc368c0378fc8d49f4a4ac336ebaedccf18929a814ee5540505cfabfd6d270",
-      "supabase/migrations/20261211104313_eo07a_google_product_intent.sql": "fe536eee52e1ce6d57047ef835a0a1835f2c7ccedbcf25a13795d7db671c2f7b",
+      "supabase/migrations/20261211104313_eo07a_google_product_intent.sql": "bc7d36826c17d7def29826cece3a0d150e694f430068136decd57b7c71b4de7d",
       "tests/a6-docs-01-turkish-standardization.test.js": "004d8e93e79d0b0d9896c180e1fb4a7c34c7229fc6c88229ba16ded74f1f3a0a",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "c7808cc3e98c70289e37bcf16645e4478f3b6afcfa11028f2705e395fd8507d2",
@@ -6641,7 +6641,7 @@
         "explicit": true,
         "source": "The owner asked to connect the existing Meta and Google Channel Intent data before Klaviyo. On 11 December 2026 the owner answered \"Yerel migration ve taslak PR’ı onaylıyorum\" to adding only the three native counts to the private reader with the existing shop, account and role boundaries. The approval excludes live application and merge. Following the proposal to connect Google Shopping and PMax Intent from query through raw storage, Dataset and report with local tests, the owner replied \"Tamam onaylıyorum\". No native request, live application, Shopify send, publication or merge is permitted."
       },
-      "rationale": "Read native Channel Add to Cart, Checkout and Purchase for Meta ads and Google Search, Shopping and PMax. Preserve nulls, observed zero and Conversions totals. Keep Product Views absent. Reuse the retained consumed Dataset, verified installation and selected account, existing grants and collection. No OAuth transitions, additional access, provider queries, or Shopify delivery. Retain existing credentials and authority. Register the bounded daily Google Intent queries, their versioned proof and isolated database replay. Use an exact read-only database capability check inside the existing source role before switching daily capture to v2. Keep the existing plan on older schemas. Rehearse the two documented additional requests and a fractional PMax Intent fact in the existing isolated refresh probe.",
+      "rationale": "Read native Channel Add to Cart, Checkout and Purchase for Meta ads and Google Search, Shopping and PMax. Preserve nulls, observed zero and Conversions totals. Keep Product Views absent. Reuse the retained consumed Dataset, verified installation and selected account, existing grants and collection. No OAuth transitions, additional access, provider queries, or Shopify delivery. Retain existing credentials and authority. Register the bounded daily Google Intent queries, their versioned proof and isolated database replay. Use an exact read-only database capability check inside the existing source role before switching daily capture to v2. Keep the existing plan on older schemas. Rehearse the two documented additional requests and a fractional PMax Intent fact in the existing isolated refresh probe. Keep native Intent counts from fully assembled encrypted packages while retaining their original physical completeness flags. Reject count extensions without the complete authorized package group.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,

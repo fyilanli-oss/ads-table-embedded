@@ -53,7 +53,7 @@ function googleIntentRow(fact) {
     feedLabel: context.feed_label, language: context.language,
   };
   const counts = Object.fromEntries(Object.entries(googleIntentMetrics).map(([field, source]) =>
-    [field, fact.source_completeness === "complete" ? sourceDecimal(fact.intent_counts?.[source]) : null]));
+    [field, sourceDecimal(fact.intent_counts?.[source])]));
   return {identity, counts};
 }
 

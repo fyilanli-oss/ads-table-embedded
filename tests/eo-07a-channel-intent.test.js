@@ -100,3 +100,20 @@ test("Google Channel Intent uses verified product sums, requires complete counts
   assert.deepEqual(fields(partial.channel.rows[1]), ["PERFORMANCE_MAX","asset_group",null,null,null,"partial"]);
   assert.ok(partial.product.rows.some(row => row.productId === "three" && row.channelId === null));
 });
+
+test("Google Product Intent survives a complete multipart capture and stops on a missing package", async () => {
+  const fixture = await datasetSourceBindingFixture("google_ads", {
+    googleProductIntent: true, googleProducts: 40, googlePageSize: 5, googleStorageMaxBytes: 140000,
+  });
+  const bundle = await readStoredDatasetSources(fixture);
+  const dataset = bundle.datasets.find(row => row.dataset === "product_performance");
+  assert.ok(dataset.packageReceipts.length > 1);
+  assert.equal(dataset.receipt.sourceState, "partial");
+  const projection = projectStoredGoogleDataset(bundle);
+  const {row} = projection.rows.find(({table}) => table === "cpd_product_performance_facts");
+  assert.equal(row.source_completeness, "partial");
+  assert.equal(row.extension_schema_version, "eo07a-google-product-intent-v1");
+  const {product} = projectGoogleIntent([{table_name: "cpd_product_performance_facts", ...row, intent_counts: row.metric_extensions}]);
+  assert.deepEqual(product.rows.map(row => [row.addToCart,row.checkout,row.purchase]), [["2.5","1","0"]]);
+  await assert.rejects(() => readStoredDatasetSources({...fixture, batches: fixture.batches.slice(0,-1)}), /PACKAGE_INCOMPLETE/);
+});

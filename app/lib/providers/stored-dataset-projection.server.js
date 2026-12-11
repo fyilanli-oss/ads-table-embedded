@@ -188,7 +188,10 @@ function googleSource(bundle, reviewedPmaxMembership) {
     ? [...GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, ...GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES]
     : reportPlan === GOOGLE_DAILY_PRODUCT_REPORT_PLAN ? GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES : GOOGLE_REPORTING_QUERY_FAMILIES.slice(9);
   const productRows = googleRecords(products, productFamilies, day, bundle.owner.accountId);
-  const productIntent = reportPlan === GOOGLE_DAILY_PRODUCT_INTENT_PLAN ? googleIntentByProduct(productRows) : new Map();
+  // The reader validates all pages of multipart groups before returning a bundle.
+  const completeDataset = dataset => dataset.receipt.sourceState === "complete" || Boolean(dataset.packageReceipts);
+  const productIntent = reportPlan === GOOGLE_DAILY_PRODUCT_INTENT_PLAN && [account, products].every(completeDataset)
+    ? googleIntentByProduct(productRows) : new Map();
   const identity = accountRows.filter(r => r.family === "account_identity");
   if (identity.length !== 1 || get(identity[0].f, "customer.currency_code") !== account.source.currency
     || get(identity[0].f, "customer.time_zone") !== account.source.timezone) fail("ACCOUNT_CONTEXT_INVALID");
@@ -263,7 +266,7 @@ function googleSource(bundle, reviewedPmaxMembership) {
     if (pmaxLink) Object.assign(r, {channel_type: "asset_group", channel_id: pmaxLink.channelId, channel_resolution: "verified"});
     if (performance) {
       r.native_product_id = native.product_id;
-      if (intent && r.source_completeness === "complete") {
+      if (intent) {
         r.extension_schema_version = GOOGLE_PRODUCT_INTENT_EXTENSION;
         r.metric_extensions = intent.counts;
       }

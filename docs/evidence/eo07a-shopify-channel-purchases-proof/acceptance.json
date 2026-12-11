@@ -1,0 +1,49 @@
+{
+  "status": "accepted_shopify_development_synthetic_rendering",
+  "observed_by": "product_owner",
+  "checked_on": "2026-12-11",
+  "business_date": "2026-12-10",
+  "campaign": "EO-07-A Channel Purchases Proof",
+  "channel": "Bracelets",
+  "shopify_version_id": "gid://shopify/Version/1291167924225",
+  "shopify_version_tag": "eo07a-channel-intent-purchases-draft",
+  "creation_record": "https://github.com/fyilanli-oss/ads-table-embedded/actions/runs/48752025183",
+  "approved_mapping": "https://github.com/fyilanli-oss/ads-table-embedded/pull/479",
+  "received_events": [
+    {
+      "idempotency_key": "eo07a-channel-purchases-proof-2026-12-10-lotus",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-channel-purchases-proof-2026-12-10-zirkon",
+      "http_status": 202
+    }
+  ],
+  "observed": {
+    "channel_intent": {
+      "checkout": 2,
+      "purchases": 1,
+      "checkout_to_purchase_rate_display": 50,
+      "checkout_to_purchase_percent": 50
+    },
+    "channel_conversions": {
+      "quantity_ordered": 3,
+      "purchase_display": 0
+    }
+  },
+  "queries": {
+    "channel_intent": "channel-intent-proof.shopifyql",
+    "channel_conversions": "channel-conversions-proof.shopifyql"
+  },
+  "interpretation": {
+    "intent_purchase_carrier_events": 1,
+    "conversions_purchase_attribute_present": false,
+    "checkout_source": "synthetic_event_fixture",
+    "scope": "Shopify display of the two synthetic Channel events only"
+  },
+  "open_at_acceptance": [
+    "Dataset-to-Shopify Channel Add to Cart and Checkout path",
+    "Meta Product Intent Shopify rendering",
+    "Live Google Ads Product Intent validation after account verification"
+  ]
+}

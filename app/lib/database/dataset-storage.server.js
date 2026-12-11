@@ -10,6 +10,11 @@ import {DATASET_FX_POLICY, datasetFxPublicationDate} from "./dataset-fx-policy.s
 export const DATASET_STORAGE_VERSION = "eo05b-storage-v1";
 export const DATASET_GRAIN_VERSION = "eo05b-native-grain-v1";
 export const DATASET_EXTENSION_VERSION = "eo05b-extensions-v1";
+export const GOOGLE_PRODUCT_INTENT_EXTENSION = "eo07a-google-product-intent-v1";
+export const googleProductIntentMetrics = Object.freeze({ADD_TO_CART: "add_to_cart", BEGIN_CHECKOUT: "checkout", PURCHASE: "purchase"});
+export const META_PRODUCT_INTENT_EXTENSION_VERSION = "eo07a-meta-product-intent-v1";
+const metaProductIntentMetrics = new Set(["product_views", "add_to_cart", "checkout", "purchase"]);
+
 const metrics = Object.freeze({
   pd_facts: ["impression", "ad_click", "spend_value", "add_to_cart", "add_to_cart_value", "checkout", "checkout_value", "purchase", "purchase_value"],
   cpd_product_performance_facts: ["impression", "click", "spend_value"],
@@ -103,10 +108,18 @@ function validateRow(owner, table, row) {
       || (row[key] !== null) !== (support === "supported" && observation === "present")
       || support === "unsupported" && observation !== "unsupported") fail("METRIC_STATE_INVALID");
   }
-  // v1 intentionally registers no optional provider fields. Adding a real metric
-  // is a reviewed registry revision, never an arbitrary JSON passthrough.
-  if (row.extension_schema_version !== DATASET_EXTENSION_VERSION || !object(row.metric_extensions)
-    || Object.keys(row.metric_extensions).length || Buffer.byteLength(canonicalSourceJson(row.metric_extensions)) > 16384) fail("EXTENSION_UNREGISTERED");
+  const extensions = row.metric_extensions;
+  if (!object(extensions) || Buffer.byteLength(canonicalSourceJson(extensions)) > 16384) fail("EXTENSION_UNREGISTERED");
+  const keys = Object.keys(extensions);
+  if (row.extension_schema_version === GOOGLE_PRODUCT_INTENT_EXTENSION && owner.provider === "google_ads"
+    && table === "cpd_product_performance_facts" && ["SHOPPING", "PERFORMANCE_MAX"].includes(row.campaign_type)) {
+    if (!keys.length || keys.some(key => !Object.values(googleProductIntentMetrics).includes(key) || extensions[key] === null)) fail("EXTENSION_UNREGISTERED");
+    Object.values(extensions).forEach(datasetDecimal);
+  } else if (row.extension_schema_version === META_PRODUCT_INTENT_EXTENSION_VERSION && owner.provider === "meta"
+    && table === "cpd_product_performance_facts" && row.source_identity?.kind === "daily") {
+    if (!keys.length || keys.some(key => !metaProductIntentMetrics.has(key) || extensions[key] === null)) fail("EXTENSION_UNREGISTERED");
+    Object.values(extensions).forEach(datasetDecimal);
+  } else if (row.extension_schema_version !== DATASET_EXTENSION_VERSION || keys.length) fail("EXTENSION_UNREGISTERED");
   const reportingProof = Object.hasOwn(row.provenance ?? {}, "reporting_currency"), fxProof = Object.hasOwn(row.provenance ?? {}, "fx_policy");
   if (reportingProof !== fxProof) fail("FX_PROOF_REQUIRED");
   const catalogProof = Object.hasOwn(row.provenance ?? {}, "catalog_evidence");

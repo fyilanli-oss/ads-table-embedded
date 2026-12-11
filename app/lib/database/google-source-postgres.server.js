@@ -27,6 +27,7 @@ export const GOOGLE_SOURCE_RPC=Object.freeze([
 export const GOOGLE_DATASET_SOURCE_RPC=Object.freeze([...GOOGLE_SOURCE_RPC,
  Object.freeze(["select evidence.commit_google_dataset_source($1::jsonb,$2::uuid,$3::integer,$4::jsonb,$5::jsonb) as result","evidence.commit_google_dataset_source(jsonb,uuid,integer,jsonb,jsonb)"]),
  Object.freeze(["select evidence.read_source_pages($1::jsonb,$2::uuid,$3::integer,$4::bigint,$5::integer) as result","evidence.read_source_pages(jsonb,uuid,integer,bigint,integer)"])]);
+export const GOOGLE_PRODUCT_INTENT_READY_SQL = "select pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_google_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') = 'google-daily-product-intent-v2' as enabled";
 const queries=new Map(GOOGLE_SOURCE_RPC.map(([sql])=>[sql,Math.max(...[...sql.matchAll(/\$(\d+)/g)].map(x=>Number(x[1])))]));
 export const GOOGLE_PMAX_HISTORY_RPC=Object.freeze([
  Object.freeze([GOOGLE_PMAX_HISTORY_FIND_SQL,"evidence.find_google_pmax_source_batches(jsonb,date,integer)"]),
@@ -73,6 +74,7 @@ export function createGoogleSourcePostgresClient({environment,poolFactory=config
   ||historyMode&&(datasetMode||inspectionOnly)||typeof poolFactory!=="function")throw failure();
  const rpc=historyMode?GOOGLE_PMAX_HISTORY_RPC:datasetMode?GOOGLE_DATASET_SOURCE_RPC:GOOGLE_SOURCE_RPC;
  const allowedQueries=datasetMode||historyMode?new Map(rpc.map(([sql])=>[sql,Math.max(...[...sql.matchAll(/\$(\d+)/g)].map(x=>Number(x[1])))])):queries;
+ if(datasetMode)allowedQueries.set(GOOGLE_PRODUCT_INTENT_READY_SQL,0);
  const requiredSignatures=historyMode?[...new Set([...GOOGLE_DATASET_SOURCE_RPC,...GOOGLE_PMAX_HISTORY_RPC].map(x=>x[1]))]
   :datasetMode?[...new Set(rpc.map(x=>x[1]))]:signatures;
  const c=readGoogleSourceDatabaseConfig(environment);let pool;

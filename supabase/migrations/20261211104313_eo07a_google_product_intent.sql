@@ -1,0 +1,452 @@
+begin;
+set local lock_timeout = '5s';
+set local statement_timeout = '30s';
+set local role adstable_owner;
+
+create or replace function evidence.commit_google_dataset_source(o jsonb,p_attempt uuid,p_ordinal integer,p jsonb,r jsonb)
+returns jsonb language plpgsql security definer set search_path='' as $fn$
+declare w uuid:=(o->>'workspaceId')::uuid; iid bigint:=(o->>'installationId')::bigint; g bigint:=(o->>'generation')::bigint;
+ ctx jsonb; prior evidence.source_batches%rowtype; receipt jsonb; input_hash text; k text; allowed text[]; multipart boolean; daily_plan boolean; package_count integer;
+begin
+ multipart:=coalesce(r ? 'packageCount',false);
+ daily_plan:=coalesce(r ? 'reportPlan',false);
+ package_count:=case when multipart and jsonb_typeof(r->'packageCount')='number' and coalesce(r->>'packageCount','') ~ '^([2-9]|1[0-9]|20)$' then (r->>'packageCount')::int else 1 end;
+ if multipart and (package_count=1 or r->>'dataset' not in ('account_performance','product_performance')
+  or p->>'sourceState' is distinct from 'partial'
+  or coalesce(r->>'pageCount','') !~ '^[1-9][0-9]{0,2}$' or (r->>'pageCount')::int>300
+  or coalesce(r->>'recordCount','') !~ '^[0-9]{1,5}$' or (r->>'recordCount')::int>20000
+  or jsonb_typeof(r->'families') is distinct from 'array') then raise exception 'GOOGLE_DATASET_PACKAGE_INVALID';end if;
+ if o->>'provider' is distinct from 'google_ads' or (p_ordinal is null or p_ordinal<0 or p_ordinal>=package_count)
+ or jsonb_typeof(r) is distinct from 'object' or (select count(*) from jsonb_object_keys(r))<>(case when multipart then 13 else 9 end)+(case when daily_plan then 1 else 0 end)
+ or (daily_plan and (r->>'dataset' is distinct from 'product_performance'
+  or coalesce(r->>'reportPlan','') not in ('google-daily-product-v1','google-daily-product-intent-v2')))
+ or not r ?& array['jobId','fence','window','observedAt','operationId','quotaContext','completedAt','deadlineAt','dataset']
+ or coalesce(r->>'dataset','') not in ('account_performance','product_performance','merchant_identity')
+ or coalesce(p->>'sourceState','') not in ('complete','partial') or p_attempt is null
+ or (r->>'operationId')::uuid is null then raise exception 'GOOGLE_DATASET_BINDING_INVALID';end if;
+ foreach k in array array['orders','lines','journeys','claims','rules','mappings','links'] loop
+  if jsonb_array_length(p->k) is distinct from 0 then raise exception 'GOOGLE_DATASET_FAMILY_INVALID';end if;
+ end loop;
+ allowed:=case r->>'dataset'
+ when 'account_performance' then array['account_identity','campaign_context','ad_group_channel_daily','search_ad_channel_daily','pmax_asset_group_channel_daily',
+  'search_ad_conversion_action_daily','shopping_ad_group_conversion_action_daily','pmax_asset_group_conversion_action_daily','conversion_action_daily']
+ when 'product_performance' then array['shopping_product_daily','pmax_product_daily','cart_data_product_sales_daily','shopping_cart_data_product_sales_daily',
+  'search_cart_data_product_sales_daily','pmax_cart_data_product_sales_daily','pmax_listing_tree_current','pmax_product_group_aggregate_daily']
+ else array['google_merchant_link','merchant_products','google_merchant_status'] end;
+ if r->>'dataset'='account_performance' and (case when multipart then r->'families' ? 'search_campaign_catalog_usage_daily'
+  else exists(select 1 from jsonb_array_elements(p->'pages') x where x->>'family'='search_campaign_catalog_usage_daily') end)
+ then allowed:=array_append(allowed,'search_campaign_catalog_usage_daily');end if;
+ if daily_plan then allowed:=array_remove(allowed,'cart_data_product_sales_daily');end if;
+ if r->>'reportPlan'='google-daily-product-intent-v2' then
+  allowed:=allowed||array['shopping_product_intent_daily','pmax_product_intent_daily'];
+ end if;
+ if jsonb_typeof(p->'pages') is distinct from 'array' or jsonb_array_length(p->'pages') not between 1 and 100
+ or exists(select 1 from jsonb_array_elements(p->'pages') x where x->>'origin' is distinct from 'google_ads'
+  or not (x->>'family'=any(allowed)) or x->>'captureLayer' is distinct from 'native_response_projection'
+  or x->>'schemaVersion' is distinct from 'google-raw-datasets-v2'
+  or x->>'sanitizerVersion' is distinct from 'google-query-fields-v1'
+  or x->>'numericFidelity' is distinct from 'lossless_token') then raise exception 'GOOGLE_DATASET_FAMILY_INVALID';end if;
+ if multipart then
+  if exists(select 1 from unnest(allowed) f where not (r->'families' ? f)) or jsonb_array_length(r->'families')<>cardinality(allowed) then raise exception 'GOOGLE_DATASET_INCOMPLETE';end if;
+ elsif r->>'dataset'<>'merchant_identity' then
+  if p->>'sourceState'<>'complete' or exists(select 1 from unnest(allowed) f where not exists
+   (select 1 from jsonb_array_elements(p->'pages') x where x->>'family'=f)) then raise exception 'GOOGLE_DATASET_INCOMPLETE';end if;
+ else
+  if not exists(select 1 from jsonb_array_elements(p->'pages') x where x->>'family'='google_merchant_link')
+   or (p->>'sourceState'='complete' and not exists(select 1 from jsonb_array_elements(p->'pages') x where x->>'family'='merchant_products'))
+   or (p->>'sourceState'='partial' and not exists(select 1 from jsonb_array_elements(p->'pages') x where x->>'family'='google_merchant_status'))
+   then raise exception 'GOOGLE_DATASET_INCOMPLETE';end if;
+ end if;
+ perform 1 from operations.refresh_control where singleton for update;
+ perform evidence.assert_source_owner(o);
+ perform 1 from operations.refresh_quota_contexts where workspace_id=w and install_generation=g and provider='google_ads' for share;
+ perform 1 from billing.workspace_subscriptions where workspace_id=w and installation_id=iid and install_generation=g for share;
+ perform 1 from billing.workspace_entitlements where workspace_id=w and install_generation=g for share;
+ ctx:=operations.load_refresh_quota_context(w,g,'google_ads',o->>'accountId',r->>'jobId',(r->>'fence')::bigint,
+  (r->'window'->>'from')::date,(r->'window'->>'to')::date,'google_ads',(r->>'observedAt')::timestamptz);
+ if ctx is null or ctx is distinct from r->'quotaContext'
+ or (r->>'completedAt')::timestamptz<(r->>'observedAt')::timestamptz
+ or (r->>'completedAt')::timestamptz>clock_timestamp()
+ or (r->>'deadlineAt')::timestamptz<=clock_timestamp()
+ or (r->>'deadlineAt')::timestamptz>clock_timestamp()+interval '10 minutes'
+ or (r->>'dataset'='merchant_identity' and p->>'sourceState'='complete' and ctx->'merchant' is null)
+ then raise exception 'GOOGLE_DATASET_READ_NOT_CURRENT';end if;
+ perform pg_advisory_xact_lock(hashtextextended(w::text||iid::text||g::text||p_attempt::text||p_ordinal::text,0));
+ input_hash:=evidence.source_hash(p);
+ select * into prior from evidence.source_batches where workspace_id=w and installation_id=iid and installation_generation=g and attempt_id=p_attempt and batch_ordinal=p_ordinal;
+ if found then
+  if prior.authority is distinct from o or prior.manifest->>'googleDatasetInputDigest' is distinct from input_hash
+   or prior.manifest->'googleDatasetRead' is distinct from r then raise exception 'GOOGLE_DATASET_OPERATION_CONFLICT';end if;
+  return evidence.read_source_receipt(o,p_attempt,p_ordinal);
+ end if;
+ receipt:=evidence.commit_source_batch(o,p_attempt,p_ordinal,p);
+ update evidence.source_batches set manifest=manifest||jsonb_build_object('googleDatasetRead',r,'googleDatasetInputDigest',input_hash)
+ where id=(receipt->>'batchId')::bigint and workspace_id=w and installation_id=iid and installation_generation=g;
+ if (r->>'deadlineAt')::timestamptz<=clock_timestamp() then raise exception 'GOOGLE_DATASET_READ_EXPIRED';end if;
+ return evidence.read_source_receipt(o,p_attempt,p_ordinal);
+end $fn$;
+
+
+comment on function evidence.commit_google_dataset_source(jsonb,uuid,integer,jsonb,jsonb)
+  is 'google-daily-product-intent-v2';
+
+create or replace function analytics.validate_dataset_fact() returns trigger
+language plpgsql security definer set search_path='' as $fn$
+declare j jsonb:=to_jsonb(new); b evidence.source_batches%rowtype; o jsonb; ref jsonb; m identity.product_identity_mappings%rowtype;
+ f analytics.fx_rates%rowtype; k text; keys text[]; expected jsonb; identity_kind text; native jsonb; all_complete boolean:=true; context jsonb; original_source jsonb; native_read jsonb; permit jsonb; catalog_proof jsonb;
+begin
+ if tg_op='UPDATE' then
+  select coalesce(manifest->'datasetRevisionPermit',
+    case new.platform when 'google_ads' then manifest->'googleDailyRevisionPermits'->(tg_table_name||':'||old.id::text)
+     when 'meta' then manifest->'metaDailyRevisionPermits'->(tg_table_name||':'||old.id::text) end)
+   into permit from evidence.source_batches where workspace_id=new.workspace_id and installation_id=new.installation_id
+   and installation_generation=new.installation_generation and id=new.source_batch_id and storage_state='committed'
+   and handoff_state='pending'
+   and (source_state='complete' or (
+    source_state='partial' and new.platform='google_ads' and primary_source='google_ads'
+    and manifest->'googleDatasetRead' ? 'packageCount'
+    and manifest->'googleDailyRevisionPermits'->(tg_table_name||':'||old.id::text)->'googleVerifiedPackage'=
+      jsonb_build_object('jobId',new.provenance->'source_context'->>'job_id',
+        'fence',new.provenance->'source_context'->>'fence',
+        'window',new.provenance->'source_context'->'window')
+    and manifest->'googleDatasetRead'->>'jobId'=new.provenance->'source_context'->>'job_id'
+    and manifest->'googleDatasetRead'->>'fence'=new.provenance->'source_context'->>'fence'
+    and manifest->'googleDatasetRead'->'window'=new.provenance->'source_context'->'window')
+    or (source_state='partial' and new.platform='klaviyo' and primary_source='klaviyo'
+      and analytics.klaviyo_staged_revision_allowed(authority,manifest->'klaviyoDatasetRead',
+        manifest->'datasetRevisionPermit',j,tg_table_name)));
+  if permit is null or permit->>'transactionId' is distinct from pg_catalog.txid_current()::text or permit->>'table' is distinct from tg_table_name
+   or permit->>'id' is distinct from new.id::text or permit->>'fromRevision' is distinct from old.revision::text
+   or permit->>'toRevision' is distinct from new.revision::text or new.revision<>old.revision+1
+   or permit->>'before' is distinct from old.payload_digest or permit->>'after' is distinct from new.payload_digest
+   or new.workspace_id is distinct from old.workspace_id or new.installation_id is distinct from old.installation_id
+   or new.installation_generation is distinct from old.installation_generation or new.provider_connection_id is distinct from old.provider_connection_id
+   or new.platform is distinct from old.platform or new.platform_account_id is distinct from old.platform_account_id
+   or new.native_key_canonical is distinct from old.native_key_canonical or new.native_key_hash is distinct from old.native_key_hash
+   or new.business_date is distinct from old.business_date or new.source_timezone is distinct from old.source_timezone or new.created_at is distinct from old.created_at
+  then raise exception 'DATASET_REVISION_PROTOCOL_REQUIRED';end if;
+ end if;
+ select * into strict b from evidence.source_batches where workspace_id=new.workspace_id and installation_id=new.installation_id
+ and installation_generation=new.installation_generation and id=new.source_batch_id for share;
+ o:=b.authority; perform evidence.assert_source_owner(o);
+ if o->>'provider'='shopify' or new.platform is distinct from o->>'provider' or new.platform_account_id is distinct from o->>'accountId'
+ or new.provider_connection_id::text is distinct from o->>'connectionId'
+ or new.retain_until>b.retain_until or new.retain_until<=clock_timestamp() then raise exception 'DATASET_OWNER_OR_POLICY_INVALID';end if;
+ if new.platform<>'klaviyo' and new.canonical_reporting_account_id is distinct from o->>'accountId' then raise exception 'DATASET_ACCOUNT_INVALID';end if;
+ if octet_length(analytics.dataset_json(j))>65536 or jsonb_typeof(new.provenance->'sources') is distinct from 'array'
+ or jsonb_array_length(new.provenance->'sources') not between 1 and 32
+ or (select count(*) from jsonb_object_keys(new.provenance))<>2+(case when new.provenance ? 'source_context' then 1 else 0 end)+(case when new.provenance ? 'reporting_currency' then 2 else 0 end)
+   +(case when new.provenance ? 'catalog_evidence' then 1 else 0 end)
+ or (new.provenance ? 'reporting_currency') is distinct from (new.provenance ? 'fx_policy')
+ or not new.provenance ?& array['projection_version','sources'] or coalesce(new.provenance->>'projection_version','')=''
+ then raise exception 'DATASET_PROVENANCE_INVALID';end if;
+ if new.provenance ? 'catalog_evidence' then
+  catalog_proof:=new.provenance->'catalog_evidence';
+  if jsonb_typeof(catalog_proof) is distinct from 'object'
+    or (select count(*) from jsonb_object_keys(catalog_proof))<>4
+    or not catalog_proof ?& array['basis','businessDate','usesProductCatalog','sourcePageId']
+    or new.source_identity->>'kind' is distinct from 'daily' or new.source_completeness is distinct from 'complete'
+    or new.business_date is null or catalog_proof->>'businessDate' is distinct from to_char(new.business_date,'YYYY-MM-DD')
+    or jsonb_typeof(catalog_proof->'usesProductCatalog') is distinct from 'boolean'
+    or coalesce(catalog_proof->>'sourcePageId','') !~ '^[1-9][0-9]{0,18}$'
+    or not exists(select 1 from jsonb_array_elements(new.provenance->'sources') s
+      where s->>'page_id'=catalog_proof->>'sourcePageId')
+    or not exists(select 1 from evidence.source_pages p
+      where p.id::text = catalog_proof->>'sourcePageId' and p.workspace_id = new.workspace_id
+        and p.installation_id = new.installation_id and p.installation_generation = new.installation_generation
+        and p.origin = new.platform and case catalog_proof->>'basis'
+          when 'meta_product_delivery' then catalog_proof->'usesProductCatalog' = 'true'::jsonb and new.platform = 'meta' and p.family = 'ad_product_breakdown_daily_insights'
+          when 'google_campaign_feed' then catalog_proof->'usesProductCatalog' = 'true'::jsonb and new.platform = 'google_ads' and p.family = 'pmax_asset_group_channel_daily'
+          when 'google_product_delivery' then catalog_proof->'usesProductCatalog' = 'true'::jsonb and new.platform = 'google_ads' and p.family in ('shopping_product_daily','pmax_product_daily')
+          when 'meta_ad_configuration' then catalog_proof->'usesProductCatalog' = 'false'::jsonb and new.platform = 'meta' and p.family = 'meta_ad_catalog_configuration_daily'
+          when 'google_ad_product_data' then catalog_proof->'usesProductCatalog' = 'false'::jsonb and new.platform = 'google_ads' and p.family = 'search_campaign_catalog_usage_daily'
+          else false end)
+  then raise exception 'DATASET_CATALOG_EVIDENCE_INVALID';end if;
+ end if;
+ if new.provenance ? 'source_context' then
+  context:=new.provenance->'source_context';
+  if jsonb_typeof(context) is distinct from 'object' or (select count(*) from jsonb_object_keys(context))<>6
+  or not context ?& array['version','snapshot','digest','job_id','fence','window'] or context->>'version'<>'eo05b-source-context-v1'
+  then raise exception 'DATASET_CONTEXT_INVALID';end if;
+  select source into original_source from operations.refresh_work_bindings where workspace_id=new.workspace_id and install_generation=new.installation_generation
+   and provider=new.platform and account_id=new.platform_account_id and job_id=context->>'job_id' and fence=(context->>'fence')::bigint
+   and from_date=(context->'window'->>'from')::date and to_date=(context->'window'->>'to')::date for share;
+  if not found or original_source is distinct from context->'snapshot' or evidence.source_hash(original_source) is distinct from context->>'digest'
+  or original_source->>'currency' is distinct from new.source_currency or original_source->>'timezone' is distinct from new.source_timezone
+  or original_source->>'connectionId' is distinct from new.provider_connection_id::text
+  or original_source->>'connectionVersion' is distinct from o->>'connectionVersion'
+  or context->'window'->>'from' is distinct from context->'window'->>'to'
+  or (new.business_date is not null and new.business_date::text is distinct from context->'window'->>'from')
+  then raise exception 'DATASET_CONTEXT_MISMATCH';end if;
+  for ref in select value from jsonb_array_elements(new.provenance->'sources') loop
+   select manifest->(case new.platform when 'google_ads' then 'googleDatasetRead' when 'meta' then 'metaDatasetRead' else 'klaviyoDatasetRead' end) into native_read
+   from evidence.source_batches where workspace_id=new.workspace_id and installation_id=new.installation_id and installation_generation=new.installation_generation and id=(ref->>'batch_id')::bigint;
+   if native_read is null or native_read->>'jobId' is distinct from context->>'job_id' or native_read->>'fence' is distinct from context->>'fence'
+   or native_read->'window' is distinct from context->'window' then raise exception 'DATASET_CONTEXT_SOURCE_MISMATCH';end if;
+  end loop;
+ end if;
+ if new.provenance ? 'reporting_currency' or new.fx_engine_version='frankfurter-ecb-weekend-v1' then perform analytics.assert_dataset_fx_context(to_jsonb(new));end if;
+ for ref in select value from jsonb_array_elements(new.provenance->'sources') loop
+  perform analytics.assert_dataset_source(o,ref);
+  if exists(select 1 from evidence.source_batches x where x.id=(ref->>'batch_id')::bigint and x.source_state<>'complete') then all_complete:=false;end if;
+  if exists(select 1 from evidence.source_batches x where x.id=(ref->>'batch_id')::bigint and x.retain_until<new.retain_until) then raise exception 'DATASET_SOURCE_POLICY_INVALID';end if;
+ end loop;
+ if new.source_completeness is distinct from (case when all_complete then 'complete' else 'partial' end) then raise exception 'DATASET_COMPLETENESS_INVALID';end if;
+ if not exists(select 1 from jsonb_array_elements(new.provenance->'sources') r where r->>'batch_id'=new.source_batch_id::text)
+ then raise exception 'DATASET_PRIMARY_SOURCE_REQUIRED';end if;
+ -- Registry changes replace this validator; the tables retain their generic
+ -- same-grain JSONB shape and do not need a new per-provider column/table.
+ if new.extension_schema_version='eo07a-google-product-intent-v1' then
+  if tg_table_name<>'cpd_product_performance_facts' or new.platform<>'google_ads'
+     or coalesce(j->>'campaign_type','') not in ('SHOPPING','PERFORMANCE_MAX')
+     or new.source_identity->>'kind' is distinct from 'daily'
+     or jsonb_typeof(new.metric_extensions) is distinct from 'object' or new.metric_extensions='{}'::jsonb then
+   raise exception 'DATASET_EXTENSION_UNREGISTERED';
+  end if;
+  if exists (
+   select 1 from jsonb_each(new.metric_extensions) metric
+   where metric.key not in ('add_to_cart','checkout','purchase')
+    or jsonb_typeof(metric.value)<>'string' or length(metric.value #>> '{}')>128
+    or (metric.value #>> '{}') !~ '^(0|[1-9][0-9]*)([.][0-9]*[1-9])?$'
+  ) then raise exception 'DATASET_EXTENSION_UNREGISTERED';end if;
+  if not exists (
+    select 1
+    from jsonb_array_elements(new.provenance->'sources') as intent_ref(value)
+    join evidence.source_pages p on p.id=(intent_ref.value->>'page_id')::bigint
+     and p.batch_id=(intent_ref.value->>'batch_id')::bigint
+    where p.workspace_id=new.workspace_id and p.installation_id=new.installation_id
+      and p.installation_generation=new.installation_generation and p.origin='google_ads'
+      and p.capture_layer='native_response_projection'
+      and exists (
+        select 1 from evidence.source_batches intent_batch
+        where intent_batch.id=p.batch_id and intent_batch.workspace_id=new.workspace_id and intent_batch.installation_id=new.installation_id
+          and intent_batch.installation_generation=new.installation_generation
+          and intent_batch.manifest->'googleDatasetRead'->>'reportPlan'='google-daily-product-intent-v2'
+          and (
+            intent_batch.source_state='complete' or (
+              coalesce(intent_batch.manifest->'googleDatasetRead'->>'packageCount','') ~ '^([2-9]|1[0-9]|20)$'
+              and (select count(*) from evidence.source_batches member
+                where member.workspace_id=intent_batch.workspace_id and member.installation_id=intent_batch.installation_id
+                  and member.installation_generation=intent_batch.installation_generation and member.attempt_id=intent_batch.attempt_id
+                  and member.authority=intent_batch.authority and member.storage_state='committed'
+                  and member.manifest->'googleDatasetRead'=intent_batch.manifest->'googleDatasetRead'
+                  and member.batch_ordinal < (intent_batch.manifest->'googleDatasetRead'->>'packageCount')::int)
+                = (intent_batch.manifest->'googleDatasetRead'->>'packageCount')::int
+            )
+          )
+      )
+      and p.family=case j->>'campaign_type' when 'SHOPPING' then 'shopping_product_intent_daily'
+        else 'pmax_product_intent_daily' end
+  ) then raise exception 'DATASET_EXTENSION_UNREGISTERED';end if;
+ elsif new.extension_schema_version='eo07a-meta-product-intent-v1' then
+  if tg_table_name<>'cpd_product_performance_facts' or new.platform<>'meta'
+     or new.source_identity->>'kind' is distinct from 'daily'
+     or jsonb_typeof(new.metric_extensions) is distinct from 'object' or new.metric_extensions='{}'::jsonb then
+   raise exception 'DATASET_EXTENSION_UNREGISTERED';
+  end if;
+  if exists (
+   select 1 from jsonb_each(new.metric_extensions) metric
+   where metric.key not in ('product_views','add_to_cart','checkout','purchase')
+    or jsonb_typeof(metric.value)<>'string' or length(metric.value #>> '{}')>128
+    or (metric.value #>> '{}') !~ '^(0|[1-9][0-9]*)([.][0-9]*[1-9])?$'
+  ) then raise exception 'DATASET_EXTENSION_UNREGISTERED';end if;
+ elsif new.extension_schema_version<>'eo05b-extensions-v1' or new.metric_extensions<>'{}'::jsonb then
+  raise exception 'DATASET_EXTENSION_UNREGISTERED';
+ end if;
+ keys:=case tg_table_name when 'pd_facts' then array['impression','ad_click','spend_value','add_to_cart','add_to_cart_value','checkout','checkout_value','purchase','purchase_value']
+ when 'cpd_product_performance_facts' then array['impression','click','spend_value'] else array['sales_quantity','sales_value'] end;
+ if (select count(*) from jsonb_object_keys(new.metric_support))<>cardinality(keys)
+ or (select count(*) from jsonb_object_keys(new.observation_state))<>cardinality(keys)
+ or not new.metric_support ?& keys or not new.observation_state ?& keys then raise exception 'DATASET_METRIC_STATE_INVALID';end if;
+ foreach k in array keys loop
+  if not coalesce(new.metric_support->>k in ('supported','unsupported','unknown') and new.observation_state->>k in ('present','missing','unknown','unsupported'),false) then raise exception 'DATASET_METRIC_STATE_INVALID';end if;
+  if new.metric_support->>k='unsupported' and new.observation_state->>k<>'unsupported' then raise exception 'DATASET_METRIC_STATE_INVALID';end if;
+ end loop;
+ identity_kind:=new.source_identity->>'kind';native:=new.source_identity->'native';
+ if jsonb_typeof(native) is distinct from 'object' or native='{}' or (select count(*) from jsonb_object_keys(native))>16
+ or (select count(*) from jsonb_object_keys(new.source_identity))<>3 or not new.source_identity ?& array['kind','namespace','native']
+ or coalesce(new.source_identity->>'namespace','')='' or identity_kind not in ('daily','event') or identity_kind is null
+ or exists(select 1 from jsonb_each(native) where key !~ '^[a-z][a-z0-9_]{0,63}$' or key ~ 'amount|value|name|mapping|role|channel|currency|version|epoch|connection|credential|job|attempt|receipt|cursor'
+ or key not in ('entity_type','entity_id','campaign_id','ad_group_id','asset_group_id','merchant_id','catalog_id','feed_label','language','product_id','sold_product_id','advertised_product_id','event_id')
+ or jsonb_typeof(value) not in ('string','null')) then raise exception 'DATASET_IDENTITY_INVALID';end if;
+ if (tg_table_name='pd_facts' and (native->>'entity_id' is distinct from j->>'entity_id' or native->>'entity_type' is distinct from j->>'entity_type'))
+ or (tg_table_name='cpd_product_performance_facts' and native->>'product_id' is distinct from j->>'native_product_id')
+ or (tg_table_name='cpd_product_sales_facts' and identity_kind='daily' and native->>'sold_product_id' is distinct from j->>'native_sold_product_id')
+ or (identity_kind='event' and new.platform<>'klaviyo') then raise exception 'DATASET_IDENTITY_INVALID';end if;
+ expected:=jsonb_build_array(new.grain_version,new.workspace_id::text,new.installation_id::text,new.installation_generation::text,new.platform,new.platform_account_id,tg_table_name,
+ identity_kind,new.source_identity->>'namespace',native);
+ if identity_kind='daily' then
+  if new.source_identity->>'namespace' is distinct from (case tg_table_name when 'pd_facts' then 'entity_performance' when 'cpd_product_performance_facts' then 'product_performance' else 'product_sales' end) then raise exception 'DATASET_IDENTITY_INVALID';end if;
+  if new.business_date is null or coalesce(new.source_timezone,'')='' or new.reporting_scope='{}' then raise exception 'DATASET_DAILY_SCOPE_REQUIRED';end if;
+  expected:=expected||jsonb_build_array(new.business_date::text,new.source_timezone,new.reporting_scope,new.source_currency);
+ else
+  if tg_table_name<>'cpd_product_sales_facts' or new.source_identity->>'namespace'<>'ordered_product' or (select count(*) from jsonb_object_keys(native))<>1
+  or coalesce(native->>'event_id','')='' or native->>'event_id' is distinct from j->>'provider_event_id'
+  then raise exception 'DATASET_EVENT_IDENTITY_INVALID';end if;
+ end if;
+ if new.native_key_canonical is distinct from analytics.dataset_json(expected) or new.native_key_hash is distinct from analytics.dataset_digest(expected)
+ then raise exception 'DATASET_KEY_INVALID';end if;
+ if new.platform='klaviyo' and tg_table_name='cpd_product_sales_facts' and (identity_kind<>'event' or j->>'occurred_at' is null)
+ then raise exception 'DATASET_EVENT_TIME_REQUIRED';end if;
+ foreach k in array array['product_mapping_id','sold_product_mapping_id','advertised_product_mapping_id'] loop
+  if j->>k is not null then
+   select * into strict m from identity.product_identity_mappings where workspace_id=new.workspace_id and installation_id=new.installation_id
+   and installation_generation=new.installation_generation and id=(j->>k)::bigint for share;
+   if m.mapping_state<>'verified' or m.source_rule_version_id is null or m.native_context is distinct from j->'product_context'
+   or m.native_product_id is distinct from j->>(case k when 'product_mapping_id' then 'native_product_id' when 'sold_product_mapping_id' then 'native_sold_product_id' else 'native_advertised_product_id' end)
+   then raise exception 'DATASET_MAPPING_INVALID';end if;
+   perform identity.mapping_review_state(o,m.id,m.source_rule_version_id,false);
+  end if;
+ end loop;
+ if new.fx_state='verified' then
+  select * into strict f from analytics.fx_rates where id=new.fx_rate_id for share;
+  if f.fx_provider='frankfurter_ecb_v2' and not new.provenance ? 'reporting_currency' then raise exception 'DATASET_FX_PROOF_REQUIRED';end if;
+  if f.source_currency is distinct from new.source_currency or f.target_currency is distinct from new.target_currency
+  or f.fx_rate_date is distinct from (case when new.provenance ? 'fx_policy' then analytics.dataset_fx_publication_date(new.business_date) else new.business_date end) or coalesce(new.fx_engine_version,'')='' then raise exception 'DATASET_FX_CONTEXT_INVALID';end if;
+ end if;
+ return new;
+end $fn$;
+
+create or replace function analytics.read_conversions_facts(
+  p_workspace uuid, p_installation bigint, p_generation bigint, p_start date, p_end date, p_provider text
+) returns jsonb language plpgsql stable security definer set search_path = '' as $reader$
+declare
+  selected_connection uuid;
+  selected_account text;
+  facts jsonb;
+  channel_intent jsonb;
+begin
+  if p_provider is null or p_provider not in ('google_ads','meta','klaviyo') then
+    raise exception 'CONVERSIONS_PROVIDER_INVALID' using errcode = '22023';
+  end if;
+  if p_start is null or p_end is null or not isfinite(p_start) or not isfinite(p_end)
+    or p_end < p_start or p_end - p_start >= 90 then
+    raise exception 'GOOGLE_CONVERSIONS_RANGE_INVALID' using errcode = '22023';
+  end if;
+  if not exists (
+    select 1 from shopify.installations i join app.workspaces w on w.id = i.workspace_id
+    where i.workspace_id = p_workspace and i.id = p_installation and i.install_generation = p_generation
+      and i.status = 'active' and w.status = 'active'
+  ) or exists (
+    select 1 from privacy.deletion_runs d
+    where d.workspace_id = p_workspace and d.install_generation = p_generation
+      and d.status in ('pending','running','failed')
+  ) then
+    raise exception 'GOOGLE_CONVERSIONS_SCOPE_UNAVAILABLE' using errcode = '42501';
+  end if;
+  select a.connection_id, selected->>'id' into selected_connection, selected_account
+  from integrations.load_provider_account_authority(p_workspace, p_generation, p_provider) a
+  cross join lateral jsonb_array_elements(a.accounts) selected
+  where selected->'reporting_eligible' = 'true'::jsonb
+    and ((p_provider = 'klaviyo' and selected->>'kind' = 'account' and selected->>'status' = 'active'
+        and jsonb_array_length(a.accounts) = 1)
+      or (p_provider <> 'klaviyo' and selected->>'kind' = 'advertiser' and selected->>'id' = a.reporting_account_id));
+  if selected_connection is null then return null; end if;
+
+  with available as (
+    select b.id from evidence.source_batches b
+    where b.workspace_id = p_workspace and b.installation_id = p_installation
+      and b.installation_generation = p_generation and b.primary_source = p_provider
+      and b.authority->>'connectionId' = selected_connection::text and b.authority->>'accountId' = selected_account
+      and b.storage_state = 'committed' and b.handoff_state = 'consumed'
+      and b.retain_until > statement_timestamp() and b.manifest->'privacyRedacted' is distinct from 'true'::jsonb
+      and not (b.manifest ?| array['datasetReconciliationMismatch','datasetSupersededBy'])
+  ), native_performance as not materialized (
+    select f.*
+    from analytics.pd_facts f join available b on b.id = f.source_batch_id
+    where f.workspace_id = p_workspace and f.installation_id = p_installation and f.installation_generation = p_generation
+      and f.provider_connection_id = selected_connection and f.platform = p_provider and f.platform_account_id = selected_account
+      and (p_provider = 'klaviyo' or f.canonical_reporting_account_id = selected_account)
+      and f.business_date between p_start and p_end and f.retain_until > statement_timestamp()
+      and f.reporting_scope->>'conversion_scope' = 'normal'
+      and f.reporting_scope->>'time_basis' = 'native_query_business_date'
+  ), facts_for_report as (
+    select 'pd_facts'::text as table_name, f.platform, f.business_date, coalesce(f.campaign_type,f.root_entity_type) as campaign_type,
+      f.root_entity_id, f.root_entity_name, case when p_provider = 'google_ads' then f.parent_entity_id else f.entity_id end as channel_id,
+      case when p_provider = 'google_ads' then 'ad_group' else f.entity_type end as channel_type, 'verified'::text as channel_resolution,
+      null::text as native_product_id, null::text as native_sold_product_id, '{}'::jsonb as product_context,
+      f.source_currency, f.source_timezone, f.source_completeness,
+      f.spend_value::text as spend_value, f.purchase::text as sales_quantity, f.purchase_value::text as sales_value,
+      f.ad_click::text as ad_click, null::text as quantity_ordered,
+      case when p_provider = 'klaviyo' and f.reporting_scope->'native_breakdowns'->>'provider_medium' = 'email'
+        then f.impression::text end as klaviyo_email_delivered,
+      estimated.amount as klaviyo_monthly_estimate,
+      case when f.source_completeness = 'complete' and p_provider <> 'klaviyo'
+        then f.provenance->'catalog_evidence' end as catalog_evidence,
+      null::jsonb as intent_counts
+    from native_performance f
+    left join lateral (
+      select period.estimated_30_day_email_spend::text as amount
+      from integrations.klaviyo_email_spend_periods period
+      where p_provider = 'klaviyo' and f.reporting_scope->'native_breakdowns'->>'provider_medium' = 'email'
+        and period.connection_id = selected_connection and period.provider_account_id = selected_account
+        and period.workspace_id = p_workspace and period.install_generation = p_generation
+        and period.source_currency = f.source_currency and period.effective_from <= f.business_date
+      order by period.effective_from desc
+      limit 1
+    ) estimated on true
+    where ((p_provider = 'google_ads' and f.campaign_type = 'SEARCH' and f.entity_type = 'ad'
+          and f.parent_entity_type = 'ad_group' and f.root_entity_id is not null and f.parent_entity_id is not null)
+        or (p_provider = 'meta' and f.entity_type = 'ad')
+        or (p_provider = 'klaviyo' and f.entity_type in ('campaign_message','flow_message')))
+    union all
+    select 'cpd_product_performance_facts', f.platform, f.business_date, coalesce(f.campaign_type,f.root_entity_type), f.root_entity_id, f.root_entity_name,
+      f.channel_id, f.channel_type, f.channel_resolution, f.native_product_id, null, f.product_context,
+      f.source_currency, f.source_timezone, f.source_completeness, f.spend_value::text, null, null,
+      f.click::text, null, null, null, f.provenance->'catalog_evidence',
+      case when p_provider = 'google_ads' and
+        f.extension_schema_version = 'eo07a-google-product-intent-v1' then f.metric_extensions end
+    from analytics.cpd_product_performance_facts f join available b on b.id = f.source_batch_id
+    where f.workspace_id = p_workspace and f.installation_id = p_installation and f.installation_generation = p_generation
+      and f.provider_connection_id = selected_connection and f.platform = p_provider and f.platform_account_id = selected_account
+      and (p_provider = 'klaviyo' or f.canonical_reporting_account_id = selected_account) and f.business_date between p_start and p_end
+      and f.retain_until > statement_timestamp() and
+      (p_provider = 'meta' or p_provider = 'google_ads' and f.campaign_type in ('SHOPPING','PERFORMANCE_MAX'))
+      and f.reporting_scope->>'conversion_scope' = 'normal'
+      and f.reporting_scope->>'time_basis' = 'native_query_business_date'
+    union all
+    select 'cpd_product_sales_facts', f.platform, f.business_date, coalesce(f.campaign_type,f.root_entity_type), f.root_entity_id, f.root_entity_name,
+      f.channel_id, f.channel_type, f.channel_resolution, null, f.native_sold_product_id, f.product_context,
+      f.source_currency, f.source_timezone, f.source_completeness, null,
+      case when p_provider = 'meta' then f.native_sales_metrics->>'meta_purchase_event_count' else f.sales_quantity::text end, f.sales_value::text,
+      null, case when p_provider <> 'meta' then f.sales_quantity::text end, null, null, f.provenance->'catalog_evidence', null::jsonb
+    from analytics.cpd_product_sales_facts f join available b on b.id = f.source_batch_id
+    where f.workspace_id = p_workspace and f.installation_id = p_installation and f.installation_generation = p_generation
+      and f.provider_connection_id = selected_connection and f.platform = p_provider and f.platform_account_id = selected_account
+      and (p_provider = 'klaviyo' or f.canonical_reporting_account_id = selected_account) and f.business_date between p_start and p_end
+      and f.retain_until > statement_timestamp() and
+      (p_provider <> 'google_ads' or f.campaign_type in ('SHOPPING','PERFORMANCE_MAX'))
+      and f.reporting_scope->>'conversion_scope' = 'normal'
+      and f.reporting_scope->>'time_basis' = 'native_query_business_date'
+  ), intent_for_report as (
+    select 'channel_intent'::text as table_name, f.business_date, coalesce(f.campaign_type,f.root_entity_type) as campaign_type,
+      f.root_entity_id, f.root_entity_name,
+      case when p_provider = 'google_ads' and f.campaign_type = 'SEARCH' then f.parent_entity_id else f.entity_id end as channel_id,
+      case when p_provider = 'google_ads' and f.campaign_type = 'SEARCH' then f.parent_entity_name else f.entity_name end as channel_name,
+      case when p_provider = 'google_ads' and f.campaign_type = 'SEARCH' then 'ad_group' else f.entity_type end as channel_type,
+      f.source_currency, f.source_timezone, f.source_completeness,
+      f.add_to_cart::text as add_to_cart, f.checkout::text as checkout, f.purchase::text as purchase
+    from native_performance f
+    where f.root_entity_id is not null and (
+      (p_provider = 'meta' and f.entity_type = 'ad' and f.entity_id is not null)
+      or (p_provider = 'google_ads' and (
+        (f.campaign_type = 'SEARCH' and f.entity_type = 'ad' and f.parent_entity_type = 'ad_group' and f.parent_entity_id is not null)
+        or (f.campaign_type = 'SHOPPING' and f.entity_type = 'ad_group' and f.entity_id is not null)
+        or (f.campaign_type = 'PERFORMANCE_MAX' and f.entity_type = 'asset_group' and f.entity_id is not null)
+      ))
+    )
+  )
+  select (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from facts_for_report limit 20001) row),
+    (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from intent_for_report limit 20001) row)
+  into facts, channel_intent;
+  if jsonb_array_length(facts) > 20000 then
+    raise exception 'GOOGLE_CONVERSIONS_TOO_MANY_FACTS' using errcode = '54000';
+  end if;
+  if jsonb_array_length(channel_intent) > 20000 then
+    channel_intent := '[{"table_name":"channel_intent_range_too_wide"}]'::jsonb;
+  end if;
+  return facts || channel_intent;
+end;
+$reader$;
+
+commit;

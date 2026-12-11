@@ -1,5 +1,6 @@
 import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
-import {addReportRow, channelIdentity, mergeSalesAndSpend, reportCpc, reportRoas, unknownProduct} from "./conversion-metrics.server.js";
+import {sourceDecimal} from "../database/dataset-source-values.server.js";
+import {addReportRow, channelIdentity, mergeSalesAndSpend, nonCatalogChannel, reportCpc, reportRoas, unknownProduct} from "./conversion-metrics.server.js";
 import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection.server.js";
 
 const channelTypes = new Map([["PERFORMANCE_MAX", "asset_group"], ["SHOPPING", "ad_group"]]);
@@ -110,12 +111,20 @@ export function projectGoogleConversionFacts(facts) {
     catalogEvidence.set(key, catalogEvidence.has(key) && catalogEvidence.get(key) !== state ? "unknown" : state);
     addReportRow(search, identity, row.root_entity_name, {
       sales: complete ? row.sales_value : null,
+      purchase: complete ? sourceDecimal(row.sales_quantity) : null,
+      click: complete ? sourceDecimal(row.ad_click) : null,
+      spend: complete ? sourceDecimal(row.spend_value) : null,
     });
   }
   const {product, channel} = projectShoppingAndPmax(productFacts);
   const forReport = row => ({...row, catalogUsage: "catalog", quantityOrdered: row.purchase, purchase: null,
     cpc: Object.hasOwn(row, "cpc") ? row.cpc : reportCpc(row.click, row.spend),
     roas: Object.hasOwn(row, "roas") ? row.roas : reportRoas(row.sales, row.spend)});
-  const unknown = [...search].map(([key, row]) => ({...unknownProduct(row), catalogUsage: catalogEvidence.get(key)}));
-  return {product: [...product.map(forReport), ...unknown], channel: [...channel.map(forReport), ...unknown]};
+  const unknown = [], channelOnly = [];
+  for (const [key, row] of search) {
+    const catalogUsage = catalogEvidence.get(key);
+    if (catalogUsage === "non_catalog") channelOnly.push(nonCatalogChannel(row));
+    else unknown.push({...unknownProduct(row), catalogUsage});
+  }
+  return {product: [...product.map(forReport), ...unknown], channel: [...channel.map(forReport), ...unknown, ...channelOnly]};
 }

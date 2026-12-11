@@ -2,6 +2,8 @@ import {createShopifyInstallationOwnerRepository} from "../database/shopify-inst
 import {resolveReadOnlyShopifyRouteAuthority} from "../shopify/shopify-route-authority.server.js";
 import {resolveComparisonCalendar} from "./compare-calendar.server.js";
 
+import {projectChannelIntent, projectGoogleIntent} from "./channel-intent.server.js";
+import {projectMetaChannelIntent, readMetaProductIntent} from "./meta-product-intent.server.js";
 import {summarizeConversions} from "./conversion-metrics.server.js";
 import {projectGoogleConversionFacts} from "./google-product-conversions.server.js";
 import {projectOtherConversionFacts} from "./meta-klaviyo-conversions.server.js";
@@ -9,25 +11,29 @@ import {projectOtherConversionFacts} from "./meta-klaviyo-conversions.server.js"
 const scopedRead = provider =>
   `analytics.read_conversions_facts($1::uuid, $2::bigint, $3::bigint, $4::date, $5::date, '${provider}')`;
 const READ_SQL = `select ${scopedRead("google_ads")} as google_ads`;
-const ALL_SQL = `select ${scopedRead("google_ads")} as google_ads, ${scopedRead("meta")} as meta, ${scopedRead("klaviyo")} as klaviyo`;
+const ALL_SQL = `select ${scopedRead("google_ads")} as google_ads, ${scopedRead("meta")} as meta, ${scopedRead("klaviyo")} as klaviyo, pg_catalog.to_regprocedure('analytics.read_meta_product_intent_facts(uuid,bigint,bigint,date,date)') is not null as meta_product_intent_ready`;
 
 function combinedFacts(data) {
-  const product = [], channel = [], providers = {};
+  const product = [], channel = [], providers = {}, channelIntent = {};
+  const googleIntent = projectGoogleIntent(data.google_ads ?? null);
+  if (Object.hasOwn(data, "google_ads")) channelIntent.google_ads = googleIntent.channel;
   for (const [provider, facts] of Object.entries(data)) {
+    if (provider === "klaviyo") channelIntent.klaviyo = projectChannelIntent(provider, facts);
     if (facts === null) {
       providers[provider] = "unavailable";
       continue;
     }
     if (!Array.isArray(facts)) throw new Error("CONVERSIONS_RESULT_INVALID");
     providers[provider] = "available";
-    const view = provider === "google_ads" ? projectGoogleConversionFacts(facts) : projectOtherConversionFacts(provider, facts);
+    const conversionFacts = facts.filter(row => row.table_name !== "channel_intent" && row.table_name !== "channel_intent_range_too_wide");
+    const view = provider === "google_ads" ? projectGoogleConversionFacts(conversionFacts) : projectOtherConversionFacts(provider, conversionFacts);
     product.push(...view.product);
     channel.push(...view.channel);
   }
   const dataReadiness = Object.hasOwn(data, "klaviyo")
     ? {klaviyo: {status: "pending_live_data", label: "Gerçek veri kabulü bekliyor"}}
     : {};
-  return {providers, dataReadiness, ...summarizeConversions(product, channel)};
+  return {providers, dataReadiness, channelIntent, googleProductIntent: googleIntent.product, ...summarizeConversions(product, channel)};
 }
 
 function json(body, status = 200, headers = {}) {
@@ -68,15 +74,23 @@ export async function handleGoogleConversionsRequest(request, {authenticateAdmin
     });
     if (!owner) return json({code: "CONVERSIONS_SCOPE_UNAVAILABLE"}, 403);
 
-    const result = await database.query(includeAllProviders ? ALL_SQL : READ_SQL, [
-      owner.workspaceId, owner.installationId, owner.installGeneration, range.startDate, range.endDate,
-    ]);
+    const scope = [owner.workspaceId, owner.installationId, owner.installGeneration, range.startDate, range.endDate];
+    const result = await database.query(includeAllProviders ? ALL_SQL : READ_SQL, scope);
     if (!includeAllProviders && result?.rows?.length === 1 && result.rows[0].google_ads === null) return json({code: "CONVERSIONS_GOOGLE_ACCOUNT_UNAVAILABLE"}, 409);
     if (result?.rows?.length !== 1) {
       throw new Error("CONVERSIONS_RESULT_INVALID");
     }
-    const view = combinedFacts(result.rows[0]);
-    if (includeAllProviders) return json({version: "conversions-v1", ...range, ...view});
+    const {meta_product_intent_ready: metaProductIntentReady, ...facts} = result.rows[0];
+    const view = combinedFacts(facts);
+    if (includeAllProviders) {
+      const metaProductIntent = facts.meta === null
+        ? {status: "unavailable", rows: []}
+        : metaProductIntentReady === true
+          ? await readMetaProductIntent(database, scope)
+          : {status: "pending_migration", rows: []};
+      view.channelIntent.meta = projectMetaChannelIntent(view.channel, metaProductIntent, facts.meta);
+      return json({version: "conversions-v1", ...range, ...view, metaProductIntent});
+    }
     const {product, channel, totals, metricColumns, charts} = view;
     return json({version: "google-conversions-v1", ...range, product, channel, totals, metricColumns, charts});
   } catch (error) {

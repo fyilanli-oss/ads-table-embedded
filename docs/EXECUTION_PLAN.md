@@ -36,10 +36,14 @@ Bu kayıt tasarım ve kabul planıdır. Uygulama ve canlı doğrulama ayrı onay
 2. **Shopify rapor soruları.** Özel olay etiketinin sütun adına eklenme koşulunu ve gizlenmesini, döviz seçicisinin özel metriklerdeki davranışını ve ara toplamlarda yüzde gösterimini Shopify ile netleştir.
 3. **7. gün otomatik düzeltmesi.** Shopify’da ilk yayının raporda göründüğünü doğrulayacak güvenilir yolu takip et. [Forum sorusu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)
 
+- [x] 10–11 Aralık Shopify Development provalarında kataloglu ve katalogsuz Channel toplamı, iki dönemli Comparison Sales sırası, Product ve Channel Intent oranları ve Meta Product Intent satırları doğrulandı. [Kabul sonuçları](EO_06_V1_REPORT_READ_CONTRACT.md#10-ve-11-aralık-2026-shopify-development-prova-sonuçları)
+- [ ] Shopify boş toplama ölçülerini bazı satırlarda `0` gösteriyor. Eksik ölçü ile doğrulanmış sıfırın gösterimi ve karma toplamlara etkisi açık. [#465](https://github.com/fyilanli-oss/ads-table-embedded/pull/465)
+
 [Development provası](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_acceptance_followups_2026_12_02)
 
 ### Comparison kabulü · Product ve Channel
 
+- [x] İki günlük sentetik veride Product ve Channel satırları Sales düşüşüne göre −%80, ardından −%60 sıralandı. Shopify dip toplamda $130 / $400 ve yuvarlanmış %68 düşüş gösterdi. [#471](https://github.com/fyilanli-oss/ads-table-embedded/pull/471)
 - [ ] Tüm raporların analizi tamamlandıktan sonra Comparison’ı diğer raporlarla birlikte tek Shopify Development kabul turunda doğrula.
 - [ ] Açılışta son 7 tamamlanmış günü önceki 7 günle kıyasla. Dün görünümünde geçen haftanın aynı gününü varsayılan kullan. Dün ile önceki gün kıyasını da kontrol et.
 - [ ] Spend, Sales ve Sales After Spend farklarının hangi Product veya Channel’dan geldiğini tutar olarak gör. Düşüş incelenirken Sales After Spend farkına göre en büyük düşüşü en üstte göster. Channel satırını açınca bağlı ürünleri göster. Örnek provada Bracelets farkı −$20, altında Lotus Bileklik −$25 ve Kare Zirkon Bileklik +$5.

@@ -205,6 +205,18 @@ Kabulde yeni veri setinden beklenen satır, adet ve tutarlar iki raporda karşı
 
 Temizlik ve yeni veri gönderimi ayrı işlem adımları olarak izlenir. [Shopify özel metrik tanımı](https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#custom-metrics) · [Shopify sürüm oluşturma ve yayın](https://shopify.dev/docs/apps/launch/deployment/deploy-app-versions)
 
+#### 10 ve 11 Aralık 2026 Shopify Development prova sonuçları
+
+| Prova | Shopify Development’ta görülen sonuç | Kanıt |
+|---|---|---|
+| Conversions, kataloglu Product ve karma Channel | Kataloglu Product ve Channel satırlarında $40 Spend ve $100 Sales. Katalogsuz Channel’da $20 Spend ve $80 Sales. Channel dip toplamı $60 Spend, $180 Sales ve 3 ROAS. | [#467](https://github.com/fyilanli-oss/ads-table-embedded/pull/467) |
+| Comparison, Product ve Channel | İki dönemli Sales düşüş sırası −%80, −%60. Dip toplam $130 / $400 ve yuvarlanmış %68 düşüş. | [#471](https://github.com/fyilanli-oss/ads-table-embedded/pull/471) |
+| Intent, Product ve Channel | İki dönemin adetleri ve dört geçiş oranı özet satırında göründü. Oranlar her dönemin toplam adetleriyle hesaplandı. | [#475](https://github.com/fyilanli-oss/ads-table-embedded/pull/475) |
+| Channel Intent ve Conversions | Bracelets’ta Intent Add to Cart 4, Checkout 2, Purchases 1 ve Checkout-to-Purchase %50. Aynı provada Conversions Quantity Ordered 3. Gönderilmeyen Conversions Purchase ekranda 0 göründü. | [#481](https://github.com/fyilanli-oss/ads-table-embedded/pull/481) · [#482](https://github.com/fyilanli-oss/ads-table-embedded/pull/482) |
+| Meta Product Intent | Lotus 7 inceleme, 2 sepet, 1 checkout ve 1 satın alma. Kare Zirkon kontrol satırında oranlar için veri yoktu. | [#482](https://github.com/fyilanli-oss/ads-table-embedded/pull/482) |
+
+**Açık kabul.** Shopify gönderilmeyen bazı toplama ölçülerini `0` gösterdi. Karma satırlarda bu davranış CPC, Sales After Spend ve ROAS toplamlarının yorumunu etkiliyor. Eksik ve doğrulanmış sıfırın görünümü açık. Comparison’da Sales After Spend düşüş sırası, Channel altındaki ürünler ve diğer dönem senaryoları ayrı doğrulanacak. Yedinci gün düzeltmesi ve gerçek Meta, Google Ads ve Klaviyo kabulü açık. [#465](https://github.com/fyilanli-oss/ads-table-embedded/pull/465) · [Comparison kabul senaryosu](EXECUTION_PLAN.md#comparison-kabulü--product-ve-channel)
+
 ### Sağlayıcı ürün ve Cross-sell verisinin doğrulanması
 
 Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarını besleyen veride güvenilir en alt analiz seviyesi belirlenir. Reklamı yapılan ve satılan ürünün doğrulanmış Shopify ürün kimlikleri, sağlayıcının gösterdiği etkileşim, satış adedi ve satış tutarı kaynak kanıtıyla karşılaştırılır.

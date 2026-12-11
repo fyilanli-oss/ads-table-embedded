@@ -220,8 +220,6 @@ Bu kanıt API işleyicisinden izole veritabanına kadar olan zinciri kapsar. Ger
 
 KPI, metrik formülleri ve maliyet dağıtımı V1 kapsam kararına göre ertelendi. Kesin Overlap 24. adımda ayrı açık kalır. [Revize plan](plans/EO_05_06_REVISED_PLAN_2026_10_27.md#eo-05-26-adımlık-çalışma-ve-açık-kabul-maddeleri) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_isolated_compare_and_sales_role_acceptance_2026_11_26)
 
-**1 Aralık 2026 · Shopify raporlarının canlı kabulü**
-
 ### EO-06-B/C V1 rapor okuma kapsamı
 
 **26 Kasım 2026.** `AdsTable_Campaign_V37.html` ve ürün sahibinin sonraki kararları, `main` sürümü `0598808c89ceff7fd538371301afd95c0dc03a43` üzerindeki Compare API ve SQL ile karşılaştırıldı. V1 yüzeyleri bu incelemede Dashboard ve EcoSystem olarak ele alındı. Compare, EcoSystem içinde bir tarih karşılaştırmasıdır. V37'de Dashboard üzerinde de görünen Compare kontrolü ürün sahibinin sonraki kararıyla kapsam dışında kalır. [API işleyicisi](../app/lib/reporting/compare-request.server.js) · [Compare sorgusu](../supabase/migrations/20261125093522_eo06b_report_sales_compare.sql)
@@ -249,6 +247,8 @@ Takvim okumasında önceki dönem, önceki yıl ve özel tarih aralığı var. �
 
 **İki temel raporun Development hazırlığı ve provası**
 
+- [x] **Development prova sonuçları.** Karma Channel Conversions toplamı, iki dönemli Sales düşüş sırası ve Product/Channel Intent alanları sentetik verilerle görüntülendi. [Kabul sonuçları](EO_06_V1_REPORT_READ_CONTRACT.md#10-ve-11-aralık-2026-shopify-development-prova-sonuçları)
+- [ ] **Eksik toplama ölçüleri.** Shopify’da boş alanların `0` görünmesi ve karma toplamların yorumlanması açık. [#465](https://github.com/fyilanli-oss/ads-table-embedded/pull/465)
 - [ ] **Shopify rapor soruları.** Olay etiketi öneki, döviz seçicisinin özel metriklerdeki davranışı ve ara toplamlarda yüzde gösterimi Shopify ile netleştirilir.
 - [ ] **Comparison · Product ve Channel.** Kullanıcı dönem farkını taşıyan Product veya Channel’ı görür ve Channel’ı açınca ürünlere iner. Tüm raporların analizi tamamlanınca birlikte Shopify Development’ta sınanır. [Kabul senaryosu](EXECUTION_PLAN.md#comparison-kabulü--product-ve-channel)
 - [ ] **Sentetik veri yenileme.** Fırat’ın yeni seti geldiğinde Development’taki mevcut AdsTable sentetik verisi temizlenir. Temizlik doğrulandıktan sonra yeni set iki temel rapora yüklenir. Raporlar linkten açılır. Satırlar, dip toplamları, Sales sırası ve `Unknown` + yalnız `Sales` satırı kontrol edilir. [Development kabulü](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü)

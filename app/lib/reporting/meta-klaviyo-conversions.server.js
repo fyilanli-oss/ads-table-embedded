@@ -1,6 +1,6 @@
 import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
-import {addReportRow, channelIdentity, mergeSalesAndSpend, reportCpc, reportRoas, sumConversionMetrics, unknownProduct} from "./conversion-metrics.server.js";
+import {addReportRow, channelIdentity, mergeSalesAndSpend, nonCatalogChannel, reportCpc, reportRoas, sumConversionMetrics, unknownProduct} from "./conversion-metrics.server.js";
 
 function dimensions(row) {
   return channelIdentity({
@@ -44,7 +44,14 @@ function projectMeta(facts) {
   const catalogUsage = new Map([...ads].map(([key, ad]) => [
     key, reportCatalogUsage("meta", ad.catalog_evidence, ad.business_date, catalog.has(key)),
   ]));
-  const unknown = [...ads].filter(([key]) => catalogUsage.get(key) !== "catalog" || !catalog.has(key))
+  const channelOnly = [...ads].filter(([key]) => catalogUsage.get(key) === "non_catalog")
+    .map(([, ad]) => nonCatalogChannel({...dimensions(ad), campaign: ad.root_entity_name, ...salesFrom(ad),
+      click: ad.source_completeness === "complete" ? sourceDecimal(ad.ad_click) : null,
+      spend: ad.source_completeness === "complete" ? sourceDecimal(ad.spend_value) : null}));
+  const unknown = [...ads].filter(([key]) => {
+    const usage = catalogUsage.get(key);
+    return usage === "unknown" || (usage === "catalog" && !catalog.has(key));
+  })
     .map(([key, ad]) => ({
       ...unknownProduct({...dimensions(ad), campaign: ad.root_entity_name, sales: salesFrom(ad).sales}),
       catalogUsage: catalogUsage.get(key),
@@ -62,7 +69,7 @@ function projectMeta(facts) {
       return {...row, catalogUsage: "catalog", coverage: complete ? "matched_ad_totals" : "observed_products",
         cpc: matchingClicks ? reportCpc(row.click, row.spend) : null, roas: complete ? reportRoas(row.sales, row.spend) : null};
   });
-  return {product: [...knownProducts, ...unknown], channel: [...knownChannels, ...unknown]};
+  return {product: [...knownProducts, ...unknown], channel: [...knownChannels, ...unknown, ...channelOnly]};
 }
 
 // The ledger stores fixed two-decimal estimates. Keep allocations in integer cents.

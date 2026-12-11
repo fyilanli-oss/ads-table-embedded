@@ -10,9 +10,9 @@ export function klaviyoRawDelay(ms,signal){return new Promise((resolve,reject)=>
  const timer=setTimeout(()=>{signal.removeEventListener("abort",abort);resolve();},ms);signal.addEventListener("abort",abort,{once:true});
 });}
 // Per-endpoint pacing supplements (never replaces) the shared SQL quota boundary.
-export function createKlaviyoRawPacer({now,signal,delay=klaviyoRawDelay}){
+export function createKlaviyoRawPacer({now,signal,delay=klaviyoRawDelay,deadlineAt=Infinity}){
  const last=new Map();return async kind=>{const spacing={campaign:31000,flow:31000,accounts:4100,metrics:410,events:20}[kind];if(!spacing)return;
-  for(;;){if(signal.aborted)fail("read_aborted");const wait=last.has(kind)?spacing-(now()-last.get(kind)):0;if(wait<=0)break;await delay(wait,signal);}
+  for(;;){if(signal.aborted)fail("read_aborted");const wait=last.has(kind)?spacing-(now()-last.get(kind)):0;if(now()+Math.max(0,wait)>=deadlineAt)fail("read_deadline_exceeded");if(wait<=0)break;await delay(wait,signal);}
   last.set(kind,now());
  };
 }
@@ -25,15 +25,16 @@ function cursorOf(body,path,parameter){
  return cursor;
 }
 // Only fixed approved builders; no composition, identity mapping or Profile API.
-export async function collectKlaviyoRawDatasets({accessToken,accountId,source,window,limits,transport,guard,signal,now,delay,dailyReport=false,pacerFactory=createKlaviyoRawPacer,onStartDataset=()=>{},onDataset}){
- const capture=createKlaviyoSourceCapture({maxBytes:limits.maxBytes,check:()=>{if(signal.aborted)fail("read_aborted");},signal});
- const pace=pacerFactory({now,signal,delay}),accountPages=[];let account=null,total=0;
+export async function collectKlaviyoRawDatasets({accessToken,accountId,source,window,limits,transport,guard,signal,now,delay,dailyReport=false,includeDailyIntent=false,deadlineAt=Infinity,pacerFactory=createKlaviyoRawPacer,onStartDataset=()=>{},onDataset}){
+ const check=()=>{if(signal.aborted)fail("read_aborted");if(now()>=deadlineAt)fail("read_deadline_exceeded");};
+ const capture=createKlaviyoSourceCapture({maxBytes:limits.maxBytes,check,signal});
+ const pace=pacerFactory({now,signal,delay,deadlineAt}),accountPages=[];let account=null,total=0;
  const headers={authorization:"Bearer "+accessToken,accept:"application/vnd.api+json",revision:KLAVIYO_API_REVISION};
  async function read(request,kind=null){
-  await pace(kind??(new URL(request.url).pathname.includes("accounts")?"accounts":new URL(request.url).pathname.includes("metrics")?"metrics":"events"));await guard();const response=await transport(request.url,{method:request.method,headers:request.headers,...request.body==null?{}:{body:request.body}});
-  if(!response.ok)fail("provider_http_error");const body=await capture.read(response,request.url);
+  await pace(kind??(new URL(request.url).pathname.includes("accounts")?"accounts":new URL(request.url).pathname.includes("metrics")?"metrics":"events"));check();await guard();check();const response=await transport(request.url,{method:request.method,headers:request.headers,...request.body==null?{}:{body:request.body}});
+  if(!response.ok)fail("provider_http_error");const body=await capture.read(response,request.url).catch(error=>{check();throw error;});
   if(!body||Array.isArray(body)||body.errors!==undefined&&(!Array.isArray(body.errors)||body.errors.length))fail("response_invalid");
-  await guard();const page=capture.finish().at(-1),url=new URL(request.url);
+  await guard();check();const page=capture.finish().at(-1),url=new URL(request.url);
   return {body,page:{family:page.family,...page.payload,request:{method:request.method,path:url.pathname,
    fields:Object.fromEntries([...url.searchParams].filter(([k])=>k.startsWith("fields["))),
    ...request.body==null?{}:{body:JSON.parse(request.body)}},selectedFields:request.body?JSON.parse(request.body).data.attributes.statistics:["records"]}};
@@ -70,7 +71,10 @@ export async function collectKlaviyoRawDatasets({accessToken,accountId,source,wi
  const proof=[...accountPages,...metrics.pages],entry=(family,metricId,pages,state="present")=>({family,metricId,state,pageCount:pages.length,recordCount:pages.reduce((n,p)=>n+p.records.length,0)});
  await onDataset({dataset:"configuration",pages:proof,complete:true,coverage:[entry("accounts",null,accountPages),entry("metrics",null,metrics.pages)],recordCount:metrics.items.length});
  onStartDataset("account_performance");const reportPages=[],coverage=[];
- const reportMetrics=dailyReport&&now()>=Date.parse(timeframe.end)+1000?["Placed Order"]:KLAVIYO_PD_CONVERSION_METRICS;
+ const closedDay = dailyReport && now() >= Date.parse(timeframe.end) + 1000;
+ const reportMetrics = closedDay
+  ? KLAVIYO_PD_CONVERSION_METRICS.filter(name => name === "Placed Order" || includeDailyIntent && selected[name].state === "present")
+  : KLAVIYO_PD_CONVERSION_METRICS;
  for(const name of reportMetrics)for(const kind of ["campaign","flow"]){
   const m=selected[name],family=kind+":"+name;
   if(m.state!=="present"){coverage.push(entry(family,null,[],"account_configuration_missing"));continue;}

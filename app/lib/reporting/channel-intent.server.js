@@ -1,0 +1,106 @@
+import {addSourceDecimals, sourceDecimal} from "../database/dataset-source-values.server.js";
+import {addReportRow, channelIdentity, reportRatio} from "./conversion-metrics.server.js";
+
+export function projectChannelIntent(platform, facts) {
+  if (facts === null) return {status: "unavailable", rows: []};
+  if (!Array.isArray(facts)) throw new Error("CONVERSIONS_RESULT_INVALID");
+  if (facts.some(row => row.table_name === "channel_intent_range_too_wide")) {
+    return {status: "range_too_wide", rows: []};
+  }
+
+  const channels = new Map();
+  for (const row of facts) {
+    if (row.table_name !== "channel_intent") continue;
+    const identity = channelIdentity({
+      platform, businessDate: row.business_date, campaignType: row.campaign_type,
+      campaignId: row.root_entity_id, channelType: row.channel_type, channelId: row.channel_id,
+      currency: row.source_currency, sourceTimezone: row.source_timezone,
+    });
+    const observed = row.source_completeness === "complete";
+    addReportRow(channels, identity, row.root_entity_name, {
+      addToCart: observed ? sourceDecimal(row.add_to_cart) : null,
+      checkout: observed ? sourceDecimal(row.checkout) : null,
+      purchase: observed ? sourceDecimal(row.purchase) : null,
+    });
+    channels.get(JSON.stringify(identity)).channelLabel ??= row.channel_name ?? null;
+  }
+
+  const rows = [...channels.values()].map(row => ({
+    ...row,
+    productViews: null,
+    viewToCartRate: null,
+    cartToCheckoutRate: reportRatio(row.checkout, row.addToCart),
+    checkoutToPurchaseRate: reportRatio(row.purchase, row.checkout),
+    viewToPurchaseRate: null,
+    ...(platform === "klaviyo" ? {coverage: [row.addToCart, row.checkout, row.purchase].includes(null) ? "partial" : "complete"} : {}),
+  }));
+  return {status: !rows.length ? "no_data" : rows.some(row => row.coverage === "partial") ? "partial" : "available", rows};
+}
+
+const googleCatalogChannels = new Map([["SHOPPING", "ad_group"], ["PERFORMANCE_MAX", "asset_group"]]);
+const googleIntentMetrics = {addToCart: "add_to_cart", checkout: "checkout", purchase: "purchase"};
+
+function googleIntentRow(fact) {
+  const campaignType = fact.campaign_type;
+  const channelType = googleCatalogChannels.get(campaignType);
+  const channelId = fact.channel_resolution === "verified" && fact.channel_type === channelType ? fact.channel_id : null;
+  const scope = channelIdentity({
+    platform: "google_ads", businessDate: fact.business_date, campaignType, campaignId: fact.root_entity_id,
+    channelType: channelId != null ? channelType : null, channelId,
+    currency: fact.source_currency, sourceTimezone: fact.source_timezone,
+  });
+  const context = fact.product_context ?? {};
+  const identity = {
+    ...scope, productId: fact.native_product_id, merchantId: context.merchant_id,
+    feedLabel: context.feed_label, language: context.language,
+  };
+  const counts = Object.fromEntries(Object.entries(googleIntentMetrics).map(([field, source]) =>
+    [field, sourceDecimal(fact.intent_counts?.[source])]));
+  return {identity, counts};
+}
+
+function googleIntentOutput(row) {
+  return {...row, productViews: null, viewToCartRate: null, viewToPurchaseRate: null,
+    cartToCheckoutRate: reportRatio(row.checkout, row.addToCart),
+    checkoutToPurchaseRate: reportRatio(row.purchase, row.checkout),
+    coverage: Object.keys(googleIntentMetrics).every(metric => row[metric] !== null) ? "complete" : "partial"};
+}
+
+function catalogScopeKey(row) {
+  return JSON.stringify([row.businessDate, row.campaignType, row.campaignId, row.currency, row.sourceTimezone]);
+}
+
+export function projectGoogleIntent(facts) {
+  const nativeChannel = projectChannelIntent("google_ads", facts);
+  if (facts === null) return {product: nativeChannel, channel: nativeChannel};
+
+  const products = new Map();
+  for (const fact of facts) {
+    if (fact.table_name !== "cpd_product_performance_facts" || !googleCatalogChannels.has(fact.campaign_type)) continue;
+    const {identity, counts} = googleIntentRow(fact);
+    const key = JSON.stringify(identity);
+    const observed = products.has(key) ? {addToCart: null, checkout: null, purchase: null} : counts;
+    products.set(key, {...identity, ...observed, campaign: fact.root_entity_name});
+  }
+
+  const rows = [...products.values()].map(googleIntentOutput);
+  const groups = new Map();
+  const unresolved = new Set(rows.filter(row => row.channelId == null).map(catalogScopeKey));
+  for (const row of rows) {
+    if (row.channelId == null) continue;
+    const identity = channelIdentity(row);
+    const counts = Object.fromEntries(Object.keys(googleIntentMetrics).map(metric => [
+      metric, unresolved.has(catalogScopeKey(row)) ? null : row[metric],
+    ]));
+    addReportRow(groups, identity, row.campaign, counts);
+  }
+  const channels = [...groups.values()].map(googleIntentOutput);
+  const search = nativeChannel.rows.filter(row => row.campaignType === "SEARCH");
+  const status = list => list.length === 0 ? "no_data" : list.some(row => row.coverage === "partial") ? "partial" : "available";
+  return {
+    product: {status: status(rows), rows},
+    channel: {status: nativeChannel.status === "range_too_wide" ? "range_too_wide"
+      : unresolved.size ? "partial" : status([...channels, ...search]),
+      rows: [...channels, ...search]},
+  };
+}

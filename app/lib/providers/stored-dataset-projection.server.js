@@ -1,9 +1,9 @@
-import {emptyDatasetStorageRow, datasetMetricNames, DATASET_EXTENSION_VERSION, datasetNativeKey} from "../database/dataset-storage.server.js";
+import {emptyDatasetStorageRow, datasetMetricNames, DATASET_EXTENSION_VERSION, GOOGLE_PRODUCT_INTENT_EXTENSION, googleProductIntentMetrics, datasetNativeKey} from "../database/dataset-storage.server.js";
 import {recordDatasetCatalogEvidence} from "../database/dataset-catalog-evidence.server.js";
 import {isStoredDatasetSource} from "../database/dataset-source-reader.server.js";
 import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
 import {sourceText, sourceDecimal, addSourceDecimals, positiveSourceDecimal, sourceScalar} from "../database/dataset-source-values.server.js";
-import {GOOGLE_CATALOG_USAGE_FAMILY, buildGoogleCatalogUsageQuery, classifyGoogleCartDataRole, buildGoogleReportingQueries, GOOGLE_REPORTING_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "./google-reporting.server.js";
+import {GOOGLE_CATALOG_USAGE_FAMILY, GOOGLE_DAILY_PRODUCT_INTENT_PLAN, GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES, buildGoogleProductIntentQueries, buildGoogleCatalogUsageQuery, classifyGoogleCartDataRole, buildGoogleReportingQueries, GOOGLE_REPORTING_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "./google-reporting.server.js";
 import {buildGooglePmaxSourceLinks} from "./google-pmax-source-links.server.js";
 import {klaviyoBusinessDayTimeframe} from "./klaviyo-reporting.server.js";
 
@@ -39,7 +39,7 @@ function fields(record) {
 export {fields as storedFieldMap};
 function googleRecords(dataset, families, day, account, allowCatalogUsage = false) {
   const window = {start: day, end: day};
-  const query = {...buildGoogleReportingQueries({dateWindow: window}), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(window)};
+  const query = {...buildGoogleReportingQueries({dateWindow: window}), ...buildGoogleProductIntentQueries(window), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(window)};
   const found = new Set(), result = [];
   for (const page of dataset.pages) {
     if (!families.includes(page.family) && !(allowCatalogUsage && page.family === GOOGLE_CATALOG_USAGE_FAMILY)) fail("FAMILY_INVALID");
@@ -152,14 +152,46 @@ function addGoogleNonCatalogEvidence(account, accountRows, groups, day) {
   }
 }
 
+function googleIntentByProduct(productRows) {
+  const intent = new Map(), performanceCounts = new Map();
+  for (const item of productRows) {
+    const performance = item.family === "shopping_product_daily" || item.family === "pmax_product_daily";
+    if (!performance && !GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES.includes(item.family)) continue;
+    const campaignType = get(item.f, "campaign.advertising_channel_type");
+    if (campaignType !== (item.family.startsWith("shopping_") ? "SHOPPING" : "PERFORMANCE_MAX")) fail("NATIVE_SCOPE_INVALID");
+    const key = canonicalSourceJson(googleProductIdentity(item.f, false));
+    if (performance) {
+      performanceCounts.set(key, (performanceCounts.get(key) ?? 0) + 1);
+      continue;
+    }
+    const metricName = googleProductIntentMetrics[get(item.f, "segments.conversion_action_category")];
+    if (!metricName || !Object.hasOwn(googleProductIntentMetrics, get(item.f, "segments.conversion_action_category"))) fail("CONVERSION_CATEGORY_INVALID");
+    const count = sourceDecimal(item.f["metrics.conversions"]);
+    if (count === null) continue;
+    if (!intent.has(key)) intent.set(key, {counts: {}, pages: []});
+    const group = intent.get(key);
+    if (Object.hasOwn(group.counts, metricName) && group.counts[metricName] !== count) fail("DUPLICATE_CONFLICT");
+    group.counts[metricName] = count;
+    group.pages.push(item.page);
+  }
+  for (const key of intent.keys()) if (performanceCounts.get(key) !== 1) intent.delete(key);
+  return intent;
+}
+
 function googleSource(bundle, reviewedPmaxMembership) {
   const account = bundle.datasets.find(d => d.dataset === "account_performance"), products = bundle.datasets.find(d => d.dataset === "product_performance");
   if (!account || !products) fail("DATASET_MISSING");
   const day = bundle.scope.window.from, accountRows = googleRecords(account, GOOGLE_REPORTING_QUERY_FAMILIES.slice(0, 9), day, bundle.owner.accountId, true);
   const reportPlan = products.read?.reportPlan;
-  if (reportPlan !== undefined && reportPlan !== GOOGLE_DAILY_PRODUCT_REPORT_PLAN) fail("GOOGLE_REPORT_PLAN_INVALID");
-  const productFamilies = reportPlan === GOOGLE_DAILY_PRODUCT_REPORT_PLAN ? GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES : GOOGLE_REPORTING_QUERY_FAMILIES.slice(9);
+  if (reportPlan !== undefined && ![GOOGLE_DAILY_PRODUCT_REPORT_PLAN, GOOGLE_DAILY_PRODUCT_INTENT_PLAN].includes(reportPlan)) fail("GOOGLE_REPORT_PLAN_INVALID");
+  const productFamilies = reportPlan === GOOGLE_DAILY_PRODUCT_INTENT_PLAN
+    ? [...GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, ...GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES]
+    : reportPlan === GOOGLE_DAILY_PRODUCT_REPORT_PLAN ? GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES : GOOGLE_REPORTING_QUERY_FAMILIES.slice(9);
   const productRows = googleRecords(products, productFamilies, day, bundle.owner.accountId);
+  // The reader validates all pages of multipart groups before returning a bundle.
+  const completeDataset = dataset => dataset.receipt.sourceState === "complete" || Boolean(dataset.packageReceipts);
+  const productIntent = reportPlan === GOOGLE_DAILY_PRODUCT_INTENT_PLAN && [account, products].every(completeDataset)
+    ? googleIntentByProduct(productRows) : new Map();
   const identity = accountRows.filter(r => r.family === "account_identity");
   if (identity.length !== 1 || get(identity[0].f, "customer.currency_code") !== account.source.currency
     || get(identity[0].f, "customer.time_zone") !== account.source.timezone) fail("ACCOUNT_CONTEXT_INVALID");
@@ -220,6 +252,8 @@ function googleSource(bundle, reviewedPmaxMembership) {
       && !["segments.product_item_id", "segments.product_merchant_id", "segments.product_feed_label", "segments.product_language"].includes(k)).map(([k, v]) => [k, sourceScalar(v)])) : {};
     const pmaxLink = pmaxLinks.get(item);
     const sourcePages = pmaxLink ? [item.page, contextPage, pmaxLink.channelPage, pmaxLink.performancePage] : [item.page, contextPage];
+    const intent = performance ? productIntent.get(canonicalSourceJson(native)) : undefined;
+    if (intent) sourcePages.push(...intent.pages);
     const r = baseStoredFact(bundle, products, table, sourcePages, breakdowns);
     // A multipart row belongs to the physical package containing its page,
     // not necessarily the first receipt of the assembled product dataset.
@@ -232,6 +266,10 @@ function googleSource(bundle, reviewedPmaxMembership) {
     if (pmaxLink) Object.assign(r, {channel_type: "asset_group", channel_id: pmaxLink.channelId, channel_resolution: "verified"});
     if (performance) {
       r.native_product_id = native.product_id;
+      if (intent) {
+        r.extension_schema_version = GOOGLE_PRODUCT_INTENT_EXTENSION;
+        r.metric_extensions = intent.counts;
+      }
       if (r.source_completeness === "complete" && /^[1-9][0-9]{0,18}$/.test(native.merchant_id)
         && positiveSourceDecimal(f["metrics.impressions"])) {
         recordDatasetCatalogEvidence(r, "google_ads", "google_product_delivery", item.page.ref);

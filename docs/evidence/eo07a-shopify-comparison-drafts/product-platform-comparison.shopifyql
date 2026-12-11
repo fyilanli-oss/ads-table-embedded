@@ -1,0 +1,14 @@
+FROM app_events
+SHOW event."adstable-1".product_conversions_usd.product,
+  event."adstable-1".product_conversions_usd.platform,
+  event."adstable-1".product_conversions_usd.click AS click,
+  event."adstable-1".product_conversions_usd.spend AS spend,
+  spend / click AS cpc,
+  event."adstable-1".product_conversions_usd.quantity_ordered AS quantity_ordered,
+  event."adstable-1".product_conversions_usd.sales AS sales,
+  sales / spend AS roas
+WHERE event."adstable-1".product_conversions_usd.product != 'Unknown'
+GROUP BY event."adstable-1".product_conversions_usd.product, event."adstable-1".product_conversions_usd.platform
+DURING yesterday
+ORDER BY event."adstable-1".product_conversions_usd.product ASC, quantity_ordered DESC, sales DESC
+VISUALIZE sales TYPE table

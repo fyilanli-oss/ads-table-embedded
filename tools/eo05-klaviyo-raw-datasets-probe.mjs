@@ -13,6 +13,8 @@ import {storeKlaviyoRawProductPackages} from "../app/lib/database/klaviyo-datase
 import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-evidence-config.server.js";
 import {sourceStoreFixture} from "../tests/fixtures/source-store-fixture.js";
 
+const KLAVIYO_DATASET_WRITE_SQL = "select evidence.commit_klaviyo_dataset_source($1::jsonb,$2::uuid,$3::integer,$4::jsonb,$5::jsonb) as result";
+
 export function klaviyoFirstDayRehearsalEnvironment(){
  const url=role=>`postgresql://${role}.podpwkrpmjiksskxhwsu:${"x".repeat(32)}@aws-0-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require`;
  return {...metaRawRehearsalEnvironment(),ADSTABLE_KLAVIYO_SOURCE_DATABASE_URL:url("adstable_klaviyo_source_runner"),ADSTABLE_KLAVIYO_SOURCE_DB_TIMEOUT_MS:"5000",VERCEL_ENV:"production",SHOPIFY_APP_URL:"https://embedded.adstable.app",
@@ -95,12 +97,12 @@ export async function klaviyoFirstDayRehearsal(client,{workspace,shopId,shopDoma
     let klaviyoCalls=0,partnerCalls=0,admissionCalls=0,sourceCommits=0,verifiedPackages=0;const sourceWrites=[];
     function poolFactory(role){return ()=>({on(){},async end(){},async connect(){const name="first_rpc_"+(++ordinal);let committed=false,lastSql="";return {release(){},async query(sql,args){
      if(sql==="begin")return client.query("savepoint "+name);
-     if(sql==="commit"){await client.query("set local role adstable_owner");await client.query("release savepoint "+name);committed=true;if(mode==="lost_admission"&&lastSql.includes("commit_klaviyo_raw_preflight")||mode==="lost_write"&&sourceCommits===2&&lastSql.includes("commit_klaviyo_dataset_source"))throw Error("SYNTHETIC-LOST");return {rows:[]};}
+     if(sql==="commit"){await client.query("set local role adstable_owner");await client.query("release savepoint "+name);committed=true;if(mode==="lost_admission"&&lastSql.includes("commit_klaviyo_raw_preflight")||mode==="lost_write"&&sourceCommits===2&&lastSql===KLAVIYO_DATASET_WRITE_SQL)throw Error("SYNTHETIC-LOST");return {rows:[]};}
      if(sql==="rollback"){if(!committed){await client.query("rollback to savepoint "+name);await client.query("release savepoint "+name);}await client.query("set local role adstable_owner");return {rows:[]};}
      if(sql.startsWith("select pg_catalog.set_config"))return client.query(sql,args);
      assert.ok(!sql.includes("commit_refresh_preflight"),"private Klaviyo path cannot call generic admission");
      await client.query("set local role "+role);
-     if(mode==="nonempty" && sql.includes("commit_klaviyo_dataset_source") && sourceCommits===2){
+     if(mode==="nonempty" && sql===KLAVIYO_DATASET_WRITE_SQL && sourceCommits===2){
       const owner=JSON.parse(args[0]), body=JSON.parse(args[3]), read=JSON.parse(args[4]);
       const cipher=createConfiguredSourceEvidenceCipher(environment);
       const pages=body.pages.map(page=>cipher.open({owner,attemptId:args[1],ordinal:0,page}));
@@ -134,7 +136,7 @@ export async function klaviyoFirstDayRehearsal(client,{workspace,shopId,shopDoma
      }
      let result;try{result=await client.query(sql,args);}catch(error){console.error("EO05_KLAVIYO_FIRST_DAY_RPC_STOP "+JSON.stringify({role,rpc:sql.match(/^select ([a-z_]+\.[a-z_]+)/)?.[1]??"profile",code:error.code??"UNCONFIRMED",routine:error.routine,constraint:error.constraint}));throw error;}await client.query("set local role adstable_owner");lastSql=sql;
      if(sql.includes("commit_klaviyo_raw_preflight"))admissionCalls++;
-     if(sql.includes("commit_klaviyo_dataset_source")){sourceCommits++;sourceWrites.push(structuredClone(args));}
+     if(sql===KLAVIYO_DATASET_WRITE_SQL){sourceCommits++;sourceWrites.push(structuredClone(args));}
      if(mode==="tampered_page"&&sourceCommits===2&&sql.startsWith("select evidence.read_source_pages(")&&result.rows[0]?.result?.length)result.rows[0].result[0].ciphertext="00";
      return result;
     }};}});}
@@ -166,7 +168,7 @@ export async function klaviyoFirstDayRehearsal(client,{workspace,shopId,shopDoma
      const args=structuredClone(sourceWrites.at(-1)),o=JSON.parse(args[0]),p=JSON.parse(args[3]),r=JSON.parse(args[4]);
      args[1]=randomUUID();if(bad==="owner")o.provider="google_ads";if(bad==="family")p.pages[0].family="foreign";
      if(bad==="coverage")r.coverage=[];if(bad==="non_raw_write")p.orders=[{}];args[0]=JSON.stringify(o);args[3]=JSON.stringify(p);args[4]=JSON.stringify(r);
-     try{await assert.rejects(client.query("select evidence.commit_klaviyo_dataset_source($1::jsonb,$2::uuid,$3::integer,$4::jsonb,$5::jsonb)",args),error=>/KLAVIYO_DATASET_(BINDING|FAMILY|COVERAGE)_INVALID/.test(error.message));}
+     try{await assert.rejects(client.query(KLAVIYO_DATASET_WRITE_SQL,args),error=>/KLAVIYO_DATASET_(BINDING|FAMILY|COVERAGE)_INVALID/.test(error.message));}
      finally{await client.query("rollback to savepoint raw_contract_denial");await client.query("release savepoint raw_contract_denial");}
     }
     assert.equal(result.DatasetWritePerformed,false);assert.equal(result.hourlyRefreshActivated,false);

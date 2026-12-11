@@ -205,3 +205,24 @@ test("Meta Product Intent joins by product, ad and day and preserves the Channel
     [scope.channelId, "2026-12-06", "1", 20],
   ]);
 });
+
+test("Google Product Intent joins by Merchant context and keeps Channel Intent separate", () => {
+  const product = [
+    row({platform: "google_ads", campaignType: "SHOPPING", channelType: "ad_group",
+      productId: "one", merchantId: "10", feedLabel: "US", quantityOrdered: "2"}),
+    row({platform: "google_ads", campaignType: "SHOPPING", channelType: "ad_group",
+      productId: "one", merchantId: "20", feedLabel: "US", quantityOrdered: "4"}),
+  ];
+  const summary = summarizeConversions(product, [product[0]]);
+  const output = projectShopifyConversionsDraft({...summary, googleProductIntent: {rows: [
+    {...product[0], addToCart: "2.5", checkout: "1", purchase: "0"},
+  ]}, channelIntent: {google_ads: {rows: [
+    {...product[0], addToCart: "5", checkout: "2", purchase: "1"},
+  ]}}});
+  assert.deepEqual(output.product.map(({attributes}) =>
+    [attributes.add_to_cart_count, attributes.checkout_count, attributes.purchase_count, attributes.quantity_ordered_count]),
+  [[2.5, 1, 0, 2], [undefined, undefined, undefined, 4]]);
+  assert.deepEqual(output.channel.map(({attributes}) =>
+    [attributes.add_to_cart_count, attributes.checkout_count, attributes.intent_purchase_count]),
+  [[5, 2, 1], [undefined, undefined, undefined]]);
+});

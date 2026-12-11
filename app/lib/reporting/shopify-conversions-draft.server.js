@@ -112,6 +112,10 @@ function channelIntentIdentity(row) {
 
 function productIntentIdentity(row) {
   const identity = channelIntentIdentity(row);
+  if (row.platform === "google_ads") {
+    const {merchantId, feedLabel, language} = row;
+    return {...identity, productId: row.productId, merchantId, feedLabel, language: language ?? null};
+  }
   // Meta Product Intent supplies counts without a currency. The draft itself is USD-only.
   delete identity.currency;
   return {...identity, productId: row.productId};
@@ -123,7 +127,7 @@ function productIntentIdentity(row) {
 export function projectShopifyConversionsDraft(summary, {productNames = new Map(), channelNames = new Map()} = {}) {
   const labels = {productNames, channelNames};
   const productIntent = new Map();
-  for (const row of summary.metaProductIntent?.rows ?? []) {
+  for (const row of [...(summary.metaProductIntent?.rows ?? []), ...(summary.googleProductIntent?.rows ?? [])]) {
     const counts = observedIntentCounts(row, productIntentFields);
     if (!Object.keys(counts).length) continue;
     const key = JSON.stringify(productIntentIdentity(row));

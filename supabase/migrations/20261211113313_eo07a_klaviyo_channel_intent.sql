@@ -133,8 +133,6 @@ end $fn$;
 
 comment on function evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb) is 'klaviyo-channel-intent-v1';
 
-reset role;
-
 create or replace function analytics.read_conversions_facts(
   p_workspace uuid, p_installation bigint, p_generation bigint, p_start date, p_end date, p_provider text
 ) returns jsonb language plpgsql stable security definer set search_path = '' as $reader$

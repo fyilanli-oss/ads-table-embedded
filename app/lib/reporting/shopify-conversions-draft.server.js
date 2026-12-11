@@ -7,6 +7,11 @@ export const conversionsEventHandles = Object.freeze({
 });
 
 const platformLabels = Object.freeze({google_ads: "Google Ads", meta: "Meta", klaviyo: "Klaviyo"});
+const channelIntentFields = Object.freeze({
+  addToCart: "add_to_cart_count",
+  checkout: "checkout_count",
+  purchase: "intent_purchase_count",
+});
 
 function reportLabel(value) {
   const label = value ?? "Unknown";
@@ -86,39 +91,44 @@ function reportRow(row, grain, {productNames, channelNames}, channelPurchase) {
 export function projectShopifyConversionsDraft(summary, {productNames = new Map(), channelNames = new Map()} = {}) {
   const labels = {productNames, channelNames};
   const product = summary.product.map(row => reportRow(row, "product", labels));
-  const intentPurchases = new Map();
+  const channelIntent = new Map();
   for (const {rows} of Object.values(summary.channelIntent ?? {})) {
     for (const row of rows) {
-      const purchase = reportNumber(row.purchase, "intent_purchase");
-      if (purchase === undefined) continue;
+      const counts = Object.entries(channelIntentFields).flatMap(([metric, attribute]) => {
+        const count = reportNumber(row[metric], attribute);
+        return count === undefined ? [] : [[metric, count]];
+      });
+      if (!counts.length) continue;
       const key = JSON.stringify(channelIdentity(row));
-      if (intentPurchases.has(key)) throw new TypeError("SHOPIFY_CHANNEL_INTENT_DUPLICATE");
-      intentPurchases.set(key, purchase);
+      if (channelIntent.has(key)) throw new TypeError("SHOPIFY_CHANNEL_INTENT_DUPLICATE");
+      channelIntent.set(key, Object.fromEntries(counts));
     }
   }
   const channel = summary.channel.flatMap(row => {
     if (!Array.isArray(row.products)) throw new TypeError("SHOPIFY_CONVERSIONS_CHANNEL_PRODUCTS_REQUIRED");
     const key = JSON.stringify(channelIdentity(row));
-    const intentPurchase = intentPurchases.get(key);
-    intentPurchases.delete(key);
+    const counts = channelIntent.get(key);
+    channelIntent.delete(key);
+    const intentAttributes = Object.fromEntries(Object.entries(counts ?? {})
+      .map(([metric, count]) => [channelIntentFields[metric], count]));
     if (row.products.length === 0) {
       const purchase = row.catalogUsage === "non_catalog" ? row.purchase : null;
       const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels, purchase);
-      if (intentPurchase !== undefined) event.attributes.intent_purchase_count = intentPurchase;
+      Object.assign(event.attributes, intentAttributes);
       return [event];
     }
-    // Write the Channel-level metric on one stable existing event so Shopify sums it once.
-    const carrier = row.products.reduce((first, child) =>
+    // Write the Channel-level metrics on one stable existing event so Shopify sums them once.
+    const carrier = counts && row.products.reduce((first, child) =>
       String(child.productId) < String(first.productId) ? child : first);
     return row.products.map(child => {
       const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels);
-      if (child === carrier && intentPurchase !== undefined) event.attributes.intent_purchase_count = intentPurchase;
+      if (child === carrier) Object.assign(event.attributes, intentAttributes);
       return event;
     });
   });
   const result = {product, channel};
-  if (intentPurchases.size) result.unmatchedChannelIntent = Array.from(intentPurchases, ([key, purchase]) => ({
-    ...JSON.parse(key), purchase,
+  if (channelIntent.size) result.unmatchedChannelIntent = Array.from(channelIntent, ([key, counts]) => ({
+    ...JSON.parse(key), ...counts,
   }));
   return result;
 }

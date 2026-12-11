@@ -110,7 +110,7 @@ test("draft queries use the declared USD events, explicit aliases and Sales orde
   assert.match(shopifyConversionsDraftTemplates[1].query, /\.quantity_ordered,\n  .*\.purchase,/);
 });
 
-test("Channel Intent writes Purchases once and preserves the Conversions fields", () => {
+test("Channel Intent writes Add to Cart, Checkout and Purchases once and preserves the Conversions fields", () => {
   const product = [
     row({productId: "2", quantityOrdered: "1", sales: "40", click: "5", spend: "20"}),
     row({productId: "1", quantityOrdered: "2", sales: "60", click: "5", spend: "20"}),
@@ -118,17 +118,18 @@ test("Channel Intent writes Purchases once and preserves the Conversions fields"
   const catalog = row({catalogUsage: "catalog", sales: "100", click: "10", spend: "40"});
   const nonCatalog = row({channelId: "ad-non-catalog", catalogUsage: "non_catalog", purchase: "3"});
   const missing = row({channelId: "ad-missing", catalogUsage: "non_catalog"});
-  const absentDay = row({channelId: "ad1", businessDate: "2026-12-06", purchase: "2"});
+  const absentDay = row({channelId: "ad1", businessDate: "2026-12-06", checkout: "4", purchase: "2"});
   const summary = summarizeConversions(product, [catalog, nonCatalog, missing]);
   const output = projectShopifyConversionsDraft({...summary, channelIntent: {
     meta: {status: "available", rows: [
-      row({purchase: "1"}), {...nonCatalog, purchase: "0"}, {...missing, purchase: null}, absentDay,
+      row({addToCart: "4", checkout: "2", purchase: "1"}),
+      {...nonCatalog, addToCart: "0", purchase: "0"}, {...missing, checkout: "2", purchase: null}, absentDay,
     ]},
   }});
   const baseline = projectShopifyConversionsDraft(summary);
   assert.deepEqual(output.product, baseline.product);
   assert.deepEqual(output.channel.map(row => {
-    const {intent_purchase_count, ...attributes} = row.attributes;
+    const {add_to_cart_count, checkout_count, intent_purchase_count, ...attributes} = row.attributes;
     return {...row, attributes};
   }), baseline.channel);
   assert.deepEqual(output.channel.map(({attributes}) =>
@@ -138,6 +139,7 @@ test("Channel Intent writes Purchases once and preserves the Conversions fields"
   assert.equal(output.unmatchedChannelIntent.length, 1);
   assert.equal(output.unmatchedChannelIntent[0].businessDate, "2026-12-06");
   assert.equal(output.unmatchedChannelIntent[0].purchase, 2);
+  assert.equal(output.unmatchedChannelIntent[0].checkout, 4);
   assert.throws(() => projectShopifyConversionsDraft({...summary, channelIntent: {
     meta: {status: "available", rows: [row({purchase: "1"}), row({purchase: "1"})]},
   }}), /SHOPIFY_CHANNEL_INTENT_DUPLICATE/);

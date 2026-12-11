@@ -122,7 +122,7 @@ test("Channel Intent writes Add to Cart, Checkout and Purchases once and preserv
   const summary = summarizeConversions(product, [catalog, nonCatalog, missing]);
   const output = projectShopifyConversionsDraft({...summary, channelIntent: {
     meta: {status: "available", rows: [
-      row({addToCart: "4", checkout: "2", purchase: "1"}),
+      row({campaignType: "campaign", addToCart: "4", checkout: "2", purchase: "1"}),
       {...nonCatalog, addToCart: "0", purchase: "0"}, {...missing, checkout: "2", purchase: null}, absentDay,
     ]},
   }});
@@ -155,4 +155,53 @@ test("Channel Intent's Purchases alias reads the new field on the existing Shopi
   assert.match(query, /purchases \/ checkout \* 100 AS "Checkout-to-Purchase Rate"/);
   assert.match(query, /purchases \/ product_views \* 100 AS "View-to-Purchase Rate"/);
   assert.doesNotMatch(query, /quantity_ordered|\.channel_conversions_usd\.purchase AS purchases/);
+});
+
+test("Meta Product Intent joins by product, ad and day and preserves the Channel subtotal", () => {
+  const fact = {
+    platform: "meta", business_date: scope.businessDate, campaign_type: "campaign",
+    root_entity_id: scope.campaignId, root_entity_name: scope.campaign, channel_type: scope.channelType,
+    channel_id: scope.channelId, source_currency: scope.currency, source_timezone: scope.sourceTimezone,
+    source_completeness: "complete", channel_resolution: "verified",
+  };
+  const deliveries = ["1", "2"].map(native_product_id => ({
+    ...fact, table_name: "cpd_product_performance_facts", native_product_id, ad_click: "2", spend_value: "10",
+  }));
+  const projection = projectOtherConversionFacts("meta", [
+    {...fact, table_name: "pd_facts", sales_quantity: "1", sales_value: "80", ad_click: "4", spend_value: "20"},
+    {...fact, table_name: "cpd_product_sales_facts", native_sold_product_id: "1", sales_quantity: "1", sales_value: "80"},
+    ...deliveries,
+  ]);
+  assert.equal(projection.channel[0].campaignType, "CATALOG");
+  const conversionSummary = summarizeConversions(projection.product, projection.channel);
+  const baseline = projectShopifyConversionsDraft(conversionSummary);
+  const productIntentScope = {
+    platform: "meta", businessDate: scope.businessDate, sourceTimezone: scope.sourceTimezone,
+    campaignId: scope.campaignId, channelType: scope.channelType, channelId: scope.channelId,
+  };
+  const output = projectShopifyConversionsDraft({
+    ...conversionSummary,
+    metaProductIntent: {status: "available", rows: [
+      {...productIntentScope, productId: "1", productViews: "7", addToCart: "2", checkout: "1", purchase: "1"},
+      {...productIntentScope, productId: "2", addToCart: "0", checkout: null},
+      {...productIntentScope, productId: "1", channelId: "another-ad", productViews: "17"},
+      {...productIntentScope, productId: "1", businessDate: "2026-12-06", productViews: "20"},
+    ]},
+    channelIntent: {meta: {status: "available", rows: [
+      row({campaignType: "campaign", addToCart: "4", checkout: "2", purchase: "1"}),
+    ]}},
+  });
+  assert.deepEqual(output.product.map(event => event.attributes), [
+    {...baseline.product[0].attributes, product_view_count: 7, add_to_cart_count: 2, checkout_count: 1, purchase_count: 1},
+    {...baseline.product[1].attributes, add_to_cart_count: 0},
+  ]);
+  assert.deepEqual(output.channel.map(event => event.attributes), [
+    {...baseline.channel[0].attributes, add_to_cart_count: 4, checkout_count: 2, intent_purchase_count: 1},
+    baseline.channel[1].attributes,
+  ]);
+  assert.equal(output.unmatchedChannelIntent, undefined);
+  assert.deepEqual(output.unmatchedProductIntent.map(row => [row.channelId, row.businessDate, row.productId, row.productViews]), [
+    ["another-ad", scope.businessDate, "1", 17],
+    [scope.channelId, "2026-12-06", "1", 20],
+  ]);
 });

@@ -1,5 +1,5 @@
 {
-  "status": "accepted_by_app_events_analytics_rendering_pending",
+  "status": "accepted_shopify_development_synthetic_rendering",
   "checked_on": "2026-12-11",
   "business_date": "2026-12-10",
   "campaign": "EO-07-A Meta Product Intent Proof",
@@ -30,5 +30,40 @@
     "checkout_to_purchase_percent": 100
   },
   "control": "Kare Zirkon carries no Intent attributes",
-  "query": "product-intent-proof.shopifyql"
+  "query": "product-intent-proof.shopifyql",
+  "observed_by": "product_owner",
+  "observed": {
+    "summary": {
+      "product_views": 7,
+      "add_to_cart": 2,
+      "checkout": 1,
+      "purchases": 1,
+      "view_to_cart_percent_display": "28,57",
+      "cart_to_checkout_percent_display": "50",
+      "checkout_to_purchase_percent_display": "100",
+      "view_to_purchase_percent_display": "14,28"
+    },
+    "lotus": {
+      "product_views": 7,
+      "add_to_cart": 2,
+      "checkout": 1,
+      "purchases": 1,
+      "view_to_cart_percent_display": "28,57",
+      "cart_to_checkout_percent_display": "50",
+      "checkout_to_purchase_percent_display": "100",
+      "view_to_purchase_percent_display": "14,28"
+    },
+    "kare_zirkon": {
+      "product_views": 0,
+      "add_to_cart": 0,
+      "checkout": 0,
+      "purchases": 0,
+      "rates_display": "no data"
+    }
+  },
+  "status_scope": "Shopify Analytics rendering of the two synthetic Product events only",
+  "open_at_acceptance": [
+    "Channel Add to Cart and Checkout rendering",
+    "Live Google Ads Product Intent validation after account verification"
+  ]
 }

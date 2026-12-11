@@ -1280,7 +1280,7 @@
     "sha256": {
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
-      ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
+      ".github/workflows/shopify-app-deploy.yml": "95a76fe36b7f5697cd0e8b68efb1bb07f22178ed0e5111cca293c3fff8cc0a78",
       "AGENTS.md": "70d673a7d27bb947102138022d9c0c2cd399cd72ee4471f9be55028d83a6e1f2",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
@@ -6630,6 +6630,50 @@
       "official_sources": [
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/from-and-show",
         "https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize"
+      ]
+    },
+    {
+      "id": "eo07a-shopify-channel-intent-version-draft-2026-12-11",
+      "date": "2026-12-11",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 11 December 2026 the owner answered \"Yayınlanmamış Development sürümünü oluştur\" after being asked to adapt the previously approved DRAFT-ONLY workflow for one unpublished AdsTable Development version carrying the PR #479 Channel Intent measure. This excludes release, data delivery and merge."
+      },
+      "rationale": "Create one unpublished AdsTable Development version containing the reviewed Channel Intent purchases metric from #479. Retain the expected active Intent version and compare the exact app, extension schema and response. Accept only the authorized ref and first run attempt in the draft workflow.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_unpublished_shopify_development_version_via_existing_github_actions",
+      "changed_paths": [
+        ".github/workflows/shopify-app-deploy.yml",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ],
+      "evidence_paths": [
+        "docs/evidence/eo07a-shopify-intent-drafts/channel-intent.shopifyql",
+        "docs/evidence/eo07a-shopify-intent-drafts/shopify.extension.toml"
+      ],
+      "tests": [
+        "tests/shopify-app-deploy-workflow.test.js",
+        "tests/shopify-clean-initial-report.test.js",
+        "isolated exact workflow package validation",
+        "Repository Governance"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "official_checked_at": "2026-12-11",
+      "official_sources": [
+        "https://shopify.dev/docs/api/shopify-cli/app/app-deploy#flags-propertydetail-no-release",
+        "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration",
+        "https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event"
       ]
     }
   ],

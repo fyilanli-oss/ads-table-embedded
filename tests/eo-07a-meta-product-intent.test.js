@@ -3,7 +3,7 @@ import test from "node:test";
 import {prepareDatasetWrite} from "../app/lib/database/dataset-storage.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
 import {projectStoredMetaDataset} from "../app/lib/providers/stored-meta-dataset.server.js";
-import {readMetaProductIntent} from "../app/lib/reporting/meta-product-intent.server.js";
+import {projectMetaChannelIntent, readMetaProductIntent} from "../app/lib/reporting/meta-product-intent.server.js";
 import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
 
 const day = "2026-11-19";
@@ -52,4 +52,42 @@ test("Product Intent reads four counts and computes rates only over available de
     row.productViews, row.addToCart, row.checkout, row.purchase, row.viewToCartRate,
     row.cartToCheckoutRate, row.checkoutToPurchaseRate, row.viewToPurchaseRate,
   ]), [["7", "2", "1", "1", "0.285714", "0.5", "1", "0.142857"], [null, "0", null, "1", null, null, null, null]]);
+});
+
+test("Meta Channel Intent totals complete products and uses the native count for verified non-catalog ads", () => {
+  const ad = {platform: "meta", businessDate: day, campaignId: "c1", channelId: "ad1",
+    channelType: "ad", currency: "USD", sourceTimezone: "UTC", campaignType: "CATALOG"};
+  const product = (productId, counts, overrides = {}) => ({...ad, productId, ...counts, ...overrides});
+  const catalog = {...ad, catalogUsage: "catalog", products: [{productId: "lotus"}, {productId: "zirkon"}]};
+  const nonCatalog = {...ad, channelId: "ad2", catalogUsage: "non_catalog", products: []};
+  const unknown = {...ad, channelId: "ad3", catalogUsage: "unknown", products: []};
+  const facts = ["ad1","ad2","ad3"].map(channel_id => ({
+    table_name: "channel_intent", business_date: day, root_entity_id: "c1", channel_id, channel_type: "ad",
+    source_timezone: "UTC", source_currency: "USD", source_completeness: "complete",
+    add_to_cart: "54", checkout: "16", purchase: "4",
+  }));
+  const full = [
+    product("lotus", {productViews: "7", addToCart: "2", checkout: "1", purchase: "1"}),
+    product("zirkon", {productViews: "3", addToCart: "1", checkout: "0", purchase: "0"}),
+    product("lotus", {productViews: "9", purchase: "4"}, {businessDate: "2026-11-20"}),
+  ];
+  const metrics = ({productViews, addToCart, checkout, purchase, coverage}) => [productViews, addToCart, checkout, purchase, coverage];
+  const result = projectMetaChannelIntent([catalog, nonCatalog, unknown], {rows: full}, facts);
+  assert.deepEqual(result.rows.map(metrics), [
+    ["10", "3", "1", "1", "complete"],
+    [null, "54", "16", "4", "complete"],
+    [null, null, null, null, "partial"],
+  ]);
+  assert.equal(result.rows[0].viewToCartRate, "0.3");
+  assert.equal(result.rows[0].cartToCheckoutRate, "0.333333");
+
+  const partial = projectMetaChannelIntent([catalog], {rows: [full[0], {...full[1], checkout: null}]}, facts);
+  assert.equal(partial.status, "partial");
+  assert.deepEqual(metrics(partial.rows[0]), ["10", "3", null, "1", "partial"]);
+  assert.equal(partial.rows[0].checkoutToPurchaseRate, null);
+
+  for (const rows of [[full[0]], [full[0], full[0], full[1]], [...full, product("extra", {purchase: "1"})]]) {
+    const incomplete = projectMetaChannelIntent([catalog], {rows}, facts);
+    assert.deepEqual(metrics(incomplete.rows[0]), [null, null, null, null, "partial"]);
+  }
 });

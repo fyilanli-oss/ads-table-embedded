@@ -2,7 +2,7 @@ import {createShopifyInstallationOwnerRepository} from "../database/shopify-inst
 import {resolveReadOnlyShopifyRouteAuthority} from "../shopify/shopify-route-authority.server.js";
 import {resolveComparisonCalendar} from "./compare-calendar.server.js";
 
-import {readMetaProductIntent} from "./meta-product-intent.server.js";
+import {projectMetaChannelIntent, readMetaProductIntent} from "./meta-product-intent.server.js";
 import {summarizeConversions} from "./conversion-metrics.server.js";
 import {projectGoogleConversionFacts} from "./google-product-conversions.server.js";
 import {projectOtherConversionFacts} from "./meta-klaviyo-conversions.server.js";
@@ -83,7 +83,8 @@ export async function handleGoogleConversionsRequest(request, {authenticateAdmin
         : metaProductIntentReady === true
           ? await readMetaProductIntent(database, scope)
           : {status: "pending_migration", rows: []};
-      return json({version: "conversions-v1", ...range, ...view, metaProductIntent});
+      const channelIntent = {meta: projectMetaChannelIntent(view.channel, metaProductIntent, facts.meta)};
+      return json({version: "conversions-v1", ...range, ...view, metaProductIntent, channelIntent});
     }
     const {product, channel, totals, metricColumns, charts} = view;
     return json({version: "google-conversions-v1", ...range, product, channel, totals, metricColumns, charts});

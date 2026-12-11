@@ -714,10 +714,10 @@
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
       "app/lib/reporting/conversion-metrics.server.js": "1cc67074dd535d9fc9cb88af497bfda95b91fea2e7964a4408d96694420bff11",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
-      "app/lib/reporting/google-conversions-request.server.js": "f4f4a89d5a21f70654f45b5cd836014aaed2f35350dbf51bb15c5198777f88f1",
+      "app/lib/reporting/google-conversions-request.server.js": "e1ed6785e31d6a5af09ef3415e099fe503861442154ef3bb213fb91ddf72054b",
       "app/lib/reporting/google-product-conversions.server.js": "91ed796417bde6936049b897dd0cb5a43a469526e8ce10ecffc2492509a90feb",
       "app/lib/reporting/meta-klaviyo-conversions.server.js": "052e9f3a0d57ae6e7abe6fd862fbe492806313ce580af628526283a24612ba4e",
-      "app/lib/reporting/meta-product-intent.server.js": "b0565be5171b3db996db9eb576e14bdd9e9f11becb6678d98a15bba5b86e5e17",
+      "app/lib/reporting/meta-product-intent.server.js": "aaad91b1eae25d37cae60d3b42e1a7fd83f8d43c09706504e4531c9648f673a6",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "d9cf3691968cdb5d9466b046f750a3db57df87b1539da6955b0cec783e1899f7",
       "app/lib/reporting/shopify-conversions-draft.server.js": "6aaf369cf4bebe829b47cfed87dc4a3733133f9408aa66eaff3c4cf0faddb87a",
@@ -1144,7 +1144,7 @@
       "tests/eo-06a-google-product-conversions.test.js": "dc67a72e3d129e9300fc156ff854c3e0da33a80b74447168b951fd72d174dd47",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
-      "tests/eo-07a-meta-product-intent.test.js": "4682ec02ac285581135d01860c43ba55bf921e7135542546c0deea76471344c0",
+      "tests/eo-07a-meta-product-intent.test.js": "bb5cb3ff097c59b4ef86d6e7a852e0216523202e7fe80ece9027093dbb1fe99c",
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
@@ -5053,9 +5053,9 @@
       "date": "2026-12-11",
       "owner_approval": {
         "explicit": true,
-        "source": "On 11 December 2026 the owner answered \"Meta Product Intent yerel geliştirmesini onaylıyorum\" to persisting the four observed onsite_web actions from the existing Meta product query into Dataset and Product Intent, with a local-only migration and no Google or Klaviyo ingestion change, Shopify delivery, live database use or merge."
+        "source": "On 11 December 2026 the owner answered \"Meta Product Intent yerel geliştirmesini onaylıyorum\" to persisting the four observed onsite_web actions from the existing Meta product query into Dataset and Product Intent, with a local-only migration and no Google or Klaviyo ingestion change, Shopify delivery, live database use or merge. On 11 December 2026 the owner said \"tamam başla metadan\" after reviewing the rule that catalog Channel Intent sums Product counts, verified non-catalog uses its own Dataset counts, and incomplete product coverage is marked partial. The change is confined to the Meta report logic and local validation."
       },
-      "rationale": "Replay a sanitized v26 product observation. Register four count fields for existing Meta product-performance rows under a typed extension and keep legacy rows readable. Retain the active installation, selected account, complete retained source references, and existing expiry. Do not mix alias action types or repurpose the existing sales projector. Read complete observations privately and compute rates only over available positive denominators.",
+      "rationale": "Replay a sanitized v26 product observation. Register four count fields for existing Meta product-performance rows under a typed extension and keep legacy rows readable. Retain the active installation, selected account, complete retained source references, and existing expiry. Do not mix alias action types or repurpose the existing sales projector. Read complete observations privately and compute rates only over available positive denominators. When the Channel is catalog-backed, use exact product-set coverage and sum each complete action once before deriving rates. Use the existing native Channel facts for proven non-catalog ads. Keep unobserved metrics null, preserve zeros, and expose partial coverage.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,

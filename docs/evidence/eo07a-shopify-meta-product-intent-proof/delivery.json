@@ -1,0 +1,34 @@
+{
+  "status": "accepted_by_app_events_analytics_rendering_pending",
+  "checked_on": "2026-12-11",
+  "business_date": "2026-12-10",
+  "campaign": "EO-07-A Meta Product Intent Proof",
+  "channel": "Bracelets",
+  "shopify_version_id": "gid://shopify/Version/1291167924225",
+  "mapping": "https://github.com/fyilanli-oss/ads-table-embedded/pull/479",
+  "sender_commit": "d0826d52d2c0a21f1a4ea0722dfa4faf3d3affec",
+  "vercel_execution": {
+    "id": "dpl_6o1VETSuqfgZbGxNDsoe3pVrRiqY",
+    "terminal_status": "ERROR",
+    "reason": "Expected install exit 78 after the two receipts"
+  },
+  "received_events": [
+    {
+      "idempotency_key": "eo07a-meta-product-intent-proof-2026-12-10-lotus",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-meta-product-intent-proof-2026-12-10-zirkon",
+      "http_status": 202
+    }
+  ],
+  "expected_lotus": {
+    "product_views": 7,
+    "add_to_cart": 2,
+    "checkout": 1,
+    "purchases": 1,
+    "checkout_to_purchase_percent": 100
+  },
+  "control": "Kare Zirkon carries no Intent attributes",
+  "query": "product-intent-proof.shopifyql"
+}

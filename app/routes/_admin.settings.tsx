@@ -1042,534 +1042,538 @@ export default function Settings() {
   };
 
   return (
-    <s-page ref={settingsPage} heading="Settings">
+    <s-page ref={settingsPage} heading="Settings" inlineSize="large">
       <AdsTableNavigation active="Settings" />
-      <s-section heading="Shopify">
-        <s-stack direction="block" gap="base">
-          <s-stack direction="block" gap="base">
-            {permissions.removingProduct ? <s-banner tone="info" heading="Removing product access…" />
-              : permissions.checkingProduct ? <s-banner tone="info" heading="Checking product access…" />
-              : productAccess === "ready" ? <><s-badge tone="success">Connected</s-badge><s-paragraph>Product access approved</s-paragraph></>
-              : productAccess === "unknown" ? <s-banner tone="critical" heading={permissions.productRemovalResult === "unknown" ? "Could not verify that product access was removed. Check status to continue." : "Could not verify product access. Check status to continue."}>{permissions.shopifyFailureCode?.("shopify_products") ? <s-paragraph>Error code: {permissions.shopifyFailureCode("shopify_products")}</s-paragraph> : null}</s-banner>
-              : productAccess === "missing" ? <><s-badge>Not connected</s-badge>{permissions.productRemovalResult === "removed" ? <s-banner tone="success" heading="Product access removed." /> : null}</>
-              : <s-paragraph>Product connection is currently unavailable.</s-paragraph>}
-            <ProductAccessRemoval owner={state.shopifyPermissionOwner} ready={productAccess === "ready"} busy={permissions.busy}
-              onConfirm={() => {void permissions.removeProductAccess();}} onUnknown={permissions.productRemovalUnknown} />
-            {productAccess === "missing" || productAccess === "unavailable" ?
-              <s-button disabled={permissions.busy ? true : undefined} onClick={() => permissions.open("shopify_products")}>Connect products</s-button> : null}
-            {productAccess === "unknown" ? <s-button disabled={permissions.busy ? true : undefined} onClick={() => permissions.checkStatus("shopify_products")}>Check status</s-button> : null}
-          </s-stack>
-          <s-stack direction="block" gap="base">
-            {permissions.removingOrder ? <s-banner tone="info" heading="Removing order access…" />
-              : permissions.checkingOrder ? <s-banner tone="info" heading="Checking order access…" />
-              : orderAccess === "ready" ? <><s-badge tone="success">Connected</s-badge><s-paragraph>Order access approved</s-paragraph></>
-              : orderAccess === "unknown" ? <s-banner tone="critical" heading={permissions.orderRemovalResult === "unknown" ? "Could not verify that order access was removed. Check status to continue." : "Could not verify order access. Check status to continue."}>{permissions.shopifyFailureCode?.("shopify_orders") ? <s-paragraph>Error code: {permissions.shopifyFailureCode("shopify_orders")}</s-paragraph> : null}</s-banner>
-              : orderAccess === "missing" ? <><s-badge>Not connected</s-badge>{permissions.orderRemovalResult === "removed" ? <s-banner tone="success" heading="Order access removed." /> : null}</>
-              : <s-paragraph>Order connection is currently unavailable.</s-paragraph>}
-            <OrderAccessRemoval owner={state.shopifyPermissionOwner} ready={orderAccess === "ready"} busy={permissions.busy}
-              onConfirm={() => {void permissions.removeOrderAccess();}} onUnknown={permissions.orderRemovalUnknown} />
-            {orderAccess === "missing" || orderAccess === "unavailable" ? <>
-              {productAccess !== "ready" ? <s-paragraph>Product access is required to connect orders.</s-paragraph> : null}
-              <s-button disabled={permissions.busy || productAccess !== "ready" ? true : undefined} onClick={() => permissions.open("shopify_orders")}>Connect orders</s-button>
-            </> : null}
-            {orderAccess === "unknown" ? <s-button disabled={permissions.busy ? true : undefined} onClick={() => permissions.checkStatus("shopify_orders")}>Check status</s-button> : null}
-          </s-stack>
-        </s-stack>
-      </s-section>
-      {permissions.content}
-      <s-section heading="Meta">
-        <s-stack direction="block" gap="base">
-          {permissions.providerContent("meta")}
-          {!metaWorking && state.meta.view === "connected" ? (
-            <>
-              <s-badge tone="success">Connected</s-badge>
-              <s-paragraph>
-                {state.meta.accounts.length} Meta advertiser account(s) connected.
-              </s-paragraph>
-              <s-paragraph>
-                Reporting Account: {reportingAccountName(state.meta)}
-              </s-paragraph>
-              <s-button
-                variant="secondary"
-                loading={metaProbeStatus === "loading"}
-                disabled={metaProbeStatus !== "idle"}
-                onClick={runMetaProductProbe}
-              >
-                {metaProbeStatus === "loading"
-                  ? "Reading Meta product evidence…"
-                  : metaProbeStatus === "complete"
-                    ? "Meta product evidence received"
-                    : metaProbeStatus === "failed"
-                      ? "Meta product test stopped"
-                      : "Run Meta product test (2026-10-01)"}
-              </s-button>
-              {metaProbeResult?.status === "complete" ? (
-                <s-paragraph>
-                  Meta product evidence received for 2026-10-01.
-                  {" Channel rows: "}{metaProbeResult.channelRows}
-                  {"; product rows: "}{metaProbeResult.productRows}
-                  {". No Dataset write was performed."}
-                  {metaProbeResult.productRows === 0
-                    ? " Meta returned no product rows. This is not evidence of zero sales or global lack of support."
-                    : " Product semantics remain pending review."}
-                </s-paragraph>
-              ) : null}
-              {metaProbeResult?.status === "failed" ? (
-                <s-paragraph>
-                  Meta product test stopped. No retry was performed. Error code: {metaProbeResult.code}.
-                </s-paragraph>
-              ) : null}
-              <s-stack direction="inline" gap="base">
-                <s-button tone="critical" disabled={!permissions.canManage("meta") ? true : undefined} onClick={() => permissions.manageProvider("meta", "disconnect")}>Disconnect</s-button>
-                <s-button disabled={!permissions.canManage("meta") ? true : undefined} onClick={() => permissions.manageProvider("meta", "reporting")}>Reporting Account</s-button>
+      <s-query-container>
+        <s-grid gap="base" alignItems="start" gridTemplateColumns="@container (inline-size > 720px) minmax(0, 1fr) minmax(0, 1fr), minmax(0, 1fr)">
+          <s-section heading="Shopify">
+            <s-stack direction="block" gap="base">
+              <s-stack direction="block" gap="base">
+                {permissions.removingProduct ? <s-banner tone="info" heading="Removing product access…" />
+                  : permissions.checkingProduct ? <s-banner tone="info" heading="Checking product access…" />
+                  : productAccess === "ready" ? <><s-badge tone="success">Connected</s-badge><s-paragraph>Product access approved</s-paragraph></>
+                  : productAccess === "unknown" ? <s-banner tone="critical" heading={permissions.productRemovalResult === "unknown" ? "Could not verify that product access was removed. Check status to continue." : "Could not verify product access. Check status to continue."}>{permissions.shopifyFailureCode?.("shopify_products") ? <s-paragraph>Error code: {permissions.shopifyFailureCode("shopify_products")}</s-paragraph> : null}</s-banner>
+                  : productAccess === "missing" ? <><s-badge>Not connected</s-badge>{permissions.productRemovalResult === "removed" ? <s-banner tone="success" heading="Product access removed." /> : null}</>
+                  : <s-paragraph>Product connection is currently unavailable.</s-paragraph>}
+                <ProductAccessRemoval owner={state.shopifyPermissionOwner} ready={productAccess === "ready"} busy={permissions.busy}
+                  onConfirm={() => {void permissions.removeProductAccess();}} onUnknown={permissions.productRemovalUnknown} />
+                {productAccess === "missing" || productAccess === "unavailable" ?
+                  <s-button disabled={permissions.busy ? true : undefined} onClick={() => permissions.open("shopify_products")}>Connect products</s-button> : null}
+                {productAccess === "unknown" ? <s-button disabled={permissions.busy ? true : undefined} onClick={() => permissions.checkStatus("shopify_products")}>Check status</s-button> : null}
               </s-stack>
-            </>
-          ) : null}
-        </s-stack>
-
-
-      </s-section>
-      <s-section heading="Google Ads">
-        <s-stack direction="block" gap="base">
-          {permissions.providerContent("google_ads")}
-          {!googleWorking && state.view === "connected" ? (
-            <>
-              <s-badge tone="success">Connected</s-badge>
-              <s-paragraph>
-                {state.accounts.length} Google Ads advertiser account(s) connected.
-              </s-paragraph>
-              <s-paragraph>
-                Reporting Account: {state.accounts.find(
-                  (account) => account.id === state.reportingAccountId,
-                )?.name ?? state.reportingAccountId}
-              </s-paragraph>
-              <s-button
-                loading={googleEvidenceStatus === "loading"}
-                disabled={googleEvidenceStatus === "complete" || googleEvidenceStatus === "failed"}
-                onClick={runGoogleEvidence}
-              >
-                {googleEvidenceStatus === "loading"
-                  ? "Reading Google evidence…"
-                  : googleEvidenceStatus === "complete"
-                    ? googleEvidenceResult?.account.account_type_state === "test_observed"
-                      ? "Google test account checked"
-                      : "Google evidence received"
-                    : googleEvidenceStatus === "failed"
-                      ? "Google evidence stopped"
-                      : "Run Google evidence"}
-              </s-button>
-              {googleEvidenceStatus === "complete" && googleEvidenceResult ? (
-                googleEvidenceResult.account.account_type_state === "test_observed" ? (
-                  <s-banner tone="info">
-                    Google test account verified. Read-only reporting queries completed:
-                    {" campaign context "}{googleEvidenceResult.account.campaign_context_row_count}
-                    {" rows; Cart Data "}{googleEvidenceResult.cart_data_sales.row_count}
-                    {" rows; product performance "}{googleEvidenceResult.product_performance.row_count}
-                    {" rows; current listing tree "}{googleEvidenceResult.current_listing_tree.row_count}
-                    {" rows; PMax Asset Group performance "}
-                    {googleEvidenceResult.pmax_asset_group_performance.row_count}
-                    {" rows. Test accounts do not serve ads, so these results are not production performance evidence. Production validation remains pending Google Ads API Explorer access."}
-                  </s-banner>
-                ) : googleEvidenceResult.observation_state === "present" ? (
-                  <s-banner tone="success">
-                    Google evidence received. Cart Data: {googleEvidenceResult.cart_data_sales.row_count}
-                    {" rows; product performance: "}{googleEvidenceResult.product_performance.row_count}
-                    {" rows; current listing tree: "}{googleEvidenceResult.current_listing_tree.row_count}
-                    {" rows; PMax Asset Group performance: "}
-                    {googleEvidenceResult.pmax_asset_group_performance.row_count}{" rows. Sales Role: Advertised "}
-                    {googleEvidenceResult.cart_data_sales.sales_role_counts.Advertised}
-                    {", Cross-sell "}{googleEvidenceResult.cart_data_sales.sales_role_counts["Cross-sell"]}
-                    {", Assisted "}{googleEvidenceResult.cart_data_sales.sales_role_counts.Assisted}
-                    {", Unclassified "}{googleEvidenceResult.cart_data_sales.sales_role_counts.Unclassified}
-                    {". Historical PMax Channel was not resolved from the current listing tree."}
-                  </s-banner>
-                ) : (
-                  <s-banner tone="warning">
-                    Google returned no product or PMax evidence in this execution.
-                    This is not zero or unsupported.
-                  </s-banner>
-                )
-              ) : null}
-              {googleEvidenceStatus === "failed" ? (
-                <s-banner tone="critical">
-                  Google evidence stopped. No retry was performed. Error code: {googleEvidenceError}.
-                </s-banner>
-              ) : null}
-              <s-stack direction="inline" gap="base">
-                <s-button tone="critical" disabled={!permissions.canManage("google_ads") ? true : undefined} onClick={() => permissions.manageProvider("google_ads", "disconnect")}>Disconnect</s-button>
-                <s-button disabled={!permissions.canManage("google_ads") ? true : undefined} onClick={() => permissions.manageProvider("google_ads", "reporting")}>Reporting Account</s-button>
+              <s-stack direction="block" gap="base">
+                {permissions.removingOrder ? <s-banner tone="info" heading="Removing order access…" />
+                  : permissions.checkingOrder ? <s-banner tone="info" heading="Checking order access…" />
+                  : orderAccess === "ready" ? <><s-badge tone="success">Connected</s-badge><s-paragraph>Order access approved</s-paragraph></>
+                  : orderAccess === "unknown" ? <s-banner tone="critical" heading={permissions.orderRemovalResult === "unknown" ? "Could not verify that order access was removed. Check status to continue." : "Could not verify order access. Check status to continue."}>{permissions.shopifyFailureCode?.("shopify_orders") ? <s-paragraph>Error code: {permissions.shopifyFailureCode("shopify_orders")}</s-paragraph> : null}</s-banner>
+                  : orderAccess === "missing" ? <><s-badge>Not connected</s-badge>{permissions.orderRemovalResult === "removed" ? <s-banner tone="success" heading="Order access removed." /> : null}</>
+                  : <s-paragraph>Order connection is currently unavailable.</s-paragraph>}
+                <OrderAccessRemoval owner={state.shopifyPermissionOwner} ready={orderAccess === "ready"} busy={permissions.busy}
+                  onConfirm={() => {void permissions.removeOrderAccess();}} onUnknown={permissions.orderRemovalUnknown} />
+                {orderAccess === "missing" || orderAccess === "unavailable" ? <>
+                  {productAccess !== "ready" ? <s-paragraph>Product access is required to connect orders.</s-paragraph> : null}
+                  <s-button disabled={permissions.busy || productAccess !== "ready" ? true : undefined} onClick={() => permissions.open("shopify_orders")}>Connect orders</s-button>
+                </> : null}
+                {orderAccess === "unknown" ? <s-button disabled={permissions.busy ? true : undefined} onClick={() => permissions.checkStatus("shopify_orders")}>Check status</s-button> : null}
               </s-stack>
-            </>
-          ) : null}
-        </s-stack>
-
-
-      </s-section>
-      <s-section heading="Klaviyo">
-        <s-stack direction="block" gap="base">
-          {!klaviyoWorking && !initialSpendSaving ? permissions.providerContent("klaviyo") : null}
-          {actionData?.ok === false && actionData.provider === "klaviyo"
-            ? <ErrorBanner provider="klaviyo" code={actionData.code} />
-            : null}
-
-          {klaviyoWorking || initialSpendSaving ? (
-            <s-banner tone="info" heading={initialSpendSaving ? "Saving estimated spend…"
-              : pending && navigation.formData?.get("intent") === "disconnect" ? "Disconnecting…" : "Verifying access…"} />
-          ) : null}
-
-          {!klaviyoWorking && state.klaviyo.view === "error" ? (
-            <>
-              <ErrorBanner provider="klaviyo" code={state.klaviyo.code} />
-              <s-button
-                variant="primary"
-                onClick={() => {
-                  permissions.checkStatus("klaviyo");
-                }}
-              >
-                Check status
-              </s-button>
-            </>
-          ) : null}
-
-          {!klaviyoWorking && state.klaviyo.view === "reauthorization" ? (
-            <>
-              <s-badge tone="warning">Reauthorization required</s-badge>
-              <s-paragraph>
-                Klaviyo authorization is no longer valid. Reconnect to continue.
-              </s-paragraph>
-              <s-button variant="primary" onClick={() => permissions.open("klaviyo")}>
-                Reconnect Klaviyo
-              </s-button>
-            </>
-          ) : null}
-
-          {!klaviyoWorking && state.klaviyo.view === "disconnected" ? (
-            <>
-              <s-badge>Not connected</s-badge>
-              {state.klaviyo.notice === "cancelled" ? (
-                <s-banner tone="warning">
-                  Setup was not completed. Review the connection status before continuing.
-                </s-banner>
-              ) : null}
-              {state.klaviyo.notice === "disconnected" ? (
-                <s-banner tone="success">Klaviyo was disconnected.</s-banner>
-              ) : null}
-              <s-button
-                onClick={() => permissions.open("klaviyo")}
-              >
-                Connect Klaviyo
-              </s-button>
-            </>
-          ) : null}
-
-          {state.klaviyo.view === "pending" ? (
-            <>
-              <s-badge tone="warning">Resume setup</s-badge>
-              <s-paragraph>
-                {pendingKlaviyoAccount
-                  ? "Enter your estimated spend to finish setup."
-                  : "Select your account to finish setup."}
-              </s-paragraph>
-              <s-button disabled={permissions.busy || klaviyoWorking || initialSpendSaving} onClick={resumeKlaviyoSetup}>
-                Resume setup
-              </s-button>
-              <s-modal
-                ref={klaviyoSetupModal}
-                id="klaviyo-setup-modal"
-                heading="Select Klaviyo account"
-              >
-                  <s-stack direction="block" gap="base">
+            </s-stack>
+          </s-section>
+          {permissions.content}
+          <s-section heading="Meta">
+            <s-stack direction="block" gap="base">
+              {permissions.providerContent("meta")}
+              {!metaWorking && state.meta.view === "connected" ? (
+                <>
+                  <s-badge tone="success">Connected</s-badge>
+                  <s-paragraph>
+                    {state.meta.accounts.length} Meta advertiser account(s) connected.
+                  </s-paragraph>
+                  <s-paragraph>
+                    Reporting Account: {reportingAccountName(state.meta)}
+                  </s-paragraph>
+                  <s-button
+                    variant="secondary"
+                    loading={metaProbeStatus === "loading"}
+                    disabled={metaProbeStatus !== "idle"}
+                    onClick={runMetaProductProbe}
+                  >
+                    {metaProbeStatus === "loading"
+                      ? "Reading Meta product evidence…"
+                      : metaProbeStatus === "complete"
+                        ? "Meta product evidence received"
+                        : metaProbeStatus === "failed"
+                          ? "Meta product test stopped"
+                          : "Run Meta product test (2026-10-01)"}
+                  </s-button>
+                  {metaProbeResult?.status === "complete" ? (
                     <s-paragraph>
-                      Select the Klaviyo account to connect.
+                      Meta product evidence received for 2026-10-01.
+                      {" Channel rows: "}{metaProbeResult.channelRows}
+                      {"; product rows: "}{metaProbeResult.productRows}
+                      {". No Dataset write was performed."}
+                      {metaProbeResult.productRows === 0
+                        ? " Meta returned no product rows. This is not evidence of zero sales or global lack of support."
+                        : " Product semantics remain pending review."}
                     </s-paragraph>
-                    <s-choice-list
-                      ref={klaviyoAccountChoice}
-                      error={klaviyoAccountError}
-                      label="Klaviyo accounts"
-                      name="klaviyoAccountId"
-                    >
-                      {state.klaviyo.accounts.map((account) => (
-                        <s-choice key={account.id} value={account.id}>
-                          {account.name} ({account.id})
-                        </s-choice>
-                      ))}
-                    </s-choice-list>
+                  ) : null}
+                  {metaProbeResult?.status === "failed" ? (
+                    <s-paragraph>
+                      Meta product test stopped. No retry was performed. Error code: {metaProbeResult.code}.
+                    </s-paragraph>
+                  ) : null}
+                  <s-stack direction="inline" gap="base">
+                    <s-button tone="critical" disabled={!permissions.canManage("meta") ? true : undefined} onClick={() => permissions.manageProvider("meta", "disconnect")}>Disconnect</s-button>
+                    <s-button disabled={!permissions.canManage("meta") ? true : undefined} onClick={() => permissions.manageProvider("meta", "reporting")}>Reporting Account</s-button>
                   </s-stack>
-                <s-button slot="primary-action" variant="primary" onClick={continueKlaviyoSetup}>
-                  Continue
-                </s-button>
-                <s-button slot="secondary-actions" commandFor="klaviyo-setup-modal" command="--hide">
-                  Cancel
-                </s-button>
-              </s-modal>
-              <s-modal
-                ref={klaviyoSpendModal}
-                id="klaviyo-initial-spend-modal"
-                heading="Add estimated email spend"
-              >
-                {(() => {
-                  const account = state.klaviyo.accounts.find(
-                    (candidate) => candidate.id === selectedKlaviyoAccountId,
-                  );
-                  return account ? (
+                </>
+              ) : null}
+            </s-stack>
+
+
+          </s-section>
+          <s-section heading="Google Ads">
+            <s-stack direction="block" gap="base">
+              {permissions.providerContent("google_ads")}
+              {!googleWorking && state.view === "connected" ? (
+                <>
+                  <s-badge tone="success">Connected</s-badge>
+                  <s-paragraph>
+                    {state.accounts.length} Google Ads advertiser account(s) connected.
+                  </s-paragraph>
+                  <s-paragraph>
+                    Reporting Account: {state.accounts.find(
+                      (account) => account.id === state.reportingAccountId,
+                    )?.name ?? state.reportingAccountId}
+                  </s-paragraph>
+                  <s-button
+                    loading={googleEvidenceStatus === "loading"}
+                    disabled={googleEvidenceStatus === "complete" || googleEvidenceStatus === "failed"}
+                    onClick={runGoogleEvidence}
+                  >
+                    {googleEvidenceStatus === "loading"
+                      ? "Reading Google evidence…"
+                      : googleEvidenceStatus === "complete"
+                        ? googleEvidenceResult?.account.account_type_state === "test_observed"
+                          ? "Google test account checked"
+                          : "Google evidence received"
+                        : googleEvidenceStatus === "failed"
+                          ? "Google evidence stopped"
+                          : "Run Google evidence"}
+                  </s-button>
+                  {googleEvidenceStatus === "complete" && googleEvidenceResult ? (
+                    googleEvidenceResult.account.account_type_state === "test_observed" ? (
+                      <s-banner tone="info">
+                        Google test account verified. Read-only reporting queries completed:
+                        {" campaign context "}{googleEvidenceResult.account.campaign_context_row_count}
+                        {" rows; Cart Data "}{googleEvidenceResult.cart_data_sales.row_count}
+                        {" rows; product performance "}{googleEvidenceResult.product_performance.row_count}
+                        {" rows; current listing tree "}{googleEvidenceResult.current_listing_tree.row_count}
+                        {" rows; PMax Asset Group performance "}
+                        {googleEvidenceResult.pmax_asset_group_performance.row_count}
+                        {" rows. Test accounts do not serve ads, so these results are not production performance evidence. Production validation remains pending Google Ads API Explorer access."}
+                      </s-banner>
+                    ) : googleEvidenceResult.observation_state === "present" ? (
+                      <s-banner tone="success">
+                        Google evidence received. Cart Data: {googleEvidenceResult.cart_data_sales.row_count}
+                        {" rows; product performance: "}{googleEvidenceResult.product_performance.row_count}
+                        {" rows; current listing tree: "}{googleEvidenceResult.current_listing_tree.row_count}
+                        {" rows; PMax Asset Group performance: "}
+                        {googleEvidenceResult.pmax_asset_group_performance.row_count}{" rows. Sales Role: Advertised "}
+                        {googleEvidenceResult.cart_data_sales.sales_role_counts.Advertised}
+                        {", Cross-sell "}{googleEvidenceResult.cart_data_sales.sales_role_counts["Cross-sell"]}
+                        {", Assisted "}{googleEvidenceResult.cart_data_sales.sales_role_counts.Assisted}
+                        {", Unclassified "}{googleEvidenceResult.cart_data_sales.sales_role_counts.Unclassified}
+                        {". Historical PMax Channel was not resolved from the current listing tree."}
+                      </s-banner>
+                    ) : (
+                      <s-banner tone="warning">
+                        Google returned no product or PMax evidence in this execution.
+                        This is not zero or unsupported.
+                      </s-banner>
+                    )
+                  ) : null}
+                  {googleEvidenceStatus === "failed" ? (
+                    <s-banner tone="critical">
+                      Google evidence stopped. No retry was performed. Error code: {googleEvidenceError}.
+                    </s-banner>
+                  ) : null}
+                  <s-stack direction="inline" gap="base">
+                    <s-button tone="critical" disabled={!permissions.canManage("google_ads") ? true : undefined} onClick={() => permissions.manageProvider("google_ads", "disconnect")}>Disconnect</s-button>
+                    <s-button disabled={!permissions.canManage("google_ads") ? true : undefined} onClick={() => permissions.manageProvider("google_ads", "reporting")}>Reporting Account</s-button>
+                  </s-stack>
+                </>
+              ) : null}
+            </s-stack>
+
+
+          </s-section>
+          <s-section heading="Klaviyo">
+            <s-stack direction="block" gap="base">
+              {!klaviyoWorking && !initialSpendSaving ? permissions.providerContent("klaviyo") : null}
+              {actionData?.ok === false && actionData.provider === "klaviyo"
+                ? <ErrorBanner provider="klaviyo" code={actionData.code} />
+                : null}
+
+              {klaviyoWorking || initialSpendSaving ? (
+                <s-banner tone="info" heading={initialSpendSaving ? "Saving estimated spend…"
+                  : pending && navigation.formData?.get("intent") === "disconnect" ? "Disconnecting…" : "Verifying access…"} />
+              ) : null}
+
+              {!klaviyoWorking && state.klaviyo.view === "error" ? (
+                <>
+                  <ErrorBanner provider="klaviyo" code={state.klaviyo.code} />
+                  <s-button
+                    variant="primary"
+                    onClick={() => {
+                      permissions.checkStatus("klaviyo");
+                    }}
+                  >
+                    Check status
+                  </s-button>
+                </>
+              ) : null}
+
+              {!klaviyoWorking && state.klaviyo.view === "reauthorization" ? (
+                <>
+                  <s-badge tone="warning">Reauthorization required</s-badge>
+                  <s-paragraph>
+                    Klaviyo authorization is no longer valid. Reconnect to continue.
+                  </s-paragraph>
+                  <s-button variant="primary" onClick={() => permissions.open("klaviyo")}>
+                    Reconnect Klaviyo
+                  </s-button>
+                </>
+              ) : null}
+
+              {!klaviyoWorking && state.klaviyo.view === "disconnected" ? (
+                <>
+                  <s-badge>Not connected</s-badge>
+                  {state.klaviyo.notice === "cancelled" ? (
+                    <s-banner tone="warning">
+                      Setup was not completed. Review the connection status before continuing.
+                    </s-banner>
+                  ) : null}
+                  {state.klaviyo.notice === "disconnected" ? (
+                    <s-banner tone="success">Klaviyo was disconnected.</s-banner>
+                  ) : null}
+                  <s-button
+                    onClick={() => permissions.open("klaviyo")}
+                  >
+                    Connect Klaviyo
+                  </s-button>
+                </>
+              ) : null}
+
+              {state.klaviyo.view === "pending" ? (
+                <>
+                  <s-badge tone="warning">Resume setup</s-badge>
+                  <s-paragraph>
+                    {pendingKlaviyoAccount
+                      ? "Enter your estimated spend to finish setup."
+                      : "Select your account to finish setup."}
+                  </s-paragraph>
+                  <s-button disabled={permissions.busy || klaviyoWorking || initialSpendSaving} onClick={resumeKlaviyoSetup}>
+                    Resume setup
+                  </s-button>
+                  <s-modal
+                    ref={klaviyoSetupModal}
+                    id="klaviyo-setup-modal"
+                    heading="Select Klaviyo account"
+                  >
+                      <s-stack direction="block" gap="base">
+                        <s-paragraph>
+                          Select the Klaviyo account to connect.
+                        </s-paragraph>
+                        <s-choice-list
+                          ref={klaviyoAccountChoice}
+                          error={klaviyoAccountError}
+                          label="Klaviyo accounts"
+                          name="klaviyoAccountId"
+                        >
+                          {state.klaviyo.accounts.map((account) => (
+                            <s-choice key={account.id} value={account.id}>
+                              {account.name} ({account.id})
+                            </s-choice>
+                          ))}
+                        </s-choice-list>
+                      </s-stack>
+                    <s-button slot="primary-action" variant="primary" onClick={continueKlaviyoSetup}>
+                      Continue
+                    </s-button>
+                    <s-button slot="secondary-actions" commandFor="klaviyo-setup-modal" command="--hide">
+                      Cancel
+                    </s-button>
+                  </s-modal>
+                  <s-modal
+                    ref={klaviyoSpendModal}
+                    id="klaviyo-initial-spend-modal"
+                    heading="Add estimated email spend"
+                  >
+                    {(() => {
+                      const account = state.klaviyo.accounts.find(
+                        (candidate) => candidate.id === selectedKlaviyoAccountId,
+                      );
+                      return account ? (
+                        <s-stack direction="block" gap="base">
+                          <s-paragraph>
+                            Account: {account.name} ({account.id})
+                          </s-paragraph>
+                          <s-paragraph>
+                            Currency: {account.currency} · Timezone: {account.timezone}
+                          </s-paragraph>
+                          <s-number-field
+                            ref={klaviyoInitialSpend}
+                            value={initialSpendValue}
+                            error={initialSpendError}
+                            disabled={initialSpendSaving}
+                            onInput={(event) => {
+                              setInitialSpendValue(event.currentTarget.value);
+                              setInitialSpendError("");
+                            }}
+                            label="Estimated 30-day Klaviyo email spend"
+                            min={0}
+                            max={99999999.99}
+                            step={0.01}
+                            suffix={account.currency}
+                            required
+                          />
+                        </s-stack>
+                      ) : null;
+                    })()}
+                    {initialSpendUnknown ? (
+                      <s-banner tone="critical">
+                        The save could not be confirmed. Check the connection status before continuing.
+                        <s-button disabled={klaviyoWorking} onClick={resumeKlaviyoSetup}>
+                          Check status
+                        </s-button>
+                      </s-banner>
+                    ) : null}
+                      <s-button
+                        slot="primary-action"
+                        variant="primary"
+                        loading={initialSpendSaving}
+                        disabled={initialSpendUnknown || !pendingKlaviyoAccount}
+                        onClick={() => submitKlaviyoSpend("complete_klaviyo")}
+                      >
+                        Save and connect
+                      </s-button>
+                    <s-button
+                      slot="secondary-actions"
+                      commandFor="klaviyo-initial-spend-modal"
+                      command="--hide"
+                      disabled={initialSpendSaving}
+                    >
+                      Cancel
+                    </s-button>
+                  </s-modal>
+                </>
+              ) : null}
+
+              {!klaviyoWorking && state.klaviyo.view === "connected" ? (
+                <>
+                  <s-badge tone="success">Connected</s-badge>
+                  <s-paragraph>1 Klaviyo advertiser account(s) connected.</s-paragraph>
+                  <s-paragraph>
+                    Reporting Account: {state.klaviyo.account.name} ({state.klaviyo.account.id})
+                  </s-paragraph>
+                  <s-paragraph>
+                    Current estimated 30-day email spend: {state.klaviyo.current.amount}
+                    {" "}{state.klaviyo.current.currency} · Effective {state.klaviyo.current.effectiveFrom}
+                  </s-paragraph>
+                  <s-button
+                    loading={klaviyoEvidenceStatus === "loading"}
+                    disabled={klaviyoEvidenceStatus === "complete" || klaviyoEvidenceStatus === "failed"}
+                    onClick={runKlaviyoEvidence}
+                  >
+                    {klaviyoEvidenceStatus === "loading"
+                      ? "Reading Klaviyo evidence…"
+                      : klaviyoEvidenceStatus === "complete"
+                        ? "Klaviyo evidence received"
+                        : klaviyoEvidenceStatus === "failed"
+                          ? "Klaviyo evidence stopped"
+                          : "Run Klaviyo evidence"}
+                  </s-button>
+                  {klaviyoEvidenceStatus === "complete" && klaviyoEvidenceResult ? (
+                    klaviyoEvidenceResult.observation_state === "present" ? (
+                      <s-banner tone="success">
+                        Klaviyo evidence received for {klaviyoEvidenceResult.business_date}.
+                        {" Campaign Message "}{klaviyoEvidenceResult.campaign_messages.row_count}
+                        {" rows; Flow Message "}{klaviyoEvidenceResult.flow_messages.row_count}
+                        {" rows; Ordered Product "}{klaviyoEvidenceResult.ordered_product_events.row_count}
+                        {" rows; resolved product sales "}{klaviyoEvidenceResult.resolved_product_sales.row_count}
+                        {" rows; exact Channel "}
+                        {klaviyoEvidenceResult.resolved_product_sales.channel_resolution_counts.exact}
+                        {"; Unclassified Channel "}
+                        {klaviyoEvidenceResult.resolved_product_sales.channel_resolution_counts.unclassified}
+                        {". No raw rows, profiles, identifiers or commercial values were retained."}
+                      </s-banner>
+                    ) : (
+                      <s-banner tone="warning">
+                        Klaviyo completed the read-only evidence run but returned no Campaign,
+                        Flow or Ordered Product rows for {klaviyoEvidenceResult.business_date}.
+                        This is not zero or unsupported.
+                      </s-banner>
+                    )
+                  ) : null}
+                  {klaviyoEvidenceStatus === "failed" ? (
+                    <s-banner tone="critical">
+                      Klaviyo evidence stopped. No retry was performed. Error code: {klaviyoEvidenceError}.
+                    </s-banner>
+                  ) : null}
+                  <s-stack direction="inline" gap="base">
+                    <s-button disabled={permissions.busy ? true : undefined}
+                      variant="secondary"
+                      tone="critical"
+                      commandFor="klaviyo-disconnect-modal"
+                      command="--show"
+                    >
+                      Disconnect
+                    </s-button>
+                    <s-button disabled={permissions.busy ? true : undefined}
+                      variant="secondary"
+                      commandFor="klaviyo-update-spend-modal"
+                      command="--show"
+                    >
+                      Update spend
+                    </s-button>
+                    <s-button
+                      variant="secondary"
+                      commandFor="klaviyo-change-value-modal"
+                      command="--show"
+                      onClick={prepareKlaviyoCorrection}
+                      disabled={permissions.busy || (klaviyoPeriods.length === 0)}
+                    >
+                      Change value
+                    </s-button>
+                  </s-stack>
+
+                  <s-modal
+                    id="klaviyo-update-spend-modal"
+                    heading="Update Klaviyo email spend"
+                    size="small-100"
+                  >
                     <s-stack direction="block" gap="base">
                       <s-paragraph>
-                        Account: {account.name} ({account.id})
-                      </s-paragraph>
-                      <s-paragraph>
-                        Currency: {account.currency} · Timezone: {account.timezone}
+                        Enter the new estimated Klaviyo email cost for the next 30-day
+                        period starting today. SMS costs are not included.
                       </s-paragraph>
                       <s-number-field
-                        ref={klaviyoInitialSpend}
-                        value={initialSpendValue}
-                        error={initialSpendError}
-                        disabled={initialSpendSaving}
-                        onInput={(event) => {
-                          setInitialSpendValue(event.currentTarget.value);
-                          setInitialSpendError("");
-                        }}
-                        label="Estimated 30-day Klaviyo email spend"
+                        ref={klaviyoUpdatedSpend}
+                        label="Estimated 30-Day Klaviyo Email Spend"
                         min={0}
                         max={99999999.99}
                         step={0.01}
-                        suffix={account.currency}
                         required
                       />
                     </s-stack>
-                  ) : null;
-                })()}
-                {initialSpendUnknown ? (
-                  <s-banner tone="critical">
-                    The save could not be confirmed. Check the connection status before continuing.
-                    <s-button disabled={klaviyoWorking} onClick={resumeKlaviyoSetup}>
-                      Check status
+                    <s-button
+                      slot="primary-action"
+                      variant="primary"
+                      onClick={() => submitKlaviyoSpend("update_klaviyo_spend")}
+                    >
+                      Save new value
                     </s-button>
-                  </s-banner>
-                ) : null}
-                  <s-button
-                    slot="primary-action"
-                    variant="primary"
-                    loading={initialSpendSaving}
-                    disabled={initialSpendUnknown || !pendingKlaviyoAccount}
-                    onClick={() => submitKlaviyoSpend("complete_klaviyo")}
+                    <s-button
+                      slot="secondary-actions"
+                      commandFor="klaviyo-update-spend-modal"
+                      command="--hide"
+                    >
+                      Cancel
+                    </s-button>
+                  </s-modal>
+
+                  <s-modal
+                    id="klaviyo-change-value-modal"
+                    heading="Change Klaviyo email spend"
+                    size="small-100"
                   >
-                    Save and connect
-                  </s-button>
-                <s-button
-                  slot="secondary-actions"
-                  commandFor="klaviyo-initial-spend-modal"
-                  command="--hide"
-                  disabled={initialSpendSaving}
-                >
-                  Cancel
-                </s-button>
-              </s-modal>
-            </>
-          ) : null}
+                    <s-stack direction="block" gap="base">
+                      <s-paragraph>
+                        Change a previously saved amount. Its original start date will
+                        not change.
+                      </s-paragraph>
+                      <s-select
+                        ref={klaviyoSpendHistoryChoice}
+                        label="Saved period"
+                        value={selectedKlaviyoPeriod?.id ?? ""}
+                        onChange={(event: any) => selectKlaviyoPeriod(event.currentTarget.value)}
+                      >
+                        {klaviyoPeriods.map((period, index) => {
+                          const sameDateWasSuperseded = klaviyoPeriods
+                            .slice(0, index)
+                            .some((candidate) => candidate.effectiveFrom === period.effectiveFrom);
+                          const nextPeriod = klaviyoPeriods
+                            .slice(0, index)
+                            .find((candidate) => candidate.effectiveFrom > period.effectiveFrom) ?? null;
+                          const effectiveTo = nextPeriod
+                            ? new Date(`${nextPeriod.effectiveFrom}T00:00:00.000Z`)
+                            : null;
+                          if (effectiveTo) effectiveTo.setUTCDate(effectiveTo.getUTCDate() - 1);
+                          return (
+                            <s-option key={period.id} value={period.id}>
+                              {period.effectiveFrom} / {sameDateWasSuperseded
+                                ? "Superseded same day"
+                                : effectiveTo
+                                ? effectiveTo.toISOString().slice(0, 10)
+                                : "Present"} · {period.amount} {period.currency}
+                            </s-option>
+                          );
+                        })}
+                      </s-select>
+                      <s-number-field
+                        ref={klaviyoCorrectedSpend}
+                        label="Updated 30-Day Klaviyo Email Spend"
+                        min={0}
+                        max={99999999.99}
+                        step={0.01}
+                        required
+                      />
+                    </s-stack>
+                    <s-button
+                      slot="primary-action"
+                      variant="primary"
+                      onClick={correctKlaviyoSpend}
+                      disabled={!selectedKlaviyoPeriod}
+                    >
+                      Save change
+                    </s-button>
+                    <s-button
+                      slot="secondary-actions"
+                      commandFor="klaviyo-change-value-modal"
+                      command="--hide"
+                    >
+                      Cancel
+                    </s-button>
+                  </s-modal>
 
-          {!klaviyoWorking && state.klaviyo.view === "connected" ? (
-            <>
-              <s-badge tone="success">Connected</s-badge>
-              <s-paragraph>1 Klaviyo advertiser account(s) connected.</s-paragraph>
-              <s-paragraph>
-                Reporting Account: {state.klaviyo.account.name} ({state.klaviyo.account.id})
-              </s-paragraph>
-              <s-paragraph>
-                Current estimated 30-day email spend: {state.klaviyo.current.amount}
-                {" "}{state.klaviyo.current.currency} · Effective {state.klaviyo.current.effectiveFrom}
-              </s-paragraph>
-              <s-button
-                loading={klaviyoEvidenceStatus === "loading"}
-                disabled={klaviyoEvidenceStatus === "complete" || klaviyoEvidenceStatus === "failed"}
-                onClick={runKlaviyoEvidence}
-              >
-                {klaviyoEvidenceStatus === "loading"
-                  ? "Reading Klaviyo evidence…"
-                  : klaviyoEvidenceStatus === "complete"
-                    ? "Klaviyo evidence received"
-                    : klaviyoEvidenceStatus === "failed"
-                      ? "Klaviyo evidence stopped"
-                      : "Run Klaviyo evidence"}
-              </s-button>
-              {klaviyoEvidenceStatus === "complete" && klaviyoEvidenceResult ? (
-                klaviyoEvidenceResult.observation_state === "present" ? (
-                  <s-banner tone="success">
-                    Klaviyo evidence received for {klaviyoEvidenceResult.business_date}.
-                    {" Campaign Message "}{klaviyoEvidenceResult.campaign_messages.row_count}
-                    {" rows; Flow Message "}{klaviyoEvidenceResult.flow_messages.row_count}
-                    {" rows; Ordered Product "}{klaviyoEvidenceResult.ordered_product_events.row_count}
-                    {" rows; resolved product sales "}{klaviyoEvidenceResult.resolved_product_sales.row_count}
-                    {" rows; exact Channel "}
-                    {klaviyoEvidenceResult.resolved_product_sales.channel_resolution_counts.exact}
-                    {"; Unclassified Channel "}
-                    {klaviyoEvidenceResult.resolved_product_sales.channel_resolution_counts.unclassified}
-                    {". No raw rows, profiles, identifiers or commercial values were retained."}
-                  </s-banner>
-                ) : (
-                  <s-banner tone="warning">
-                    Klaviyo completed the read-only evidence run but returned no Campaign,
-                    Flow or Ordered Product rows for {klaviyoEvidenceResult.business_date}.
-                    This is not zero or unsupported.
-                  </s-banner>
-                )
+                  <s-modal id="klaviyo-disconnect-modal" heading="Disconnect Klaviyo?">
+                    <s-paragraph>
+                      AdsTable will revoke Klaviyo authorization and remove the
+                      encrypted credential. Historical spend periods remain.
+                    </s-paragraph>
+                    <s-button
+                      slot="primary-action"
+                      tone="critical"
+                      onClick={() => send("disconnect", "klaviyo")}
+                    >
+                      Disconnect Klaviyo
+                    </s-button>
+                    <s-button
+                      slot="secondary-actions"
+                      commandFor="klaviyo-disconnect-modal"
+                      command="--hide"
+                    >
+                      Keep connected
+                    </s-button>
+                  </s-modal>
+                </>
               ) : null}
-              {klaviyoEvidenceStatus === "failed" ? (
-                <s-banner tone="critical">
-                  Klaviyo evidence stopped. No retry was performed. Error code: {klaviyoEvidenceError}.
-                </s-banner>
-              ) : null}
-              <s-stack direction="inline" gap="base">
-                <s-button disabled={permissions.busy ? true : undefined}
-                  variant="secondary"
-                  tone="critical"
-                  commandFor="klaviyo-disconnect-modal"
-                  command="--show"
-                >
-                  Disconnect
-                </s-button>
-                <s-button disabled={permissions.busy ? true : undefined}
-                  variant="secondary"
-                  commandFor="klaviyo-update-spend-modal"
-                  command="--show"
-                >
-                  Update spend
-                </s-button>
-                <s-button
-                  variant="secondary"
-                  commandFor="klaviyo-change-value-modal"
-                  command="--show"
-                  onClick={prepareKlaviyoCorrection}
-                  disabled={permissions.busy || (klaviyoPeriods.length === 0)}
-                >
-                  Change value
-                </s-button>
-              </s-stack>
-
-              <s-modal
-                id="klaviyo-update-spend-modal"
-                heading="Update Klaviyo email spend"
-                size="small-100"
-              >
-                <s-stack direction="block" gap="base">
-                  <s-paragraph>
-                    Enter the new estimated Klaviyo email cost for the next 30-day
-                    period starting today. SMS costs are not included.
-                  </s-paragraph>
-                  <s-number-field
-                    ref={klaviyoUpdatedSpend}
-                    label="Estimated 30-Day Klaviyo Email Spend"
-                    min={0}
-                    max={99999999.99}
-                    step={0.01}
-                    required
-                  />
-                </s-stack>
-                <s-button
-                  slot="primary-action"
-                  variant="primary"
-                  onClick={() => submitKlaviyoSpend("update_klaviyo_spend")}
-                >
-                  Save new value
-                </s-button>
-                <s-button
-                  slot="secondary-actions"
-                  commandFor="klaviyo-update-spend-modal"
-                  command="--hide"
-                >
-                  Cancel
-                </s-button>
-              </s-modal>
-
-              <s-modal
-                id="klaviyo-change-value-modal"
-                heading="Change Klaviyo email spend"
-                size="small-100"
-              >
-                <s-stack direction="block" gap="base">
-                  <s-paragraph>
-                    Change a previously saved amount. Its original start date will
-                    not change.
-                  </s-paragraph>
-                  <s-select
-                    ref={klaviyoSpendHistoryChoice}
-                    label="Saved period"
-                    value={selectedKlaviyoPeriod?.id ?? ""}
-                    onChange={(event: any) => selectKlaviyoPeriod(event.currentTarget.value)}
-                  >
-                    {klaviyoPeriods.map((period, index) => {
-                      const sameDateWasSuperseded = klaviyoPeriods
-                        .slice(0, index)
-                        .some((candidate) => candidate.effectiveFrom === period.effectiveFrom);
-                      const nextPeriod = klaviyoPeriods
-                        .slice(0, index)
-                        .find((candidate) => candidate.effectiveFrom > period.effectiveFrom) ?? null;
-                      const effectiveTo = nextPeriod
-                        ? new Date(`${nextPeriod.effectiveFrom}T00:00:00.000Z`)
-                        : null;
-                      if (effectiveTo) effectiveTo.setUTCDate(effectiveTo.getUTCDate() - 1);
-                      return (
-                        <s-option key={period.id} value={period.id}>
-                          {period.effectiveFrom} / {sameDateWasSuperseded
-                            ? "Superseded same day"
-                            : effectiveTo
-                            ? effectiveTo.toISOString().slice(0, 10)
-                            : "Present"} · {period.amount} {period.currency}
-                        </s-option>
-                      );
-                    })}
-                  </s-select>
-                  <s-number-field
-                    ref={klaviyoCorrectedSpend}
-                    label="Updated 30-Day Klaviyo Email Spend"
-                    min={0}
-                    max={99999999.99}
-                    step={0.01}
-                    required
-                  />
-                </s-stack>
-                <s-button
-                  slot="primary-action"
-                  variant="primary"
-                  onClick={correctKlaviyoSpend}
-                  disabled={!selectedKlaviyoPeriod}
-                >
-                  Save change
-                </s-button>
-                <s-button
-                  slot="secondary-actions"
-                  commandFor="klaviyo-change-value-modal"
-                  command="--hide"
-                >
-                  Cancel
-                </s-button>
-              </s-modal>
-
-              <s-modal id="klaviyo-disconnect-modal" heading="Disconnect Klaviyo?">
-                <s-paragraph>
-                  AdsTable will revoke Klaviyo authorization and remove the
-                  encrypted credential. Historical spend periods remain.
-                </s-paragraph>
-                <s-button
-                  slot="primary-action"
-                  tone="critical"
-                  onClick={() => send("disconnect", "klaviyo")}
-                >
-                  Disconnect Klaviyo
-                </s-button>
-                <s-button
-                  slot="secondary-actions"
-                  commandFor="klaviyo-disconnect-modal"
-                  command="--hide"
-                >
-                  Keep connected
-                </s-button>
-              </s-modal>
-            </>
-          ) : null}
-        </s-stack>
+            </s-stack>
 
 
-      </s-section>
+          </s-section>
+        </s-grid>
+      </s-query-container>
     </s-page>
   );
 }

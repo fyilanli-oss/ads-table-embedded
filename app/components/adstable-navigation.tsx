@@ -11,26 +11,24 @@ export function AdsTableNavigation({active}: {active: (typeof sections)[number][
   const navigate = useNavigate();
 
   return (
-    <s-stack direction="inline" justifyContent="end">
-      <s-button-group gap="none" accessibilityLabel="AdsTable navigation">
-        {sections.map(({name, icon, to}) => (
-          <s-button
-            key={name}
-            icon={icon}
-            slot="secondary-actions"
-            variant="secondary"
-            aria-current={active === name ? "page" : undefined}
-            aria-pressed={active === name}
-            onClick={() => {
-              if (active !== name) {
-                void navigate(to, {replace: active === "Settings" || name === "Settings"});
-              }
-            }}
-          >
-            {name}
-          </s-button>
-        ))}
-      </s-button-group>
-    </s-stack>
+    <s-button-group slot="secondary-actions" gap="none" accessibilityLabel="AdsTable navigation">
+      {sections.map(({name, icon, to}) => (
+        <s-button
+          key={name}
+          icon={icon}
+          slot="secondary-actions"
+          variant="secondary"
+          aria-current={active === name ? "page" : undefined}
+          aria-pressed={active === name}
+          onClick={() => {
+            if (active !== name) {
+              void navigate(to, {replace: active === "Settings" || name === "Settings"});
+            }
+          }}
+        >
+          {name}
+        </s-button>
+      ))}
+    </s-button-group>
   );
 }

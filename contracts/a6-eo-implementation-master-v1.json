@@ -88,7 +88,8 @@
       "Settings",
       "Help"
     ],
-    "placement": "upper_right_inside_app_home",
+    "placement": "shopify_title_bar_secondary_actions",
+    "card_layout": "two_columns_over_720px_one_column_otherwise",
     "report_action_icon": "page-add",
     "settings_tab_history": "replace",
     "landing": "Home",

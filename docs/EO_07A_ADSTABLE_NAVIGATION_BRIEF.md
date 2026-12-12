@@ -16,3 +16,16 @@ Home, Reports ve Help kök adresin görünümleridir. Settings mevcut adresini k
 Kabulde gerçek Shopify Admin masaüstü ve 320 px mobilde dört seçenek, iki kart, etkin durum, klavye ve geri/ileri gezinme, Settings kartları ve devre dışı rapor ikonları kontrol edilir. Settings geri oku Shopify Admin ekranında ayrıca kontrol edilir. Görsel kabul ürün sahibine aittir.
 
 12 Aralık düzeltmesinde menü s-stack ile sağa hizalanır ve Settings geçişleri React Router replace seçeneğini kullanır. [App Bridge gezinmesi](https://shopify.dev/docs/api/app-home/latest/apis/user-interface-and-interactions/navigation-api) · [React Router gezinmesi](https://reactrouter.com/api/hooks/useNavigate) · [Polaris ikonları](https://shopify.dev/docs/api/app-home/latest/web-components/media-and-visuals/icon#available-icons)
+
+## 12 Aralık · Üst çubuk ve kart yerleşimi
+
+Ürün sahibi ekran görüntüsü üzerinden menüyü Shopify üst çubuğunun sağındaki eylemlere almayı ve Reports ile Settings kartlarını ekrana göre yerleştirmeyi onayladı. Home, Reports, Settings ve Help ortak gezinme olarak üst çubukta görünür. Shopify’ın kendi geri oku görsel kontrolde ayrı değerlendirilir.
+
+| Ekran | Masaüstü | Dar ekran |
+|---|---|---|
+| Reports | Product ve Channel yan yana. | Product ve Channel alt alta. |
+| Settings | Shopify ve Meta ilk sırada, Google Ads ve Klaviyo ikinci sırada. | Dört kart aynı sırayla alt alta. |
+
+Sayfalar geniş içerik için `s-page inlineSize="large"` kullanır. Sağ üstteki `s-button-group slot="secondary-actions"`, doğrudan `s-page` çocuğudur. Kartlar `s-query-container` içindeki `s-grid` ile 720 px üzerinde iki eşit sütuna geçer. Görünen kart ve düğme adları önceki tablodaki metinleri korur. Yükleme, boş, hata, iptal, kurulum sürdürme ve bağlı durumlar mevcut Settings bileşenlerinden gelir. Sunucu davranışı, yetkilendirme, modal adımları, rapor içeriği ve rapor bağlantıları bu yerleşim çalışmasının dışında kalır.
+
+Shopify belgeleri 12 Aralık 2026’da kontrol edildi. Yerel testlerde ortak menü ve kart düzeni doğrulanır. Shopify Admin’de masaüstü ve 320 px görünüm, üst çubuk düğmelerinin tıklama ve klavye davranışı, Settings kartları, mevcut modallar ve geri oku ürün sahibiyle kontrol edilir. [Page](https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page) · [Grid](https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/grid) · [Button group](https://shopify.dev/docs/api/app-home/latest/web-components/actions/button-group)

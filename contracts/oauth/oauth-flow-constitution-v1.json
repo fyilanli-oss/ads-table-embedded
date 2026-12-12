@@ -1577,9 +1577,9 @@
       "app/lib/ui/shopify-scope-window.d.ts": "09123e0170fa35d3a3838fa96918abbe80aba7dd4118d6bb008d7a7719725833",
       "app/lib/ui/shopify-scope-window.js": "563b4353628a319b39594dacea7ce05d9e4532deb430579d1592a061827d0887",
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
-      "app/routes/_admin._index.tsx": "2ae763dd5940c2e2e7826f7c093e8be397db27d9952a575bbb0a9be6b1b59979",
+      "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "c45633f1d7184b6170c375b4ec9cac07a75dc3d76f857ccc6764c938dfcdf17e",
+      "app/routes/_admin.settings.tsx": "7f7b624e250d3c9d8874aaddd5f7f9a3c0edda513050079093cd703a919fba10",
       "app/routes/_admin.tsx": "4d7c102d846e1b2f8c3cf74c3932ac103b4c647ba731769d476e96caf8372690",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -6903,6 +6903,49 @@
         "app/routes/_admin._index.tsx",
         "app/routes/_admin.settings.tsx",
         "contracts/a6-eo-implementation-master-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "eo07a-adstable-card-columns-fix-2026-12-12",
+      "date": "2026-12-12",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 12 December 2026 the owner asked to proceed with the previously specified card-only correction in Reports and Settings after confirming the title bar and Settings back arrow remain in place."
+      },
+      "rationale": "Use the documented responsive track syntax for both card grids. No change to navigation, connection actions, authorization, providers or reporting.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "evidence_paths": [
+        "docs/EO_07A_ADSTABLE_NAVIGATION_BRIEF.md"
+      ],
+      "tests": [
+        "Reports and Settings grid regression",
+        "Polaris 2.0 card positions at 1280 and 320 px in Chromium",
+        "Settings and permission regressions",
+        "typecheck and build",
+        "OAuth and raw-source constitution guards"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-12",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/grid",
+        "https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/layout"
+      ],
+      "changed_paths": [
+        "app/routes/_admin._index.tsx",
+        "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }

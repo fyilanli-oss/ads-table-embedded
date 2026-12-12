@@ -23,7 +23,7 @@ test("the Reports view has the approved Product and Channel rows without report 
   assert.match(home, /<s-page heading=\{section\} inlineSize="large">\s*<AdsTableNavigation/);
   assert.match(settings, /<s-page ref=\{settingsPage\} heading="Settings" inlineSize="large">\s*<AdsTableNavigation/);
   for (const route of [home, settings]) {
-    assert.match(route, /<s-query-container>\s*<s-grid[^>]*gridTemplateColumns="@container \(inline-size > 720px\) minmax\(0, 1fr\) minmax\(0, 1fr\), minmax\(0, 1fr\)"/);
+    assert.match(route, /<s-query-container>\s*<s-grid[^>]*gridTemplateColumns="@container \(inline-size > 720px\) 1fr 1fr, 1fr"/);
   }
   assert.deepEqual([...settings.matchAll(/<s-section heading="([^"]+)"/g)].map(([, heading]) => heading), ["Shopify", "Meta", "Google Ads", "Klaviyo"]);
   assert.match(navigation, /replace: active === "Settings" \|\| name === "Settings"/);

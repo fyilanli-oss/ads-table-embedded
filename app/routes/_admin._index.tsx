@@ -23,7 +23,7 @@ export default function AdsTableHome() {
       <AdsTableNavigation active={section} />
       {section === "Reports" && (
         <s-query-container>
-          <s-grid gap="base" gridTemplateColumns="@container (inline-size > 720px) minmax(0, 1fr) minmax(0, 1fr), minmax(0, 1fr)">
+          <s-grid gap="base" gridTemplateColumns="@container (inline-size > 720px) 1fr 1fr, 1fr">
             {reportCards.map(({title, reports}) => (
               <s-section key={title} heading={title}>
                 <s-stack direction="block" gap="base">

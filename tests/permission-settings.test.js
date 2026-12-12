@@ -156,6 +156,7 @@ function loadRoute({authenticate = async () => verified, providerRuntime = () =>
   const imported = id => {
     if (id === "../shopify.server") return {authenticate: {admin: authenticate}, database: {}, providerTokenVault: {}, permissionSetup: shopify, permissionRelease: release};
     if (id === "../components/use-permission-settings") return {usePermissionSettings: () => assert.fail()};
+    if (id === "../components/adstable-navigation") return {AdsTableNavigation: () => assert.fail()};
     if (id === "../components/product-access-removal") return {ProductAccessRemoval: () => assert.fail()};
     if (id === "../components/order-access-removal") return {OrderAccessRemoval: () => assert.fail()};
     if (id.endsWith("/shopify-route-authority.server.js")) return {resolveShopifyRouteAuthority: async ({request, authenticateAdmin}) => authenticateAdmin(request)};

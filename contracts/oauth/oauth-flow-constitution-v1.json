@@ -1735,7 +1735,7 @@
       "supabase/migrations/20261211083031_eo07a_meta_product_intent.sql": "18d18e71b2f0a2eab94b2d9600b1b0f7863cf38b31a746f34de7907342ab2419",
       "supabase/migrations/20261211104313_eo07a_google_product_intent.sql": "9ebd133384d23e5c2d3e64a62b5fecdfca75be9c9a75c8798eb7edd88b730c07",
       "supabase/migrations/20261211113313_eo07a_klaviyo_channel_intent.sql": "71cdb6800115a11a83617ca2342ab09fd365099d6bbc7e28606d4f4dfc832e76",
-      "tests/a6-docs-01-turkish-standardization.test.js": "004d8e93e79d0b0d9896c180e1fb4a7c34c7229fc6c88229ba16ded74f1f3a0a",
+      "tests/a6-docs-01-turkish-standardization.test.js": "d42604f2600cf7390db18840415bd650c905aa07d004e6ab723b7a30796545e0",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "82e5c397b0aebdcd1585b24d4bfd8e6bad8e36ec6f608b884ab427f0e94570d8",
       "tests/eo-03a-oauth-transaction-boundary.test.js": "b364193460356370d1128000e6c0b61e975b2d79b896135d97ce648bc30a7747",
@@ -1752,7 +1752,7 @@
       "tests/google-merchant-discovery-permission.test.js": "faf0d9680de34d5ffd3c54be340da0af8418b71e7bd20b357100c8057cd10251",
       "tests/google-merchant-server-permission.test.js": "07a7f62b0cbea9a0cbd792858b1c0ae1be3c9897670a6f6bd2d45059739632ab",
       "tests/google-meta-settings-flow.test.js": "a74b262516ff1ce7de12fd9867d47064983855fbf5a5954a04c8c0ce90cbd840",
-      "tests/google-partial-permission-return.test.js": "b3b6a6d80f3dbf56642c263379f86ec37717790d1458ae419c068ea955580495",
+      "tests/google-partial-permission-return.test.js": "438bce0193edd38cd3e7aafbf2f5007d86535254d41d1acc52126733196b2e63",
       "tests/google-pd-normal-scope.test.js": "832db70497b9143b1053bb86dc9a92e56f2a157fe34c899ff9c89dc0276c340a",
       "tests/google-raw-datasets-permission.test.js": "731ab827c021749419664da238f3882a10e0d53c687cb8601d6fc908b61796b6",
       "tests/google-raw-duration-permission.test.js": "b7301f5715d047aca658b7569d57a303501876289ac930ea082039fb0ffd1507",
@@ -1775,7 +1775,7 @@
       "tests/permission-error-log.test.js": "61726f8c201b8b7f9ab4c4ce39c0affe94b83f20434b839999862da2ebc17d22",
       "tests/permission-explanation-flow.test.js": "67d67b1e452d37b726d38a58168fa2941debc000730db87401ead6fafb2cf6d0",
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
-      "tests/permission-settings.test.js": "5a53c68e019cfd23042a0b29e7062deee495f8faafec5df24e0283f9e38e481f",
+      "tests/permission-settings.test.js": "ae1c867be2ed0bc6600d5dda24cca4641ac4389e640288ac77aa6f80931ac90e",
       "tests/permission-setup-selection.test.js": "c767fed7b7dc4c51fb3a96bba1a8d95162d2e6db873cac0a779401e5f745b132",
       "tests/pre23-oauth-route-dependency-compatibility.test.js": "76520658c6d8bbe0726326746760a56dff00e21045e24a01dd8f0712819f6884",
       "tests/raw-fixture-calendar-permission.test.js": "352a2467a5f724d13e08dd873d3c397521bbd301be9e1f2cc9fbbedb2d54f9e6",
@@ -1784,7 +1784,7 @@
       "tests/shopify-products-completion.test.js": "4bb82463a7e175122d0a8a34a74c038d2525942e0dbd03c9b1e8d17ac59053ad",
       "tests/shopify-progressive-permissions.test.js": "4e6ee536bb7d4626c892c637594f1737a044394f8480c72821955ae3652294e6",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
-      "tests/step07-settings-corrections.test.js": "b0c3993eab488a848e28b797ec45ac2da638fd452f82dd7f3fee0a4e2c006319",
+      "tests/step07-settings-corrections.test.js": "3efc5e0839c098157f06b13a80e726a16d4d5e02484469a73d95d9984480d520",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "fb7285abc41cd0cc2bbe589dd216ec4043a7923a16a7d24266739c22a2d1dddb",
       "tools/check-raw-source-constitution.mjs": "e531e73b7abf1bfa34ada84faab23a6858f881e3c43e33d9dc624b4c0ed6e312",
@@ -6809,7 +6809,11 @@
         "contracts/a6-eo-implementation-master-v1.json",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "docs/EXECUTION_PLAN.md",
-        "tests/eo-01c-preview-shell.test.js"
+        "tests/a6-docs-01-turkish-standardization.test.js",
+        "tests/eo-01c-preview-shell.test.js",
+        "tests/google-partial-permission-return.test.js",
+        "tests/permission-settings.test.js",
+        "tests/step07-settings-corrections.test.js"
       ]
     }
   ],

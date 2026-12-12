@@ -48,6 +48,7 @@ function harness({outcome="pending_permissions",inspect={state:"disconnected"},e
     "../lib/shopify/shopify-route-authority.server.js":{resolveShopifyRouteAuthority:async()=>verified},
     "../lib/shopify/product-permission-status.server.js":{readShopifyPermissionStatuses:async()=>({products:"missing",orders:"missing"})},
     "../components/use-permission-settings":{usePermissionSettings:props=>{h.permissionProps=props;return permissions;}},
+    "../components/adstable-navigation":{AdsTableNavigation:"AdsTableNavigation"},
     "../components/product-access-removal":{ProductAccessRemoval:"ProductAccessRemoval"},
     "../components/order-access-removal":{OrderAccessRemoval:"OrderAccessRemoval"},
     react:{...react,useRef:value=>({current:value}),useState:value=>[typeof value==="function"?value():value,()=>{}],useEffect:()=>{}},

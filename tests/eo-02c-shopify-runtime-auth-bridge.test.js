@@ -305,7 +305,7 @@ test("pathless Admin layout preserves product URLs and uses official boundaries"
   assert.match(layout, /createProductionShopifyEntitlementRuntime/);
   assert.match(auth, /authenticate\.admin\(request\)/);
   assert.match(appHome, /authenticate\.admin\(request\)/);
-  assert.match(appHome, /redirect\("\/settings"\)/);
+  assert.match(appHome, /<AdsTableNavigation active=\{section\}/);
   assert.match(entry, /addDocumentResponseHeaders\(request, responseHeaders\)/);
   assert.doesNotMatch(root, /polaris-2\.0-rc\.js/);
   for (const [file, heading] of routes) assert.match(read(file), new RegExp(heading));

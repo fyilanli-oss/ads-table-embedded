@@ -458,7 +458,7 @@
       "docs/RAW_SOURCE_CONSTITUTION.md"
     ],
     "sha256": {
-      "app/components/adstable-navigation.tsx": "83f0469bbf8e9ab36ece11ccfdd1f08bb7fd635d37c66a688c0d79ab278265f6",
+      "app/components/adstable-navigation.tsx": "d879e753db78b32c024b2cecac29e79702ea0a1d321a1d26e49daceeaa5311e6",
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
       ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
@@ -788,7 +788,7 @@
       "app/lib/ui/shopify-scope-window.js": "563b4353628a319b39594dacea7ce05d9e4532deb430579d1592a061827d0887",
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
       "app/routes.ts": "c224011fc0a9fa9450365be79e9808db696688fa2185af4743ff993451cf5c30",
-      "app/routes/_admin._index.tsx": "6ab2ae4a0597f2d4f84b3722e5fd2eb832505fa0fcc3e621634539ad174b0947",
+      "app/routes/_admin._index.tsx": "8d0e5b9f3a0754f34a366cec22de6b828be7afc85c055f73e88d5a20c854ffd0",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
       "app/routes/_admin.settings.tsx": "c2dba82f418cbca1a56639f72d0ed4ecd30ad6a393990e12d8216a8626076c3f",
       "app/routes/_admin.tsx": "4d7c102d846e1b2f8c3cf74c3932ac103b4c647ba731769d476e96caf8372690",
@@ -819,7 +819,7 @@
       "contracts/a6-eo-f5-product-route-map-v1.json": "cfae8b77fa44f27978db120865852ece9d3ea03cfc83600f7576e71f9d34067b",
       "contracts/a6-eo-f6-effort-risk-comparison-v1.json": "94ead4504333f50bd1379e3f13e4fa68c5f19bf256c5e4006033fa73dc3e9f3e",
       "contracts/a6-eo-f7-go-decision-v1.json": "c3ed10cfca08ebeab27ebd63c17be60e912b36904accce0e2e38ae174f0d4aa9",
-      "contracts/a6-eo-implementation-master-v1.json": "4c2e7adb91d9c677a6e0bba7d3ac8b47defc1a843165a436cbd6f57580ef77b5",
+      "contracts/a6-eo-implementation-master-v1.json": "5b43c4607cdee51865d83c3e3c98d55789d30de5dff473bc48b4a2503959dd8b",
       "contracts/a6-eo-secret-inventory-recovery-v1.json": "e8a3e0cc74b446507a3e8f79a9338eee28b3cea7e2ccfd5737d77be182ce7299",
       "contracts/a6-ops-local-01-safe-cleanup-v1.json": "30a77abdc5a4ed9bc92bfac8d4c14ac3e96ed2432eecf2110dc227747ea43e83",
       "contracts/a6-ops-shopify-01-isolated-preproduction-v1.json": "a6f76b340227c6bbce22e4c59959e8e8247e99204e8da773f2a55c3282f42e06",
@@ -898,14 +898,14 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "9be6adbea60353ffd6bfcd957683012510b559792abc15a127f4174bf4ad652f",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "977d5dedabec2184cfd6f12f43a7fdaf52498099d120870cfbe38e7614e4a9b8",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
       "contracts/shopify/a6-eo-07-three-surface-ui-product-freeze-v1.json": "015e7946219fb40669514e965681358e1d32b53781447197f9493b47191ddcb1",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "contracts/shopify/shopify-progressive-permissions-release-candidate-v1.json": "204cc1deb525bc47cb14d769d30701cd716fe0db1a56b11be2d083314477adc7",
-      "docs/EXECUTION_PLAN.md": "cb97e82f098f10098e50b37aa28a63a083e3b57100a69cb7f2ab1f62aac0f030",
+      "docs/EXECUTION_PLAN.md": "2e42bbb562eb286de5149534bf07a08b62343f6fe572d0dc59890da11ec2244d",
       "docs/RAW_SOURCE_CONSTITUTION.md": "8cb806f28d8b4c2ffa39c9d08ba9ff0b210af28fd726d28d3376966b79cf1422",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
       "patches/@react-router__fs-routes@7.18.2.patch": "8db744b341f8258e57f41105d65d493974e6ba6253608c0bba031d46751437f5",
@@ -1296,7 +1296,7 @@
       "tests/shopify-report-publication-snapshot.test.js": "26a3d192f90d228a722c5223ddb702574b9952c3b2f60f117d90d12e69ba5e3d",
       "tests/shopify-report-row.test.js": "744df2918770bcf32c689d0b9908ccc045a11df75f8e898f8c1a5e171e237b6f",
       "tests/shopify-report-snapshot-storage.test.js": "aba1d8bf993f495906b84573cd5e4ad805dbad9876f001217753fe6acc359cae",
-      "tests/shopify-report-template-links.test.js": "db708dc7c26856646955718aef74743e460e73b60c90ae6e52241531ffe694d6",
+      "tests/shopify-report-template-links.test.js": "d526409b1d224e4ae01ac45e87e503ea1514867eb6546800fb1df40a0e02437a",
       "tests/shopify-reread-report-delivery.test.js": "f84420b5bc4bd5b3745e6cf83afd23f5f796e4aa191634030d338f29fee541df",
       "tests/source-evidence-store.test.js": "ef765993a77825e04ceb163fe2d8d929720da6717d2a633bd65be11af0dd6f11",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
@@ -5250,6 +5250,53 @@
         "tests/permission-settings.test.js",
         "tests/shopify-report-template-links.test.js",
         "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-adstable-navigation-polish-2026-12-12",
+      "date": "2026-12-12",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 12 December 2026 the product owner requested right-aligned navigation and removal of the Settings back arrow, chose Page Add, and explicitly approved proceeding."
+      },
+      "rationale": "Right-align the four tabs, use the Page Add report icon, and avoid new history entries in transitions involving Settings. Native Shopify Admin acceptance remains open.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "evidence_paths": [
+        "docs/EO_07A_ADSTABLE_NAVIGATION_BRIEF.md"
+      ],
+      "tests": [
+        "Reports and navigation regressions",
+        "typecheck and build",
+        "OAuth and raw-source constitution guards"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-12",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/stack",
+        "https://shopify.dev/docs/api/app-home/latest/web-components/media-and-visuals/icon#available-icons",
+        "https://shopify.dev/docs/api/app-home/latest/apis/user-interface-and-interactions/navigation-api",
+        "https://reactrouter.com/api/hooks/useNavigate"
+      ],
+      "changed_paths": [
+        "app/components/adstable-navigation.tsx",
+        "app/routes/_admin._index.tsx",
+        "contracts/a6-eo-implementation-master-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "docs/EXECUTION_PLAN.md",
+        "tests/shopify-report-template-links.test.js"
       ]
     }
   ],

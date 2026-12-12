@@ -28,7 +28,7 @@ export default function AdsTableHome() {
               {reports.map(report => (
                 <s-stack key={report} direction="inline" alignItems="center" justifyContent="space-between">
                   <s-text>{report}</s-text>
-                  <s-button icon="save" variant="tertiary" accessibilityLabel={`Save ${title} ${report} report`} disabled />
+                  <s-button icon="page-add" variant="tertiary" accessibilityLabel={`Open ${title} ${report} in Shopify Analytics`} disabled />
                 </s-stack>
               ))}
             </s-stack>

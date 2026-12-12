@@ -79,7 +79,7 @@ Zey&Rose kanıt toplama EO-06-E’de. Gerçek sağlayıcı, Shopify raporu ve ma
 
 ## EO-07-A — AdsTable gezinme omurgası, 12 Aralık 2026
 
-Ürün sahibi sol üstte ikonlu **Home | Reports | Settings | Help** gezinmesini ve Home açılışını seçti. Home ve Help boş kalır. Settings içinden Reports kartı çıkarılır. Reports, Product ve Channel kartlarıyla açılır. Rapor sorguları ve bağlantıları sonraki adımda bağlanır. Sütun öneki rapor kabulünde izlenir. Bu karar önceki sekme düzeninin yerini alır. Gerçek görsel kabul beklenir. [Analist özeti](EO_07A_ADSTABLE_NAVIGATION_BRIEF.md)
+Ürün sahibi sağ üstte ikonlu **Home | Reports | Settings | Help** gezinmesini ve Home açılışını seçti. Home ve Help boş kalır. Settings içinden Reports kartı çıkarılır. Reports, Product ve Channel kartlarıyla açılır. Rapor sorguları ve bağlantıları sonraki adımda bağlanır. Sütun öneki rapor kabulünde izlenir. Bu karar önceki sekme düzeninin yerini alır. Gerçek görsel kabul beklenir. [Analist özeti](EO_07A_ADSTABLE_NAVIGATION_BRIEF.md)
 
 ## EO-07-A — AdsTable sekmeleri, 2 Aralık 2026
 

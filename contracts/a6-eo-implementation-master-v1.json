@@ -88,7 +88,9 @@
       "Settings",
       "Help"
     ],
-    "placement": "upper_left_inside_app_home",
+    "placement": "upper_right_inside_app_home",
+    "report_action_icon": "page-add",
+    "settings_tab_history": "replace",
     "landing": "Home",
     "empty_views": [
       "Home",

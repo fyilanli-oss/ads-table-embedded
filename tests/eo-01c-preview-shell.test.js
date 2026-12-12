@@ -13,7 +13,7 @@ const routeFiles = [
   "app/routes/_admin.settings.tsx",
 ];
 
-test("AdsTable opens the existing Settings route through Shopify's authenticated redirect", () => {
+test("AdsTable opens Home while preserving Shopify authentication and the Settings route", () => {
   assert.deepEqual(
     contract.routes.map(({path: routePath}) => routePath),
     ["/", "/ad-analysis", "/settings"],
@@ -22,8 +22,12 @@ test("AdsTable opens the existing Settings route through Shopify's authenticated
   const analysis = read("app/routes/_admin.ad-analysis.tsx");
   const settings = read("app/routes/_admin.settings.tsx");
   assert.equal(contract.currentNavigation.entry, "/");
-  assert.equal(contract.currentNavigation.destination, "/settings");
-  assert.match(entry, /const \{redirect\} = await authenticate\.admin\(request\);\s*return redirect\("\/settings"\);/);
+  assert.equal(contract.currentNavigation.destination, "/");
+  assert.equal(contract.currentNavigation.settingsView, "/settings");
+  assert.deepEqual(contract.currentNavigation.tabs, ["Home", "Reports", "Settings", "Help"]);
+  assert.match(entry, /await authenticate\.admin\(request\);/);
+  assert.doesNotMatch(entry, /redirect\(/);
+  assert.match(entry, /<AdsTableNavigation active=\{section\}/);
   assert.match(analysis, /heading="Ad Analysis"/);
   assert.ok(analysis.includes(contract.exactCopy.adAnalysis));
   assert.match(settings, /heading="Settings"/);
@@ -45,6 +49,7 @@ test("embedded UI uses only approved Shopify components without custom styling",
   const source = [
     "app/root.tsx",
     "app/components/preview-shell.tsx",
+    "app/components/adstable-navigation.tsx",
     "app/components/permission-explanation.tsx",
     "app/components/product-access-removal.tsx",
     "app/components/order-access-removal.tsx",

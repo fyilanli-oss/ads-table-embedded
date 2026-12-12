@@ -5,10 +5,15 @@
   "status": "visual_accepted_merge_pending",
   "checkedAt": "2026-10-06",
   "currentNavigation": {
-    "ownerApprovedAt": "2026-11-29",
+    "ownerApprovedAt": "2026-12-12",
     "package": "A6-EO-07-A",
     "entry": "/",
-    "destination": "/settings",
+    "destination": "/",
+    "tabs": ["Home", "Reports", "Settings", "Help"],
+    "reportsView": "/?view=reports",
+    "helpView": "/?view=help",
+    "settingsView": "/settings",
+    "reportLinksEnabled": false,
     "legacyMenuLinks": [],
     "nativeReports": ["Product level ad analysis", "Channel level ad analysis"],
     "nativeVisualAcceptance": "pending"

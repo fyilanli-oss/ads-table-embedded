@@ -3,18 +3,26 @@ import {readFileSync} from "node:fs";
 import test from "node:test";
 import {reportTemplates} from "../app/lib/reporting/shopify-report-templates.js";
 
-test("Settings links open the two base templates in a fresh Shopify exploration", () => {
-  const settings = readFileSync(new URL("../app/routes/_admin.settings.tsx", import.meta.url), "utf8");
-  const reportSection = settings.match(/<s-section heading="Reports">[\s\S]*?<\/s-section>/)?.[0];
-  assert.ok(reportSection);
-  assert.match(reportSection, /reportTemplates\.map/);
-  assert.ok(reportSection.includes("shopify://admin/analytics/reports/explore?ql=${encodeURIComponent(query.trim())}"));
-  assert.match(reportSection, /<s-link\b[\s\S]*target="_top"/);
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-  const catalogPath = "../lib/reporting/shopify-report-templates.js";
-  assert.ok(settings.includes(`import {reportTemplates} from "${catalogPath}"`));
+test("the Reports view has the approved Product and Channel rows without report targets", () => {
+  const settings = read("../app/routes/_admin.settings.tsx");
+  const home = read("../app/routes/_admin._index.tsx");
+  const navigation = read("../app/components/adstable-navigation.tsx");
+  assert.doesNotMatch(settings, /heading="Reports"|reportTemplates|reports\/explore/);
+  assert.match(settings, /<AdsTableNavigation active="Settings"/);
+  assert.match(home, /title: "Product", reports: \["Intent", "Conversions", "Contributions", "Comparison"\]/);
+  assert.match(home, /title: "Channel", reports: \["Intent", "Conversions", "Contributions"\]/);
+  assert.match(home, /section === "Reports" && reportCards\.map/);
+  assert.match(home, /<s-text>\{report\}<\/s-text>/);
+  assert.match(home, /<s-button icon="save"[^>]+disabled/);
+  assert.doesNotMatch(home, /href=|shopify:\/\/|reportTemplates/);
+  assert.deepEqual([...navigation.matchAll(/name: "(\w+)"/g)].map(([, name]) => name), ["Home", "Reports", "Settings", "Help"]);
+  assert.match(navigation, /aria-current=\{active === name \? "page" : undefined\}/);
+});
+
+test("the two base Shopify templates remain available for the later report-link work", () => {
   assert.equal(reportTemplates.length, 2);
-
   for (const [index, [level, title]] of [
     ["product", "Product level ad analysis"],
     ["channel", "Channel level ad analysis"],

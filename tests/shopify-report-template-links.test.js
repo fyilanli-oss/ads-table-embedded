@@ -15,9 +15,11 @@ test("the Reports view has the approved Product and Channel rows without report 
   assert.match(home, /title: "Channel", reports: \["Intent", "Conversions", "Contributions"\]/);
   assert.match(home, /section === "Reports" && reportCards\.map/);
   assert.match(home, /<s-text>\{report\}<\/s-text>/);
-  assert.match(home, /<s-button icon="save"[^>]+disabled/);
+  assert.match(home, /<s-button icon="page-add"[^>]+disabled/);
   assert.doesNotMatch(home, /href=|shopify:\/\/|reportTemplates/);
   assert.deepEqual([...navigation.matchAll(/name: "(\w+)"/g)].map(([, name]) => name), ["Home", "Reports", "Settings", "Help"]);
+  assert.match(navigation, /<s-stack direction="inline" justifyContent="end">/);
+  assert.match(navigation, /replace: active === "Settings" \|\| name === "Settings"/);
   assert.match(navigation, /aria-current=\{active === name \? "page" : undefined\}/);
 });
 

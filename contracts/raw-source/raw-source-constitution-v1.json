@@ -788,9 +788,9 @@
       "app/lib/ui/shopify-scope-window.js": "563b4353628a319b39594dacea7ce05d9e4532deb430579d1592a061827d0887",
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
       "app/routes.ts": "c224011fc0a9fa9450365be79e9808db696688fa2185af4743ff993451cf5c30",
-      "app/routes/_admin._index.tsx": "2ae763dd5940c2e2e7826f7c093e8be397db27d9952a575bbb0a9be6b1b59979",
+      "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "c45633f1d7184b6170c375b4ec9cac07a75dc3d76f857ccc6764c938dfcdf17e",
+      "app/routes/_admin.settings.tsx": "7f7b624e250d3c9d8874aaddd5f7f9a3c0edda513050079093cd703a919fba10",
       "app/routes/_admin.tsx": "4d7c102d846e1b2f8c3cf74c3932ac103b4c647ba731769d476e96caf8372690",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "5794c539f54d96001f5d048f16e5c32a0624a536669f17216477f5891c27588f",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "b4d81747d33fb56d5f9245adaf620847ba29631faa513d08b2b65e8fcac93e18",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1296,7 +1296,7 @@
       "tests/shopify-report-publication-snapshot.test.js": "26a3d192f90d228a722c5223ddb702574b9952c3b2f60f117d90d12e69ba5e3d",
       "tests/shopify-report-row.test.js": "744df2918770bcf32c689d0b9908ccc045a11df75f8e898f8c1a5e171e237b6f",
       "tests/shopify-report-snapshot-storage.test.js": "aba1d8bf993f495906b84573cd5e4ad805dbad9876f001217753fe6acc359cae",
-      "tests/shopify-report-template-links.test.js": "f4b4c8725bb154f3c3502d0d83fab576d2362d429467d49358712c6e5bec5441",
+      "tests/shopify-report-template-links.test.js": "2931b19ab339cb6c45852f5d29eef5fd6b7a112108f0db6a1d20b3702564dfd7",
       "tests/shopify-reread-report-delivery.test.js": "f84420b5bc4bd5b3745e6cf83afd23f5f796e4aa191634030d338f29fee541df",
       "tests/source-evidence-store.test.js": "ef765993a77825e04ceb163fe2d8d929720da6717d2a633bd65be11af0dd6f11",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
@@ -5341,6 +5341,51 @@
         "app/routes/_admin._index.tsx",
         "app/routes/_admin.settings.tsx",
         "contracts/a6-eo-implementation-master-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/shopify-report-template-links.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-adstable-card-columns-fix-2026-12-12",
+      "date": "2026-12-12",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 12 December 2026 the owner asked to proceed with the previously specified card-only correction in Reports and Settings after confirming the title bar and Settings back arrow remain in place."
+      },
+      "rationale": "Use the documented responsive track syntax for both card grids. No change to navigation, connection actions, authorization, providers or reporting.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "evidence_paths": [
+        "docs/EO_07A_ADSTABLE_NAVIGATION_BRIEF.md"
+      ],
+      "tests": [
+        "Reports and Settings grid regression",
+        "Polaris 2.0 card positions at 1280 and 320 px in Chromium",
+        "Settings and permission regressions",
+        "typecheck and build",
+        "OAuth and raw-source constitution guards"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-12",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/grid",
+        "https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/layout"
+      ],
+      "changed_paths": [
+        "app/routes/_admin._index.tsx",
+        "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/shopify-report-template-links.test.js"

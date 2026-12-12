@@ -1045,7 +1045,7 @@ export default function Settings() {
     <s-page ref={settingsPage} heading="Settings" inlineSize="large">
       <AdsTableNavigation active="Settings" />
       <s-query-container>
-        <s-grid gap="base" alignItems="start" gridTemplateColumns="@container (inline-size > 720px) minmax(0, 1fr) minmax(0, 1fr), minmax(0, 1fr)">
+        <s-grid gap="base" alignItems="start" gridTemplateColumns="@container (inline-size > 720px) 1fr 1fr, 1fr">
           <s-section heading="Shopify">
             <s-stack direction="block" gap="base">
               <s-stack direction="block" gap="base">

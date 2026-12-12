@@ -6763,6 +6763,48 @@
         "native_desktop_mobile_owner_review",
         "separate_merge_approval"
       ]
+    },
+    {
+      "id": "eo07a-shopify-three-platform-product-comparison-proof-2026-12-12",
+      "date": "2026-12-12",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 12 December 2026 the product owner answered 'Onaylıyorum Codex' to one Shopify App Events client_credentials request and exactly three synthetic Product Conversions events to AdsTable Development for Meta, Google Ads and Klaviyo. Existing schema only; no release, merge, or real data."
+      },
+      "rationale": "Verify the same synthetic product across three platforms in the existing Product Conversions event, with ranking, CPC and ROAS from grouped values.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_build_only_job_one_app_event_client_credentials_request_three_synthetic_product_events_to_shop_75618484313",
+      "evidence_paths": [
+        "docs/evidence/eo07a-shopify-product-comparison-proof/send-comparison-proof.mjs",
+        "docs/evidence/eo07a-shopify-product-comparison-proof/product-comparison-proof.shopifyql"
+      ],
+      "tests": [
+        "Local exact three-payload validation with distinct idempotency keys and expected rank, CPC and ROAS",
+        "OAuth and raw-source constitution guards",
+        "Three Shopify HTTP 202 receipts"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "shopify_development_rendering",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "official_checked_at": "2026-12-12",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-events/latest",
+        "https://vercel.com/docs/rest-api/deployments/create-a-new-deployment"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
     }
   ],
   "coverage": {

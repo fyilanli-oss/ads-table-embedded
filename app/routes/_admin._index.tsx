@@ -1,11 +1,40 @@
 import type {LoaderFunctionArgs} from "react-router";
+import {useSearchParams} from "react-router";
+import {AdsTableNavigation} from "../components/adstable-navigation";
 import {authenticate} from "../shopify.server";
 
+const reportCards = [
+  {title: "Product", reports: ["Intent", "Conversions", "Contributions", "Comparison"]},
+  {title: "Channel", reports: ["Intent", "Conversions", "Contributions"]},
+] as const;
+
 export async function loader({request}: LoaderFunctionArgs) {
-  const {redirect} = await authenticate.admin(request);
-  return redirect("/settings");
+  await authenticate.admin(request);
+  return null;
 }
 
 export default function AdsTableHome() {
-  return null;
+  const [params] = useSearchParams();
+  const view = params.get("view");
+  const section = view === "reports" ? "Reports" : view === "help" ? "Help" : "Home";
+
+  return (
+    <s-page heading={section}>
+      <s-stack direction="block" gap="base">
+        <AdsTableNavigation active={section} />
+        {section === "Reports" && reportCards.map(({title, reports}) => (
+          <s-section key={title} heading={title}>
+            <s-stack direction="block" gap="base">
+              {reports.map(report => (
+                <s-stack key={report} direction="inline" alignItems="center" justifyContent="space-between">
+                  <s-text>{report}</s-text>
+                  <s-button icon="save" variant="tertiary" accessibilityLabel={`Save ${title} ${report} report`} disabled />
+                </s-stack>
+              ))}
+            </s-stack>
+          </s-section>
+        ))}
+      </s-stack>
+    </s-page>
+  );
 }

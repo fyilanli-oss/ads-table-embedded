@@ -1278,6 +1278,7 @@
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json"
     ],
     "sha256": {
+      "app/components/adstable-navigation.tsx": "83f0469bbf8e9ab36ece11ccfdd1f08bb7fd635d37c66a688c0d79ab278265f6",
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
       ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
@@ -1576,9 +1577,9 @@
       "app/lib/ui/shopify-scope-window.d.ts": "09123e0170fa35d3a3838fa96918abbe80aba7dd4118d6bb008d7a7719725833",
       "app/lib/ui/shopify-scope-window.js": "563b4353628a319b39594dacea7ce05d9e4532deb430579d1592a061827d0887",
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
-      "app/routes/_admin._index.tsx": "54e117682ffa8ea0866b00664e86708bcdd6333ad463702f7d8b6bec2e4c0aa9",
+      "app/routes/_admin._index.tsx": "6ab2ae4a0597f2d4f84b3722e5fd2eb832505fa0fcc3e621634539ad174b0947",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "4cb08d4776b7078f6e7e8c63dd3595d7c6b8c4c13482a0c481f075d9cd04bd2c",
+      "app/routes/_admin.settings.tsx": "c2dba82f418cbca1a56639f72d0ed4ecd30ad6a393990e12d8216a8626076c3f",
       "app/routes/_admin.tsx": "4d7c102d846e1b2f8c3cf74c3932ac103b4c647ba731769d476e96caf8372690",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -1598,12 +1599,12 @@
       "app/routes/settings.provider-live-evidence.ts": "89fbcb7087fc480fefba708bbc730146f1ba41af48d98f1b0a10fe1427120495",
       "app/routes/webhooks.shopify.tsx": "eac0ea30fcca28d6bba3c11105a5c4fda7778d1398c23f21fcb02f717d8bd056",
       "app/shopify.server.ts": "cc5959867dd5c413b222d51c4aad7d9a39c7c3d15e590aada86a1ddfefdc6fad",
-      "contracts/a6-eo-implementation-master-v1.json": "0eefbb127022e1bbc7316292da9da05076b799226511a304306457160d6b0bc2",
+      "contracts/a6-eo-implementation-master-v1.json": "4c2e7adb91d9c677a6e0bba7d3ac8b47defc1a843165a436cbd6f57580ef77b5",
       "contracts/eo-05-oauth-setup-permission-policy-v1.json": "c1914f91011464d3b16b4b0a7710e49878ce6dbb57427e3d0f7c68d9ec4ec681",
       "contracts/eo-05-permission-explanation-design-v1.json": "ad4753b9ad4a6becd14764b7b33fb917f0cc491ad774cc1f1fe9053c5f189f35",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "docs/EO_05_STEP07_SETTINGS_CORRECTIONS_BRIEF.md": "c602fd4d7760e8f32c109e1f0456907c739c12906d71becf88476cad2007d6a1",
-      "docs/EXECUTION_PLAN.md": "b16f991f713576f319b852231cbcb2b6950411de9ba76ac586cc25c07ee9a6b0",
+      "docs/EXECUTION_PLAN.md": "cb97e82f098f10098e50b37aa28a63a083e3b57100a69cb7f2ab1f62aac0f030",
       "docs/OAUTH_FLOW_CONSTITUTION.md": "74d7a8f327a9558712c3ac8bb54a6633fff7a7e2045405d236d35f265d124b28",
       "docs/templates/SHOPIFY_EMBEDDED_UI_TASK_TEMPLATE.md": "49e253b08959faa9f0b2bf208ed5eb6d3c078a0ddf9097e667a9bf1483dc7350",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
@@ -1734,9 +1735,9 @@
       "supabase/migrations/20261211083031_eo07a_meta_product_intent.sql": "18d18e71b2f0a2eab94b2d9600b1b0f7863cf38b31a746f34de7907342ab2419",
       "supabase/migrations/20261211104313_eo07a_google_product_intent.sql": "9ebd133384d23e5c2d3e64a62b5fecdfca75be9c9a75c8798eb7edd88b730c07",
       "supabase/migrations/20261211113313_eo07a_klaviyo_channel_intent.sql": "71cdb6800115a11a83617ca2342ab09fd365099d6bbc7e28606d4f4dfc832e76",
-      "tests/a6-docs-01-turkish-standardization.test.js": "004d8e93e79d0b0d9896c180e1fb4a7c34c7229fc6c88229ba16ded74f1f3a0a",
+      "tests/a6-docs-01-turkish-standardization.test.js": "d42604f2600cf7390db18840415bd650c905aa07d004e6ab723b7a30796545e0",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
-      "tests/eo-01c-preview-shell.test.js": "c7808cc3e98c70289e37bcf16645e4478f3b6afcfa11028f2705e395fd8507d2",
+      "tests/eo-01c-preview-shell.test.js": "82e5c397b0aebdcd1585b24d4bfd8e6bad8e36ec6f608b884ab427f0e94570d8",
       "tests/eo-03a-oauth-transaction-boundary.test.js": "b364193460356370d1128000e6c0b61e975b2d79b896135d97ce648bc30a7747",
       "tests/eo-03b-token-envelope-startup-guard.test.js": "eaaa49b567183903547fb240dfc184222c1f5ab682c1d299e51f99ec078ca998",
       "tests/eo-03c-connection-account-authority.test.js": "6affbbfe5b1cce5976f66b1fae157738d8480f04ed3cc3f9dc740fe5d30f9e54",
@@ -1751,7 +1752,7 @@
       "tests/google-merchant-discovery-permission.test.js": "faf0d9680de34d5ffd3c54be340da0af8418b71e7bd20b357100c8057cd10251",
       "tests/google-merchant-server-permission.test.js": "07a7f62b0cbea9a0cbd792858b1c0ae1be3c9897670a6f6bd2d45059739632ab",
       "tests/google-meta-settings-flow.test.js": "a74b262516ff1ce7de12fd9867d47064983855fbf5a5954a04c8c0ce90cbd840",
-      "tests/google-partial-permission-return.test.js": "b3b6a6d80f3dbf56642c263379f86ec37717790d1458ae419c068ea955580495",
+      "tests/google-partial-permission-return.test.js": "438bce0193edd38cd3e7aafbf2f5007d86535254d41d1acc52126733196b2e63",
       "tests/google-pd-normal-scope.test.js": "832db70497b9143b1053bb86dc9a92e56f2a157fe34c899ff9c89dc0276c340a",
       "tests/google-raw-datasets-permission.test.js": "731ab827c021749419664da238f3882a10e0d53c687cb8601d6fc908b61796b6",
       "tests/google-raw-duration-permission.test.js": "b7301f5715d047aca658b7569d57a303501876289ac930ea082039fb0ffd1507",
@@ -1774,7 +1775,7 @@
       "tests/permission-error-log.test.js": "61726f8c201b8b7f9ab4c4ce39c0affe94b83f20434b839999862da2ebc17d22",
       "tests/permission-explanation-flow.test.js": "67d67b1e452d37b726d38a58168fa2941debc000730db87401ead6fafb2cf6d0",
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
-      "tests/permission-settings.test.js": "5a53c68e019cfd23042a0b29e7062deee495f8faafec5df24e0283f9e38e481f",
+      "tests/permission-settings.test.js": "ae1c867be2ed0bc6600d5dda24cca4641ac4389e640288ac77aa6f80931ac90e",
       "tests/permission-setup-selection.test.js": "c767fed7b7dc4c51fb3a96bba1a8d95162d2e6db873cac0a779401e5f745b132",
       "tests/pre23-oauth-route-dependency-compatibility.test.js": "76520658c6d8bbe0726326746760a56dff00e21045e24a01dd8f0712819f6884",
       "tests/raw-fixture-calendar-permission.test.js": "352a2467a5f724d13e08dd873d3c397521bbd301be9e1f2cc9fbbedb2d54f9e6",
@@ -1783,7 +1784,7 @@
       "tests/shopify-products-completion.test.js": "4bb82463a7e175122d0a8a34a74c038d2525942e0dbd03c9b1e8d17ac59053ad",
       "tests/shopify-progressive-permissions.test.js": "4e6ee536bb7d4626c892c637594f1737a044394f8480c72821955ae3652294e6",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
-      "tests/step07-settings-corrections.test.js": "b0c3993eab488a848e28b797ec45ac2da638fd452f82dd7f3fee0a4e2c006319",
+      "tests/step07-settings-corrections.test.js": "3efc5e0839c098157f06b13a80e726a16d4d5e02484469a73d95d9984480d520",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "fb7285abc41cd0cc2bbe589dd216ec4043a7923a16a7d24266739c22a2d1dddb",
       "tools/check-raw-source-constitution.mjs": "e531e73b7abf1bfa34ada84faab23a6858f881e3c43e33d9dc624b4c0ed6e312",
@@ -6762,6 +6763,57 @@
         "required_CI",
         "native_desktop_mobile_owner_review",
         "separate_merge_approval"
+      ]
+    },
+    {
+      "id": "eo07a-adstable-navigation-and-reports-shell-2026-12-12",
+      "date": "2026-12-12",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 12 December 2026 the product owner specified removing only the Reports card from Settings, then approved starting the four-tab shell and the two Reports cards before any report or report destination is produced."
+      },
+      "rationale": "Keep native Shopify Analytics as the report destination while preparing a consistent AdsTable report index. Preserve the existing Shopify authentication check, Settings permissions and provider behavior.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "evidence_paths": [
+        "docs/EO_07A_ADSTABLE_NAVIGATION_BRIEF.md"
+      ],
+      "tests": [
+        "existing preview shell and report-template regression tests",
+        "Shopify and provider Settings regressions",
+        "typecheck and build",
+        "OAuth constitution guard",
+        "raw source constitution guard"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-12",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/tabs",
+        "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button"
+      ],
+      "changed_paths": [
+        "app/components/adstable-navigation.tsx",
+        "app/routes/_admin._index.tsx",
+        "app/routes/_admin.settings.tsx",
+        "contracts/a6-eo-implementation-master-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "docs/EXECUTION_PLAN.md",
+        "tests/a6-docs-01-turkish-standardization.test.js",
+        "tests/eo-01c-preview-shell.test.js",
+        "tests/google-partial-permission-return.test.js",
+        "tests/permission-settings.test.js",
+        "tests/step07-settings-corrections.test.js"
       ]
     }
   ],

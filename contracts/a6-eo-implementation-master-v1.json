@@ -79,6 +79,39 @@
     "moved_data_acceptance": {"from": "A6-EO-07-C", "via": "A6-EO-06-E", "to": "A6-EO-07-F"},
     "historical_design_reference": "docs/A6_EO_07_THREE_SURFACE_UI_PRODUCT_FREEZE.md"
   },
+  "eo07a_adstable_navigation_2026_12_12": {
+    "owner_approved_at": "2026-12-12",
+    "brief": "docs/EO_07A_ADSTABLE_NAVIGATION_BRIEF.md",
+    "tabs": [
+      "Home",
+      "Reports",
+      "Settings",
+      "Help"
+    ],
+    "placement": "upper_left_inside_app_home",
+    "landing": "Home",
+    "empty_views": [
+      "Home",
+      "Help"
+    ],
+    "settings_removes_only": "Reports",
+    "report_cards": {
+      "Product": [
+        "Intent",
+        "Conversions",
+        "Contributions",
+        "Comparison"
+      ],
+      "Channel": [
+        "Intent",
+        "Conversions",
+        "Contributions"
+      ]
+    },
+    "report_links_enabled": false,
+    "native_visual_acceptance": "pending",
+    "supersedes_navigation_record": "eo07a_shopify_app_tabs_followup_2026_12_02"
+  },
   "eo07a_shopify_app_tabs_followup_2026_12_02": {
     "package": "A6-EO-07-A",
     "decision_date": "2026-12-02",
@@ -2410,6 +2443,7 @@
           "title": "Settings surface",
           "objective": "Preserve the proven Settings interaction flow while building currency, provider/account authority, read-only installed-shop context, Klaviyo cost, billing and privacy; no charts and no store selector.",
           "shopify_report_followups": "eo06e_shopify_acceptance_followups_2026_12_02",
+          "navigation_and_reports_index": "eo07a_adstable_navigation_2026_12_12",
           "independent_refresh_and_shopify_delivery": "eo07a_independent_refresh_and_shopify_delivery_plan",
           "shopify_day_seven_visibility_gate": "eo06e_shopify_day_seven_visibility_gate_2026_12_01",
           "deferred_step15_customer_disclosure_gate": "Step15_customer_disclosure_deferral_2026_11_05"

@@ -73,6 +73,7 @@ function harness({accounts = [account], providerRuntime = () => assert.fail("une
       useNavigation: () => h.navigation, useRevalidator: () => h.revalidator, useFetcher: () => h.fetcher,
       useSubmit: () => () => assert.fail("unexpected navigation submission")};
     if (id === "../components/use-permission-settings") return {usePermissionSettings: props => {h.permissionProps = props; return {canManage: () => !props.externalBusy && !props.externalLock.current, busy: props.externalBusy || !!props.externalLock.current, checkingProduct: false, content: null, providerContent: () => null, ...h.permissionResult};}};
+    if (id === "../components/adstable-navigation") return {AdsTableNavigation: "AdsTableNavigation"};
     if (id === "../components/product-access-removal") return {ProductAccessRemoval: "ProductAccessRemoval"};
     if (id === "../components/order-access-removal") return {OrderAccessRemoval: "OrderAccessRemoval"};
     if (id === "../shopify.server") return {authenticate: {admin: async () => verified}, database: {}, providerTokenVault: {}};

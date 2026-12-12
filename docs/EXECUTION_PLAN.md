@@ -77,6 +77,10 @@ Zey&Rose kanıt toplama EO-06-E’de. Gerçek sağlayıcı, Shopify raporu ve ma
 
 Ürün sahibi yedinci gün sağlayıcı tekrar okumasının ve doğrulanmış ikinci Dataset yayınının korunmasını onayladı. Shopify Product ve Channel raporlarına otomatik fark gönderimi **canlı kabulde açık**. İlk yayının aynı mağaza, rapor ve özgün gün için Shopify raporunda göründüğünü doğrulayan güvenilir kanıt bulunana kadar fark gönderimi bekler. Bu amaç için `read_reports` ve ikinci düzey korunan müşteri verisi erişimi talep edilmez. [EO-06-E kabul tablosu](A6_EO_IMPLEMENTATION_MASTER_TABLE.md#eo-06-e-izole-rapor-ve-api-kabulü) · [Rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
 
+## EO-07-A — AdsTable gezinme omurgası, 12 Aralık 2026
+
+Ürün sahibi sol üstte ikonlu **Home | Reports | Settings | Help** gezinmesini ve Home açılışını seçti. Home ve Help boş kalır. Settings içinden Reports kartı çıkarılır. Reports, Product ve Channel kartlarıyla açılır. Rapor sorguları ve bağlantıları sonraki adımda bağlanır. Sütun öneki rapor kabulünde izlenir. Bu karar önceki sekme düzeninin yerini alır. Gerçek görsel kabul beklenir. [Analist özeti](EO_07A_ADSTABLE_NAVIGATION_BRIEF.md)
+
 ## EO-07-A — AdsTable sekmeleri, 2 Aralık 2026
 
 Ürün sahibi kararı. EO-07-A’daki [sütun etiketi öneki sorunu](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) çözüldükten sonra Shopify Admin’de **Uygulamalar → AdsTable** açıldığında sağ üstte sırasıyla **Home Page | Reports | Settings** sekmeleri yer alır.

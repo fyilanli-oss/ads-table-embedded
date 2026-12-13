@@ -6,6 +6,7 @@ import {oauthPermissionScopes} from "../app/lib/oauth/oauth-permission-profile.s
 
 const gid = (type, value) => `gid://shopify/${type}/${value}`;
 const native = (type, value) => ({id: gid(type, value), legacyResourceId: value});
+const defaultProduct = {...native("Product", "10"), hasOnlyDefaultVariant: true, variants: {nodes: [{sku: "LOTUS-DEFAULT"}]}};
 const scope = {workspace_id: "11111111-1111-4111-8111-111111111111", installation_id: "12", installation_generation: 2,
   provider_connection_id: "22222222-2222-4222-8222-222222222222", platform: "meta", platform_account_id: "act_123"};
 const shop = {authority: "shopify_admin_verified", shopId: gid("Shop", "1"), myshopifyDomain: "sample.myshopify.com"};
@@ -26,7 +27,7 @@ async function fixture({items = [item()], namespace = "catalog_product_id", data
     reportContext: {...reportShape, source_reference: "synthetic-report-source"},
     context: {shop: structuredClone(shop), installation: structuredClone(installation), admin: {graphql: async (...args) => {
       calls.shopify.push(args); return new Response(JSON.stringify({data: {shop: {id: shop.shopId, myshopifyDomain: shop.myshopifyDomain},
-        ...(data ?? {product: native("Product", "10"), productVariant: {...native("ProductVariant", "20"), product: native("Product", "10")}})}}));
+        ...(data ?? {product: defaultProduct, productVariant: {...native("ProductVariant", "20"), sku: "IGNORED-VARIANT", product: defaultProduct}})}}));
     }}},
     loadReportIdentityRule: async request => {calls.report++; assert.ok(Object.isFrozen(request.report_context)); return structuredClone(reportRule);},
     loadSourceRule: async request => {calls.source++; assert.ok(Object.isFrozen(request.product_context)); return structuredClone(sourceRule);}};
@@ -38,6 +39,8 @@ test("report namespace and retailer format require independent proofs before sam
   assert.equal(f.calls.report, 1); assert.equal(f.calls.source, 1); assert.equal(f.calls.shopify.length, 1);
   assert.equal(result.state, "candidate_verified_source_and_shop");
   assert.equal(result.shopify_product_id, gid("Product", "10")); assert.equal(result.shopify_variant_id, gid("ProductVariant", "20"));
+  assert.equal(result.shopify_product_sku, "LOTUS-DEFAULT");
+  assert.match(f.calls.shopify[0][0], /productVariant[^\n]+product \{ id legacyResourceId hasOnlyDefaultVariant/);
   assert.equal(result.mapping.native_product_id, "1000"); assert.equal(result.mapping.mapping_evidence.source_id_field, "retailer_id");
   assert.equal(result.mapping.product_context.identity_namespace, "catalog_product_id");
   assert.equal(result.mapping.mapping_evidence.report_identity_rule.source_reference, "synthetic-namespace-proof");
@@ -45,6 +48,13 @@ test("report namespace and retailer format require independent proofs before sam
   assert.equal(result.persistable, false); assert.equal(result.provider_link_verified, false);
   assert.equal(result.authorizes_activation, false); assert.equal(result.mapping_write_performed, false);
   assert.equal(result.source_facts_changed, false); assert.ok(Object.isFrozen(result.mapping.mapping_evidence.report_identity_rule.scope));
+});
+test("missing SKU remains null without changing the product match", async () => {
+  const f = await fixture({data: {product: native("Product", "10"),
+    productVariant: {...native("ProductVariant", "20"), product: native("Product", "10")}}});
+  const result = await resolve(f.options);
+  assert.equal(result.shopify_variant_id, gid("ProductVariant", "20"));
+  assert.equal(result.shopify_product_sku, null);
 });
 test("retailer namespace can be explicitly proved; no inference from numeric or prefix shape", async () => {
   const f = await fixture({namespace: "retailer_id"}), result = await resolve(f.options);
@@ -107,11 +117,18 @@ test("market mismatch and variant zero remain unresolved instead of guessed mapp
     assert.equal((await resolve(f.options)).state, "unresolved"); assert.equal(f.calls.shopify.length, 0);
   }
 });
-test("variant-only rule derives Shopify parent, preserving variant detail", async () => {
-  const f = await fixture({items: [item({retailer_id: "20"})], data: {productVariant: {...native("ProductVariant", "20"), product: native("Product", "10")}}});
+test("a report retailer ID that identifies a variant resolves to its parent without using the option SKU", async () => {
+  const parent = {...native("Product", "10"), hasOnlyDefaultVariant: false, variants: {nodes: [{sku: "LOTUS-OPTION"}]}};
+  const f = await fixture({namespace: "retailer_id", items: [item({retailer_id: "20"})],
+    data: {productVariant: {...native("ProductVariant", "20"), product: parent}}});
   f.sourceRule.format = "shopify_variant_id"; delete f.sourceRule.market;
   const result = await resolve(f.options);
-  assert.equal(result.shopify_product_id, gid("Product", "10")); assert.equal(result.shopify_variant_id, gid("ProductVariant", "20"));
+  assert.equal(result.mapping.native_product_id, "20");
+  assert.equal(result.shopify_product_id, gid("Product", "10"));
+  assert.equal(result.shopify_variant_id, gid("ProductVariant", "20"));
+  assert.equal(result.shopify_product_sku, null);
+  assert.equal(f.calls.shopify.length, 1);
+  assert.deepEqual(f.calls.shopify[0][1].variables, {variantId: gid("ProductVariant", "20")});
 });
 test("ambiguous and missing native record require no format lookup or Shopify call", async () => {
   const f = await fixture({namespace: "retailer_id", items: [item(), item({id: "1001"})]});

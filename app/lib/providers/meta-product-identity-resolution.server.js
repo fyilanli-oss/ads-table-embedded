@@ -36,7 +36,7 @@ export async function resolveMetaProductIdentity({snapshot, lookup, reportContex
     || installation.status !== "active" || scope.workspace_id !== installation.workspaceId
     || scope.installation_generation !== installation.installGeneration) fail("META_PRODUCT_IDENTITY_SHOP_SCOPE_MISMATCH");
   const result = (state, reason, extra = {}) => freeze({version: "1.0.0", platform: "meta", state, reason, scope,
-    lookup, report_context: reportContext, source_record: selected.record, shopify_product_id: null, shopify_variant_id: null,
+    lookup, report_context: reportContext, source_record: selected.record, shopify_product_id: null, shopify_variant_id: null, shopify_product_sku: null,
     provider_link_verified: false, authorizes_activation: false, mapping_write_performed: false,
     source_facts_changed: false, persistable: false, mapping: null, ...extra});
   if (signal?.aborted) fail("META_PRODUCT_IDENTITY_ABORTED");
@@ -75,5 +75,6 @@ export async function resolveMetaProductIdentity({snapshot, lookup, reportContex
       source_id_field: "retailer_id", source_id_value: selected.record.retailer_id,
       shopify: verified.evidence, shop_scope: verified.scope}};
   return result("candidate_verified_source_and_shop", "Ad_catalog_link_and_current_lifecycle_composition_still_required",
-    {candidate: proposed, shopify_product_id: mapping.shopify_product_id, shopify_variant_id: mapping.shopify_variant_id, mapping});
+    {candidate: proposed, shopify_product_id: mapping.shopify_product_id, shopify_variant_id: mapping.shopify_variant_id,
+      shopify_product_sku: verified.product_sku, mapping});
 }

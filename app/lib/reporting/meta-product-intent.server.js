@@ -1,5 +1,6 @@
 import {addSourceDecimals, sourceDecimal} from "../database/dataset-source-values.server.js";
 import {channelIdentity, reportRoas as reportRatio} from "./conversion-metrics.server.js";
+import {readMetaIntentShopifyProduct} from "../database/meta-intent-product-binding.server.js";
 import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 
 const readSql = "select analytics.read_meta_product_intent_facts($1::uuid, $2::bigint, $3::bigint, $4::date, $5::date) as intent";
@@ -11,33 +12,45 @@ export async function readMetaProductIntent(database, scope, facts = []) {
   if (intent === null) return {status: "unavailable", rows: []};
   if (!Array.isArray(intent?.rows)) throw new Error("CONVERSIONS_RESULT_INVALID");
 
-  const catalogByAd = new Map();
+  const catalogByAd = new Map(), identities = new Map();
   for (const fact of facts) {
-    if (fact.table_name !== "pd_facts" || fact.channel_type !== "ad") continue;
+    if (fact.channel_type !== "ad") continue;
     const key = productChannelKey({businessDate: fact.business_date, campaignId: fact.root_entity_id,
       channelId: fact.channel_id, sourceTimezone: fact.source_timezone});
+    if (fact.table_name === "cpd_product_performance_facts") {
+      const productKey = JSON.stringify([key, fact.native_product_id]);
+      identities.set(productKey, identities.has(productKey) || fact.source_completeness !== "complete"
+        ? null : readMetaIntentShopifyProduct(fact));
+      continue;
+    }
+    if (fact.table_name !== "pd_facts") continue;
     const proof = fact.source_completeness === "complete" ? fact.catalog_evidence : null;
     const catalog = reportCatalogUsage("meta", proof, fact.business_date) === "catalog";
     catalogByAd.set(key, catalog && (catalogByAd.get(key) ?? true));
   }
 
-  const rows = intent.rows.filter(row => catalogByAd.get(productChannelKey({businessDate: row.business_date,
+  const sourceRows = intent.rows.filter(row => catalogByAd.get(productChannelKey({businessDate: row.business_date,
     campaignId: row.campaign_id, channelId: row.channel_id, sourceTimezone: row.source_timezone})) === true).map(row => {
     const productViews = sourceDecimal(row.counts.product_views);
     const addToCart = sourceDecimal(row.counts.add_to_cart);
     const checkout = sourceDecimal(row.counts.checkout);
     const purchase = sourceDecimal(row.counts.purchase);
+    const identity = identities.get(JSON.stringify([productChannelKey({businessDate: row.business_date,
+      campaignId: row.campaign_id, channelId: row.channel_id, sourceTimezone: row.source_timezone}), row.product_id]));
     return {
       platform: "meta", businessDate: row.business_date, sourceTimezone: row.source_timezone,
       campaignId: row.campaign_id, campaign: row.campaign_name, channelId: row.channel_id, channelType: "ad",
       productId: row.product_id, productViews, addToCart, checkout, purchase,
+      ...(identity && {shopifyProductId: identity.product_id, sku: identity.sku}),
       viewToCartRate: reportRatio(addToCart, productViews),
       cartToCheckoutRate: reportRatio(checkout, addToCart),
       checkoutToPurchaseRate: reportRatio(purchase, checkout),
       viewToPurchaseRate: reportRatio(purchase, productViews),
     };
   });
-  return {status: !rows.length && intent.status === "available" ? "no_data" : intent.status, rows};
+  const status = !sourceRows.length && intent.status === "available" ? "no_data" : intent.status;
+  return sourceRows.some(row => row.shopifyProductId)
+    ? {status, rows: groupMetaIntentProducts(sourceRows), sourceRows} : {status, rows: sourceRows};
 }
 
 const intentMetrics = ["productViews", "addToCart", "checkout", "purchase"];
@@ -58,11 +71,27 @@ function completeSum(rows, metric) {
   return rows.reduce((total, row) => addSourceDecimals(total, row[metric]), "0");
 }
 
+function groupMetaIntentProducts(rows) {
+  const groups = new Map();
+  for (const [index, row] of rows.entries()) {
+    const key = row.shopifyProductId ? JSON.stringify([productChannelKey(row), row.shopifyProductId]) : index;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  return [...groups.values()].map(group => {
+    const first = group[0];
+    if (!first.shopifyProductId) return first;
+    const counts = Object.fromEntries(intentMetrics.map(metric => [metric, completeSum(group, metric)]));
+    const sku = group.every(row => row.sku === first.sku) ? first.sku : null;
+    return {...first, productId: first.shopifyProductId, sku, ...counts, ...channelIntentRates(counts)};
+  });
+}
+
 export function projectMetaChannelIntent(channels, productIntent, facts) {
   if (facts === null) return {status: "unavailable", rows: []};
 
   const products = new Map(), native = new Map();
-  for (const product of productIntent.rows) {
+  for (const product of productIntent.sourceRows ?? productIntent.rows) {
     const key = productChannelKey(product);
     if (!products.has(key)) products.set(key, new Map());
     const byId = products.get(key);
@@ -96,6 +125,7 @@ export function projectMetaChannelIntent(channels, productIntent, facts) {
       return {
         ...channelIdentity(row), campaign: row.campaign, channelLabel: row.channelLabel,
         catalogUsage: row.catalogUsage, coverage, ...counts, ...channelIntentRates(counts),
+        ...(inputs.some(product => product?.shopifyProductId) && {products: groupMetaIntentProducts(inputs.filter(Boolean))}),
       };
     });
   const status = rows.length === 0 ? "no_data" : rows.some(row => row.coverage === "partial") ? "partial" : "available";

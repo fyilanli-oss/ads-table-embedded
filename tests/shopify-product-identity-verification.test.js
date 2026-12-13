@@ -35,7 +35,7 @@ function resolver(snapshot, f, loadSourceRule = async () => rule(snapshot)) {
     context: f.options, loadSourceRule};
 }
 
-test("checks product, variant and parent in one request with tries 1 and only identity fields", async () => {
+test("checks product, variant and parent in one request with tries 1 and the existing owner checks", async () => {
   const f = fixture(), result = await verify(f.options);
   assert.equal(result.state, "candidate_verified_in_shop"); assert.equal(f.calls.length, 1);
   assert.deepEqual(f.calls[0][1].variables, {productId: gid("Product", "10"), variantId: gid("ProductVariant", "20")});
@@ -44,9 +44,41 @@ test("checks product, variant and parent in one request with tries 1 and only id
   assert.equal(result.provider_link_verified, false); assert.equal(result.mapping_write_performed, false);
   assert.equal(result.authorizes_activation, false); assert.ok(Object.isFrozen(result.evidence.variant.product));
 });
+const productWithSku = (sku, hasOnlyDefaultVariant = true) => ({...native("Product", "10"),
+  hasOnlyDefaultVariant, variants: {nodes: [{sku}]}});
+
+test("the default SKU is identical through either Shopify ID and only needs the original call", async () => {
+  const product = productWithSku("LOTUS-DEFAULT");
+  const productVariant = {...native("ProductVariant", "20"), sku: "IGNORED-VARIANT", product};
+  for (const ids of [{variantId: null}, {productId: null}, {}]) {
+    const f = fixture({product, productVariant});
+    const result = await verify({...f.options, ...ids});
+    assert.equal(result.candidate.product_id, gid("Product", "10"));
+    assert.equal(result.product_sku, "LOTUS-DEFAULT");
+    assert.equal(f.calls.length, 1);
+    assert.match(f.calls[0][0], /hasOnlyDefaultVariant variants\(first: 1\) \{ nodes \{ sku \} \}/);
+    assert.equal(shopifyProductVerificationEvidence(result).response.variant.sku, undefined);
+  }
+});
+
+test("options, absent default SKU and conflicting product observations leave SKU blank", async () => {
+  const cases = [productWithSku("OPTION-SKU", false), ...[null, "", "  ", 20].map(sku => productWithSku(sku)),
+    {...productWithSku("UNPROVEN"), hasOnlyDefaultVariant: undefined},
+    {...productWithSku("UNPROVEN"), variants: {nodes: [{sku: "ONE"}, {sku: "TWO"}]}}];
+  for (const product of cases) {
+    const f = fixture({product, productVariant: {...native("ProductVariant", "20"), sku: "IGNORED", product}});
+    assert.equal((await verify(f.options)).product_sku, null);
+  }
+  const f = fixture({product: productWithSku("A"),
+    productVariant: {...native("ProductVariant", "20"), product: productWithSku("B")}});
+  const result = await verify(f.options);
+  assert.equal(result.state, "candidate_verified_in_shop");
+  assert.equal(result.product_sku, null);
+});
 test("product-only query does not request all variants; variant-only derives its parent", async () => {
   const p = fixture({product: native("Product", "10")});
   const product = await verify({...p.options, variantId: null});
+  assert.equal(product.product_sku, null);
   assert.equal(product.candidate.variant_id, null); assert.doesNotMatch(p.calls[0][0], /productVariant/);
   const v = fixture({productVariant: {...native("ProductVariant", "20"), product: native("Product", "10")}});
   const variant = await verify({...v.options, productId: null});
@@ -69,8 +101,9 @@ test("explicit null is unresolved for product or variant, including variant-only
   }
 });
 test("variant belonging to a different product conflicts without rewriting the requested product", async () => {
-  const f = fixture({product: native("Product", "10"), productVariant: {...native("ProductVariant", "20"), product: native("Product", "99")}});
+  const f = fixture({product: native("Product", "10"), productVariant: {...native("ProductVariant", "20"), sku: "OTHER-020", product: native("Product", "99")}});
   const result = await verify(f.options);
+  assert.equal(result.product_sku, null);
   assert.equal(result.state, "conflicting"); assert.equal(result.reason, "variant_parent_mismatch");
   assert.equal(result.candidate.product_id, gid("Product", "10"));
 });

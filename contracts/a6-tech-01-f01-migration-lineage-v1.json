@@ -1316,6 +1316,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261213093708",
+      "name": "eo07a_klaviyo_product_purchases",
+      "file": "supabase/migrations/20261213093708_eo07a_klaviyo_product_purchases.sql",
+      "created_with": "supabase@2.121.0 migration new eo07a_klaviyo_product_purchases",
+      "repository_sql_sha256": "cccb28c998f152a847dfd094862efd059a9640306dafb26aa1077a72e75f2a18",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

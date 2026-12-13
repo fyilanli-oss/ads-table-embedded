@@ -477,13 +477,13 @@
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
       "app/lib/database/dataset-postgres.server.js": "2b5adabb3c0ab3adb2d981d48ed2f50810991ee16181eb31e949f6d7f815d056",
-      "app/lib/database/dataset-reconciliation.server.js": "6a8020c8d8cd184c26605470f4502242b88324c25d238c40f11a6e01a339674e",
+      "app/lib/database/dataset-reconciliation.server.js": "c3ff21a4d9ca543c7d6614080d11e824aefd4490814366533616399451de9f49",
       "app/lib/database/dataset-retention.server.js": "16ac5cef4b05ba9ee2f1fb8b961fcca04361f5070a308331d8e57c443e265584",
       "app/lib/database/dataset-rpc.server.js": "a2ac3b46dc6e0d11fc8bef53a98e809df17b89f58d61a47b48a681e556a29055",
       "app/lib/database/dataset-source-binding.server.js": "755b72bb1204467530b49a6ba604157bf3fb33053b12a1cd55ecbcba3f8ee3e9",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "76bb3163c685dd60876ab377d56803419850aad188d78e07de94aba1bd384912",
+      "app/lib/database/dataset-storage.server.js": "9e4ccd707b2676b6f1015de98ba26bf404498ea8bbf6708b3750e807a64717c0",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
@@ -687,7 +687,7 @@
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
       "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
-      "app/lib/refresh/preflight-bridge.server.js": "ac104425db7930cb8b9d86b997e21b582b7aba6f62429d57f67554cedff8b6b1",
+      "app/lib/refresh/preflight-bridge.server.js": "4fe3b3424b93eca79350680897409b2c1d09d2531456a58bb5c3d9ba544deb2b",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
@@ -696,7 +696,7 @@
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
       "app/lib/refresh/quota-scope-resolver.server.js": "ff38b878371213d4ba5047b8bcd0005f75342e9c178281df72f85505fd13507f",
       "app/lib/refresh/quota-work-wait.server.js": "241ae261ce805bf76fe4c2f027969bbc67be6cf774f511201fb2381308f2cfcd",
-      "app/lib/refresh/scheduled-queue-check.server.js": "ad098a3e78f3d1a2f1e06636e930158b7a61d2829932f38c79ad8f882a521eb1",
+      "app/lib/refresh/scheduled-queue-check.server.js": "8b00958917667fb26351d4d55723a686867444939d8e9dba016384aa0f229827",
       "app/lib/refresh/setup-proof-review.server.js": "4f2c59b4b72c791b944c3bb040fa1531eae96b91ba78b49e92aef2c952aeae91",
       "app/lib/refresh/shared-quota.server.js": "105a4f5ed3413395701e7f0246557b53de984be0cd68ba43f2225eaf3389852d",
       "app/lib/refresh/shopify-admin-identity-quota.server.js": "84e33743b3f8b9a8fc7514ab418b3283746470ebb935ef1d566abad4d1655537",
@@ -719,10 +719,10 @@
       "app/lib/reporting/google-conversions-request.server.js": "f581775e0829626d5afc2e3f25d759e427a15045c0ccf675e4b7739c815eda00",
       "app/lib/reporting/google-product-conversions.server.js": "91ed796417bde6936049b897dd0cb5a43a469526e8ce10ecffc2492509a90feb",
       "app/lib/reporting/meta-klaviyo-conversions.server.js": "80653a2713d5f12006767d772ead83196f8c0970abd3a2d9cc353ec2b52a47d8",
-      "app/lib/reporting/meta-product-intent.server.js": "2d3a165e96b76d85ec1dfa927d98af92545357ea53808edb265d93b8a7ad14fd",
+      "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "d9cf3691968cdb5d9466b046f750a3db57df87b1539da6955b0cec783e1899f7",
-      "app/lib/reporting/shopify-conversions-draft.server.js": "b62f6c5c9f441084204b28a0a375124e4074d1c360d0b6bf57c8aeb0640e9b16",
+      "app/lib/reporting/shopify-conversions-draft.server.js": "15c06e6f97abe37b339062d2327482e05c695ca61cef90c3d81b36bf6d81ffc5",
       "app/lib/reporting/shopify-initial-report-dispatch.server.js": "d7acf7e0ae4e86063d9e576d7007071be2222d0eb9b471b315f9dbb985f35736",
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
       "app/lib/reporting/shopify-initial-report-schema.server.js": "664553738e8d56afd4b08392dd62960bc08597f253843b76bd71d6e1505fdf07",
@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "21d7e767a0c489070b2870084bbff69e460dbc15e04e7bf365d5a6e60df2a738",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "a65450181886d9639842921b15c1cc20b74cf909c5db9096336a03c896f1afa4",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1073,7 +1073,7 @@
       "tests/dataset-bootstrap.test.js": "ce02047764e17ee5b5f6f49bcaf9d13a003256ab85c67f7b638a08dd348abd43",
       "tests/dataset-column-dictionary-design.test.js": "7e5abe51b1aec4ffbbcae2f9ad902260a97c6663c023af1c6b2641bbd4d1a441",
       "tests/dataset-fx.test.js": "7bbe4c8db5f22f2082d743d5dedc8da08c4a96e394dc0e391399529cce702bd0",
-      "tests/dataset-reconciliation.test.js": "1d4929eee82eb4fde2e23d3b38db9cfe96b7fae07410c30fb598d488820a5752",
+      "tests/dataset-reconciliation.test.js": "f77ccee6a026896865236bcecbe0dbc1c7720e27871d5ca3675ce34f19f0cfcb",
       "tests/dataset-server.test.js": "f461a4d16692dc37079888a00c46209a75812ec0f32870e043aa5f9357913c88",
       "tests/dataset-source-binding.test.js": "0b02cb5867689521b796e573d771aa4288008fdb303d922abbbc9b4ff8f18120",
       "tests/dataset-storage.test.js": "e5598f66bb4c733346b4a50f89b647d35b1388f7b1059d7febd70bf54708c855",
@@ -1168,7 +1168,7 @@
       "tests/fixtures/meta-raw-datasets-fixture.js": "4bef55ba236f77df9d4c46138bfcafaef5acfd5aaa64c0570a26225a33b3cf36",
       "tests/fixtures/pmax-history-fixture.js": "03fd63811d3787e612cec262069bf9143156bd0719c956b6289e299a90581111",
       "tests/fixtures/pre23-route-config-baseline.json": "d373bf89339bef5f992764e89d9f9dac46e133b35d4fe317ebd370de410eeb2a",
-      "tests/fixtures/refresh-shopify-mapping-probe.js": "2d8b35266bffe763bd251be2b84bd2d11fd2561cb024c2775ab5a39a5fdfbab6",
+      "tests/fixtures/refresh-shopify-mapping-probe.js": "58fa0d6ff56c6861103447efb6414496fcd2f8f5d6406f782bf6dd844bd38c41",
       "tests/fixtures/security-config/invalid.ts": "8e560514a68397115adf170894bde8a141ef5ad7a95a2e3f011c8af6600b1cb5",
       "tests/fixtures/security-config/missing.ts": "b22648b89b801c99b2468464390388dd114da419152cced85494b04592f63bfc",
       "tests/fixtures/security-config/valid.ts": "e989a7fa1673cc6ceffc21f2ad7356dbe6c7fccf3f53043c7c279160b263180a",
@@ -1403,7 +1403,8 @@
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
-      "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e"
+      "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e",
+      "app/lib/database/meta-intent-product-binding.server.js": "c17b5f4deb1d84ec033f255e740c62310b4af03965df8258c43c690ae08eb50b"
     }
   },
   "revisions": [
@@ -5481,13 +5482,13 @@
       ]
     },
     {
-      "id": "eo07a-shopify-parent-product-sku-read-2026-12-13",
+      "id": "eo07a-meta-intent-parent-product-binding-2026-12-13",
       "date": "2026-12-13",
       "owner_approval": {
         "explicit": true,
-        "source": "On 13 December 2026 the owner approved replacing the draft variant SKU with the verified parent product SKU rule, retaining the default variant SKU only for a product with no options, using an explicit parent SKU field only if its definition is known, and testing Meta, Google and Klaviyo locally. Shopify delivery, publication and merge remain outside the scope."
+        "source": "On 13 December 2026 the owner approved the parent SKU rule and then the local direct Shopify verification of explicitly reviewed Meta identities, binding the verified parent product and its optional SKU to Dataset and the two Intent views. Live provider access, Shopify delivery, publication, database application and merge were excluded."
       },
-      "rationale": "A Shopify Product ID or verified ProductVariant ID resolves to the same parent Product. Read its default variant SKU in the existing query only when the parent reports that it has only the default variant. No explicit parent SKU field has been identified. Leave missing, conflicting and option-level SKU observations blank. The Meta identity result remains a candidate until a trusted report-row link is available to Dataset.",
+      "rationale": "Keep Meta raw rows and their original identifiers intact. An explicitly reviewed identifier is tied to the same stored Meta owner, ad, campaign and date. The existing Shopify verification supplies parent identity and optional SKU. Store the observation in existing product_context, group verified variants in Meta Intent, and retain native rows for Channel coverage and the existing draft Conversions projection. No default source reviews or live work are registered.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -5497,8 +5498,8 @@
         "merge": false
       },
       "tests": [
-        "Direct and variant-to-parent lookups return the same default SKU in one request. Options, missing SKU and mismatched observations leave the SKU blank.",
-        "Meta identity, Google and Klaviyo Intent and shared verification and quota regressions."
+        "Verified Meta bare and display-suffixed IDs are resolved in Shopify through exact reviewed source scope. Parent grouping, default SKU, options, unresolved rows and wrong ad scope are verified from source through reconciliation and both Intent views.",
+        "Meta, Google and Klaviyo reporting, Shopify identity, Dataset reconciliation and constitution regressions."
       ],
       "acceptance_required": [
         "required_CI",
@@ -5509,13 +5510,24 @@
       "official_checked_at": "2026-12-13",
       "official_sources": [
         "https://shopify.dev/docs/api/admin-graphql/latest/objects/Product#field-Product.fields.hasOnlyDefaultVariant",
-        "https://shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant#field-ProductVariant.fields.sku"
+        "https://shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant#field-ProductVariant.fields.sku",
+        "https://shopify.dev/docs/api/admin-graphql/latest/queries/productVariant",
+        "https://supabase.com/docs/guides/deployment/database-migrations"
       ],
       "changed_paths": [
+        "app/lib/database/dataset-reconciliation.server.js",
+        "app/lib/database/dataset-storage.server.js",
+        "app/lib/database/meta-intent-product-binding.server.js",
         "app/lib/providers/meta-product-identity-resolution.server.js",
+        "app/lib/refresh/preflight-bridge.server.js",
+        "app/lib/refresh/scheduled-queue-check.server.js",
+        "app/lib/reporting/meta-product-intent.server.js",
+        "app/lib/reporting/shopify-conversions-draft.server.js",
         "app/lib/shopify/product-identity-verification.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/dataset-reconciliation.test.js",
+        "tests/fixtures/refresh-shopify-mapping-probe.js",
         "tests/meta-product-identity-resolution.test.js",
         "tests/shopify-product-identity-verification.test.js"
       ]

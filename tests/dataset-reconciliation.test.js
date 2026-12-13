@@ -5,6 +5,7 @@ import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fix
 import {datasetStorageFixture} from "./fixtures/dataset-storage-fixture.js";
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {reconcileStoredDatasetSources, canonicalDatasetEventTime, prepareDailyDatasetPackages, DATASET_RECONCILE_SQL, DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
+import {projectMetaChannelIntent, readMetaProductIntent} from "../app/lib/reporting/meta-product-intent.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
 import {projectStoredKlaviyoDataset} from "../app/lib/providers/stored-klaviyo-dataset.server.js";
 import {readDatasetWritePlan} from "../app/lib/refresh/dataset-server.server.js";
@@ -286,6 +287,66 @@ test("daily Klaviyo packages keep report rows ordered, bounded and unique across
 test("Meta's existing nonempty sales evidence hold is preserved, never consumed", async () => {
   const f = await fixture("meta"); const r = await reconcileStoredDatasetSources(f);
   assert.equal(r.status, "held");assert.equal(r.consumerReceipt, false);assert.equal(f.request(), undefined);
+});
+test("reviewed Meta product and variant IDs reach Dataset and both Intent views through the same Shopify parent", async () => {
+  const day = "2026-11-02";
+  const actions = (views) => Object.entries({onsite_web_view_content: views, onsite_web_add_to_cart: "1",
+    onsite_web_initiate_checkout: "0", onsite_web_purchase: "0"}).map(([action_type, value]) => ({action_type, value}));
+  const f = await fixture("meta", {metaProductQueryVersion: "2.0.0", metaPurchaseReplay: {day, currency: "USD", rows: {
+    account_performance: [{actions: [{action_type: "offsite_conversion.fb_pixel_purchase", value: "0"}]}],
+    product_performance: [{product_id: "101, Lotus Bileklik", actions: actions("3")}, {product_id: "102", actions: actions("4")},
+      {product_id: "901", actions: actions("2")}, {product_id: "902", actions: actions("1")}],
+  }}});
+  const capture = [...f.envelopes.values()][0].receipt.manifest.metaDatasetRead;
+  const calls = [];
+  const parent = (id, hasOnlyDefaultVariant, sku) => ({id: "gid://shopify/Product/" + id, legacyResourceId: id,
+    hasOnlyDefaultVariant, variants: {nodes: [{sku}]}});
+  const input = {
+    ...f, scheduled: true, admittedScope: {jobId: capture.jobId, fence: capture.fence, ...capture.window},
+    metaIntentIdentity: {owner: f.owner, maxLookups: 3,
+      reviews: ["101, Lotus Bileklik", "102", "901"].map(nativeId => ({nativeId, adId: "30", campaignId: "10",
+        businessDate: day, type: nativeId === "901" ? "product" : "variant", sourceReference: "synthetic-reviewed-meta-feed"})),
+      admin: {graphql: async (_query, {variables}) => {
+        calls.push(variables);
+        return new Response(JSON.stringify({data: {shop: {id: f.owner.shopId, myshopifyDomain: f.owner.shopDomain},
+          ...(variables.variantId ? {productVariant: {id: variables.variantId, legacyResourceId: variables.variantId.split("/").at(-1),
+            product: parent("900", false, "OPTION-SKU")}} : {product: parent("901", true, "DEFAULT-SKU")})}}));
+      }},
+    },
+  };
+  await assert.rejects(reconcileStoredDatasetSources({...input, metaIntentIdentity: {...input.metaIntentIdentity,
+    reviews: [{...input.metaIntentIdentity.reviews[0], adId: "99"}]}}), /ROW_UNVERIFIED/);
+  assert.equal(calls.length, 0);
+  assert.equal(f.request(), undefined);
+
+  const receipt = await reconcileStoredDatasetSources(input);
+  assert.equal(receipt.jobCompleted, true);
+  assert.equal(calls.length, 3);
+  assert.deepEqual(calls, [{variantId: "gid://shopify/ProductVariant/101"},
+    {variantId: "gid://shopify/ProductVariant/102"}, {productId: "gid://shopify/Product/901"}]);
+  const stored = f.request().write.rows;
+  const products = stored.filter(({table}) => table === "cpd_product_performance_facts").map(({row}) => row);
+  assert.deepEqual(products.map(row => [row.native_product_id, row.product_context.shopify_intent_product?.product_id,
+    row.product_context.shopify_intent_product?.sku]), [
+    ["101, Lotus Bileklik", "900", null], ["102", "900", null], ["901", "901", "DEFAULT-SKU"], ["902", undefined, undefined],
+  ]);
+
+  const facts = stored.map(({table, row}) => ({...row, table_name: table,
+    channel_id: row.channel_id ?? row.entity_id, channel_type: row.channel_type ?? row.entity_type,
+    catalog_evidence: row.provenance.catalog_evidence}));
+  const db = {query: async () => ({rows: [{intent: {status: "available", rows: products.map(row => ({
+    business_date: row.business_date, source_timezone: row.source_timezone, campaign_id: row.root_entity_id,
+    campaign_name: row.root_entity_name, channel_id: row.channel_id, product_id: row.native_product_id, counts: row.metric_extensions,
+  }))}}]})};
+  const intent = await readMetaProductIntent(db, [], facts);
+  const channels = [{platform: "meta", businessDate: day, campaignId: "10", channelId: "30", channelType: "ad",
+    sourceTimezone: "UTC", currency: "USD", catalogUsage: "catalog", products: products.map(row => ({productId: row.native_product_id}))}];
+  const channel = projectMetaChannelIntent(channels, intent, facts).rows[0];
+  const view = rows => rows.map(({productId, sku, productViews}) => [productId, sku, productViews]);
+  assert.deepEqual(view(intent.rows), [["900", null, "7"], ["901", "DEFAULT-SKU", "2"], ["902", undefined, "1"]]);
+  assert.deepEqual(view(channel.products), view(intent.rows));
+  assert.equal(channel.productViews, "10");
+  assert.equal(channel.purchase, "0");
 });
 test("Meta native ad settings reach the scheduled Dataset with verified non-catalog Sales", async () => {
   const adTime = "2026-10-30T12:00:00+0000";

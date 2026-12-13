@@ -127,7 +127,7 @@ function productIntentIdentity(row) {
 export function projectShopifyConversionsDraft(summary, {productNames = new Map(), channelNames = new Map()} = {}) {
   const labels = {productNames, channelNames};
   const productIntent = new Map();
-  for (const row of [...(summary.metaProductIntent?.rows ?? []), ...(summary.googleProductIntent?.rows ?? [])]) {
+  for (const row of [...(summary.metaProductIntent?.sourceRows ?? summary.metaProductIntent?.rows ?? []), ...(summary.googleProductIntent?.rows ?? [])]) {
     const counts = observedIntentCounts(row, productIntentFields);
     if (!Object.keys(counts).length) continue;
     const key = JSON.stringify(productIntentIdentity(row));

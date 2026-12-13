@@ -1,6 +1,7 @@
 import {createHash, randomUUID} from "node:crypto";
 import {canonicalSourceJson, sourceStoreOwner} from "./source-evidence-store.server.js";
 import {resolveReportWritePolicy} from "./report-retention-policy.server.js";
+import {readMetaIntentShopifyProduct} from "./meta-intent-product-binding.server.js";
 import {validStoredDatasetCatalogEvidence} from "./dataset-catalog-evidence.server.js";
 import {DATASET_FX_POLICY, datasetFxPublicationDate} from "./dataset-fx-policy.server.js";
 
@@ -166,6 +167,12 @@ function validateRow(owner, table, row) {
     else if (key === "occurred_at") {if (row[key] !== null && !instant(row[key])) fail("TIME_INVALID");}
     else if (!text(row[key], !["entity_type", "entity_id", "channel_resolution", "sales_role"].includes(key))) fail("ROW_INVALID");
   }
+  if (Object.hasOwn(row.product_context ?? {}, "shopify_intent_product")
+    && (owner.provider !== "meta" || table !== "cpd_product_performance_facts"
+      || row.source_identity?.kind !== "daily" || row.source_completeness !== "complete"
+      || row.channel_type !== "ad" || row.channel_resolution !== "verified" || row.product_mapping_id !== null
+      || Object.keys(row.product_context).sort().join() !== "product_id,shopify_intent_product"
+      || row.product_context.product_id !== row.native_product_id || !readMetaIntentShopifyProduct(row))) fail("META_INTENT_PRODUCT_INVALID");
   if (table !== "pd_facts") {
     if (!["verified", "unresolved", "conflicting", "not_applicable"].includes(row.channel_resolution)
       || row.channel_resolution === "verified" && (!row.channel_type || !row.channel_id)

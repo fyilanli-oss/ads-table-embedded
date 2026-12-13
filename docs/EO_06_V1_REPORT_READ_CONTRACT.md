@@ -242,6 +242,13 @@ Aşağıdaki kontroller **bekliyor**. Aynı AdsTable Development mağazasında e
 - **Currency sütunu seçeneği.** Döviz kodu metin boyutu, tutarlar sayısal metrik olarak gönderilir. Örnek **CPC | Currency** satırı **3,00 | TRY**. Bu seçenek bir ek olay alanı kullanır. Özellikle 15 alanlı Channel Contribution tanımında alan bütçesi kontrol edilir. [Shopify olay sınırları](https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#limits)
 - **Bekleyen Development kabulü.** İlk seçim, iptal ve tekrar açılış kontrol edilir. İki gösterim seçeneği aynı sentetik tutarla denenir. Conversions ve Contributions Product ile Channel raporlarında dönüşmüş tutar, ara toplam ve kaydedip yeniden açınca görünen döviz doğrulanır. Mevcut USD kararı kabul tamamlanana kadar geçerlidir.
 
+#### Product Comparison · Kaynak ve açık metrik kapsamı
+
+- **Karar.** Shopify Analytics'teki Product Comparison kendi Product App Event tanımını kullanır ve mevcut Conversions Dataset'inden beslenir. Ürün başına bir satır gösterilir. Meta, Google Ads ve Klaviyo ayrı sütunlardır. Kullanıcının seçtiği metrik aynı üç sütunda gösterilir. Dataset'te platform boyut olarak kalır. İki dönem arasındaki değişim incelemesi Trends kapsamında değerlendirilir.
+- **İlk adaylar.** Quantity Ordered, Sales, ROAS ve CPC. ROAS ile CPC, seçilen dönemde her platformun toplam Sales, Spend ve Click değerlerinden hesaplanır. Eksik veri `—` kalır. Doğrulanmış sıfır korunur. Purchase, eksik Quantity Ordered yerine kullanılmaz.
+- **Açık karar.** Metrik listesi ve olay alanlarının yerleşimi kesinleşmedi. Add to Cart gibi ek metrikler istenirse önce Product düzeyindeki kaynak ve üç platformun kapsaması değerlendirilir. Her platform için Quantity Ordered, Sales, Spend ve Click ile Product Title toplam 13 olay alanı kullanır. Bu yerleşimde her platform için Add to Cart eklemek toplamı 16'ya çıkarır. Shopify'ın 15 alan sınırı, döviz gösterimi ve diğer gerekli ürün alanları birlikte değerlendirilmeden olay tanımı yayımlanmaz. [Shopify App Events sınırları](https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#limits)
+- **Bekleyen Development kabulü.** Metrik seçimi, ürün başına tek satır, üç platform sütununun gösterimi ve rapor kaydedilip yeniden açıldığında aynı düzenin korunması doğrulanır.
+
 ### Sağlayıcı ürün ve Cross-sell verisinin doğrulanması
 
 Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarını besleyen veride güvenilir en alt analiz seviyesi belirlenir. Reklamı yapılan ve satılan ürünün doğrulanmış Shopify ürün kimlikleri, sağlayıcının gösterdiği etkileşim, satış adedi ve satış tutarı kaynak kanıtıyla karşılaştırılır.

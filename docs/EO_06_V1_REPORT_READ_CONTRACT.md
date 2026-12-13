@@ -249,6 +249,10 @@ Aşağıdaki kontroller **bekliyor**. Aynı AdsTable Development mağazasında e
 - **Açık karar.** Metrik listesi ve olay alanlarının yerleşimi kesinleşmedi. Add to Cart gibi ek metrikler istenirse önce Product düzeyindeki kaynak ve üç platformun kapsaması değerlendirilir. Her platform için Quantity Ordered, Sales, Spend ve Click ile Product Title toplam 13 olay alanı kullanır. Bu yerleşimde her platform için Add to Cart eklemek toplamı 16'ya çıkarır. Shopify'ın 15 alan sınırı, döviz gösterimi ve diğer gerekli ürün alanları birlikte değerlendirilmeden olay tanımı yayımlanmaz. [Shopify App Events sınırları](https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#limits)
 - **Bekleyen Development kabulü.** Metrik seçimi, ürün başına tek satır, üç platform sütununun gösterimi ve rapor kaydedilip yeniden açıldığında aynı düzenin korunması doğrulanır.
 
+#### Shopify Ad Spend · Araştırma notu
+
+- [ ] Development'ta bir kampanyanın bir günlük Ad Spend tutarının Shopify'a kaydedilip kaydedilmediğini ve yerleşik pazarlama raporunda hangi kampanya satırında göründüğünü ayrı ayrı doğrula. Harcama kaydedilir ancak hedef satırda görünmezse, Shopify Net Sales ve Ad Spend'i ayrı bir Shopify Analytics raporunda birlikte sorgulamayı dene. Bu kayıt araştırma kapsamındadır. [Marketing Engagement API](https://shopify.dev/docs/api/admin-graphql/latest/mutations/marketingengagementcreate) · [ShopifyQL pazarlama harcaması](https://shopify.dev/docs/api/shopifyql/latest/schemas/marketing/marketing_engagements)
+
 ### Sağlayıcı ürün ve Cross-sell verisinin doğrulanması
 
 Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarını besleyen veride güvenilir en alt analiz seviyesi belirlenir. Reklamı yapılan ve satılan ürünün doğrulanmış Shopify ürün kimlikleri, sağlayıcının gösterdiği etkileşim, satış adedi ve satış tutarı kaynak kanıtıyla karşılaştırılır.

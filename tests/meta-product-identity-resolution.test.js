@@ -117,11 +117,18 @@ test("market mismatch and variant zero remain unresolved instead of guessed mapp
     assert.equal((await resolve(f.options)).state, "unresolved"); assert.equal(f.calls.shopify.length, 0);
   }
 });
-test("variant-only rule derives Shopify parent, preserving variant detail", async () => {
-  const f = await fixture({items: [item({retailer_id: "20"})], data: {productVariant: {...native("ProductVariant", "20"), product: native("Product", "10")}}});
+test("a report retailer ID that identifies a variant resolves to its parent without using the option SKU", async () => {
+  const parent = {...native("Product", "10"), hasOnlyDefaultVariant: false, variants: {nodes: [{sku: "LOTUS-OPTION"}]}};
+  const f = await fixture({namespace: "retailer_id", items: [item({retailer_id: "20"})],
+    data: {productVariant: {...native("ProductVariant", "20"), product: parent}}});
   f.sourceRule.format = "shopify_variant_id"; delete f.sourceRule.market;
   const result = await resolve(f.options);
-  assert.equal(result.shopify_product_id, gid("Product", "10")); assert.equal(result.shopify_variant_id, gid("ProductVariant", "20"));
+  assert.equal(result.mapping.native_product_id, "20");
+  assert.equal(result.shopify_product_id, gid("Product", "10"));
+  assert.equal(result.shopify_variant_id, gid("ProductVariant", "20"));
+  assert.equal(result.shopify_product_sku, null);
+  assert.equal(f.calls.shopify.length, 1);
+  assert.deepEqual(f.calls.shopify[0][1].variables, {variantId: gid("ProductVariant", "20")});
 });
 test("ambiguous and missing native record require no format lookup or Shopify call", async () => {
   const f = await fixture({namespace: "retailer_id", items: [item(), item({id: "1001"})]});

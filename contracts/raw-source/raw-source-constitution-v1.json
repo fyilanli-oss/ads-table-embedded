@@ -1239,7 +1239,7 @@
       "tests/meta-identity-credential-reinspection.test.js": "30ab83f3a4ee382dadad289d3977df193f003506d7c5f5ae5ea5b00d871c853d",
       "tests/meta-identity-quota-families.test.js": "71d3d149cdd22c5bb4d1e42db746ae583a4ef578384db8dd1a3af5b2c43ddd33",
       "tests/meta-pd-metrics.test.js": "12247611a9011c3932cedb6ee7f5517e7757d9a3c4f1a40654b12c293c247ab1",
-      "tests/meta-product-identity-resolution.test.js": "a0fe7b8ab751e91956e7d9f8454e6adf6d8161d28e1eb86b868ed08b58bec7e0",
+      "tests/meta-product-identity-resolution.test.js": "b8fd32ba4757c774a913e85dc1e7d0ebe7a9bb708600f4e953e678bda187ba5e",
       "tests/meta-purchase-raw-replay.test.js": "91d9e960849178ecd7c51ff0f5ef68a40d2b665779d7a2f910f79913cc94291d",
       "tests/meta-raw-datasets-permission.test.js": "9ff0e8fbc737bc938d7d54e974ef4540d3a77c4a137e0327b75137fd65aa3d09",
       "tests/meta-raw-request-permission.test.js": "bc189ba61e57d75881830feee1bcf2fb52fce74cad5d33e5317f617dad6aec9c",

@@ -42,16 +42,34 @@ test("verified Meta raw replay preserves exact product actions in the Dataset wr
   assert.throws(() => prepareDatasetWrite({owner: bundle.owner, rows: [forged], policy, now}), /DATASET_DECIMAL_INVALID/);
 });
 
+const adScope = {business_date: day, campaign_id: "c1", channel_id: "ad1", source_timezone: "UTC"};
+const adFact = {business_date: day, root_entity_id: "c1", channel_id: "ad1", source_timezone: "UTC",
+  table_name: "pd_facts", channel_type: "ad", source_completeness: "complete",
+  catalog_evidence: {basis: "meta_product_delivery", businessDate: day, usesProductCatalog: true}};
+
 test("Product Intent reads four counts and computes rates only over available denominators", async () => {
   const db = {query: async () => ({rows: [{intent: {status: "available", rows: [
-    {product_id: "fixture-square", business_date: day, counts: expected},
-    {product_id: "fixture-missing", business_date: day, counts: {purchase: "1", add_to_cart: "0"}},
+    {product_id: "fixture-square", ...adScope, counts: expected},
+    {product_id: "fixture-missing", ...adScope, counts: {purchase: "1", add_to_cart: "0"}},
   ]}}]})};
-  const {rows} = await readMetaProductIntent(db, []);
+  const {rows} = await readMetaProductIntent(db, [], [adFact]);
   assert.deepEqual(rows.map(row => [
     row.productViews, row.addToCart, row.checkout, row.purchase, row.viewToCartRate,
     row.cartToCheckoutRate, row.checkoutToPurchaseRate, row.viewToPurchaseRate,
   ]), [["7", "2", "1", "1", "0.285714", "0.5", "1", "0.142857"], [null, "0", null, "1", null, null, null, null]]);
+});
+
+test("Meta Product Intent requires unambiguous catalog evidence for the same ad and day", async () => {
+  const db = {query: async () => ({rows: [{intent: {status: "available", rows: [
+    {...adScope, product_id: "sku", counts: expected},
+  ]}}]})};
+  const negative = {...adFact, catalog_evidence: {basis: "meta_ad_configuration", businessDate: day, usesProductCatalog: false}};
+  for (const facts of [[], [negative], [adFact, negative], [negative, adFact],
+    [{...adFact, business_date: "2026-11-20"}], [{...adFact, channel_id: "another-ad"}],
+    [{...adFact, source_completeness: "partial"}]]) {
+    assert.deepEqual(await readMetaProductIntent(db, [], facts), {status: "no_data", rows: []});
+  }
+  assert.equal((await readMetaProductIntent(db, [], [adFact])).rows.length, 1);
 });
 
 test("Meta Channel Intent totals complete products and uses the native count for verified non-catalog ads", () => {

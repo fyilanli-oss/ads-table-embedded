@@ -1,16 +1,28 @@
 import {addSourceDecimals, sourceDecimal} from "../database/dataset-source-values.server.js";
 import {channelIdentity, reportRoas as reportRatio} from "./conversion-metrics.server.js";
+import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 
 const readSql = "select analytics.read_meta_product_intent_facts($1::uuid, $2::bigint, $3::bigint, $4::date, $5::date) as intent";
 
-export async function readMetaProductIntent(database, scope) {
+export async function readMetaProductIntent(database, scope, facts = []) {
   const result = await database.query(readSql, scope);
   if (result?.rows?.length !== 1) throw new Error("CONVERSIONS_RESULT_INVALID");
   const {intent} = result.rows[0];
   if (intent === null) return {status: "unavailable", rows: []};
   if (!Array.isArray(intent?.rows)) throw new Error("CONVERSIONS_RESULT_INVALID");
 
-  return {status: intent.status, rows: intent.rows.map(row => {
+  const catalogByAd = new Map();
+  for (const fact of facts) {
+    if (fact.table_name !== "pd_facts" || fact.channel_type !== "ad") continue;
+    const key = productChannelKey({businessDate: fact.business_date, campaignId: fact.root_entity_id,
+      channelId: fact.channel_id, sourceTimezone: fact.source_timezone});
+    const proof = fact.source_completeness === "complete" ? fact.catalog_evidence : null;
+    const catalog = reportCatalogUsage("meta", proof, fact.business_date) === "catalog";
+    catalogByAd.set(key, catalog && (catalogByAd.get(key) ?? true));
+  }
+
+  const rows = intent.rows.filter(row => catalogByAd.get(productChannelKey({businessDate: row.business_date,
+    campaignId: row.campaign_id, channelId: row.channel_id, sourceTimezone: row.source_timezone})) === true).map(row => {
     const productViews = sourceDecimal(row.counts.product_views);
     const addToCart = sourceDecimal(row.counts.add_to_cart);
     const checkout = sourceDecimal(row.counts.checkout);
@@ -24,7 +36,8 @@ export async function readMetaProductIntent(database, scope) {
       checkoutToPurchaseRate: reportRatio(purchase, checkout),
       viewToPurchaseRate: reportRatio(purchase, productViews),
     };
-  })};
+  });
+  return {status: !rows.length && intent.status === "available" ? "no_data" : intent.status, rows};
 }
 
 const intentMetrics = ["productViews", "addToCart", "checkout", "purchase"];

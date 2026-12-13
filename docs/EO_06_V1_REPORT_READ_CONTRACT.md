@@ -249,6 +249,10 @@ Dataset katalog kanıtını satırın kaynak sayfasına ve özgün rapor günün
 
 Katalogsuzluk okuması sentetik yanıtlarla denenir ve normal refresh akışında kapalıdır. Meta'da basit video veya bağlantı reklamının ayarları aynı hesaba, kampanyaya ve reklam setine ait olmalı, tarih kontrollerini geçmeli, katalog referansı içermemeli ve ürün uzantısı açıkça kapalı olmalıdır. Google Search'te kampanya ve gün için `ad_using_product_data=false` satırının gösterimleri reklam satırlarının toplamını karşılamalıdır. Gerçek reklam kanıtları EO-06-E’de toplanır ve EO-07-F’de kabul edilir. Shopify App Events tanımı, Sales-only satırında adet, katkı tutarı ve rol alanlarının gönderilmemesine izin vermelidir. Mevcut yayımlanmış tanımın uyumu Development'ta ayrıca doğrulanır.
 
+### 13 Aralık 2026 · Product Intent katalog koşulu
+
+Meta Product Intent aynı gün, kampanya ve reklam için tamamlanmış Dataset katalog kanıtı ister. Google Product Intent yalnız tamamlanmış, o güne ait olumlu katalog kanıtı taşıyan Shopping veya PMax ürün satırlarını gösterir. Aynı kampanya ve gün için açık katalog dışı kanıtı varsa Product Intent satırı elenir. Google’ın mevcut Channel Intent projeksiyonu ayrı tutulur. Shopify gönderimi, yeni migration ve canlı ortam işlemi bu değişikliğin kapsamında yer almaz.
+
 ### 13 Aralık 2026 · Klaviyo Product Intent satın alma sayısı
 
 Campaign ve Flow için mevcut Ordered Product olayları, aynı Dataset günü ve doğrulanmış mesaj + sipariş + ürün kapsamında bir kez sayılır. Kararlı olay sırasından yalnız bir satır katkı verir. Aynı ürün ve mesaj grubunda sipariş kimliği eksikse veya kaynak kısmi ise Purchases gözlemi üretilmez. OrderId sadece kaynak projeksiyonu sırasında kullanılır. Dataset ve Shopify olay taslağı yalnız sayıyı taşır. Tarihsel Dataset satırları sayım kanıtı gelene kadar Purchases açısından boş kalır. Quantity Ordered, Channel Intent ve diğer sağlayıcıların sorgu alanları korunur.

@@ -26,6 +26,20 @@ function nativeAttributions(event, included) {
     return out;
   });
 }
+function annotateProductPurchases(groups) {
+  for (const events of groups.values()) {
+    if (events.some(({row, orderId}) => !orderId || row.source_completeness !== "complete")) continue;
+    const firstByOrder = new Map();
+    for (const {row, orderId} of events) {
+      const first = firstByOrder.get(orderId);
+      if (!first || row.provider_event_id < first.provider_event_id) firstByOrder.set(orderId, row);
+    }
+    for (const {row, orderId} of events) {
+      row.native_sales_metrics.klaviyo_purchase_event_count = firstByOrder.get(orderId) === row ? "1" : "0";
+    }
+  }
+}
+
 export function projectStoredKlaviyoDataset(bundle) {
   validateStoredProjectionScope(bundle); if (bundle.owner.provider !== "klaviyo") fail("PROVIDER_MISMATCH");
   const config = bundle.datasets.find(d => d.dataset === "configuration"), pd = bundle.datasets.find(d => d.dataset === "account_performance"), sales = bundle.datasets.find(d => d.dataset === "product_performance");
@@ -91,6 +105,7 @@ export function projectStoredKlaviyoDataset(bundle) {
   if (ordered.length > 1) fail("METRIC_CONTEXT_INVALID");
   if (!ordered.length) holds.push({reason: "klaviyo_ordered_product_unavailable"});
   else {
+    const purchases = new Map();
     let observed = false;
     const timeframe = klaviyoBusinessDayTimeframe({businessDate: bundle.scope.window.from, timeZone: sales.source.timezone});
     for (const page of sales.pages) {
@@ -119,9 +134,20 @@ export function projectStoredKlaviyoDataset(bundle) {
         if (resolved.channel_id) Object.assign(r, {channel_type: resolved.channel_type, channel_id: resolved.channel_id, channel_resolution: "verified",
           root_entity_type: resolved.source, root_entity_id: resolved.source_entity_id, parent_entity_type: resolved.source, parent_entity_id: resolved.source_entity_id});
         setStoredMetric(r, "sales_quantity", quantity); setStoredMetric(r, "sales_value", value); rows.push({table: "cpd_product_sales_facts", row: r});
+        if (productId && r.channel_resolution === "verified") {
+          const order = event.provider_order_properties.OrderId.value;
+          const orderId = typeof order === "string" ? order : order?.jsonNumber;
+          const validOrder = typeof orderId === "string" && orderId.length > 0 && orderId.length <= 256
+            && orderId.trim() === orderId && !/[\x00-\x1f]/.test(orderId);
+          const key = canonicalSourceJson([r.business_date, r.root_entity_type, r.root_entity_id,
+            r.channel_type, r.channel_id, productId]);
+          if (!purchases.has(key)) purchases.set(key, []);
+          purchases.get(key).push({row: r, orderId: validOrder ? orderId : null});
+        }
       }
     }
     if (!observed) fail("FAMILY_MISSING");
+    annotateProductPurchases(purchases);
   }
   return finalizeStoredProjection(bundle, {rows, holds, auxiliary: ["klaviyo_account", "klaviyo_metrics"], estimatedSpendAllocated: false});
 }

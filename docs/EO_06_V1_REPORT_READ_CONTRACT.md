@@ -252,3 +252,9 @@ Katalogsuzluk okuması sentetik yanıtlarla denenir ve normal refresh akışınd
 ### 13 Aralık 2026 · Product Intent katalog koşulu
 
 Meta Product Intent aynı gün, kampanya ve reklam için tamamlanmış Dataset katalog kanıtı ister. Google Product Intent yalnız tamamlanmış, o güne ait olumlu katalog kanıtı taşıyan Shopping veya PMax ürün satırlarını gösterir. Aynı kampanya ve gün için açık katalog dışı kanıtı varsa Product Intent satırı elenir. Google’ın mevcut Channel Intent projeksiyonu ayrı tutulur. Shopify gönderimi, yeni migration ve canlı ortam işlemi bu değişikliğin kapsamında yer almaz.
+
+### 13 Aralık 2026 · Klaviyo Product Intent satın alma sayısı
+
+Campaign ve Flow için mevcut Ordered Product olayları, aynı Dataset günü ve doğrulanmış mesaj + sipariş + ürün kapsamında bir kez sayılır. Kararlı olay sırasından yalnız bir satır katkı verir. Aynı ürün ve mesaj grubunda sipariş kimliği eksikse veya kaynak kısmi ise Purchases gözlemi üretilmez. OrderId sadece kaynak projeksiyonu sırasında kullanılır. Dataset ve Shopify olay taslağı yalnız sayıyı taşır. Tarihsel Dataset satırları sayım kanıtı gelene kadar Purchases açısından boş kalır. Quantity Ordered, Channel Intent ve diğer sağlayıcıların sorgu alanları korunur.
+
+Yerel SQL `20261213093708_eo07a_klaviyo_product_purchases.sql` mevcut mağaza kapsamlı rapor fonksiyonunda sayıyı açar. İzole PostgreSQL provasında tarihsel boş satır, üç birim ve bir satın alma, geçersiz değer ve sağlayıcının reddi ve anonim erişimin engellenmesi doğrulandı. Canlı migration ve Shopify gönderimi yapılmadı. 13 Aralık 2026 resmî kaynakları. [Klaviyo Shopify verileri](https://help.klaviyo.com/hc/en-us/articles/115005080447) · [Supabase migration](https://supabase.com/docs/guides/deployment/database-migrations)

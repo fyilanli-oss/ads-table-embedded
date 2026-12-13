@@ -6,6 +6,7 @@ import {oauthPermissionScopes} from "../app/lib/oauth/oauth-permission-profile.s
 
 const gid = (type, value) => `gid://shopify/${type}/${value}`;
 const native = (type, value) => ({id: gid(type, value), legacyResourceId: value});
+const defaultProduct = {...native("Product", "10"), hasOnlyDefaultVariant: true, variants: {nodes: [{sku: "LOTUS-DEFAULT"}]}};
 const scope = {workspace_id: "11111111-1111-4111-8111-111111111111", installation_id: "12", installation_generation: 2,
   provider_connection_id: "22222222-2222-4222-8222-222222222222", platform: "meta", platform_account_id: "act_123"};
 const shop = {authority: "shopify_admin_verified", shopId: gid("Shop", "1"), myshopifyDomain: "sample.myshopify.com"};
@@ -26,7 +27,7 @@ async function fixture({items = [item()], namespace = "catalog_product_id", data
     reportContext: {...reportShape, source_reference: "synthetic-report-source"},
     context: {shop: structuredClone(shop), installation: structuredClone(installation), admin: {graphql: async (...args) => {
       calls.shopify.push(args); return new Response(JSON.stringify({data: {shop: {id: shop.shopId, myshopifyDomain: shop.myshopifyDomain},
-        ...(data ?? {product: native("Product", "10"), productVariant: {...native("ProductVariant", "20"), sku: "LOTUS-020", product: native("Product", "10")}})}}));
+        ...(data ?? {product: defaultProduct, productVariant: {...native("ProductVariant", "20"), sku: "IGNORED-VARIANT", product: defaultProduct}})}}));
     }}},
     loadReportIdentityRule: async request => {calls.report++; assert.ok(Object.isFrozen(request.report_context)); return structuredClone(reportRule);},
     loadSourceRule: async request => {calls.source++; assert.ok(Object.isFrozen(request.product_context)); return structuredClone(sourceRule);}};
@@ -38,8 +39,8 @@ test("report namespace and retailer format require independent proofs before sam
   assert.equal(f.calls.report, 1); assert.equal(f.calls.source, 1); assert.equal(f.calls.shopify.length, 1);
   assert.equal(result.state, "candidate_verified_source_and_shop");
   assert.equal(result.shopify_product_id, gid("Product", "10")); assert.equal(result.shopify_variant_id, gid("ProductVariant", "20"));
-  assert.equal(result.shopify_variant_sku, "LOTUS-020");
-  assert.match(f.calls.shopify[0][0], /productVariant[^\n]+\bsku\b/);
+  assert.equal(result.shopify_product_sku, "LOTUS-DEFAULT");
+  assert.match(f.calls.shopify[0][0], /productVariant[^\n]+product \{ id legacyResourceId hasOnlyDefaultVariant/);
   assert.equal(result.mapping.native_product_id, "1000"); assert.equal(result.mapping.mapping_evidence.source_id_field, "retailer_id");
   assert.equal(result.mapping.product_context.identity_namespace, "catalog_product_id");
   assert.equal(result.mapping.mapping_evidence.report_identity_rule.source_reference, "synthetic-namespace-proof");
@@ -53,7 +54,7 @@ test("missing SKU remains null without changing the product match", async () => 
     productVariant: {...native("ProductVariant", "20"), product: native("Product", "10")}}});
   const result = await resolve(f.options);
   assert.equal(result.shopify_variant_id, gid("ProductVariant", "20"));
-  assert.equal(result.shopify_variant_sku, null);
+  assert.equal(result.shopify_product_sku, null);
 });
 test("retailer namespace can be explicitly proved; no inference from numeric or prefix shape", async () => {
   const f = await fixture({namespace: "retailer_id"}), result = await resolve(f.options);

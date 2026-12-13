@@ -1425,7 +1425,7 @@
       "app/lib/providers/meta-identity-collection.server.js": "e5702d454eb27d8ca5adc85431bcc6cffa28526f4f11d0a37d47c49f38371958",
       "app/lib/providers/meta-probe-button.d.ts": "eb64c6bf8728bb6ee9a2c0fc651b5d47b7cfb91fea19f5bec284a3c658c606be",
       "app/lib/providers/meta-probe-button.js": "3c84c056232bdc9f1ebc7aa6fc3d26ddd2a75080833a0d85ea8c7c41bd109c16",
-      "app/lib/providers/meta-product-identity-resolution.server.js": "809a8daa4e8b80c133324d9ed1f3e55875eb75ed220a8c646ac8d51889f4781b",
+      "app/lib/providers/meta-product-identity-resolution.server.js": "9fceb38d8e7b902e329bae5eaf02d410a071feb1835ac1173c6d60f6b17b80ac",
       "app/lib/providers/meta-raw-projection.server.js": "d8f9687df63389424036dfa021536807b9012d2b2596236daead06154b0caa75",
       "app/lib/providers/meta-report-candidates.server.js": "21470d23dd5e84b7c6384de6541a421da877ac3a4d5b6c13af191025253f25e2",
       "app/lib/providers/meta-reporting-authority.server.d.ts": "a54ef94982c91d49e4a9b2efdc3b71eb8258f6522ed0bf41ad2080ff4e3a272e",
@@ -1553,7 +1553,7 @@
       "app/lib/shopify/privacy-lifecycle.server.js": "d3d36c37b76d004c1310cd8007f97f7af56e4caec29f362d057384bbeeed73a0",
       "app/lib/shopify/privacy-webhook.server.d.ts": "49587569d9acf4682d9a65639960720ed366ce31b460d2c9d12f78005a6e4d1c",
       "app/lib/shopify/privacy-webhook.server.js": "cd9c531a832f25f569355ef5e3959e3494e21edae5d46af27b2533d082b310e8",
-      "app/lib/shopify/product-identity-verification.server.js": "bb4a44147e58e77f8d7d045161cefb055f84a8d45e3d64367817542f872a6536",
+      "app/lib/shopify/product-identity-verification.server.js": "3ecc4d47b78bf63e96406e3b7b97ba8f839f2c7fbc70e5d1283bdf9004684498",
       "app/lib/shopify/product-permission-status.server.d.ts": "3aeaaf989e8ced24c068c9e4fb3776e4b9b0f72f07a6aedcabeb6f2c21951fd9",
       "app/lib/shopify/product-permission-status.server.js": "0a7d822aed42cd613dbd2648c16cf5a4048594e50c4fb1d814d694130bdd3a43",
       "app/lib/shopify/progressive-permissions.server.d.ts": "82a044b2c1c756ccb6824d698d3ef5b801bbb6344f7ba7f56115d405b30485be",
@@ -6993,13 +6993,13 @@
       ]
     },
     {
-      "id": "eo07a-shopify-variant-sku-read-2026-12-13",
+      "id": "eo07a-shopify-parent-product-sku-read-2026-12-13",
       "date": "2026-12-13",
       "owner_approval": {
         "explicit": true,
-        "source": "On 13 December 2026 the owner explicitly approved adding SKU to the existing Shopify variant read, using only verified SKU for Meta Intent and testing Google and Klaviyo locally. Shopify delivery, publication and merge were excluded."
+        "source": "On 13 December 2026 the owner approved replacing the draft variant SKU with the verified parent product SKU rule, retaining the default variant SKU only for a product with no options, using an explicit parent SKU field only if its definition is known, and testing Meta, Google and Klaviyo locally. Shopify delivery, publication and merge remain outside the scope."
       },
-      "rationale": "Read optional SKU alongside the Shopify variant and parent. Expose SKU only for a verified variant in the same Shopify response. The Meta identity result retains the candidate-only boundary. Connecting that result to the Dataset and Intent reports requires an accepted report-row link, which is not established by this revision.",
+      "rationale": "A Shopify Product ID or verified ProductVariant ID resolves to the same parent Product. Read its default variant SKU in the existing query only when the parent reports that it has only the default variant. No explicit parent SKU field has been identified. Leave missing, conflicting and option-level SKU observations blank. The Meta identity result remains a candidate until a trusted report-row link is available to Dataset.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -7009,8 +7009,8 @@
         "merge": false
       },
       "tests": [
-        "Single read for variant, parent and SKU; missing, blank, malformed and conflicting variant observations",
-        "Meta identity, Google and Klaviyo Intent and shared verification regressions"
+        "Direct and variant-to-parent lookups return the same default SKU in one request. Options, missing SKU and mismatched observations leave the SKU blank.",
+        "Meta identity, Google and Klaviyo Intent and shared verification and quota regressions."
       ],
       "acceptance_required": [
         "required_CI",
@@ -7020,6 +7020,7 @@
       ],
       "official_checked_at": "2026-12-13",
       "official_sources": [
+        "https://shopify.dev/docs/api/admin-graphql/latest/objects/Product#field-Product.fields.hasOnlyDefaultVariant",
         "https://shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant#field-ProductVariant.fields.sku"
       ],
       "changed_paths": [

@@ -41,14 +41,23 @@ function identity(value, type, expected = null) {
   return actual;
 }
 
+const productFields = "id legacyResourceId hasOnlyDefaultVariant variants(first: 1) { nodes { sku } }";
+
+function defaultVariantSku(product) {
+  const variants = product?.variants?.nodes;
+  if (product?.hasOnlyDefaultVariant !== true || !Array.isArray(variants) || variants.length !== 1) return null;
+  const sku = variants[0]?.sku;
+  return typeof sku === "string" && sku.trim() ? sku : null;
+}
+
 // Fixed existing read shapes shared with the inactive HTTP quota classifier.
 export const SHOPIFY_PRODUCT_CANDIDATE_QUERIES = Object.freeze(Object.fromEntries([
   ["identity_product",true,false],["identity_variant",false,true],["identity_product_variant",true,true],
 ].map(([family,productRequested,variant])=>[family,`#graphql
     query AdsTableVerifyProductCandidate(${productRequested ? "$productId: ID!" : "$variantId: ID!"}${productRequested && variant ? ", $variantId: ID!" : ""}) {
       shop { id myshopifyDomain }
-      ${productRequested ? "product(id: $productId) { id legacyResourceId }" : ""}
-      ${variant ? "productVariant(id: $variantId) { id legacyResourceId sku product { id legacyResourceId } }" : ""}
+      ${productRequested ? "product(id: $productId) { " + productFields + " }" : ""}
+      ${variant ? "productVariant(id: $variantId) { id legacyResourceId product { " + productFields + " } }" : ""}
     }`])));
 
 // Same-shop existence and parent verification only. This does not prove a provider mapping.
@@ -91,13 +100,16 @@ export async function verifyShopifyProductCandidate({admin, shop, installation,
     parent = identity(data.productVariant.product, "Product");
     if (product === null) product = parent;
   }
-  const sku = data.productVariant?.sku;
+  const directSku = productRequested ? defaultVariantSku(data.product) : null;
+  const parentSku = parent ? defaultVariantSku(data.productVariant.product) : null;
+  // When both paths returned a product, disagreeing observations do not prove a SKU.
+  const productSku = productRequested && variant && directSku !== parentSku ? null : directSku ?? parentSku;
   const result = (state, reason) => {
     const value = freeze({version: "1.0.0", state, reason,
     scope: {workspace_id: installation.workspaceId, installation_generation: installation.installGeneration,
       shop_id: shop.shopId, shop_domain: domain},
     candidate: {product_id: product?.gid ?? null, variant_id: variant?.gid ?? null},
-    variant_sku: state === "candidate_verified_in_shop" && parent && typeof sku === "string" && sku.trim() ? sku : null,
+    product_sku: state === "candidate_verified_in_shop" ? productSku : null,
     evidence: {product: productRequested && data.product !== null ? {id: data.product.id, legacyResourceId: data.product.legacyResourceId} : null,
       variant: variant && data.productVariant !== null ? {id: data.productVariant.id,
         legacyResourceId: data.productVariant.legacyResourceId,

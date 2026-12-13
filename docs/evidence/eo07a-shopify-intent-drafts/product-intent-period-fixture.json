@@ -1,0 +1,341 @@
+{
+  "title": "Product Intent · 10–13 December 2026 synthetic proof",
+  "dates": [
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13"
+  ],
+  "dailyMetricOrder": [
+    "product_views",
+    "add_to_cart",
+    "checkout",
+    "purchases"
+  ],
+  "products": [
+    {
+      "product": "Gold Earring",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Earrings",
+      "days": [
+        [25, 3, 2, 1],
+        [25, 3, 1, 1],
+        [26, 4, 2, 1],
+        [24, 2, 1, 0]
+      ]
+    },
+    {
+      "product": "Silver Earring",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Earrings",
+      "days": [
+        [49, 7, 3, 1],
+        [50, 7, 4, 2],
+        [50, 7, 3, 1],
+        [51, 9, 5, 2]
+      ]
+    },
+    {
+      "product": "Gold Necklace",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Necklaces",
+      "days": [
+        [20, 2, 1, 0],
+        [21, 3, 2, 1],
+        [20, 2, 1, 1],
+        [19, 1, 0, 0]
+      ]
+    },
+    {
+      "product": "Silver Necklace",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Necklaces",
+      "days": [
+        [10, 1, 0, 0],
+        [10, 1, 0, 0],
+        [10, 1, 0, 0],
+        [10, 1, 0, 0]
+      ]
+    },
+    {
+      "product": "Gold Bracelet",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Bracelets",
+      "days": [
+        [26, 3, 2, 1],
+        [25, 2, 0, 0],
+        [24, 2, 1, 0],
+        [25, 3, 2, 1]
+      ]
+    },
+    {
+      "product": "Silver Bracelet",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Bracelets",
+      "days": [
+        [20, 4, 2, 1],
+        [20, 4, 2, 1],
+        [20, 4, 2, 1],
+        [20, 4, 2, 1]
+      ]
+    },
+    {
+      "product": "Gold Ring",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Rings",
+      "days": [
+        [12, 2, 1, 0],
+        [12, 2, 1, 0],
+        [12, 2, 1, 0],
+        [14, 4, 2, 1]
+      ]
+    },
+    {
+      "product": "Silver Ring",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Rings",
+      "days": [
+        [25, 5, 2, 1],
+        [26, 6, 3, 1],
+        [24, 4, 2, 0],
+        [25, 5, 3, 1]
+      ]
+    },
+    {
+      "product": "Gold Earring",
+      "platform": "Google Ads",
+      "campaign": "Google Jewelry Campaign",
+      "channel": "Google.Earrings",
+      "days": [
+        [21, 3, 2, 1],
+        [20, 2, 1, 0],
+        [19, 1, 0, 0],
+        [20, 2, 1, 1]
+      ]
+    },
+    {
+      "product": "Silver Earring",
+      "platform": "Google Ads",
+      "campaign": "Google Jewelry Campaign",
+      "channel": "Google.Earrings",
+      "days": [
+        [25, 5, 2, 1],
+        [26, 6, 3, 1],
+        [25, 5, 3, 1],
+        [24, 4, 2, 1]
+      ]
+    },
+    {
+      "product": "Gold Necklace",
+      "platform": "Google Ads",
+      "campaign": "Google Jewelry Campaign",
+      "channel": "Google.Necklaces",
+      "days": [
+        [14, 0, 0, 0],
+        [16, 2, 1, 1],
+        [15, 2, 1, 0],
+        [15, 2, 1, 0]
+      ]
+    },
+    {
+      "product": "Silver Necklace",
+      "platform": "Google Ads",
+      "campaign": "Google Jewelry Campaign",
+      "channel": "Google.Necklaces",
+      "days": [
+        [20, 2, 1, 0],
+        [20, 2, 1, 0],
+        [20, 2, 1, 0],
+        [20, 2, 1, 0]
+      ]
+    },
+    {
+      "product": "Gold Bracelet",
+      "platform": "Google Ads",
+      "campaign": "Google Jewelry Campaign",
+      "channel": "Google.Bracelets",
+      "days": [
+        [25, 3, 2, 1],
+        [24, 2, 1, 0],
+        [26, 3, 2, 1],
+        [25, 2, 0, 0]
+      ]
+    },
+    {
+      "product": "Silver Bracelet",
+      "platform": "Google Ads",
+      "campaign": "Google Jewelry Campaign",
+      "channel": "Google.Bracelets",
+      "days": [
+        [30, 3, 1, 1],
+        [31, 4, 2, 1],
+        [29, 2, 1, 0],
+        [30, 3, 2, 1]
+      ]
+    },
+    {
+      "product": "Gold Ring",
+      "platform": "Google Ads",
+      "campaign": "Google Jewelry Campaign",
+      "channel": "Google.Rings",
+      "days": [
+        [9, 0, 0, 0],
+        [10, 1, 0, 0],
+        [11, 2, 1, 0],
+        [10, 1, 1, 1]
+      ]
+    },
+    {
+      "product": "Silver Ring",
+      "platform": "Google Ads",
+      "campaign": "Google Jewelry Campaign",
+      "channel": "Google.Rings",
+      "days": [
+        [20, 2, 1, 0],
+        [20, 2, 1, 1],
+        [19, 1, 0, 0],
+        [21, 3, 2, 1]
+      ]
+    },
+    {
+      "product": "Gold Zirconia Earring",
+      "platform": "Klaviyo",
+      "campaign": "Klaviyo New Product Campaign",
+      "channel": "Klaviyo.New Product",
+      "days": [
+        [16, 4, 2, 1],
+        [15, 3, 2, 1],
+        [14, 2, 1, 0],
+        [15, 3, 1, 1]
+      ]
+    },
+    {
+      "product": "Silver Zirconia Earring",
+      "platform": "Klaviyo",
+      "campaign": "Klaviyo New Product Campaign",
+      "channel": "Klaviyo.New Product",
+      "days": [
+        [25, 5, 2, 1],
+        [27, 7, 4, 2],
+        [24, 4, 2, 1],
+        [24, 4, 2, 1]
+      ]
+    },
+    {
+      "product": "Silver Earring",
+      "platform": "Klaviyo",
+      "campaign": "Klaviyo Abandoned Flow",
+      "channel": "Klaviyo.Abandoned Flow",
+      "days": [
+        [10, 2, 1, 0],
+        [9, 1, 0, 0],
+        [11, 3, 2, 1],
+        [10, 2, 1, 0]
+      ]
+    }
+  ],
+  "salesWithoutProductIntent": [
+    {
+      "product": "Brass Bracelet",
+      "platform": "Google Ads",
+      "campaign": "Google Jewelry Campaign",
+      "channel": "Google.Bracelets",
+      "date": "2026-12-10"
+    },
+    {
+      "product": "Brass Necklace",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Necklaces",
+      "date": "2026-12-11"
+    },
+    {
+      "product": "Brass Earring",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Earrings",
+      "date": "2026-12-12"
+    },
+    {
+      "product": "Gold Zirconia Earring",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Earrings",
+      "date": "2026-12-12"
+    },
+    {
+      "product": "Brass Ring",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Rings",
+      "date": "2026-12-13"
+    }
+  ],
+  "cataloglessCampaigns": [
+    {
+      "platform": "Meta",
+      "campaign": "Meta New Product Campaign - Carousel"
+    },
+    {
+      "platform": "Google Ads",
+      "campaign": "Google New Product Campaign",
+      "channel": "Google Keywords.New Product"
+    }
+  ],
+  "expected": {
+    "groupedRows": 19,
+    "metricTotal": [
+      1610,
+      226,
+      111,
+      45
+    ],
+    "dailyTotals": [
+      [
+        402,
+        56,
+        27,
+        11
+      ],
+      [
+        407,
+        60,
+        29,
+        13
+      ],
+      [
+        399,
+        53,
+        26,
+        8
+      ],
+      [
+        402,
+        57,
+        29,
+        13
+      ]
+    ],
+    "summaryRates": [
+      "14.04",
+      "49.12",
+      "40.54",
+      "2.80"
+    ],
+    "emptyRate": {
+      "product": "Silver Necklace",
+      "platform": "Meta",
+      "campaign": "Meta Jewelry Campaign",
+      "channel": "Meta.Necklaces",
+      "metric": "Checkout-to-Purchase Rate"
+    }
+  }
+}

@@ -35,3 +35,22 @@ Shopify belgeleri 12 Aralık 2026’da kontrol edildi. Yerel testlerde ortak men
 Canlı ekranda Reports ve Settings kartları tek sütunda genişledi. Ürün sahibi yalnız kart diziliminin düzeltilmesini onayladı. Polaris belgelerindeki basit sütun dizilimi kullanılır. İçerik alanı 720 px’i geçince iki eşit sütun, dar alanda tek sütun beklenir. Üst çubuk, `/settings` adresi, geri oku, kart içerikleri ve yetkilendirme akışı önceki tanımlarını korur. Yerelde kullanılan Polaris sürümüyle kart konumları ölçülür. Shopify Admin masaüstü ve 320 px doğrulaması ayrı kabul adımıdır. Belgeler 12 Aralık 2026’da kontrol edildi. [Polaris Grid](https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/grid) · [Yerleşim rehberi](https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/layout)
 
 Tarayıcı ölçümü 12 Aralık 2026’da uygulamanın kullandığı Shopify CDN Polaris 2.0 betiğiyle, kimlik doğrulaması gerektirmeyen yerel kart örneğinde yapıldı. 1280 px’de canlı sürüm kuralı her iki grupta bir sütun verdi. Düzeltilen kural Reports için 2 sütun ve 1 satır, Settings için 2 sütun ve 2 satır verdi. 320 px’de Reports 2 ve Settings 4 kartı tek sütunda gösterdi. 77 ilgili yerel test, typecheck, build ve iki anayasa kontrolü geçti. Shopify Admin ekran kabulü açıktır.
+
+## 13 Aralık · Product Intent raporunu açma
+
+13 Aralık 2026. Reports → Product → Intent satırındaki Page Add ikonu, açık mağazanın Shopify Analytics Yeni keşif sayfasına Product Intent sorgusunu taşır. Raporun kayıt adı **Product level intent**. Bu adı Shopify'ın Kaydet ekranında mağaza kullanıcısı girer.
+
+| Durum | Ekran ve davranış |
+|---|---|
+| Başlangıç | Reports → Product → Intent. Erişilebilir ikon adı **Open Product level intent in Shopify Analytics**. |
+| Açılış ve başarı | Shopify Analytics sorguyu yükler. İç içe düzen Product → Platform → Campaign → Channel, son sütun **View-to-Purchase Rate**. İlk dönem son yedi tamamlanmış gün. Kampanya veya sağlayıcı filtresi eklenmez. |
+| Boş, hata veya erişim eksik | Shopify Analytics kendi durumunu ve metnini gösterir. AdsTable ek istek veya yeniden yetkilendirme akışı başlatmaz. |
+| Vazgeçme | Shopify Analytics'ten geri dönüş. Kaydet'e basılmadığında rapor oluşmaz. |
+
+Reports'un mevcut kart ve satır yapısı masaüstü ve 320 px mobil için geçerlidir. Sadece Product Intent için Polaris 2.0 s-button üzerinde icon=page-add, variant=tertiary, href ve target=_top kullanılır. Shopify App Bridge'in shopify://admin yolu etkin mağazayı seçer. Yeni keşif hedefindeki ql anahtarı Shopify'ın kendi View in admin bağlantısında kullanılır. Sorguda WHERE, HAVING, Compare veya gün kırılımı bulunmaz. Shopify keşfine uygulanan filtre gönderilmez. Ürün kapsamı rapora gönderilen olaylardan gelir.
+
+Sunucu oturumu, OAuth, kaynak okuma, Dataset, olay gönderimi, diğer rapor ikonları, yayın ve merge kapsam dışındadır. Yeni izin gerekmez. Shopify, mağaza kullanıcısının mevcut rapor erişimini uygular.
+
+Yerelde yedi rapor satırından sadece Product Intent'in hedefi açılır ve ql içeriği doğrulanır. Native kabulde masaüstü ve en az 320 px mobilde tıklama, klavye, doğru mağaza, yükleme, boş/hata, iç içe tablo, ara toplamlar, hazır filtre alanı ve vazgeçme kontrol edilir. Kaydetme ve görsel kabul ürün sahibine aittir.
+
+13 Aralık 2026 kaynak kontrolü. [Polaris Button](https://shopify.dev/docs/api/app-home/latest/web-components/actions/button), [App Bridge Navigation](https://shopify.dev/docs/api/app-home/latest/apis/user-interface-and-interactions/navigation-api), [ShopifyQL HAVING ve View in admin](https://shopify.dev/docs/api/shopifyql/latest/syntax/having), [Shopify Analytics Kaydet](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/custom-reports/create-custom-explorations).

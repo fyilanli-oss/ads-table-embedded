@@ -5,7 +5,7 @@ import {reportTemplates} from "../app/lib/reporting/shopify-report-templates.js"
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("the Reports view has the approved Product and Channel rows without report targets", () => {
+test("the Reports view has the approved Product and Channel rows with only Product Intent enabled", () => {
   const settings = read("../app/routes/_admin.settings.tsx");
   const home = read("../app/routes/_admin._index.tsx");
   const navigation = read("../app/components/adstable-navigation.tsx");
@@ -17,7 +17,9 @@ test("the Reports view has the approved Product and Channel rows without report 
   assert.match(home, /reportCards\.map/);
   assert.match(home, /<s-text>\{report\}<\/s-text>/);
   assert.match(home, /<s-button icon="page-add"[^>]+disabled/);
-  assert.doesNotMatch(home, /href=|shopify:\/\/|reportTemplates/);
+  assert.match(home, /title === "Product" && report === "Intent" \?\s*\([\s\S]*?href=\{productIntentHref\}\s+target="_top"[\s\S]*?\)\s*:\s*\(\s*<s-button icon="page-add"[^>]+disabled/);
+  assert.equal([...home.matchAll(/href=/g)].length, 1);
+  assert.doesNotMatch(home, /reportTemplates/);
   assert.deepEqual([...navigation.matchAll(/name: "(\w+)"/g)].map(([, name]) => name), ["Home", "Reports", "Settings", "Help"]);
   assert.match(navigation, /<s-button-group slot="secondary-actions"/);
   assert.match(home, /<s-page heading=\{section\} inlineSize="large">\s*<AdsTableNavigation/);
@@ -28,6 +30,24 @@ test("the Reports view has the approved Product and Channel rows without report 
   assert.deepEqual([...settings.matchAll(/<s-section heading="([^"]+)"/g)].map(([, heading]) => heading), ["Shopify", "Meta", "Google Ads", "Klaviyo"]);
   assert.match(navigation, /replace: active === "Settings" \|\| name === "Settings"/);
   assert.match(navigation, /aria-current=\{active === name \? "page" : undefined\}/);
+});
+
+test("Product Intent opens the current shop native exploration with the agreed query", () => {
+  const home = read("../app/routes/_admin._index.tsx");
+  assert.match(home, /const productIntentTitle = "Product level intent"/);
+  const constants = home.slice(home.indexOf("const productIntentQuery"), home.indexOf("const reportCards"));
+  const url = new URL(Function(constants + "return productIntentHref")());
+  assert.equal(url.protocol, "shopify:");
+  assert.equal(url.hostname, "admin");
+  assert.equal(url.pathname, "/analytics/reports/explore");
+  assert.deepEqual([...url.searchParams.keys()], ["ql"]);
+  const query = url.searchParams.get("ql");
+  const proof = read("../docs/evidence/eo07a-shopify-intent-drafts/product-intent-period.shopifyql").replace(/\r\n/g, "\n").trim();
+  const dimensions = query.match(/^GROUP BY (.+)$/m)[1].split(", ").map(field => field.split(".").at(-1));
+  assert.deepEqual(dimensions, ["product", "platform", "campaign", "channel"]);
+  assert.doesNotMatch(query, /\b(?:WHERE|HAVING|TIMESERIES|COMPARE|CVR)\b/);
+  assert.match(query, /SINCE -7d\nUNTIL yesterday/);
+  assert.equal(query, proof.replace("SINCE 2026-12-10\nUNTIL 2026-12-13", "SINCE -7d\nUNTIL yesterday"));
 });
 
 test("the two base Shopify templates remain available for the later report-link work", () => {

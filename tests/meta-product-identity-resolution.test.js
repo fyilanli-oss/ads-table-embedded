@@ -26,7 +26,7 @@ async function fixture({items = [item()], namespace = "catalog_product_id", data
     reportContext: {...reportShape, source_reference: "synthetic-report-source"},
     context: {shop: structuredClone(shop), installation: structuredClone(installation), admin: {graphql: async (...args) => {
       calls.shopify.push(args); return new Response(JSON.stringify({data: {shop: {id: shop.shopId, myshopifyDomain: shop.myshopifyDomain},
-        ...(data ?? {product: native("Product", "10"), productVariant: {...native("ProductVariant", "20"), product: native("Product", "10")}})}}));
+        ...(data ?? {product: native("Product", "10"), productVariant: {...native("ProductVariant", "20"), sku: "LOTUS-020", product: native("Product", "10")}})}}));
     }}},
     loadReportIdentityRule: async request => {calls.report++; assert.ok(Object.isFrozen(request.report_context)); return structuredClone(reportRule);},
     loadSourceRule: async request => {calls.source++; assert.ok(Object.isFrozen(request.product_context)); return structuredClone(sourceRule);}};
@@ -38,6 +38,8 @@ test("report namespace and retailer format require independent proofs before sam
   assert.equal(f.calls.report, 1); assert.equal(f.calls.source, 1); assert.equal(f.calls.shopify.length, 1);
   assert.equal(result.state, "candidate_verified_source_and_shop");
   assert.equal(result.shopify_product_id, gid("Product", "10")); assert.equal(result.shopify_variant_id, gid("ProductVariant", "20"));
+  assert.equal(result.shopify_variant_sku, "LOTUS-020");
+  assert.match(f.calls.shopify[0][0], /productVariant[^\n]+\bsku\b/);
   assert.equal(result.mapping.native_product_id, "1000"); assert.equal(result.mapping.mapping_evidence.source_id_field, "retailer_id");
   assert.equal(result.mapping.product_context.identity_namespace, "catalog_product_id");
   assert.equal(result.mapping.mapping_evidence.report_identity_rule.source_reference, "synthetic-namespace-proof");
@@ -45,6 +47,13 @@ test("report namespace and retailer format require independent proofs before sam
   assert.equal(result.persistable, false); assert.equal(result.provider_link_verified, false);
   assert.equal(result.authorizes_activation, false); assert.equal(result.mapping_write_performed, false);
   assert.equal(result.source_facts_changed, false); assert.ok(Object.isFrozen(result.mapping.mapping_evidence.report_identity_rule.scope));
+});
+test("missing SKU remains null without changing the product match", async () => {
+  const f = await fixture({data: {product: native("Product", "10"),
+    productVariant: {...native("ProductVariant", "20"), product: native("Product", "10")}}});
+  const result = await resolve(f.options);
+  assert.equal(result.shopify_variant_id, gid("ProductVariant", "20"));
+  assert.equal(result.shopify_variant_sku, null);
 });
 test("retailer namespace can be explicitly proved; no inference from numeric or prefix shape", async () => {
   const f = await fixture({namespace: "retailer_id"}), result = await resolve(f.options);

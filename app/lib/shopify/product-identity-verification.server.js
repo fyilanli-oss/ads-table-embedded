@@ -48,7 +48,7 @@ export const SHOPIFY_PRODUCT_CANDIDATE_QUERIES = Object.freeze(Object.fromEntrie
     query AdsTableVerifyProductCandidate(${productRequested ? "$productId: ID!" : "$variantId: ID!"}${productRequested && variant ? ", $variantId: ID!" : ""}) {
       shop { id myshopifyDomain }
       ${productRequested ? "product(id: $productId) { id legacyResourceId }" : ""}
-      ${variant ? "productVariant(id: $variantId) { id legacyResourceId product { id legacyResourceId } }" : ""}
+      ${variant ? "productVariant(id: $variantId) { id legacyResourceId sku product { id legacyResourceId } }" : ""}
     }`])));
 
 // Same-shop existence and parent verification only. This does not prove a provider mapping.
@@ -91,11 +91,13 @@ export async function verifyShopifyProductCandidate({admin, shop, installation,
     parent = identity(data.productVariant.product, "Product");
     if (product === null) product = parent;
   }
+  const sku = data.productVariant?.sku;
   const result = (state, reason) => {
     const value = freeze({version: "1.0.0", state, reason,
     scope: {workspace_id: installation.workspaceId, installation_generation: installation.installGeneration,
       shop_id: shop.shopId, shop_domain: domain},
     candidate: {product_id: product?.gid ?? null, variant_id: variant?.gid ?? null},
+    variant_sku: state === "candidate_verified_in_shop" && parent && typeof sku === "string" && sku.trim() ? sku : null,
     evidence: {product: productRequested && data.product !== null ? {id: data.product.id, legacyResourceId: data.product.legacyResourceId} : null,
       variant: variant && data.productVariant !== null ? {id: data.productVariant.id,
         legacyResourceId: data.productVariant.legacyResourceId,

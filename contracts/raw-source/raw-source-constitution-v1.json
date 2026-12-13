@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "a65450181886d9639842921b15c1cc20b74cf909c5db9096336a03c896f1afa4",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "882302d7f2f1e7f1874cf59d4d60dfe485ab8f53d9b0071bbb7a15afdca20b36",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1365,7 +1365,7 @@
       "tools/eo05-shopify-order-reconciliation-probe.mjs": "06eac560b4e00bbcdb2b83cdb5fc7d8c5f980f7589bef8b332794238ab185d24",
       "tools/eo05-shopify-order-work-probe.mjs": "1b3045b0c28ec2e8acaaa92e1308185becc02a03655ada9accf823cd52445bd9",
       "tools/eo05-single-account-selection-probe.mjs": "c87be931bf049384ceb339ec77c57f185f8245a9ff7764879c5eafa629bdfbf0",
-      "tools/eo05-single-report-close-probe.mjs": "84d934b42ffffed1c86d31f4c7c60868ddab0e4b542d8d9aa6804ab78e336e6d",
+      "tools/eo05-single-report-close-probe.mjs": "cb16a690480e93e2c20158581fa267ca94cbe92f1e9552c3f181c4b1bc23f7e0",
       "tools/eo05-source-evidence-probe.mjs": "1a3e0245c32a6478c3ec5d845f01eea5b496fa0e7eec361802e0dbb6a809c718",
       "tools/eo05-source-retention-policy-probe.mjs": "8a137f4325fd407abf97deb721f1f81b3ac197f8b42d35273bb5927b08426d57",
       "tools/eo05-source-retention-probe.mjs": "621641d587b4622bf6b72e526932b83963ec46a57df4e346a17b6d78141f0d29",
@@ -5499,7 +5499,8 @@
       },
       "tests": [
         "Verified Meta bare and display-suffixed IDs are resolved in Shopify through exact reviewed source scope. Parent grouping, default SKU, options, unresolved rows and wrong ad scope are verified from source through reconciliation and both Intent views.",
-        "Meta, Google and Klaviyo reporting, Shopify identity, Dataset reconciliation and constitution regressions."
+        "Meta, Google and Klaviyo reporting, Shopify identity, Dataset reconciliation and constitution regressions.",
+        "Single-close rehearsal for Google and Klaviyo retains locked receipt verification with the additional Meta input."
       ],
       "acceptance_required": [
         "required_CI",
@@ -5529,7 +5530,8 @@
         "tests/dataset-reconciliation.test.js",
         "tests/fixtures/refresh-shopify-mapping-probe.js",
         "tests/meta-product-identity-resolution.test.js",
-        "tests/shopify-product-identity-verification.test.js"
+        "tests/shopify-product-identity-verification.test.js",
+        "tools/eo05-single-report-close-probe.mjs"
       ]
     }
   ],

@@ -243,6 +243,8 @@ Takvim okumasında önceki dönem, önceki yıl ve özel tarih aralığı var. �
 - **EO-07-F — Gerçek sağlayıcı, masaüstü, mobil ve erişilebilirlik kabulü:** EO-06-E’nin gerçek sağlayıcı kanıtları ile ürün eşlemeleri, adet, tutar ve Cross-sell doğrulanır. AdsTable sekmeleri, rapor bağlantıları ve ayar akışları gerçek masaüstü ve mobil Shopify Admin’de ürün sahibi kabulünden geçirilir.
 
 - [ ] **EO-07-A · Shopify ürün erişimi rapor hazırlığının ön koşulu.** 13 Aralık 2026 ürün kararı. Yeni kurulum sırası **Connect products → sağlayıcı bağlantıları**. Mağaza sahibi veya yetkili kullanıcı, mevcut `read_products` iznini AdsTable’a mağaza başına bir kez verir. Meta, Google Ads ve Klaviyo için ortak olan bu izinle Shopify ürün kimliği, varyantın bağlı olduğu ana ürün ve SKU okunur. Ürün erişimi doğrulanana kadar raporlar hazır sayılmaz. Ürün izni eksikse veya sonradan kaldırılırsa geçerli sağlayıcı bağlantıları **Connected** kalır. Rapor hazırlığı **Connect products to enable reports** durumunu gösterir. Kabulde tek sağlayıcılı ve üç sağlayıcılı yeni kurulum ile mevcut bağlantı varken ürün izninin kaldırılması kontrol edilir. Bu kayıt ürün kararını izler. Settings, OAuth sırası ve refresh davranışının uygulanması ayrı geliştirme kapsamıdır. [Shopify ürün erişimi](https://shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant)
+- [ ] **EO-07-A · Geride kalan işler ve paket güncellemeleri.** Rapor turunu etkileyen kararları, sonraki paketlere ait açık işleri ve geride kalan plan kayıtlarını takip et. [İş envanteri](#eo-07-a--geride-kalan-işler-ve-paket-güncellemeleri)
+- [ ] **EO-07-A · Zey&Rose Google GAQL doğrulaması.** Eşinin Google Ads reklam hesabında mevcut GAQL sorgularını doğrula. [Kabul adımı](#eo-07-a--zeyrose-google-gaql-doğrulaması)
 - [ ] **EO-07-A · Bağımsız refresh ve Shopify gönderim hattı.** Üç sağlayıcı bağımsız toplar, Shopify varyant eşlemesi mağaza kapsamında paylaşılır, Dataset yazımı kontrollü sıraya alınır ve Shopify gönderimi ayrı iş olarak yürütülür. Yerel kilit ve süre provaları tamamlandı. Uygulama kapsamı, uçtan uca refresh ve Supabase yük kabulü açık. [Plan ve prova](EXECUTION_PLAN.md#bağımsız-refresh-ve-shopify-gönderim-hattı)
 - [ ] **EO-07-A · Yedinci gün farkının Shopify raporlarına otomatik gönderimi.** Sağlayıcı tekrar okuması ve doğrulanmış ikinci Dataset yayını korunur. Açık kabul koşulu, ilk yayının aynı mağaza, rapor ve özgün gün için Shopify raporunda göründüğünün ikinci düzey korunan müşteri verisi izni istemeden güvenilir biçimde doğrulanmasıdır. Kanıt yoksa fark bekler. Development’taki ₺100 → ₺80 prova sonucu kayıtlıdır. [Rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md#v1-kararı--shopify-yedinci-gün-düzeltmesi) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
 - [ ] **EO-07-A · Shopify App Events geçmiş düzeltme takibi.** Haftalık olarak Shopify yanıtı ile resmî belge ve değişiklik kayıtlarında izin genişletmeden olayın Analizler’de göründüğünü doğrulayan makbuzu veya geçmiş olay için güncelleme/silme/yeniden eşitleme desteğini kontrol et. Son kontrol 1 Aralık 2026. Desteklenen yöntem doğrulanırsa geliştirme öncesi izinlerin kimden isteneceğini bildir ve yedinci gün kabul provasını yeniden değerlendir. [Forum başlığı](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236) · [App Events API](https://shopify.dev/docs/api/app-events/latest) · [Shopify geliştirici değişiklik kayıtları](https://shopify.dev/changelog) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_day_seven_visibility_gate_2026_12_01)
@@ -336,3 +338,33 @@ Tek aktif ana paket **EO-03**'tür.
 ## 9 Ekim 2026 — Kurulu Shopify mağazası otoritesi
 
 EO-02-B/EO-02-C düzeltmesiyle çalışma alanı, abonelik, organik ticaret verisi ve Dataset V2 kapsamı uygulamanın kurulu olduğu doğrulanmış Shopify mağazasına kilitlendi. Reporting Account seçimi buna tabidir; kurulu mağazayı değiştiremez. Belirsiz veya başka mağazaya ait sağlayıcı varlıkları Dataset V2 yazamaz ve SnapshotJob alamaz. İkinci Shopify mağazası ayrı kurulum, çalışma alanı ve abonelik gerektirir. Bağlayıcı sözleşme: `contracts/eo-02bc-installed-shop-authority-correction-v1.json`.
+
+#### EO-07-A · Geride kalan işler ve paket güncellemeleri
+
+Bu envanter gerçek sağlayıcı ve mağaza verisi bekleyen kabulleri içermez. Rapora ilişkin kararlar ve açık geliştirmeler kendi paketlerinde takip edilir. EO-07-A, paketler arası kontrolü ve plan kayıtlarının güncellenmesini izler.
+
+##### Rapor turunu etkileyen işler
+
+| Paket | Geride kalan iş |
+| --- | --- |
+| EO-06-D · Rapor güncelliği | Raporda son doğrulanan günü gösterecek miyiz? Karar açık. Gösterirsek tamamlanan iş emri ve Dataset makbuzuna bağlanacak. Bunu yarın raporları görürken kararlaştırabiliriz. |
+| EO-06-B/C · Comparison | Eski özel tarih aralığı kuralı örtüşmeyi yasaklıyor, mevcut Compare API örtüşen aralıkları kabul ediyor. Shopify Comparison için bu kuralı netleştirmek gerekiyor. |
+| EO-07-A · Contribution | Katalogsuz Unknown + yalnız Sales kuralı Dataset tarafında kayıtlı. Yayımlanmış Shopify olay tanımının adet, katkı tutarı ve rol alanları boşken bu satırı kabul ettiği Development’ta doğrulanacak. Yarın tüm raporları açarken bunu da görelim. |
+
+Bu üç iş mevcut rapor turuna sığıyor. Rapor görünümü, yedinci gün düzeltmesi, Comparison ve Development kabulü, sekmeler ve Settings zaten EO-07-A listesinde. [Shopify rapor sözleşmesi](EO_06_V1_REPORT_READ_CONTRACT.md)
+
+##### Teknik işler ve sonraki paketler
+
+| Yer | Açık kalan |
+| --- | --- |
+| EO-05 → EO-07-A · Refresh | Bağımsız toplama, sıralı Dataset yazımı ve ayrı Shopify gönderimi #483’te kayıtlı. Canlı çalışma takvimi, kaçırılan günün ele alınması ve kuyruk alarmının kurulum işi de eski EO-05 kaydında açık. Eski planda çoklu hat ve kapasite EO-08 sonrasına bırakılmış. Yeni sağlayıcı hatlarıyla çok mağazalı kapasite takviminin sınırını netleştirmek gerekiyor. |
+| 26 adım · 15, 24 ve 25 | 15: Güvenli müşteri verisi teslimi EO-07-A’da, yedekten dönüşte silmelerin korunması EO-08-C’de. 24: Kesin sipariş Overlap ertelenmiş, hedef paketi açık. 25: Eski satır Klaviyo Spend’i ertelenmiş gösteriyor. Conversions formülü ve sentetik kabul #457’de tamamlandı. Burada açık olan eski plan kaydının güncellenmesi. |
+| EO-08 ve review | Sınırlı taşıma provası, teknik eşlik, kasıtlı hata ve geri alma, yedekten dönüş ve review hazırlığı planlı. Review güvence programı EO-08 sonrasına bağlı. |
+| EO-09 ve EO-10 | Canlı otorite geçişi, kararlılık, arşiv ve eski sistemin devreden çıkarılması sonraki fazlarda planlı. |
+| Bağımsız işler | Yerel güvenli temizlik, dış kullanıcı veya mağaza taşıma öncesi izole Shopify ortamı kontrolü ve ertelenmiş React Router/Vercel uyumluluk borcu kayıtlı. |
+
+EO-01–EO-04’te yeniden açılması gereken bir geliştirme işi bulmadım. Bağlayıcı listede numaralandırma EO-01’den başlıyor. Bir de plan kaydı geriden geliyor. Ana sözleşmenin durum alanları hâlâ EO-05’i aktif, EO-06 ve EO-07’yi başlamamış gösteriyor. Bu alanlar, birleştirilmiş teslimler ve güncel kabul kayıtlarıyla eşitlenmeli.
+
+#### EO-07-A · Zey&Rose Google GAQL doğrulaması
+
+- [ ] Zey&Rose için eşinin Google Ads reklam hesabında, daha önce açık bırakılan GAQL sorgularını hesap sahibiyle doğrulayıp çalıştır. Hangi sorgunun hangi seviyede veri döndürdüğünü ve hangi alanların boş kaldığını kaydet. Sorgu hatası ile başarılı fakat boş yanıtı ayrı kaydet. Sonuçları rapor geliştirmesi için not et, gerçek sağlayıcı kabulünü EO-07-F’de izle.

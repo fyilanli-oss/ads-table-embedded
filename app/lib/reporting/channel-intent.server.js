@@ -1,5 +1,6 @@
 import {addSourceDecimals, sourceDecimal} from "../database/dataset-source-values.server.js";
 import {addReportRow, channelIdentity, reportRatio} from "./conversion-metrics.server.js";
+import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 
 export function projectChannelIntent(platform, facts) {
   if (facts === null) return {status: "unavailable", rows: []};
@@ -75,15 +76,24 @@ export function projectGoogleIntent(facts) {
   if (facts === null) return {product: nativeChannel, channel: nativeChannel};
 
   const products = new Map();
+  const productCatalogProof = new Set();
+  const nonCatalogScopes = new Set();
   for (const fact of facts) {
-    if (fact.table_name !== "cpd_product_performance_facts" || !googleCatalogChannels.has(fact.campaign_type)) continue;
+    if (!googleCatalogChannels.has(fact.campaign_type)) continue;
+    const catalogUsage = reportCatalogUsage("google_ads", fact.catalog_evidence, fact.business_date);
     const {identity, counts} = googleIntentRow(fact);
+    if (catalogUsage === "non_catalog") nonCatalogScopes.add(catalogScopeKey(identity));
+    if (fact.table_name !== "cpd_product_performance_facts") continue;
     const key = JSON.stringify(identity);
+    if (fact.source_completeness === "complete" && catalogUsage === "catalog") productCatalogProof.add(key);
     const observed = products.has(key) ? {addToCart: null, checkout: null, purchase: null} : counts;
     products.set(key, {...identity, ...observed, campaign: fact.root_entity_name});
   }
 
   const rows = [...products.values()].map(googleIntentOutput);
+  const productRows = [...products]
+    .filter(([key, row]) => productCatalogProof.has(key) && !nonCatalogScopes.has(catalogScopeKey(row)))
+    .map(([, row]) => googleIntentOutput(row));
   const groups = new Map();
   const unresolved = new Set(rows.filter(row => row.channelId == null).map(catalogScopeKey));
   for (const row of rows) {
@@ -98,7 +108,7 @@ export function projectGoogleIntent(facts) {
   const search = nativeChannel.rows.filter(row => row.campaignType === "SEARCH");
   const status = list => list.length === 0 ? "no_data" : list.some(row => row.coverage === "partial") ? "partial" : "available";
   return {
-    product: {status: status(rows), rows},
+    product: {status: status(productRows), rows: productRows},
     channel: {status: nativeChannel.status === "range_too_wide" ? "range_too_wide"
       : unresolved.size ? "partial" : status([...channels, ...search]),
       rows: [...channels, ...search]},

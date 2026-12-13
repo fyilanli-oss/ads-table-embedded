@@ -710,16 +710,16 @@
       "app/lib/refresh/shopify-order-reconciliation.server.js": "ce5447273a67f1389f74e11dcc49e9433ae03789b6ad36a0bd1274e2009bb30d",
       "app/lib/refresh/shopify-order-work-reservation.server.js": "fda53410962e762c15bbfcb3bee2b1514562c4b66a43e86127370421be8add4e",
       "app/lib/refresh/work-stop-policy.server.js": "807206c9e6532d0f56d0495021ec2cd9647fcdf5b69ba81bc1602b36e2d1bea5",
-      "app/lib/reporting/channel-intent.server.js": "67ddca115e315e263df819e60f148d4be18632ac9a5438a19c30722b932a4f33",
+      "app/lib/reporting/channel-intent.server.js": "3096a9a838354194c9ecd5762acc344e7f85703049bc360592c9527f4474f960",
       "app/lib/reporting/compare-calendar.server.js": "835612ae103397bcf9bffab07ab7204c1d60a128552d6693ca6fbb1ba435f180",
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
       "app/lib/reporting/conversion-metrics.server.js": "bae34d0fd78abd786aa3863f594415159d79454cafaa7b3dc94e73813ccb578e",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
-      "app/lib/reporting/google-conversions-request.server.js": "58cdd8745c78bad32a7adae330bddbbf34fc1d2bdfa58c28a79514d67851f253",
+      "app/lib/reporting/google-conversions-request.server.js": "f581775e0829626d5afc2e3f25d759e427a15045c0ccf675e4b7739c815eda00",
       "app/lib/reporting/google-product-conversions.server.js": "91ed796417bde6936049b897dd0cb5a43a469526e8ce10ecffc2492509a90feb",
       "app/lib/reporting/meta-klaviyo-conversions.server.js": "052e9f3a0d57ae6e7abe6fd862fbe492806313ce580af628526283a24612ba4e",
-      "app/lib/reporting/meta-product-intent.server.js": "aaad91b1eae25d37cae60d3b42e1a7fd83f8d43c09706504e4531c9648f673a6",
+      "app/lib/reporting/meta-product-intent.server.js": "2d3a165e96b76d85ec1dfa927d98af92545357ea53808edb265d93b8a7ad14fd",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "d9cf3691968cdb5d9466b046f750a3db57df87b1539da6955b0cec783e1899f7",
       "app/lib/reporting/shopify-conversions-draft.server.js": "7d58896b7f5d6e7a09fc3e04a6b2c3be666925bd96f964c54452577e9b3ee4cf",
@@ -1149,8 +1149,8 @@
       "tests/eo-06a-google-product-conversions.test.js": "521b8fc65d107fd99814e2681d39e228325a91c1fa80a33ca92728264884a324",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
-      "tests/eo-07a-channel-intent.test.js": "2e4c7d0d8468fba87b76925d5b50e95c63bea08b74413af0610e82eaa9ca8f55",
-      "tests/eo-07a-meta-product-intent.test.js": "bb5cb3ff097c59b4ef86d6e7a852e0216523202e7fe80ece9027093dbb1fe99c",
+      "tests/eo-07a-channel-intent.test.js": "40525522f8fa64310c8b69b5e0f647f484676fbe2465ba64518207f015d4b277",
+      "tests/eo-07a-meta-product-intent.test.js": "1dadeec3b36b7c6a0d08578e685a61ada02ec5e3c3bbeff6436819a70820d286",
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
@@ -5389,6 +5389,45 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/shopify-report-template-links.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-product-intent-catalog-gate-2026-12-13",
+      "date": "2026-12-13",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 13 December 2026 the owner explicitly approved blocking non-catalog and unproven Meta and Google facts from Product Intent and testing locally, with no Shopify sends."
+      },
+      "rationale": "Enforce verified report-day catalog evidence on the existing Product Intent read path before exporting the report result. No storage, OAuth, native query, migration or provider mutation is introduced.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "evidence_paths": [
+        "docs/EO_06_V1_REPORT_READ_CONTRACT.md"
+      ],
+      "tests": [
+        "Meta and Google Product Intent positive, negative, absent, stale and contradictory catalog evidence",
+        "Scoped report to Shopify draft without event delivery",
+        "Existing Intent, Conversions, and Klaviyo regressions",
+        "Typecheck, build and raw-source guard"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/channel-intent.server.js",
+        "app/lib/reporting/google-conversions-request.server.js",
+        "app/lib/reporting/meta-product-intent.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-07a-channel-intent.test.js",
+        "tests/eo-07a-meta-product-intent.test.js"
       ]
     }
   ],

@@ -1451,7 +1451,7 @@
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
       "app/lib/providers/stored-dataset-projection.server.js": "7b32a78af2d62be016fb6915c633248ccf06c904787ab25d6d1292d1857623ab",
-      "app/lib/providers/stored-klaviyo-dataset.server.js": "9966f1b329f9a73cc900fad92aa893cbd4b5e5af4d363564f2862cc520eee244",
+      "app/lib/providers/stored-klaviyo-dataset.server.js": "04576855501e65d939638277c35b667904ae4421e84ba4841d7a89fcd53a2a75",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
@@ -1735,6 +1735,7 @@
       "supabase/migrations/20261211083031_eo07a_meta_product_intent.sql": "18d18e71b2f0a2eab94b2d9600b1b0f7863cf38b31a746f34de7907342ab2419",
       "supabase/migrations/20261211104313_eo07a_google_product_intent.sql": "9ebd133384d23e5c2d3e64a62b5fecdfca75be9c9a75c8798eb7edd88b730c07",
       "supabase/migrations/20261211113313_eo07a_klaviyo_channel_intent.sql": "71cdb6800115a11a83617ca2342ab09fd365099d6bbc7e28606d4f4dfc832e76",
+      "supabase/migrations/20261213093708_eo07a_klaviyo_product_purchases.sql": "d94bc0e0a3a52a92c68ff052267d5a78ddda66d211a2c39bbe6cd63f67c6fa94",
       "tests/a6-docs-01-turkish-standardization.test.js": "d42604f2600cf7390db18840415bd650c905aa07d004e6ab723b7a30796545e0",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "82e5c397b0aebdcd1585b24d4bfd8e6bad8e36ec6f608b884ab427f0e94570d8",
@@ -6947,6 +6948,48 @@
         "app/routes/_admin._index.tsx",
         "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-product-purchases-2026-12-13",
+      "date": "2026-12-13",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 13 December 2026 the owner explicitly approved local code and migration to count one verified Klaviyo Campaign or Flow message, native order and product combination once, omit missing order evidence and keep Shopify delivery outside scope."
+      },
+      "rationale": "Derive numeric Product Intent purchase evidence inside the existing Klaviyo Dataset projection and expose only the count through the existing scoped reporting function. Existing store, account, privacy and authorization boundaries are preserved.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "evidence_paths": [
+        "docs/EO_06_V1_REPORT_READ_CONTRACT.md"
+      ],
+      "tests": [
+        "Synthetic verified Campaign and Flow duplicate events and missing order evidence",
+        "Dataset write validation and Shopify draft only",
+        "Isolated PostgreSQL migration, schema constraint and scoped read",
+        "Typecheck, build and constitution guards"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-13",
+      "official_sources": [
+        "https://help.klaviyo.com/hc/en-us/articles/115005080447",
+        "https://supabase.com/docs/guides/deployment/database-migrations"
+      ],
+      "changed_paths": [
+        "app/lib/providers/stored-klaviyo-dataset.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261213093708_eo07a_klaviyo_product_purchases.sql"
       ]
     }
   ],

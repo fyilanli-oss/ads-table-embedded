@@ -147,7 +147,10 @@ function projectKlaviyo(facts) {
       }
     } else if (row.table_name === "cpd_product_sales_facts") {
       addReportRow(product, {...identity, productId: row.native_sold_product_id}, row.root_entity_name,
-        {quantityOrdered: row.source_completeness === "complete" ? sourceDecimal(row.quantity_ordered) : null, sales: salesFrom(row).sales});
+        {quantityOrdered: row.source_completeness === "complete" ? sourceDecimal(row.quantity_ordered) : null,
+          sales: salesFrom(row).sales,
+          intentPurchase: row.source_completeness === "complete" && row.channel_resolution === "verified" && row.native_sold_product_id
+            ? sourceDecimal(row.intent_counts?.purchase) : null});
     }
   }
 

@@ -58,7 +58,7 @@ export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurc
 
 /** All native responses/credentials/owners are synthetic. Real capture projection,
  * AEAD and decrypt paths are used; this fake DB is not SQL/native acceptance. */
-export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleSearchCatalogUsage, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
+export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, klaviyoEvents=null, shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleSearchCatalogUsage, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
   const owner = givenOwner ? structuredClone(givenOwner) : datasetStorageFixture().owner;
   if (!givenOwner) {owner.installationId = "1"; owner.provider = provider; owner.accountId = provider === "meta" ? "act_123" : provider === "klaviyo" ? "account-1" : "123";}
   if (provider === "klaviyo") owner.selectionEpoch = null;
@@ -154,20 +154,31 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
       const input = {accessToken: "synthetic", businessDate: day, timeZone: "UTC", conversionMetricId: id};
       const request = name === "Placed Order" ? (kind === "campaign" ? buildKlaviyoCampaignValuesRequest : buildKlaviyoFlowValuesRequest)(input)
         : buildKlaviyoPdValuesRequest({...input, kind, conversionMetricName: name});
-      const records = nonempty && kind === "campaign" ? [{groupings: {campaign_id: "campaign-1", campaign_name: "Campaign", campaign_message_id: "message-1", campaign_message_name: "Message", send_channel: "email"},
+      const records = nonempty && (kind === "campaign" || klaviyoEvents?.some(event => event.kind === "flow")) ? [{groupings: {
+        [kind + "_id"]: kind + "-1", [kind + "_name"]: kind === "campaign" ? "Campaign" : "Flow",
+        [kind + "_message_id"]: kind === "campaign" ? "message-1" : "flow-message-1",
+        [kind + "_message_name"]: "Message", send_channel: "email"},
         statistics: {delivered: "9007199254740993", clicks: "4", conversions: "2.5", conversion_value: "12.500000000000000001"}}] : [];
       reports.push(await nativeKlaviyoPage("/api/" + kind + "-values-reports", {data: {type: kind + "-values-report", attributes: {results: records}}, links: {next: null}}, request));
       coverage.push({family: kind + ":" + name, metricId: id, state: "present", pageCount: 1, recordCount: records.length});
     }
-    const event = {type: "event", id: "event-1", attributes: {datetime: day + "T12:00:00Z", event_properties: {ProductID: shopifyMapping ? "123" : "product-1",
-      ...(shopifyMapping ? {"Variant ID": "456"} : {}), Quantity: "2.5", $value: "12.500000000000000001"}},
-      relationships: {metric: {data: {type: "metric", id: "product"}}, attributions: {data: [{type: "attribution", id: "attribution-1"}]}}};
-    if (eventOrderId !== null) event.attributes.event_properties.OrderId = eventOrderId;
-    const events = await nativeKlaviyoPage("/api/events", {data: nonempty ? [event] : [], included: nonempty ? [{type: "attribution", id: "attribution-1", relationships: {
-      campaign: {data: {type: "campaign", id: "campaign-1"}}, "campaign-message": {data: {type: "campaign-message", id: "message-1"}}, event: {data: {type: "event", id: "event-1"}}}}] : [], links: {next: null}});
+    const specs = klaviyoEvents ?? [{id: "event-1", orderId: eventOrderId, kind: "campaign",
+      productId: shopifyMapping ? "123" : "product-1", quantity: "2.5"}];
+    const data = nonempty ? specs.map(({id, orderId, productId, quantity}, i) => ({type: "event", id,
+      attributes: {datetime: day + "T12:00:00Z", event_properties: {ProductID: productId,
+        ...(shopifyMapping ? {"Variant ID": "456"} : {}), Quantity: quantity, $value: klaviyoEvents ? "12.50" : "12.500000000000000001",
+        ...(orderId != null ? {OrderId: orderId} : {})}},
+      relationships: {metric: {data: {type: "metric", id: "product"}},
+        attributions: {data: [{type: "attribution", id: "attribution-" + (i + 1)}]}}})) : [];
+    const included = nonempty ? specs.map(({id, kind}, i) => ({type: "attribution", id: "attribution-" + (i + 1), relationships: {
+      [kind]: {data: {type: kind, id: kind + "-1"}},
+      [kind + "-message"]: {data: {type: kind + "-message", id: kind === "campaign" ? "message-1" : "flow-message-1"}},
+      event: {data: {type: "event", id}},
+    }})) : [];
+    const events = await nativeKlaviyoPage("/api/events", {data, included, links: {next: null}});
     native.push({dataset: "configuration", pages: proof, coverage: [{family: "accounts", state: "present"}, {family: "metrics", state: "present"}]},
       {dataset: "account_performance", pages: [...proof, ...reports], partial: missingMetric && !klaviyoDailyPurchaseOnly, coverage},
-      {dataset: "product_performance", pages: [...proof, events], coverage: [{family: "ordered_product_events", metricId: "product", state: "present", pageCount: 1, recordCount: nonempty ? 1 : 0}]});
+      {dataset: "product_performance", pages: [...proof, events], coverage: [{family: "ordered_product_events", metricId: "product", state: "present", pageCount: 1, recordCount: data.length}]});
   }
   const seed = sourceStoreFixture({owner, ...givenCipher ? {cipher: givenCipher} : {}}), cipher = seed.input.cipher, batches = [], envelopes = new Map(); let nextId = 100;
   for (const item of native) {

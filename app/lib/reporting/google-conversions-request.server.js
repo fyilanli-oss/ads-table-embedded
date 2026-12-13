@@ -86,7 +86,7 @@ export async function handleGoogleConversionsRequest(request, {authenticateAdmin
       const metaProductIntent = facts.meta === null
         ? {status: "unavailable", rows: []}
         : metaProductIntentReady === true
-          ? await readMetaProductIntent(database, scope)
+          ? await readMetaProductIntent(database, scope, facts.meta)
           : {status: "pending_migration", rows: []};
       view.channelIntent.meta = projectMetaChannelIntent(view.channel, metaProductIntent, facts.meta);
       return json({version: "conversions-v1", ...range, ...view, metaProductIntent});

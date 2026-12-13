@@ -18,6 +18,8 @@ const channel = (overrides = {}) => ({
   source_completeness: "complete", ...overrides,
 });
 
+const googleProof = {basis: "google_product_delivery", businessDate: "2026-12-01", usesProductCatalog: true};
+
 test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopify draft", async () => {
   const day = "2026-12-01", domain = "store-a.myshopify.com", shopId = "gid://shopify/Shop/111";
   const workspaceId = "11111111-1111-4111-8111-111111111111";
@@ -38,6 +40,7 @@ test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopif
     admin: {graphql: async () => Response.json({data: {shop: {id: shopId, myshopifyDomain: domain}}})},
   });
   let migrationReady = true;
+  let catalogProofsAvailable = true;
   const database = {async query(sql, values) {
     if (/shopify\.(resolve_active_installation|load_active_installation_owner)\(/.test(sql)) {
       return {rows: [installation]};
@@ -58,11 +61,12 @@ test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopif
       meta_product_intent_ready: migrationReady,
       meta: [
         {...meta, purchase: "99"},
+        {...meta, table_name: "pd_facts", catalog_evidence: catalogProofsAvailable ? {basis: "meta_product_delivery", businessDate: day, usesProductCatalog: true} : null},
         ...["lotus", "zirkon"].map(native_product_id => ({...meta, table_name: "cpd_product_performance_facts",
           channel_resolution: "verified", native_product_id, ad_click: "2", spend_value: "10"})),
       ],
       google_ads: [{...google, table_name: "cpd_product_performance_facts", channel_resolution: "verified",
-        native_product_id: "lotus", product_context: {merchant_id: "2", feed_label: "US", language: "en"},
+        native_product_id: "lotus", catalog_evidence: catalogProofsAvailable ? googleProof : null, product_context: {merchant_id: "2", feed_label: "US", language: "en"},
         ad_click: "3", spend_value: "12", intent_counts: {add_to_cart: "2.5", checkout: "1", purchase: "0"}}],
       klaviyo: [{...klaviyo, add_to_cart: "4", checkout: "2", purchase: "1"},
         {...klaviyo, table_name: "pd_facts", sales_quantity: "1", sales_value: "90"}],
@@ -92,6 +96,14 @@ test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopif
   assert.equal(oldReport.metaProductIntent.status, "pending_migration");
   assert.equal(oldReport.channelIntent.meta.rows[0].purchase, null);
   assert.deepEqual(oldReport.channelIntent.klaviyo, report.channelIntent.klaviyo);
+
+  migrationReady = true;
+  catalogProofsAvailable = false;
+  const unproven = await (await handleGoogleConversionsRequest(request, dependencies)).json();
+  assert.deepEqual(unproven.metaProductIntent, {status: "no_data", rows: []});
+  assert.deepEqual(unproven.googleProductIntent, {status: "no_data", rows: []});
+  const unprovenDraft = projectShopifyConversionsDraft(unproven);
+  assert.ok(unprovenDraft.product.every(event => event.attributes.purchase_count === undefined));
 });
 
 test("rolls up native Channel event counts before calculating rates", () => {
@@ -146,7 +158,7 @@ test("encrypted Google Shopping and PMax Intent observations reach their product
     const intentPage = bundle.datasets.find(dataset => dataset.dataset === "product_performance").pages
       .find(page => page.family === (shopifyMapping ? "pmax_product_intent_daily" : "shopping_product_intent_daily"));
     assert.ok(row.provenance.sources.some(source => source.page_id === intentPage.ref.page_id));
-    const facts = [{table_name: "cpd_product_performance_facts", ...row, intent_counts: row.metric_extensions}];
+    const facts = [{table_name: "cpd_product_performance_facts", ...row, catalog_evidence: row.provenance.catalog_evidence, intent_counts: row.metric_extensions}];
     const report = projectGoogleIntent(facts);
     assert.deepEqual(report.product.rows.map(row => [row.addToCart,row.checkout,row.purchase,row.productViews]), [["2.5","1","0",null]]);
     assert.equal(report.channel.rows.length, shopifyMapping ? 0 : 1);
@@ -157,7 +169,7 @@ test("Google Channel Intent uses verified product sums, requires complete counts
   const product = (overrides = {}) => channel({
     table_name: "cpd_product_performance_facts", campaign_type: "SHOPPING", native_product_id: "one",
     channel_resolution: "verified", product_context: {merchant_id: "2", feed_label: "US"},
-    intent_counts: {add_to_cart: "3.5", checkout: "1", purchase: "0"}, ...overrides,
+    catalog_evidence: googleProof, intent_counts: {add_to_cart: "3.5", checkout: "1", purchase: "0"}, ...overrides,
   });
   const shopping = product();
   const pmax = product({campaign_type: "PERFORMANCE_MAX", channel_type: "asset_group", channel_id: "10"});
@@ -180,6 +192,24 @@ test("Google Channel Intent uses verified product sums, requires complete counts
   assert.ok(partial.product.rows.some(row => row.productId === "three" && row.channelId === null));
 });
 
+test("Google Product Intent requires current positive catalog evidence and rejects conflicting proof", () => {
+  const base = channel({table_name: "cpd_product_performance_facts", campaign_type: "PERFORMANCE_MAX",
+    channel_type: "asset_group", channel_resolution: "verified", native_product_id: "sku",
+    product_context: {merchant_id: "2", feed_label: "US"}, intent_counts: {purchase: "1"}});
+  const negative = {basis: "google_ad_product_data", businessDate: base.business_date, usesProductCatalog: false};
+  const positive = {...base, catalog_evidence: googleProof};
+  for (const rejected of [base, {...base, catalog_evidence: negative},
+    {...base, catalog_evidence: {...googleProof, businessDate: "2026-11-30"}},
+    {...positive, source_completeness: "partial"}, {...positive, campaign_type: "SEARCH"}]) {
+    assert.deepEqual(projectGoogleIntent([rejected]).product, {status: "no_data", rows: []});
+  }
+  assert.equal(projectGoogleIntent([positive]).product.rows[0].purchase, "1");
+  const contradictory = {...base, table_name: "pd_facts", catalog_evidence: negative};
+  assert.deepEqual(projectGoogleIntent([positive, contradictory]).product, {status: "no_data", rows: []});
+  const otherCampaign = {...contradictory, root_entity_id: "200"};
+  assert.equal(projectGoogleIntent([positive, otherCampaign]).product.rows.length, 1);
+});
+
 test("Google Product Intent survives a complete multipart capture and stops on a missing package", async () => {
   const fixture = await datasetSourceBindingFixture("google_ads", {
     googleProductIntent: true, googleProducts: 40, googlePageSize: 5, googleStorageMaxBytes: 140000,
@@ -192,8 +222,8 @@ test("Google Product Intent survives a complete multipart capture and stops on a
   const {row} = projection.rows.find(({table}) => table === "cpd_product_performance_facts");
   assert.equal(row.source_completeness, "partial");
   assert.equal(row.extension_schema_version, "eo07a-google-product-intent-v1");
-  const {product} = projectGoogleIntent([{table_name: "cpd_product_performance_facts", ...row, intent_counts: row.metric_extensions}]);
-  assert.deepEqual(product.rows.map(row => [row.addToCart,row.checkout,row.purchase]), [["2.5","1","0"]]);
+  const {product} = projectGoogleIntent([{table_name: "cpd_product_performance_facts", ...row, catalog_evidence: row.provenance.catalog_evidence, intent_counts: row.metric_extensions}]);
+  assert.deepEqual(product, {status: "no_data", rows: []});
   await assert.rejects(() => readStoredDatasetSources({...fixture, batches: fixture.batches.slice(0,-1)}), /PACKAGE_INCOMPLETE/);
 });
 

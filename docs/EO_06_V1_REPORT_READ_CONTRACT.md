@@ -228,6 +228,12 @@ Aşağıdaki kontroller **bekliyor**. Aynı AdsTable Development mağazasında e
 | **4. Rapor adı** | AdsTable **Reports** sekmesinden iki Intent raporunu aç. Shopify **Kaydet** penceresindeki hazır adı, kullanıcı herhangi bir ad girmeden kontrol et. Beklenen adlar **Product level intent** ve **Channel level intent**. Raporları kaydettikten sonra aynı adlarla **Raporlar** listesinde bul ve yeniden aç. **Yeni keşif** değeri kalıyorsa sonucu kaydet. [Önceki adla kayıt kanıtı](https://github.com/fyilanli-oss/ads-table-embedded/commit/92c682b9d20ed39185cb332d100049c5151f7f7a) · [Mevcut açılış akışı #491](https://github.com/fyilanli-oss/ads-table-embedded/pull/491) |
 | **5. Boyut önekleri** | Yeni olaylarda **SKU**, **Product**, **Platform**, **Campaign** ve **Channel** etiketlerini kullan. Sorguda boyut takma adı kullanma. Product sırası **SKU → Product → Platform → Campaign → Channel**. Channel sırası **Platform → Campaign → Channel → SKU → Product**. Her iki raporda başlıkları ilk açılışta ve kaydedip listeden yeniden açınca kontrol et. Başlıklarda olay adı görünmemeli. |
 
+#### Klaviyo mobil mesaj maliyeti · Conversions kabulü
+
+- E-posta, SMS ve WhatsApp satışları, sağlayıcı verisi geldiğinde kendi kanalında gösterilir. Product Conversions satış için doğrulanmış ürün eşleşmesi gerektirir. E-posta mevcut Estimated Spend kuralını kullanır.
+- SMS Campaign ve Flow için `text_message_spend` ayrı geliştirmede değerlendirilir. Kanal maliyeti eksikse Spend, Sales After Spend ve ROAS `—` görünür. WhatsApp için doğrulanmış Campaign veya Flow maliyeti gelene kadar aynı kural geçerlidir. Mobil maliyet, güvenilir ürün düzeyi dağıtım anahtarı doğrulanana kadar ürünlere dağıtılmaz.
+- **Bekleyen Shopify kabulü.** Product ve Channel Conversions'da satış toplamına giren bir kanalın maliyeti eksikse Sales toplamı korunur, toplam Sales After Spend ve ROAS `—` görünür. Örnek Channel provasında e-posta 100 USD Estimated Spend ile 500 USD, SMS ise maliyet verisi olmadan 200 USD satış getirir. E-posta ROAS'ı 5×, Klaviyo Sales toplamı 700 USD olmalı. Klaviyo toplam ROAS ve Sales After Spend `—` görünmeli. Aynı toplam kuralı WhatsApp ve doğrulanmış ürüne bağlı satış satırlarıyla da kontrol edilir.
+
 ### Sağlayıcı ürün ve Cross-sell verisinin doğrulanması
 
 Meta, Google Ads ve Klaviyo için Shopify Product ve Channel raporlarını besleyen veride güvenilir en alt analiz seviyesi belirlenir. Reklamı yapılan ve satılan ürünün doğrulanmış Shopify ürün kimlikleri, sağlayıcının gösterdiği etkileşim, satış adedi ve satış tutarı kaynak kanıtıyla karşılaştırılır.

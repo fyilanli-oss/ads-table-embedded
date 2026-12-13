@@ -1577,7 +1577,7 @@
       "app/lib/ui/shopify-scope-window.d.ts": "09123e0170fa35d3a3838fa96918abbe80aba7dd4118d6bb008d7a7719725833",
       "app/lib/ui/shopify-scope-window.js": "563b4353628a319b39594dacea7ce05d9e4532deb430579d1592a061827d0887",
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
-      "app/routes/_admin._index.tsx": "e15c5f5f40d86382b4c48a72a36c8b9cddb6d7154e0fab8f4e5d421fe2b83256",
+      "app/routes/_admin._index.tsx": "aab6e8621d801b4656b8eb41fcafd887162243bc010910f49b6f1d0029b239aa",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
       "app/routes/_admin.settings.tsx": "7f7b624e250d3c9d8874aaddd5f7f9a3c0edda513050079093cd703a919fba10",
       "app/routes/_admin.tsx": "4d7c102d846e1b2f8c3cf74c3932ac103b4c647ba731769d476e96caf8372690",
@@ -7031,7 +7031,23 @@
       "changed_paths": [
         "app/routes/_admin._index.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json"
-      ]
+      ],
+      "filter_removal_follow_up": {
+        "date": "2026-12-13",
+        "owner_approval": {
+          "explicit": true,
+          "source": "On 13 December 2026 the owner instructed removal of all Product Intent report filters after the shipped HAVING condition was identified."
+        },
+        "rationale": "Remove WHERE and HAVING from the Product Intent exploration and its period-only proof. The selectable report period, dimensions, totals and metric definitions remain in place. No data or provider changes.",
+        "evidence_paths": [
+          "docs/EO_07A_ADSTABLE_NAVIGATION_BRIEF.md",
+          "docs/evidence/eo07a-shopify-intent-drafts/product-intent-period.shopifyql"
+        ],
+        "tests": [
+          "tests/shopify-report-template-links.test.js",
+          "OAuth and raw-source constitution guards"
+        ]
+      }
     }
   ],
   "coverage": {

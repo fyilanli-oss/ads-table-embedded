@@ -19,11 +19,6 @@ SHOW event."adstable-1".product_conversions_usd.product,
   purchases / product_views * 100 AS "View-to-Purchase Rate"
 GROUP BY event."adstable-1".product_conversions_usd.product, event."adstable-1".product_conversions_usd.platform, event."adstable-1".product_conversions_usd.campaign, event."adstable-1".product_conversions_usd.channel
   WITH GROUP_TOTALS, TOTALS
-HAVING event."adstable-1".product_conversions_usd.product != 'Unknown'
-  AND (product_views IS NOT NULL
-    OR add_to_cart IS NOT NULL
-    OR checkout IS NOT NULL
-    OR purchases IS NOT NULL)
 SINCE -7d
 UNTIL yesterday
 ORDER BY event."adstable-1".product_conversions_usd.product ASC, event."adstable-1".product_conversions_usd.platform ASC, event."adstable-1".product_conversions_usd.campaign ASC, event."adstable-1".product_conversions_usd.channel ASC

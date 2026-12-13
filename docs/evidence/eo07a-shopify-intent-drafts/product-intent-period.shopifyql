@@ -11,13 +11,8 @@ SHOW event."adstable-1".product_conversions_usd.product,
   event."adstable-1".product_conversions_usd.purchase AS purchases,
   purchases / checkout * 100 AS "Checkout-to-Purchase Rate",
   purchases / product_views * 100 AS "View-to-Purchase Rate"
-WHERE event."adstable-1".product_conversions_usd.product != 'Unknown'
 GROUP BY event."adstable-1".product_conversions_usd.product, event."adstable-1".product_conversions_usd.platform, event."adstable-1".product_conversions_usd.campaign, event."adstable-1".product_conversions_usd.channel
   WITH GROUP_TOTALS, TOTALS
-HAVING product_views IS NOT NULL
-   OR add_to_cart IS NOT NULL
-   OR checkout IS NOT NULL
-   OR purchases IS NOT NULL
 SINCE 2026-12-10
 UNTIL 2026-12-13
 ORDER BY event."adstable-1".product_conversions_usd.product ASC, event."adstable-1".product_conversions_usd.platform ASC, event."adstable-1".product_conversions_usd.campaign ASC, event."adstable-1".product_conversions_usd.channel ASC

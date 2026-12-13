@@ -47,7 +47,7 @@ Tarayıcı ölçümü 12 Aralık 2026’da uygulamanın kullandığı Shopify CD
 | Boş, hata veya erişim eksik | Shopify Analytics kendi durumunu ve metnini gösterir. AdsTable ek istek veya yeniden yetkilendirme akışı başlatmaz. |
 | Vazgeçme | Shopify Analytics'ten geri dönüş. Kaydet'e basılmadığında rapor oluşmaz. |
 
-Reports'un mevcut kart ve satır yapısı masaüstü ve 320 px mobil için geçerlidir. Sadece Product Intent için Polaris 2.0 s-button üzerinde icon=page-add, variant=tertiary, href ve target=_top kullanılır. Shopify App Bridge'in shopify://admin yolu etkin mağazayı seçer. Yeni keşif hedefindeki ql anahtarı Shopify'ın kendi View in admin bağlantısında kullanılır. Sorguda WHERE, Compare ve gün kırılımı yoktur. HAVING, Unknown satırlarını ve dört Intent metriğinin de eksik olduğu grupları sonuçtan çıkarır.
+Reports'un mevcut kart ve satır yapısı masaüstü ve 320 px mobil için geçerlidir. Sadece Product Intent için Polaris 2.0 s-button üzerinde icon=page-add, variant=tertiary, href ve target=_top kullanılır. Shopify App Bridge'in shopify://admin yolu etkin mağazayı seçer. Yeni keşif hedefindeki ql anahtarı Shopify'ın kendi View in admin bağlantısında kullanılır. Sorguda WHERE, HAVING, Compare veya gün kırılımı bulunmaz. Shopify keşfine uygulanan filtre gönderilmez. Ürün kapsamı rapora gönderilen olaylardan gelir.
 
 Sunucu oturumu, OAuth, kaynak okuma, Dataset, olay gönderimi, diğer rapor ikonları, yayın ve merge kapsam dışındadır. Yeni izin gerekmez. Shopify, mağaza kullanıcısının mevcut rapor erişimini uygular.
 

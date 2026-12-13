@@ -45,11 +45,9 @@ test("Product Intent opens the current shop native exploration with the agreed q
   const proof = read("../docs/evidence/eo07a-shopify-intent-drafts/product-intent-period.shopifyql").replace(/\r\n/g, "\n").trim();
   const dimensions = query.match(/^GROUP BY (.+)$/m)[1].split(", ").map(field => field.split(".").at(-1));
   assert.deepEqual(dimensions, ["product", "platform", "campaign", "channel"]);
-  assert.doesNotMatch(query, /\b(?:WHERE|TIMESERIES|COMPARE|CVR)\b/);
+  assert.doesNotMatch(query, /\b(?:WHERE|HAVING|TIMESERIES|COMPARE|CVR)\b/);
   assert.match(query, /SINCE -7d\nUNTIL yesterday/);
-  assert.match(query, /HAVING .*product != 'Unknown'\n  AND \(product_views IS NOT NULL[\s\S]*purchases IS NOT NULL\)/);
-  assert.equal(query.split("\nGROUP BY")[0], proof.split("\nWHERE")[0]);
-  assert.equal(query.split("\nORDER BY")[1], proof.split("\nORDER BY")[1]);
+  assert.equal(query, proof.replace("SINCE 2026-12-10\nUNTIL 2026-12-13", "SINCE -7d\nUNTIL yesterday"));
 });
 
 test("the two base Shopify templates remain available for the later report-link work", () => {

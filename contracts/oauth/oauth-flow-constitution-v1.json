@@ -7009,7 +7009,7 @@
         "merge": false
       },
       "evidence_paths": [
-        "docs/evidence/eo07a-shopify-intent-drafts/product-intent-launch.md"
+        "docs/EO_07A_ADSTABLE_NAVIGATION_BRIEF.md"
       ],
       "tests": [
         "tests/shopify-report-template-links.test.js",

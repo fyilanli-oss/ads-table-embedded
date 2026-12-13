@@ -1577,7 +1577,7 @@
       "app/lib/ui/shopify-scope-window.d.ts": "09123e0170fa35d3a3838fa96918abbe80aba7dd4118d6bb008d7a7719725833",
       "app/lib/ui/shopify-scope-window.js": "563b4353628a319b39594dacea7ce05d9e4532deb430579d1592a061827d0887",
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
-      "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
+      "app/routes/_admin._index.tsx": "e15c5f5f40d86382b4c48a72a36c8b9cddb6d7154e0fab8f4e5d421fe2b83256",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
       "app/routes/_admin.settings.tsx": "7f7b624e250d3c9d8874aaddd5f7f9a3c0edda513050079093cd703a919fba10",
       "app/routes/_admin.tsx": "4d7c102d846e1b2f8c3cf74c3932ac103b4c647ba731769d476e96caf8372690",
@@ -6990,6 +6990,47 @@
         "app/lib/providers/stored-klaviyo-dataset.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261213093708_eo07a_klaviyo_product_purchases.sql"
+      ]
+    },
+    {
+      "id": "eo07a-product-intent-shopify-link-2026-12-13",
+      "date": "2026-12-13",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 13 December 2026 the owner explicitly approved connecting only the Reports Product Intent icon to the native Shopify report and updating its local test in draft PR #491."
+      },
+      "rationale": "Open the current shop Shopify Analytics exploration with the Product Intent query from the existing Page Add icon. This does not change the route loader, authorization, raw source, Dataset, or event delivery.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "evidence_paths": [
+        "docs/evidence/eo07a-shopify-intent-drafts/product-intent-launch.md"
+      ],
+      "tests": [
+        "tests/shopify-report-template-links.test.js",
+        "OAuth and raw-source constitution guards"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-13",
+      "official_sources": [
+        "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button",
+        "https://shopify.dev/docs/api/app-home/latest/apis/user-interface-and-interactions/navigation-api",
+        "https://shopify.dev/docs/api/shopifyql/latest/syntax/having",
+        "https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/custom-reports/create-custom-explorations"
+      ],
+      "changed_paths": [
+        "app/routes/_admin._index.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

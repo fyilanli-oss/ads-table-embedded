@@ -1281,7 +1281,7 @@
       "app/components/adstable-navigation.tsx": "70796a909052a149c8e3818c3ef535b04c0221dd0fd796e8548caca19b36e5e1",
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
-      ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
+      ".github/workflows/shopify-app-deploy.yml": "848e38eb582e6bb7c463e7010123c7b6aa45deb56cd303f4c7a6a736b9701450",
       "AGENTS.md": "70d673a7d27bb947102138022d9c0c2cd399cd72ee4471f9be55028d83a6e1f2",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
@@ -7037,6 +7037,48 @@
         "app/lib/shopify/product-identity-verification.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tools/eo05-single-report-close-probe.mjs"
+      ]
+    },
+    {
+      "id": "eo07a-shopify-conversions-purchase-version-draft-2026-12-14",
+      "date": "2026-12-14",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 14 December 2026 the owner explicitly approved adapting the protected GitHub workflow for AdsTable Development and dispatching it once with DRAFT-ONLY and Shopify CLI --no-release. Release and event delivery are separate."
+      },
+      "rationale": "Stage one unpublished Development version in the existing four-event schema with one optional Product Conversions Purchase field and metric. Verify the exact existing active version and retain it. Preserve the existing main release branch path.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_unpublished_shopify_development_version_via_existing_github_actions",
+      "evidence_paths": [
+        "docs/evidence/eo07a-shopify-intent-drafts/shopify.extension.toml"
+      ],
+      "tests": [
+        "Exact isolated execution of the workflow package validator preserves all four events and previous metrics.",
+        "Shopify deploy, initial reports and Conversions draft tests.",
+        "Both constitution guards and Repository Governance."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-14",
+      "official_sources": [
+        "https://shopify.dev/docs/api/shopify-cli/app/app-deploy",
+        "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration",
+        "https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event"
+      ],
+      "changed_paths": [
+        ".github/workflows/shopify-app-deploy.yml",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

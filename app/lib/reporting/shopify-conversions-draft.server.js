@@ -71,6 +71,8 @@ function reportRow(row, grain, {productNames, channelNames}, channelPurchase) {
     spend_amount: usdCents(row.spend, "spend"),
     quantity_ordered_count: reportNumber(row.quantityOrdered, "quantity"),
     purchase_count: reportNumber(channelPurchase, "purchase"),
+    conversion_purchase_count: grain === "product" && row.platform === "meta" && row.catalogUsage === "catalog" && row.productId != null
+      ? reportNumber(row.purchase, "conversion_purchase") : undefined,
     sales_amount: usdCents(row.sales, "sales"),
     sales_after_spend_amount: usdCents(row.salesAfterSpend, "sales_after_spend"),
   };

@@ -282,6 +282,10 @@ type = "float"
 label = "Purchases source"
 type = "float"
 
+[extensions.events.dimensions.conversion_purchase_count]
+label = "Conversion purchase source"
+type = "float"
+
 [[extensions.events]]
 name = "adstable-1.channel_conversions_usd"
 kind = "custom"
@@ -369,6 +373,12 @@ handle = "quantity_ordered"
 label = "Quantity Ordered"
 aggregation = "sum"
 source = { event = "adstable-1.product_conversions_usd", field = "quantity_ordered_count" }
+
+[[extensions.metrics]]
+handle = "conversion_purchase"
+label = "Purchase"
+aggregation = "sum"
+source = { event = "adstable-1.product_conversions_usd", field = "conversion_purchase_count" }
 
 [[extensions.metrics]]
 handle = "sales"

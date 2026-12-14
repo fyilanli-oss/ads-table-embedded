@@ -35,9 +35,9 @@ export function createKlaviyoRawDatasetReader({environment,verified,tokenVault,e
    const current=await loader.loadCurrent(),initial=await workStore.loadQuotaContext({...scope,provider:"klaviyo"});check();
    if(!initial||initial.accountId!==current.account.id||current.account.id!==scope.claim.accountId||initial.apiVersion!==KLAVIYO_REPORTING_API_REVISION)fail("authority_changed");
    let linkClickScopes=null;
-   if(readiness?.link_clicks_enabled===true&&current.grantedScopes.includes("metrics:read")){
-    const identity=quotaRouteIdentity(initial,{provider:"klaviyo",family:"email_click_aggregate",accountId:null,
-     organizationId:null,version:KLAVIYO_REPORTING_API_REVISION,includes:[]});
+   if(readiness?.link_clicks_enabled===true&&current.grantedScopes.includes("metrics:read")&&current.grantedScopes.includes("events:read")){
+    const identity=quotaRouteIdentity(initial,{provider:"klaviyo",family:"events",accountId:null,
+     organizationId:null,version:KLAVIYO_REPORTING_API_REVISION,includes:["metric"]});
     if(await quotaStore.resolveRoute(identity)===identity.routeKey)linkClickScopes=current.grantedScopes;
     check();
    }

@@ -3,7 +3,7 @@ import {resolveKlaviyoOrderedProductSales} from "./klaviyo-attribution-resolutio
 import {baseStoredFact, setStoredMetric, validateStoredProjectionScope, finalizeStoredProjection} from "./stored-dataset-projection.server.js";
 import {sourceText, sourceDecimal} from "../database/dataset-source-values.server.js";
 import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
-import {KLAVIYO_LINK_CLICK_FAMILY} from "./klaviyo-click-source.server.js";
+import {KLAVIYO_LINK_CLICK_FAMILY, KLAVIYO_CLICK_EXTENSION, KLAVIYO_CLICK_BATCH_SIZE, validKlaviyoClickRecord} from "./klaviyo-click-source.server.js";
 
 const fail = code => {throw Error("DATASET_PROJECTION_" + code);};
 const pdSources = {"Placed Order": {impression: "delivered", ad_click: "clicks", purchase: "conversions", purchase_value: "conversion_value"},
@@ -38,6 +38,29 @@ function annotateProductPurchases(groups) {
     for (const {row, orderId} of events) {
       row.native_sales_metrics.klaviyo_purchase_event_count = firstByOrder.get(orderId) === row ? "1" : "0";
     }
+  }
+}
+
+function addStoredClickRows(bundle, dataset, metrics, rows) {
+  const pages = dataset.pages.filter(page => page.family === KLAVIYO_LINK_CLICK_FAMILY);
+  if (pages.length > 1) fail("CLICK_SOURCE_DUPLICATE");
+  const page = pages[0];
+  if (!page || page.payload.dateBasis === "click_event_date") return;
+  const payload = page.payload, date = bundle.scope.window.from;
+  const metric = metrics.get(payload.metricId);
+  if (payload.dateBasis !== "click_and_send_date" || payload.businessDate !== date || payload.timeZone !== dataset.source.timezone
+    || !["complete", "partial"].includes(payload.coverage)
+    || metric?.attributes?.name !== "Clicked Email" || metric.attributes.integration?.name !== "Klaviyo"
+    || !Array.isArray(payload.records) || payload.records.some(record => !validKlaviyoClickRecord(record, date))) fail("CLICK_SOURCE_INVALID");
+  const entity_type = KLAVIYO_LINK_CLICK_FAMILY;
+  for (let offset = 0; offset < Math.max(payload.records.length, 1); offset += KLAVIYO_CLICK_BATCH_SIZE) {
+    const entity_id = String(offset / KLAVIYO_CLICK_BATCH_SIZE);
+    const row = baseStoredFact(bundle, dataset, "pd_facts", [page]);
+    Object.assign(row, {entity_type, entity_id, extension_schema_version: KLAVIYO_CLICK_EXTENSION,
+      source_identity: {kind: "daily", namespace: "entity_performance", native: {entity_type, entity_id}},
+      metric_extensions: {coverage: payload.coverage, rows: payload.records.slice(offset, offset + KLAVIYO_CLICK_BATCH_SIZE)},
+      reporting_scope: {...row.reporting_scope, conversion_scope: "klaviyo_click_evidence"}});
+    rows.push({table: "pd_facts", row});
   }
 }
 
@@ -150,5 +173,6 @@ export function projectStoredKlaviyoDataset(bundle) {
     if (!observed) fail("FAMILY_MISSING");
     annotateProductPurchases(purchases);
   }
+  addStoredClickRows(bundle, pd, metricMap, rows);
   return finalizeStoredProjection(bundle, {rows, holds, auxiliary: ["klaviyo_account", "klaviyo_metrics"], estimatedSpendAllocated: false});
 }

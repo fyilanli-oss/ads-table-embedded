@@ -3,8 +3,8 @@ import {KLAVIYO_ACCOUNTS_ENDPOINT,KLAVIYO_API_REVISION} from "../providers/klavi
 import {buildKlaviyoShopifyMetricsRequest,buildKlaviyoNativeMetricsRequest,buildKlaviyoCampaignValuesRequest,buildKlaviyoFlowValuesRequest,
  buildKlaviyoPdValuesRequest,buildKlaviyoOrderedProductEventsRequest,normalizeKlaviyoReportRow,
  normalizeKlaviyoOrderedProductEvent,klaviyoBusinessDayTimeframe,selectKlaviyoPdShopifyMetrics,KLAVIYO_PD_CONVERSION_METRICS} from "../providers/klaviyo-reporting.server.js";
-import {readKlaviyoEmailClickAggregate} from "../providers/klaviyo-email-click-aggregate.server.js";
-import {klaviyoClickSourcePage} from "../providers/klaviyo-click-source.server.js";
+import {readKlaviyoClickEvents} from "../providers/klaviyo-click-events.server.js";
+import {KLAVIYO_LINK_CLICK_FAMILY} from "../providers/klaviyo-click-source.server.js";
 const fail=code=>{throw Error(code);};
 export function klaviyoRawDelay(ms,signal){return new Promise((resolve,reject)=>{
  if(signal.aborted)return reject(Error("read_aborted"));
@@ -85,14 +85,17 @@ export async function collectKlaviyoRawDatasets({accessToken,accountId,source,wi
   },{kind,validate:row=>{normalizeKlaviyoReportRow(kind,row);}});
   reportPages.push(...result.pages);coverage.push(entry(family,m.metric_id,result.pages));
  }
- if(closedDay&&linkClickScopes?.includes("metrics:read")){
+ if(closedDay&&linkClickScopes?.includes("metrics:read")&&linkClickScopes.includes("events:read")){
   const nativeMetrics=await collect(cursor=>buildKlaviyoNativeMetricsRequest({accessToken,cursor}));
   const clicked=nativeMetrics.items.filter(metric=>metric.attributes?.integration?.name==="Klaviyo"&&metric.attributes?.name==="Clicked Email");
   if(clicked.length>1)fail("response_invalid");
   if(clicked.length===1){
-   const result=await readKlaviyoEmailClickAggregate({transport,checkCurrent:async()=>{await guard();check();return true;},accessToken,
-    grantedScopes:linkClickScopes,clickedEmailMetric:clicked[0],timeZone:account.timezone,businessDate:window.from,maxPages:limits.maxPages,now:new Date(now())});
-   const page=klaviyoClickSourcePage(result,{businessDate:window.from,timeZone:account.timezone});
+   const result=await readKlaviyoClickEvents({transport,checkCurrent:async()=>{await guard();check();return true;},accessToken,
+    grantedScopes:linkClickScopes,clickedEmailMetric:clicked[0],timeZone:account.timezone,businessDate:window.from,limits,signal});
+   const page={family:KLAVIYO_LINK_CLICK_FAMILY,businessDate:result.businessDate,timeZone:result.timeZone,
+    dateBasis:"click_and_send_date",coverage:result.status,metricId:clicked[0].id,
+    selectedFields:["messageId","sendDate","clickDate","destinationDigest","clicks"],
+    records:result.rows.map(row=>({...row,clicks:String(row.clicks)}))};
    total+=page.records.length;if(total>limits.maxRows)fail("row_limit");
    const metricPage=nativeMetrics.pages.find(item=>item.records.some(record=>record.id===clicked[0].id));
    reportPages.push({...metricPage,records:metricPage.records.filter(record=>record.id===clicked[0].id)},page);

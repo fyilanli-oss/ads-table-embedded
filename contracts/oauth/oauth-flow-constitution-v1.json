@@ -1887,7 +1887,8 @@
       "app/lib/providers/klaviyo-email-click-aggregate.server.js": "1f21543447990f217fe5b80f2f60b5d9dad553240b923bcbf7901a33109925ab",
       "app/lib/providers/klaviyo-click-source.server.js": "9773410c19e37240348d429b67b7b20ac22f3f28b597bd999a4b9e9c638bd1b5",
       "app/lib/shopify/klaviyo-click-product-verification.server.js": "9b81a38a771cb61588f019c695793edfd841842d11e6b1c8eb9f7418629a5825",
-      "supabase/migrations/20261214174500_eo07a_klaviyo_link_click_source.sql": "c51889cfe6843ba090dcd91604ba8d8e1b7f91f5e6aaafe5921617bf5775992f"
+      "supabase/migrations/20261214174500_eo07a_klaviyo_link_click_source.sql": "c51889cfe6843ba090dcd91604ba8d8e1b7f91f5e6aaafe5921617bf5775992f",
+      "app/lib/providers/klaviyo-click-events.server.js": "9f23b853a0f3a9435b67f960c5596952c674b43f475f03a49f42356265253607"
     }
   },
   "revisions": [
@@ -7123,6 +7124,41 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261214174500_eo07a_klaviyo_link_click_source.sql",
         "tests/klaviyo-raw-datasets-permission.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-click-event-send-date-2026-12-14",
+      "date": "2026-12-14",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 14 December 2026 the owner explicitly approved implementing the guarded Clicked Email event reader and a local Monday/Tuesday send-date fixture, using existing events:read and deferring quota/duration changes."
+      },
+      "rationale": "Keep the click occurrence day distinct from the send day confirmed by the event cohort and matching native message. Emit only scoped daily counts and destination digests, with unresolved send dates preserved. No production route, DB storage or conversions use is activated.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Synthetic two-page response distinguishes the same Flow message sent Monday and Tuesday and clicked Tuesday in the account timezone. Handles absent, wrong-message and future cohort timestamps without invented assignments, and checks duplicates, pagination and scope."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-14",
+      "official_sources": [
+        "https://developers.klaviyo.com/en/reference/get_events",
+        "https://community.klaviyo.com/product-updates-and-announcements-51/ask-the-architects-solutions-to-your-toughest-tech-questions-17797?sort=mostLiked"
+      ],
+      "changed_paths": [
+        "app/lib/providers/klaviyo-click-events.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

@@ -33,11 +33,12 @@ test("Klaviyo Campaign and Flow count distinct purchases separately from quantit
   const {bundle, rows, sales, draft} = await draftFor(events);
   assert.deepEqual(sales.map(row => row.native_sales_metrics.klaviyo_purchase_event_count), ["0", "1", "1", "1", "1"]);
   assert.deepEqual(draft.product.map(({attributes: a}) =>
-    [a.campaign, a.product, a.quantity_ordered_count, a.purchase_count]),
-  [["campaign-1", "silver", 3, 1], ["campaign-1", "gold", 1, 1], ["flow-1", "silver", 4, 2]]);
+    [a.campaign, a.product, a.quantity_ordered_count, a.purchase_count, a.conversion_purchase_count]),
+  [["campaign-1", "silver", 3, 1, 1], ["campaign-1", "gold", 1, 1, 1], ["flow-1", "silver", 4, 2, 2]]);
   assert.ok(draft.product.every(({attributes}) => attributes.product_view_count === undefined &&
     attributes.add_to_cart_count === undefined && attributes.checkout_count === undefined));
-  assert.ok(draft.channel.every(({attributes}) => attributes.intent_purchase_count === undefined));
+  assert.ok(draft.channel.every(({attributes}) => attributes.intent_purchase_count === undefined &&
+    !Object.hasOwn(attributes, "conversion_purchase_count")));
   for (const id of ["order-one", "order-two", "order-three"]) assert.ok(!JSON.stringify({sales, draft}).includes(id));
   assert.doesNotThrow(() => prepareDatasetWrite({owner: bundle.owner, rows,
     policy: {version: "fixture", until: "2026-12-01T00:00:00Z"}, now: "2026-11-03T00:00:00Z"}));
@@ -51,5 +52,6 @@ test("missing Klaviyo OrderId leaves the affected product purchase count blank w
   ]);
   assert.deepEqual(sales.map(row => row.native_sales_metrics.klaviyo_purchase_event_count), [undefined, undefined, "1"]);
   assert.deepEqual(draft.product.map(({attributes: a}) =>
-    [a.campaign, a.quantity_ordered_count, a.purchase_count]), [["campaign-1", 3, undefined], ["flow-1", 1, 1]]);
+    [a.campaign, a.quantity_ordered_count, a.purchase_count, a.conversion_purchase_count]),
+  [["campaign-1", 3, undefined, undefined], ["flow-1", 1, 1, 1]]);
 });

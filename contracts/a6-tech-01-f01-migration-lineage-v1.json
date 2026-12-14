@@ -1326,6 +1326,26 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261214174500",
+      "name": "eo07a_klaviyo_link_click_source",
+      "file": "supabase/migrations/20261214174500_eo07a_klaviyo_link_click_source.sql",
+      "created_with": "supabase migration new eo07a_klaviyo_link_click_source",
+      "repository_sql_sha256": "0288e95fa363a21d822929d18b5a98c627b93ca2e0478efd27891ccf6f2ad976",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261214180911",
+      "name": "eo07a_klaviyo_send_day_dataset",
+      "file": "supabase/migrations/20261214180911_eo07a_klaviyo_send_day_dataset.sql",
+      "created_with": "supabase migration new eo07a_klaviyo_send_day_dataset",
+      "repository_sql_sha256": "786cb5b291e59929dee19f4235fdbfae7b36e44ef36d586e45b485490a361f7e",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

@@ -718,7 +718,7 @@
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "f581775e0829626d5afc2e3f25d759e427a15045c0ccf675e4b7739c815eda00",
       "app/lib/reporting/google-product-conversions.server.js": "91ed796417bde6936049b897dd0cb5a43a469526e8ce10ecffc2492509a90feb",
-      "app/lib/reporting/meta-klaviyo-conversions.server.js": "80653a2713d5f12006767d772ead83196f8c0970abd3a2d9cc353ec2b52a47d8",
+      "app/lib/reporting/meta-klaviyo-conversions.server.js": "75cfe6c6684e15781aa92f0cbb3d2f8fb4010065509c81bfe0e0af9272380ac1",
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "fbddcf288de7806390c0002eb16cb5a0a31ad1a61d129e2e6e765352cba9dfea",
@@ -1146,7 +1146,7 @@
       "tests/eo-05a-refresh-work-repository.test.js": "c9c723f2b1799aa702924dcfb4fa826996009cdf101768a41fb6f3259e64ada9",
       "tests/eo-05a-refresh-work-stops.test.js": "58a010e6fd6a1812f2f48492f78bfc38a6cfbc0312402dcd1974cad0d87e655f",
       "tests/eo-05a-shared-quota.test.js": "4f0dbc974dd882b3317fbc537bb6d8dc4309eb2bd9546a34b93ff223210ba03e",
-      "tests/eo-06a-conversions-formula-acceptance.test.js": "d862cd181bb66fc1a1f97232bcac763de2ef9839796ed4f61f99a195eeee3d2f",
+      "tests/eo-06a-conversions-formula-acceptance.test.js": "0082e703a37450008b0192e07e565af1f4511e8dfb58c91cd5f4b059f29a4559",
       "tests/eo-06a-google-product-conversions.test.js": "521b8fc65d107fd99814e2681d39e228325a91c1fa80a33ca92728264884a324",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
@@ -5649,6 +5649,47 @@
         "app/lib/reporting/shopify-conversions-draft.server.js",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/shopify-conversions-draft.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-product-estimated-spend-2026-12-14",
+      "date": "2026-12-14",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 14 December 2026 the owner explicitly approved connecting the existing Klaviyo message-and-URL click proof to Product Estimated Spend in local code and tests. Live reads, Shopify delivery and event schema changes were excluded."
+      },
+      "rationale": "Use scoped and complete Klaviyo Clicked Email probe-shaped observations and reviewed URL-to-product matches in the existing Conversions projection. Preserve totals and keep unresolved shares on Unknown. No live evidence reader or source write is activated.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "evidence_paths": [
+        "docs/EO_06A_FORMULA_ENGINE_START_BRIEF.md"
+      ],
+      "tests": [
+        "Synthetic Campaign and Flow probe-shaped clicks drive Product and Channel Conversions and the existing Shopify draft, with no report delivery.",
+        "Partial and wrong-scope clicks, unresolved links, absent sales and exact cent conservation.",
+        "Existing Conversions, Intent and constitution regressions."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "shopify_development_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-14",
+      "official_sources": [
+        "https://developers.klaviyo.com/en/reference/query_metric_aggregates",
+        "https://developers.klaviyo.com/en/docs/using_the_query_metric_aggregates_endpoint"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/meta-klaviyo-conversions.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-06a-conversions-formula-acceptance.test.js"
       ]
     }
   ],

@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.server.js";
+import {projectOtherConversionFacts} from "../app/lib/reporting/meta-klaviyo-conversions.server.js";
+import {projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
 
 // The acceptance example starts with synthetic report inputs and integer kuruş.
 function allocate(amount, weights, complete = true) {
@@ -98,4 +101,98 @@ test("CPC and ROAS use weighted totals and distinguish real zero from a zero den
   assert.equal(ratio([{ spend: 750, sales: 0 }], "sales", "spend"), 0);
   assert.equal(ratio([{ click: 0, spend: 750 }], "spend", "click"), null);
   assert.equal(ratio([{ spend: 0, sales: 750 }], "sales", "spend"), null);
+});
+
+const klaviyoScope = {
+  platform: "klaviyo", business_date: "2026-12-08", root_entity_id: "campaign-1", root_entity_name: "Holiday",
+  campaign_type: "campaign", channel_type: "campaign_message", channel_id: "message-1", channel_resolution: "verified",
+  source_currency: "USD", source_timezone: "UTC", source_completeness: "complete",
+};
+const klaviyoFlow = {
+  ...klaviyoScope, root_entity_id: "flow-1", root_entity_name: "Welcome",
+  campaign_type: "flow", channel_type: "flow_message", channel_id: "message-2",
+};
+const lotus = "https://example.test/products/lotus";
+const lotusAlt = "https://example.test/en/products/lotus";
+const zircon = "https://example.test/products/zircon";
+const collection = "https://example.test/collections/bracelets";
+const verifiedProductIdsByUrl = {[lotus]: "lotus", [lotusAlt]: "lotus", [zircon]: "zircon"};
+const klaviyoLink = (scope, url, clicks) => ({date: scope.business_date, messageId: scope.channel_id, url, clicks});
+const klaviyoEvidence = (rows, extra = {}) => ({status: "observed", timeZone: "UTC", rows, verifiedProductIdsByUrl, ...extra});
+const klaviyoMessage = (scope, delivered, sales, evidence) => ({
+  ...scope, table_name: "pd_facts", klaviyo_email_delivered: delivered, klaviyo_monthly_estimate: "3000",
+  sales_value: sales, sales_quantity: "1", klaviyo_email_click_evidence: evidence,
+});
+const klaviyoSale = (scope, id, sales) => ({
+  ...scope, table_name: "cpd_product_sales_facts", native_sold_product_id: id, quantity_ordered: "1",
+  sales_value: sales, intent_counts: {purchase: "1"},
+});
+function klaviyoReport(facts) {
+  const projection = projectOtherConversionFacts("klaviyo", facts);
+  return summarizeConversions(projection.product, projection.channel);
+}
+
+test("Klaviyo Conversions assigns Campaign and Flow spend by verified link clicks and keeps unknown links", () => {
+  const campaign = klaviyoEvidence([
+    klaviyoLink(klaviyoScope, lotus, 20), klaviyoLink(klaviyoScope, lotusAlt, 10),
+    klaviyoLink(klaviyoScope, zircon, 15), klaviyoLink(klaviyoScope, collection, 5),
+    klaviyoLink({...klaviyoScope, business_date: "2026-12-07"}, lotus, 1000),
+    klaviyoLink(klaviyoFlow, lotus, 1000),
+  ]);
+  const flow = klaviyoEvidence([klaviyoLink(klaviyoFlow, lotus, 20)]);
+  const report = klaviyoReport([
+    klaviyoMessage(klaviyoScope, "3000", "225", campaign), klaviyoMessage(klaviyoFlow, "1000", "100", flow),
+    klaviyoSale(klaviyoScope, "lotus", "150"), klaviyoSale(klaviyoScope, "zircon", "75"), klaviyoSale(klaviyoFlow, "lotus", "100"),
+  ]);
+  assert.deepEqual(report.product.map(r => [r.channelId, r.productId, r.click, r.spend, r.cpc]), [
+    ["message-1", "lotus", "30", "45", "1.5"], ["message-1", "zircon", "15", "22.5", "1.5"],
+    ["message-1", null, "5", "7.5", "1.5"], ["message-2", "lotus", "20", "25", "1.25"],
+    ["message-2", null, null, null, null],
+  ]);
+  assert.deepEqual(report.channel.map(r => [r.spend, r.cpc, r.salesAfterSpend, r.roas, r.purchase]), [
+    ["75", "1.5", "150", "3", "1"], ["25", "1.25", "75", "4", "1"],
+  ]);
+  assert.equal(report.totals.product[0].spend, "100");
+  assert.equal(report.totals.channel[0].spend, "100");
+  const shopify = projectShopifyConversionsDraft(report);
+  const lotusEvent = shopify.product.find(event => event.attributes.product === "lotus");
+  assert.equal(lotusEvent.attributes.click_count, 30);
+  assert.equal(lotusEvent.attributes.spend_amount, 4500);
+  assert.equal(lotusEvent.attributes.conversion_purchase_count, 1);
+});
+
+test("incomplete or unscoped Klaviyo clicks keep the entire estimated share on Unknown", () => {
+  const valid = klaviyoLink(klaviyoScope, lotus, 10);
+  for (const evidence of [
+    klaviyoEvidence([valid], {status: "partial"}),
+    klaviyoEvidence([valid], {timeZone: "Europe/Istanbul"}),
+    klaviyoEvidence([klaviyoLink(klaviyoFlow, lotus, 10)]),
+    klaviyoEvidence([valid, valid]),
+    klaviyoEvidence([valid, {...valid, messageId: null, url: null}]),
+  ]) {
+    const report = klaviyoReport([klaviyoMessage(klaviyoScope, "25", "33", evidence), klaviyoSale(klaviyoScope, "lotus", "33")]);
+    assert.deepEqual(report.product.map(r => [r.productId, r.click, r.spend]), [["lotus", null, null], [null, null, "100"]]);
+    assert.equal(report.channel[0].spend, "100");
+  }
+  const realZero = klaviyoEvidence([klaviyoLink(klaviyoScope, lotus, 0)]);
+  const report = klaviyoReport([klaviyoMessage(klaviyoScope, "25", "33", realZero), klaviyoSale(klaviyoScope, "lotus", "33")]);
+  assert.deepEqual(report.product.map(r => [r.productId, r.click, r.spend]), [["lotus", "0", null], [null, null, "100"]]);
+  assert.equal(report.channel[0].click, "0");
+  assert.equal(report.channel[0].cpc, null);
+});
+
+test("Klaviyo spend keeps rounded cents and shows clicked products with no sales observation", () => {
+  const links = klaviyoEvidence([
+    klaviyoLink(klaviyoScope, collection, 1), klaviyoLink(klaviyoScope, zircon, 1), klaviyoLink(klaviyoScope, lotus, 1),
+  ]);
+  const report = klaviyoReport([
+    {...klaviyoMessage(klaviyoScope, "10", "50", links), klaviyo_monthly_estimate: "30"},
+    klaviyoSale(klaviyoScope, "lotus", "50"),
+  ]);
+  const byProduct = new Map(report.product.map(r => [r.productId, r]));
+  assert.equal(byProduct.get("lotus").spend, "0.33");
+  assert.equal(byProduct.get("zircon").spend, "0.33");
+  assert.equal(byProduct.get("zircon").sales, null);
+  assert.equal(byProduct.get(null).spend, "0.34");
+  assert.equal(report.channel[0].spend, "1");
 });

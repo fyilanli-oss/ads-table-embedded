@@ -86,6 +86,24 @@ test("Channel Purchase uses native ad occurrences and does not copy catalog chil
   }
 });
 
+test("Meta Product Conversion Purchase preserves zero and uses its own source field", () => {
+  const product = [
+    row({catalogUsage: "catalog", productId: "1", purchase: "2", quantityOrdered: "7"}),
+    row({catalogUsage: "catalog", productId: "2", purchase: "0"}),
+    row({catalogUsage: "catalog", productId: "3", purchase: null}),
+    row({catalogUsage: "unknown", productId: "4", purchase: "9"}),
+    row({catalogUsage: "catalog", platform: "google_ads", productId: "5", purchase: "6"}),
+    row({catalogUsage: "catalog", platform: "klaviyo", productId: "6", purchase: "8"}),
+  ];
+  const summary = summarizeConversions(product, []);
+  summary.metaProductIntent = {rows: [row({productId: "1", purchase: "1"})]};
+  const result = projectShopifyConversionsDraft(summary);
+  assert.deepEqual(result.product.map(({attributes}) => attributes.conversion_purchase_count), [2, 0, undefined, undefined, undefined, undefined]);
+  assert.equal(result.product[0].attributes.quantity_ordered_count, 7);
+  assert.equal(result.product[0].attributes.purchase_count, 1);
+  assert.ok(result.channel.every(({attributes}) => !Object.hasOwn(attributes, "conversion_purchase_count")));
+});
+
 test("draft refuses unsafe precision or mismatched currency", () => {
   assert.throws(() => projectShopifyConversionsDraft({product: [row({currency: "TRY"})], channel: []}), /USD_SCOPE_REQUIRED/);
   assert.throws(() => projectShopifyConversionsDraft({product: [row({spend: "0.001"})], channel: []}), /SUBCENT_spend/);
@@ -98,13 +116,14 @@ test("draft queries use the declared USD events, explicit aliases and Sales orde
   for (const [index, template] of shopifyConversionsDraftTemplates.entries()) {
     const handle = index === 0 ? conversionsEventHandles.product : conversionsEventHandles.channel;
     assert.ok(schema.includes('name = "' + handle + '"'));
-    assert.equal((schema.match(new RegExp('source = \\{ event = "' + handle + '"', "g")) ?? []).length, index === 0 ? 5 : 6);
+    assert.equal((schema.match(new RegExp('source = \\{ event = "' + handle + '"', "g")) ?? []).length, 6);
     assert.match(template.query, /spend \/ click AS cpc,/);
     assert.match(template.query, /sales \/ spend AS roas\n/);
     assert.match(template.query, /WITH GROUP_TOTALS, TOTALS\nDURING yesterday\nORDER BY sales DESC/);
     assert.doesNotMatch(template.query, /sales_per_item/);
   }
   assert.match(shopifyConversionsDraftTemplates[0].query, /^FROM app_events\nSHOW .*\.product,/);
+  assert.match(shopifyConversionsDraftTemplates[0].query, /\.quantity_ordered,\n  .*\.conversion_purchase,/);
   assert.doesNotMatch(shopifyConversionsDraftTemplates[0].query, /\.purchase,/);
   assert.match(shopifyConversionsDraftTemplates[1].query, /^FROM app_events\nSHOW .*\.platform,/);
   assert.match(shopifyConversionsDraftTemplates[1].query, /\.quantity_ordered,\n  .*\.purchase,/);

@@ -722,7 +722,7 @@
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "fbddcf288de7806390c0002eb16cb5a0a31ad1a61d129e2e6e765352cba9dfea",
-      "app/lib/reporting/shopify-conversions-draft.server.js": "f538394f774dd9d76d43dc1ac1d6c876c580d8aad71360fe3e76337e07e5c464",
+      "app/lib/reporting/shopify-conversions-draft.server.js": "6e2156cb4dcd1a0e8a77127b77fa2a1ecbfb794fe5be69025a84f8ae40eb611c",
       "app/lib/reporting/shopify-initial-report-dispatch.server.js": "d7acf7e0ae4e86063d9e576d7007071be2222d0eb9b471b315f9dbb985f35736",
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
       "app/lib/reporting/shopify-initial-report-schema.server.js": "664553738e8d56afd4b08392dd62960bc08597f253843b76bd71d6e1505fdf07",
@@ -1272,7 +1272,7 @@
       "tests/shopify-app-deploy-workflow.test.js": "4cf022e9e282e610eb824ad51f1a85ee06aa4fecc68a502df58b1bd5ad5102c0",
       "tests/shopify-boundary-production-build.test.js": "7e7d4ac5088a5b58a9c2bffbc355e81132ba2347d696270d08c6e090652c8488",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
-      "tests/shopify-conversions-draft.test.js": "977b30646716e9e99f4cf2b3c09216f8dfbc3d58162b0c5f2d0ca518eb57cda6",
+      "tests/shopify-conversions-draft.test.js": "36f5b68037bc482f95294ba81584f8840723b4bb5409ab98af21126b77a1cc9d",
       "tests/shopify-initial-report-dispatch.test.js": "bb625cbf4ea3f913289288000d1e37faf3028e100c9be447221b9da06a5fdd88",
       "tests/shopify-initial-report-snapshot-writer.test.js": "dcceac9f42c0aa4170e213f0176cc0dbdf88b15defd8081b78a3d3c015d6101b",
       "tests/shopify-order-background-dispatcher.test.js": "c196176d07f65417f1e6d5cdce6fc2114241a5ff49ed358a684a18d59c1beb67",
@@ -5611,6 +5611,44 @@
         "app/lib/reporting/shopify-conversions-draft.server.js",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-07a-klaviyo-product-purchases.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-channel-conversions-purchase-2026-12-14",
+      "date": "2026-12-14",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 14 December 2026 the owner explicitly approved connecting only the existing Klaviyo Channel Purchase count to the Conversions draft and testing it locally."
+      },
+      "rationale": "Forward existing Campaign and Flow channel-level Placed Order counts to the established Shopify Channel Conversions purchase field once per channel, preserving the Product count, ordered units and existing Intent output.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Klaviyo multi-product channel retains its native order count once without summing product Purchases and preserves Quantity Ordered.",
+        "Observed zero and missing Channel purchase counts remain distinct in the Shopify draft.",
+        "Existing Conversions, Intent and constitution regressions."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "shopify_development_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-14",
+      "official_sources": [
+        "https://developers.klaviyo.com/en/reference/reporting",
+        "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/shopify-conversions-draft.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/shopify-conversions-draft.test.js"
       ]
     }
   ],

@@ -1,0 +1,47 @@
+{
+  "status": "eight_events_accepted_analytics_rendering_pending",
+  "checked_on": "2026-12-14",
+  "business_date": "2026-12-13",
+  "campaign": "EO-07-A Conversions Purchase Proof",
+  "shopify_version_id": "gid://shopify/Version/1294178648065",
+  "sender_commit": "0298ed7b11fcdd20c38ce30de476b5aa87da2ad9",
+  "vercel_execution": {
+    "id": "dpl_HvT9rhoqer6JcmzUWFHT9VXnkZBo",
+    "terminal_status": "ERROR",
+    "reason": "Expected install exit 78 after eight receipts. No serving artifact."
+  },
+  "received_events": [
+    {
+      "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-1",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-2",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-3",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-4",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-5",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-6",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-7",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-8",
+      "http_status": 202
+    }
+  ]
+}

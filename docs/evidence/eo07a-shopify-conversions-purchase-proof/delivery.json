@@ -1,5 +1,5 @@
 {
-  "status": "eight_events_accepted_purchase_visible_in_both_reports",
+  "status": "eight_events_accepted_analytics_totals_and_display_observed",
   "checked_on": "2026-12-14",
   "business_date": "2026-12-13",
   "campaign": "EO-07-A Conversions Purchase Proof",
@@ -47,15 +47,38 @@
   "analytics_observation": {
     "checked_on": "2026-12-14",
     "business_date": "2026-12-13",
-    "evidence": "Owner confirmed Purchase appeared in both Shopify Development reports.",
+    "evidence": "Owner verified both Purchase columns, the Klaviyo Channel totals, the Flow zero and missing display, and mixed-scope Product KPIs in Shopify Development.",
     "purchase_visible_in": [
       "Product Conversions",
       "Channel Conversions"
     ],
     "pending": [
-      "Klaviyo Campaign Proof exact channel totals",
-      "Flow Zero Proof versus Flow Missing Proof display",
-      "Product Quantity Ordered absence display"
-    ]
+      "Shopify fix for omitted versus observed zero",
+      "Shopify fix for incomplete Product subtotal ratios and Sales After Spend"
+    ],
+    "channel_purchase": {
+      "campaign_proof": {
+        "quantity_ordered": 4,
+        "purchase": 2
+      },
+      "flow_zero_display": 0,
+      "flow_missing_display": 0
+    },
+    "product_campaign_subtotal": {
+      "sales_usd": 180,
+      "cpc_usd": 2,
+      "sales_after_spend_usd": 60,
+      "roas": 9,
+      "expected_cpc_sales_after_spend_and_roas": "blank because Klaviyo cost and clicks are missing"
+    },
+    "channel_campaign_subtotal": {
+      "sales_usd": 110,
+      "click": 0,
+      "spend_usd": 0,
+      "sales_after_spend_usd": 0,
+      "cpc": "blank",
+      "roas": "blank",
+      "expected_click_spend_and_sales_after_spend": "blank because no click or cost was sent"
+    }
   }
 }

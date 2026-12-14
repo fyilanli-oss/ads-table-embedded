@@ -7038,6 +7038,49 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tools/eo05-single-report-close-probe.mjs"
       ]
+    },
+    {
+      "id": "eo07a-shopify-conversions-purchase-development-proof-2026-12-14",
+      "date": "2026-12-14",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 14 December 2026 the owner confirmed the Development version was published and explicitly approved a single App Events client_credentials token and exactly eight synthetic events to the existing AdsTable Development proof shop."
+      },
+      "rationale": "Verify existing Product and Channel Conversions Purchase, Quantity Ordered, zero and absence through the active Development Analytics schema. Run the prior one-time build-only transport. Stop on the first failure or uncertain result and exit before producing a serving artifact.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_build_only_job_one_app_event_client_credentials_request_three_product_and_five_channel_events_to_shop_75618484313",
+      "evidence_paths": [
+        "docs/evidence/eo07a-shopify-conversions-purchase-proof/events.json",
+        "docs/evidence/eo07a-shopify-conversions-purchase-proof/send-conversions-purchase-proof.mjs"
+      ],
+      "tests": [
+        "Exact local projection of eight payloads with distinct idempotency keys, including observed zero and omitted values.",
+        "Mocked single token, eight receipts, first provider failure stops the sequence, and intentional exit 78.",
+        "Both constitution guards and Repository Governance."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "shopify_development_rendering",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-14",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events",
+        "https://shopify.dev/docs/api/app-events/latest/creating-events",
+        "https://vercel.com/docs/rest-api/deployments/create-a-new-deployment"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
     }
   ],
   "coverage": {

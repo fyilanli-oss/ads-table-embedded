@@ -1,0 +1,120 @@
+[
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.product_conversions_usd",
+    "timestamp": "2026-12-13T12:00:00.000Z",
+    "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-1",
+    "attributes": {
+      "product": "Meta Catalog Earring",
+      "platform": "Meta",
+      "campaign": "EO-07-A Conversions Purchase Proof",
+      "channel": "Catalog Proof",
+      "click_count": 10,
+      "spend_amount": 2000,
+      "conversion_purchase_count": 2,
+      "sales_amount": 8000,
+      "sales_after_spend_amount": 6000
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.product_conversions_usd",
+    "timestamp": "2026-12-13T12:00:00.000Z",
+    "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-2",
+    "attributes": {
+      "product": "Silver Earring",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Conversions Purchase Proof",
+      "channel": "Campaign Proof",
+      "quantity_ordered_count": 3,
+      "sales_amount": 6000,
+      "conversion_purchase_count": 2,
+      "purchase_count": 2
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.product_conversions_usd",
+    "timestamp": "2026-12-13T12:00:00.000Z",
+    "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-3",
+    "attributes": {
+      "product": "Gold Earring",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Conversions Purchase Proof",
+      "channel": "Campaign Proof",
+      "quantity_ordered_count": 1,
+      "sales_amount": 4000,
+      "conversion_purchase_count": 1,
+      "purchase_count": 1
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.channel_conversions_usd",
+    "timestamp": "2026-12-13T12:00:00.000Z",
+    "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-4",
+    "attributes": {
+      "product": "Silver Earring",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Conversions Purchase Proof",
+      "channel": "Campaign Proof",
+      "quantity_ordered_count": 3,
+      "sales_amount": 6000
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.channel_conversions_usd",
+    "timestamp": "2026-12-13T12:00:00.000Z",
+    "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-5",
+    "attributes": {
+      "product": "Gold Earring",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Conversions Purchase Proof",
+      "channel": "Campaign Proof",
+      "quantity_ordered_count": 1,
+      "sales_amount": 4000
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.channel_conversions_usd",
+    "timestamp": "2026-12-13T12:00:00.000Z",
+    "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-6",
+    "attributes": {
+      "product": "Unknown",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Conversions Purchase Proof",
+      "channel": "Campaign Proof",
+      "purchase_count": 2,
+      "sales_amount": 0
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.channel_conversions_usd",
+    "timestamp": "2026-12-13T12:00:00.000Z",
+    "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-7",
+    "attributes": {
+      "product": "Unknown",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Conversions Purchase Proof",
+      "channel": "Flow Zero Proof",
+      "purchase_count": 0,
+      "sales_amount": 0
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.channel_conversions_usd",
+    "timestamp": "2026-12-13T12:00:00.000Z",
+    "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-8",
+    "attributes": {
+      "product": "Unknown",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Conversions Purchase Proof",
+      "channel": "Flow Missing Proof",
+      "sales_amount": 1000
+    }
+  }
+]

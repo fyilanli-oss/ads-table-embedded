@@ -58,7 +58,7 @@ function addStoredClickRows(bundle, dataset, metrics, rows) {
     const row = baseStoredFact(bundle, dataset, "pd_facts", [page]);
     Object.assign(row, {entity_type, entity_id, extension_schema_version: KLAVIYO_CLICK_EXTENSION,
       source_identity: {kind: "daily", namespace: "entity_performance", native: {entity_type, entity_id}},
-      metric_extensions: {coverage: payload.coverage, rows: payload.records.slice(offset, offset + KLAVIYO_CLICK_BATCH_SIZE)},
+      metric_extensions: {coverage: payload.coverage, rows: payload.records.slice(offset, offset + KLAVIYO_CLICK_BATCH_SIZE).map(record => ({...record}))},
       reporting_scope: {...row.reporting_scope, conversion_scope: "klaviyo_click_evidence"}});
     rows.push({table: "pd_facts", row});
   }

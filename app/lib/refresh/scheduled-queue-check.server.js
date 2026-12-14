@@ -54,7 +54,7 @@ export async function runScheduledRefreshWithDataset({store, generation, work, e
       database = createScheduledDatasetPostgresClient({environment, deadlineAt: scope.deadlineAt, now: work.now, poolFactory, klaviyoDailyPackages,
         googleDailyPackages});
       return {owner: inputs.owner, cipher: inputs.cipher, batches: inputs.batches, expectedRevision: inputs.expectedRevision,
-        googleDailyPackages,metaIntentIdentity:inputs.metaIntentIdentity,database};
+        googleDailyPackages,metaIntentIdentity:inputs.metaIntentIdentity,klaviyoClickIdentity:inputs.klaviyoClickIdentity,database};
     }}});
   } finally {
     if (database) {

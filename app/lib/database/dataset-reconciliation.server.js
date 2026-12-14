@@ -9,6 +9,7 @@ import {projectStoredMetaDataset} from "../providers/stored-meta-dataset.server.
 import {projectStoredKlaviyoDataset} from "../providers/stored-klaviyo-dataset.server.js";
 import {applyStoredDatasetFx} from "./dataset-fx-resolver.server.js";
 import {bindMetaIntentShopifyProducts} from "./meta-intent-product-binding.server.js";
+import {bindKlaviyoClickShopifyProducts} from "./klaviyo-click-product-binding.server.js";
 import {bindGoogleDailyProductMappings} from "./google-daily-product-mapping.server.js";
 import {GOOGLE_DAILY_PRODUCT_INTENT_PLAN, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../providers/google-reporting.server.js";
 import {maturityInstant, maturityDate, freezeMaturity} from "../refresh/maturity-policy.server.js";
@@ -95,13 +96,14 @@ export function prepareDailyDatasetPackages({owner,rows,policy,operationId,now,c
  * The scheduled path completes its job only after the known write and readback. */
 export async function reconcileStoredDatasetSources({database, cipher, owner, batches, limits, expectedRevision,
   operationId = randomUUID(), fxResolver, now = Date.now, signal, admittedScope, scheduled = false, googleDailyPackages = false,
-  saveInitialShopifyReport, deliverShopifyReportCorrection, metaIntentIdentity}) {
+  saveInitialShopifyReport, deliverShopifyReportCorrection, metaIntentIdentity, klaviyoClickIdentity}) {
   batches = structuredClone(batches); limits = structuredClone(limits);
   admittedScope = structuredClone(admittedScope);
   const bound = sourceStoreOwner(owner);
   if (!uuid(operationId) || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || expectedRevision > 999999999
     || typeof scheduled !== "boolean" || (scheduled && !admittedScope)
     || metaIntentIdentity !== undefined && bound.provider !== "meta"
+    || klaviyoClickIdentity !== undefined && bound.provider !== "klaviyo"
     || saveInitialShopifyReport !== undefined && (!scheduled || typeof saveInitialShopifyReport !== "function")
     || deliverShopifyReportCorrection !== undefined && (!scheduled || expectedRevision !== 1
       || typeof deliverShopifyReportCorrection !== "function")) fail("INPUT_INVALID");
@@ -140,6 +142,7 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
     || dailyPackages && !googleDaily && !klaviyoRevision && projection.rows.length===0) return freezeMaturity({status: "held", holds: projection.holds,
     sourceVerified: true, rowsStored: 0, consumerReceipt: false, checkpointAdvanced: false, reportValuesChanged: false, publishable: false, authorizesActivation: false});
   if (metaIntentIdentity !== undefined) await bindMetaIntentShopifyProducts(source, projection.rows, metaIntentIdentity, stop, signal);
+  if (klaviyoClickIdentity !== undefined) await bindKlaviyoClickShopifyProducts(source, projection.rows, klaviyoClickIdentity, stop, signal);
   const businessDate = maturityDate(source.scope.window.from), timeZone = source.datasets[0].source.timezone;
   if (source.datasets.some(d => d.source.timezone !== timeZone)) fail("TIMEZONE_MISMATCH");
   const clocks = source.datasets.map(d => ({started: maturityInstant(d.read.observedAt), completed: maturityInstant(d.read.completedAt)}));

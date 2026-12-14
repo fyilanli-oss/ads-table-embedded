@@ -1,4 +1,5 @@
 import {SHOPIFY_PRODUCT_CANDIDATE_QUERIES} from "../shopify/product-identity-verification.server.js";
+import {KLAVIYO_CATALOG_QUERY, validKlaviyoCatalogCursor} from "../shopify/klaviyo-click-product-verification.server.js";
 
 // Exact existing query shapes, not a general GraphQL parser or permission/owner proof.
 export function shopifyAdminIdentityFamily(raw) {
@@ -7,6 +8,8 @@ export function shopifyAdminIdentityFamily(raw) {
     const body=JSON.parse(raw);
     // The SDK uses JSON serialization. Reject duplicate keys/ambiguous JSON too.
     if(JSON.stringify(body)!==raw||!body||Object.keys(body).sort().join(",")!=="query,variables")return null;
+    if(body.query===KLAVIYO_CATALOG_QUERY) return body.variables && Object.keys(body.variables).join()==="after"
+      && validKlaviyoCatalogCursor(body.variables.after) ? "identity_klaviyo_catalog" : null;
     const family=Object.entries(SHOPIFY_PRODUCT_CANDIDATE_QUERIES).find(([,query])=>query===body.query)?.[0];
     if(!family||!body.variables||typeof body.variables!=="object"||Array.isArray(body.variables))return null;
     const keys=family==="identity_product"?["productId"]:family==="identity_variant"?["variantId"]:["productId","variantId"];

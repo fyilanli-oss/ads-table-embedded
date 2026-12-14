@@ -7,9 +7,10 @@ import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-e
 import {prepareKlaviyoRawDatasetPackages} from "../app/lib/database/klaviyo-dataset-source-store.server.js";
 import {collectKlaviyoRawDatasets, createKlaviyoRawPacer} from "../app/lib/refresh/klaviyo-raw-collection.server.js";
 import {klaviyoClickDestination} from "../app/lib/providers/klaviyo-click-source.server.js";
-import {verifyKlaviyoClickProducts} from "../app/lib/shopify/klaviyo-click-product-verification.server.js";
+import {KLAVIYO_CATALOG_QUERY, verifyKlaviyoClickProducts} from "../app/lib/shopify/klaviyo-click-product-verification.server.js";
 import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
 import {bindStoredDatasetSources} from "../app/lib/database/dataset-source-binding.server.js";
+import {shopifyAdminIdentityFamily} from "../app/lib/refresh/shopify-admin-identity-quota.server.js";
 const metrics=names=>Response.json({data:names.map((name,i)=>({type:"metric",id:"m"+i,attributes:{name,integration:{name:"Shopify"}}})),links:{next:null}});
 test("Klaviyo refresh and Dataset keep the two send dates of same-day clicks",async()=>{
  const fixture=klaviyoRawDatasetsFixture({linkClicksReady:true});
@@ -54,12 +55,32 @@ test("Klaviyo refresh and Dataset keep the two send dates of same-day clicks",as
  const metricPage=stored.pages.map(page=>cipher.open({owner:stored.owner,attemptId:stored.attemptId,ordinal:0,page}))
   .find(item=>item.family==="klaviyo_metrics"&&item.records.some(record=>record.id==="clicked-native"));
  const dataset=await datasetSourceBindingFixture("klaviyo",{owner:stored.owner,cipher,klaviyoClickPages:[metricPage,payload]});
- const receipt=await bindStoredDatasetSources(dataset);
+ const catalogRequests=[];
+ const shopifyShop={id:stored.owner.shopId,myshopifyDomain:stored.owner.shopDomain};
+ const catalog=(shop=shopifyShop)=>({async graphql(query,{variables}){
+  assert.equal(query,KLAVIYO_CATALOG_QUERY);
+  assert.equal(shopifyAdminIdentityFamily(JSON.stringify({query,variables})),"identity_klaviyo_catalog");
+  catalogRequests.push(variables.after);
+  const first=variables.after===null;
+  return Response.json({data:{shop,products:{
+   nodes:first?[]:[{id:"gid://shopify/Product/42",legacyResourceId:"42",onlineStoreUrl:lotus}],
+   pageInfo:{hasNextPage:first,endCursor:first?"next-product-page":null},
+  }}});
+ }});
+ const identity={owner:dataset.owner,admin:catalog(),grantedScopes:["read_products"],maxPages:2};
+ const receipt=await bindStoredDatasetSources({...dataset,klaviyoClickIdentity:identity});
  assert.equal(receipt.status,"stored");
+ assert.deepEqual(catalogRequests,[null,"next-product-page"]);
  const clickFact=dataset.writes[0].rows.find(item=>item.row.entity_type==="klaviyo_link_clicks").row;
  assert.equal(clickFact.business_date,day);
- assert.deepEqual(clickFact.metric_extensions.rows,payload.records);
+ assert.deepEqual(clickFact.metric_extensions.rows,[{...payload.records[0],productId:"42"},{...payload.records[1],productId:null}]);
  assert.equal(clickFact.purchase,null);
+ assert.doesNotMatch(JSON.stringify(clickFact),/store\.example|private-recipient|next-product-page/);
+ assert.deepEqual((await bindStoredDatasetSources({...dataset,klaviyoClickIdentity:{...identity,maxPages:1}})).status,"stored");
+ assert.deepEqual(dataset.writes.at(-1).rows.find(item=>item.row.entity_type==="klaviyo_link_clicks").row.metric_extensions.rows,payload.records);
+ await assert.rejects(bindStoredDatasetSources({...dataset,klaviyoClickIdentity:{...identity,
+  admin:catalog({...shopifyShop,id:"gid://shopify/Shop/999999999"}),
+ }}),/KLAVIYO_CLICK_PRODUCT_RESPONSE_INVALID/);
  const shop={authority:"shopify_admin_verified",shopId:target.shopId,myshopifyDomain:target.shopDomain};
  const requested=[];
  const admin={async graphql(_query,{variables}){

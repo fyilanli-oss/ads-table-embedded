@@ -1,5 +1,17 @@
 import {klaviyoClickDestination} from "../providers/klaviyo-click-source.server.js";
 
+export const KLAVIYO_CATALOG_QUERY = "#graphql\n" +
+  "query AdsTableKlaviyoCatalog($after: String) {\n" +
+  "  shop { id myshopifyDomain }\n" +
+  "  products(first: 100, after: $after) {\n" +
+  "    nodes { id legacyResourceId onlineStoreUrl }\n" +
+  "    pageInfo { hasNextPage endCursor }\n" +
+  "  }\n" +
+  "}";
+
+export const validKlaviyoCatalogCursor = value => value === null ||
+  typeof value === "string" && value.length >= 1 && value.length <= 2048 && !/[\u0000-\u0020\u007f]/.test(value);
+
 const query = `#graphql
   query AdsTableVerifyKlaviyoClickProduct($identifier: ProductIdentifierInput!) {
     shop { id myshopifyDomain }

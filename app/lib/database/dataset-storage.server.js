@@ -126,7 +126,7 @@ function validateRow(owner, table, row) {
       || row.source_identity?.kind !== "daily" || row.reporting_scope?.conversion_scope !== "klaviyo_click_evidence"
       || keys.sort().join() !== "coverage,rows" || !["complete", "partial"].includes(extensions.coverage)
       || !Array.isArray(extensions.rows) || extensions.rows.length > KLAVIYO_CLICK_BATCH_SIZE
-      || extensions.rows.some(record => !validKlaviyoClickRecord(record, row.business_date))
+      || extensions.rows.some(record => !validKlaviyoClickRecord(record, row.business_date, {allowProductId: row.source_completeness === "complete" && extensions.coverage === "complete"}))
       || metrics[table].some(metric => row[metric] !== null)) fail("EXTENSION_UNREGISTERED");
   } else if (row.extension_schema_version !== DATASET_EXTENSION_VERSION || keys.length) fail("EXTENSION_UNREGISTERED");
   const reportingProof = Object.hasOwn(row.provenance ?? {}, "reporting_currency"), fxProof = Object.hasOwn(row.provenance ?? {}, "fx_policy");

@@ -692,9 +692,9 @@
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
       "app/lib/refresh/quota-authority-binding.server.js": "c5995ff29f81183df741a514f0c7a114f5773ed6906a924327fd14d734e8c9c6",
-      "app/lib/refresh/quota-native-fetch.server.js": "de7dfb5ff7fa6006635c13982b37732a8b5613d9e1169930c3bd321e150e5fb2",
+      "app/lib/refresh/quota-native-fetch.server.js": "9f371f9e6da28fb02ce22cfad44ed6cbce7faa53fa0a75ea45c39d7beb9964bf",
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
-      "app/lib/refresh/quota-scope-resolver.server.js": "ff38b878371213d4ba5047b8bcd0005f75342e9c178281df72f85505fd13507f",
+      "app/lib/refresh/quota-scope-resolver.server.js": "f1d8d1fbd8094a9fe9699885b2743370880be2e3d055ec554dd0cc0f832f0cbb",
       "app/lib/refresh/quota-work-wait.server.js": "241ae261ce805bf76fe4c2f027969bbc67be6cf774f511201fb2381308f2cfcd",
       "app/lib/refresh/scheduled-queue-check.server.js": "8b00958917667fb26351d4d55723a686867444939d8e9dba016384aa0f229827",
       "app/lib/refresh/setup-proof-review.server.js": "4f2c59b4b72c791b944c3bb040fa1531eae96b91ba78b49e92aef2c952aeae91",
@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "882302d7f2f1e7f1874cf59d4d60dfe485ab8f53d9b0071bbb7a15afdca20b36",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "8fe846d926edef652018b9c90ea2b5be0f72f41788b02604bf08a61c3b13bf15",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1404,7 +1404,9 @@
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
       "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e",
-      "app/lib/database/meta-intent-product-binding.server.js": "c17b5f4deb1d84ec033f255e740c62310b4af03965df8258c43c690ae08eb50b"
+      "app/lib/database/meta-intent-product-binding.server.js": "c17b5f4deb1d84ec033f255e740c62310b4af03965df8258c43c690ae08eb50b",
+      "app/lib/providers/klaviyo-email-click-aggregate.server.js": "ac947dfa07bfefb8beb6266f82542dd829a859f5c5a5ebf0b07560d1dcdc58c6",
+      "tests/eo-06a-klaviyo-email-click-aggregate.test.js": "05367426e5d6c7f5c2c5b887d6f828735ab8b8950e91a291d3da8741d1bddcdb"
     }
   },
   "revisions": [
@@ -5649,6 +5651,44 @@
         "app/lib/reporting/shopify-conversions-draft.server.js",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/shopify-conversions-draft.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-click-refresh-pagination-2026-12-14",
+      "date": "2026-12-14",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 14 December 2026 the owner authorized starting the Klaviyo refresh click reader and verifying continuation pages locally, with quota and runtime duration optimization deferred."
+      },
+      "rationale": "Read Klaviyo Clicked Email aggregates through the existing guarded transport for a closed reporting date. Follow validated body cursors on the fixed POST endpoint and retain partial status for incomplete results. No active schedule, OAuth grant, storage or delivery is changed.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Synthetic Campaign and Flow pages use the same guarded refresh route and exact business date. Invalid continuation, repeated group or cursor, partial and stale authority checks."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-14",
+      "official_sources": [
+        "https://developers.klaviyo.com/en/reference/query_metric_aggregates",
+        "https://developers.klaviyo.com/en/docs/using_the_query_metric_aggregates_endpoint"
+      ],
+      "changed_paths": [
+        "app/lib/providers/klaviyo-email-click-aggregate.server.js",
+        "app/lib/refresh/quota-native-fetch.server.js",
+        "app/lib/refresh/quota-scope-resolver.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-06a-klaviyo-email-click-aggregate.test.js"
       ]
     }
   ],

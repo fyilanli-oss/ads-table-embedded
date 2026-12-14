@@ -826,7 +826,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "142145cf99302df9c45a9aca4420342c5d389947d5ab6cdf268e66b0cfea3496",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "6175609a2c0e2ff148ec17f5cf30637198151a9edf6a598f1ae37ca5336bdc61",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -1168,7 +1168,7 @@
       "tests/fixtures/meta-raw-datasets-fixture.js": "4bef55ba236f77df9d4c46138bfcafaef5acfd5aaa64c0570a26225a33b3cf36",
       "tests/fixtures/pmax-history-fixture.js": "03fd63811d3787e612cec262069bf9143156bd0719c956b6289e299a90581111",
       "tests/fixtures/pre23-route-config-baseline.json": "d373bf89339bef5f992764e89d9f9dac46e133b35d4fe317ebd370de410eeb2a",
-      "tests/fixtures/refresh-shopify-mapping-probe.js": "58fa0d6ff56c6861103447efb6414496fcd2f8f5d6406f782bf6dd844bd38c41",
+      "tests/fixtures/refresh-shopify-mapping-probe.js": "85f1332e75ca70475ea60bcd4f1a90be124e36ec67b346e6d3b81d003819897b",
       "tests/fixtures/security-config/invalid.ts": "8e560514a68397115adf170894bde8a141ef5ad7a95a2e3f011c8af6600b1cb5",
       "tests/fixtures/security-config/missing.ts": "b22648b89b801c99b2468464390388dd114da419152cced85494b04592f63bfc",
       "tests/fixtures/security-config/valid.ts": "e989a7fa1673cc6ceffc21f2ad7356dbe6c7fccf3f53043c7c279160b263180a",
@@ -5893,7 +5893,9 @@
       "tests": [
         "tests/eo-07a-klaviyo-send-day-conversions.test.js",
         "tests/eo-06a-conversions-formula-acceptance.test.js",
-        "isolated PostgreSQL scoped reader fixture"
+        "isolated PostgreSQL scoped reader fixture",
+        "tests/a6-tech-01-f01-migration-lineage.test.js",
+        "tests/dataset-reconciliation.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -5907,10 +5909,12 @@
       "changed_paths": [
         "app/lib/reporting/klaviyo-conversion-clicks.server.js",
         "app/lib/reporting/meta-klaviyo-conversions.server.js",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql",
-        "tests/eo-07a-klaviyo-send-day-conversions.test.js"
+        "tests/eo-07a-klaviyo-send-day-conversions.test.js",
+        "tests/fixtures/refresh-shopify-mapping-probe.js"
       ]
     }
   ],

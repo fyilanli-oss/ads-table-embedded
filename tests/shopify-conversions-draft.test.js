@@ -121,10 +121,13 @@ test("Klaviyo Channel Purchase writes the native order count once on the Unknown
   const projected = projectOtherConversionFacts("klaviyo", facts);
   const summary = summarizeConversions(projected.product, projected.channel);
   const result = projectShopifyConversionsDraft(summary);
-  assert.deepEqual(result.channel.map(({attributes: a}) => [a.channel, a.product, a.quantity_ordered_count, a.purchase_count]), [
-    ["launch", "silver", 3, undefined], ["launch", "gold", 1, undefined], ["launch", "Unknown", undefined, 2],
-    ["zero", "Unknown", undefined, 0], ["missing", "Unknown", undefined, undefined],
+  assert.deepEqual(result.channel.map(({attributes: a}) =>
+    [a.channel, a.product, a.quantity_ordered_count, a.purchase_count, a.purchase_observed_count]), [
+    ["launch", "silver", 3, undefined, undefined], ["launch", "gold", 1, undefined, undefined],
+    ["launch", "Unknown", undefined, 2, 1], ["zero", "Unknown", undefined, 0, 1],
+    ["missing", "Unknown", undefined, undefined, undefined],
   ]);
+  assert.ok(result.product.every(({attributes}) => !Object.hasOwn(attributes, "purchase_observed_count")));
   assert.deepEqual(result.product.map(({attributes: a}) => [a.product, a.conversion_purchase_count]), [
     ["silver", 2], ["gold", 1], ["Unknown", undefined], ["Unknown", undefined], ["Unknown", undefined],
   ]);
@@ -142,7 +145,7 @@ test("draft queries use the declared USD events, explicit aliases and Sales orde
   for (const [index, template] of shopifyConversionsDraftTemplates.entries()) {
     const handle = index === 0 ? conversionsEventHandles.product : conversionsEventHandles.channel;
     assert.ok(schema.includes('name = "' + handle + '"'));
-    assert.equal((schema.match(new RegExp('source = \\{ event = "' + handle + '"', "g")) ?? []).length, 6);
+    assert.equal((schema.match(new RegExp('source = \\{ event = "' + handle + '"', "g")) ?? []).length, index === 0 ? 6 : 7);
     assert.match(template.query, /spend \/ click AS cpc,/);
     assert.match(template.query, /sales \/ spend AS roas\n/);
     assert.match(template.query, /WITH GROUP_TOTALS, TOTALS\nDURING yesterday\nORDER BY sales DESC/);
@@ -152,7 +155,13 @@ test("draft queries use the declared USD events, explicit aliases and Sales orde
   assert.match(shopifyConversionsDraftTemplates[0].query, /\.quantity_ordered,\n  .*\.conversion_purchase,/);
   assert.doesNotMatch(shopifyConversionsDraftTemplates[0].query, /\.purchase,/);
   assert.match(shopifyConversionsDraftTemplates[1].query, /^FROM app_events\nSHOW .*\.platform,/);
-  assert.match(shopifyConversionsDraftTemplates[1].query, /\.quantity_ordered,\n  .*\.purchase,/);
+  const purchase = 'event."adstable-1".channel_conversions_usd.purchase';
+  const observed = purchase + "_observed";
+  assert.ok(shopifyConversionsDraftTemplates[1].query.includes(
+    purchase + " + 0 / (" + observed + " + " + purchase + " * " + purchase + ') AS "Purchase",',
+  ));
+  assert.doesNotMatch(shopifyConversionsDraftTemplates[1].query, /\.purchase_observed,/);
+  assert.match(schema, /handle = "purchase_observed"\r?\nlabel = "Purchase observations"\r?\naggregation = "sum"\r?\nsource = \{ event = "adstable-1\.channel_conversions_usd", field = "purchase_observed_count" \}/);
 });
 
 test("Channel Intent writes Add to Cart, Checkout and Purchases once and preserves the Conversions fields", () => {

@@ -301,6 +301,10 @@ type = "float"
 label = "Purchase source"
 type = "float"
 
+[extensions.events.dimensions.purchase_observed_count]
+label = "Purchase observation source"
+type = "int"
+
 [extensions.events.dimensions.product]
 label = "Product"
 type = "string"
@@ -415,6 +419,12 @@ handle = "purchase"
 label = "Purchase"
 aggregation = "sum"
 source = { event = "adstable-1.channel_conversions_usd", field = "purchase_count" }
+
+[[extensions.metrics]]
+handle = "purchase_observed"
+label = "Purchase observations"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "purchase_observed_count" }
 
 [[extensions.metrics]]
 handle = "sales"

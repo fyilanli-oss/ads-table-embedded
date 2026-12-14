@@ -66,11 +66,13 @@ function reportRow(row, grain, {productNames, channelNames}, channelPurchase) {
   };
   const expectedCpc = reportCpc(row.click, row.spend);
   const expectedRoas = reportRoas(row.sales ?? null, row.spend ?? null);
+  const purchase = reportNumber(channelPurchase, "purchase");
   const values = {
     click_count: reportNumber(row.click, "click"),
     spend_amount: usdCents(row.spend, "spend"),
     quantity_ordered_count: reportNumber(row.quantityOrdered, "quantity"),
-    purchase_count: reportNumber(channelPurchase, "purchase"),
+    purchase_count: purchase,
+    purchase_observed_count: purchase === undefined ? undefined : 1,
     conversion_purchase_count: grain === "product" && row.platform === "meta" && row.catalogUsage === "catalog" && row.productId != null
       ? reportNumber(row.purchase, "conversion_purchase") : undefined,
     sales_amount: usdCents(row.sales, "sales"),

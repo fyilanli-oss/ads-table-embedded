@@ -4,6 +4,9 @@ function conversionsQuery(grain) {
   const namespace = 'event."adstable-1".' + grain + "_conversions_usd.";
   const dimensions = grain === "product" ? ["product", ...common] : [...common, "product"];
   const fields = dimensions.map(field => namespace + field).join(",\n  ");
+  const purchase = namespace + "purchase";
+  // Older events have no observation field. Preserve their nonzero Purchase totals.
+  const observed = namespace + "purchase_observed + " + purchase + " * " + purchase;
   return [
     "FROM app_events",
     "SHOW " + fields + ",",
@@ -11,7 +14,7 @@ function conversionsQuery(grain) {
     "  " + namespace + "spend AS spend,",
     "  spend / click AS cpc,",
     "  " + namespace + "quantity_ordered,",
-    "  " + namespace + (grain === "channel" ? "purchase," : "conversion_purchase,"),
+    grain === "channel" ? '  ' + purchase + ' + 0 / (' + observed + ') AS "Purchase",' : "  " + namespace + "conversion_purchase,",
     "  " + namespace + "sales AS sales,",
     "  " + namespace + "sales_after_spend AS sales_after_spend,",
     "  sales / spend AS roas",

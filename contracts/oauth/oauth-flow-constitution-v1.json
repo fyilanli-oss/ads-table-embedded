@@ -1845,7 +1845,7 @@
       "tools/eo05-shopify-order-reconciliation-probe.mjs": "06eac560b4e00bbcdb2b83cdb5fc7d8c5f980f7589bef8b332794238ab185d24",
       "tools/eo05-shopify-order-work-probe.mjs": "1b3045b0c28ec2e8acaaa92e1308185becc02a03655ada9accf823cd52445bd9",
       "tools/eo05-single-account-selection-probe.mjs": "c87be931bf049384ceb339ec77c57f185f8245a9ff7764879c5eafa629bdfbf0",
-      "tools/eo05-single-report-close-probe.mjs": "cb16a690480e93e2c20158581fa267ca94cbe92f1e9552c3f181c4b1bc23f7e0",
+      "tools/eo05-single-report-close-probe.mjs": "1efa3ef803a08d975374d60294ba74b8a46f3c4c74982008174ee0abe3d5568d",
       "tools/eo05-source-evidence-probe.mjs": "1a3e0245c32a6478c3ec5d845f01eea5b496fa0e7eec361802e0dbb6a809c718",
       "tools/eo05-source-retention-policy-probe.mjs": "8a137f4325fd407abf97deb721f1f81b3ac197f8b42d35273bb5927b08426d57",
       "tools/eo05-source-retention-probe.mjs": "621641d587b4622bf6b72e526932b83963ec46a57df4e346a17b6d78141f0d29",
@@ -7224,7 +7224,8 @@
         "merge": false
       },
       "tests": [
-        "Synthetic refresh and AEAD readback feed exact same-shop Shopify product verification before Dataset commit. Pagination, absent match, partial catalog and cross-shop rejection are exercised. Isolated PostgreSQL validates product ID and matched/unmatched states without weakening source, date or coverage checks."
+        "Synthetic refresh and AEAD readback feed exact same-shop Shopify product verification before Dataset commit. Pagination, absent match, partial catalog and cross-shop rejection are exercised. Isolated PostgreSQL validates product ID and matched/unmatched states without weakening source, date or coverage checks.",
+        "tests/google-daily-timing-probe.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -7251,7 +7252,8 @@
         "app/lib/shopify/klaviyo-click-product-verification.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261214182832_eo07a_klaviyo_click_product_binding.sql",
-        "tests/klaviyo-raw-datasets-permission.test.js"
+        "tests/klaviyo-raw-datasets-permission.test.js",
+        "tools/eo05-single-report-close-probe.mjs"
       ]
     },
     {

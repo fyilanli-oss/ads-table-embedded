@@ -8,25 +8,29 @@ import {prepareKlaviyoRawDatasetPackages} from "../app/lib/database/klaviyo-data
 import {collectKlaviyoRawDatasets, createKlaviyoRawPacer} from "../app/lib/refresh/klaviyo-raw-collection.server.js";
 import {klaviyoClickDestination} from "../app/lib/providers/klaviyo-click-source.server.js";
 import {verifyKlaviyoClickProducts} from "../app/lib/shopify/klaviyo-click-product-verification.server.js";
+import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
+import {bindStoredDatasetSources} from "../app/lib/database/dataset-source-binding.server.js";
 const metrics=names=>Response.json({data:names.map((name,i)=>({type:"metric",id:"m"+i,attributes:{name,integration:{name:"Shopify"}}})),links:{next:null}});
-test("Klaviyo refresh stores both click pages encrypted and Shopify verifies the exact product address",async()=>{
+test("Klaviyo refresh and Dataset keep the two send dates of same-day clicks",async()=>{
  const fixture=klaviyoRawDatasetsFixture({linkClicksReady:true});
  const {target}=fixture.plan,day=target.window.from;
+ const priorDay=new Date(Date.parse(day+"T00:00:00Z")-86400000).toISOString().slice(0,10);
  const lotus="https://store.example/products/lotus";
  const collection="https://store.example/collections/bracelets";
  const clickRequests=[];
- fixture.hooks.fetch=(url,init)=>{
+ fixture.hooks.fetch=url=>{
   if(url.pathname==="/api/metrics"&&url.searchParams.get("filter")==="equals(integration.name,'Klaviyo')"){
    return Response.json({data:[{type:"metric",id:"clicked-native",attributes:{name:"Clicked Email",integration:{name:"Klaviyo"}}}],links:{next:null}});
   }
-  if(url.pathname!=="/api/metric-aggregates")return;
-  const attributes=JSON.parse(init.body).data.attributes;
-  clickRequests.push(attributes);
-  const next=attributes.page_cursor===undefined;
-  return Response.json({data:{type:"metric-aggregate",attributes:{dates:[day+"T00:00:00Z"],data:[{
-   dimensions:next?["campaign-msg",lotus+"?utm_content=private-recipient"]:["flow-msg",collection],
-   measurements:{count:[next?8:6]},
-  }]}},links:{next:next?"https://a.klaviyo.com/api/metric-aggregates?page_cursor=next-page":null}});
+  if(url.pathname!=="/api/events"||!url.searchParams.get("filter")?.includes("clicked-native"))return;
+  clickRequests.push(url);
+  const next=!url.searchParams.has("page[cursor]");
+  const sent=Date.parse((next?priorDay:day)+"T09:00:00Z")/1000;
+  return Response.json({data:[{type:"event",id:"click-"+clickRequests.length,attributes:{
+   datetime:day+"T12:00:00Z",event_properties:{$message:"flow-msg","$_cohort$message_send_cohort":sent+":flow-msg",
+    URL:next?lotus+"?utm_content=private-recipient":collection},
+  },relationships:{metric:{data:{type:"metric",id:"clicked-native"}}}}],
+  links:{next:next?"https://a.klaviyo.com/api/events?page%5Bcursor%5D=next-page":null}});
  };
  const execution=createKlaviyoRawCaptureExecution(fixture.options);
  try {
@@ -35,17 +39,27 @@ test("Klaviyo refresh stores both click pages encrypted and Shopify verifies the
   assert.equal(result.contentVerified,true);
  } finally {await execution.close();}
  assert.equal(clickRequests.length,2);
- assert.deepEqual(clickRequests[1],{...clickRequests[0],page_cursor:"next-page"});
+ assert.equal(clickRequests[1].searchParams.get("page[cursor]"),"next-page");
+ assert.equal(clickRequests[0].searchParams.get("filter"),clickRequests[1].searchParams.get("filter"));
  const stored=fixture.writes[1],cipher=createConfiguredSourceEvidenceCipher(fixture.environment);
  const page=stored.pages.find(row=>row.family==="klaviyo_link_clicks");
  const payload=cipher.open({owner:stored.owner,attemptId:stored.attemptId,ordinal:0,page});
- assert.equal(payload.coverage,"observed");
- assert.equal(payload.dateBasis,"click_event_date");
+ assert.equal(payload.coverage,"complete");
+ assert.equal(payload.dateBasis,"click_and_send_date");
  assert.deepEqual(payload.records,[
-  {messageId:"campaign-msg",destinationDigest:klaviyoClickDestination(lotus).digest,clicks:"8"},
-  {messageId:"flow-msg",destinationDigest:klaviyoClickDestination(collection).digest,clicks:"6"},
+  {messageId:"flow-msg",sendDate:priorDay,clickDate:day,destinationDigest:klaviyoClickDestination(lotus).digest,clicks:"1"},
+  {messageId:"flow-msg",sendDate:day,clickDate:day,destinationDigest:klaviyoClickDestination(collection).digest,clicks:"1"},
  ]);
  assert.doesNotMatch(JSON.stringify(payload),/store\.example|private-recipient|next-page/);
+ const metricPage=stored.pages.map(page=>cipher.open({owner:stored.owner,attemptId:stored.attemptId,ordinal:0,page}))
+  .find(item=>item.family==="klaviyo_metrics"&&item.records.some(record=>record.id==="clicked-native"));
+ const dataset=await datasetSourceBindingFixture("klaviyo",{owner:stored.owner,cipher,klaviyoClickPages:[metricPage,payload]});
+ const receipt=await bindStoredDatasetSources(dataset);
+ assert.equal(receipt.status,"stored");
+ const clickFact=dataset.writes[0].rows.find(item=>item.row.entity_type==="klaviyo_link_clicks").row;
+ assert.equal(clickFact.business_date,day);
+ assert.deepEqual(clickFact.metric_extensions.rows,payload.records);
+ assert.equal(clickFact.purchase,null);
  const shop={authority:"shopify_admin_verified",shopId:target.shopId,myshopifyDomain:target.shopDomain};
  const requested=[];
  const admin={async graphql(_query,{variables}){

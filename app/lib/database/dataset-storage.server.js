@@ -4,6 +4,7 @@ import {resolveReportWritePolicy} from "./report-retention-policy.server.js";
 import {readMetaIntentShopifyProduct} from "./meta-intent-product-binding.server.js";
 import {validStoredDatasetCatalogEvidence} from "./dataset-catalog-evidence.server.js";
 import {DATASET_FX_POLICY, datasetFxPublicationDate} from "./dataset-fx-policy.server.js";
+import {KLAVIYO_LINK_CLICK_FAMILY, KLAVIYO_CLICK_EXTENSION, KLAVIYO_CLICK_BATCH_SIZE, validKlaviyoClickRecord} from "../providers/klaviyo-click-source.server.js";
 
 // Private storage boundary, deliberately not a provider projector or report
 // publisher. Only reviewed server projections may construct this DTO. A source
@@ -120,6 +121,13 @@ function validateRow(owner, table, row) {
     && table === "cpd_product_performance_facts" && row.source_identity?.kind === "daily") {
     if (!keys.length || keys.some(key => !metaProductIntentMetrics.has(key) || extensions[key] === null)) fail("EXTENSION_UNREGISTERED");
     Object.values(extensions).forEach(datasetDecimal);
+  } else if (row.extension_schema_version === KLAVIYO_CLICK_EXTENSION) {
+    if (owner.provider !== "klaviyo" || table !== "pd_facts" || row.entity_type !== KLAVIYO_LINK_CLICK_FAMILY
+      || row.source_identity?.kind !== "daily" || row.reporting_scope?.conversion_scope !== "klaviyo_click_evidence"
+      || keys.sort().join() !== "coverage,rows" || !["complete", "partial"].includes(extensions.coverage)
+      || !Array.isArray(extensions.rows) || extensions.rows.length > KLAVIYO_CLICK_BATCH_SIZE
+      || extensions.rows.some(record => !validKlaviyoClickRecord(record, row.business_date))
+      || metrics[table].some(metric => row[metric] !== null)) fail("EXTENSION_UNREGISTERED");
   } else if (row.extension_schema_version !== DATASET_EXTENSION_VERSION || keys.length) fail("EXTENSION_UNREGISTERED");
   const reportingProof = Object.hasOwn(row.provenance ?? {}, "reporting_currency"), fxProof = Object.hasOwn(row.provenance ?? {}, "fx_policy");
   if (reportingProof !== fxProof) fail("FX_PROOF_REQUIRED");

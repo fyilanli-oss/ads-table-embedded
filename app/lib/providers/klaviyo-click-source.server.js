@@ -1,7 +1,25 @@
 import {createHash} from "node:crypto";
-import {isKlaviyoEmailClickObservation} from "./klaviyo-email-click-aggregate.server.js";
 
 export const KLAVIYO_LINK_CLICK_FAMILY = "klaviyo_link_clicks";
+export const KLAVIYO_CLICK_EXTENSION = "eo07a-klaviyo-send-day-clicks-v1";
+export const KLAVIYO_CLICK_BATCH_SIZE = 50;
+
+const calendarDate = value => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const instant = Date.parse(value + "T00:00:00Z");
+  return Number.isFinite(instant) && new Date(instant).toISOString().slice(0, 10) === value;
+};
+
+export function validKlaviyoClickRecord(record, businessDate) {
+  return !!record && typeof record === "object" && !Array.isArray(record)
+    && Object.keys(record).sort().join() === "clickDate,clicks,destinationDigest,messageId,sendDate"
+    && record.clickDate === businessDate && calendarDate(record.clickDate)
+    && (record.sendDate === null || calendarDate(record.sendDate) && record.sendDate <= record.clickDate)
+    && (record.messageId === null ? record.sendDate === null : typeof record.messageId === "string" && /^[A-Za-z0-9_-]{1,256}$/.test(record.messageId))
+    && (record.destinationDigest === null || typeof record.destinationDigest === "string" && /^[a-f0-9]{64}$/.test(record.destinationDigest))
+    && typeof record.clicks === "string" && /^[1-9]\d{0,15}$/.test(record.clicks)
+    && Number.isSafeInteger(Number(record.clicks));
+}
 
 export function klaviyoClickDestination(value) {
   if (typeof value !== "string" || value.length > 4096) return null;
@@ -15,28 +33,5 @@ export function klaviyoClickDestination(value) {
   return {
     digest: createHash("sha256").update(url.origin + url.pathname).digest("hex"),
     handle: /^\/products\/([a-z0-9][a-z0-9-]{0,254})$/.exec(url.pathname)?.[1] ?? null,
-  };
-}
-
-export function klaviyoClickSourcePage(result, {businessDate, timeZone}) {
-  const start = Date.parse(businessDate + "T00:00:00Z");
-  if (!Number.isFinite(start) || !isKlaviyoEmailClickObservation(result) || result.from !== businessDate
-    || result.until !== new Date(start + 86_400_000).toISOString().slice(0, 10)
-    || result.timeZone !== timeZone || result.rows.some(row => row.date !== businessDate)) {
-    throw Error("KLAVIYO_CLICK_SOURCE_OBSERVATION_REQUIRED");
-  }
-  const records = result.rows.map(row => ({
-    messageId: row.messageId,
-    destinationDigest: klaviyoClickDestination(row.url)?.digest ?? null,
-    clicks: String(row.clicks),
-  }));
-  return {
-    family: KLAVIYO_LINK_CLICK_FAMILY,
-    selectedFields: ["messageId", "destinationDigest", "clicks"],
-    businessDate,
-    timeZone,
-    dateBasis: "click_event_date",
-    coverage: result.status,
-    records,
   };
 }

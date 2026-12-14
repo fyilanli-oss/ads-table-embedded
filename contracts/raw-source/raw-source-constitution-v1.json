@@ -722,7 +722,7 @@
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "fbddcf288de7806390c0002eb16cb5a0a31ad1a61d129e2e6e765352cba9dfea",
-      "app/lib/reporting/shopify-conversions-draft.server.js": "5c0afb74cd0cbf6fc953c086b17f5b2671ff64436dbf1357b27b673d0ef6b022",
+      "app/lib/reporting/shopify-conversions-draft.server.js": "f538394f774dd9d76d43dc1ac1d6c876c580d8aad71360fe3e76337e07e5c464",
       "app/lib/reporting/shopify-initial-report-dispatch.server.js": "d7acf7e0ae4e86063d9e576d7007071be2222d0eb9b471b315f9dbb985f35736",
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
       "app/lib/reporting/shopify-initial-report-schema.server.js": "664553738e8d56afd4b08392dd62960bc08597f253843b76bd71d6e1505fdf07",
@@ -1151,7 +1151,7 @@
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
       "tests/eo-07a-channel-intent.test.js": "40525522f8fa64310c8b69b5e0f647f484676fbe2465ba64518207f015d4b277",
-      "tests/eo-07a-klaviyo-product-purchases.test.js": "cc3aa42e8031933a19c01f74564272da2cd4e6662a32b6f826b007ea13b8af84",
+      "tests/eo-07a-klaviyo-product-purchases.test.js": "454c001e82d28d66ebfec6df4892a10df9697d4eea6c7b5da70fca17d8aa8568",
       "tests/eo-07a-meta-product-intent.test.js": "1dadeec3b36b7c6a0d08578e685a61ada02ec5e3c3bbeff6436819a70820d286",
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
@@ -5574,6 +5574,43 @@
         "app/lib/reporting/shopify-conversions-draft.server.js",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/shopify-conversions-draft.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-product-conversions-purchase-2026-12-14",
+      "date": "2026-12-14",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 14 December 2026 the owner explicitly approved connecting only the existing Klaviyo Product Purchase value to the local Conversions draft and testing it."
+      },
+      "rationale": "Use the already verified Klaviyo Campaign and Flow product purchase count in the shared Product Conversions Purchase field while keeping Quantity Ordered and the Intent and Channel projections independent. Missing order identity remains absent.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Stored Klaviyo Campaign and Flow fixtures exercise distinct orders, duplicate order lines and Quantity Ordered through the Shopify Product Conversions draft.",
+        "Missing Klaviyo order identity leaves Purchase absent with Quantity Ordered preserved, and Channel projections are unaffected.",
+        "Existing Conversions, Intent and constitution regressions."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "shopify_development_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-14",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/shopify-conversions-draft.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-07a-klaviyo-product-purchases.test.js"
       ]
     }
   ],

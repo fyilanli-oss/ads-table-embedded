@@ -139,9 +139,11 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
   const product = summary.product.map(row => {
     const key = JSON.stringify(productIntentIdentity(row));
     const event = reportRow(row, "product", labels);
-    const counts = row.platform === "klaviyo" && row.productId != null
+    const klaviyoProduct = row.platform === "klaviyo" && row.productId != null;
+    const counts = klaviyoProduct
       ? observedIntentCounts({purchase: row.intentPurchase === "0" ? null : row.intentPurchase}, productIntentFields)
       : productIntent.get(key);
+    if (klaviyoProduct && counts.purchase !== undefined) event.attributes.conversion_purchase_count = counts.purchase;
     Object.assign(event.attributes, intentEventAttributes(counts, productIntentFields));
     productIntent.delete(key);
     return event;

@@ -1,5 +1,5 @@
 {
-  "status": "eight_events_accepted_analytics_rendering_pending",
+  "status": "eight_events_accepted_purchase_visible_in_both_reports",
   "checked_on": "2026-12-14",
   "business_date": "2026-12-13",
   "campaign": "EO-07-A Conversions Purchase Proof",
@@ -43,5 +43,19 @@
       "idempotency_key": "eo07a-conversions-purchase-proof-2026-12-13-8",
       "http_status": 202
     }
-  ]
+  ],
+  "analytics_observation": {
+    "checked_on": "2026-12-14",
+    "business_date": "2026-12-13",
+    "evidence": "Owner confirmed Purchase appeared in both Shopify Development reports.",
+    "purchase_visible_in": [
+      "Product Conversions",
+      "Channel Conversions"
+    ],
+    "pending": [
+      "Klaviyo Campaign Proof exact channel totals",
+      "Flow Zero Proof versus Flow Missing Proof display",
+      "Product Quantity Ordered absence display"
+    ]
+  }
 }

@@ -1356,6 +1356,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261214183420",
+      "name": "eo07a_klaviyo_send_day_conversions",
+      "file": "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql",
+      "created_with": "supabase migration new eo07a_klaviyo_send_day_conversions",
+      "repository_sql_sha256": "293f3d83dd79271bbe1e4f52f7dd4dc0301ae80003fc339c6182fd38b8784e7a",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

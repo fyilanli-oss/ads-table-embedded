@@ -1,0 +1,62 @@
+import {validKlaviyoShopifyProductId} from "../providers/klaviyo-click-source.server.js";
+
+const clickTable = "klaviyo_link_clicks";
+const dayMs = 86_400_000;
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+const dateMs = date => typeof date === "string" && datePattern.test(date) ? Date.parse(date + "T00:00:00Z") : NaN;
+const groupKey = (currency, timezone) => JSON.stringify([currency, timezone]);
+const messageKey = (date, id) => JSON.stringify([date, id]);
+const id = value => typeof value === "string" && /^[A-Za-z0-9_-]{1,256}$/.test(value);
+
+export function klaviyoSendDayClickWeights(facts) {
+  const sources = new Map();
+  for (const fact of facts) {
+    if (fact.table_name !== clickTable) continue;
+    const date = dateMs(fact.business_date);
+    if (!Number.isFinite(date) || typeof fact.source_currency !== "string" || typeof fact.source_timezone !== "string") continue;
+    const key = groupKey(fact.source_currency, fact.source_timezone);
+    let source = sources.get(key);
+    if (!source) {
+      source = {coverage: new Map(), latest: date, weights: new Map(), unknownThrough: new Map()};
+      sources.set(key, source);
+    }
+    source.latest = Math.max(date, source.latest);
+    const complete = fact.coverage === "complete" && Array.isArray(fact.rows);
+    source.coverage.set(date, complete && (source.coverage.get(date) ?? true));
+    if (!complete) continue;
+
+    for (const link of fact.rows) {
+      const sent = dateMs(link?.sendDate), message = link?.messageId;
+      if (typeof link?.clicks !== "string" || !/^[1-9]\d{0,15}$/.test(link.clicks)) {
+        source.coverage.set(date, false);
+        continue;
+      }
+      if (!Number.isFinite(sent) || !id(message) || sent > date) {
+        const scope = id(message) ? message : null;
+        source.unknownThrough.set(scope, Math.max(source.unknownThrough.get(scope) ?? -Infinity, date));
+        continue;
+      }
+      const product = validKlaviyoShopifyProductId(link.productId) ? link.productId : null;
+      const weightKey = messageKey(link.sendDate, message);
+      if (!source.weights.has(weightKey)) source.weights.set(weightKey, new Map());
+      const weights = source.weights.get(weightKey);
+      weights.set(product, (weights.get(product) ?? 0n) + BigInt(link.clicks));
+    }
+  }
+
+  for (const source of sources.values()) {
+    let candidate = source.latest;
+    while (source.coverage.get(candidate) === true) candidate -= dayMs;
+    source.earliestComplete = candidate + dayMs;
+  }
+
+  return row => {
+    if (row.source_completeness !== "complete" || row.klaviyo_email_delivered == null || !id(row.channel_id)) return null;
+    const source = sources.get(groupKey(row.source_currency, row.source_timezone));
+    const sent = dateMs(row.business_date);
+    if (!source || !Number.isFinite(sent) || sent < source.earliestComplete || sent > source.latest
+      || (source.unknownThrough.get(null) ?? -Infinity) >= sent
+      || (source.unknownThrough.get(row.channel_id) ?? -Infinity) >= sent) return null;
+    return source.weights.get(messageKey(row.business_date, row.channel_id)) ?? new Map();
+  };
+}

@@ -1891,7 +1891,8 @@
       "app/lib/providers/klaviyo-click-events.server.js": "9f23b853a0f3a9435b67f960c5596952c674b43f475f03a49f42356265253607",
       "supabase/migrations/20261214180911_eo07a_klaviyo_send_day_dataset.sql": "fa5fe762b77c8794e0f22d2fa248d5f3722b443210c72e7fce1345015516d625",
       "app/lib/database/klaviyo-click-product-binding.server.js": "49113d386d2b73abb0b8b8a2773188cbe29b950d18d17efbb8b6fabe0ce4c546",
-      "supabase/migrations/20261214182832_eo07a_klaviyo_click_product_binding.sql": "8c6f91dfb57f3aa964d59e35190d15d32ee4bd37e0c495a5ba5a89e232a60e65"
+      "supabase/migrations/20261214182832_eo07a_klaviyo_click_product_binding.sql": "8c6f91dfb57f3aa964d59e35190d15d32ee4bd37e0c495a5ba5a89e232a60e65",
+      "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql": "2a39c25464ebafb71ae15115752da986e608ac5aa40683f06c6a6c8afd5e22ae"
     }
   },
   "revisions": [
@@ -7253,6 +7254,42 @@
         "supabase/migrations/20261214182832_eo07a_klaviyo_click_product_binding.sql",
         "tests/klaviyo-raw-datasets-permission.test.js",
         "tools/eo05-single-report-close-probe.mjs"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-send-day-conversions-2026-12-14",
+      "date": "2026-12-14",
+      "owner_approval": {
+        "explicit": true,
+        "source": "14 December owner approved wiring verified Dataset product identity and send-day Klaviyo clicks into local Conversions."
+      },
+      "rationale": "Allocate Klaviyo estimated spend from scoped, consumed Dataset evidence by message and verified send date. Keep the existing account authority and route.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/eo-07a-klaviyo-send-day-conversions.test.js",
+        "tests/eo-06a-conversions-formula-acceptance.test.js",
+        "isolated PostgreSQL scoped reader fixture"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-14",
+      "official_sources": [
+        "https://supabase.com/docs/guides/deployment/database-migrations"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql"
       ]
     }
   ],

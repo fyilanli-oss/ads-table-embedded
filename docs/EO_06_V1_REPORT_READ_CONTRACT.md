@@ -228,30 +228,6 @@ Aşağıdaki kontroller **bekliyor**. Aynı AdsTable Development mağazasında e
 | **4. Rapor adı** | AdsTable **Reports** sekmesinden iki Intent raporunu aç. Shopify **Kaydet** penceresindeki hazır adı, kullanıcı herhangi bir ad girmeden kontrol et. Beklenen adlar **Product level intent** ve **Channel level intent**. Raporları kaydettikten sonra aynı adlarla **Raporlar** listesinde bul ve yeniden aç. **Yeni keşif** değeri kalıyorsa sonucu kaydet. [Önceki adla kayıt kanıtı](https://github.com/fyilanli-oss/ads-table-embedded/commit/92c682b9d20ed39185cb332d100049c5151f7f7a) · [Mevcut açılış akışı #491](https://github.com/fyilanli-oss/ads-table-embedded/pull/491) |
 | **5. Boyut önekleri** | Yeni olaylarda **SKU**, **Product**, **Platform**, **Campaign** ve **Channel** etiketlerini kullan. Sorguda boyut takma adı kullanma. Product sırası **SKU → Product → Platform → Campaign → Channel**. Channel sırası **Platform → Campaign → Channel → SKU → Product**. Her iki raporda başlıkları ilk açılışta ve kaydedip listeden yeniden açınca kontrol et. Başlıklarda olay adı görünmemeli. |
 
-#### 14 Aralık 2026 · Intent ve Contribution açıkları
-
-Güncel `main` incelemesinde Intent için 25, Contribution için izole PostgreSQL provası dahil 44 mevcut test geçti. Ek sentetik senaryolar aşağıdaki açıkları gösterdi. Önceki Shopify Development sonuçları kendi kanıtlarıyla kalır. Bu liste yeni kapsamın açık kabul koşullarını kaydeder.
-
-**1. Intent · Product ve Channel**
-
-- [ ] Product Intent, Conversions satırı bulunmayan doğrulanmış ürün için kendi rapor satırını üretir. Meta provasında yalnız 9 inceleme ve 1 sepete ekleme olan ürün, satış ve harcama olmadan raporda görünür.
-- [ ] Channel altında ürünler kendi sayaçlarını taşır. İki ürünün 5 ve 7 incelemesi varsa ürün satırları 5 ve 7, Channel ara toplamı 12 gösterir. Sepet, Checkout ve Purchases için de toplam bir kez sayılır ve oranlar ara toplam sayaçlarından hesaplanır.
-- [ ] Shopify ana ürününün doğrulanmış SKU’su iki rapora ulaşır. Product sırası **SKU → Product**, Channel altında **Channel → SKU → Product** olur. SKU kanıtı eksikse alan boş kalır.
-- [ ] Mevcut veri kapsamını sağlayıcı bazında doğrula. Google Product ve Channel’da Product Views, Klaviyo Campaign ve Flow Product’ta Product Views, Add to Cart ve Checkout, Klaviyo Channel’da Product Views açık. Katalogsuz Meta ve Search Product’a girmez. Kanalda mevcut sayaçlar korunur. Shopify ekranında eksik sayaçlardan oran üretilmediğini doğrula.
-
-**2. Contribution · Product ve Channel**
-
-- [ ] Kanıtlı ürünler arası katkı Channel’da kaybolmaz. Aynı Channel, aynı kampanyadaki başka Channel ve hedef ürüne reklam verilmemiş senaryoları ayrı doğrulanır. Hedef yerleşimi belirsizse katkı tutarı korunur ve hedef Channel belirsiz gösterilir. Her iki raporda Sales dip toplamı bir kez sayılır. Başka kampanyadaki Channel senaryosu bu demo turunun dışında kalır.
-- [ ] Doğrulanmış katalogsuz Meta ve Google Search kaydı Product Contribution’a girmez. Channel’da onaylı `Unknown` ve yalnız Sales satırı bir kez görünür. Aynı gün için katalog kanıtı eksikse durum belirsiz kalır. Normal refresh ile katalog kanıtının Dataset’e ulaştığı ayrıca doğrulanır.
-- [ ] Doğrulanmış Shopify ana ürün adı ve SKU, Dataset okuyucusundan iki Contribution olayına ulaşır. Klaviyo Campaign ve Flow’da Advertised Product `Unknown` kalır, doğrulanmış Sold Product ve Sales korunur. [Mevcut Dataset okuyucusu](https://github.com/fyilanli-oss/ads-table-embedded/blob/7f7735d685b7abe0230f64520306f6a1f99f719b/app/lib/reporting/shopify-report-dataset-loader.server.js#L46)
-- [ ] Meta’nın satın alma olayı sayısı, ürün birimi kanıtı bulunmadığında Quantity Ordered’a yazılmaz. Meta’nın ürünler arası katkı ilişkisi ve diğer sağlayıcıların gerçek kaynak değerleri EO-07-F’de kabul edilir. [Mevcut rapor dönüşümü](https://github.com/fyilanli-oss/ads-table-embedded/blob/7f7735d685b7abe0230f64520306f6a1f99f719b/app/lib/reporting/shopify-report-row.server.js#L203)
-- [ ] Product ve Channel Contribution mevcut USD kararıyla doğrulanır. TRY’ye sabit eski yayın yolunun USD veriyi durdurduğu senaryo kapatılır. Mağaza bazlı döviz seçimi aşağıdaki mevcut kabul maddesinde izlenir.
-
-**3. Shopify Development kabulü**
-
-- [ ] Mevcut demo mağazasındaki eski prova kayıtlarının temizliği doğrulanır. Intent ve Contribution olaylarının doğrulanmış Dataset sürümünden Shopify’a ulaştığı, AdsTable **Reports** üzerinden açıldığı ve doğru adla kaydedilip yeniden açıldığı görülür. Product satırları, Channel altındaki ürünler, ara toplamlar ve dip toplamlar beklenen değerlerle karşılaştırılır. Otomatik gönderim için ana tablodaki mevcut bağımsız refresh ve Shopify gönderim işi kullanılır.
-- Conversions’ın mevcut dört senaryolu provası bu kabul turunda kalır. Katalogsuz Meta veya katalogsuz Google Search’te **3 Purchase** Channel seviyesinde doğrulanır. Gerçek sağlayıcı verisinin kabulü EO-07-F’de kalır.
-
 #### Klaviyo mobil mesaj maliyeti · Conversions kabulü
 
 - E-posta, SMS ve WhatsApp satışları, sağlayıcı verisi geldiğinde kendi kanalında gösterilir. Product Conversions satış için doğrulanmış ürün eşleşmesi gerektirir. E-posta mevcut Estimated Spend kuralını kullanır.

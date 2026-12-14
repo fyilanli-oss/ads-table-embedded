@@ -251,6 +251,7 @@ Takvim okumasında önceki dönem, önceki yıl ve özel tarih aralığı var. �
 
 **İki temel raporun Development hazırlığı ve provası**
 
+- [ ] **Intent ve Contribution · 14 Aralık incelemesindeki açıklar.** Önce Intent’te eksik ürün satırları ve Channel altındaki ürün sayaçları, sonra Contribution’da kaybolan Channel katkısı, katalogsuz Product satırları, ürün adı/SKU, Meta adet ayrımı ve USD raporlaması ele alınır. Ardından mevcut Shopify Development kabulü yürütülür. [Tek kabul listesi](EO_06_V1_REPORT_READ_CONTRACT.md#14-aralık-2026--intent-ve-contribution-açıkları)
 - [x] **Development prova sonuçları.** Karma Channel Conversions toplamı, iki dönemli Sales düşüş sırası ve Product/Channel Intent alanları sentetik verilerle görüntülendi. [Kabul sonuçları](EO_06_V1_REPORT_READ_CONTRACT.md#10-ve-11-aralık-2026-shopify-development-prova-sonuçları)
 - [ ] **Eksik toplama ölçüleri.** Shopify’da boş alanların `0` görünmesi ve karma toplamların yorumlanması açık. [#465](https://github.com/fyilanli-oss/ads-table-embedded/pull/465)
 - [ ] **Shopify rapor soruları.** Olay etiketi öneki, döviz seçicisinin özel metriklerdeki davranışı ve ara toplamlarda yüzde gösterimi Shopify ile netleştirilir.

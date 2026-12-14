@@ -1,3 +1,4 @@
+import {klaviyoSendDayClickWeights} from "./klaviyo-conversion-clicks.server.js";
 import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
 import {addReportRow, channelIdentity, mergeSalesAndSpend, nonCatalogChannel, reportCpc, reportRoas, sumConversionMetrics, unknownProduct} from "./conversion-metrics.server.js";
@@ -97,6 +98,44 @@ function unallocatedSales(nativeSales, observedSales) {
   return rest < 0n ? null : decimalAtScale(rest, scale);
 }
 
+function divideKlaviyoSpend(amount, weights, total) {
+  const parts = [...weights].map(([key, count]) => {
+    const weight = amount * count;
+    return {key, amount: weight / total, remainder: weight % total};
+  });
+  let remainder = amount - parts.reduce((sum, part) => sum + part.amount, 0n);
+  parts.sort((left, right) => left.remainder > right.remainder ? -1
+    : left.remainder < right.remainder ? 1 : String(left.key ?? "").localeCompare(String(right.key ?? "")));
+  return new Map(parts.map(part => {
+    const adjustment = remainder > 0n ? 1n : 0n;
+    remainder -= adjustment;
+    return [part.key, decimalAtScale(part.amount + adjustment, 2)];
+  }));
+}
+
+function applyKlaviyoProductClicks(rows, anchor, spend, clicks) {
+  if (!clicks) return {spend, click: null};
+  const total = [...clicks.values()].reduce((sum, count) => sum + count, 0n);
+  const shares = spend !== null && total > 0n ? divideKlaviyoSpend(cents(spend), clicks, total) : new Map();
+  const byProduct = new Map(rows.map(row => [row.productId, row]));
+  for (const [productId, count] of clicks) {
+    if (productId === null) continue;
+    const row = byProduct.get(productId) ?? {
+      ...channelIdentity(anchor), campaign: anchor.campaign, productId, sales: null, quantityOrdered: null, purchase: null,
+    };
+    if (!byProduct.has(productId)) rows.push(row);
+    row.click = count.toString();
+    row.spend = shares.get(productId) ?? null;
+    row.cpc = reportCpc(row.click, row.spend);
+    row.roas = reportRoas(row.sales, row.spend);
+    if (row.spend !== null) row.spendBasis = "estimated";
+  }
+  return {
+    spend: total === 0n ? spend : shares.get(null) ?? null,
+    click: total === 0n ? "0" : clicks.get(null)?.toString() ?? null,
+  };
+}
+
 function allocateKlaviyoEstimates(deliveries) {
   const byDay = new Map(), assigned = new Map(), unassigned = [];
   for (const [channelKey, row] of deliveries) {
@@ -117,28 +156,23 @@ function allocateKlaviyoEstimates(deliveries) {
         channelLabel: "Unknown", campaign: null, spend: decimalAtScale(daily, 2)});
       continue;
     }
-    const parts = rows.map(row => {
-      const weight = daily * BigInt(row.delivered);
-      return {key: row.channelKey, amount: weight / total, remainder: weight % total};
-    });
-    let remainder = daily - parts.reduce((sum, part) => sum + part.amount, 0n);
-    parts.sort((left, right) => left.remainder > right.remainder ? -1
-      : left.remainder < right.remainder ? 1 : left.key.localeCompare(right.key));
-    for (const part of parts) {
-      const adjustment = remainder > 0n ? 1n : 0n;
-      assigned.set(part.key, decimalAtScale(part.amount + adjustment, 2));
-      remainder -= adjustment;
-    }
+    const weights = rows.map(row => [row.channelKey, BigInt(row.delivered)]);
+    for (const [key, share] of divideKlaviyoSpend(daily, weights, total)) assigned.set(key, share);
   }
   return {assigned, unassigned};
 }
 
 function projectKlaviyo(facts) {
-  const product = new Map(), channel = new Map(), deliveries = new Map();
+  const product = new Map(), channel = new Map(), deliveries = new Map(), productClicks = new Map();
+  const readClickWeights = klaviyoSendDayClickWeights(facts);
   for (const row of facts) {
     const identity = dimensions(row);
     if (row.table_name === "pd_facts") {
       addReportRow(channel, identity, row.root_entity_name, salesFrom(row));
+      if (row.klaviyo_email_delivered != null) {
+        const key = JSON.stringify(identity);
+        productClicks.set(key, productClicks.has(key) ? null : readClickWeights(row));
+      }
       if (row.klaviyo_monthly_estimate != null) {
         addReportRow(deliveries, identity, row.root_entity_name, {
           delivered: row.source_completeness === "complete" ? sourceDecimal(row.klaviyo_email_delivered) : null,
@@ -169,13 +203,20 @@ function projectKlaviyo(facts) {
     const anchor = native ?? rows[0];
     const observed = sumConversionMetrics(rows).sales;
     const spend = assigned.get(key) ?? null;
+    const clickWeights = productClicks.get(key);
+    const unassigned = applyKlaviyoProductClicks(rows, anchor, spend, clickWeights);
     const remainder = unallocatedSales(native?.sales, observed);
-    if (spend !== null || native?.purchase != null || (remainder !== null && (remainder !== "0" || rows.length === 0))) {
-      const unknown = {...unknownProduct(anchor), spend, purchase: native?.purchase ?? null, sales: remainder};
+    if (unassigned.spend !== null || unassigned.click !== null || native?.purchase != null
+      || (remainder !== null && (remainder !== "0" || rows.length === 0))) {
+      const unknown = {...unknownProduct(anchor), ...unassigned, purchase: native?.purchase ?? null, sales: remainder};
+      unknown.cpc = reportCpc(unknown.click, unknown.spend);
+      unknown.roas = reportRoas(unknown.sales, unknown.spend);
       const index = rows.findIndex(row => row.productId === null);
       if (index >= 0) {
         const previous = rows[index];
-        rows[index] = {...previous, ...sumConversionMetrics([previous, unknown])};
+        const mergedUnknown = sumConversionMetrics([previous, unknown]);
+        rows[index] = {...previous, ...mergedUnknown, cpc: reportCpc(mergedUnknown.click, mergedUnknown.spend),
+          roas: reportRoas(mergedUnknown.sales, mergedUnknown.spend)};
       } else {
         rows.push(unknown);
       }
@@ -184,7 +225,8 @@ function projectKlaviyo(facts) {
     productRows.push(...rows);
     const sameSalesScope = native?.sales != null && merged.sales === native.sales;
     channels.push({...channelIdentity(anchor), campaign: anchor.campaign, ...merged,
-      cpc: null, roas: sameSalesScope ? reportRoas(merged.sales, merged.spend) : null,
+      cpc: clickWeights ? reportCpc(merged.click, merged.spend) : null,
+      roas: sameSalesScope ? reportRoas(merged.sales, merged.spend) : null,
       ...(spend !== null ? {spendBasis: "estimated"} : {})});
   }
   for (const row of unassigned) {

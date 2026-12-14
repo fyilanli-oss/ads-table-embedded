@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "eaf6a3c034ee46c797f04fd315ff0649447d8cfcf2d82d7da02e1668bbd3ba83",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "6e599c4c7e5d5c67a5eea2c17c1855216b5aae631c000e1f8d50057777ee7768",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1409,7 +1409,9 @@
       "tests/eo-06a-klaviyo-email-click-aggregate.test.js": "05367426e5d6c7f5c2c5b887d6f828735ab8b8950e91a291d3da8741d1bddcdb",
       "app/lib/providers/klaviyo-click-source.server.js": "9773410c19e37240348d429b67b7b20ac22f3f28b597bd999a4b9e9c638bd1b5",
       "app/lib/shopify/klaviyo-click-product-verification.server.js": "9b81a38a771cb61588f019c695793edfd841842d11e6b1c8eb9f7418629a5825",
-      "supabase/migrations/20261214174500_eo07a_klaviyo_link_click_source.sql": "c51889cfe6843ba090dcd91604ba8d8e1b7f91f5e6aaafe5921617bf5775992f"
+      "supabase/migrations/20261214174500_eo07a_klaviyo_link_click_source.sql": "c51889cfe6843ba090dcd91604ba8d8e1b7f91f5e6aaafe5921617bf5775992f",
+      "app/lib/providers/klaviyo-click-events.server.js": "9f23b853a0f3a9435b67f960c5596952c674b43f475f03a49f42356265253607",
+      "tests/eo-07a-klaviyo-click-send-day.test.js": "501e8651f71eb44f9c0d084e04320a07b180a167846ffc40e6cdc33caeee714c"
     }
   },
   "revisions": [
@@ -5740,6 +5742,42 @@
         "supabase/migrations/20261214174500_eo07a_klaviyo_link_click_source.sql",
         "tests/fixtures/klaviyo-raw-datasets-fixture.js",
         "tests/klaviyo-raw-datasets-permission.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-click-event-send-date-2026-12-14",
+      "date": "2026-12-14",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 14 December 2026 the owner explicitly approved implementing the guarded Clicked Email event reader and a local Monday/Tuesday send-date fixture, using existing events:read and deferring quota/duration changes."
+      },
+      "rationale": "Keep the click occurrence day distinct from the send day confirmed by the event cohort and matching native message. Emit only scoped daily counts and destination digests, with unresolved send dates preserved. No production route, DB storage or conversions use is activated.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Synthetic two-page response distinguishes the same Flow message sent Monday and Tuesday and clicked Tuesday in the account timezone. Handles absent, wrong-message and future cohort timestamps without invented assignments, and checks duplicates, pagination and scope."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-14",
+      "official_sources": [
+        "https://developers.klaviyo.com/en/reference/get_events",
+        "https://community.klaviyo.com/product-updates-and-announcements-51/ask-the-architects-solutions-to-your-toughest-tech-questions-17797?sort=mostLiked"
+      ],
+      "changed_paths": [
+        "app/lib/providers/klaviyo-click-events.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-07a-klaviyo-click-send-day.test.js"
       ]
     }
   ],

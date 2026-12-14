@@ -6,7 +6,60 @@ import {createKlaviyoRawCaptureExecution,readKlaviyoRawCapturePlan} from "../app
 import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-evidence-config.server.js";
 import {prepareKlaviyoRawDatasetPackages} from "../app/lib/database/klaviyo-dataset-source-store.server.js";
 import {collectKlaviyoRawDatasets, createKlaviyoRawPacer} from "../app/lib/refresh/klaviyo-raw-collection.server.js";
+import {klaviyoClickDestination} from "../app/lib/providers/klaviyo-click-source.server.js";
+import {verifyKlaviyoClickProducts} from "../app/lib/shopify/klaviyo-click-product-verification.server.js";
 const metrics=names=>Response.json({data:names.map((name,i)=>({type:"metric",id:"m"+i,attributes:{name,integration:{name:"Shopify"}}})),links:{next:null}});
+test("Klaviyo refresh stores both click pages encrypted and Shopify verifies the exact product address",async()=>{
+ const fixture=klaviyoRawDatasetsFixture({linkClicksReady:true});
+ const {target}=fixture.plan,day=target.window.from;
+ const lotus="https://store.example/products/lotus";
+ const collection="https://store.example/collections/bracelets";
+ const clickRequests=[];
+ fixture.hooks.fetch=(url,init)=>{
+  if(url.pathname==="/api/metrics"&&url.searchParams.get("filter")==="equals(integration.name,'Klaviyo')"){
+   return Response.json({data:[{type:"metric",id:"clicked-native",attributes:{name:"Clicked Email",integration:{name:"Klaviyo"}}}],links:{next:null}});
+  }
+  if(url.pathname!=="/api/metric-aggregates")return;
+  const attributes=JSON.parse(init.body).data.attributes;
+  clickRequests.push(attributes);
+  const next=attributes.page_cursor===undefined;
+  return Response.json({data:{type:"metric-aggregate",attributes:{dates:[day+"T00:00:00Z"],data:[{
+   dimensions:next?["campaign-msg",lotus+"?utm_content=private-recipient"]:["flow-msg",collection],
+   measurements:{count:[next?8:6]},
+  }]}},links:{next:next?"https://a.klaviyo.com/api/metric-aggregates?page_cursor=next-page":null}});
+ };
+ const execution=createKlaviyoRawCaptureExecution(fixture.options);
+ try {
+  const result=await execution.run();
+  assert.equal(result.status,"stored",JSON.stringify(result));
+  assert.equal(result.contentVerified,true);
+ } finally {await execution.close();}
+ assert.equal(clickRequests.length,2);
+ assert.deepEqual(clickRequests[1],{...clickRequests[0],page_cursor:"next-page"});
+ const stored=fixture.writes[1],cipher=createConfiguredSourceEvidenceCipher(fixture.environment);
+ const page=stored.pages.find(row=>row.family==="klaviyo_link_clicks");
+ const payload=cipher.open({owner:stored.owner,attemptId:stored.attemptId,ordinal:0,page});
+ assert.equal(payload.coverage,"observed");
+ assert.equal(payload.dateBasis,"click_event_date");
+ assert.deepEqual(payload.records,[
+  {messageId:"campaign-msg",destinationDigest:klaviyoClickDestination(lotus).digest,clicks:"8"},
+  {messageId:"flow-msg",destinationDigest:klaviyoClickDestination(collection).digest,clicks:"6"},
+ ]);
+ assert.doesNotMatch(JSON.stringify(payload),/store\.example|private-recipient|next-page/);
+ const shop={authority:"shopify_admin_verified",shopId:target.shopId,myshopifyDomain:target.shopDomain};
+ const requested=[];
+ const admin={async graphql(_query,{variables}){
+  requested.push(variables.identifier.handle);
+  return Response.json({data:{shop:{id:shop.shopId,myshopifyDomain:shop.myshopifyDomain},
+   productByIdentifier:{id:"gid://shopify/Product/42",legacyResourceId:"42",onlineStoreUrl:lotus}}});
+ }};
+ const bindings=await verifyKlaviyoClickProducts({shop,admin,destinations:[lotus,collection,"https://other.example/products/lotus"]});
+ assert.deepEqual(requested,["lotus"]);
+ assert.deepEqual([...bindings],[[payload.records[0].destinationDigest,"42"]]);
+ assert.equal(bindings.has(payload.records[1].destinationDigest),false);
+ const wrongShop={...shop,shopId:"gid://shopify/Shop/999999999"};
+ await assert.rejects(verifyKlaviyoClickProducts({shop:wrongShop,admin,destinations:[lotus]}),/RESPONSE_INVALID/);
+});
 test("Klaviyo closed day collects two purchase reports and verifies all three encrypted envelopes",async()=>{
  const x=klaviyoRawDatasetsFixture(),e=createKlaviyoRawCaptureExecution(x.options),r=await e.run();await e.close();
  assert.equal(r.status,"stored",JSON.stringify(r));assert.equal(r.jobPaused,true);assert.equal(r.contentVerified,true);assert.equal(r.empty,false);

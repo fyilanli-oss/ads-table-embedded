@@ -176,8 +176,16 @@ function request(method, url, accessToken, body = null, media = {}) {
 }
 
 export function buildKlaviyoShopifyMetricsRequest({accessToken, cursor = null}) {
+  return buildKlaviyoIntegrationMetricsRequest(accessToken, cursor, "Shopify");
+}
+
+export function buildKlaviyoNativeMetricsRequest({accessToken, cursor = null}) {
+  return buildKlaviyoIntegrationMetricsRequest(accessToken, cursor, "Klaviyo");
+}
+
+function buildKlaviyoIntegrationMetricsRequest(accessToken, cursor, integration) {
   const url = new URL(`${API_ROOT}/metrics`);
-  url.searchParams.set("filter", "equals(integration.name,'Shopify')");
+  url.searchParams.set("filter", "equals(integration.name,'" + integration + "')");
   url.searchParams.set("fields[metric]", "id,name,integration");
   if (cursor != null) url.searchParams.set("page[cursor]", text(cursor, "KLAVIYO_CURSOR_INVALID"));
   return request("GET", url, accessToken);

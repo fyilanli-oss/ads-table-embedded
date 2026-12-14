@@ -3,6 +3,7 @@ import {resolveKlaviyoOrderedProductSales} from "./klaviyo-attribution-resolutio
 import {baseStoredFact, setStoredMetric, validateStoredProjectionScope, finalizeStoredProjection} from "./stored-dataset-projection.server.js";
 import {sourceText, sourceDecimal} from "../database/dataset-source-values.server.js";
 import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
+import {KLAVIYO_LINK_CLICK_FAMILY} from "./klaviyo-click-source.server.js";
 
 const fail = code => {throw Error("DATASET_PROJECTION_" + code);};
 const pdSources = {"Placed Order": {impression: "delivered", ad_click: "clicks", purchase: "conversions", purchase_value: "conversion_value"},
@@ -68,7 +69,7 @@ export function projectStoredKlaviyoDataset(bundle) {
   const reportMetrics = Object.keys(pdSources).filter(name =>
     coverage.some(entry => entry.family === "campaign:" + name || entry.family === "flow:" + name));
   for (const page of pd.pages) {
-    if (["klaviyo_account", "klaviyo_metrics"].includes(page.family)) continue;
+    if (["klaviyo_account", "klaviyo_metrics", KLAVIYO_LINK_CLICK_FAMILY].includes(page.family)) continue;
     const kind = page.family === "klaviyo_campaign_report" ? "campaign" : page.family === "klaviyo_flow_report" ? "flow" : null;
     if (!kind) fail("FAMILY_INVALID");
     const attrs = page.payload.request?.body?.data?.attributes, name = named.get(attrs?.conversion_metric_id);

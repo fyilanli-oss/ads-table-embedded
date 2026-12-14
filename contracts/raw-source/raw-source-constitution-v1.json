@@ -495,7 +495,7 @@
       "app/lib/database/klaviyo-dataset-source-store.server.js": "05f2c72c37822ddcf8b91223f43b5e5e875b7b45985cb3a694a1ee5c0516b83c",
       "app/lib/database/klaviyo-raw-coordinator-postgres.server.js": "e16cbf3c5d0570706d60577f5d1c39683b4e83a7229b5bff5d7af925f8362344",
       "app/lib/database/klaviyo-setup-repository.server.js": "91886512d89d098ff42030805f81b38c4875e37ddc2786940b699df3703da546",
-      "app/lib/database/klaviyo-source-postgres.server.js": "82322126f51180937e92d30ed73439984c88246980a3d4ae6606eef6b5ccfc48",
+      "app/lib/database/klaviyo-source-postgres.server.js": "4a53027e87123f309f75be7fdd336ded2067b670c80c1f61057415c7f779fa80",
       "app/lib/database/klaviyo-spend-repository.server.js": "6a672b2cc8604bae1e89dff2821b90124bde366e6c405453d26abf58fe620bff",
       "app/lib/database/maturity-store.server.js": "2546b703d43fc48eb3f83038aed4d09699fbbff6c6a9d0a6d57d3d18c9e3cad5",
       "app/lib/database/meta-account-selection-repository.server.js": "4139b9a5fd828f1a47b306e79fed67700c6d487257a61ac9e49db80736785100",
@@ -598,7 +598,7 @@
       "app/lib/providers/klaviyo-reporting-authority.server.d.ts": "cf54aec285bbaabfe3dadcf3639d25eb0d23ad2b89e83cd95c8c8b958026cdce",
       "app/lib/providers/klaviyo-reporting-authority.server.js": "51a48a24252a64b658f179a463434a8051a6828f1f9122c6d397970cb23a12d9",
       "app/lib/providers/klaviyo-reporting.server.d.ts": "176dc0c5418cfb2f0d9619a8ca6e860837626018a0205d34a138b53bdea6d5bb",
-      "app/lib/providers/klaviyo-reporting.server.js": "1047437121c260e9d1fe8e3163a8ea0c130ef99d0a4c6dd0e1a9209f737164b2",
+      "app/lib/providers/klaviyo-reporting.server.js": "7e42ecbfe1ad68246778994096100b3f953ec9621a85ea32fb872c2da50b699b",
       "app/lib/providers/klaviyo-source-capture.server.js": "d8a8267374df2b3d2c08aa9132fd583f8adaf81ab259bdb8b56964a6c37fbbcd",
       "app/lib/providers/klaviyo-source-write.server.js": "ba1747bc388bd145da209ec062c5b01da3ccd13408915fd10e68aa2859641681",
       "app/lib/providers/meta-adset-catalog-reference.server.js": "13faeb8db23586444b6d10949f9f30b5faf1dd29264d972c24d6760ca308ae2c",
@@ -635,7 +635,7 @@
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
       "app/lib/providers/stored-dataset-projection.server.js": "7b32a78af2d62be016fb6915c633248ccf06c904787ab25d6d1292d1857623ab",
-      "app/lib/providers/stored-klaviyo-dataset.server.js": "04576855501e65d939638277c35b667904ae4421e84ba4841d7a89fcd53a2a75",
+      "app/lib/providers/stored-klaviyo-dataset.server.js": "ae501f8a9f1dee757cd74511e680216dd7a1969e4df996e5d3da4ab394a05902",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
@@ -667,9 +667,9 @@
       "app/lib/refresh/integrated-prewrite-review.server.js": "f528e47829307d3db235a3395f1cce8d72cba92ce507d7ab6d62fa94388a14f0",
       "app/lib/refresh/klaviyo-background-owner.server.js": "d6965d0331b0904aff7161b273db6ee4d1d956ddc56ae36300942b718e543756",
       "app/lib/refresh/klaviyo-private-request.server.js": "34240888886b864f79f862e5260ef3dc2dadfe2eb1207653dcf372162e39aedb",
-      "app/lib/refresh/klaviyo-raw-collection.server.js": "2c0c9604cd4feb0623356ab8e2218f104a12489c39f3e93a5fdc8cb14765ebb0",
+      "app/lib/refresh/klaviyo-raw-collection.server.js": "945ad7420401d895005ef0ccf3010ceb0a073c3075695cca5f58648870b590ff",
       "app/lib/refresh/klaviyo-raw-dataset-plan.server.js": "d0336c61f9b2512a3a4db2f98b36e92141ea4e98bc07d35c659f077cd77f9012",
-      "app/lib/refresh/klaviyo-raw-datasets.server.js": "492d134928f60f2472772d8931fb901597be1bdc227e2b4e07d578d75492486c",
+      "app/lib/refresh/klaviyo-raw-datasets.server.js": "e5c5be52485a22fe01424e11b14eebf44041cf322ed79e0ecaf33dc42908cc56",
       "app/lib/refresh/klaviyo-raw-eligibility.server.js": "8514e9c26dbc4e6872d14e820c8e0d7d5084b20884438774448cabed130a1f56",
       "app/lib/refresh/klaviyo-raw-request.server.d.ts": "12e920d2c5403b280caa7ae3629d72409a48ea14ab6fb6137efc93f182fe1c98",
       "app/lib/refresh/klaviyo-raw-request.server.js": "c7f64c95300428a8dbaad35d9fe7bc787e5be26310d19b249d5a70a577447db3",
@@ -826,7 +826,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "142145cf99302df9c45a9aca4420342c5d389947d5ab6cdf268e66b0cfea3496",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "6cbad5d9482a29ad03f3021222c7e772d06dcc9d47ee376490bbb1fd38f556cf",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "8fe846d926edef652018b9c90ea2b5be0f72f41788b02604bf08a61c3b13bf15",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "eaf6a3c034ee46c797f04fd315ff0649447d8cfcf2d82d7da02e1668bbd3ba83",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1163,7 +1163,7 @@
       "tests/fixtures/google-raw-datasets-fixture.js": "f9450af86c2db859cab036921f9bb08e1e761aba0c3cb67ff4d1d09a2d19bd1e",
       "tests/fixtures/google-raw-server-fixture.js": "5a4e6674187de87b574b450c5f8d7b1aab8f749994259aa9cfe6a38a86d713a5",
       "tests/fixtures/google-read-runner-fixture.js": "98ef901281ac3e9bdc5e691ce338efbd0f85e948bbc56c984f5f221dd9012e0b",
-      "tests/fixtures/klaviyo-raw-datasets-fixture.js": "bf67997d03b473b1bf766b50461cd0f404e264fb8942fa414920f5b32aae9531",
+      "tests/fixtures/klaviyo-raw-datasets-fixture.js": "1359b3bf3195b099e6645fec2fd504a6c16c0d9525d371e7d18f4d5f9e3e2e72",
       "tests/fixtures/maturity-fixture.js": "1747b1b91cfbf34ddbeda7eb96f91a39d66732caa4df827806c0a13a50e896d6",
       "tests/fixtures/meta-raw-datasets-fixture.js": "4bef55ba236f77df9d4c46138bfcafaef5acfd5aaa64c0570a26225a33b3cf36",
       "tests/fixtures/pmax-history-fixture.js": "03fd63811d3787e612cec262069bf9143156bd0719c956b6289e299a90581111",
@@ -1224,7 +1224,7 @@
       "tests/klaviyo-pd-funnel.test.js": "ed59bb43b1bc27c1f93ae6692b7795c36470e78e9012e9df2b26a9e7b9bd5e35",
       "tests/klaviyo-pd-orchestration.test.js": "fb4ab3431ca37476a54aa93336844d79510979a0b6eb4332b1b786ac32df91a3",
       "tests/klaviyo-product-identity.test.js": "e4bed7a28de3dc288d9ecc93025e71ae544fd62e59dc1f4d7a1efef1502fbb7f",
-      "tests/klaviyo-raw-datasets-permission.test.js": "bdbfe0677911efbdba2b3b72eb6100cc0820716e67ed0ea97789a87c783e4932",
+      "tests/klaviyo-raw-datasets-permission.test.js": "adabddfbe777ae96bf81c29393e2826e6690c31cb1b5da9bc64902705a5f247a",
       "tests/klaviyo-raw-request-permission.test.js": "fcab9af13b95da38f692e0e861036f6c25d66e0a58ec833a30b5d005c4949da9",
       "tests/klaviyo-scope-provenance.test.js": "73afdd2e1609eec5ab711c19ebee9d30504211ef6b9db329c312c290a971ea53",
       "tests/maturity-policy.test.js": "98957a94d5fbdee4df4e8d8b7dc5545a9ff6fbd8e9ee1e5d74f054ca9e011634",
@@ -1405,8 +1405,11 @@
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
       "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e",
       "app/lib/database/meta-intent-product-binding.server.js": "c17b5f4deb1d84ec033f255e740c62310b4af03965df8258c43c690ae08eb50b",
-      "app/lib/providers/klaviyo-email-click-aggregate.server.js": "ac947dfa07bfefb8beb6266f82542dd829a859f5c5a5ebf0b07560d1dcdc58c6",
-      "tests/eo-06a-klaviyo-email-click-aggregate.test.js": "05367426e5d6c7f5c2c5b887d6f828735ab8b8950e91a291d3da8741d1bddcdb"
+      "app/lib/providers/klaviyo-email-click-aggregate.server.js": "1f21543447990f217fe5b80f2f60b5d9dad553240b923bcbf7901a33109925ab",
+      "tests/eo-06a-klaviyo-email-click-aggregate.test.js": "05367426e5d6c7f5c2c5b887d6f828735ab8b8950e91a291d3da8741d1bddcdb",
+      "app/lib/providers/klaviyo-click-source.server.js": "9773410c19e37240348d429b67b7b20ac22f3f28b597bd999a4b9e9c638bd1b5",
+      "app/lib/shopify/klaviyo-click-product-verification.server.js": "9b81a38a771cb61588f019c695793edfd841842d11e6b1c8eb9f7418629a5825",
+      "supabase/migrations/20261214174500_eo07a_klaviyo_link_click_source.sql": "c51889cfe6843ba090dcd91604ba8d8e1b7f91f5e6aaafe5921617bf5775992f"
     }
   },
   "revisions": [
@@ -5689,6 +5692,54 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-06a-klaviyo-email-click-aggregate.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-link-click-raw-admission-2026-12-14",
+      "date": "2026-12-14",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 14 December 2026 the owner explicitly approved continuing the paginated Klaviyo reader with local encrypted raw capture and verified Shopify parent-product matching. No live database application, provider calls, publication or merge."
+      },
+      "rationale": "Discover the native Clicked Email metric under existing refresh authority and retain only message counts and destination digests in the existing owner-bound encrypted account package. Keep click occurrence date explicit and verify Shopify parent product only by same-shop canonical destination. Preserve existing source and purchase behavior. No click-to-send-date policy or reporting allocation is activated.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Synthetic refresh reads both aggregate pages through the real transport and verifies encrypted write and readback using the database fixture. Shopify exact match, cross-shop rejection and collection link behavior are exercised. Existing raw capture, Dataset and purchase regression tests remain active.",
+        "tests/a6-tech-01-f01-migration-lineage.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-14",
+      "official_sources": [
+        "https://developers.klaviyo.com/en/reference/get_metrics",
+        "https://developers.klaviyo.com/en/docs/using_the_query_metric_aggregates_endpoint",
+        "https://shopify.dev/docs/api/admin-graphql/latest/queries/productByIdentifier"
+      ],
+      "changed_paths": [
+        "app/lib/database/klaviyo-source-postgres.server.js",
+        "app/lib/providers/klaviyo-click-source.server.js",
+        "app/lib/providers/klaviyo-email-click-aggregate.server.js",
+        "app/lib/providers/klaviyo-reporting.server.js",
+        "app/lib/providers/stored-klaviyo-dataset.server.js",
+        "app/lib/refresh/klaviyo-raw-collection.server.js",
+        "app/lib/refresh/klaviyo-raw-datasets.server.js",
+        "app/lib/shopify/klaviyo-click-product-verification.server.js",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261214174500_eo07a_klaviyo_link_click_source.sql",
+        "tests/fixtures/klaviyo-raw-datasets-fixture.js",
+        "tests/klaviyo-raw-datasets-permission.test.js"
       ]
     }
   ],

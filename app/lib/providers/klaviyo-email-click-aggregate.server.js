@@ -5,6 +5,8 @@ const endpoint = "https://a.klaviyo.com/api/metric-aggregates";
 const pageSize = 500;
 const dayMs = 86_400_000;
 const maxBytes = 2_000_000;
+const observations = new WeakSet();
+export const isKlaviyoEmailClickObservation = value => observations.has(value);
 const nativeId = value => typeof value === "string" && /^[A-Za-z0-9_-]{1,256}$/.test(value);
 const fail = code => { throw new KlaviyoReportingError(code, code); };
 
@@ -176,11 +178,13 @@ export async function readKlaviyoEmailClickAggregate({
     cursors.add(next.cursor);
     cursor = next.cursor;
   }
-  return Object.freeze({
+  const result = Object.freeze({
     status: partial ? "partial" : rows.size ? "observed" : "not_observed_in_this_execution",
     from: window.dates[0],
     until: window.end,
     timeZone,
     rows: Object.freeze([...rows.values()].map(Object.freeze)),
   });
+  observations.add(result);
+  return result;
 }

@@ -1,8 +1,10 @@
 import {createKlaviyoSourceCapture} from "../providers/klaviyo-source-capture.server.js";
 import {KLAVIYO_ACCOUNTS_ENDPOINT,KLAVIYO_API_REVISION} from "../providers/klaviyo-api.server.js";
-import {buildKlaviyoShopifyMetricsRequest,buildKlaviyoCampaignValuesRequest,buildKlaviyoFlowValuesRequest,
+import {buildKlaviyoShopifyMetricsRequest,buildKlaviyoNativeMetricsRequest,buildKlaviyoCampaignValuesRequest,buildKlaviyoFlowValuesRequest,
  buildKlaviyoPdValuesRequest,buildKlaviyoOrderedProductEventsRequest,normalizeKlaviyoReportRow,
  normalizeKlaviyoOrderedProductEvent,klaviyoBusinessDayTimeframe,selectKlaviyoPdShopifyMetrics,KLAVIYO_PD_CONVERSION_METRICS} from "../providers/klaviyo-reporting.server.js";
+import {readKlaviyoEmailClickAggregate} from "../providers/klaviyo-email-click-aggregate.server.js";
+import {klaviyoClickSourcePage} from "../providers/klaviyo-click-source.server.js";
 const fail=code=>{throw Error(code);};
 export function klaviyoRawDelay(ms,signal){return new Promise((resolve,reject)=>{
  if(signal.aborted)return reject(Error("read_aborted"));
@@ -25,7 +27,7 @@ function cursorOf(body,path,parameter){
  return cursor;
 }
 // Only fixed approved builders; no composition, identity mapping or Profile API.
-export async function collectKlaviyoRawDatasets({accessToken,accountId,source,window,limits,transport,guard,signal,now,delay,dailyReport=false,includeDailyIntent=false,deadlineAt=Infinity,pacerFactory=createKlaviyoRawPacer,onStartDataset=()=>{},onDataset}){
+export async function collectKlaviyoRawDatasets({accessToken,accountId,source,window,limits,transport,guard,signal,now,delay,dailyReport=false,includeDailyIntent=false,linkClickScopes=null,deadlineAt=Infinity,pacerFactory=createKlaviyoRawPacer,onStartDataset=()=>{},onDataset}){
  const check=()=>{if(signal.aborted)fail("read_aborted");if(now()>=deadlineAt)fail("read_deadline_exceeded");};
  const capture=createKlaviyoSourceCapture({maxBytes:limits.maxBytes,check,signal});
  const pace=pacerFactory({now,signal,delay,deadlineAt}),accountPages=[];let account=null,total=0;
@@ -82,6 +84,19 @@ export async function collectKlaviyoRawDatasets({accessToken,accountId,source,wi
    return name==="Placed Order"?(kind==="campaign"?buildKlaviyoCampaignValuesRequest:buildKlaviyoFlowValuesRequest)(input):buildKlaviyoPdValuesRequest({...input,kind,conversionMetricName:name});
   },{kind,validate:row=>{normalizeKlaviyoReportRow(kind,row);}});
   reportPages.push(...result.pages);coverage.push(entry(family,m.metric_id,result.pages));
+ }
+ if(closedDay&&linkClickScopes?.includes("metrics:read")){
+  const nativeMetrics=await collect(cursor=>buildKlaviyoNativeMetricsRequest({accessToken,cursor}));
+  const clicked=nativeMetrics.items.filter(metric=>metric.attributes?.integration?.name==="Klaviyo"&&metric.attributes?.name==="Clicked Email");
+  if(clicked.length>1)fail("response_invalid");
+  if(clicked.length===1){
+   const result=await readKlaviyoEmailClickAggregate({transport,checkCurrent:async()=>{await guard();check();return true;},accessToken,
+    grantedScopes:linkClickScopes,clickedEmailMetric:clicked[0],timeZone:account.timezone,businessDate:window.from,maxPages:limits.maxPages,now:new Date(now())});
+   const page=klaviyoClickSourcePage(result,{businessDate:window.from,timeZone:account.timezone});
+   total+=page.records.length;if(total>limits.maxRows)fail("row_limit");
+   const metricPage=nativeMetrics.pages.find(item=>item.records.some(record=>record.id===clicked[0].id));
+   reportPages.push({...metricPage,records:metricPage.records.filter(record=>record.id===clicked[0].id)},page);
+  }
  }
  await readAccount();const complete=coverage.every(v=>v.state==="present");
  await onDataset({dataset:"account_performance",pages:[...proof,...reportPages,accountPages.at(-1)],complete,coverage,

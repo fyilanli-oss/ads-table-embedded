@@ -104,6 +104,32 @@ test("Meta Product Conversion Purchase preserves zero and uses its own source fi
   assert.ok(result.channel.every(({attributes}) => !Object.hasOwn(attributes, "conversion_purchase_count")));
 });
 
+test("Klaviyo Channel Purchase writes the native order count once on the Unknown row", () => {
+  const campaign = {
+    platform: "klaviyo", business_date: scope.businessDate, root_entity_id: "campaign-1", root_entity_name: "Launch",
+    campaign_type: "campaign", channel_type: "campaign_message", channel_id: "launch", channel_resolution: "verified",
+    source_currency: "USD", source_timezone: "UTC", source_completeness: "complete",
+  };
+  const flow = {...campaign, root_entity_id: "flow-1", root_entity_name: "Flow", campaign_type: "flow", channel_type: "flow_message"};
+  const facts = [
+    {...campaign, table_name: "pd_facts", sales_quantity: "2", sales_value: "100"},
+    {...campaign, table_name: "cpd_product_sales_facts", native_sold_product_id: "silver", quantity_ordered: "3", sales_value: "60", intent_counts: {purchase: "2"}},
+    {...campaign, table_name: "cpd_product_sales_facts", native_sold_product_id: "gold", quantity_ordered: "1", sales_value: "40", intent_counts: {purchase: "1"}},
+    {...flow, channel_id: "zero", table_name: "pd_facts", sales_quantity: "0", sales_value: "0"},
+    {...flow, channel_id: "missing", table_name: "pd_facts", sales_quantity: null, sales_value: "10"},
+  ];
+  const projected = projectOtherConversionFacts("klaviyo", facts);
+  const summary = summarizeConversions(projected.product, projected.channel);
+  const result = projectShopifyConversionsDraft(summary);
+  assert.deepEqual(result.channel.map(({attributes: a}) => [a.channel, a.product, a.quantity_ordered_count, a.purchase_count]), [
+    ["launch", "silver", 3, undefined], ["launch", "gold", 1, undefined], ["launch", "Unknown", undefined, 2],
+    ["zero", "Unknown", undefined, 0], ["missing", "Unknown", undefined, undefined],
+  ]);
+  assert.deepEqual(result.product.map(({attributes: a}) => [a.product, a.conversion_purchase_count]), [
+    ["silver", 2], ["gold", 1], ["Unknown", undefined], ["Unknown", undefined], ["Unknown", undefined],
+  ]);
+});
+
 test("draft refuses unsafe precision or mismatched currency", () => {
   assert.throws(() => projectShopifyConversionsDraft({product: [row({currency: "TRY"})], channel: []}), /USD_SCOPE_REQUIRED/);
   assert.throws(() => projectShopifyConversionsDraft({product: [row({spend: "0.001"})], channel: []}), /SUBCENT_spend/);

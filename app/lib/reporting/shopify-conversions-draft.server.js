@@ -165,8 +165,9 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     const counts = channelIntent.get(key)?.counts;
     channelIntent.delete(key);
     const intentAttributes = intentEventAttributes(counts, channelIntentFields);
+    const klaviyo = row.platform === "klaviyo";
     if (row.products.length === 0) {
-      const purchase = row.catalogUsage === "non_catalog" ? row.purchase : null;
+      const purchase = row.catalogUsage === "non_catalog" || klaviyo ? row.purchase : null;
       const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels, purchase);
       Object.assign(event.attributes, intentAttributes);
       return [event];
@@ -174,8 +175,10 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     // Write the Channel-level metrics on one stable existing event so Shopify sums them once.
     const carrier = counts && row.products.reduce((first, child) =>
       String(child.productId) < String(first.productId) ? child : first);
+    const purchaseCarrier = klaviyo ? row.products.find(child => child.productId == null) : null;
     return row.products.map(child => {
-      const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels);
+      const purchase = child === purchaseCarrier ? row.purchase : null;
+      const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels, purchase);
       if (child === carrier) Object.assign(event.attributes, intentAttributes);
       return event;
     });

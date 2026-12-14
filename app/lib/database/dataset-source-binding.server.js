@@ -7,14 +7,15 @@ import {canonicalSourceJson} from "./source-evidence-store.server.js";
 import {reportRetentionPolicy, readReportRetentionPolicy, resolveReportRetentionPolicy} from "./report-retention-policy.server.js";
 import {randomUUID} from "node:crypto";
 import {applyStoredDatasetFx} from "./dataset-fx-resolver.server.js";
+import {bindKlaviyoClickShopifyProducts} from "./klaviyo-click-product-binding.server.js";
 
 const projectors = Object.freeze({google_ads: projectStoredGoogleDataset, meta: projectStoredMetaDataset, klaviyo: projectStoredKlaviyoDataset});
 
 /** Private source-store -> physical native projection -> durable storage binding.
- * No caller projection/canonical row, native request, OAuth mutation, FX source,
+ * No caller projection/canonical row, OAuth mutation,
  * scheduler, consumed marker or report checkpoint is accepted here.
  */
-export async function bindStoredDatasetSources({database, cipher, owner, batches, limits, policy = reportRetentionPolicy(), fxResolver, operationId, signal, now = Date.now}) {
+export async function bindStoredDatasetSources({database, cipher, owner, batches, limits, policy = reportRetentionPolicy(), fxResolver, operationId, signal, now = Date.now, klaviyoClickIdentity}) {
   if (operationId !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(operationId)) throw Error("DATASET_OPERATION_INVALID");
   batches = structuredClone(batches); limits = structuredClone(limits); policy = structuredClone(policy);
   readReportRetentionPolicy(policy);
@@ -24,6 +25,10 @@ export async function bindStoredDatasetSources({database, cipher, owner, batches
       status: "held", rowsStored: 0, empty: null, storageReceipt: null, holds: [{reason: "daily_package_handoff_required"}], auxiliary: []});
   }
   const projection = projectors[source.owner.provider](source);
+  if (klaviyoClickIdentity !== undefined) {
+    const stop = () => {if (signal?.aborted || now() >= limits.deadlineAt) throw Error("DATASET_BINDING_LIMIT_OR_STOP");};
+    await bindKlaviyoClickShopifyProducts(source, projection.rows, klaviyoClickIdentity, stop, signal);
+  }
   // Klaviyo's separate configuration envelope participates in metric/account
   // interpretation. Keep that physically verified proof with every derived row.
   const configuration = source.datasets.filter(d => d.dataset === "configuration").flatMap(d => d.pages.map(p => p.ref));

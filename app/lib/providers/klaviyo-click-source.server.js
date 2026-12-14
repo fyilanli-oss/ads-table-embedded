@@ -10,9 +10,15 @@ const calendarDate = value => {
   return Number.isFinite(instant) && new Date(instant).toISOString().slice(0, 10) === value;
 };
 
-export function validKlaviyoClickRecord(record, businessDate) {
+export const validKlaviyoShopifyProductId = value => typeof value === "string" && /^[1-9][0-9]{0,19}$/.test(value)
+  && BigInt(value) <= 18446744073709551615n;
+
+export function validKlaviyoClickRecord(record, businessDate, {allowProductId = false} = {}) {
+  const withProductId = allowProductId && Object.hasOwn(record ?? {}, "productId");
   return !!record && typeof record === "object" && !Array.isArray(record)
-    && Object.keys(record).sort().join() === "clickDate,clicks,destinationDigest,messageId,sendDate"
+    && Object.keys(record).sort().join() === (withProductId ? "clickDate,clicks,destinationDigest,messageId,productId,sendDate"
+      : "clickDate,clicks,destinationDigest,messageId,sendDate")
+    && (!withProductId || record.productId === null || record.destinationDigest !== null && validKlaviyoShopifyProductId(record.productId))
     && record.clickDate === businessDate && calendarDate(record.clickDate)
     && (record.sendDate === null || calendarDate(record.sendDate) && record.sendDate <= record.clickDate)
     && (record.messageId === null ? record.sendDate === null : typeof record.messageId === "string" && /^[A-Za-z0-9_-]{1,256}$/.test(record.messageId))

@@ -75,7 +75,7 @@ export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHisto
     let inputs=await loadDatasetInputs({claim:structuredClone(claim),window:structuredClone(window),deadlineAt:limits.deadlineAt,
       ...binding.historical?{historicalReread:true}:{}});
     if(binding.historical) inputs={...inputs,expectedRevision:1,googleDailyPackages:claim.provider==="google_ads"};
-    const {owner,database,cipher,batches,expectedRevision,fxResolver,googleDailyPackages=false,metaIntentIdentity}=inputs;
+    const {owner,database,cipher,batches,expectedRevision,fxResolver,googleDailyPackages=false,metaIntentIdentity,klaviyoClickIdentity}=inputs;
     if (owner?.workspaceId!==claim.workspaceId || owner.generation!==claim.installGeneration || owner.provider!==claim.provider
       || owner.accountId!==claim.accountId || owner.connectionId!==binding.source.connectionId
       || owner.connectionVersion!==String(binding.source.connectionVersion) || owner.selectionEpoch!==(binding.source.selectionId ?? null)
@@ -86,7 +86,7 @@ export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHisto
       input.stop();
       return handler(input);
     });
-    const receipt=await reconcileStoredDatasetSources({owner,database,cipher,batches,expectedRevision,fxResolver,googleDailyPackages,metaIntentIdentity,now,
+    const receipt=await reconcileStoredDatasetSources({owner,database,cipher,batches,expectedRevision,fxResolver,googleDailyPackages,metaIntentIdentity,klaviyoClickIdentity,now,
       limits:{maxPages:300,maxRows:limits.maxRows,maxBytes:limits.maxBytes,deadlineAt:limits.deadlineAt},
       scheduled:true,admittedScope:{jobId:claim.id,fence:String(claim.fence),from:window.from,to:window.to},
       saveInitialShopifyReport:withCurrentClaim(saveInitialShopifyReport),

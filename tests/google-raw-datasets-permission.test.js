@@ -4,6 +4,12 @@ import {googleRawDatasetsFixture} from "./fixtures/google-raw-datasets-fixture.j
 import {createGoogleRawCaptureExecution,readGoogleRawCapturePlan} from "../app/lib/refresh/google-raw-server.server.js";
 import {handleGoogleRawCaptureRequest} from "../app/lib/refresh/google-raw-request.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-evidence-config.server.js";
+import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
+import {projectGoogleConversionFacts} from "../app/lib/reporting/google-product-conversions.server.js";
+import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.server.js";
+import {projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
+import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL,
+  reconcileStoredDatasetSources} from "../app/lib/database/dataset-reconciliation.server.js";
 import {parseGoogleRawJson,projectGoogleRawPage} from "../app/lib/providers/google-raw-projection.server.js";
 
 for(const lost of [false,true])test("Google package writes preserve per-package acknowledgement state: "+lost,async()=>{
@@ -57,6 +63,7 @@ for(const merchant of [false,true])test("three fixed datasets: successful Ads ze
  assert.equal(r.datasets.merchant_identity.status,merchant?"stored":"unavailable");assert.equal(r.datasets.merchant_identity.recordCount,merchant?2:null);
  assert.equal(r.jobPaused,true);assert.equal(r.contentVerified,true);assert.equal(x.writes.length,3);
  assert.equal(x.writes[0].body.pages.length,9);assert.equal(x.writes[1].body.pages.length,8);
+ assert.equal(x.writes[1].read.reportPlan,undefined);
  assert.ok(x.writes.every(w=>w.read.operationId===x.plan.target.operationId));
  assert.equal(x.writes[2].body.sourceState,merchant?"complete":"partial");
  assert.equal(x.f.http.filter(u=>u.hostname==="merchantapi.googleapis.com").length,merchant?1:0);
@@ -65,14 +72,14 @@ for(const merchant of [false,true])test("three fixed datasets: successful Ads ze
  assert.doesNotMatch(JSON.stringify(r),/SYNTHETIC|ciphertext|access_token|refresh_token/);
 });
 
-test("opt-in Google Search catalogue segment passes through guarded native collection and encrypted readback", async () => {
+test("synthetic Search catalogue segment passes through guarded native collection and encrypted readback when explicitly enabled", async () => {
  const x=googleRawDatasetsFixture();
  x.hooks.fetch=(url,init)=>{
   if(url.hostname!=="googleads.googleapis.com"||!JSON.parse(init.body).query.includes("segments.ad_using_product_data"))return;
   return Response.json({results:[{customer:{id:"123"},campaign:{id:"80",advertisingChannelType:"SEARCH"},
    segments:{date:"2026-11-01",adUsingProductData:false},metrics:{impressions:"20"}}]});
  };
- const execution=createGoogleRawCaptureExecution({...x.options, collectCatalogUsage:true});
+ const execution=createGoogleRawCaptureExecution({...x.options,collectCatalogUsage:true});
  const result=await execution.run();await execution.close();
  assert.equal(result.status,"partial",JSON.stringify(result));
  assert.equal(result.datasets.account_performance.status,"stored");
@@ -80,6 +87,117 @@ test("opt-in Google Search catalogue segment passes through guarded native colle
  const plain=createConfiguredSourceEvidenceCipher(x.environment).open({owner:w.owner,attemptId:w.attemptId,ordinal:0,page:p});
  assert.deepEqual(plain.records[0].fields.find(entry=>entry.field==="segments.ad_using_product_data"),
   {field:"segments.ad_using_product_data",value:false});
+});
+
+test("Google capture and scheduled Dataset write use the same dated PMax exact-filter sale", async () => {
+ const x = googleRawDatasetsFixture({googleProducts:1});
+ x.hooks.fetch = (url, init) => {
+  if (url.hostname !== "googleads.googleapis.com") return;
+  const {query} = JSON.parse(init.body);
+  if (query.includes("FROM cart_data_sales_view") && query.includes("= 'PERFORMANCE_MAX'")) {
+   return Response.json({results:[{customer:{id:"123"},campaign:{id:"10",advertisingChannelType:"PERFORMANCE_MAX"},
+    segments:{date:"2026-11-01",productItemId:"item-1",productSoldItemId:"item-1",productMerchantId:"99",productFeedLabel:"US",productLanguage:"en"},
+    metrics:{unitsSold:"2",revenueMicros:"12500000",leadUnitsSold:"2",leadRevenueMicros:"12500000"}}]});
+  }
+  if (!query.includes("FROM asset_group_product_group_view")) return;
+  return Response.json({results:[{customer:{id:"123"},campaign:{id:"10",shoppingSetting:{merchantId:"99",feedLabel:"US"}},
+   assetGroup:{id:"40"},assetGroupListingGroupFilter:{id:"80",type:"UNIT_INCLUDED",listingSource:"SHOPPING",
+    caseValue:{productItemId:{value:"item-1"}}},segments:{date:"2026-11-01"},
+   metrics:{leadUnitsSold:"2",leadRevenueMicros:"12500000"}}]});
+ };
+ const execution = createGoogleRawCaptureExecution(x.options);
+ const result = await execution.run();
+ await execution.close();
+ assert.equal(result.datasets.product_performance?.status, "stored", JSON.stringify(result));
+ const write = x.writes.find(entry => entry.read.dataset === "product_performance");
+ const page = write.pages.find(entry => entry.family === "pmax_product_group_aggregate_daily");
+ const captured = createConfiguredSourceEvidenceCipher(x.environment).open({owner:write.owner,attemptId:write.attemptId,ordinal:0,page});
+ assert.deepEqual(Object.fromEntries(captured.records[0].fields.map(({field,value}) => [field,value])),
+  {"customer.id":"123","campaign.id":"10","asset_group.id":"40","asset_group_listing_group_filter.id":"80",
+   "campaign.shopping_setting.merchant_id":"99","campaign.shopping_setting.feed_label":"US",
+   "asset_group_listing_group_filter.case_value.product_item_id.value":"item-1",
+   "asset_group_listing_group_filter.type":"UNIT_INCLUDED","asset_group_listing_group_filter.listing_source":"SHOPPING",
+   "metrics.lead_units_sold":"2","metrics.lead_revenue_micros":"12500000","segments.date":"2026-11-01"});
+
+ await reconcileCapturedGoogle(x, rows => {
+  const sales = rows.filter(({table,row}) => table === "cpd_product_sales_facts" && row.campaign_type === "PERFORMANCE_MAX");
+  assert.deepEqual(sales.map(({row}) => [row.native_sold_product_id,row.channel_id,row.sales_quantity,row.sales_value]),
+   [["item-1","40","2","12.5"]]);
+ });
+});
+
+async function reconcileCapturedGoogle(x, assertRows) {
+ let receipt, writtenRows;
+ x.hooks.dataset = (sql, args) => {
+  if (sql === SCHEDULED_DATASET_RECONCILE_SQL) {
+   const write = JSON.parse(args[1]), context = JSON.parse(args[2]);
+   writtenRows = write.rows;
+   receipt = {status:"consumed",comparison:"matched",consumerReceipt:true,checkpointAdvanced:true,
+    operationId:write.operationId,requestDigest:sourcePayloadHash({write,context}),rowCount:write.rows.length,revision:1};
+   receipt.digest = sourcePayloadHash(receipt);
+   return {rows:[{result:receipt}]};
+  }
+  if (sql === DATASET_RECONCILE_READ_SQL) return {rows:[{result:structuredClone(receipt)}]};
+  if (sql === SCHEDULED_DATASET_FINISH_SQL) return {rows:[{result:args[3] === receipt.operationId && args[4] === receipt.digest}]};
+ };
+ const {jobId,fence,window} = x.writes.find(entry => entry.read.dataset === "product_performance").read;
+ const dataset = await reconcileStoredDatasetSources({...x.datasetInputs(),scheduled:true,expectedRevision:0,
+  admittedScope:{jobId,fence,...window}});
+ assert.equal(dataset.jobCompleted,true);
+ assertRows(writtenRows);
+}
+
+test("normal Google capture reads Shopping and PMax Product Purchase through the Shopify draft", async () => {
+ const x = googleRawDatasetsFixture({googleProducts:1,productIntentReady:true});
+ const customer = {id:"123"}, date = "2026-11-01";
+ const pmax = {customer, campaign:{id:"11",name:"PMax",advertisingChannelType:"PERFORMANCE_MAX"},
+  segments:{date,productItemId:"pmax-item",productMerchantId:"99",productFeedLabel:"US",productLanguage:"en"}};
+ x.hooks.fetch = (url, init) => {
+  if (url.hostname !== "googleads.googleapis.com") return;
+  const {query} = JSON.parse(init.body);
+  assert.ok(!query.includes("segments.ad_using_product_data"));
+  if (query.includes("FROM shopping_performance_view")) {
+   if (query.includes("segments.conversion_action_category")) {
+    if (query.includes("= 'PERFORMANCE_MAX'")) return Response.json({results:[{...pmax,
+     segments:{...pmax.segments,conversionActionCategory:"PURCHASE"},metrics:{conversions:"1.5"}}]});
+    return Response.json({results:[{customer,campaign:{id:"10",advertisingChannelType:"SHOPPING"},adGroup:{id:"20"},
+     segments:{date,productItemId:"product-1",productMerchantId:"99",productFeedLabel:"US",conversionActionCategory:"PURCHASE"},
+     metrics:{conversions:"2"}}]});
+   }
+   if (query.includes("= 'PERFORMANCE_MAX'")) return Response.json({results:[{...pmax,
+    metrics:{impressions:"7",clicks:"2",costMicros:"2000000"}}]});
+   return Response.json({results:[{customer,campaign:{id:"10",name:"Shopping",advertisingChannelType:"SHOPPING"},
+    adGroup:{id:"20"},segments:{date,productItemId:"product-1",productMerchantId:"99",productFeedLabel:"US"},
+    metrics:{impressions:"7",clicks:"2",costMicros:"1230000"}}]});
+  }
+  if (query.includes("FROM cart_data_sales_view") && query.includes("= 'PERFORMANCE_MAX'")) {
+   return Response.json({results:[{...pmax,segments:{...pmax.segments,productSoldItemId:"pmax-item"},
+    metrics:{unitsSold:"4",revenueMicros:"30000000",leadUnitsSold:"4",leadRevenueMicros:"30000000"}}]});
+  }
+ };
+ const execution = createGoogleRawCaptureExecution(x.options);
+ const result = await execution.run();
+ await execution.close();
+ assert.equal(result.datasets.product_performance?.status, "stored", JSON.stringify(result));
+ assert.equal(x.writes.find(entry => entry.read.dataset === "product_performance").read.reportPlan,"google-daily-product-intent-v2");
+ await reconcileCapturedGoogle(x, rows => {
+  const reportRows = rows.filter(({table,row}) => table !== "pd_facts" || row.campaign_type === "SEARCH");
+  const conversionsFacts = reportRows.map(({table,row}) => ({
+   ...row, table_name:table, intent_counts:table === "cpd_product_performance_facts" ? row.metric_extensions : null,
+   channel_id:table === "pd_facts" ? row.parent_entity_id : row.channel_id,
+   channel_type:table === "pd_facts" ? row.parent_entity_type : row.channel_type,
+   sales_quantity:table === "pd_facts" ? row.purchase : row.sales_quantity,
+   sales_value:table === "pd_facts" ? row.purchase_value : row.sales_value,
+   catalog_evidence:row.provenance.catalog_evidence,
+  }));
+  const {product,channel} = projectGoogleConversionFacts(conversionsFacts);
+  const summary = summarizeConversions(product,channel);
+  const draft = projectShopifyConversionsDraft(summary);
+  assert.deepEqual(draft.product.map(({attributes}) =>
+   [attributes.product,attributes.conversion_purchase_count,attributes.quantity_ordered_count]),
+  [["product-1",2,2],["pmax-item",1.5,4]]);
+  assert.ok(draft.channel.every(({attributes}) => !Object.hasOwn(attributes,"purchase_count")));
+ });
 });
 
 test("nonempty performance is encrypted; exact decimal and unsafe integer lexical tokens survive decrypt",async()=>{

@@ -58,7 +58,7 @@ export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurc
 
 /** All native responses/credentials/owners are synthetic. Real capture projection,
  * AEAD and decrypt paths are used; this fake DB is not SQL/native acceptance. */
-export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, klaviyoEvents=null, klaviyoClickPages=[], shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleSearchCatalogUsage, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
+export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePmaxDatedGroups, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, klaviyoEvents=null, klaviyoClickPages=[], shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleSearchCatalogUsage, googleSearchFeeds, googleSearchCartSale=false, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
   const owner = givenOwner ? structuredClone(givenOwner) : datasetStorageFixture().owner;
   if (!givenOwner) {owner.installationId = "1"; owner.provider = provider; owner.accountId = provider === "meta" ? "act_123" : provider === "klaviyo" ? "account-1" : "123";}
   if (provider === "klaviyo") owner.selectionEpoch = null;
@@ -73,7 +73,7 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
   if (provider === "google_ads") {
     if(!Number.isInteger(googlePageSize)||googlePageSize<1||googlePageSize>10000)throw Error("SYNTHETIC_GOOGLE_PAGE_SIZE_INVALID");
     const dateWindow = {start: day, end: day};
-    const queries = {...buildGoogleReportingQueries({dateWindow}), ...buildGoogleProductIntentQueries(dateWindow), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(dateWindow)};
+    const queries = {...buildGoogleReportingQueries({dateWindow, pmaxDatedSales: googlePmaxDatedGroups !== undefined, campaignFeedTypes: googleSearchFeeds !== undefined}), ...buildGoogleProductIntentQueries(dateWindow), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(dateWindow)};
     const accountFamilies = GOOGLE_REPORTING_QUERY_FAMILIES.slice(0, 9);
     if (googleSearchCatalogUsage) accountFamilies.push(GOOGLE_CATALOG_USAGE_FAMILY);
     const productFamilies = googleProductIntent ? [...GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, ...GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES]
@@ -88,15 +88,33 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
            ["ADD_TO_CART", "2.5"], ["BEGIN_CHECKOUT", "1"], ["PURCHASE", "0"],
          ]) rows.push({...product, segments: {...product.segments, conversionActionCategory}, metrics: {conversions}});
        }
-       if (googleSearchCatalogUsage && ["search_ad_channel_daily", "search_ad_conversion_action_daily", GOOGLE_CATALOG_USAGE_FAMILY].includes(family)) {
+       if (googleSearchCatalogUsage || googleSearchFeeds !== undefined || googleSearchCartSale) {
          const base = {customer: {id: owner.accountId}, campaign: {id: "80", name: "Synthetic Search", advertisingChannelType: "SEARCH"}, segments: {date: day}};
+         if (family === "campaign_context") for (const feedTypes of googleSearchFeeds ?? []) {
+           rows.push({...base, campaign: {...base.campaign, feedTypes, shoppingSetting: {merchantId: "99", feedLabel: "US"}}});
+         }
+         if (googleSearchCartSale && family === "search_cart_data_product_sales_daily") {
+           rows.push({...base, adGroup: {id: "81", name: "Synthetic Ad Group"},
+             segments: {...base.segments, productMerchantId: "99", productFeedLabel: "US", productSoldItemId: "search-sold"},
+             metrics: {unitsSold: "2", revenueMicros: "20000000"}});
+         }
+         if (["search_ad_channel_daily", "search_ad_conversion_action_daily", GOOGLE_CATALOG_USAGE_FAMILY].includes(family)) {
          if (family === GOOGLE_CATALOG_USAGE_FAMILY) {
            for (const [flag, impressions] of googleSearchCatalogUsage) rows.push({...base, segments: {...base.segments, adUsingProductData: flag}, metrics: {impressions}});
          } else {
            const leaf = {...base, adGroup: {id: "81", name: "Synthetic Ad Group"}, adGroupAd: {ad: {id: "82", name: "Synthetic Ad"}}};
            rows.push(family === "search_ad_channel_daily" ? {...leaf, metrics: {impressions: "20", clicks: "1", costMicros: "2000000"}}
              : {...leaf, segments: {...leaf.segments, conversionAction: "customers/123/conversionActions/1", conversionActionCategory: "PURCHASE"},
-               metrics: {conversions: "1", conversionsValue: "30"}});
+               metrics: {conversions: googleSearchCartSale ? "3" : "1", conversionsValue: "30"}});
+         }
+         }
+       }
+       if (family === "pmax_product_group_aggregate_daily") {
+         for (const {group, item, units = "2", value = "12500000"} of googlePmaxDatedGroups ?? []) {
+           rows.push({customer: {id: owner.accountId}, campaign: {id: "10", shoppingSetting: {merchantId: "99", feedLabel: "US"}},
+             assetGroup: {id: group}, assetGroupListingGroupFilter: {id: group, type: "UNIT_INCLUDED", listingSource: "SHOPPING",
+               ...(item ? {caseValue: {productItemId: {value: item}}} : {})}, segments: {date: day},
+             metrics: {leadUnitsSold: units, leadRevenueMicros: value}});
          }
        }
        if (family === "account_identity") rows[0].customer.currencyCode = googleCurrency;

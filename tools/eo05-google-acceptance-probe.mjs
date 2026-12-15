@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {randomUUID,randomBytes,createHash} from "node:crypto";
 import {createGoogleAcceptanceExecution,GOOGLE_ACCEPTANCE_WORK_COST} from "../app/lib/refresh/google-acceptance-server.server.js";
 import {GOOGLE_ACCEPTANCE_COORDINATOR_ROLE_CHECK_SQL} from "../app/lib/database/google-acceptance-coordinator-postgres.server.js";
-import {GOOGLE_SOURCE_ROLE_CHECK_SQL} from "../app/lib/database/google-source-postgres.server.js";
+import {GOOGLE_PRODUCT_INTENT_READY_SQL,GOOGLE_SOURCE_ROLE_CHECK_SQL} from "../app/lib/database/google-source-postgres.server.js";
 import {createRefreshWorkRepository} from "../app/lib/database/refresh-work-repository.server.js";
 import {quotaRouteIdentity} from "../app/lib/refresh/quota-scope-resolver.server.js";
 import {createTokenVault} from "../app/lib/oauth/token-vault.server.js";
@@ -24,7 +24,8 @@ export async function googleAcceptanceRehearsal(client,{workspace,shopId,shopDom
  try{
   if(rawCapture){const sql=readFileSync(new URL("../supabase/migrations/20261103221715_eo05_google_refresh_credential_handoff.sql",import.meta.url),"utf8");
    await client.query(sql.trim().replace(/^begin;/," ").replace(/commit;$/," "));}
-  if(datasetMode){const sql=readFileSync(new URL("../supabase/migrations/20261104110401_eo05_google_raw_datasets.sql",import.meta.url),"utf8");
+  const productIntentReady=datasetMode&&(await client.query(GOOGLE_PRODUCT_INTENT_READY_SQL)).rows[0].enabled===true;
+  if(datasetMode&&!productIntentReady){const sql=readFileSync(new URL("../supabase/migrations/20261104110401_eo05_google_raw_datasets.sql",import.meta.url),"utf8");
    await client.query(sql.trim().replace(/^begin;/," ").replace(/commit;$/," "));}
   if(datasetMode){const sql=readFileSync(new URL("../supabase/migrations/20261105193000_eo05_pmax_history_lookup.sql",import.meta.url),"utf8");
    await client.query(sql.trim().replace(/^begin;/," ").replace(/commit;$/," "));}
@@ -170,10 +171,10 @@ export async function googleAcceptanceRehearsal(client,{workspace,shopId,shopDom
        assert.equal(result.contentVerified,true);assert.equal(result.datasets.account_performance.recordCount,mode==="nonempty"?1:0);
        assert.equal(result.datasets.merchant_identity.status,mode==="no_merchant"?"unavailable":"stored");
        assert.equal((await client.query("select count(*)::int n from evidence.source_batches where workspace_id=$1",[workspace])).rows[0].n,3);
-       assert.equal(googleCalls,mode==="no_merchant"?18:20);
+       assert.equal(googleCalls,(mode==="no_merchant"?18:20)+Number(productIntentReady));
        if(["zero_repeat","nonempty"].includes(mode))await googlePmaxHistoryProbe(client,{environment,poolFactory:poolFactory("adstable_google_source_runner"),
         batchId:result.datasets.product_performance.receipt.batchId,businessDate:plan.window.from,expectedListingRows:mode==="nonempty"?1:0});
-       if(mode==="zero_repeat"){const again=await runRequest();assert.notEqual(again.status,"stored");assert.equal(googleCalls,20);}
+       if(mode==="zero_repeat"){const again=await runRequest();assert.notEqual(again.status,"stored");assert.equal(googleCalls,20+Number(productIntentReady));}
       }else{
        assert.notEqual(result.status,"stored",JSON.stringify({mode,result,googleCalls,partnerCalls,rpcCalls}));assert.notEqual(result.status,"partial");
        assert.equal(result.recordCount,null);assert.equal(result.empty,null);
@@ -220,7 +221,7 @@ export async function googleAcceptanceRehearsal(client,{workspace,shopId,shopDom
    }catch(e){console.error("EO05_GOOGLE_PACKAGE2_CASE_STOP",JSON.stringify({mode,code:e.code??"ASSERTION_FAILED",message:e.code==="ERR_ASSERTION"?e.message:undefined}));throw e;}
    finally{await client.query("rollback to savepoint acceptance_case");await client.query("release savepoint acceptance_case");}
   }
-  if(datasetMode)console.log("EO05_GOOGLE_RAW_DATASETS_SQL_PASS scenarios=13 fixed17_queries_three_envelopes=true real_roles_encryption_decrypt_readback=true absent_merchant_not_zero=true first_error_no_replay=true native_HTTP=synthetic live_changes=false");
+  if(datasetMode)console.log("EO05_GOOGLE_RAW_DATASETS_SQL_PASS scenarios=13 fixed_query_plan_three_envelopes=true real_roles_encryption_decrypt_readback=true absent_merchant_not_zero=true first_error_no_replay=true native_HTTP=synthetic live_changes=false");
   else if(rawCapture)console.log("EO05_GOOGLE_RAW_SERVER_SQL_PASS scenarios=13 browser_free=true actual_runtime_vault_coordinator_source_roles=true source_receipt_and_decrypted_pages=true zero_nonzero_expired_token=true unknown_no_replay_atomic_rollback=true no_mapping_Dataset_or_hourly_activation=true native_HTTP=synthetic live_changes=false");
   else console.log("EO05_GOOGLE_PACKAGE2_INVOCATION_SQL_PASS scenarios=10 actual_vault_and_two_roles=true admission_entitlement_native_read_and_paused_close=true repeat_no_HTTP=true unknown_no_replay=true no_fixture_stage_reset=true no_Dataset=true native_HTTP=synthetic live_changes=false");
  }finally{await client.query("rollback");}

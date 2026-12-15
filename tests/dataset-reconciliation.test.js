@@ -6,6 +6,9 @@ import {datasetStorageFixture} from "./fixtures/dataset-storage-fixture.js";
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {reconcileStoredDatasetSources, canonicalDatasetEventTime, prepareDailyDatasetPackages, DATASET_RECONCILE_SQL, DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 import {projectMetaChannelIntent, readMetaProductIntent} from "../app/lib/reporting/meta-product-intent.server.js";
+import {projectGoogleConversionFacts} from "../app/lib/reporting/google-product-conversions.server.js";
+import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.server.js";
+import {projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
 import {projectStoredKlaviyoDataset} from "../app/lib/providers/stored-klaviyo-dataset.server.js";
 import {readDatasetWritePlan} from "../app/lib/refresh/dataset-server.server.js";
@@ -400,6 +403,44 @@ test("Google Search classifies only explicit false covering the campaign day's c
   }
 });
 
+test("Search catalog routing keeps native Channel totals and admits only scoped sold products to Product", async () => {
+  const direct = [["MERCHANT_CENTER_FEED"]];
+  for (const [label, feeds, state, sold, options] of [
+    ["same-day attachment and product", direct, "catalog", true, {}],
+    ["same-day attachment without product", direct, "catalog", false, {googleSearchCartSale: false}],
+    ["missing feed list", [], "unknown", false, {}],
+    ["only a page feed", [["PAGE_FEED"]], "unknown", false, {}],
+    ["stale configuration", direct, "unknown", false, {stale: true}],
+    ["contradictory snapshots", [["MERCHANT_CENTER_FEED"], []], "unknown", false, {}],
+    ["conflicting negative source", direct, "unknown", false, {googleSearchCatalogUsage: [[false, "20"]]}],
+    ["documented negative evidence contract", [], "non_catalog", false, {googleSearchCatalogUsage: [[false, "20"]]}],
+  ]) {
+    const {stale, ...sourceOptions} = options;
+    const f = await fixture("google_ads", {nonempty: false, googleSearchFeeds: feeds, googleSearchCartSale: true, ...sourceOptions});
+    if (!stale) for (const {receipt} of f.envelopes.values()) Object.assign(receipt.manifest.googleDatasetRead,
+      {observedAt: "2026-11-01T22:00:00.000Z", completedAt: "2026-11-01T22:01:00.000Z"});
+    await reconcileStoredDatasetSources(f);
+    const rows = f.request().write.rows;
+    const reportFacts = rows.map(({table, row}) => ({
+      ...row, table_name: table, catalog_evidence: row.provenance.catalog_evidence,
+      ...(table === "pd_facts" ? {channel_id: row.parent_entity_id, channel_type: row.parent_entity_type,
+        sales_quantity: row.purchase, sales_value: row.purchase_value} : {}),
+    }));
+    const grouped = projectGoogleConversionFacts(reportFacts);
+    const summary = summarizeConversions(grouped.product, grouped.channel);
+    const expectedPurchase = sourceOptions.googleSearchCartSale === false ? "1" : "3";
+    assert.deepEqual(summary.channel.map(row => [row.channelId,row.catalogUsage,row.purchase,row.sales,row.spend]),
+      [["81",state,expectedPurchase,"30","2"]], label);
+    assert.deepEqual(summary.product.map(row => [row.productId,row.quantityOrdered,row.sales]),
+      sold ? [["search-sold","2","20"]] : [], label);
+    assert.equal(summary.channel[0].catalogLabel, state === "unknown" ? "Katalog belirsiz" : undefined, label);
+    const draft = projectShopifyConversionsDraft(summary);
+    assert.deepEqual(draft.channel.map(({attributes}) => [attributes.channel,attributes.purchase_count,attributes.sales_amount]),
+      [["81",Number(expectedPurchase),3000]], label);
+    assert.equal(draft.product.length, sold ? 1 : 0, label);
+  }
+});
+
 test("verified empty submits no fake zero rows; missing metric never consumes", async () => {
   const e = await fixture("google_ads", {nonempty: false});
   assert.equal((await reconcileStoredDatasetSources(e)).rowCount, 0); assert.deepEqual(e.request().write.rows, []);
@@ -421,12 +462,32 @@ test("unknown writes stop without any following readback or retry", async () => 
   await assert.rejects(reconcileStoredDatasetSources(f), /WRITE_UNCONFIRMED/); assert.equal(after, 0);
 });
 test("scheduled handoff consumes only its own admitted source and verifies readback", async () => {
-  for (const mode of ["verified", "wrong_fence", "lost_write", "lost_finish", "wrong_role", "google_daily"]) {
-    const input = await fixture("google_ads",mode==="google_daily"?{googleProducts:101}:{});
+  const pmaxModes = new Map([["pmax_unique", "40"], ["pmax_missing", null], ["pmax_ambiguous", null]]);
+  for (const mode of ["verified", "wrong_fence", "lost_write", "lost_finish", "wrong_role", "google_daily", ...pmaxModes.keys()]) {
+    const pmax = pmaxModes.has(mode);
+    const input = await fixture("google_ads", pmax ? {shopifyMapping: "split_sale", googlePmaxChannel: true, googlePmaxMerchantId: "99"}
+      : mode === "google_daily" ? {googleProducts: 101} : {});
     const {owner} = input;
     const generation = randomUUID();
     const time = Date.parse("2026-11-02T00:02:00.000Z");
     const window = {from: "2026-11-01", to: "2026-11-01"};
+    const {workspaceId, accountId, connectionId} = owner;
+    const start = "2026-11-01T00:00:00Z", end = "2026-11-02T00:00:00Z";
+    const snapshotForGroup = (assetGroupId, itemId) => ({
+      account_id: accountId, campaign_id: "10", asset_group_id: assetGroupId, merchant_id: "99",
+      feed_label: "US", language: "en", timezone: "UTC", valid_from: start, valid_to: end,
+      tree_hash: "synthetic-reviewed-tree-" + assetGroupId,
+      rows: [{customer: {id: accountId}, campaign: {id: "10"}, assetGroup: {id: assetGroupId},
+        assetGroupListingGroupFilter: {type: "UNIT_INCLUDED", listingSource: "SHOPPING",
+          path: {dimensions: [{productItemId: {value: itemId}}]}}}],
+    });
+    const reviewedPmaxMembership = pmax && mode !== "pmax_missing" ? {owner, listingEvidence: {
+      scope: {workspace_id: workspaceId, install_generation: Number(owner.generation),
+        connection_id: connectionId, reporting_account_id: accountId},
+      complete: true, timezone: "UTC", businessWindow: {business_date: window.from, timezone: "UTC", start, end},
+      snapshots: [snapshotForGroup("40", "shopify_US_123_456"), snapshotForGroup("41",
+        mode === "pmax_ambiguous" ? "shopify_US_123_456" : "shopify_US_124_457")],
+    }} : undefined;
     const source = {...input.source, connectionVersion: Number(owner.connectionVersion), queuedAt: time, scheduledHour: time - time % 3600000 - 3600000};
     const cost = {requests: 2, dbWrites: 5, connections: 1, rows: 1000, bytes: 1000000};
     const snapshot = {configured: true, queueRevision: 2, candidates: [source],
@@ -467,7 +528,7 @@ test("scheduled handoff consumes only its own admitted source and verifies readb
         for (const envelope of input.envelopes.values()) {
           Object.assign(envelope.receipt.manifest.googleDatasetRead, {jobId: claim.id, fence: String(claim.fence + (mode === "wrong_fence" ? 1 : 0))});
         }
-        return {...input,...(mode==="google_daily"?{googleDailyPackages:true}:{})};
+        return {...input, reviewedPmaxMembership, ...(mode === "google_daily" ? {googleDailyPackages: true} : {})};
       }};
     let opens = 0, closes = 0;
     const environment = {ADSTABLE_REFRESH_DATASET_DATABASE_URL: "postgresql://adstable_refresh_dataset_runner.podpwkrpmjiksskxhwsu:" + "x".repeat(32) + "@aws-1-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require",
@@ -492,16 +553,60 @@ test("scheduled handoff consumes only its own admitted source and verifies readb
         assert.equal(input.queries.filter(q=>q===sql).length,1);
       continue;
     }
-    assert.equal(result.work.status, mode === "verified" ? "completed" : "needs_attention");
+    const completed = mode === "verified" || pmax;
+    assert.equal(result.work.status, completed ? "completed" : "needs_attention", mode);
+    if (pmax) {
+      const {write, context} = input.request();
+      const sales = write.rows.filter(({table}) => table === "cpd_product_sales_facts").map(({row}) => row);
+      const channelId = pmaxModes.get(mode);
+      assert.equal(context.businessDate, window.from);
+      assert.deepEqual(sales.map(row => [row.native_sold_product_id, row.channel_id, row.channel_resolution,
+        row.sales_quantity, row.sales_value]), [[
+        "shopify_US_124_457", channelId, channelId ? "verified" : "unresolved", "2", "12.5",
+      ]], mode);
+    }
     assert.equal(input.queries.filter(sql => sql === DATASET_RECONCILE_SQL).length, 0);
     assert.equal(input.queries.filter(sql => sql === SCHEDULED_DATASET_RECONCILE_SQL).length, ["wrong_fence","wrong_role"].includes(mode) ? 0 : 1);
-    const reachesFinish = mode === "verified" || mode === "lost_finish";
+    const reachesFinish = completed || mode === "lost_finish";
     assert.equal(input.queries.filter(sql => sql === DATASET_RECONCILE_READ_SQL).length, reachesFinish ? 1 : 0);
     assert.equal(input.queries.filter(sql => sql === SCHEDULED_DATASET_FINISH_SQL).length, reachesFinish ? 1 : 0);
-    if (mode === "verified") assert.equal(result.work.reservationRetained, false);
+    if (completed) assert.equal(result.work.reservationRetained, false);
     if (mode === "lost_finish") assert.equal(result.work.reservationMayExist, true);
   }
 });
+test("dated Google product group rows reach the scheduled Dataset write without supplied membership", async () => {
+  const item = "shopify_US_123_456";
+  const exact = {group: "40", item};
+  const cases = [
+    ["one matching group", [exact], "40"],
+    ["missing data", [], null],
+    ["two groups", [exact, {group: "41", item}], null],
+    ["broad filter", [exact, {group: "41"}], null],
+    ["mismatched value", [{...exact, value: "3000000"}], null],
+    ["mismatched units", [{...exact, units: "3"}], null],
+    ["cross-sold product", [exact], null, "split_sale"],
+  ];
+  for (const [label, rows, groupId, shopifyMapping = true] of cases) {
+    const f = await fixture("google_ads", {shopifyMapping, googlePmaxChannel: true, googlePmaxDatedGroups: rows});
+    const {window, jobId, fence} = [...f.envelopes.values()][0].receipt.manifest.googleDatasetRead;
+    const result = await reconcileStoredDatasetSources({...f, scheduled: true,
+      admittedScope: {jobId, fence, ...window}});
+    const {write, context} = f.request();
+    assert.equal(result.jobCompleted, true, label);
+    assert.equal(context.businessDate, "2026-11-01", label);
+    const saleRows = write.rows.filter(({table}) => table === "cpd_product_sales_facts").map(({row}) => row);
+    assert.deepEqual(saleRows.map(row => [row.native_sold_product_id, row.channel_id, row.channel_resolution,
+      row.sales_quantity, row.sales_value]),
+    [[shopifyMapping === true ? item : "shopify_US_124_457", groupId, groupId ? "verified" : "unresolved", "2", "12.5"]], label);
+    if (groupId) {
+      const bundle = await readStoredDatasetSources(f);
+      const ref = bundle.datasets.find(dataset => dataset.dataset === "product_performance").pages
+        .find(page => page.family === "pmax_product_group_aggregate_daily").ref;
+      assert.deepEqual(saleRows[0].provenance.sources.find(source => source.page_id === ref.page_id), ref);
+    }
+  }
+});
+
 test("physical mismatch result is held and cannot claim consumption or checkpoint", async () => {
   const f = await fixture(), hook = f.hooks.query;
   f.hooks.query = (sql, args) => {const r = hook(sql, args);if (sql === DATASET_RECONCILE_SQL) Object.assign(r.rows[0].result, {status: "mismatch", comparison: "mismatch", consumerReceipt: false, checkpointAdvanced: false});return r;};

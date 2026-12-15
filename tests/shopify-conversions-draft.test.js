@@ -104,6 +104,39 @@ test("Meta Product Conversion Purchase preserves zero and uses its own source fi
   assert.ok(result.channel.every(({attributes}) => !Object.hasOwn(attributes, "conversion_purchase_count")));
 });
 
+test("Google Shopping and PMax Product Purchase uses the advertised product count through the Shopify draft", () => {
+  const base = {platform: "google_ads", business_date: scope.businessDate, root_entity_name: "Retail",
+    channel_resolution: "verified", source_currency: "USD", source_timezone: "UTC", source_completeness: "complete"};
+  const performance = (campaignType, product, count, completeness = "complete") => ({
+    ...base, table_name: "cpd_product_performance_facts", campaign_type: campaignType, root_entity_id: campaignType,
+    channel_type: campaignType === "SHOPPING" ? "ad_group" : "asset_group", channel_id: campaignType + "-1",
+    product_context: {merchant_id: "99", feed_label: "US", language: "en"}, native_product_id: product,
+    source_completeness: completeness, intent_counts: count === undefined ? null : {purchase: count}, ad_click: "2", spend_value: "10",
+  });
+  const sale = (fact, sold = fact.native_product_id) => ({...fact, table_name: "cpd_product_sales_facts",
+    native_product_id: null, native_sold_product_id: sold, sales_quantity: "7", quantity_ordered: "7",
+    sales_value: "60", spend_value: null, ad_click: null, intent_counts: null});
+  const shopping = performance("SHOPPING", "shopping-product", "2");
+  const pmax = performance("PERFORMANCE_MAX", "pmax-advertised", "1.5");
+  const report = projectGoogleConversionFacts([
+    shopping, sale(shopping), pmax, sale(pmax, "pmax-sold"), performance("PERFORMANCE_MAX", "zero", "0"),
+    performance("SHOPPING", "missing", undefined), performance("SHOPPING", "partial", "9", "partial"),
+    performance("SHOPPING", "duplicated", "1"), performance("SHOPPING", "duplicated", "1"),
+  ]);
+  const summary = summarizeConversions(report.product, report.channel);
+  const output = projectShopifyConversionsDraft(summary);
+  const product = id => output.product.find(({attributes}) => attributes.product === id).attributes;
+  assert.deepEqual([product("shopping-product").conversion_purchase_count, product("shopping-product").quantity_ordered_count,
+    product("shopping-product").sales_amount], [2, 7, 6000]);
+  assert.deepEqual([product("pmax-advertised").conversion_purchase_count, product("pmax-advertised").quantity_ordered_count,
+    product("pmax-sold").conversion_purchase_count, product("pmax-sold").quantity_ordered_count], [1.5, undefined, undefined, 7]);
+  assert.equal(product("zero").conversion_purchase_count, 0);
+  for (const id of ["missing", "partial", "duplicated"]) assert.equal(Object.hasOwn(product(id), "conversion_purchase_count"), false);
+  assert.equal(summary.totals.product[0].purchase, "3.5");
+  assert.ok(summary.channel.every(row => row.purchase === null));
+  assert.ok(output.channel.every(({attributes}) => !Object.hasOwn(attributes, "purchase_count")));
+});
+
 test("Klaviyo Channel Purchase writes the native order count once on the Unknown row", () => {
   const campaign = {
     platform: "klaviyo", business_date: scope.businessDate, root_entity_id: "campaign-1", root_entity_name: "Launch",
@@ -130,9 +163,40 @@ test("Klaviyo Channel Purchase writes the native order count once on the Unknown
   ]);
 });
 
+test("Shopify rounds USD at the existing Product and Channel event grain", () => {
+  const google = {platform: "google_ads", channelType: "ad_group", catalogUsage: "catalog"};
+  for (const campaignType of ["SHOPPING", "SEARCH"]) {
+    const channelScope = {...google, campaignType};
+    const product = ["1", "2"].map(productId => row({
+      ...channelScope, productId, spend: "1.234567", sales: "1.229567",
+    }));
+    const summary = summarizeConversions(product, [row({
+      ...channelScope, spend: "2.469134", sales: "2.459134",
+    })]);
+    const output = projectShopifyConversionsDraft(summary);
+    const money = ({attributes: a}) => [a.spend_amount, a.sales_amount, a.sales_after_spend_amount];
+    assert.deepEqual(summary.product.map(p => p.spend), ["1.234567", "1.234567"]);
+    assert.equal(summary.channel[0].spend, "2.469134");
+    assert.deepEqual(output.product.map(money), [[123, 123, -1], [123, 123, -1]]);
+    assert.deepEqual(output.channel.map(money), campaignType === "SEARCH"
+      ? [[247, 246, -1]] : [[123, 123, -1], [123, 123, -1]]);
+  }
+});
+
+test("Shopify rounds signed half cents and preserves zero and missing money", () => {
+  const product = [
+    row({spend: "0.005"}),
+    row({spend: "0.004", salesAfterSpend: "-0.004"}),
+    row({spend: null}),
+  ];
+  const output = projectShopifyConversionsDraft({product, channel: []});
+  assert.deepEqual(output.product.map(({attributes}) => attributes.spend_amount), [1, 0, undefined]);
+  assert.equal(output.product[1].attributes.sales_after_spend_amount, 0);
+});
+
 test("draft refuses unsafe precision or mismatched currency", () => {
   assert.throws(() => projectShopifyConversionsDraft({product: [row({currency: "TRY"})], channel: []}), /USD_SCOPE_REQUIRED/);
-  assert.throws(() => projectShopifyConversionsDraft({product: [row({spend: "0.001"})], channel: []}), /SUBCENT_spend/);
+  assert.throws(() => projectShopifyConversionsDraft({product: [row({spend: "90071992547409.915"})], channel: []}), /MONEY_INVALID_spend/);
   assert.throws(() => projectShopifyConversionsDraft({product: [row({quantityOrdered: "9007199254740992"})], channel: []}), /NUMBER_INVALID_quantity/);
 });
 

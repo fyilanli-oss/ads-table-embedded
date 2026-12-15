@@ -125,7 +125,7 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
     const result=await vault.renewGoogleIdentityCredential(v);renewal=result;return result;
    }});
    reader=datasetMode?createGoogleRawDatasetReader({environment:env,verified,tokenVault,execution,configuration:{...configuration,operationId:p.operationId},
-    signal:controller.signal,now,fetchFn,collectCatalogUsage,poolFactory:readerPoolFactory}):createGoogleRawReader({environment:env,verified,tokenVault,execution,configuration:{merchantId:p.merchantId,
+    includeProductIntent:true,signal:controller.signal,now,fetchFn,collectCatalogUsage,poolFactory:readerPoolFactory}):createGoogleRawReader({environment:env,verified,tokenVault,execution,configuration:{merchantId:p.merchantId,
     limits:configuration.limits,storageLimits:configuration.storageLimits,sourcePolicy:configuration.sourcePolicy},
     signal:controller.signal,now,fetchFn,poolFactory:readerPoolFactory});
    captured=await reader.run();await reader.close();

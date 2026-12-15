@@ -2,8 +2,9 @@ import {createHash,randomUUID} from "node:crypto";
 import {googleRawServerFixture} from "./google-raw-server-fixture.js";
 import {googleDatasetNativeRows} from "./dataset-source-binding-fixture.js";
 import {buildGoogleReportingQueries} from "../../app/lib/providers/google-reporting.server.js";
+import {GOOGLE_PRODUCT_INTENT_READY_SQL} from "../../app/lib/database/google-source-postgres.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../../app/lib/database/source-evidence-config.server.js";
-export function googleRawDatasetsFixture({merchant=false,googleProducts=null,googleSalesProducts=googleProducts}={}) {
+export function googleRawDatasetsFixture({merchant=false,googleProducts=null,googleSalesProducts=googleProducts,productIntentReady=false}={}) {
  const x=googleRawServerFixture(),writes=[],receipts=new Map(),hooks={};let pageId=0;
  const {merchantId,merchantQuotaAccountId,merchantBindingEpoch,...target}=x.plan.target;
  Object.assign(x.plan,{version:2,target,merchant:merchant?x.f.f.context.merchant:null});
@@ -11,7 +12,7 @@ export function googleRawDatasetsFixture({merchant=false,googleProducts=null,goo
  for(const vector of [x.f.budget.global,...x.f.budget.providers.map(x=>x.limit),...x.f.budget.workspaces.map(x=>x.limit),...x.f.budget.accounts.map(x=>x.limit)])vector.dbWrites=10000;
  if(!merchant)delete x.f.f.context.merchant;x.setPlan();
  if(googleProducts!==null)x.f.source.eligibleFromMs=Date.parse("2026-10-31T00:00:00Z");
- const queries=buildGoogleReportingQueries({dateWindow:{start:target.window.from,end:target.window.to}});
+ const queries=buildGoogleReportingQueries({dateWindow:{start:target.window.from,end:target.window.to},pmaxDatedSales:true,campaignFeedTypes:true});
  x.hooks.fetch=async(u,init)=>{
   const custom=await hooks.fetch?.(u,init);if(custom)return custom;
   if(u.hostname==="googleads.googleapis.com"){
@@ -24,6 +25,7 @@ export function googleRawDatasetsFixture({merchant=false,googleProducts=null,goo
  };
  x.hooks.source=async(sql,args)=>{
   const custom=await hooks.source?.(sql,args);if(custom)return custom;
+  if(sql===GOOGLE_PRODUCT_INTENT_READY_SQL)return {rows:[{enabled:productIntentReady}]};
   if(sql.startsWith("select evidence.commit_google_dataset_source(")){
    const body=JSON.parse(args[3]),read=JSON.parse(args[4]);
    const receipt={status:"committed",batchId:String(91+writes.length),commitId:randomUUID(),digest:createHash("sha256").update(args[3]).digest("hex"),sourceState:body.sourceState,

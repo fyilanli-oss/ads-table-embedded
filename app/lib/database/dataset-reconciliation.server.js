@@ -96,7 +96,7 @@ export function prepareDailyDatasetPackages({owner,rows,policy,operationId,now,c
  * The scheduled path completes its job only after the known write and readback. */
 export async function reconcileStoredDatasetSources({database, cipher, owner, batches, limits, expectedRevision,
   operationId = randomUUID(), fxResolver, now = Date.now, signal, admittedScope, scheduled = false, googleDailyPackages = false,
-  saveInitialShopifyReport, deliverShopifyReportCorrection, metaIntentIdentity, klaviyoClickIdentity}) {
+  saveInitialShopifyReport, deliverShopifyReportCorrection, metaIntentIdentity, klaviyoClickIdentity, reviewedPmaxMembership}) {
   batches = structuredClone(batches); limits = structuredClone(limits);
   admittedScope = structuredClone(admittedScope);
   const bound = sourceStoreOwner(owner);
@@ -104,9 +104,13 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
     || typeof scheduled !== "boolean" || (scheduled && !admittedScope)
     || metaIntentIdentity !== undefined && bound.provider !== "meta"
     || klaviyoClickIdentity !== undefined && bound.provider !== "klaviyo"
+    || reviewedPmaxMembership !== undefined && (!scheduled || bound.provider !== "google_ads")
     || saveInitialShopifyReport !== undefined && (!scheduled || typeof saveInitialShopifyReport !== "function")
     || deliverShopifyReportCorrection !== undefined && (!scheduled || expectedRevision !== 1
       || typeof deliverShopifyReportCorrection !== "function")) fail("INPUT_INVALID");
+  // Only private scheduled work composition may supply independently reviewed membership.
+  const googleOptions = reviewedPmaxMembership === undefined ? undefined
+    : {reviewedPmaxMembership: structuredClone(reviewedPmaxMembership)};
   const stop = () => {if (signal?.aborted || now() >= limits.deadlineAt) fail("STOPPED");};
   stop();
   const source = await readStoredDatasetSources({database, cipher, owner: bound, batches, limits, now, signal});
@@ -120,7 +124,7 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
   const scheduledMeta = scheduled && bound.provider === "meta";
   const projection = scheduledMeta
     ? projectStoredMetaDataset(source, {observeProductPurchases: true})
-    : projectors[bound.provider](source);
+    : projectors[bound.provider](source, googleOptions);
   if (scheduledMeta && hasUnresolvedMetaSales(projection)) {
     projection.holds.push({reason: META_SALE_EVIDENCE_UNRESOLVED});
   }

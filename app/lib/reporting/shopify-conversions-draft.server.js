@@ -43,8 +43,9 @@ function usdCents(value, field) {
   const decimal = sourceDecimal(negative ? value.slice(1) : value);
   if (decimal === null) return undefined;
   const [whole, fraction = ""] = decimal.split(".");
-  if (fraction.length > 2) throw new RangeError("SHOPIFY_CONVERSIONS_SUBCENT_" + field);
-  const cents = BigInt(whole + fraction.padEnd(2, "0")) * (negative ? -1n : 1n);
+  const centDigits = fraction.padEnd(2, "0").slice(0, 2);
+  const roundingIncrement = (fraction[2] ?? "0") >= "5" ? 1n : 0n;
+  const cents = (BigInt(whole + centDigits) + roundingIncrement) * (negative ? -1n : 1n);
   if (cents < BigInt(Number.MIN_SAFE_INTEGER) || cents > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new RangeError("SHOPIFY_CONVERSIONS_MONEY_INVALID_" + field);
   }
@@ -66,12 +67,14 @@ function reportRow(row, grain, {productNames, channelNames}, channelPurchase) {
   };
   const expectedCpc = reportCpc(row.click, row.spend);
   const expectedRoas = reportRoas(row.sales ?? null, row.spend ?? null);
+  const productPurchasePlatform = row.platform === "meta" || row.platform === "google_ads"
+    && (row.campaignType === "SHOPPING" || row.campaignType === "PERFORMANCE_MAX");
   const values = {
     click_count: reportNumber(row.click, "click"),
     spend_amount: usdCents(row.spend, "spend"),
     quantity_ordered_count: reportNumber(row.quantityOrdered, "quantity"),
     purchase_count: reportNumber(channelPurchase, "purchase"),
-    conversion_purchase_count: grain === "product" && row.platform === "meta" && row.catalogUsage === "catalog" && row.productId != null
+    conversion_purchase_count: grain === "product" && productPurchasePlatform && row.catalogUsage === "catalog" && row.productId != null
       ? reportNumber(row.purchase, "conversion_purchase") : undefined,
     sales_amount: usdCents(row.sales, "sales"),
     sales_after_spend_amount: usdCents(row.salesAfterSpend, "sales_after_spend"),
@@ -166,8 +169,9 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     channelIntent.delete(key);
     const intentAttributes = intentEventAttributes(counts, channelIntentFields);
     const klaviyo = row.platform === "klaviyo";
-    if (row.products.length === 0) {
-      const purchase = row.catalogUsage === "non_catalog" || klaviyo ? row.purchase : null;
+    const googleSearch = row.platform === "google_ads" && row.campaignType === "SEARCH";
+    if (row.products.length === 0 || googleSearch) {
+      const purchase = row.catalogUsage === "non_catalog" || klaviyo || googleSearch ? row.purchase : null;
       const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels, purchase);
       Object.assign(event.attributes, intentAttributes);
       return [event];

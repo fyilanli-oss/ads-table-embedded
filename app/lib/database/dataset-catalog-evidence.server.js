@@ -5,6 +5,7 @@ const configuredBasis = new Map([
 const positiveBasis = new Map([
   ["meta_product_delivery", "meta"],
   ["google_campaign_feed", "google_ads"],
+  ["google_search_campaign_feed", "google_ads"],
   ["google_product_delivery", "google_ads"],
 ]);
 

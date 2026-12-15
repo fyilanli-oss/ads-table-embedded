@@ -32,6 +32,14 @@ Bu kayıt tasarım ve kabul planıdır. Uygulama ve canlı doğrulama ayrı onay
 
 ## EO-07-A — Shopify raporları ve gereksinimleri
 
+### Bağlayıcı geliştirme sırası ve kapanış kanıtı · 15 Aralık 2026
+
+Conversion’da **önce Google Ads kabulü tamamlanır, ardından Meta çalışmasına geçilir.** Google Ads için açık kalemler, PMax ürün satışının özgün günün Asset Group’una eşlenmesi, Shopping ve PMax Product Conversions’taki ayrı Purchase alanı ve Shopify Product/Channel rapor kabulüdür. Katalogsuz Search için Channel seviyesindeki **3 Purchase** senaryosu mevcut kabulde kalır. Tek mağaza, tek gün ve üç sağlayıcılı uçtan uca kabul hedefi korunur. Ayrıntılar [öncelikli iş #507’de](https://github.com/fyilanli-oss/ads-table-embedded/issues/507) izlenir.
+
+Her durum bildiriminde son doğrulanan sonuçla birlikte ilgili işin tüm açıkları görünür kalır. Açık maddelerin durumu **yapılmadı**, **çözülmedi** veya **kanıt bekliyor** olarak belirtilir. Test, inceleme veya provada yeni açık bulunursa aynı kabul listesine etkilediği aşama ve kanıtıyla eklenir ve izleyen bildirimlerde taşınır. Açık bir madde ancak değişiklik ve kapanış kanıtı kaydedildiğinde kapatılır. Erteleme veya kapsam değişikliği ürün sahibinin açık kararını gerektirir.
+
+Yerel test, CI, merge, Dataset iş emri kapanışı ve Shopify ekran kabulü kendi kanıtlarıyla raporlanır. Bir iş emrinin kapanması, o işteki eksik ürün eşlemesini, rapor sütununu veya Shopify ekran kabulünü kapatmaz. Aynı anda tek geliştirme PR’ı açık kalır. [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo07a_conversions_acceptance_order_and_open_findings_2026_12_15)
+
 1. **Development rapor hazırlığı ve sentetik prova.** Fırat yeni seti verdiğinde önce mevcut AdsTable sentetik verisini temizle ve temizliği doğrula. Product ve Channel raporlarını adlarıyla eşleşen linklerden aç. Satırları, dip toplamları, Sales sıralamasını ve `Unknown` + yalnız `Sales` satırının Shopify tarafından kabulünü doğrula.
 2. **Shopify rapor soruları.** Özel olay etiketinin sütun adına eklenme koşulunu ve gizlenmesini, döviz seçicisinin özel metriklerdeki davranışını ve ara toplamlarda yüzde gösterimini Shopify ile netleştir.
 3. **7. gün otomatik düzeltmesi.** Shopify’da ilk yayının raporda göründüğünü doğrulayacak güvenilir yolu takip et. [Forum sorusu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)

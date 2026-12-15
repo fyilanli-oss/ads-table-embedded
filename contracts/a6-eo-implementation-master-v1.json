@@ -1,4 +1,26 @@
 {
+  "eo07a_conversions_acceptance_order_and_open_findings_2026_12_15": {
+    "package": "A6-EO-07-A",
+    "decision_date": "2026-12-15",
+    "owner_approved": true,
+    "conversion_provider_order": ["google_ads", "meta"],
+    "advance_to_meta_requires": "google_ads_conversions_acceptance_closed_with_evidence",
+    "google_ads_open_acceptance": [
+      "pmax_original_business_day_asset_group_binding",
+      "shopping_and_pmax_product_purchase_distinct_from_quantity_ordered",
+      "non_catalog_search_channel_purchase",
+      "shopify_product_and_channel_visible_rows_and_totals"
+    ],
+    "combined_conversions_acceptance": {"shops": 1, "business_days": 1, "providers": ["meta", "google_ads", "klaviyo"]},
+    "open_statuses": ["not_implemented", "unresolved", "awaiting_evidence"],
+    "status_includes_all_relevant_open_findings": true,
+    "new_findings_record_stage_and_evidence_in_existing_acceptance_list": true,
+    "closure_requires_change_and_acceptance_evidence": true,
+    "scope_change_or_deferral_requires_explicit_owner_decision": true,
+    "separate_verification_stages": ["local_test", "ci", "merge", "dataset_job_completion", "shopify_report_visibility"],
+    "max_open_development_pull_requests": 1,
+    "tracking_issue": "https://github.com/fyilanli-oss/ads-table-embedded/issues/507"
+  },
   "eo06e_meta_product_spend_and_purchase_plan_2026_12_05": {
     "package": "A6-EO-06-E",
     "decision_date": "2026-12-05",

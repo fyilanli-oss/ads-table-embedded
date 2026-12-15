@@ -39,6 +39,14 @@ CI konuşma onayını doğrulayamaz; PR review ve platform bypass sınırı anay
 
 ## Zorunlu başlangıç kapısı
 
+### Geliştirme ve kabul durumu (15 Aralık 2026)
+
+Eksik koda **Yapılmadı**, çözülmemiş akış hatasına **Çözülmedi**, yerelde geçen adıma
+**Yerel test geçti**, canlıda henüz denenmemiş adıma **Canlı kabul yapılmadı** yazılır.
+Uygulama ve kabul ayrı izlenir. Gerçek sağlayıcı verisi canlı kabul içindir. Geliştirme ve
+yerel uçtan uca test sentetik veriyle ilerler. Bir adımın geçmesi, başka bir adımın açığını
+kapatmaz. Yeni açık etkilediği adımla mevcut kabul kaydına işlenir.
+
 ### Geliştirmeden önce izinleri ürün sahibine bildir (1 Aralık 2026)
 
 Her geliştirmede kod, test veya uygulama değişikliğine başlamadan önce ilgili izinleri

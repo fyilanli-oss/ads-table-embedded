@@ -12,7 +12,11 @@
       "shopify_product_and_channel_visible_rows_and_totals"
     ],
     "combined_conversions_acceptance": {"shops": 1, "business_days": 1, "providers": ["meta", "google_ads", "klaviyo"]},
-    "open_statuses": ["not_implemented", "unresolved", "awaiting_evidence"],
+    "implementation_statuses": ["not_implemented", "unresolved"],
+    "verification_statuses": ["local_test_passed", "live_acceptance_not_run"],
+    "report_implementation_and_verification_independently": true,
+    "verified_downstream_step_does_not_close_missing_upstream_implementation": true,
+    "real_provider_data_is_for_live_acceptance_not_a_development_prerequisite": true,
     "status_includes_all_relevant_open_findings": true,
     "new_findings_record_stage_and_evidence_in_existing_acceptance_list": true,
     "closure_requires_change_and_acceptance_evidence": true,

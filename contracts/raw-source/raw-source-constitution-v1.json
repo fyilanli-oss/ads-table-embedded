@@ -1073,7 +1073,7 @@
       "tests/dataset-bootstrap.test.js": "ce02047764e17ee5b5f6f49bcaf9d13a003256ab85c67f7b638a08dd348abd43",
       "tests/dataset-column-dictionary-design.test.js": "7e5abe51b1aec4ffbbcae2f9ad902260a97c6663c023af1c6b2641bbd4d1a441",
       "tests/dataset-fx.test.js": "7bbe4c8db5f22f2082d743d5dedc8da08c4a96e394dc0e391399529cce702bd0",
-      "tests/dataset-reconciliation.test.js": "f77ccee6a026896865236bcecbe0dbc1c7720e27871d5ca3675ce34f19f0cfcb",
+      "tests/dataset-reconciliation.test.js": "a908d901443b4e8c17061a873d86c17518811e42504b93899f77a5909b2502aa",
       "tests/dataset-server.test.js": "f461a4d16692dc37079888a00c46209a75812ec0f32870e043aa5f9357913c88",
       "tests/dataset-source-binding.test.js": "0b02cb5867689521b796e573d771aa4288008fdb303d922abbbc9b4ff8f18120",
       "tests/dataset-storage.test.js": "e5598f66bb4c733346b4a50f89b647d35b1388f7b1059d7febd70bf54708c855",
@@ -5924,6 +5924,33 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql",
         "tests/eo-07a-klaviyo-send-day-conversions.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-scheduled-shopify-binding-rehearsal-2026-12-15",
+      "date": "2026-12-15",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner approved the local scheduled Klaviyo rehearsal with synthetic responses on 2026-12-15."
+      },
+      "rationale": "Verify existing private scheduler handoff binds Shopify parent products before Dataset write, preserves unverified click evidence without product access, and refuses a different Shopify shop.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "merge": false,
+        "deploy": false
+      },
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/dataset-reconciliation.test.js"
+      ],
+      "tests": [
+        "tests/dataset-reconciliation.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "separate_merge_approval"
       ]
     }
   ],

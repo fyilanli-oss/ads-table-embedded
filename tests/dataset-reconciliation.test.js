@@ -7,6 +7,8 @@ import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.serve
 import {reconcileStoredDatasetSources, canonicalDatasetEventTime, prepareDailyDatasetPackages, DATASET_RECONCILE_SQL, DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 import {projectMetaChannelIntent, readMetaProductIntent} from "../app/lib/reporting/meta-product-intent.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
+import {klaviyoClickDestination} from "../app/lib/providers/klaviyo-click-source.server.js";
+import {KLAVIYO_CATALOG_QUERY} from "../app/lib/shopify/klaviyo-click-product-verification.server.js";
 import {projectStoredKlaviyoDataset} from "../app/lib/providers/stored-klaviyo-dataset.server.js";
 import {readDatasetWritePlan} from "../app/lib/refresh/dataset-server.server.js";
 import {runScheduledRefreshWithDataset} from "../app/lib/refresh/scheduled-queue-check.server.js";
@@ -421,8 +423,20 @@ test("unknown writes stop without any following readback or retry", async () => 
   await assert.rejects(reconcileStoredDatasetSources(f), /WRITE_UNCONFIRMED/); assert.equal(after, 0);
 });
 test("scheduled handoff consumes only its own admitted source and verifies readback", async () => {
-  for (const mode of ["verified", "wrong_fence", "lost_write", "lost_finish", "wrong_role", "google_daily"]) {
-    const input = await fixture("google_ads",mode==="google_daily"?{googleProducts:101}:{});
+  const shopifyUrl = "https://store.example/products/lotus";
+  const clickRecords = ["2026-10-31", "2026-11-01"].map(sendDate => ({messageId: "message-1", sendDate,
+    clickDate: "2026-11-01", destinationDigest: klaviyoClickDestination(shopifyUrl).digest, clicks: "1"}));
+  const klaviyoClickPages = [
+    {family: "klaviyo_metrics", records: [{type: "metric", id: "clicked-native",
+      attributes: {name: "Clicked Email", integration: {name: "Klaviyo"}}}]},
+    {family: "klaviyo_link_clicks", businessDate: "2026-11-01", timeZone: "UTC",
+      dateBasis: "click_and_send_date", coverage: "complete", metricId: "clicked-native", records: clickRecords},
+  ];
+  for (const mode of ["verified", "wrong_fence", "lost_write", "lost_finish", "wrong_role", "google_daily",
+    "klaviyo_verified", "klaviyo_missing_scope", "klaviyo_wrong_shop"]) {
+    const klaviyo = mode.startsWith("klaviyo_");
+    const input = klaviyo ? await fixture("klaviyo", {nonempty: false, klaviyoDailyPurchaseOnly: true, klaviyoClickPages})
+      : await fixture("google_ads", mode === "google_daily" ? {googleProducts: 101} : {});
     const {owner} = input;
     const generation = randomUUID();
     const time = Date.parse("2026-11-02T00:02:00.000Z");
@@ -459,15 +473,26 @@ test("scheduled handoff consumes only its own admitted source and verifies readb
       if (mode === "lost_finish" && sql === SCHEDULED_DATASET_FINISH_SQL) throw Error("lost completion acknowledgement");
       return hook(sql, args);
     };
+    const phases = [];
+    const identity = klaviyo ? {owner, grantedScopes: mode === "klaviyo_missing_scope" ? [] : ["read_products"], maxPages: 1,
+      admin: {async graphql(query, {variables}) {
+        assert.equal(query, KLAVIYO_CATALOG_QUERY);
+        assert.deepEqual(variables, {after: null});
+        phases.push("shopify");
+        return Response.json({data: {shop: {id: mode === "klaviyo_wrong_shop" ? "gid://shopify/Shop/999999" : owner.shopId,
+          myshopifyDomain: owner.shopDomain}, products: {nodes: [{id: "gid://shopify/Product/42", legacyResourceId: "42",
+            onlineStoreUrl: shopifyUrl}], pageInfo: {hasNextPage: false, endCursor: null}}}});
+      }}} : undefined;
     const work = {buildWorkPlan: async () => ({partitionId: "synthetic-one-day", workClass: "hourly_hot_window", window, cost,
       limits: {deadlineAt: time + 60000, requestTimeoutMs: 1000, finishReserveMs: 100, maxRows: cost.rows, maxBytes: cost.bytes}}),
       now: () => time, entitlementVerifier: {verify: async () => ({status: "verified", receipt: {}}), isCurrent: async () => true},
       readPage: async () => ({kind: "complete", payload: {}}), validatePage: () => ({complete: true, rows: []}),
       loadDatasetInputs: async ({claim}) => {
         for (const envelope of input.envelopes.values()) {
-          Object.assign(envelope.receipt.manifest.googleDatasetRead, {jobId: claim.id, fence: String(claim.fence + (mode === "wrong_fence" ? 1 : 0))});
+          const read = klaviyo ? envelope.receipt.manifest.klaviyoDatasetRead : envelope.receipt.manifest.googleDatasetRead;
+          Object.assign(read, {jobId: claim.id, fence: String(claim.fence + (mode === "wrong_fence" ? 1 : 0))});
         }
-        return {...input,...(mode==="google_daily"?{googleDailyPackages:true}:{})};
+        return {...input, ...(klaviyo ? {klaviyoClickIdentity: identity} : {}), ...(mode==="google_daily"?{googleDailyPackages:true}:{})};
       }};
     let opens = 0, closes = 0;
     const environment = {ADSTABLE_REFRESH_DATASET_DATABASE_URL: "postgresql://adstable_refresh_dataset_runner.podpwkrpmjiksskxhwsu:" + "x".repeat(32) + "@aws-1-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require",
@@ -478,11 +503,30 @@ test("scheduled handoff consumes only its own admitted source and verifies readb
       return {on() {}, async end() {closes++;}, async connect() {return {release() {}, async query(sql, args) {
         if (sql.includes("as profile_ready")) return {rows: [{role: mode === "wrong_role" ? "adstable_owner" : "adstable_refresh_dataset_runner", profile_ready: true}]};
         if (["begin","commit","rollback"].includes(sql) || sql.startsWith("select pg_catalog.set_config")) return {rows: []};
+        if (klaviyo) {
+          if (sql === SCHEDULED_DATASET_RECONCILE_SQL) phases.push("write");
+          if (sql === DATASET_RECONCILE_READ_SQL) phases.push("readback");
+          if (sql === SCHEDULED_DATASET_FINISH_SQL) phases.push("finish");
+        }
         return input.database.query(sql, args);
       }};}};
     }});
     assert.deepEqual([opens,closes],[1,1]);
     assert.equal(result.status, "queue_checked");
+    if (klaviyo) {
+      if (mode === "klaviyo_wrong_shop") {
+        assert.equal(result.work.status, "needs_attention");
+        assert.deepEqual(phases, ["shopify"]);
+        assert.equal(input.request(), undefined);
+        continue;
+      }
+      assert.equal(result.work.status, "completed", JSON.stringify(result.work));
+      const matched = mode === "klaviyo_verified";
+      assert.deepEqual(phases, matched ? ["shopify", "write", "readback", "finish"] : ["write", "readback", "finish"]);
+      const clickFact = input.request().write.rows.find(({row}) => row.entity_type === "klaviyo_link_clicks").row;
+      assert.deepEqual(clickFact.metric_extensions.rows, matched ? clickRecords.map(record => ({...record, productId: "42"})) : clickRecords);
+      continue;
+    }
     if(mode==="google_daily"){
       assert.equal(result.work.status,"completed");assert.equal(result.work.reservationRetained,false);
       assert.equal(input.queries.filter(sql=>sql===SCHEDULED_DATASET_RECONCILE_SQL).length,0);

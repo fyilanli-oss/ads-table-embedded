@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-15",
+  "scope": "Google Conversions Development database preparation",
+  "source_commit": "c4d51874184c84fa6f1b83fbc60e46818828192c",
+  "target_ledger_last_verified": "20261207170403",
+  "target_function_body_baseline": {
+    "read_conversions_facts": "b14922533c8ee9096dd7c2c8504fe83c",
+    "validate_dataset_fact": "b66f38e66859ca835c63863efa32c79b",
+    "commit_google_dataset_source": "8aaee1e723aeff18787acfe9f09822e9"
+  },
+  "ordered_migrations": [
+    {
+      "version": "20261105193000",
+      "file": "supabase/migrations/20261105193000_eo05_pmax_history_lookup.sql",
+      "sha256": "ac87da3414c0a02a522a29a453a644648d36fc671d9a3e51263b1fe58218bac9"
+    },
+    {
+      "version": "20261110175346",
+      "file": "supabase/migrations/20261110175346_eo05c_maturity_finality.sql",
+      "sha256": "259a7adfa6bf78a6c7faa3c26704cdc35e4b2632b9b78a1d6cee41a12a047df7"
+    },
+    {
+      "version": "20261110191004",
+      "file": "supabase/migrations/20261110191004_eo05d_dataset_reconciliation.sql",
+      "sha256": "c755a6bd73c55c07f061ef1c2a64818ac4f9b28742cf664f2029f87bd6f3cc86"
+    },
+    {
+      "version": "20261111131821",
+      "file": "supabase/migrations/20261111131821_eo05_refresh_fenced_dataset_commit.sql",
+      "sha256": "cb362792801659d0adf5afd4b4c232d11a5092b4c06787467af5767829408be6"
+    },
+    {
+      "version": "20261119112554",
+      "file": "supabase/migrations/20261119112554_eo05_google_daily_packages.sql",
+      "sha256": "c316b389e7762e7153f307321a14873b76779cb7ae3789ca85aaf0fb79d49861"
+    },
+    {
+      "version": "20261122095213",
+      "file": "supabase/migrations/20261122095213_eo05_google_daily_query_plan.sql",
+      "sha256": "a84094e9ea548ee3c5086b50a1d61e711e926b2b1f8a0cd6c2eea92542193076"
+    },
+    {
+      "version": "20261122104235",
+      "file": "supabase/migrations/20261122104235_eo05_google_daily_verified_product_links.sql",
+      "sha256": "7d29018b2201ae360f1bdfbdf0f2b5dede558c96531209d23e4cf945e4f82365"
+    },
+    {
+      "version": "20261122111445",
+      "file": "supabase/migrations/20261122111445_eo05_google_register_report_product_link.sql",
+      "sha256": "836194fa7bc12b929eacf858579200048d0ee9c1c25076f206814966fe22aa88"
+    },
+    {
+      "version": "20261125153035",
+      "file": "supabase/migrations/20261125153035_eo06d_google_daily_report_replacement.sql",
+      "sha256": "0144d653dcf3dde63c88d899a3260497269504bd1dd65597af4771070afccb47"
+    },
+    {
+      "version": "20261125170837",
+      "file": "supabase/migrations/20261125170837_eo06d_verified_reread_queue.sql",
+      "sha256": "49919f3ab1c0ad5fc0e6bcc77270d50c864bb3a782f4c675da9ebe5bb526c560"
+    },
+    {
+      "version": "20261215090445",
+      "file": "supabase/migrations/20261215090445_eo07a_google_development_scope.sql",
+      "sha256": "8003aafcfd90c4f4b0294f3f97d5f519e870be8c847a99d5f58aab906966af33"
+    }
+  ],
+  "verification": {
+    "replay": "PostgreSQL 17.11 loopback. Matched 97 repository migrations by name to the 104-row remote ledger. Supabase platform roles and the pg_cron scheduling entry point were synthetic. No external credentials or data were loaded. Applied ten prerequisites in order, then applied the bridge twice. Verified Google publish and product mapping functions, scheduled finish, runner role and Google intent query-plan marker.",
+    "scope_probe": "GOOGLE_DEVELOPMENT_SCOPE_PASS in isolated PGlite. Unverified Search product is excluded, verified Search product and native Channel totals survive, Shopping and PMax Product Purchase is present, and Meta/Klaviyo reader responses are exactly unchanged.",
+    "before_any_apply": "Recheck target ledger, exact SQL hashes, installed role restrictions and function signatures. Authorize the exact manifest separately. Full-replay success cannot establish parity with the hosted target.",
+    "native_guard_probe": "PostgreSQL 17.11 rejected an unrecognized function body atomically and preserved function definitions and grants when replayed after the newer repository SQL.",
+    "targeted_node_tests": 41
+  },
+  "excludes": [
+    "Klaviyo and Meta rollout migrations",
+    "cron activation",
+    "runtime login provisioning and secrets",
+    "Shopify event delivery and publication",
+    "real-provider acceptance"
+  ],
+  "live_apply_authorized": false,
+  "live_database_mutation": false
+}

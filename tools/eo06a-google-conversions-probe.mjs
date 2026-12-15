@@ -110,74 +110,116 @@ try {
     alter table analytics.cpd_product_performance_facts add column provenance jsonb;
     alter table analytics.cpd_product_sales_facts add column provenance jsonb;
   `);
-  await db.exec(await readFile(new URL("../supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql", import.meta.url), "utf8"));
-  const invoke = async (includeAllProviders = false) => {
-    const database = {query: async (sql, args) => {
-      if (sql.includes("shopify.resolve_active_installation")) return {rows: [
-        {workspace_id: workspace, install_generation: "1", installation_status: "active"},
-      ]};
-      if (sql.includes("shopify.load_active_installation_owner")) return {rows: [
-        {workspace_id: workspace, install_generation: "1", installation_id: "1", installation_status: "active", shop_id: shop, shop_domain: domain},
-      ]};
-      return db.query(sql, args);
-    }};
-    const authenticateAdmin = async () => ({sessionToken: {dest: "https://" + domain},
-      admin: {graphql: async () => Response.json({data: {shop: {id: shop, myshopifyDomain: domain}}})}});
-    return handleGoogleConversionsRequest(new Request(path, {headers: {authorization: "Bearer mock-session"}}),
-      {authenticateAdmin, database, includeAllProviders});
-  };
+  if (process.argv.includes("--google-development-scope")) {
+    const getMigration = name => readFile(new URL("../supabase/migrations/" + name, import.meta.url), "utf8");
+    const definition = (sql, name) => {
+      const start = sql.indexOf("create or replace function " + name + "(");
+      const end = sql.indexOf("$fn$;", sql.indexOf("as $fn$", start) + "as $fn$".length);
+      assert.ok(start >= 0 && end > start, name);
+      return sql.slice(start, end + "$fn$;".length);
+    };
+    const raw = await getMigration("20261122095213_eo05_google_daily_query_plan.sql");
+    const writing = await getMigration("20261125153035_eo06d_google_daily_report_replacement.sql");
+    await db.exec("create schema identity authorization adstable_owner");
+    await db.exec("set role adstable_owner");
+    await db.exec("create table identity.product_identity_mappings (id bigint); create table analytics.fx_rates (id bigint)");
+    await db.exec(definition(raw, "evidence.commit_google_dataset_source"));
+    await db.exec(definition(writing, "analytics.validate_dataset_fact"));
+    await db.exec("reset role");
+    const read = provider => db.query("select analytics.read_conversions_facts($1,1,1,$2,$2,$3) as facts", [workspace, day, provider]);
+    const unaffected = await Promise.all(["meta", "klaviyo"].map(read));
+    await db.exec("alter table analytics.cpd_product_performance_facts add column extension_schema_version text, add column metric_extensions jsonb");
+    const migration = await getMigration("20261215090445_eo07a_google_development_scope.sql");
+    await db.exec(migration);
+    await db.exec(migration);
+    assert.deepEqual(await Promise.all(["meta", "klaviyo"].map(read)), unaffected);
+    const proof = JSON.stringify({basis: "google_search_campaign_feed", usesProductCatalog: true, businessDate: day, sourcePageId: "1"});
+    await db.query("update analytics.cpd_product_performance_facts set extension_schema_version = $1, metric_extensions = $2 where platform = 'google_ads'", ["eo07a-google-product-intent-v1", {purchase: "2.5"}]);
+    await db.query("update analytics.pd_facts set provenance = jsonb_build_object('catalog_evidence', $1::jsonb) where platform = 'google_ads'", [proof]);
+    await db.exec(`
+      insert into analytics.cpd_product_sales_facts values
+        (${row},'SEARCH','campaign','100','Search',${scope},'10','ad_group','verified','verified-product',${context},2,90,'{}',
+          jsonb_build_object('catalog_evidence', '${proof}'::jsonb)),
+        (${row},'SEARCH','campaign','100','Search',${scope},'10','ad_group','verified','unverified-product',${context},1,15,'{}','{}');
+    `);
+    await db.exec("set role adstable_runtime");
+    const google = (await read("google_ads")).rows[0].facts;
+    assert.deepEqual(google.filter(x => x.campaign_type === "SEARCH").map(x => [x.table_name, x.native_sold_product_id, x.sales_quantity, x.sales_value]),
+      [["pd_facts", null, "2", "90"], ["cpd_product_sales_facts", "verified-product", "2", "90"]]);
+    assert.deepEqual(google.filter(x => x.table_name === "cpd_product_performance_facts").map(x => x.intent_counts.purchase), ["2.5", "2.5"]);
+    await db.exec("reset role");
+    assert.deepEqual(await Promise.all(["meta", "klaviyo"].map(read)), unaffected);
+    console.log("GOOGLE_DEVELOPMENT_SCOPE_PASS");
+  } else {
+    await db.exec(await readFile(new URL("../supabase/migrations/20261208172000_eo06_report_catalog_evidence.sql", import.meta.url), "utf8"));
+    const invoke = async (includeAllProviders = false) => {
+      const database = {query: async (sql, args) => {
+        if (sql.includes("shopify.resolve_active_installation")) return {rows: [
+          {workspace_id: workspace, install_generation: "1", installation_status: "active"},
+        ]};
+        if (sql.includes("shopify.load_active_installation_owner")) return {rows: [
+          {workspace_id: workspace, install_generation: "1", installation_id: "1", installation_status: "active", shop_id: shop, shop_domain: domain},
+        ]};
+        return db.query(sql, args);
+      }};
+      const authenticateAdmin = async () => ({sessionToken: {dest: "https://" + domain},
+        admin: {graphql: async () => Response.json({data: {shop: {id: shop, myshopifyDomain: domain}}})}});
+      return handleGoogleConversionsRequest(new Request(path, {headers: {authorization: "Bearer mock-session"}}),
+        {authenticateAdmin, database, includeAllProviders});
+    };
 
-  await db.exec("set role adstable_runtime");
-  const response = await invoke();
-  assert.equal(response.status, 200);
-  const report = await response.json();
-  const channels = new Map(report.channel.map(x => [x.campaignType, [x.channelId, x.channelLabel, x.spend, x.purchase, x.sales, x.roas]]));
-  assert.deepEqual(channels.get("SEARCH"), ["10", null, null, null, "90", null]);
-  assert.deepEqual(channels.get("SHOPPING"), ["20", null, "30", null, "100", "3.333333"]);
-  assert.deepEqual(channels.get("PERFORMANCE_MAX"), [null, "Asset Group belirsiz", "20", null, "60", null]);
-  assert.equal(report.product.find(x => x.campaignType === "SEARCH").product, "Unknown");
-  assert.equal(report.product.find(x => x.campaignType === "SEARCH").spend, null);
-  assert.equal(report.product.find(x => x.campaignType === "SEARCH").salesAfterSpend, null);
-  assert.equal(report.channel.find(x => x.campaignType === "SHOPPING").salesAfterSpend, "70");
-  assert.deepEqual(report.metricColumns.slice(-3).map(column => column.label), ["Sales", "Sales After Spend", "ROAS"]);
-  assert.deepEqual(report.charts.channel.points, [{businessDate: day, currency: "USD", salesAfterSpend: null}]);
-  assert.deepEqual(report.product.filter(x => x.productId !== null).map(x => x.productId).sort(), ["A", "B"]);
+    await db.exec("set role adstable_runtime");
+    const response = await invoke();
+    assert.equal(response.status, 200);
+    const report = await response.json();
+    const channels = new Map(report.channel.map(x => [x.campaignType, [x.channelId, x.channelLabel, x.spend, x.purchase, x.sales, x.roas]]));
+    assert.deepEqual(channels.get("SEARCH"), ["10", null, "40", "2", "90", "2.25"]);
+    assert.deepEqual(channels.get("SHOPPING"), ["20", null, "30", null, "100", "3.333333"]);
+    assert.deepEqual(channels.get("PERFORMANCE_MAX"), [null, "Asset Group belirsiz", "20", null, "60", null]);
+    assert.equal(report.product.some(x => x.campaignType === "SEARCH"), false);
+    assert.equal(report.channel.find(x => x.campaignType === "SHOPPING").salesAfterSpend, "70");
+    assert.deepEqual(report.metricColumns.slice(-3).map(column => column.label), ["Sales", "Sales After Spend", "ROAS"]);
+    assert.deepEqual(report.charts.channel.points, [{businessDate: day, currency: "USD", salesAfterSpend: "160"}]);
+    assert.deepEqual(report.product.filter(x => x.productId !== null).map(x => x.productId).sort(), ["A", "B"]);
 
-  const combined = await (await invoke(true)).json();
-  assert.deepEqual(combined.providers, {google_ads: "available", meta: "available", klaviyo: "available"});
-  assert.equal(combined.product.find(item => item.campaignId === "100").catalogUsage, "unknown");
-  assert.equal(combined.product.find(item => item.platform === "meta").catalogUsage, "catalog");
-  for (const [platform, expectedProduct, expectedChannel] of [
-    ["meta", ["C", "2", "80", "20"], ["2", "80", "20", "4"]],
-    ["klaviyo", ["D", null, "80", null], ["1", "80", "75", "1.066667"]],
-  ]) {
-    const product = combined.product.find(row => row.platform === platform);
-    const channel = combined.channel.find(row => row.platform === platform);
-    assert.deepEqual([product.productId, product.purchase, product.sales, product.spend], expectedProduct);
-    assert.deepEqual([channel.purchase, channel.sales, channel.spend, channel.roas], expectedChannel);
+    const combined = await (await invoke(true)).json();
+    assert.deepEqual(combined.providers, {google_ads: "available", meta: "available", klaviyo: "available"});
+    assert.equal(combined.channel.find(item => item.campaignId === "100").catalogUsage, "unknown");
+    assert.equal(combined.product.find(item => item.platform === "meta").catalogUsage, "catalog");
+    for (const [platform, expectedProduct, expectedChannel] of [
+      ["meta", ["C", "2", "80", "20"], ["2", "80", "20", "4"]],
+      ["klaviyo", ["D", null, "80", null], ["1", "80", "75", "1.066667"]],
+    ]) {
+      const product = combined.product.find(row => row.platform === platform);
+      const channel = combined.channel.find(row => row.platform === platform);
+      assert.deepEqual([product.productId, product.purchase, product.sales, product.spend], expectedProduct);
+      assert.deepEqual([channel.purchase, channel.sales, channel.spend, channel.roas], expectedChannel);
+    }
+
+    assert.equal(combined.dataReadiness.klaviyo.label, "Gerçek veri kabulü bekliyor");
+    assert.deepEqual(combined.totals.product[0],
+      {currency: "USD", click: "30", spend: "170", purchase: "4", sales: "360", quantityOrdered: "8", salesAfterSpend: null, cpc: null, roas: null});
+    assert.deepEqual(combined.totals.channel[0],
+      {currency: "USD", click: "30", spend: "210", purchase: "6", sales: "450", quantityOrdered: "8",
+        salesAfterSpend: "240", salesAfterSpendEstimated: true, cpc: null, roas: null});
+    const flow = combined.channel.find(row => row.campaignType === "flow");
+    assert.equal(flow.spend, "25");
+    assert.deepEqual(flow.products.map(row => [row.product, row.spend, row.purchase]), [["Unknown", "25", "1"]]);
+    assert.equal(combined.channel.find(row => row.campaignType === "SHOPPING").cpc, "3");
+    assert.equal(combined.product.find(row => row.productId === "D").quantityOrdered, "3");
+    assert.equal(combined.product.find(row => row.productId === "D").salesAfterSpend, null);
+    assert.equal(combined.channel.find(row => row.platform === "klaviyo" && row.campaignType === "campaign").salesAfterSpend, "5");
+    assert.equal(combined.channel.find(row => row.platform === "meta" && row.catalogUsage === "catalog").salesAfterSpend, "60");
+    assert.equal(combined.charts.product.points[0].salesAfterSpend, null);
+
+    await db.exec("reset role; set role anon");
+    await assert.rejects(db.query("select analytics.read_conversions_facts($1,1,1,$2,$2,'google_ads')", [workspace, day]), {code: "42501"});
+    await db.exec("reset role");
+    await db.query("insert into privacy.deletion_runs values ($1,1,'pending')", [workspace]);
+    await db.exec("set role adstable_runtime");
+    assert.equal((await invoke()).status, 403);
+    process.stdout.write("Google Conversions SQL and route verified in isolated PostgreSQL\n");
   }
-
-  assert.equal(combined.dataReadiness.klaviyo.label, "Gerçek veri kabulü bekliyor");
-  assert.deepEqual(combined.totals.product, combined.totals.channel);
-  assert.deepEqual(combined.totals.product[0],
-    {currency: "USD", click: "30", spend: "170", purchase: "4", sales: "450", quantityOrdered: "8", salesAfterSpend: null, cpc: null, roas: null});
-  const flow = combined.channel.find(row => row.campaignType === "flow");
-  assert.equal(flow.spend, "25");
-  assert.deepEqual(flow.products.map(row => [row.product, row.spend, row.purchase]), [["Unknown", "25", "1"]]);
-  assert.equal(combined.channel.find(row => row.campaignType === "SHOPPING").cpc, "3");
-  assert.equal(combined.product.find(row => row.productId === "D").quantityOrdered, "3");
-  assert.equal(combined.product.find(row => row.productId === "D").salesAfterSpend, null);
-  assert.equal(combined.channel.find(row => row.platform === "klaviyo" && row.campaignType === "campaign").salesAfterSpend, "5");
-  assert.equal(combined.channel.find(row => row.platform === "meta" && row.catalogUsage === "catalog").salesAfterSpend, "60");
-  assert.equal(combined.charts.product.points[0].salesAfterSpend, null);
-
-  await db.exec("reset role; set role anon");
-  await assert.rejects(db.query("select analytics.read_conversions_facts($1,1,1,$2,$2,'google_ads')", [workspace, day]), {code: "42501"});
-  await db.exec("reset role");
-  await db.query("insert into privacy.deletion_runs values ($1,1,'pending')", [workspace]);
-  await db.exec("set role adstable_runtime");
-  assert.equal((await invoke()).status, 403);
-  process.stdout.write("Google Conversions SQL and route verified in isolated PostgreSQL\n");
 } finally {
   await db.close();
 }

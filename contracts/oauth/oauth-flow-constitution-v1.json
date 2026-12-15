@@ -1860,7 +1860,7 @@
       "tools/eo05c-maturity-probe.mjs": "e66c2379b2f6781bb4b1ac2207bfe73edeb9ce5c1c01cb8cc7bde06f69fe5b47",
       "tools/eo05d-reconciliation-probe.mjs": "cfa524d612e31a13ec495f884c65110df1386cc068c9d5101e2ffcb8038d6476",
       "tools/eo05e-observability-probe.mjs": "f9aad28c4b2c062915f18dc2d000680e33afe6ca8de9714f59cccb881a291273",
-      "tools/eo06a-google-conversions-probe.mjs": "318e906372bd518ecc69c26c48a4ff9bf73b95f4bfc3adc338395ce46dfa86db",
+      "tools/eo06a-google-conversions-probe.mjs": "0cc7de1d34d42badbbd201c1edb89e2c2036379fa00513ea7baeef7cb5e6912a",
       "tools/eo06b-report-sales-compare-probe.mjs": "b2d9a9162bb383c6eddebc949bfb85e09f8e6af9fe585ac4d65b60b1f5e740d1",
       "tools/eo06e-compare-reread-proof.mjs": "b3b51866f6e12516173900be2d11ac0b297d3301e03772d1395d28f475911c5b",
       "tools/f01-database-replay.mjs": "b23e14a8236a2ea276b15b2a016996082a4078ef401d9ed92139f5055cd36a2a",
@@ -1893,7 +1893,8 @@
       "app/lib/database/klaviyo-click-product-binding.server.js": "49113d386d2b73abb0b8b8a2773188cbe29b950d18d17efbb8b6fabe0ce4c546",
       "supabase/migrations/20261214182832_eo07a_klaviyo_click_product_binding.sql": "8c6f91dfb57f3aa964d59e35190d15d32ee4bd37e0c495a5ba5a89e232a60e65",
       "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql": "2a39c25464ebafb71ae15115752da986e608ac5aa40683f06c6a6c8afd5e22ae",
-      "supabase/migrations/20261215074929_eo07a_google_search_catalog_conversions.sql": "5bb9ac84823f406e09bdc707df9854560303a3b831d0330ede2b9a955418acd2"
+      "supabase/migrations/20261215074929_eo07a_google_search_catalog_conversions.sql": "5bb9ac84823f406e09bdc707df9854560303a3b831d0330ede2b9a955418acd2",
+      "supabase/migrations/20261215090445_eo07a_google_development_scope.sql": "29de9196f3c1c43f58bd91f53545ff6a7716ecc51d189fe52b6e816eb3356c0b"
     }
   },
   "revisions": [
@@ -7359,6 +7360,38 @@
         "tools/eo05-google-acceptance-probe.mjs",
         "tools/eo05-google-daily-timing-probe.mjs",
         "tools/eo05-single-report-close-probe.mjs"
+      ]
+    },
+    {
+      "id": "eo07a-google-development-scope-2026-12-15",
+      "date": "2026-12-15",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner approved preparation and isolated testing of the shared Dataset prerequisites and Google-only Development migration package on 2026-12-15."
+      },
+      "rationale": "Replay only the shared Dataset substrate and Google migrations on the captured baseline, with a Google-only bridge that does not change Meta or Klaviyo reporting behaviour.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261215090445_eo07a_google_development_scope.sql",
+        "tools/eo06a-google-conversions-probe.mjs"
+      ],
+      "tests": [
+        "tools/eo06a-google-conversions-probe.mjs",
+        "tests/eo-06a-google-product-conversions.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
       ]
     }
   ],

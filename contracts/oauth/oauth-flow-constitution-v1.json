@@ -1505,8 +1505,8 @@
       "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
       "app/lib/refresh/preflight-bridge.server.js": "3ff89bad4b3c97847cab3d3257380dd5338929041dac4326449dfc15208d0821",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
-      "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
-      "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
+      "app/lib/refresh/queue-cron-entry.server.d.ts": "ddfd1a0c79c9d506cc0425f5568c9aba87b10da4be32840ef127925e41668fea",
+      "app/lib/refresh/queue-cron-entry.server.js": "6d5e17d85aa0dd8a150c9be0e8bb2187267c36c7a156249895dc4e0654e4a3c3",
       "app/lib/refresh/quota-authority-binding.server.js": "c5995ff29f81183df741a514f0c7a114f5773ed6906a924327fd14d734e8c9c6",
       "app/lib/refresh/quota-native-fetch.server.js": "9f371f9e6da28fb02ce22cfad44ed6cbce7faa53fa0a75ea45c39d7beb9964bf",
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
@@ -7290,6 +7290,43 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql"
+      ]
+    },
+    {
+      "id": "eo07a-conversions-local-scheduled-entry-2026-12-15",
+      "date": "2026-12-15",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 15 December 2026 the owner approved the local scheduled refresh entry connection and the same-shop, same-day three-provider rehearsal."
+      },
+      "rationale": "Route authenticated, server-supplied local rehearsal work into the existing scheduled runner. Keep the two-RPC queue path for the normal route. Preserve the existing admission, source, Dataset and receipt boundaries. No new role, query, credentials, activation or Shopify delivery.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/eo-07a-conversions-scheduled-entry.test.js",
+        "tests/eo-05a-refresh-queue-cron-entry.test.js",
+        "tests/dataset-reconciliation.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-15",
+      "official_sources": [
+        "https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/queue-cron-entry.server.d.ts",
+        "app/lib/refresh/queue-cron-entry.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

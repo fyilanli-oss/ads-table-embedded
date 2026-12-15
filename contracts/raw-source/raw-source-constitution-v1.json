@@ -689,8 +689,8 @@
       "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
       "app/lib/refresh/preflight-bridge.server.js": "3ff89bad4b3c97847cab3d3257380dd5338929041dac4326449dfc15208d0821",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
-      "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
-      "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
+      "app/lib/refresh/queue-cron-entry.server.d.ts": "ddfd1a0c79c9d506cc0425f5568c9aba87b10da4be32840ef127925e41668fea",
+      "app/lib/refresh/queue-cron-entry.server.js": "6d5e17d85aa0dd8a150c9be0e8bb2187267c36c7a156249895dc4e0654e4a3c3",
       "app/lib/refresh/quota-authority-binding.server.js": "c5995ff29f81183df741a514f0c7a114f5773ed6906a924327fd14d734e8c9c6",
       "app/lib/refresh/quota-native-fetch.server.js": "9f371f9e6da28fb02ce22cfad44ed6cbce7faa53fa0a75ea45c39d7beb9964bf",
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "fceb3f121d8b70fbe099fae42d6f8f6b8de41d9e041920e7c9e1aaf98fc0fe86",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "e54efb2746ee4514a98c9b25435917f31f5aae6d42303bafd5fb337bb128f169",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1417,7 +1417,8 @@
       "supabase/migrations/20261214182832_eo07a_klaviyo_click_product_binding.sql": "8c6f91dfb57f3aa964d59e35190d15d32ee4bd37e0c495a5ba5a89e232a60e65",
       "app/lib/reporting/klaviyo-conversion-clicks.server.js": "65f81dc8c82321d73768dbcf7c519b0bd90bcc7644074619d08aed465832f8f5",
       "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql": "2a39c25464ebafb71ae15115752da986e608ac5aa40683f06c6a6c8afd5e22ae",
-      "tests/eo-07a-klaviyo-send-day-conversions.test.js": "8cd96a45bf421d368de664e2ec6394734f30ea30b6046a9d942bbd8ca7fbd059"
+      "tests/eo-07a-klaviyo-send-day-conversions.test.js": "8cd96a45bf421d368de664e2ec6394734f30ea30b6046a9d942bbd8ca7fbd059",
+      "tests/eo-07a-conversions-scheduled-entry.test.js": "b1d5a5a177a510864004241add3e0e880b8fb0fe26e7ed57891eeee30437cd76"
     }
   },
   "revisions": [
@@ -5924,6 +5925,44 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql",
         "tests/eo-07a-klaviyo-send-day-conversions.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-conversions-local-scheduled-entry-2026-12-15",
+      "date": "2026-12-15",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 15 December 2026 the owner approved the local scheduled refresh entry connection and the same-shop, same-day three-provider rehearsal."
+      },
+      "rationale": "Route authenticated, server-supplied local rehearsal work into the existing scheduled runner. Keep the two-RPC queue path for the normal route. Preserve the existing admission, source, Dataset and receipt boundaries. No new role, query, credentials, activation or Shopify delivery.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/eo-07a-conversions-scheduled-entry.test.js",
+        "tests/eo-05a-refresh-queue-cron-entry.test.js",
+        "tests/dataset-reconciliation.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-15",
+      "official_sources": [
+        "https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/queue-cron-entry.server.d.ts",
+        "app/lib/refresh/queue-cron-entry.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-07a-conversions-scheduled-entry.test.js"
       ]
     }
   ],

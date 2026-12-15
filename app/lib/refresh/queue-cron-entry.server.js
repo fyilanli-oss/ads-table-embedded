@@ -4,13 +4,14 @@ import {createRefreshWorkRepository} from "../database/refresh-work-repository.s
 import {runScheduledRefreshCheck,refreshTickGenerationValid} from "./scheduled-queue-check.server.js";
 
 export const QUEUE_CRON_PATH="/internal/refresh/queue-check";
-function reply(status,body) {
-  return Response.json({...body,providerCalls:"disabled",DatasetWrite:"disabled"},{status,
+function reply(status,body,queueOnly=true) {
+  return Response.json(queueOnly?{...body,providerCalls:"disabled",DatasetWrite:"disabled"}:body,{status,
     headers:{"cache-control":"no-store, max-age=0","cdn-cache-control":"no-store","vercel-cdn-cache-control":"no-store","x-content-type-options":"nosniff",...status===405?{allow:"GET"}:{}}});
 }
 
-// Only the HTTP entry. No merchant session initialization, body policy, provider adapter or writer.
-export async function handleQueueCronRequest(request,{environment=process.env,createDatabase=createQueuePostgresClient}={}) {
+// The HTTP route supplies no worker. Local rehearsal can supply trusted server
+// dependencies while the queue runner keeps its existing two-RPC role.
+export async function handleQueueCronRequest(request,{environment=process.env,createDatabase=createQueuePostgresClient,rehearsal}={}) {
   if(request.method!=="GET") return reply(405,{status:"method_not_allowed"});
   const secret=environment.CRON_SECRET,auth=request.headers.get("authorization");
   if(typeof secret!=="string"||!/^[A-Za-z0-9_-]{32,256}$/.test(secret)||typeof auth!=="string"
@@ -37,14 +38,27 @@ export async function handleQueueCronRequest(request,{environment=process.env,cr
     database=createDatabase({environment:{ADSTABLE_REFRESH_QUEUE_DATABASE_URL:environment.ADSTABLE_REFRESH_QUEUE_DATABASE_URL,
       ADSTABLE_REFRESH_QUEUE_DB_TIMEOUT_MS:environment.ADSTABLE_REFRESH_QUEUE_DB_TIMEOUT_MS}});
     const store=createRefreshWorkRepository(database);
-    // Deliberately no `work` argument. Request input cannot enable provider dispatch.
-    result=await runScheduledRefreshCheck({store,generation});
+    if (rehearsal === undefined) {
+      result=await runScheduledRefreshCheck({store,generation});
+    } else {
+      const {buildWorkPlan,entitlementVerifier,readPage,validatePage,now,loadDatasetInputs}=rehearsal.work;
+      if (typeof loadDatasetInputs !== "function") throw Error("REFRESH_DATASET_INPUT_INVALID");
+      result=await runScheduledRefreshCheck({generation,
+        store:{...rehearsal.store,checkScheduledQueue:store.checkScheduledQueue,
+          reviewInterruptedWork:store.reviewInterruptedWork},
+        work:{buildWorkPlan,entitlementVerifier,readPage,validatePage,now,loadDatasetInputs}});
+    }
   } catch {result={status:"needs_attention"};}
   finally {if(database) {try {await database.close();} catch {cleanupFailed=true;}}}
   const checked=result?.status==="queue_checked";
-  if(cleanupFailed) return reply(503,{status:"needs_attention",queueCheck:checked?"checked":"unconfirmed"});
-  if(result?.status==="duplicate") return reply(200,{status:"duplicate"});
-  if(result?.status==="not_current_generation") return reply(409,{status:"not_current_generation"});
+  if(cleanupFailed) return reply(503,{status:"needs_attention",queueCheck:checked?"checked":"unconfirmed"},rehearsal===undefined);
+  if(result?.status==="duplicate") return reply(200,{status:"duplicate"},rehearsal===undefined);
+  if(result?.status==="not_current_generation") return reply(409,{status:"not_current_generation"},rehearsal===undefined);
+  if(rehearsal !== undefined) {
+    const outcome=result?.work?.status;
+    const observed=checked&&["completed","awaiting_dataset","quota_waiting","waiting"].includes(outcome);
+    return reply(observed?200:503,{status:observed?outcome:"needs_attention",queueCheck:checked?"checked":"unconfirmed"},false);
+  }
   if(checked&&result.interruptions?.status==="reviewed"&&result.work?.status==="work_policy_required") {
     return reply(200,{status:"queue_checked",interruptedExecutions:result.interruptions.uncertain});
   }

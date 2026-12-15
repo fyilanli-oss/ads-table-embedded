@@ -98,6 +98,10 @@ label = "Spend source"
 type = "int"
 semantic_type = "money"
 
+[extensions.events.dimensions.spend_observed_count]
+label = "Spend observations source"
+type = "int"
+
 [extensions.events.dimensions.quantity_ordered_count]
 label = "Quantity ordered source"
 type = "float"
@@ -183,3 +187,9 @@ handle = "sales_after_spend"
 label = "Sales After Spend"
 aggregation = "sum"
 source = { event = "adstable-1.channel_conversions_usd", field = "sales_after_spend_amount" }
+
+[[extensions.metrics]]
+handle = "spend_observed"
+label = "Spend observations"
+aggregation = "sum"
+source = { event = "adstable-1.channel_conversions_usd", field = "spend_observed_count" }

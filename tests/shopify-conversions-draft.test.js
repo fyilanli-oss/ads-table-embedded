@@ -5,7 +5,7 @@ import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.serv
 import {projectGoogleConversionFacts} from "../app/lib/reporting/google-product-conversions.server.js";
 import {projectOtherConversionFacts} from "../app/lib/reporting/meta-klaviyo-conversions.server.js";
 import {conversionsEventHandles, projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
-import {shopifyConversionsDraftTemplates} from "../app/lib/reporting/shopify-conversions-draft-templates.js";
+import {channelSpendObservationProofQuery, shopifyConversionsDraftTemplates} from "../app/lib/reporting/shopify-conversions-draft-templates.js";
 
 const scope = {
   platform: "meta", businessDate: "2026-12-05", currency: "USD", sourceTimezone: "UTC",
@@ -206,7 +206,7 @@ test("draft queries use the declared USD events, explicit aliases and Sales orde
   for (const [index, template] of shopifyConversionsDraftTemplates.entries()) {
     const handle = index === 0 ? conversionsEventHandles.product : conversionsEventHandles.channel;
     assert.ok(schema.includes('name = "' + handle + '"'));
-    assert.equal((schema.match(new RegExp('source = \\{ event = "' + handle + '"', "g")) ?? []).length, 6);
+    assert.equal((schema.match(new RegExp('source = \\{ event = "' + handle + '"', "g")) ?? []).length, index === 0 ? 6 : 7);
     assert.match(template.query, /spend \/ click AS cpc,/);
     assert.match(template.query, /sales \/ spend AS roas\n/);
     assert.match(template.query, /WITH GROUP_TOTALS, TOTALS\nDURING yesterday\nORDER BY sales DESC/);
@@ -334,4 +334,35 @@ test("Google Product Intent joins by Merchant context and keeps Channel Intent s
   assert.deepEqual(output.channel.map(({attributes}) =>
     [attributes.add_to_cart_count, attributes.checkout_count, attributes.intent_purchase_count]),
   [[5, 2, 1], [undefined, undefined, undefined]]);
+});
+
+test("Channel Spend proof preserves missing and verified zero and can derive the known Channel aggregate", () => {
+  const klaviyo = {platform: "klaviyo", campaign: "Spend Observation Proof", campaignId: "spend-proof",
+    campaignType: "campaign", channelId: "campaign-message", channelType: "campaign_message"};
+  const products = [
+    row({...klaviyo, productId: "gold", product: "Gold Earring", sales: "40", spend: null}),
+    row({...klaviyo, productId: "silver", product: "Silver Earring", sales: "60", spend: "0"}),
+    row({...klaviyo, productId: "bracelet", product: "Bracelet", sales: "80", spend: "100"}),
+  ];
+  const summary = summarizeConversions(products, [row({...klaviyo, sales: "180", spend: "100"})]);
+  const proof = projectShopifyConversionsDraft(summary, {includeChannelSpendObservation: true});
+  const original = projectShopifyConversionsDraft(summary);
+  assert.deepEqual(proof.product, original.product);
+  assert.ok(original.channel.every(({attributes}) => !Object.hasOwn(attributes, "spend_observed_count")));
+  const rows = proof.channel.map(({attributes}) => attributes);
+  assert.deepEqual(rows.map(a => [a.product, a.sales_amount, a.spend_amount, a.spend_observed_count]), [
+    ["Gold Earring", 4000, undefined, undefined], ["Silver Earring", 6000, 0, 1], ["Bracelet", 8000, 10000, 1],
+  ]);
+  // Model the proof formula. ShopifyQL execution on a released definition is a separate check.
+  const result = items => items.some(item => item.spend_observed_count === 1)
+    ? items.reduce((total, item) => total + item.sales_amount - (item.spend_amount ?? 0), 0) : null;
+  assert.deepEqual(rows.map(item => result([item])), [null, 6000, -2000]);
+  assert.equal(result(rows), 8000);
+  assert.equal(summary.channel[0].salesAfterSpend, "80");
+  const query = channelSpendObservationProofQuery("2026-12-05", "2026-12-05");
+  assert.match(query, /\(sales - spend\) \* \(spend_observations \/ spend_observations\)/);
+  assert.match(query, /GROUP BY .*channel, .*product WITH GROUP_TOTALS, TOTALS/);
+  const combined = readFileSync(new URL("../docs/evidence/eo07a-shopify-intent-drafts/shopify.extension.toml", import.meta.url), "utf8");
+  const channelSchema = combined.split('name = "adstable-1.channel_conversions_usd"')[1].split("[[extensions.metrics]]")[0];
+  assert.equal((channelSchema.match(/^\[extensions.events.dimensions\./gm) ?? []).length, 15);
 });

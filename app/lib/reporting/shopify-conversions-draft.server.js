@@ -129,7 +129,7 @@ function productIntentIdentity(row) {
 /** Prepare draft event attributes from the existing summarized Conversions output.
  * The caller supplies verified display names keyed in the source scope, when present.
  */
-export function projectShopifyConversionsDraft(summary, {productNames = new Map(), channelNames = new Map()} = {}) {
+export function projectShopifyConversionsDraft(summary, {productNames = new Map(), channelNames = new Map(), includeChannelSpendObservation = false} = {}) {
   const labels = {productNames, channelNames};
   const productIntent = new Map();
   for (const row of [...(summary.metaProductIntent?.sourceRows ?? summary.metaProductIntent?.rows ?? []), ...(summary.googleProductIntent?.rows ?? [])]) {
@@ -187,6 +187,11 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
       return event;
     });
   });
+  if (includeChannelSpendObservation) {
+    for (const {attributes} of channel) {
+      if (Object.hasOwn(attributes, "spend_amount")) attributes.spend_observed_count = 1;
+    }
+  }
   const result = {product, channel};
   if (productIntent.size) result.unmatchedProductIntent = Array.from(productIntent, ([key, counts]) => ({
     ...JSON.parse(key), ...counts,

@@ -61,5 +61,35 @@
     },
     "scope": "Synthetic Analytics table verification. This records neither a live Klaviyo refresh nor a chart currency acceptance.",
     "chart_observation": "Shopify rendered the Channel chart label as ₺100,00 while the table showed $100,00."
+  },
+  "scheduled_local_observation": {
+    "checked_on": "2026-12-15",
+    "main_runtime_commit": "c4d51874184c84fa6f1b83fbc60e46818828192c",
+    "scheduled_fixture_commit": "769983e5d11ce47ce44d7fc0ae04f311a20b6d86",
+    "scope": "Invoked runScheduledRefreshWithDataset with synthetic encrypted source and simulated provider, Shopify catalog, Dataset persistence and report-read responses. No deployment, real provider fetch or Shopify event send. This verifies the worker-to-draft path with test dependencies, not full production cron execution.",
+    "send_date": "2026-10-31",
+    "following_click_date": "2026-11-01",
+    "previous_day_coverage": "Supplied as a complete zero-click readback fixture.",
+    "steps_observed": [
+      "same-shop product match",
+      "Dataset write",
+      "receipt readback",
+      "job completion",
+      "Product and Channel Shopify event drafts"
+    ],
+    "product_spend_usd": {
+      "Lotus": 20,
+      "Kare Zirkon": 60,
+      "Unknown": 20,
+      "total": 100
+    },
+    "channel_spend_usd": {
+      "Lotus": 20,
+      "Kare Zirkon": 60,
+      "Unknown": 20,
+      "total": 100
+    },
+    "other_cases": "Without previous-day click coverage the full $100 stays Unknown. Missing read_products leaves mapping unverified; a different Shopify shop stops before the write.",
+    "live_entry_point": "main's /internal/refresh/queue-check calls runScheduledRefreshCheck without work and returns providerCalls and DatasetWrite disabled."
   }
 }

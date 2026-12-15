@@ -43,8 +43,9 @@ function usdCents(value, field) {
   const decimal = sourceDecimal(negative ? value.slice(1) : value);
   if (decimal === null) return undefined;
   const [whole, fraction = ""] = decimal.split(".");
-  if (fraction.length > 2) throw new RangeError("SHOPIFY_CONVERSIONS_SUBCENT_" + field);
-  const cents = BigInt(whole + fraction.padEnd(2, "0")) * (negative ? -1n : 1n);
+  const centDigits = fraction.padEnd(2, "0").slice(0, 2);
+  const roundingIncrement = (fraction[2] ?? "0") >= "5" ? 1n : 0n;
+  const cents = (BigInt(whole + centDigits) + roundingIncrement) * (negative ? -1n : 1n);
   if (cents < BigInt(Number.MIN_SAFE_INTEGER) || cents > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new RangeError("SHOPIFY_CONVERSIONS_MONEY_INVALID_" + field);
   }

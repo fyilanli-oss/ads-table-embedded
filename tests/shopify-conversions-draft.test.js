@@ -163,9 +163,40 @@ test("Klaviyo Channel Purchase writes the native order count once on the Unknown
   ]);
 });
 
+test("Shopify rounds USD at the existing Product and Channel event grain", () => {
+  const google = {platform: "google_ads", channelType: "ad_group", catalogUsage: "catalog"};
+  for (const campaignType of ["SHOPPING", "SEARCH"]) {
+    const channelScope = {...google, campaignType};
+    const product = ["1", "2"].map(productId => row({
+      ...channelScope, productId, spend: "1.234567", sales: "1.229567",
+    }));
+    const summary = summarizeConversions(product, [row({
+      ...channelScope, spend: "2.469134", sales: "2.459134",
+    })]);
+    const output = projectShopifyConversionsDraft(summary);
+    const money = ({attributes: a}) => [a.spend_amount, a.sales_amount, a.sales_after_spend_amount];
+    assert.deepEqual(summary.product.map(p => p.spend), ["1.234567", "1.234567"]);
+    assert.equal(summary.channel[0].spend, "2.469134");
+    assert.deepEqual(output.product.map(money), [[123, 123, -1], [123, 123, -1]]);
+    assert.deepEqual(output.channel.map(money), campaignType === "SEARCH"
+      ? [[247, 246, -1]] : [[123, 123, -1], [123, 123, -1]]);
+  }
+});
+
+test("Shopify rounds signed half cents and preserves zero and missing money", () => {
+  const product = [
+    row({spend: "0.005"}),
+    row({spend: "0.004", salesAfterSpend: "-0.004"}),
+    row({spend: null}),
+  ];
+  const output = projectShopifyConversionsDraft({product, channel: []});
+  assert.deepEqual(output.product.map(({attributes}) => attributes.spend_amount), [1, 0, undefined]);
+  assert.equal(output.product[1].attributes.sales_after_spend_amount, 0);
+});
+
 test("draft refuses unsafe precision or mismatched currency", () => {
   assert.throws(() => projectShopifyConversionsDraft({product: [row({currency: "TRY"})], channel: []}), /USD_SCOPE_REQUIRED/);
-  assert.throws(() => projectShopifyConversionsDraft({product: [row({spend: "0.001"})], channel: []}), /SUBCENT_spend/);
+  assert.throws(() => projectShopifyConversionsDraft({product: [row({spend: "90071992547409.915"})], channel: []}), /MONEY_INVALID_spend/);
   assert.throws(() => projectShopifyConversionsDraft({product: [row({quantityOrdered: "9007199254740992"})], channel: []}), /NUMBER_INVALID_quantity/);
 });
 

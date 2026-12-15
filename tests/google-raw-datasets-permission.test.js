@@ -4,6 +4,9 @@ import {googleRawDatasetsFixture} from "./fixtures/google-raw-datasets-fixture.j
 import {createGoogleRawCaptureExecution,readGoogleRawCapturePlan} from "../app/lib/refresh/google-raw-server.server.js";
 import {handleGoogleRawCaptureRequest} from "../app/lib/refresh/google-raw-request.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-evidence-config.server.js";
+import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
+import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL,
+  reconcileStoredDatasetSources} from "../app/lib/database/dataset-reconciliation.server.js";
 import {parseGoogleRawJson,projectGoogleRawPage} from "../app/lib/providers/google-raw-projection.server.js";
 
 for(const lost of [false,true])test("Google package writes preserve per-package acknowledgement state: "+lost,async()=>{
@@ -80,6 +83,57 @@ test("opt-in Google Search catalogue segment passes through guarded native colle
  const plain=createConfiguredSourceEvidenceCipher(x.environment).open({owner:w.owner,attemptId:w.attemptId,ordinal:0,page:p});
  assert.deepEqual(plain.records[0].fields.find(entry=>entry.field==="segments.ad_using_product_data"),
   {field:"segments.ad_using_product_data",value:false});
+});
+
+test("Google capture and scheduled Dataset write use the same dated PMax exact-filter sale", async () => {
+ const x = googleRawDatasetsFixture({googleProducts:1});
+ x.hooks.fetch = (url, init) => {
+  if (url.hostname !== "googleads.googleapis.com") return;
+  const {query} = JSON.parse(init.body);
+  if (query.includes("FROM cart_data_sales_view") && query.includes("= 'PERFORMANCE_MAX'")) {
+   return Response.json({results:[{customer:{id:"123"},campaign:{id:"10",advertisingChannelType:"PERFORMANCE_MAX"},
+    segments:{date:"2026-11-01",productItemId:"item-1",productSoldItemId:"item-1",productMerchantId:"99",productFeedLabel:"US",productLanguage:"en"},
+    metrics:{unitsSold:"2",revenueMicros:"12500000",leadUnitsSold:"2",leadRevenueMicros:"12500000"}}]});
+  }
+  if (!query.includes("FROM asset_group_product_group_view")) return;
+  return Response.json({results:[{customer:{id:"123"},campaign:{id:"10",shoppingSetting:{merchantId:"99",feedLabel:"US"}},
+   assetGroup:{id:"40"},assetGroupListingGroupFilter:{id:"80",type:"UNIT_INCLUDED",listingSource:"SHOPPING",
+    caseValue:{productItemId:{value:"item-1"}}},segments:{date:"2026-11-01"},
+   metrics:{leadUnitsSold:"2",leadRevenueMicros:"12500000"}}]});
+ };
+ const execution = createGoogleRawCaptureExecution(x.options);
+ const result = await execution.run();
+ await execution.close();
+ assert.equal(result.datasets.product_performance?.status, "stored", JSON.stringify(result));
+ const write = x.writes.find(entry => entry.read.dataset === "product_performance");
+ const page = write.pages.find(entry => entry.family === "pmax_product_group_aggregate_daily");
+ const captured = createConfiguredSourceEvidenceCipher(x.environment).open({owner:write.owner,attemptId:write.attemptId,ordinal:0,page});
+ assert.deepEqual(Object.fromEntries(captured.records[0].fields.map(({field,value}) => [field,value])),
+  {"customer.id":"123","campaign.id":"10","asset_group.id":"40","asset_group_listing_group_filter.id":"80",
+   "campaign.shopping_setting.merchant_id":"99","campaign.shopping_setting.feed_label":"US",
+   "asset_group_listing_group_filter.case_value.product_item_id.value":"item-1",
+   "asset_group_listing_group_filter.type":"UNIT_INCLUDED","asset_group_listing_group_filter.listing_source":"SHOPPING",
+   "metrics.lead_units_sold":"2","metrics.lead_revenue_micros":"12500000","segments.date":"2026-11-01"});
+
+ let receipt;
+ x.hooks.dataset = (sql, args) => {
+  if (sql === SCHEDULED_DATASET_RECONCILE_SQL) {
+   const write = JSON.parse(args[1]), context = JSON.parse(args[2]);
+   const sales = write.rows.filter(({table,row}) => table === "cpd_product_sales_facts" && row.campaign_type === "PERFORMANCE_MAX");
+   assert.deepEqual(sales.map(({row}) => [row.native_sold_product_id,row.channel_id,row.sales_quantity,row.sales_value]),
+    [["item-1","40","2","12.5"]]);
+   receipt = {status:"consumed",comparison:"matched",consumerReceipt:true,checkpointAdvanced:true,
+    operationId:write.operationId,requestDigest:sourcePayloadHash({write,context}),rowCount:write.rows.length,revision:1};
+   receipt.digest = sourcePayloadHash(receipt);
+   return {rows:[{result:receipt}]};
+  }
+  if (sql === DATASET_RECONCILE_READ_SQL) return {rows:[{result:structuredClone(receipt)}]};
+  if (sql === SCHEDULED_DATASET_FINISH_SQL) return {rows:[{result:args[3] === receipt.operationId && args[4] === receipt.digest}]};
+ };
+ const {jobId,fence,window} = write.read;
+ const dataset = await reconcileStoredDatasetSources({...x.datasetInputs(),scheduled:true,expectedRevision:0,
+  admittedScope:{jobId,fence,...window}});
+ assert.equal(dataset.jobCompleted,true);
 });
 
 test("nonempty performance is encrypted; exact decimal and unsafe integer lexical tokens survive decrypt",async()=>{

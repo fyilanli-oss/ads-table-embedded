@@ -14,6 +14,7 @@ export class GoogleReportingError extends Error {
 
 export function buildGoogleReportingQueries(input: {
   dateWindow: {start: string; end: string};
+  pmaxDatedSales?: boolean;
 }): Readonly<Record<string, string>>;
 
 export function fetchGoogleReportingPage(input: {

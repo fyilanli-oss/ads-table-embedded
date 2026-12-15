@@ -50,8 +50,8 @@ async function loadScheduledReportRehearsal({shopifyMapping,singleClose}) {
     let current = readFileSync(url, "utf8").replaceAll("\r\n", "\n");
     if (shopifyMapping && index === 0) current = syntheticMappingReconciliationSource(current);
     if (shopifyMapping && index === 1) {
-      current = replaceOnce(current, "expectedRevision,fxResolver,googleDailyPackages=false,metaIntentIdentity,klaviyoClickIdentity}=inputs;", "expectedRevision,fxResolver,googleDailyPackages=false,metaIntentIdentity,klaviyoClickIdentity,bindSyntheticMappings}=inputs;");
-      current = replaceOnce(current, "expectedRevision,fxResolver,googleDailyPackages,metaIntentIdentity,klaviyoClickIdentity,now,", "expectedRevision,fxResolver,googleDailyPackages,metaIntentIdentity,klaviyoClickIdentity,bindSyntheticMappings,now,");
+      current = replaceOnce(current, "expectedRevision,fxResolver,googleDailyPackages=false,metaIntentIdentity,klaviyoClickIdentity,reviewedPmaxMembership}=inputs;", "expectedRevision,fxResolver,googleDailyPackages=false,metaIntentIdentity,klaviyoClickIdentity,reviewedPmaxMembership,bindSyntheticMappings}=inputs;");
+      current = replaceOnce(current, "expectedRevision,fxResolver,googleDailyPackages,metaIntentIdentity,klaviyoClickIdentity,reviewedPmaxMembership,now,", "expectedRevision,fxResolver,googleDailyPackages,metaIntentIdentity,klaviyoClickIdentity,reviewedPmaxMembership,bindSyntheticMappings,now,");
     }
     if (shopifyMapping && index === 2) current = replaceOnce(current, "expectedRevision: inputs.expectedRevision,", "expectedRevision: inputs.expectedRevision, bindSyntheticMappings: inputs.bindSyntheticMappings,");
     const source = index === 0 ? (singleClose ? singleReportCloseSource(current) : current) : replaceOnce(current,

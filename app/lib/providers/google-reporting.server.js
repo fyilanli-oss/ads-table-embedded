@@ -128,7 +128,7 @@ export function buildGoogleCatalogUsageQuery(requestedWindow) {
     "segments.ad_using_product_data", "metrics.impressions"], "campaign", "campaign.advertising_channel_type = 'SEARCH'", dateWindow(requestedWindow));
 }
 
-export function buildGoogleReportingQueries({dateWindow: requestedWindow}) {
+export function buildGoogleReportingQueries({dateWindow: requestedWindow, pmaxDatedSales = false}) {
   const window = dateWindow(requestedWindow);
   const cartFields = [
     "customer.id", "campaign.id", "campaign.name", "campaign.advertising_channel_type",
@@ -274,6 +274,15 @@ export function buildGoogleReportingQueries({dateWindow: requestedWindow}) {
       "asset_group.id",
       "asset_group.name",
       "asset_group_listing_group_filter.id",
+      ...(pmaxDatedSales ? [
+        "campaign.shopping_setting.merchant_id",
+        "campaign.shopping_setting.feed_label",
+        "asset_group_listing_group_filter.case_value.product_item_id.value",
+        "asset_group_listing_group_filter.type",
+        "asset_group_listing_group_filter.listing_source",
+        "metrics.lead_units_sold",
+        "metrics.lead_revenue_micros",
+      ] : []),
       "segments.date",
       "metrics.impressions",
       "metrics.clicks",

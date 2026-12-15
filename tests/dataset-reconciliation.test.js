@@ -533,6 +533,39 @@ test("scheduled handoff consumes only its own admitted source and verifies readb
     if (mode === "lost_finish") assert.equal(result.work.reservationMayExist, true);
   }
 });
+test("dated Google product group rows reach the scheduled Dataset write without supplied membership", async () => {
+  const item = "shopify_US_123_456";
+  const exact = {group: "40", item};
+  const cases = [
+    ["one matching group", [exact], "40"],
+    ["missing data", [], null],
+    ["two groups", [exact, {group: "41", item}], null],
+    ["broad filter", [exact, {group: "41"}], null],
+    ["mismatched value", [{...exact, value: "3000000"}], null],
+    ["mismatched units", [{...exact, units: "3"}], null],
+    ["cross-sold product", [exact], null, "split_sale"],
+  ];
+  for (const [label, rows, groupId, shopifyMapping = true] of cases) {
+    const f = await fixture("google_ads", {shopifyMapping, googlePmaxChannel: true, googlePmaxDatedGroups: rows});
+    const {window, jobId, fence} = [...f.envelopes.values()][0].receipt.manifest.googleDatasetRead;
+    const result = await reconcileStoredDatasetSources({...f, scheduled: true,
+      admittedScope: {jobId, fence, ...window}});
+    const {write, context} = f.request();
+    assert.equal(result.jobCompleted, true, label);
+    assert.equal(context.businessDate, "2026-11-01", label);
+    const saleRows = write.rows.filter(({table}) => table === "cpd_product_sales_facts").map(({row}) => row);
+    assert.deepEqual(saleRows.map(row => [row.native_sold_product_id, row.channel_id, row.channel_resolution,
+      row.sales_quantity, row.sales_value]),
+    [[shopifyMapping === true ? item : "shopify_US_124_457", groupId, groupId ? "verified" : "unresolved", "2", "12.5"]], label);
+    if (groupId) {
+      const bundle = await readStoredDatasetSources(f);
+      const ref = bundle.datasets.find(dataset => dataset.dataset === "product_performance").pages
+        .find(page => page.family === "pmax_product_group_aggregate_daily").ref;
+      assert.deepEqual(saleRows[0].provenance.sources.find(source => source.page_id === ref.page_id), ref);
+    }
+  }
+});
+
 test("physical mismatch result is held and cannot claim consumption or checkpoint", async () => {
   const f = await fixture(), hook = f.hooks.query;
   f.hooks.query = (sql, args) => {const r = hook(sql, args);if (sql === DATASET_RECONCILE_SQL) Object.assign(r.rows[0].result, {status: "mismatch", comparison: "mismatch", consumerReceipt: false, checkpointAdvanced: false});return r;};

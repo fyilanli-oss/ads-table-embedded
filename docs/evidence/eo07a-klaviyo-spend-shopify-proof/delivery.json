@@ -2,7 +2,7 @@
   "checked_on": "2026-12-15",
   "business_date": "2026-12-07",
   "campaign": "EO-07-A Klaviyo Send-Day Spend Proof",
-  "status": "six_events_accepted_analytics_unverified",
+  "status": "six_events_accepted_analytics_spend_confirmed",
   "sender_commit": "3976debb00b73367a929bdf272afb988e61da85c",
   "repository_governance_run": 49610341639,
   "vercel_execution": {
@@ -11,13 +11,55 @@
     "reason": "Intentional exit 78 after six accepted App Events requests; no serving artifact."
   },
   "received_events": [
-    {"idempotency_key": "eo07a-klaviyo-spend-2026-12-07-product-1", "http_status": 202},
-    {"idempotency_key": "eo07a-klaviyo-spend-2026-12-07-product-2", "http_status": 202},
-    {"idempotency_key": "eo07a-klaviyo-spend-2026-12-07-product-3", "http_status": 202},
-    {"idempotency_key": "eo07a-klaviyo-spend-2026-12-07-channel-1", "http_status": 202},
-    {"idempotency_key": "eo07a-klaviyo-spend-2026-12-07-channel-2", "http_status": 202},
-    {"idempotency_key": "eo07a-klaviyo-spend-2026-12-07-channel-3", "http_status": 202}
+    {
+      "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-product-1",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-product-2",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-product-3",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-channel-1",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-channel-2",
+      "http_status": 202
+    },
+    {
+      "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-channel-3",
+      "http_status": 202
+    }
   ],
-  "expected_usd_each_report": {"Lotus": 20, "Kare Zirkon": 60, "Unknown": 20, "total": 100},
-  "analytics_observation": "The Product report reached the browser connection verification screen. Report rows and totals have not been observed."
+  "expected_usd_each_report": {
+    "Lotus": 20,
+    "Kare Zirkon": 60,
+    "Unknown": 20,
+    "total": 100
+  },
+  "analytics_observation": {
+    "checked_on": "2026-12-15",
+    "store": "adstable-development",
+    "business_date": "2026-12-07",
+    "campaign": "EO-07-A Klaviyo Send-Day Spend Proof",
+    "product_table_usd": {
+      "Lotus": 20,
+      "Kare Zirkon": 60,
+      "Unknown": 20,
+      "total": 100
+    },
+    "channel_table_usd": {
+      "Lotus": 20,
+      "Kare Zirkon": 60,
+      "Unknown": 20,
+      "total": 100
+    },
+    "scope": "Synthetic Analytics table verification. This records neither a live Klaviyo refresh nor a chart currency acceptance.",
+    "chart_observation": "Shopify rendered the Channel chart label as ₺100,00 while the table showed $100,00."
+  }
 }

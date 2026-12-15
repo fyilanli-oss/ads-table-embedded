@@ -184,9 +184,14 @@ test("Only proven non-catalog Meta and Google facts use native Click and Spend i
     const base = {...fact, platform, campaign_type: platform === "google_ads" ? "SEARCH" : "campaign",
       channel_type: platform === "google_ads" ? "ad_group" : "ad"};
     const missing = project([base]);
-    assert.equal(missing.product[0].catalogUsage, "unknown");
+    const reported = platform === "google_ads" ? "channel" : "product";
+    assert.equal(missing[reported][0].catalogUsage, "unknown");
     const configured = project([{...base, catalog_evidence: {basis, businessDate: fact.business_date, usesProductCatalog: true}}]);
-    assert.equal(configured.product[0].catalogUsage, "catalog");
+    assert.equal(configured[reported][0].catalogUsage, "catalog");
+    if (platform === "google_ads") {
+      assert.deepEqual(missing.product, []);
+      assert.deepEqual(configured.product, []);
+    }
     const nonCatalog = {...base, catalog_evidence: {basis, businessDate: fact.business_date, usesProductCatalog: false}};
     const report = project([nonCatalog]);
     assert.deepEqual(report.product, []);

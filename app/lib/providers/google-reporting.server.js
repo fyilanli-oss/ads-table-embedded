@@ -128,7 +128,7 @@ export function buildGoogleCatalogUsageQuery(requestedWindow) {
     "segments.ad_using_product_data", "metrics.impressions"], "campaign", "campaign.advertising_channel_type = 'SEARCH'", dateWindow(requestedWindow));
 }
 
-export function buildGoogleReportingQueries({dateWindow: requestedWindow, pmaxDatedSales = false}) {
+export function buildGoogleReportingQueries({dateWindow: requestedWindow, pmaxDatedSales = false, campaignFeedTypes = false}) {
   const window = dateWindow(requestedWindow);
   const cartFields = [
     "customer.id", "campaign.id", "campaign.name", "campaign.advertising_channel_type",
@@ -172,7 +172,7 @@ export function buildGoogleReportingQueries({dateWindow: requestedWindow, pmaxDa
       "  campaign.advertising_channel_type,",
       "  campaign.advertising_channel_sub_type,",
       "  campaign.shopping_setting.merchant_id,",
-      "  campaign.shopping_setting.feed_label",
+      "  campaign.shopping_setting.feed_label" + (campaignFeedTypes ? ",\n  campaign.feed_types" : ""),
       "FROM campaign",
     ].join("\n"),
     ad_group_channel_daily: datedQuery([

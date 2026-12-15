@@ -12,7 +12,7 @@ export function googleRawDatasetsFixture({merchant=false,googleProducts=null,goo
  for(const vector of [x.f.budget.global,...x.f.budget.providers.map(x=>x.limit),...x.f.budget.workspaces.map(x=>x.limit),...x.f.budget.accounts.map(x=>x.limit)])vector.dbWrites=10000;
  if(!merchant)delete x.f.f.context.merchant;x.setPlan();
  if(googleProducts!==null)x.f.source.eligibleFromMs=Date.parse("2026-10-31T00:00:00Z");
- const queries=buildGoogleReportingQueries({dateWindow:{start:target.window.from,end:target.window.to},pmaxDatedSales:true});
+ const queries=buildGoogleReportingQueries({dateWindow:{start:target.window.from,end:target.window.to},pmaxDatedSales:true,campaignFeedTypes:true});
  x.hooks.fetch=async(u,init)=>{
   const custom=await hooks.fetch?.(u,init);if(custom)return custom;
   if(u.hostname==="googleads.googleapis.com"){

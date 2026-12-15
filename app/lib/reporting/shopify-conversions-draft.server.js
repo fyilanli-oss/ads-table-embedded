@@ -168,8 +168,9 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     channelIntent.delete(key);
     const intentAttributes = intentEventAttributes(counts, channelIntentFields);
     const klaviyo = row.platform === "klaviyo";
-    if (row.products.length === 0) {
-      const purchase = row.catalogUsage === "non_catalog" || klaviyo ? row.purchase : null;
+    const googleSearch = row.platform === "google_ads" && row.campaignType === "SEARCH";
+    if (row.products.length === 0 || googleSearch) {
+      const purchase = row.catalogUsage === "non_catalog" || klaviyo || googleSearch ? row.purchase : null;
       const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels, purchase);
       Object.assign(event.attributes, intentAttributes);
       return [event];

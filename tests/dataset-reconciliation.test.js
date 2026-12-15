@@ -6,6 +6,9 @@ import {datasetStorageFixture} from "./fixtures/dataset-storage-fixture.js";
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {reconcileStoredDatasetSources, canonicalDatasetEventTime, prepareDailyDatasetPackages, DATASET_RECONCILE_SQL, DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 import {projectMetaChannelIntent, readMetaProductIntent} from "../app/lib/reporting/meta-product-intent.server.js";
+import {projectGoogleConversionFacts} from "../app/lib/reporting/google-product-conversions.server.js";
+import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.server.js";
+import {projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
 import {projectStoredKlaviyoDataset} from "../app/lib/providers/stored-klaviyo-dataset.server.js";
 import {readDatasetWritePlan} from "../app/lib/refresh/dataset-server.server.js";
@@ -397,6 +400,44 @@ test("Google Search classifies only explicit false covering the campaign day's c
     assert.equal(proof?.basis, confirmed ? "google_ad_product_data" : undefined);
     assert.equal(proof?.usesProductCatalog, confirmed ? false : undefined);
     if (confirmed) assert.ok(row.provenance.sources.some(ref => ref.page_id === proof.sourcePageId));
+  }
+});
+
+test("Search catalog routing keeps native Channel totals and admits only scoped sold products to Product", async () => {
+  const direct = [["MERCHANT_CENTER_FEED"]];
+  for (const [label, feeds, state, sold, options] of [
+    ["same-day attachment and product", direct, "catalog", true, {}],
+    ["same-day attachment without product", direct, "catalog", false, {googleSearchCartSale: false}],
+    ["missing feed list", [], "unknown", false, {}],
+    ["only a page feed", [["PAGE_FEED"]], "unknown", false, {}],
+    ["stale configuration", direct, "unknown", false, {stale: true}],
+    ["contradictory snapshots", [["MERCHANT_CENTER_FEED"], []], "unknown", false, {}],
+    ["conflicting negative source", direct, "unknown", false, {googleSearchCatalogUsage: [[false, "20"]]}],
+    ["documented negative evidence contract", [], "non_catalog", false, {googleSearchCatalogUsage: [[false, "20"]]}],
+  ]) {
+    const {stale, ...sourceOptions} = options;
+    const f = await fixture("google_ads", {nonempty: false, googleSearchFeeds: feeds, googleSearchCartSale: true, ...sourceOptions});
+    if (!stale) for (const {receipt} of f.envelopes.values()) Object.assign(receipt.manifest.googleDatasetRead,
+      {observedAt: "2026-11-01T22:00:00.000Z", completedAt: "2026-11-01T22:01:00.000Z"});
+    await reconcileStoredDatasetSources(f);
+    const rows = f.request().write.rows;
+    const reportFacts = rows.map(({table, row}) => ({
+      ...row, table_name: table, catalog_evidence: row.provenance.catalog_evidence,
+      ...(table === "pd_facts" ? {channel_id: row.parent_entity_id, channel_type: row.parent_entity_type,
+        sales_quantity: row.purchase, sales_value: row.purchase_value} : {}),
+    }));
+    const grouped = projectGoogleConversionFacts(reportFacts);
+    const summary = summarizeConversions(grouped.product, grouped.channel);
+    const expectedPurchase = sourceOptions.googleSearchCartSale === false ? "1" : "3";
+    assert.deepEqual(summary.channel.map(row => [row.channelId,row.catalogUsage,row.purchase,row.sales,row.spend]),
+      [["81",state,expectedPurchase,"30","2"]], label);
+    assert.deepEqual(summary.product.map(row => [row.productId,row.quantityOrdered,row.sales]),
+      sold ? [["search-sold","2","20"]] : [], label);
+    assert.equal(summary.channel[0].catalogLabel, state === "unknown" ? "Katalog belirsiz" : undefined, label);
+    const draft = projectShopifyConversionsDraft(summary);
+    assert.deepEqual(draft.channel.map(({attributes}) => [attributes.channel,attributes.purchase_count,attributes.sales_amount]),
+      [["81",Number(expectedPurchase),3000]], label);
+    assert.equal(draft.product.length, sold ? 1 : 0, label);
   }
 });
 

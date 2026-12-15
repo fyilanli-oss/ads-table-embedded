@@ -1,6 +1,6 @@
 import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
-import {addReportRow, channelIdentity, mergeSalesAndSpend, nonCatalogChannel, reportCpc, reportRoas, unknownProduct} from "./conversion-metrics.server.js";
+import {addReportRow, channelIdentity, mergeSalesAndSpend, nonCatalogChannel, reportCpc, reportRoas} from "./conversion-metrics.server.js";
 import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection.server.js";
 
 const channelTypes = new Map([["PERFORMANCE_MAX", "asset_group"], ["SHOPPING", "ad_group"]]);
@@ -95,6 +95,33 @@ function projectShoppingAndPmax(rows, includeProductPurchase = false) {
   };
 }
 
+function googleChannelIdentity(row) {
+  return channelIdentity({
+    platform: "google_ads", businessDate: row.business_date, campaignType: row.campaign_type,
+    campaignId: row.root_entity_id, channelType: row.channel_type, channelId: row.channel_id,
+    currency: row.source_currency, sourceTimezone: row.source_timezone,
+  });
+}
+
+function searchProductSales(facts, catalogEvidence) {
+  const products = new Map();
+  for (const {table, row} of facts) {
+    if (table !== "cpd_product_sales_facts" || row.campaign_type !== "SEARCH" || row.source_completeness !== "complete"
+      || row.channel_type !== "ad_group" || row.channel_resolution !== "verified" || !row.channel_id || !row.native_sold_product_id
+      || reportCatalogUsage("google_ads", row.catalog_evidence, row.business_date) !== "catalog") continue;
+    const channel = googleChannelIdentity(row);
+    if (catalogEvidence.get(JSON.stringify(channel)) !== "catalog") continue;
+    const {merchant_id: merchantId, feed_label: feedLabel, language} = row.product_context;
+    const identity = {...channel, productId: row.native_sold_product_id, merchantId, feedLabel, language};
+    addReportRow(products, identity, row.root_entity_name, {
+      quantityOrdered: sourceDecimal(row.quantity_ordered ?? row.sales_quantity), sales: sourceDecimal(row.sales_value),
+    });
+  }
+  return [...products.values()].map(row => ({
+    ...row, catalogUsage: "catalog", purchase: null, spend: null, click: null, cpc: null, roas: null,
+  }));
+}
+
 /** Maps the private, shop-bound SQL read to the same output as the local replay. */
 export function projectGoogleConversionFacts(facts) {
   const productFacts = [];
@@ -104,11 +131,8 @@ export function projectGoogleConversionFacts(facts) {
       productFacts.push({table, row});
       continue;
     }
-    const identity = channelIdentity({
-      platform: "google_ads", businessDate: row.business_date, campaignType: row.campaign_type,
-      campaignId: row.root_entity_id, channelType: row.channel_type, channelId: row.channel_id,
-      currency: row.source_currency, sourceTimezone: row.source_timezone,
-    });
+    if (row.campaign_type !== "SEARCH") continue;
+    const identity = googleChannelIdentity(row);
     const complete = row.source_completeness === "complete";
     const key = JSON.stringify(identity);
     const state = reportCatalogUsage("google_ads", complete ? row.catalog_evidence : null, row.business_date);
@@ -125,11 +149,10 @@ export function projectGoogleConversionFacts(facts) {
     quantityOrdered: row.purchase, purchase: productPurchase,
     cpc: Object.hasOwn(row, "cpc") ? row.cpc : reportCpc(row.click, row.spend),
     roas: Object.hasOwn(row, "roas") ? row.roas : reportRoas(row.sales, row.spend)});
-  const unknown = [], channelOnly = [];
-  for (const [key, row] of search) {
+  const searchChannels = [...search].map(([key, row]) => {
     const catalogUsage = catalogEvidence.get(key);
-    if (catalogUsage === "non_catalog") channelOnly.push(nonCatalogChannel(row));
-    else unknown.push({...unknownProduct(row), catalogUsage});
-  }
-  return {product: [...product.map(forReport), ...unknown], channel: [...channel.map(forReport), ...unknown, ...channelOnly]};
+    return {...nonCatalogChannel(row), catalogUsage, ...(catalogUsage === "unknown" ? {catalogLabel: "Katalog belirsiz"} : {})};
+  });
+  return {product: [...product.map(forReport), ...searchProductSales(productFacts, catalogEvidence)],
+    channel: [...channel.map(forReport), ...searchChannels]};
 }

@@ -123,6 +123,7 @@ export function summarizeConversions(product, channel) {
     const salesAfterSpend = row.coverage === "observed_products" ? null : reportSalesAfterSpend(row.sales, row.spend);
     if (!products.length) return {...row, salesAfterSpend, products};
     productByChannel.delete(key);
+    if (row.platform === "google_ads" && row.campaignType === "SEARCH") return {...row, salesAfterSpend, products};
     const metrics = sumConversionMetrics(products);
     const sameAmounts = metrics.sales === row.sales && metrics.spend === row.spend;
     return {...row, ...metrics, purchase: isGoogleCatalogConversion(row) ? row.purchase ?? null : metrics.purchase,
@@ -152,7 +153,8 @@ export function summarizeConversions(product, channel) {
   }
   const aggregate = totals(withProducts);
   // Channel-only sales and spend must not change ratios over the Product scope.
-  const productCoverage = totals(withProducts.filter(row => row.catalogUsage !== "non_catalog"));
+  const productCoverage = totals(withProducts.filter(row => row.catalogUsage !== "non_catalog"
+    && !(row.platform === "google_ads" && row.campaignType === "SEARCH")));
   const channelByCurrency = new Map(productCoverage.map(row => [row.currency, row]));
   const productTotals = totals(productRows).map(row => {
     const channelTotal = channelByCurrency.get(row.currency);

@@ -817,7 +817,7 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
     currentBillingCycle:{startTime:new Date(now()-86400000).toISOString(),endTime:new Date(now()+86400000).toISOString()},items:[{handle:"monthly",price:{active:true}}]}}})}});
   const intentEnabled=dailyReport&&(await client.query(GOOGLE_PRODUCT_INTENT_READY_SQL)).rows[0].enabled===true;
   const dateWindow={start:day,end:day};
-  const queries={...buildGoogleReportingQueries({dateWindow,pmaxDatedSales:true}),...buildGoogleProductIntentQueries(dateWindow)};
+  const queries={...buildGoogleReportingQueries({dateWindow,pmaxDatedSales:true,campaignFeedTypes:true}),...buildGoogleProductIntentQueries(dateWindow)};
   const batches=[];let requests=0,claimId,scope;
   ledger.start();
   if(!sharedRefresh)await store.checkQueueFromAuthority({expectedRevision:(await store.readQueueCheck()).revision});

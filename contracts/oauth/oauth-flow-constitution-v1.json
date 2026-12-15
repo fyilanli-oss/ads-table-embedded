@@ -1292,7 +1292,7 @@
       "app/components/use-permission-settings.tsx": "27128cb98219c03cd8cefc39e69c68e2a431d85e2105f4bce81021882c91c33f",
       "app/lib/database/customer-source-non-order.server.js": "62cd8fdcd09b1fe29d157ebc666aef7839fe2b9e70d7af1a0245e3fc78582e98",
       "app/lib/database/customer-source-privacy.server.js": "07c9445cf9e4440b995a7f2dc5665229dd17794015e2c06518bcb33931e317ea",
-      "app/lib/database/dataset-catalog-evidence.server.js": "634e9d65f52aa026e471e60d8d285028d0dd21b58d6b5c70cebf8f6a26a7b538",
+      "app/lib/database/dataset-catalog-evidence.server.js": "b88d41ff6c25d46378dd481fa275af6377290eb2d13f027e6841613de5c00b7c",
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
       "app/lib/database/dataset-postgres.server.js": "2b5adabb3c0ab3adb2d981d48ed2f50810991ee16181eb31e949f6d7f815d056",
@@ -1385,11 +1385,11 @@
       "app/lib/providers/google-product-identity-reader.server.js": "ada44bab4f0b2b9b3a2938927fe2c850cea2a0bfd6e3b228b11d53198e60f534",
       "app/lib/providers/google-product-identity-resolution.server.js": "e3ec98f132a4379c2abca55e930d46c9e58989254a2ac2269356205059224ec3",
       "app/lib/providers/google-product-sales.server.js": "530c30c649be77eebee872e1e280d2f22da5334d55c8573e13e5bb855ee2110d",
-      "app/lib/providers/google-raw-projection.server.js": "1c7f06a2eaa7e603fd90a1404a97e262ed70821af125a607442947aa435fb643",
+      "app/lib/providers/google-raw-projection.server.js": "984280183586bb4260679cf60ff90a5dea54c50412d4469b83e78ef20534a483",
       "app/lib/providers/google-reporting-authority.server.d.ts": "70107ae21296bcdb87561efadf2ea79316eacfb4e5a3d60275836cb18cc8a828",
       "app/lib/providers/google-reporting-authority.server.js": "580024dd12f72c21291c7483810cd564d524e1c2b69edc6f60582b9038e9492d",
-      "app/lib/providers/google-reporting.server.d.ts": "ebf1af6190096d234336e8ade007ea8be9c5da431c2dd1835e85d8f471961302",
-      "app/lib/providers/google-reporting.server.js": "5635ba6056030ceb02d8b55f60f8e0c5c1b68f3dae57e57b2e977a099df79979",
+      "app/lib/providers/google-reporting.server.d.ts": "b4eb70e3df19c82481f5a4e6d906807ccedff9fa5400d22f855c7ea4eda30c72",
+      "app/lib/providers/google-reporting.server.js": "adf6b95bd9f4e26258608220846e1e7497c0c7feb69d3f4aa7eac2211f018e4f",
       "app/lib/providers/google-source-candidates.server.js": "6335720b3e58274e833b343a6d3c4c3a8a51c41b473507632647fa652ff4dba3",
       "app/lib/providers/google-source-links.server.d.ts": "f28b0ee64d246d5eee51ed0f00fd884d1d5e5c45834cb466a01982b3db5d4d33",
       "app/lib/providers/google-source-links.server.js": "aa6fda1a1259d9576faa6977360ccdf88282a09effdc1364bbec8e992c828ad1",
@@ -1450,7 +1450,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "2f2c733dad7c8cd621468c0fe4c62e4b95ec36b8cd928d7fa9104d837087dc8c",
+      "app/lib/providers/stored-dataset-projection.server.js": "6a35c6c780bcfb45cabd59e18e8ac8602b1e4a8afbcfcd75f8be30da4da494f9",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "ca0f34d3ff76c527f5c249368d4e78c4bf1fa5a6cde42a62ff2e6a73fadd1b6c",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -1470,7 +1470,7 @@
       "app/lib/refresh/google-private-request.server.js": "7b0478039ba92f5edf5c885ff73f7d8c47b68372114f1b095b4454cc11bf4dfd",
       "app/lib/refresh/google-quota-observation.server.js": "9eb32e1a3139ee0308e3cf5f47978f680bda37685321f6bdd81b26975e424f2a",
       "app/lib/refresh/google-raw-dataset-plan.server.js": "a29082b72a0879d46a46406c00802b920a22c12b7925ff2156ebcb0d924a20f5",
-      "app/lib/refresh/google-raw-datasets.server.js": "07de8f5f1d028ef5169118dc7e2ca6e47a7f3be68014c35b8d8cf20b9308a613",
+      "app/lib/refresh/google-raw-datasets.server.js": "5e087e7a05eb6762922c57d0f1b946bceeafbc9e757c6bfe0ec843f4290a4853",
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
@@ -1797,7 +1797,7 @@
       "tools/eo05-four-phase-diagnostics.mjs": "24acabcb3522760059189f769f33172ae598940d1a8dbc77aa46d951af3604d8",
       "tools/eo05-google-acceptance-probe.mjs": "f8580cc647e13e9db0411420e928e9e6f6e36f0c906acfe1f713a2a2274564b1",
       "tools/eo05-google-daily-packages-probe.mjs": "ce81c8bea0c04bc49f3f18274d509dca7c0b116037140427b841cdb2f71a8441",
-      "tools/eo05-google-daily-timing-probe.mjs": "2b83b74ca413ee18fe457803df511aea41564046473e0e4297e693203555e619",
+      "tools/eo05-google-daily-timing-probe.mjs": "838e155dc3acc1716c12a110bc39726d6b615bbe62ae34974d42ab8b77efc648",
       "tools/eo05-google-hosted-benchmark.mjs": "2724b75f248a74a447108afb0a35b804be8c13bee98f1da3ba43b8bd26fbd77e",
       "tools/eo05-google-identity-renewal-probe.mjs": "2f429c983600225ccdc9cadeede2611de9d48522dc575d5cb583b324b6f07fd1",
       "tools/eo05-google-mapping-flow-probe.mjs": "4cbdd4f19fb6db6ae199daa1ffcc5921ec885e467d45a1ec4abf2e6e14650d2d",
@@ -1892,7 +1892,8 @@
       "supabase/migrations/20261214180911_eo07a_klaviyo_send_day_dataset.sql": "fa5fe762b77c8794e0f22d2fa248d5f3722b443210c72e7fce1345015516d625",
       "app/lib/database/klaviyo-click-product-binding.server.js": "49113d386d2b73abb0b8b8a2773188cbe29b950d18d17efbb8b6fabe0ce4c546",
       "supabase/migrations/20261214182832_eo07a_klaviyo_click_product_binding.sql": "8c6f91dfb57f3aa964d59e35190d15d32ee4bd37e0c495a5ba5a89e232a60e65",
-      "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql": "2a39c25464ebafb71ae15115752da986e608ac5aa40683f06c6a6c8afd5e22ae"
+      "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql": "2a39c25464ebafb71ae15115752da986e608ac5aa40683f06c6a6c8afd5e22ae",
+      "supabase/migrations/20261215074929_eo07a_google_search_catalog_conversions.sql": "5bb9ac84823f406e09bdc707df9854560303a3b831d0330ede2b9a955418acd2"
     }
   },
   "revisions": [
@@ -7297,9 +7298,9 @@
       "date": "2026-12-15",
       "owner_approval": {
         "explicit": true,
-        "source": "15 December owner approved the scoped local Google PMax Dataset link and synthetic unique, missing and ambiguous original-day evidence cases after the exact scope was explained. The owner also approved the narrower local extension of dated Google product group collection and reconciliation to same-product lead sales. The owner approved enabling existing Shopping and PMax Product Purchase collection in the normal Google source entry and proving the local capture-to-report path."
+        "source": "15 December owner approved the scoped local Google PMax Dataset link and synthetic unique, missing and ambiguous original-day evidence cases after the exact scope was explained. The owner also approved the narrower local extension of dated Google product group collection and reconciliation to same-product lead sales. The owner approved enabling existing Shopping and PMax Product Purchase collection in the normal Google source entry and proving the local capture-to-report path. The owner approved Search routing: Channel retains native totals, Product only gets verified sold items when there is a direct catalogue attachment, and unclear stays distinct. Scope is local preparation and synthetic verification."
       },
-      "rationale": "Pass independently reviewed membership from trusted scheduled Google work to the existing scoped, full-day PMax resolver during the ordinary Dataset write. Point observations remain insufficient. No live evidence producer or scope change. Collect dated exact-filter lead sales in the existing Google dataset and attribute only a unique fully reconciled same-product sale. Accept the previous exact query for stored records. Let the trusted Google source entry use the existing Product Intent query plan when the database confirms its support. Keep the legacy plan otherwise. The existing Search catalogue segment remains disabled by default because v25 documents it as PMax-only.",
+      "rationale": "Pass independently reviewed membership from trusted scheduled Google work to the existing scoped, full-day PMax resolver during the ordinary Dataset write. Point observations remain insufficient. No live evidence producer or scope change. Collect dated exact-filter lead sales in the existing Google dataset and attribute only a unique fully reconciled same-product sale. Accept the previous exact query for stored records. Let the trusted Google source entry use the existing Product Intent query plan when the database confirms its support. Keep the legacy plan otherwise. The existing Search catalogue segment remains disabled by default because v25 documents it as PMax-only. Extend the shared Google campaign context with feed types, date-bound its Search attachment observation, and route verified Search Product and authoritative native Channel figures without duplicating sales.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -7318,7 +7319,10 @@
         "tests/google-daily-timing-probe.test.js",
         "tests/google-raw-duration-permission.test.js",
         "tests/source-retention-policy-permission.test.js",
-        "tests/google-raw-request-permission.test.js"
+        "tests/google-raw-request-permission.test.js",
+        "tests/a6-tech-01-f01-migration-lineage.test.js",
+        "tests/eo-07a-channel-intent.test.js",
+        "tests/shopify-conversions-draft.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -7333,10 +7337,15 @@
         "https://developers.google.com/google-ads/api/fields/v25/asset_group_product_group_view",
         "https://developers.google.com/google-ads/api/performance-max/retail-reporting",
         "https://developers.google.com/google-ads/api/fields/v25/shopping_performance_view",
-        "https://developers.google.com/google-ads/api/fields/v25/campaign#segments.ad_using_product_data"
+        "https://developers.google.com/google-ads/api/fields/v25/campaign#segments.ad_using_product_data",
+        "https://developers.google.com/google-ads/api/fields/v25/campaign#campaign.feed_types",
+        "https://support.google.com/google-ads/answer/16564103",
+        "https://developers.google.com/google-ads/api/fields/v25/cart_data_sales_view"
       ],
       "changed_paths": [
+        "app/lib/database/dataset-catalog-evidence.server.js",
         "app/lib/database/dataset-reconciliation.server.js",
+        "app/lib/providers/google-raw-projection.server.js",
         "app/lib/providers/google-reporting.server.d.ts",
         "app/lib/providers/google-reporting.server.js",
         "app/lib/providers/stored-dataset-projection.server.js",
@@ -7345,6 +7354,7 @@
         "app/lib/refresh/preflight-bridge.server.js",
         "app/lib/refresh/scheduled-queue-check.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261215074929_eo07a_google_search_catalog_conversions.sql",
         "tests/google-raw-datasets-permission.test.js",
         "tools/eo05-google-acceptance-probe.mjs",
         "tools/eo05-google-daily-timing-probe.mjs",

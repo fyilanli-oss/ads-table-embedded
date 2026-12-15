@@ -34,9 +34,10 @@ export function projectGoogleRawPage(body,{query,accountId,family,ordinal,reques
   if(!object(row)||googleRawScalar(row.customer?.id)!==accountId)fail();
   return {fields:fields.flatMap(field=>{let v=row;
    for(const part of field.split(".").map(camel)){if(!object(v)||!Object.hasOwn(v,part))return [];v=v[part];}
-   // The listing path is the only selected composite value; other selected
-   // fields are scalar. A native numeric-tag lookalike cannot forge a number.
-   if(v!==null&&typeof v==="object"&&!numbers.has(v)&&!field.endsWith(".path"))fail();
+   // Keep only bounded native enum arrays for campaign feed types.
+   if(field==="campaign.feed_types"){
+    if(v!==null&&(!Array.isArray(v)||v.length>64||v.some(x=>typeof x!=="string"||!/^[A-Z][A-Z_]{0,63}$/.test(x))))fail();
+   }else if(v!==null&&typeof v==="object"&&!numbers.has(v)&&!field.endsWith(".path"))fail();
    return [{field,value:v}];})};
  });
  if(body.nextPageToken!==undefined&&typeof body.nextPageToken!=="string")fail();

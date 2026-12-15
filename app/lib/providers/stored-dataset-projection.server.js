@@ -41,17 +41,18 @@ function googleRecords(dataset, families, day, account, allowCatalogUsage = fals
   const window = {start: day, end: day};
   const query = {...buildGoogleReportingQueries({dateWindow: window}), ...buildGoogleProductIntentQueries(window), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(window)};
   const found = new Set(), result = [];
-  const datedPmaxQuery = buildGoogleReportingQueries({dateWindow: window, pmaxDatedSales: true}).pmax_product_group_aggregate_daily;
-  let pmaxQuery;
+  const extendedQueries = buildGoogleReportingQueries({dateWindow: window, pmaxDatedSales: true, campaignFeedTypes: true});
+  const versionedFamilies = new Set(["pmax_product_group_aggregate_daily", "campaign_context"]);
+  const seenQueries = new Map();
   for (const page of dataset.pages) {
     if (!families.includes(page.family) && !(allowCatalogUsage && page.family === GOOGLE_CATALOG_USAGE_FAMILY)) fail("FAMILY_INVALID");
     found.add(page.family);
-    const pmaxGroup = page.family === "pmax_product_group_aggregate_daily";
-    const datedPmax = pmaxGroup && page.payload.query === datedPmaxQuery;
-    const expectedQuery = datedPmax ? datedPmaxQuery : query[page.family];
-    if (pmaxGroup) {
-      if (pmaxQuery !== undefined && pmaxQuery !== expectedQuery) fail("QUERY_CHANGED");
-      pmaxQuery = expectedQuery;
+    const versioned = versionedFamilies.has(page.family);
+    const expectedQuery = versioned && page.payload.query === extendedQueries[page.family]
+      ? extendedQueries[page.family] : query[page.family];
+    if (versioned) {
+      if (seenQueries.has(page.family) && seenQueries.get(page.family) !== expectedQuery) fail("QUERY_CHANGED");
+      seenQueries.set(page.family, expectedQuery);
     }
     if (page.payload.query !== expectedQuery || !Array.isArray(page.payload.selectedFields)
       || page.payload.selectedFields.join() !== /^SELECT\s+([\s\S]+?)\s+FROM\s/i.exec(expectedQuery)[1].split(",").map(x => x.trim()).join()) fail("QUERY_CHANGED");
@@ -209,6 +210,27 @@ function addGoogleNonCatalogEvidence(account, accountRows, groups, day) {
   }
 }
 
+// Campaign configuration is a snapshot. An observation captured outside the
+// reporting day cannot establish that the feed was attached on that day.
+function googleSearchCampaignFeeds(account, accountRows, day) {
+  const links = new Map();
+  if (account.receipt.sourceState !== "complete") return links;
+  const {start, end} = klaviyoBusinessDayTimeframe({businessDate: day, timeZone: account.source.timezone});
+  const observed = Date.parse(account.read.observedAt), completed = Date.parse(account.read.completedAt);
+  if (!(observed >= Date.parse(start) && completed >= observed && completed < Date.parse(end) + 1000)) return links;
+  const candidates = new Map();
+  for (const {family, f, page} of accountRows) {
+    if (family !== "campaign_context" || f["campaign.advertising_channel_type"] !== "SEARCH") continue;
+    const campaign = get(f, "campaign.id"), merchantId = get(f, "campaign.shopping_setting.merchant_id", true);
+    const feed = f["campaign.feed_types"];
+    const usable = Array.isArray(feed) && feed.includes("MERCHANT_CENTER_FEED") && !feed.some(value => value === "UNKNOWN" || value === "UNSPECIFIED");
+    const attachment = usable ? {page, merchantId, feedLabel: get(f, "campaign.shopping_setting.feed_label", true)} : null;
+    candidates.set(campaign, candidates.has(campaign) ? null : attachment);
+  }
+  for (const [campaign, attachment] of candidates) if (attachment) links.set(campaign, attachment);
+  return links;
+}
+
 function googleIntentByProduct(productRows) {
   const intent = new Map(), performanceCounts = new Map();
   for (const item of productRows) {
@@ -295,7 +317,19 @@ function googleSource(bundle, reviewedPmaxMembership) {
     }
   }
   addGoogleNonCatalogEvidence(account, accountRows, groups, day);
-  for (const g of groups.values()) output.push({table: "pd_facts", row: g.row});
+  const searchFeeds = googleSearchCampaignFeeds(account, accountRows, day), catalogSearchGroups = new Set();
+  const searchConflicts = new Set([...groups.values()].filter(({row}) => row.campaign_type === "SEARCH"
+    && row.provenance.catalog_evidence?.usesProductCatalog === false && searchFeeds.has(row.root_entity_id))
+    .map(({row}) => row.root_entity_id));
+  for (const {row, base} of groups.values()) {
+    const attachment = row.campaign_type === "SEARCH" && searchFeeds.get(row.root_entity_id);
+    if (attachment && searchConflicts.has(row.root_entity_id)) delete row.provenance.catalog_evidence;
+    else if (attachment && base) {
+      recordDatasetCatalogEvidence(row, "google_ads", "google_search_campaign_feed", attachment.page.ref);
+      catalogSearchGroups.add(JSON.stringify([row.root_entity_id, row.parent_entity_id]));
+    }
+    output.push({table: "pd_facts", row});
+  }
   const pmaxLinks = products.receipt.sourceState === "complete"
     ? reviewedPmaxProductLinks(bundle, account, accountRows, productRows, reviewedPmaxMembership) : new Map();
   const datedLinks = [account, products].every(completeDataset) ? datedPmaxSaleLinks(productRows, day) : new Map();
@@ -324,6 +358,14 @@ function googleSource(bundle, reviewedPmaxMembership) {
       campaign_type: get(f, "campaign.advertising_channel_type"), product_context: {merchant_id: native.merchant_id, feed_label: native.feed_label, language: native.language},
       source_identity: {kind: "daily", namespace: performance ? "product_performance" : "product_sales", native}});
     if (native.ad_group_id && r.campaign_type === "SHOPPING") Object.assign(r, {channel_type: "ad_group", channel_id: native.ad_group_id, channel_resolution: "verified"});
+    if (r.campaign_type === "SEARCH" && r.source_completeness === "complete"
+      && catalogSearchGroups.has(JSON.stringify([native.campaign_id, native.ad_group_id]))) {
+      const feed = searchFeeds.get(native.campaign_id);
+      if (feed.merchantId === native.merchant_id && (!feed.feedLabel || feed.feedLabel === native.feed_label)) {
+        Object.assign(r, {channel_type: "ad_group", channel_id: native.ad_group_id, channel_resolution: "verified"});
+        recordDatasetCatalogEvidence(r, "google_ads", "google_search_campaign_feed", feed.page.ref);
+      }
+    }
     if (pmaxLink) Object.assign(r, {channel_type: "asset_group", channel_id: pmaxLink.channelId, channel_resolution: "verified"});
     if (performance) {
       r.native_product_id = native.product_id;

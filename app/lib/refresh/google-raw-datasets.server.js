@@ -66,7 +66,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
     provider:"google_ads",connectionId:current.connectionId,connectionVersion:String(current.connectionVersion),credentialId:current.credentialId,
     accountId:current.account.id,selectionEpoch:current.selectionEpoch};
    const dateWindow={start:scope.window.from,end:scope.window.to};
-   const queries={...buildGoogleReportingQueries({dateWindow,pmaxDatedSales:true}),...buildGoogleProductIntentQueries(dateWindow),[GOOGLE_CATALOG_USAGE_FAMILY]:buildGoogleCatalogUsageQuery(dateWindow)};
+   const queries={...buildGoogleReportingQueries({dateWindow,pmaxDatedSales:true,campaignFeedTypes:true}),...buildGoogleProductIntentQueries(dateWindow),[GOOGLE_CATALOG_USAGE_FAMILY]:buildGoogleCatalogUsageQuery(dateWindow)};
    let active=null,captured=null,linkTotal=null;
    const client=createGoogleAdsRestClient({accessToken:current.tokenSet.access_token,developerToken:env.GOOGLE_ADS_DEVELOPER_TOKEN,
     loginCustomerId:current.account.login_account_id,fetchFn:async(url,init)=>{

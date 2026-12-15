@@ -104,6 +104,39 @@ test("Meta Product Conversion Purchase preserves zero and uses its own source fi
   assert.ok(result.channel.every(({attributes}) => !Object.hasOwn(attributes, "conversion_purchase_count")));
 });
 
+test("Google Shopping and PMax Product Purchase uses the advertised product count through the Shopify draft", () => {
+  const base = {platform: "google_ads", business_date: scope.businessDate, root_entity_name: "Retail",
+    channel_resolution: "verified", source_currency: "USD", source_timezone: "UTC", source_completeness: "complete"};
+  const performance = (campaignType, product, count, completeness = "complete") => ({
+    ...base, table_name: "cpd_product_performance_facts", campaign_type: campaignType, root_entity_id: campaignType,
+    channel_type: campaignType === "SHOPPING" ? "ad_group" : "asset_group", channel_id: campaignType + "-1",
+    product_context: {merchant_id: "99", feed_label: "US", language: "en"}, native_product_id: product,
+    source_completeness: completeness, intent_counts: count === undefined ? null : {purchase: count}, ad_click: "2", spend_value: "10",
+  });
+  const sale = (fact, sold = fact.native_product_id) => ({...fact, table_name: "cpd_product_sales_facts",
+    native_product_id: null, native_sold_product_id: sold, sales_quantity: "7", quantity_ordered: "7",
+    sales_value: "60", spend_value: null, ad_click: null, intent_counts: null});
+  const shopping = performance("SHOPPING", "shopping-product", "2");
+  const pmax = performance("PERFORMANCE_MAX", "pmax-advertised", "1.5");
+  const report = projectGoogleConversionFacts([
+    shopping, sale(shopping), pmax, sale(pmax, "pmax-sold"), performance("PERFORMANCE_MAX", "zero", "0"),
+    performance("SHOPPING", "missing", undefined), performance("SHOPPING", "partial", "9", "partial"),
+    performance("SHOPPING", "duplicated", "1"), performance("SHOPPING", "duplicated", "1"),
+  ]);
+  const summary = summarizeConversions(report.product, report.channel);
+  const output = projectShopifyConversionsDraft(summary);
+  const product = id => output.product.find(({attributes}) => attributes.product === id).attributes;
+  assert.deepEqual([product("shopping-product").conversion_purchase_count, product("shopping-product").quantity_ordered_count,
+    product("shopping-product").sales_amount], [2, 7, 6000]);
+  assert.deepEqual([product("pmax-advertised").conversion_purchase_count, product("pmax-advertised").quantity_ordered_count,
+    product("pmax-sold").conversion_purchase_count, product("pmax-sold").quantity_ordered_count], [1.5, undefined, undefined, 7]);
+  assert.equal(product("zero").conversion_purchase_count, 0);
+  for (const id of ["missing", "partial", "duplicated"]) assert.equal(Object.hasOwn(product(id), "conversion_purchase_count"), false);
+  assert.equal(summary.totals.product[0].purchase, "3.5");
+  assert.ok(summary.channel.every(row => row.purchase === null));
+  assert.ok(output.channel.every(({attributes}) => !Object.hasOwn(attributes, "purchase_count")));
+});
+
 test("Klaviyo Channel Purchase writes the native order count once on the Unknown row", () => {
   const campaign = {
     platform: "klaviyo", business_date: scope.businessDate, root_entity_id: "campaign-1", root_entity_name: "Launch",

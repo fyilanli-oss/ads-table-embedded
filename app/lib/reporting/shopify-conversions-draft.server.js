@@ -66,12 +66,14 @@ function reportRow(row, grain, {productNames, channelNames}, channelPurchase) {
   };
   const expectedCpc = reportCpc(row.click, row.spend);
   const expectedRoas = reportRoas(row.sales ?? null, row.spend ?? null);
+  const productPurchasePlatform = row.platform === "meta" || row.platform === "google_ads"
+    && (row.campaignType === "SHOPPING" || row.campaignType === "PERFORMANCE_MAX");
   const values = {
     click_count: reportNumber(row.click, "click"),
     spend_amount: usdCents(row.spend, "spend"),
     quantity_ordered_count: reportNumber(row.quantityOrdered, "quantity"),
     purchase_count: reportNumber(channelPurchase, "purchase"),
-    conversion_purchase_count: grain === "product" && row.platform === "meta" && row.catalogUsage === "catalog" && row.productId != null
+    conversion_purchase_count: grain === "product" && productPurchasePlatform && row.catalogUsage === "catalog" && row.productId != null
       ? reportNumber(row.purchase, "conversion_purchase") : undefined,
     sales_amount: usdCents(row.sales, "sales"),
     sales_after_spend_amount: usdCents(row.salesAfterSpend, "sales_after_spend"),

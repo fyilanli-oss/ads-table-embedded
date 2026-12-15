@@ -8,7 +8,7 @@ const salesMetrics = ["purchase", "sales"];
 const unknownPmaxChannel = "Asset Group belirsiz";
 const spendMetrics = ["spend", "click"];
 
-function productMetrics(rows, sales) {
+function productMetrics(rows, sales, includeProductPurchase = false) {
   const products = new Map();
   const sourceTable = sales ? "cpd_product_sales_facts" : "cpd_product_performance_facts";
   for (const {table, row} of rows) {
@@ -32,6 +32,10 @@ function productMetrics(rows, sales) {
     const values = sales
       ? {purchase: complete ? row.sales_quantity : null, sales: complete ? row.sales_value : null}
       : {spend: complete ? row.spend_value : null, click: complete ? row.ad_click ?? row.click ?? null : null};
+    if (!sales && includeProductPurchase) {
+      values.productPurchase = complete && !products.has(JSON.stringify(identity))
+        ? sourceDecimal(row.intent_counts?.purchase) : null;
+    }
     addReportRow(products, identity, row.root_entity_name, values);
   }
   return products;
@@ -80,11 +84,11 @@ export function projectGoogleProductAndChannelConversionSales(bundle, options) {
   return projectShoppingAndPmax(projectStoredGoogleDataset(bundle, options).rows);
 }
 
-function projectShoppingAndPmax(rows) {
+function projectShoppingAndPmax(rows, includeProductPurchase = false) {
   // Spend follows the advertised item. A different sold item retains the sales,
   // while each performance row contributes to Channel spend only once.
   const sales = productMetrics(rows, true);
-  const spend = productMetrics(rows, false);
+  const spend = productMetrics(rows, false, includeProductPurchase);
   return {
     product: mergeSalesAndSpend(sales, spend),
     channel: rollupGoogleProductConversions({sales: sales.values(), spend: spend.values()}),
@@ -116,8 +120,9 @@ export function projectGoogleConversionFacts(facts) {
       spend: complete ? sourceDecimal(row.spend_value) : null,
     });
   }
-  const {product, channel} = projectShoppingAndPmax(productFacts);
-  const forReport = row => ({...row, catalogUsage: "catalog", quantityOrdered: row.purchase, purchase: null,
+  const {product, channel} = projectShoppingAndPmax(productFacts, true);
+  const forReport = ({productPurchase = null, ...row}) => ({...row, catalogUsage: "catalog",
+    quantityOrdered: row.purchase, purchase: productPurchase,
     cpc: Object.hasOwn(row, "cpc") ? row.cpc : reportCpc(row.click, row.spend),
     roas: Object.hasOwn(row, "roas") ? row.roas : reportRoas(row.sales, row.spend)});
   const unknown = [], channelOnly = [];

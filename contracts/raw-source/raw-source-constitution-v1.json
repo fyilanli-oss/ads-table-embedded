@@ -477,7 +477,7 @@
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
       "app/lib/database/dataset-postgres.server.js": "2b5adabb3c0ab3adb2d981d48ed2f50810991ee16181eb31e949f6d7f815d056",
-      "app/lib/database/dataset-reconciliation.server.js": "d84223a9e2e652e5defa0c742574830b5a0de2b5fbf5dd4d572dcb43838108e5",
+      "app/lib/database/dataset-reconciliation.server.js": "4aebd5b680fd3d71c60d921dbde3953c03f9909ae8c4914e8efddc31bf2cfff6",
       "app/lib/database/dataset-retention.server.js": "16ac5cef4b05ba9ee2f1fb8b961fcca04361f5070a308331d8e57c443e265584",
       "app/lib/database/dataset-rpc.server.js": "a2ac3b46dc6e0d11fc8bef53a98e809df17b89f58d61a47b48a681e556a29055",
       "app/lib/database/dataset-source-binding.server.js": "039c4387a49cf9e7571dbff1b3a970710392b13b0b30a3ac5c09bcbd932ef5a4",
@@ -687,7 +687,7 @@
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
       "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
-      "app/lib/refresh/preflight-bridge.server.js": "3ff89bad4b3c97847cab3d3257380dd5338929041dac4326449dfc15208d0821",
+      "app/lib/refresh/preflight-bridge.server.js": "0ba4577ccda4184789d7ab845d8b0cf406fa63cbbec818288290114340619717",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
@@ -696,7 +696,7 @@
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
       "app/lib/refresh/quota-scope-resolver.server.js": "6f86ca90dd2dcb7c4ef4f9eb1eb385047f3bb18eb07c9a30250c5027ba8b7369",
       "app/lib/refresh/quota-work-wait.server.js": "241ae261ce805bf76fe4c2f027969bbc67be6cf774f511201fb2381308f2cfcd",
-      "app/lib/refresh/scheduled-queue-check.server.js": "e3f52f01e3b5743557944b0ca8ea6b9a8816e75211f8a28544a2f83118f4102e",
+      "app/lib/refresh/scheduled-queue-check.server.js": "7c30a1b4bf2ecdd78dea36f686dae743b698046f6213b241bee5a6e8bff99bd5",
       "app/lib/refresh/setup-proof-review.server.js": "4f2c59b4b72c791b944c3bb040fa1531eae96b91ba78b49e92aef2c952aeae91",
       "app/lib/refresh/shared-quota.server.js": "105a4f5ed3413395701e7f0246557b53de984be0cd68ba43f2225eaf3389852d",
       "app/lib/refresh/shopify-admin-identity-quota.server.js": "d0153139c038cb41ac4ba6547b572e10057f6ff3e8d8a1e52b0d0d2227e1b5ca",
@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "fceb3f121d8b70fbe099fae42d6f8f6b8de41d9e041920e7c9e1aaf98fc0fe86",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "3ad3216b876fdbf2cf84029df6983134e18e3ff90f13327517e99b119435f5a2",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1073,7 +1073,7 @@
       "tests/dataset-bootstrap.test.js": "ce02047764e17ee5b5f6f49bcaf9d13a003256ab85c67f7b638a08dd348abd43",
       "tests/dataset-column-dictionary-design.test.js": "7e5abe51b1aec4ffbbcae2f9ad902260a97c6663c023af1c6b2641bbd4d1a441",
       "tests/dataset-fx.test.js": "7bbe4c8db5f22f2082d743d5dedc8da08c4a96e394dc0e391399529cce702bd0",
-      "tests/dataset-reconciliation.test.js": "f77ccee6a026896865236bcecbe0dbc1c7720e27871d5ca3675ce34f19f0cfcb",
+      "tests/dataset-reconciliation.test.js": "5941001476a26201cba16ff879d9d3ca980de84cecee3af3409081aa6ef04c7a",
       "tests/dataset-server.test.js": "f461a4d16692dc37079888a00c46209a75812ec0f32870e043aa5f9357913c88",
       "tests/dataset-source-binding.test.js": "0b02cb5867689521b796e573d771aa4288008fdb303d922abbbc9b4ff8f18120",
       "tests/dataset-storage.test.js": "e5598f66bb4c733346b4a50f89b647d35b1388f7b1059d7febd70bf54708c855",
@@ -1168,7 +1168,7 @@
       "tests/fixtures/meta-raw-datasets-fixture.js": "4bef55ba236f77df9d4c46138bfcafaef5acfd5aaa64c0570a26225a33b3cf36",
       "tests/fixtures/pmax-history-fixture.js": "03fd63811d3787e612cec262069bf9143156bd0719c956b6289e299a90581111",
       "tests/fixtures/pre23-route-config-baseline.json": "d373bf89339bef5f992764e89d9f9dac46e133b35d4fe317ebd370de410eeb2a",
-      "tests/fixtures/refresh-shopify-mapping-probe.js": "85f1332e75ca70475ea60bcd4f1a90be124e36ec67b346e6d3b81d003819897b",
+      "tests/fixtures/refresh-shopify-mapping-probe.js": "8c838a7c54294dfc8103a9a0cf75c47adfec16bc857eb5767fe74e03ce057aac",
       "tests/fixtures/security-config/invalid.ts": "8e560514a68397115adf170894bde8a141ef5ad7a95a2e3f011c8af6600b1cb5",
       "tests/fixtures/security-config/missing.ts": "b22648b89b801c99b2468464390388dd114da419152cced85494b04592f63bfc",
       "tests/fixtures/security-config/valid.ts": "e989a7fa1673cc6ceffc21f2ad7356dbe6c7fccf3f53043c7c279160b263180a",
@@ -5924,6 +5924,48 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql",
         "tests/eo-07a-klaviyo-send-day-conversions.test.js"
+      ]
+    },
+    {
+      "id": "eo07a-pmax-reviewed-membership-dataset-2026-12-15",
+      "date": "2026-12-15",
+      "owner_approval": {
+        "explicit": true,
+        "source": "15 December owner approved the scoped local Google PMax Dataset link and synthetic unique, missing and ambiguous original-day evidence cases after the exact scope was explained."
+      },
+      "rationale": "Pass independently reviewed membership from trusted scheduled Google work to the existing scoped, full-day PMax resolver during the ordinary Dataset write. Point observations remain insufficient. No live evidence producer or scope change.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "tests/dataset-reconciliation.test.js",
+        "tests/google-pmax-source-links.test.js",
+        "tests/google-pmax-history.test.js",
+        "tests/eo-06a-google-product-conversions.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-15",
+      "official_sources": [
+        "https://developers.google.com/google-ads/api/performance-max/listing-groups",
+        "https://developers.google.com/google-ads/api/fields/v25/asset_group_listing_group_filter"
+      ],
+      "changed_paths": [
+        "app/lib/database/dataset-reconciliation.server.js",
+        "app/lib/refresh/preflight-bridge.server.js",
+        "app/lib/refresh/scheduled-queue-check.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/dataset-reconciliation.test.js",
+        "tests/fixtures/refresh-shopify-mapping-probe.js"
       ]
     }
   ],

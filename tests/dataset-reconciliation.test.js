@@ -421,12 +421,32 @@ test("unknown writes stop without any following readback or retry", async () => 
   await assert.rejects(reconcileStoredDatasetSources(f), /WRITE_UNCONFIRMED/); assert.equal(after, 0);
 });
 test("scheduled handoff consumes only its own admitted source and verifies readback", async () => {
-  for (const mode of ["verified", "wrong_fence", "lost_write", "lost_finish", "wrong_role", "google_daily"]) {
-    const input = await fixture("google_ads",mode==="google_daily"?{googleProducts:101}:{});
+  const pmaxModes = new Map([["pmax_unique", "40"], ["pmax_missing", null], ["pmax_ambiguous", null]]);
+  for (const mode of ["verified", "wrong_fence", "lost_write", "lost_finish", "wrong_role", "google_daily", ...pmaxModes.keys()]) {
+    const pmax = pmaxModes.has(mode);
+    const input = await fixture("google_ads", pmax ? {shopifyMapping: "split_sale", googlePmaxChannel: true, googlePmaxMerchantId: "99"}
+      : mode === "google_daily" ? {googleProducts: 101} : {});
     const {owner} = input;
     const generation = randomUUID();
     const time = Date.parse("2026-11-02T00:02:00.000Z");
     const window = {from: "2026-11-01", to: "2026-11-01"};
+    const {workspaceId, accountId, connectionId} = owner;
+    const start = "2026-11-01T00:00:00Z", end = "2026-11-02T00:00:00Z";
+    const snapshotForGroup = (assetGroupId, itemId) => ({
+      account_id: accountId, campaign_id: "10", asset_group_id: assetGroupId, merchant_id: "99",
+      feed_label: "US", language: "en", timezone: "UTC", valid_from: start, valid_to: end,
+      tree_hash: "synthetic-reviewed-tree-" + assetGroupId,
+      rows: [{customer: {id: accountId}, campaign: {id: "10"}, assetGroup: {id: assetGroupId},
+        assetGroupListingGroupFilter: {type: "UNIT_INCLUDED", listingSource: "SHOPPING",
+          path: {dimensions: [{productItemId: {value: itemId}}]}}}],
+    });
+    const reviewedPmaxMembership = pmax && mode !== "pmax_missing" ? {owner, listingEvidence: {
+      scope: {workspace_id: workspaceId, install_generation: Number(owner.generation),
+        connection_id: connectionId, reporting_account_id: accountId},
+      complete: true, timezone: "UTC", businessWindow: {business_date: window.from, timezone: "UTC", start, end},
+      snapshots: [snapshotForGroup("40", "shopify_US_123_456"), snapshotForGroup("41",
+        mode === "pmax_ambiguous" ? "shopify_US_123_456" : "shopify_US_124_457")],
+    }} : undefined;
     const source = {...input.source, connectionVersion: Number(owner.connectionVersion), queuedAt: time, scheduledHour: time - time % 3600000 - 3600000};
     const cost = {requests: 2, dbWrites: 5, connections: 1, rows: 1000, bytes: 1000000};
     const snapshot = {configured: true, queueRevision: 2, candidates: [source],
@@ -467,7 +487,7 @@ test("scheduled handoff consumes only its own admitted source and verifies readb
         for (const envelope of input.envelopes.values()) {
           Object.assign(envelope.receipt.manifest.googleDatasetRead, {jobId: claim.id, fence: String(claim.fence + (mode === "wrong_fence" ? 1 : 0))});
         }
-        return {...input,...(mode==="google_daily"?{googleDailyPackages:true}:{})};
+        return {...input, reviewedPmaxMembership, ...(mode === "google_daily" ? {googleDailyPackages: true} : {})};
       }};
     let opens = 0, closes = 0;
     const environment = {ADSTABLE_REFRESH_DATASET_DATABASE_URL: "postgresql://adstable_refresh_dataset_runner.podpwkrpmjiksskxhwsu:" + "x".repeat(32) + "@aws-1-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require",
@@ -492,13 +512,24 @@ test("scheduled handoff consumes only its own admitted source and verifies readb
         assert.equal(input.queries.filter(q=>q===sql).length,1);
       continue;
     }
-    assert.equal(result.work.status, mode === "verified" ? "completed" : "needs_attention");
+    const completed = mode === "verified" || pmax;
+    assert.equal(result.work.status, completed ? "completed" : "needs_attention", mode);
+    if (pmax) {
+      const {write, context} = input.request();
+      const sales = write.rows.filter(({table}) => table === "cpd_product_sales_facts").map(({row}) => row);
+      const channelId = pmaxModes.get(mode);
+      assert.equal(context.businessDate, window.from);
+      assert.deepEqual(sales.map(row => [row.native_sold_product_id, row.channel_id, row.channel_resolution,
+        row.sales_quantity, row.sales_value]), [[
+        "shopify_US_124_457", channelId, channelId ? "verified" : "unresolved", "2", "12.5",
+      ]], mode);
+    }
     assert.equal(input.queries.filter(sql => sql === DATASET_RECONCILE_SQL).length, 0);
     assert.equal(input.queries.filter(sql => sql === SCHEDULED_DATASET_RECONCILE_SQL).length, ["wrong_fence","wrong_role"].includes(mode) ? 0 : 1);
-    const reachesFinish = mode === "verified" || mode === "lost_finish";
+    const reachesFinish = completed || mode === "lost_finish";
     assert.equal(input.queries.filter(sql => sql === DATASET_RECONCILE_READ_SQL).length, reachesFinish ? 1 : 0);
     assert.equal(input.queries.filter(sql => sql === SCHEDULED_DATASET_FINISH_SQL).length, reachesFinish ? 1 : 0);
-    if (mode === "verified") assert.equal(result.work.reservationRetained, false);
+    if (completed) assert.equal(result.work.reservationRetained, false);
     if (mode === "lost_finish") assert.equal(result.work.reservationMayExist, true);
   }
 });

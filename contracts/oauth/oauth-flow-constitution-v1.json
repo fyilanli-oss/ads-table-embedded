@@ -7360,6 +7360,49 @@
         "tools/eo05-google-daily-timing-probe.mjs",
         "tools/eo05-single-report-close-probe.mjs"
       ]
+    },
+    {
+      "id": "eo07a-klaviyo-spend-shopify-development-proof-2026-12-15",
+      "date": "2026-12-15",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 15 December 2026 the owner separately approved one Shopify App Events client_credentials token and exactly six synthetic Conversions events for the existing Development proof shop, then approved the earlier build-only Vercel execution method."
+      },
+      "rationale": "Verify Klaviyo late-click expense allocation in the released Product and Channel Conversions Analytics schema. Use the existing build-only transport. Stop at the first unclear or failed provider response and prevent any serving artifact.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "authorized_action_after_ci": "one_build_only_job_one_app_event_client_credentials_request_three_product_and_three_channel_events_to_shop_75618484313",
+      "evidence_paths": [
+        "docs/evidence/eo07a-klaviyo-spend-shopify-proof/events.json",
+        "docs/evidence/eo07a-klaviyo-spend-shopify-proof/send-proof.mjs"
+      ],
+      "tests": [
+        "Exact local projection of both report totals and six distinct idempotency keys.",
+        "Mocked single token, six receipts, and first-error stop.",
+        "Both constitution guards and Repository Governance."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "shopify_development_rendering",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-15",
+      "official_sources": [
+        "https://shopify.dev/docs/apps/build/app-events",
+        "https://shopify.dev/docs/api/app-events/latest",
+        "https://vercel.com/docs/rest-api/deployments/create-a-new-deployment"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
     }
   ],
   "coverage": {

@@ -2,8 +2,9 @@ import {createHash,randomUUID} from "node:crypto";
 import {googleRawServerFixture} from "./google-raw-server-fixture.js";
 import {googleDatasetNativeRows} from "./dataset-source-binding-fixture.js";
 import {buildGoogleReportingQueries} from "../../app/lib/providers/google-reporting.server.js";
+import {GOOGLE_PRODUCT_INTENT_READY_SQL} from "../../app/lib/database/google-source-postgres.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../../app/lib/database/source-evidence-config.server.js";
-export function googleRawDatasetsFixture({merchant=false,googleProducts=null,googleSalesProducts=googleProducts}={}) {
+export function googleRawDatasetsFixture({merchant=false,googleProducts=null,googleSalesProducts=googleProducts,productIntentReady=false}={}) {
  const x=googleRawServerFixture(),writes=[],receipts=new Map(),hooks={};let pageId=0;
  const {merchantId,merchantQuotaAccountId,merchantBindingEpoch,...target}=x.plan.target;
  Object.assign(x.plan,{version:2,target,merchant:merchant?x.f.f.context.merchant:null});
@@ -24,6 +25,7 @@ export function googleRawDatasetsFixture({merchant=false,googleProducts=null,goo
  };
  x.hooks.source=async(sql,args)=>{
   const custom=await hooks.source?.(sql,args);if(custom)return custom;
+  if(sql===GOOGLE_PRODUCT_INTENT_READY_SQL)return {rows:[{enabled:productIntentReady}]};
   if(sql.startsWith("select evidence.commit_google_dataset_source(")){
    const body=JSON.parse(args[3]),read=JSON.parse(args[4]);
    const receipt={status:"committed",batchId:String(91+writes.length),commitId:randomUUID(),digest:createHash("sha256").update(args[3]).digest("hex"),sourceState:body.sourceState,

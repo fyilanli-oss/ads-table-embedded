@@ -1,0 +1,91 @@
+[
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.product_conversions_usd",
+    "timestamp": "2026-12-07T12:00:00.000Z",
+    "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-product-1",
+    "attributes": {
+      "product": "Lotus",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Klaviyo Send-Day Spend Proof",
+      "channel": "message-1",
+      "click_count": 1,
+      "spend_amount": 2000
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.product_conversions_usd",
+    "timestamp": "2026-12-07T12:00:00.000Z",
+    "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-product-2",
+    "attributes": {
+      "product": "Kare Zirkon",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Klaviyo Send-Day Spend Proof",
+      "channel": "message-1",
+      "click_count": 3,
+      "spend_amount": 6000
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.product_conversions_usd",
+    "timestamp": "2026-12-07T12:00:00.000Z",
+    "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-product-3",
+    "attributes": {
+      "product": "Unknown",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Klaviyo Send-Day Spend Proof",
+      "channel": "message-1",
+      "click_count": 1,
+      "spend_amount": 2000,
+      "sales_amount": 12000,
+      "sales_after_spend_amount": 10000
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.channel_conversions_usd",
+    "timestamp": "2026-12-07T12:00:00.000Z",
+    "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-channel-1",
+    "attributes": {
+      "product": "Lotus",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Klaviyo Send-Day Spend Proof",
+      "channel": "message-1",
+      "click_count": 1,
+      "spend_amount": 2000
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.channel_conversions_usd",
+    "timestamp": "2026-12-07T12:00:00.000Z",
+    "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-channel-2",
+    "attributes": {
+      "product": "Kare Zirkon",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Klaviyo Send-Day Spend Proof",
+      "channel": "message-1",
+      "click_count": 3,
+      "spend_amount": 6000
+    }
+  },
+  {
+    "shop_id": "gid://shopify/Shop/75618484313",
+    "event_handle": "adstable-1.channel_conversions_usd",
+    "timestamp": "2026-12-07T12:00:00.000Z",
+    "idempotency_key": "eo07a-klaviyo-spend-2026-12-07-channel-3",
+    "attributes": {
+      "product": "Unknown",
+      "platform": "Klaviyo",
+      "campaign": "EO-07-A Klaviyo Send-Day Spend Proof",
+      "channel": "message-1",
+      "click_count": 1,
+      "spend_amount": 2000,
+      "purchase_count": 1,
+      "sales_amount": 12000,
+      "sales_after_spend_amount": 10000
+    }
+  }
+]

@@ -1,0 +1,208 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {klaviyoRawDatasetsFixture} from "./fixtures/klaviyo-raw-datasets-fixture.js";
+import {createKlaviyoDailyRefreshExecution} from "../app/lib/refresh/klaviyo-daily-refresh.server.js";
+import {createKlaviyoConversionsReportDelivery} from "../app/lib/reporting/shopify-conversions-delivery.server.js";
+import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-evidence-config.server.js";
+import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
+import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
+
+function fixture() {
+  const x = klaviyoRawDatasetsFixture({linkClicksReady: true});
+  const day = x.plan.target.window.from;
+  const previous = new Date(Date.parse(day + "T00:00:00Z") - 86400000).toISOString().slice(0, 10);
+  x.f.source.eligibleFromMs = Date.parse(previous + "T00:00:00Z");
+  Object.assign(x.environment, {
+    ADSTABLE_REFRESH_DATASET_DATABASE_URL: "postgresql://adstable_refresh_dataset_runner.podpwkrpmjiksskxhwsu:"
+      + "d".repeat(32) + "@aws-0-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require",
+    ADSTABLE_REFRESH_DATASET_DB_TIMEOUT_MS: "5000",
+  });
+  const campaigns = [
+    {kind: "campaign", name: "Launch", product: "101", spend: 60, sales: 75, quantity: 3},
+    {kind: "flow", name: "Welcome", product: "102", spend: 40, sales: 50, quantity: 2},
+  ];
+  const urlFor = product => "https://test.myshopify.com/products/product-" + product;
+  let clickRequests = 0;
+  let written = [], receipt, closed = false;
+  const steps = [], sent = [], snapshots = new Map(), claims = new Map();
+  let deliveryError;
+  const response = result => ({rows: [{result}]});
+  x.hooks.fetch = u => {
+    if (u.hostname !== "a.klaviyo.com") return;
+    if (u.pathname === "/api/metrics" && u.searchParams.get("filter")?.includes("'Klaviyo'")) {
+      return Response.json({data: [{type: "metric", id: "clicked", attributes: {
+        name: "Clicked Email", integration: {name: "Klaviyo"},
+      }}], links: {next: null}});
+    }
+    if (u.pathname.includes("values-reports")) {
+      const row = campaigns.find(({kind}) => u.pathname.includes(kind));
+      const {kind, name, spend, sales} = row;
+      return Response.json({data: {type: kind + "-values-report", attributes: {results: [{
+        groupings: {[kind + "_id"]: kind + "-1", [kind + "_name"]: name,
+          [kind + "_message_id"]: kind + "-msg", [kind + "_message_name"]: name, send_channel: "email"},
+        statistics: {delivered: String(spend), clicks: "1", conversions: "1", conversion_value: String(sales)},
+      }]}}, links: {next: null}});
+    }
+    if (u.pathname !== "/api/events") return;
+    if (u.searchParams.get("filter")?.includes("clicked")) {
+      clickRequests++;
+      const second = u.searchParams.has("page[cursor]");
+      const {kind, product} = campaigns[second ? 1 : 0];
+      const click = (id, sendDate, type = kind) => ({type: "event", id, attributes: {
+        datetime: day + "T12:00:00Z", event_properties: {$message: type + "-msg", URL: urlFor(product),
+          "$_cohort$message_send_cohort": (Date.parse(sendDate + "T09:00:00Z") / 1000) + ":" + type + "-msg"},
+      }, relationships: {metric: {data: {type: "metric", id: "clicked"}}}});
+      return Response.json({data: second ? [click("flow", day), click("prior", previous)] : [click("campaign", day)],
+        links: {next: second ? null : "https://a.klaviyo.com/api/events?page%5Bcursor%5D=flow-page"}});
+    }
+    return Response.json({
+      data: campaigns.map(({kind, product, quantity, sales}) => ({type: "event", id: kind + "-sale",
+        attributes: {datetime: day + "T13:00:00Z", event_properties: {
+          ProductID: product, Quantity: String(quantity), $value: String(sales), OrderId: kind + "-order",
+        }}, relationships: {metric: {data: {type: "metric", id: "metric3"}},
+          attributions: {data: [{type: "attribution", id: kind + "-attribution"}]}}})),
+      included: campaigns.map(({kind}) => ({type: "attribution", id: kind + "-attribution", relationships: {
+        [kind]: {data: {type: kind, id: kind + "-1"}},
+        [kind + "-message"]: {data: {type: kind + "-message", id: kind + "-msg"}},
+        event: {data: {type: "event", id: kind + "-sale"}},
+      }})), links: {next: null},
+    });
+  };
+
+  const datasetPoolFactory = () => ({
+    on() {}, async end() {},
+    async connect() {return {release() {}, async query(sql, params) {
+      if (["begin", "commit", "rollback"].includes(sql) || sql.startsWith("select pg_catalog.set_config")) return {rows: []};
+      if (sql.includes("as profile_ready")) return {rows: [{role: "adstable_refresh_dataset_runner", profile_ready: true}]};
+      if (sql.includes("assert_source_owner")) return response(null);
+      if (sql.includes("read_dataset_source_context")) return {rows: [{source: x.f.source, snapshot_hash: "a".repeat(64)}]};
+      if (sql.includes("read_source_receipt") || sql.includes("read_source_pages")) {
+        const bundle = x.writes.find(w => w.attemptId === params[1]);
+        if (sql.includes("read_source_pages")) return response(bundle.pages.filter(p => BigInt(p.id)>BigInt(params[3])).slice(0,params[4]));
+        return response({...bundle.receipt, manifest: {...bundle.receipt.manifest,
+          klaviyoDatasetRead: bundle.read, klaviyoDatasetInputDigest: bundle.receipt.digest}});
+      }
+      if (sql === SCHEDULED_DATASET_RECONCILE_SQL) {
+        assert.equal(x.f.state.phase, "ready_for_dataset");
+        const write = JSON.parse(params[1]), context = JSON.parse(params[2]);
+        written = write.rows;
+        receipt = {status: "consumed", comparison: "matched", consumerReceipt: true,
+          checkpointAdvanced: true, revision: 1, rowCount: written.length, operationId: write.operationId,
+          businessDate: context.businessDate, timeZone: context.timeZone, batchIds: context.batchIds,
+          requestDigest: sourcePayloadHash({write, context}), digest: sourcePayloadHash(context)};
+        steps.push("write");
+        return response(receipt);
+      }
+      if (sql === DATASET_RECONCILE_READ_SQL) {steps.push("readback");return response(receipt);}
+      if (sql === SCHEDULED_DATASET_FINISH_SQL) {
+        assert.deepEqual(params.slice(1,3),[x.writes[0].read.jobId,x.writes[0].read.fence]);
+        closed = true; steps.push("closed"); return response(true);
+      }
+      assert.fail(sql);
+    }};},
+  });
+
+  // Simulate the read RPC from the actual encrypted-source projection that was
+  // written above. There is no separate handcrafted metrics fixture at delivery.
+  function publishedFacts() {
+    return written.map(({table,row}) => {
+      if(row.entity_type==="klaviyo_link_clicks") return {table_name:row.entity_type,business_date:row.business_date,
+        source_currency:row.source_currency,source_timezone:row.source_timezone,...row.metric_extensions};
+      return {...row,platform:"klaviyo",table_name:table,campaign_type:row.root_entity_type,
+        channel_type:table==="pd_facts"?row.entity_type:row.channel_type,
+        channel_id:table==="pd_facts"?row.entity_id:row.channel_id,
+        sales_quantity:table==="pd_facts"?row.purchase:row.sales_quantity,
+        sales_value:table==="pd_facts"?row.purchase_value:row.sales_value,
+        klaviyo_email_delivered:table==="pd_facts"?row.impression:null,
+        klaviyo_monthly_estimate:table==="pd_facts"?"3000":null,
+        quantity_ordered:table==="cpd_product_sales_facts"?row.sales_quantity:null,
+        intent_counts:row.native_sales_metrics?.klaviyo_purchase_event_count == null ? null : {purchase:row.native_sales_metrics.klaviyo_purchase_event_count}};
+    });
+  }
+  const database = {async query(sql, params) {
+    if (sql.includes("analytics.read_closed_shopify_conversions")) {
+      assert.equal(closed,true);
+      assert.equal(params[11],"klaviyo");
+      assert.equal(params[8],receipt.operationId);
+      assert.equal(params[9],receipt.digest);
+      steps.push("load");
+      return {rows:[{sourceBatchId:receipt.batchIds[0],facts:publishedFacts()}]};
+    }
+    if (sql.includes("store_shopify_report_snapshot")) {
+      const snapshot = JSON.parse(params[0]); snapshots.set(snapshot.digest,snapshot); return response("stored");
+    }
+    if (sql.includes("read_shopify_report_snapshot")) return response(snapshots.get(params[1]));
+    if (sql.includes("claim_shopify_report_delivery")) {
+      claims.set(params[9],"dispatching");
+      return {rows:[{decision:"claimed",state:"dispatching",claimId:"00000000-0000-4000-8000-000000000004"}]};
+    }
+    assert.match(sql,/record_shopify_report_delivery/);
+    claims.set(params[3],params[5]);
+    return {rows:[{recorded:true}]};
+  }};
+  const deliverReport = createKlaviyoConversionsReportDelivery({
+    database,cipher:createConfiguredSourceEvidenceCipher(x.environment),
+    now:x.options.now,resolveShopTimeZone:async()=>"UTC",
+    async fetchFn(url,init) {
+      assert.equal(url,"https://api.shopify.com/app/2026-10/events");
+      const payload=JSON.parse(init.body);
+      assert.equal(payload.timestamp,day+"T00:00:00.000Z");
+      assert.equal(claims.get(payload.idempotency_key),"dispatching");
+      sent.push(payload);
+      return Response.json({success:true},{status:202});
+    },
+  });
+  const options={...x.options,datasetPoolFactory,
+    loadClickIdentity: async ownerScope => ({
+      owner:ownerScope.owner,grantedScopes:["read_products"],maxPages:1,
+      admin:{async graphql(){
+        assert.equal(closed,false);
+        const {shopId:id,shopDomain:myshopifyDomain}=ownerScope.owner;
+        return Response.json({data:{shop:{id,myshopifyDomain},products:{
+          nodes:campaigns.map(({product})=>({id:"gid://shopify/Product/"+product,legacyResourceId:product,onlineStoreUrl:urlFor(product)})),
+          pageInfo:{hasNextPage:false,endCursor:null},
+        }}});
+      }},
+    }),
+    async deliver(args) {try {return await deliverReport({...args,deadlineAt:x.options.now()+10_000,accessToken:"SYNTHETIC",stop(){}});}
+      catch(error){deliveryError=error; throw error;}},
+  };
+  return {x, options, campaigns, day, previous, steps, sent, claims,
+    get written(){return written;},get clickRequests(){return clickRequests;},get deliveryError(){return deliveryError;}};
+}
+
+test("single Klaviyo start writes Campaign and Flow and delivers both Conversions reports after closure", async () => {
+  const f = fixture();
+  const result = await createKlaviyoDailyRefreshExecution(f.options).run();
+  assert.equal(result.status,"completed",JSON.stringify(result));
+  if(f.deliveryError)throw f.deliveryError;
+  assert.equal(result.delivery,"delivered");
+  assert.deepEqual(f.steps,["write","readback","closed","load"]);
+  assert.equal(f.clickRequests,2);
+  assert.equal(f.x.f.state.paused,0);
+  const clicks=f.written.find(({row})=>row.entity_type==="klaviyo_link_clicks").row.metric_extensions.rows;
+  assert.ok(clicks.some(row=>row.sendDate===f.previous&&row.clickDate===f.day&&row.productId==="102"));
+  for (const grain of ["product","channel"]) {
+    const rows=f.sent.filter(event=>event.event_handle===`adstable-1.${grain}_conversions_usd`).map(event=>event.attributes);
+    assert.deepEqual(rows.filter(row=>row.product!=="Unknown").map(row=>[row.campaign,row.product,row.click_count,
+      row.spend_amount,row.quantity_ordered_count,row.sales_amount,row.sales_after_spend_amount]).sort(),
+    [["Launch","101",1,6000,3,7500,1500],["Welcome","102",1,4000,2,5000,1000]]);
+    assert.equal(rows.reduce((sum,row)=>sum+(row.spend_amount??0),0),10000);
+    const purchaseField=grain==="product"?"conversion_purchase_count":"purchase_count";
+    assert.equal(rows.reduce((sum,row)=>sum+(row[purchaseField]??0),0),2);
+    assert.ok(rows.every(row=>!Object.hasOwn(row,"add_to_cart_count")));
+  }
+  const products=f.sent.filter(row=>row.event_handle==="adstable-1.product_conversions_usd").map(r=>r.attributes);
+  assert.deepEqual(products.filter(row=>row.product!=="Unknown").map(row=>[row.product,row.conversion_purchase_count]).sort(),
+    [["101",1],["102",1]]);
+  assert.ok([...f.claims.values()].every(state=>state==="received"));
+});
+
+test("Klaviyo connection-day records with pre-connection hours stay out of Dataset and delivery", async () => {
+  const f=fixture();
+  f.x.f.source.eligibleFromMs=Date.parse(f.day+"T05:00:00Z");
+  const result=await createKlaviyoDailyRefreshExecution(f.options).run();
+  assert.equal(result.datasetReason,"klaviyo_day_contains_preconnection_hours");
+  assert.equal(result.delivery,"waiting_for_dataset");
+  assert.deepEqual(f.steps,[]);
+});

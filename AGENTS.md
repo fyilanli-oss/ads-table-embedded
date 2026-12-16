@@ -79,6 +79,10 @@ Meta, Google Ads ve Klaviyo ile ilgili en küçük test dahil her prova ve test,
 - Sağlayıcı yanıtı ve ham kayıt → Dataset yazımı ve geri okuma → Shopify gönderim yükü ve gönderim sonucu → Shopify Analizler rapor ekranı dahil her adımı ayrı doğrula. Birim testi, sentetik yanıt, yerel gönderim ve CI yalnız gözlemlenen adımı kanıtlar. Kapsam tablosunda denenmeyen satır veya görülemeyen ekran açık kalır. Canlı sağlayıcı, ortak veritabanı, Shopify gönderimi, yayın ve merge için mevcut izin kapıları geçerlidir.
 - Beklenen bir veri herhangi bir adımda eksik veya hatalıysa Fırat’a **tespit edildiği anda** bildir. Sağlayıcıyı, kampanya ve alt kırılımı, raporu, seviyeyi, alanı, farkın ilk görüldüğü adımı ve beklenen/görülen değeri belirt. Kapsam dışı kalan ya da doğrulanamayan her adımı sonuçta, kapanıştan ve merge onayı istemeden önce açıkça göster.
 
+- Testte mevcut kodun gerçek davranışı esas alınır. Prova verisi sağlayıcının doğrulanmış veri davranışına ve e-ticaret reklamcılığının doğal akışına uygun olur. Kodun yürütmediği bir adımı geçmiş saymak, sonucu geçirmek için girdiyi, çıktıyı veya çalışan akışı değiştirmek ve manipüle edilmiş veriden yeni test ya da kanıt üretmek yasaktır.
+- Normal akış provasında belirsiz, çelişkili, anlamsız veya sağlayıcının veri davranışına aykırı veri kullanılmaz. Fırat belirsiz veya çelişkili bir senaryoyu açıkça isterse, yalnız istenen senaryo normal akış provasından ayrı çalıştırılır. Manipülasyon yasağı ve bildirim yükümlülüğü bu senaryoda da geçerlidir.
+- Nizami akışta geçerli veri bir rapor formülünü uygulamaya elvermiyorsa etkilenen prova derhal durdurulur ve Fırat’a tespit anında bildirilir. Formül, etkilenen alan, ilk aşama ve beklenen ile gözlenen değer kaydedilir. Testi sürdürmek için varsayımsal değer eklenmez veya veri değiştirilmez.
+
 [Execution Plan](docs/EXECUTION_PLAN.md#sağlayıcı-provaları-ve-test-kapsamı) ve [makine sözleşmesi](contracts/a6-eo-implementation-master-v1.json#eo07a_provider_proof_coverage_2026_12_16) bu kuralın bağlayıcı kaydıdır.
 
 ## Governing authority

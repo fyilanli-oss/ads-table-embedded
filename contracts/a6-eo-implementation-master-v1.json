@@ -5495,6 +5495,26 @@
     "references": [
       "AGENTS.md",
       "docs/EXECUTION_PLAN.md#sağlayıcı-provaları-ve-test-kapsamı"
-    ]
+    ],
+    "normal_workflow_integrity": {
+      "observed_behavior_is_the_basis": true,
+      "inputs_must_match": [
+        "natural ecommerce advertising workflows",
+        "verified provider data behavior"
+      ],
+      "prohibited": [
+        "claim unexecuted behavior",
+        "alter inputs, outputs or runtime flow to make a test pass",
+        "reuse manipulated data as a test or proof"
+      ],
+      "normal_inputs_exclude": [
+        "ambiguous",
+        "contradictory",
+        "meaningless",
+        "contrary to natural ecommerce advertising or verified provider data behavior"
+      ],
+      "exceptional_scenario": "Run an explicitly requested ambiguous or contradictory scenario separately from normal proof and only within Fırat's request. Integrity and notification still apply.",
+      "formula_blocked": "Stop the affected proof immediately and notify Fırat with the formula, field, first affected stage, and expected and observed values. Do not invent or alter data to continue."
+    }
   }
 }

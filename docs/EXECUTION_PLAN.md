@@ -51,6 +51,12 @@ Her kombinasyonda aynı veriyi sağlayıcı yanıtından ve ham kayıttan Datase
 
 En küçük veri eksikliğinde veya hatasında Fırat’ı tespit anında bilgilendir. Sağlayıcı, kampanya tipi ve alt kırılım, rapor, seviye, alan, ilk hatalı adım ve beklenen/gözlenen değer birlikte bildirilir. Rapor ekranı dahil hangi adımların geçtiği ve hangilerinin açık kaldığı, kapanış ve merge onayı öncesinde gösterilir. [Çalışma kuralları](../AGENTS.md#sağlayıcı-prova-ve-test-kapsamı-16-aralık-2026) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo07a_provider_proof_coverage_2026_12_16)
 
+Testte mevcut kodun gerçek davranışı esas alınır. Prova verisi sağlayıcının doğrulanmış veri davranışına ve e-ticaret reklamcılığının doğal akışına uygun olur. Kodun yürütmediği bir adımı geçmiş saymak, sonucu geçirmek için girdiyi, çıktıyı veya çalışan akışı değiştirmek ve manipüle edilmiş veriden yeni test ya da kanıt üretmek yasaktır.
+
+Normal akış provasında belirsiz, çelişkili, anlamsız veya sağlayıcının veri davranışına aykırı veri kullanılmaz. Fırat belirsiz veya çelişkili bir senaryoyu açıkça isterse, yalnız istenen senaryo normal akış provasından ayrı çalıştırılır. Manipülasyon yasağı ve bildirim yükümlülüğü bu senaryoda da geçerlidir.
+
+Nizami akışta geçerli veri bir rapor formülünü uygulamaya elvermiyorsa etkilenen prova derhal durdurulur ve Fırat’a tespit anında bildirilir. Formül, etkilenen alan, ilk aşama ve beklenen ile gözlenen değer kaydedilir. Testi sürdürmek için varsayımsal değer eklenmez veya veri değiştirilmez.
+
 ### Bağımsız refresh ve Shopify gönderim hattı
 
 EO-07-A açık geliştirme işi. Önce paket içindeki açık konular birlikte gözden geçirilir. Geliştirme kapsamı ayrı onaylanır.

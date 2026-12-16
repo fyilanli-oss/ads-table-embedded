@@ -61,10 +61,11 @@ export function createKlaviyoRawDatasetReader({environment,verified,tokenVault,e
     onStartDataset:dataset=>{active=dataset;writeSent=false;writeKnown=false;},
     onDataset:async({dataset,pages,complete,coverage,recordCount})=>{
      active=dataset;writeSent=false;writeKnown=false;await guard();writeSent=true;
-     const receipt=await storeKlaviyoRawDataset({database,owner,attemptId:randomUUID(),dataset,pages,complete,cipher,policy:c.sourcePolicy,limits:c.storageLimits,now:new Date(now()).toISOString(),onCommitted:()=>{writeKnown=true;},
+     const attemptId=randomUUID();
+     const receipt=await storeKlaviyoRawDataset({database,owner,attemptId,dataset,pages,complete,cipher,policy:c.sourcePolicy,limits:c.storageLimits,now:new Date(now()).toISOString(),onCommitted:()=>{writeKnown=true;},
       read:{jobId:scope.claim.id,fence:String(scope.claim.fence),window:scope.window,observedAt:scope.entitlementReceipt.observedAt,operationId:c.operationId,quotaContext:initial,
        completedAt:new Date(now()).toISOString(),deadlineAt:new Date(deadlineAt).toISOString(),coverage}});
-     await guard();datasets[dataset]={status:complete?"stored":coverage.every(v=>v.state!=="present")?"unavailable":"partial",recordCount,empty:recordCount===null?null:recordCount===0,...receipt};
+     await guard();datasets[dataset]={status:complete?"stored":coverage.every(v=>v.state!=="present")?"unavailable":"partial",recordCount,empty:recordCount===null?null:recordCount===0,attemptId,...receipt};
     }});
    const complete=Object.values(datasets).every(v=>v.status==="stored");
    rows=complete?Object.values(datasets).reduce((n,v)=>n+v.recordCount,0):null;

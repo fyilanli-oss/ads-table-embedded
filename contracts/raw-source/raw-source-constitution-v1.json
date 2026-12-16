@@ -462,7 +462,7 @@
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
       ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
-      "AGENTS.md": "61ab4a8964132acfc56c17dea4040d55abde49a05f288a854c08c1a1d375c466",
+      "AGENTS.md": "c519f90f975cddda0a5d7e6bd2aa4dc8d8b55eb907adab7d158edc248230aaaa",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
       "app/components/permission-provider-disconnect.tsx": "0e411efebfd74636308fb4f95b91cb884d5ad8eee93d91eedf2861d8aae4943e",
@@ -476,20 +476,20 @@
       "app/lib/database/dataset-catalog-evidence.server.js": "b88d41ff6c25d46378dd481fa275af6377290eb2d13f027e6841613de5c00b7c",
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
-      "app/lib/database/dataset-postgres.server.js": "2b5adabb3c0ab3adb2d981d48ed2f50810991ee16181eb31e949f6d7f815d056",
+      "app/lib/database/dataset-postgres.server.js": "b50f783628693380befc8ee945c3083ca785a3d470e01b0339cadc893dd8ba04",
       "app/lib/database/dataset-reconciliation.server.js": "e7541aa091c2f78305903650be29b885fe4d37d440be32ff35ce3b3c8e702cfa",
       "app/lib/database/dataset-retention.server.js": "16ac5cef4b05ba9ee2f1fb8b961fcca04361f5070a308331d8e57c443e265584",
       "app/lib/database/dataset-rpc.server.js": "a2ac3b46dc6e0d11fc8bef53a98e809df17b89f58d61a47b48a681e556a29055",
       "app/lib/database/dataset-source-binding.server.js": "039c4387a49cf9e7571dbff1b3a970710392b13b0b30a3ac5c09bcbd932ef5a4",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "45a07d201cbb92b07bd003d228992224dcf52476dff72b381e155bab1437b897",
+      "app/lib/database/dataset-storage.server.js": "15cfef777ec8f5bd8beae2c55387d49746fdf450bd6eaa6f9886319899be4bce",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
       "app/lib/database/google-dataset-source-store.server.js": "255d13f9e40197a80cc9b8341283e6cc17c1e9e528d25697f6c55e460debacb6",
       "app/lib/database/google-pmax-history.server.js": "d880bab9f8bf60ffec3e8e5e9a4546bb78cfbf1ed43a66611dc2d1994a7aba7c",
-      "app/lib/database/google-report-product-registration.server.js": "920a270a3dd4a4ec159356fa14b7f8c4d5b0c630c6566d1109297b997cad80a9",
+      "app/lib/database/google-report-product-registration.server.js": "001f2f1983e7b640bae5c6292af3f751994e6828b7e33ffbd070dfc57306197f",
       "app/lib/database/google-source-postgres.server.js": "2d52362908c5147fa9f1f58024bc0d4afec2cd98ed7b15a8179f30ea6ab7a03c",
       "app/lib/database/identity-authority-repository.server.js": "a4d157e77dde93c26e2fb28c915f1c5a92fc3ebf11ccc59ca649dca2df032f0c",
       "app/lib/database/klaviyo-dataset-source-store.server.js": "05f2c72c37822ddcf8b91223f43b5e5e875b7b45985cb3a694a1ee5c0516b83c",
@@ -634,7 +634,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "2d60a214b291db3ce8abed4e86b19d2a441276128c21b21be8adec17d11a1f03",
+      "app/lib/providers/stored-dataset-projection.server.js": "0ff8d6f63fb9b52ff98f156ca25962e4c5c8b08f94ad3832fe50951a3c02ccfa",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "ca0f34d3ff76c527f5c249368d4e78c4bf1fa5a6cde42a62ff2e6a73fadd1b6c",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -658,7 +658,7 @@
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
-      "app/lib/refresh/google-raw-server.server.js": "dbc38c4cfe4c645dd0183012fa928ff9bcd9c6ca96f6b71baca864cbf2669bb7",
+      "app/lib/refresh/google-raw-server.server.js": "fdbf3b5773b5da8c103cc456f89b64b372374f19afc1e9d14ff39a033e185d37",
       "app/lib/refresh/google-read-runner.server.js": "062c18a85b675190e2847fe7129132b0852f5643923419a001cc5504153d80d4",
       "app/lib/refresh/google-refresh-credential.server.js": "b6cbd4b836cd9a5aa2c904ce651928017ac18122bcaeace3aa651f2c68f03b1c",
       "app/lib/refresh/google-server-runtime.server.js": "e6d28533aa6ed11badaef879bfada59b29249ad6b033c7f304b6c48e4750fd4a",
@@ -669,11 +669,11 @@
       "app/lib/refresh/klaviyo-private-request.server.js": "34240888886b864f79f862e5260ef3dc2dadfe2eb1207653dcf372162e39aedb",
       "app/lib/refresh/klaviyo-raw-collection.server.js": "016b81ea19ed9e475178f07c2226aca53797768880c7b9b5abec990213169601",
       "app/lib/refresh/klaviyo-raw-dataset-plan.server.js": "d0336c61f9b2512a3a4db2f98b36e92141ea4e98bc07d35c659f077cd77f9012",
-      "app/lib/refresh/klaviyo-raw-datasets.server.js": "7c83126267fd277d32d1ae8cabc7b56be521493e1ebe2cf8d50d0d6e8ce2e765",
+      "app/lib/refresh/klaviyo-raw-datasets.server.js": "bbe8349bd814dbdaafd680a5662400c2ae6c42a2aae41889e675d1041858efc4",
       "app/lib/refresh/klaviyo-raw-eligibility.server.js": "8514e9c26dbc4e6872d14e820c8e0d7d5084b20884438774448cabed130a1f56",
       "app/lib/refresh/klaviyo-raw-request.server.d.ts": "12e920d2c5403b280caa7ae3629d72409a48ea14ab6fb6137efc93f182fe1c98",
       "app/lib/refresh/klaviyo-raw-request.server.js": "c7f64c95300428a8dbaad35d9fe7bc787e5be26310d19b249d5a70a577447db3",
-      "app/lib/refresh/klaviyo-raw-server.server.js": "2f647008b9eb8cb065639c35268a269d3050c73f53c2aedd3c8e64155460c910",
+      "app/lib/refresh/klaviyo-raw-server.server.js": "939d2ac12cce73af56a35f767c995ff1ddb74b04a2941f4bd992151d441325fb",
       "app/lib/refresh/maturity-policy.server.js": "ffc386489d0b9124b5108fd2a03c4915eab4a93ec909d510902be3a5e237c537",
       "app/lib/refresh/meta-background-owner.server.js": "5779163cc59163e70de6f00009f9ea02da01e6634acc5f35c0767e4c38556383",
       "app/lib/refresh/meta-private-request.server.js": "c873549c6581cc867877044b1f16759a2245930a992584a8513f897f0e7f543f",
@@ -687,7 +687,7 @@
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
       "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
-      "app/lib/refresh/preflight-bridge.server.js": "0ba4577ccda4184789d7ab845d8b0cf406fa63cbbec818288290114340619717",
+      "app/lib/refresh/preflight-bridge.server.js": "9d22b52ce17feedc87d889d6df83bde62b55853b96a732ba4037cae8b249a925",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
@@ -696,7 +696,7 @@
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
       "app/lib/refresh/quota-scope-resolver.server.js": "6f86ca90dd2dcb7c4ef4f9eb1eb385047f3bb18eb07c9a30250c5027ba8b7369",
       "app/lib/refresh/quota-work-wait.server.js": "241ae261ce805bf76fe4c2f027969bbc67be6cf774f511201fb2381308f2cfcd",
-      "app/lib/refresh/scheduled-queue-check.server.js": "7c30a1b4bf2ecdd78dea36f686dae743b698046f6213b241bee5a6e8bff99bd5",
+      "app/lib/refresh/scheduled-queue-check.server.js": "6fffc3f522e63c00aec95f2e75e05c425c6442e2b68860cdb76dee3c4d0a5894",
       "app/lib/refresh/setup-proof-review.server.js": "4f2c59b4b72c791b944c3bb040fa1531eae96b91ba78b49e92aef2c952aeae91",
       "app/lib/refresh/shared-quota.server.js": "105a4f5ed3413395701e7f0246557b53de984be0cd68ba43f2225eaf3389852d",
       "app/lib/refresh/shopify-admin-identity-quota.server.js": "d0153139c038cb41ac4ba6547b572e10057f6ff3e8d8a1e52b0d0d2227e1b5ca",
@@ -714,16 +714,16 @@
       "app/lib/reporting/compare-calendar.server.js": "835612ae103397bcf9bffab07ab7204c1d60a128552d6693ca6fbb1ba435f180",
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
-      "app/lib/reporting/conversion-metrics.server.js": "00726da6a2a33b492d9bae192d8d7bd36087a73b218f9fe5818bc9cc2650ba91",
+      "app/lib/reporting/conversion-metrics.server.js": "165a3a510e1b352cf5b94a9c837b4c99637fab2271c6e0a451696fb64758385a",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "f581775e0829626d5afc2e3f25d759e427a15045c0ccf675e4b7739c815eda00",
-      "app/lib/reporting/google-product-conversions.server.js": "7b06168c05223157fdf5b983b80ef23410e4704678a37436569129f460d3e70b",
-      "app/lib/reporting/meta-klaviyo-conversions.server.js": "9e65a7fcdb0bd30b240cbb76c71bd054a8fe812564be2b27db5dd7d4b4ee3b01",
+      "app/lib/reporting/google-product-conversions.server.js": "f74204cd3d105ab3f8a3cd50396ce6d75588be79b14278ec66fd2f3bcc8f94a8",
+      "app/lib/reporting/meta-klaviyo-conversions.server.js": "280c45204c2fa048e8bcf7f78296afade2352e04021ce94f716cafc21bdb86c8",
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "fbddcf288de7806390c0002eb16cb5a0a31ad1a61d129e2e6e765352cba9dfea",
-      "app/lib/reporting/shopify-conversions-draft.server.js": "7c686a7233c6c2a64d6c759f612d93673e681532b482c8295d9ae826811ba0da",
-      "app/lib/reporting/shopify-initial-report-dispatch.server.js": "3ff967c5cb628b8c3b1afe27d565feaeb9f21250e9157db269882fd99f199f99",
+      "app/lib/reporting/shopify-conversions-draft.server.js": "6a7944a07606045e4c49d8363a61d0be75de8410a7085875b002af2929190912",
+      "app/lib/reporting/shopify-initial-report-dispatch.server.js": "491be0bc0976f0cd267297d680de7df6937f773e82b228446a7e237160a1e967",
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
       "app/lib/reporting/shopify-initial-report-schema.server.js": "53e6b96c5040f0187b0b6f2ffb110dc26641755db7e0d4154e4dae35bb7c0540",
       "app/lib/reporting/shopify-initial-report-snapshot-writer.server.js": "0339d19de89bb25d59a16de096a882eb1f73c80efe8eec160f50a615608321ed",
@@ -732,7 +732,7 @@
       "app/lib/reporting/shopify-report-event.server.js": "ce227635d69b6eab43c2b7fab452e0cdf06821e0571f71f13787875df96b7e63",
       "app/lib/reporting/shopify-report-publication-snapshot.server.js": "f1b298fc13e0aebdcd482e340ae147ac9acf30ff773342bd45730fa4b8c2c4d8",
       "app/lib/reporting/shopify-report-row.server.js": "d4e551e8511beebcd7d7e81799ea3d74899fdbf72bc9af2d04446889f230f6ed",
-      "app/lib/reporting/shopify-report-snapshot-repository.server.js": "e85148a4853deae16d69caf37dbdc2268c684b9975e48205a2b71671b88748fe",
+      "app/lib/reporting/shopify-report-snapshot-repository.server.js": "a99c99f12185854d9f52db1c1eb4e30f71b4146e139dddf89956aecf6fd148dc",
       "app/lib/reporting/shopify-report-templates.d.ts": "430e288e0a9f15718849e56bd2b5f8f4efd3adbf6c3e8e0f5ee4aaa2f1730504",
       "app/lib/reporting/shopify-report-templates.js": "4fa2b4be5f4463bd8eb81424eb8383acfa715b61cc804cd253921d128fdd76a1",
       "app/lib/reporting/shopify-reread-report-delivery.server.js": "b0faf27e2b49b30c3be0a38f5dbbde9d40d492d23f20989f06e134e2b8d879a7",
@@ -819,14 +819,14 @@
       "contracts/a6-eo-f5-product-route-map-v1.json": "cfae8b77fa44f27978db120865852ece9d3ea03cfc83600f7576e71f9d34067b",
       "contracts/a6-eo-f6-effort-risk-comparison-v1.json": "94ead4504333f50bd1379e3f13e4fa68c5f19bf256c5e4006033fa73dc3e9f3e",
       "contracts/a6-eo-f7-go-decision-v1.json": "c3ed10cfca08ebeab27ebd63c17be60e912b36904accce0e2e38ae174f0d4aa9",
-      "contracts/a6-eo-implementation-master-v1.json": "31c0659b0cf0cf68c26f2dc65177044dea29176b6f3e94ea72cdbd82936229e9",
+      "contracts/a6-eo-implementation-master-v1.json": "72df8396b2e0eda782e1de60cf02c55be960349a9e940cf295de92b75d7b40e7",
       "contracts/a6-eo-secret-inventory-recovery-v1.json": "e8a3e0cc74b446507a3e8f79a9338eee28b3cea7e2ccfd5737d77be182ce7299",
       "contracts/a6-ops-local-01-safe-cleanup-v1.json": "30a77abdc5a4ed9bc92bfac8d4c14ac3e96ed2432eecf2110dc227747ea43e83",
       "contracts/a6-ops-shopify-01-isolated-preproduction-v1.json": "a6f76b340227c6bbce22e4c59959e8e8247e99204e8da773f2a55c3282f42e06",
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "708105607485998417751aae72b7c56f2a31ebb678aafc00c908c9fb7097828d",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "99b7c4238ddf5f3e33a2cddbd51621308e1feaaeb2a72243d0b6283ab40f2101",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -898,14 +898,14 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "a814cbe6fedb46a46fe6ad27931b9d92da847eef7dad3f2d6f2712c3789cd3bc",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "667ea807340ac5ed46e09e3bb075f8a6bdf0a6557adf96b2ff0afed6ef6c5423",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
       "contracts/shopify/a6-eo-07-three-surface-ui-product-freeze-v1.json": "015e7946219fb40669514e965681358e1d32b53781447197f9493b47191ddcb1",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "contracts/shopify/shopify-progressive-permissions-release-candidate-v1.json": "204cc1deb525bc47cb14d769d30701cd716fe0db1a56b11be2d083314477adc7",
-      "docs/EXECUTION_PLAN.md": "ccd178c67ba7a99e78fb018e455b0ac0059e5e8d5a3e7d2730f4a4a7a3ddf58c",
+      "docs/EXECUTION_PLAN.md": "ad5ec2e0e3c41a45e35dca78c8faecdc17a99285ba3e05e1bf9d06ac86447fde",
       "docs/RAW_SOURCE_CONSTITUTION.md": "8cb806f28d8b4c2ffa39c9d08ba9ff0b210af28fd726d28d3376966b79cf1422",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
       "patches/@react-router__fs-routes@7.18.2.patch": "8db744b341f8258e57f41105d65d493974e6ba6253608c0bba031d46751437f5",
@@ -1073,7 +1073,7 @@
       "tests/dataset-bootstrap.test.js": "ce02047764e17ee5b5f6f49bcaf9d13a003256ab85c67f7b638a08dd348abd43",
       "tests/dataset-column-dictionary-design.test.js": "7e5abe51b1aec4ffbbcae2f9ad902260a97c6663c023af1c6b2641bbd4d1a441",
       "tests/dataset-fx.test.js": "7bbe4c8db5f22f2082d743d5dedc8da08c4a96e394dc0e391399529cce702bd0",
-      "tests/dataset-reconciliation.test.js": "e43e119ecd896adb9d06e21eb4d8d3ca4603fc17162d5139699918765106aa2c",
+      "tests/dataset-reconciliation.test.js": "3c1502980516d01e4608ac9567f30a8115e580bb7d5d7f1ef9b23023c33ebaa0",
       "tests/dataset-server.test.js": "f461a4d16692dc37079888a00c46209a75812ec0f32870e043aa5f9357913c88",
       "tests/dataset-source-binding.test.js": "0b02cb5867689521b796e573d771aa4288008fdb303d922abbbc9b4ff8f18120",
       "tests/dataset-storage.test.js": "e5598f66bb4c733346b4a50f89b647d35b1388f7b1059d7febd70bf54708c855",
@@ -1156,7 +1156,7 @@
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
-      "tests/fixtures/dataset-source-binding-fixture.js": "6676fafbf6306723fd0cdc940d81999197daea3b444088eb9360a4b08c662ff9",
+      "tests/fixtures/dataset-source-binding-fixture.js": "aaeac2ce45c77f9cd823e2ab470dfec98be509d440532580633dd00dbae11a3b",
       "tests/fixtures/dataset-storage-fixture.js": "33592e181bc429d3032548b6b27fff70f802323699ca1d9dfcd2d3606e33761e",
       "tests/fixtures/eo05-klaviyo-bulk-writer-378.sql": "9f91643d8c11d61318bf108dc81f217f348d404b218e0f749c360bcfeb513659",
       "tests/fixtures/google-acceptance-fixture.js": "e7bf9aa5faf8094f87366f197bfdbbf0ca65f13e9c7909be0473d96c6460cf2c",
@@ -1175,7 +1175,7 @@
       "tests/fixtures/source-store-fixture.js": "beb281da7854346724bcdb2528495010ae9793a2a4a17f54627004251d0bf5ae",
       "tests/fixtures/verified-mapping-fixture.js": "47d378f237292d96e2ec39ed072cc9520a108ee615f2bb209a1ddf77b25aca2e",
       "tests/google-acceptance.test.js": "4f5758592bc8056ee5f0f1a49a434c011f77cba09137961b3d3b03e2d1ff42ee",
-      "tests/google-daily-packages.test.js": "ba45441911394440fd45091a901ab0eda82f6be2a9c7c4cb8eb4950aad28efcd",
+      "tests/google-daily-packages.test.js": "ae4a5a8f397b01c0ec3bfb46329e6435dd8cdc063789aa27c6e7795685964ee4",
       "tests/google-daily-timing-probe.test.js": "accca12dafcab8363e01e65b8c4dbb491d7cdc703815972a3942662733839796",
       "tests/google-identity-collection.test.js": "2a140381e16aa50470f15af7854c83a0c9a620aa9be227f205281a55e5b9160a",
       "tests/google-identity-credential-lifecycle.test.js": "653b984b00b8cd57f5efd9c17702eed2661fed4f4dd722b924dea71003037462",
@@ -1272,7 +1272,7 @@
       "tests/shopify-app-deploy-workflow.test.js": "4cf022e9e282e610eb824ad51f1a85ee06aa4fecc68a502df58b1bd5ad5102c0",
       "tests/shopify-boundary-production-build.test.js": "7e7d4ac5088a5b58a9c2bffbc355e81132ba2347d696270d08c6e090652c8488",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
-      "tests/shopify-conversions-draft.test.js": "64b964f84e085f46309d6ca5f5e8dfa91ec4efa987eee0a9a636ea7d95f77a61",
+      "tests/shopify-conversions-draft.test.js": "fee8ff1689c1b89678b26743c0d69b22abe073190e47b294ea66b74934c83ed1",
       "tests/shopify-initial-report-dispatch.test.js": "bb625cbf4ea3f913289288000d1e37faf3028e100c9be447221b9da06a5fdd88",
       "tests/shopify-initial-report-snapshot-writer.test.js": "dcceac9f42c0aa4170e213f0176cc0dbdf88b15defd8081b78a3d3c015d6101b",
       "tests/shopify-order-background-dispatcher.test.js": "c196176d07f65417f1e6d5cdce6fc2114241a5ff49ed358a684a18d59c1beb67",
@@ -1421,8 +1421,22 @@
       "supabase/migrations/20261215074929_eo07a_google_search_catalog_conversions.sql": "5bb9ac84823f406e09bdc707df9854560303a3b831d0330ede2b9a955418acd2",
       "supabase/migrations/20261216073602_eo07a_google_pmax_spend_asset_group.sql": "aa69a3a402c295186cc265c69d0314292af0df4d4bb1cff6624cd14c02072235",
       "supabase/migrations/20261216090017_eo07a_google_pmax_purchase_asset_group.sql": "a1822a4327da9a9673ebefb518a8c88b925b120bc1ea34e1ae568c49861deebf",
-      "app/lib/reporting/shopify-google-conversions-delivery.server.js": "8772dda86fdbd9d8d923380c8dccb287877ba98a76c5a2ad5fd80f83ed9a58b6",
-      "tests/shopify-google-conversions-delivery.test.js": "5d54b4a66b9ddc1286e3ea6eaa8bd7383b2e291ab1c64d06682128cd0be2c86f"
+      "app/lib/reporting/shopify-google-conversions-delivery.server.js": "98bf6f50071a2a5f7160c385e58e93b6a32cff89ee79baeac4f3721719295de5",
+      "tests/shopify-google-conversions-delivery.test.js": "583f6eac2af200697d60f671df8c028ac1b9e3b9ee7775d0a7af455bf490819e",
+      "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql": "11680a6bb5e55e579e8fab1d3599fbe88177d4270d4ed9194667a997f3560a6e",
+      "supabase/migrations/20261216142154_eo07a_google_search_sold_product_channel.sql": "2dff593b0118cf0c203c02bacf9d3832638ba337e5f9f5e7f9bf2bd7f0136009",
+      "app/lib/refresh/closed-dataset-delivery.server.js": "1044977663920c8ec73b0b46c61a9642c1e642039f78c1ea7fa7c580fde59ded",
+      "app/lib/refresh/dataset-write-queue.server.js": "1adb11f2af5c67a705b5b73dade8f839e6953e0b696fd269e94ddaaa75e55b07",
+      "app/lib/refresh/google-daily-product-identity.server.js": "98e9127b46be08aa4daf7b7659c94a9736d4a9804b4eaac8e47314c97c9b2d07",
+      "app/lib/refresh/google-daily-refresh.server.js": "5a26830a65415dc987c7c169186d261ebb0e713c4f601bcd578b98457658dcd0",
+      "supabase/migrations/20261216173000_eo07a_google_refresh_product_links.sql": "7a2757c17061ecc0028e1836968468da09cdfd4a379e6373d737c3a2694a6430",
+      "tests/eo-07a-dataset-write-queue.test.js": "9b2254b7c8376edd239703917d215f89b306223ff1fb2c9d39735b5e987ee3d4",
+      "tests/eo-07a-google-daily-refresh.test.js": "aaa444dec2d2cece1b175701113ab9715737cf858fcf37a3557d9740faf3f393",
+      "app/lib/refresh/daily-refresh.server.js": "921f588c53e028f8a7e733bf78097967e1c404119e97e0b0bbcf2e7bfe9b824c",
+      "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
+      "app/lib/reporting/shopify-conversions-delivery.server.js": "adc38917b0fdaa73483a3ace4455c68e76ceedab3dcd38791fb339c214528569",
+      "tests/eo-07a-klaviyo-daily-refresh.test.js": "428d4cc4106e54907fe8141cd84b4b5cff439488a8078f9729640ed104fbde50",
+      "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e"
     }
   },
   "revisions": [
@@ -6168,6 +6182,227 @@
       ]
     },
     {
+      "id": "eo07a-google-pmax-click-asset-group-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 16 December 2026 the owner explicitly approved storing verified PMax Click attribution in Dataset from the existing query, carrying it to Conversions, and testing the standard path locally. The owner subsequently approved binding Google Search sold items to their reported Ad Group without a campaign-linked Merchant feed, summing only Quantity Ordered from verified sold-product rows, and preserving native Search Channel Click, Spend, Purchase and Sales. Approval covers local implementation and proof."
+      },
+      "rationale": "Keep independently matched PMax product clicks with their verified daily reporting channel. Reuse the existing Google Ads query fields and preserve prior source and reporting rows. Admit verified Search sold items by the exact daily native Ad Group independently of ad catalog classification.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Normal PMax complete source: one independently matched product click total rolls into one Product and one Channel result without creating an unresolved row. Existing separate Purchase and Spend regression.",
+        "Isolated PostgreSQL replay and encrypted Dataset handoff through existing synthetic App Events transport: matching Product and Channel both report Click 2, Spend 2, CPC 1, Quantity Ordered 2, Purchase 1, Sales 12.50, Sales After Spend 10.50 and ROAS 6.25.",
+        "Catalogless Search on isolated PostgreSQL: zero Product events, one Channel event with Click 1, Spend 2, CPC 2, Purchase 1, Sales 30, Sales After Spend 28 and ROAS 15; Quantity Ordered stays absent.",
+        "Google Search normal sale with explicitly non-catalog ad delivery and no direct campaign feed: isolated raw receipt, Dataset, SQL read and synthetic Shopify transport carry Product 2 units and USD 20 Sales, Channel 2 units, 3 Purchase, 1 Click, USD 2 Spend, and USD 30 Sales. Other normal Google report cases are checked separately."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "native_desktop_mobile_owner_review",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-16",
+      "official_sources": [
+        "https://developers.google.com/google-ads/api/fields/v25/asset_group_product_group_view",
+        "https://developers.google.com/google-ads/api/fields/v25/shopping_performance_view",
+        "https://supabase.com/docs/reference/cli/supabase-migration-new",
+        "https://support.google.com/google-ads/answer/16564103?hl=en",
+        "https://developers.google.com/google-ads/api/fields/v25/cart_data_sales_view"
+      ],
+      "changed_paths": [
+        "app/lib/database/dataset-storage.server.js",
+        "app/lib/providers/stored-dataset-projection.server.js",
+        "app/lib/reporting/conversion-metrics.server.js",
+        "app/lib/reporting/google-product-conversions.server.js",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql",
+        "supabase/migrations/20261216142154_eo07a_google_search_sold_product_channel.sql",
+        "tests/dataset-reconciliation.test.js",
+        "tests/fixtures/dataset-source-binding-fixture.js"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-conversions-payload-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 16 December 2026 Fırat approved separate-branch preparation and local tests for the two observed Klaviyo Conversions errors without opening a PR: duplicate Product Purchase in the Conversions-only payload and inconsistent campaign names on rows of the same Klaviyo channel."
+      },
+      "rationale": "A Conversions-only draft has the approved Purchase field and consistent campaign labels pinned to the same typed provider, date, campaign and message. Preserve the existing shared Intent draft behavior.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Normal Campaign and Flow Conversions payloads pass the existing event schema and group each native order count with the matching message campaign; the shared Intent draft still has its existing purchase field.",
+        "Synthetic raw collection and complete link page read, encrypted Dataset with Shopify parent mapping, isolated PostgreSQL write/readback and job completion, and validated Product and Channel drafts."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/meta-klaviyo-conversions.server.js",
+        "app/lib/reporting/shopify-conversions-draft.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/shopify-conversions-draft.test.js"
+      ],
+      "owner_scope_amendments": [
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "tamam sınırı 2 ye çıkartıp başlayabilirsin çalımaya onyalıyorum — approved refreshing the Klaviyo two-fix branch against main and opening the second draft PR."
+          },
+          "scope": "Local Campaign and Flow Conversions event validation, consistent Product and Channel campaign names, and a draft PR. No live provider calls, credentials, database mutation, refresh wiring, Shopify send, deploy or merge."
+        }
+      ]
+    },
+    {
+      "id": "eo07a-closed-dataset-delivery-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Tamam Codex onaylıyorum başlayalım. — EO-07-A shared refresh and Shopify delivery, first Google Conversions slice, single internal start, existing job/fence through Dataset close; local rehearsal before Development activation."
+      },
+      "rationale": "Reuse the existing authorized Google daily collection path, exact source receipts, Dataset reconciliation and job-close RPC. Pass a closed receipt to the separate report delivery adapter. Existing raw-only entry still pauses. No changed token exchange, grant, account selection, source data schema or retention.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "merge": false,
+        "deploy": false
+      },
+      "changed_paths": [
+        "app/lib/database/dataset-postgres.server.js",
+        "app/lib/database/google-report-product-registration.server.js",
+        "app/lib/refresh/closed-dataset-delivery.server.js",
+        "app/lib/refresh/daily-refresh.server.js",
+        "app/lib/refresh/dataset-write-queue.server.js",
+        "app/lib/refresh/google-daily-product-identity.server.js",
+        "app/lib/refresh/google-daily-refresh.server.js",
+        "app/lib/refresh/google-raw-server.server.js",
+        "app/lib/refresh/klaviyo-daily-refresh.server.js",
+        "app/lib/refresh/klaviyo-raw-datasets.server.js",
+        "app/lib/refresh/klaviyo-raw-server.server.js",
+        "app/lib/refresh/preflight-bridge.server.js",
+        "app/lib/refresh/scheduled-queue-check.server.js",
+        "app/lib/reporting/shopify-conversions-delivery.server.js",
+        "app/lib/reporting/shopify-google-conversions-delivery.server.js",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261216173000_eo07a_google_refresh_product_links.sql",
+        "tests/eo-07a-dataset-write-queue.test.js",
+        "tests/eo-07a-google-daily-refresh.test.js",
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "tests/google-daily-packages.test.js"
+      ],
+      "tests": [
+        "tests/eo-07a-google-daily-refresh.test.js",
+        "tests/google-raw-server-permission.test.js",
+        "tests/google-raw-datasets-permission.test.js",
+        "tests/eo-05a-refresh-preflight-bridge.test.js",
+        "tests/eo-05a-refresh-scheduled-queue-check.test.js",
+        "tests/shopify-google-conversions-delivery.test.js",
+        "tests/eo-07a-dataset-write-queue.test.js",
+        "tests/google-daily-packages.test.js",
+        "tests/shopify-product-identity-verification.test.js",
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "tests/klaviyo-raw-datasets-permission.test.js",
+        "tests/eo-07a-klaviyo-send-day-conversions.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "visual_acceptance": "not_applicable_no_UI_change",
+      "owner_scope_amendments": [
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "Tamam onaylıyorum başlayalım — approved the existing #517 follow-up for product identity before Dataset and controlled writes between providers, tested locally."
+          },
+          "scope": "Connect a shared process-local ready-work FIFO to the Google and scheduled Dataset entry points. Preserve the existing deadline, id/fence, SQL write authority, protected mapping review, and post-close delivery."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "onaylıyorum devam edelim — approved the narrow Google Merchant/feed + verified Shopify parent binding and its local test."
+          },
+          "scope": "Prepare a NOLOGIN Google report-link role and fenced daily report registration; reuse the current Merchant and Shopify candidate flow and explicit reviewers, check existing mapping first, then independently read persisted proof. No live OAuth, role login, database apply, merge, or deploy."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "tamam hatayı düzeltelim — fix the F01 replay failure in the draft migration's role-creation step."
+          },
+          "scope": "Use the existing session-to-owner role ordering in the prepared NOLOGIN migration. Same role and grants, isolated replay and CI only."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "tamam Codex onaylıyorum başlayalım — after F01 passed, owner approved connecting the existing Klaviyo Campaign and Flow reader to the shared Dataset close and Shopify delivery path and locally rehearsing it before merging #517."
+          },
+          "scope": "Reuse current raw collector, scopes, quotas and Shopify click identity binding. Connect Google and Klaviyo to one private close and delivery implementation, synthetic SQL and transport tests, no live provider call, database change, merge or publish."
+        }
+      ]
+    },
+    {
+      "id": "eo07a-shopify-conversions-delivery-authority-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "After the currently revoked delivery permissions were explained, the owner requested 'hangi fonksiyonlara gerek varsa hepsini ekle' for the proposed local migration and tests."
+      },
+      "rationale": "Prepare a separate NOLOGIN Shopify Conversions delivery role. It can read a verified closed Google or Klaviyo publication, store and read its snapshots, claim an event and record its receipt. No provider OAuth changes, live migration, credential provisioning, send, deploy or merge are authorized.",
+      "changed_paths": [
+        "app/lib/reporting/shopify-conversions-delivery.server.js",
+        "app/lib/reporting/shopify-initial-report-dispatch.server.js",
+        "app/lib/reporting/shopify-report-snapshot-repository.server.js",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql",
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "tests/shopify-google-conversions-delivery.test.js"
+      ],
+      "tests": [
+        "tests/shopify-google-conversions-delivery.test.js",
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "tools/check-migration-lineage.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "merge": false,
+        "deploy": false
+      }
+    },
+    {
       "id": "eo07a-provider-proof-coverage-2026-12-16",
       "date": "2026-12-16",
       "owner_approval": {
@@ -6197,6 +6432,15 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "docs/EXECUTION_PLAN.md"
+      ],
+      "owner_scope_amendments": [
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-16 Fırat istedi: AGENTS.md ve anayasadaki mevcut sağlayıcı testi maddesine nizami akış, gözlemlenen kod davranışı, manipülasyon yasağı ve formül engelinde derhal durup bildirme kurallarını ekle."
+          },
+          "scope": "Governing documentation and guard revision record only."
+        }
       ]
     }
   ],

@@ -13,7 +13,7 @@ import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-pr
 import {GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../app/lib/providers/google-reporting.server.js";
 import {bindGoogleDailyProductMappings} from "../app/lib/database/google-daily-product-mapping.server.js";
 import {verifiedMappingFixture} from "./fixtures/verified-mapping-fixture.js";
-import {REGISTER_GOOGLE_REPORT_PRODUCT_SQL,registerReviewedGoogleReportProduct} from "../app/lib/database/google-report-product-registration.server.js";
+import {REGISTER_GOOGLE_REPORT_PRODUCT_SQL,REGISTER_GOOGLE_REFRESH_PRODUCT_SQL,LOOKUP_GOOGLE_REFRESH_MAPPING_SQL,registerReviewedGoogleReportProduct} from "../app/lib/database/google-report-product-registration.server.js";
 import {randomUUID} from "node:crypto";
 
 test("Google report link registration requires authenticated report evidence and an exact approval", async () => {
@@ -195,5 +195,63 @@ for(const mode of ["success","lost_publish","bad_readback","lost_finish"]){
   assert.equal(f.queries.filter(s=>s===FINISH).length,["success","lost_finish"].includes(mode)?1:0);
   assert.equal(captures,["success","lost_finish"].includes(mode)?1:0);
   assert.equal(rollbacks,mode==="lost_publish"?1:0);
+ });
+}
+
+
+for (const mode of ["existing", "new", "denied", "lost_read"]) {
+ test("Google refresh report link uses exact reviewed product evidence: "+mode, async () => {
+  const base=verifiedMappingFixture("google_ads");
+  const fixture=await datasetSourceBindingFixture("google_ads",{
+   owner:base.owner,cipher:base.cipher,shopifyMapping:true,googleDailyReport:true,
+  });
+  const source=await readStoredDatasetSources(fixture);
+  const page=source.datasets.find(d=>d.dataset==="product_performance").pages.find(p=>p.family==="pmax_cart_data_product_sales_daily");
+  const snapshot=base.snapshot(), identity=JSON.parse(snapshot.mapping.identityKey), decisionId=randomUUID();
+  const target={identity,role:"sold",replacesMappingId:null,pageId:page.ref.page_id};
+  const trace=[];
+  let stored=mode==="existing";
+  const get=() => {
+   Object.assign(snapshot.mapping,{state:"verified",productId:"gid://shopify/Product/123",variantId:"gid://shopify/ProductVariant/456"});
+   return snapshot;
+  };
+  const database={async query(sql,args) {
+   assert.deepEqual(JSON.parse(args[0]),source.owner);
+   if (sql===LOOKUP_GOOGLE_REFRESH_MAPPING_SQL) {
+    trace.push("lookup");
+    if (mode==="lost_read") throw Error("synthetic transport failure");
+    return {rows:[{result:stored?get():{status:"not_verified"}}]};
+   }
+   assert.equal(sql,REGISTER_GOOGLE_REFRESH_PRODUCT_SQL);
+   trace.push("register");
+   const body=JSON.parse(args[1]), context=JSON.parse(args[2]);
+   assert.equal(body.productId,"gid://shopify/Product/123");
+   assert.equal(body.sourceDigest,page.ref.payload_hash);
+   assert.equal(context.sourceContext.job_id,source.scope.jobId);
+   assert.equal(context.sourceContext.fence,source.scope.fence);
+   return {rows:[{result:{status:"registered",mappingId:"1",businessDate:source.scope.window.from,role:"sold",decisionId}}]};
+  }};
+  const operation=registerReviewedGoogleReportProduct({database,source,target,refreshClaim:true,
+   cipher:base.cipher,deadlineAt:Date.now()+60_000,
+   async prepareVerifiedMapping(input){
+    trace.push("verify");
+    assert.deepEqual(input.identity,identity);
+    assert.deepEqual(input.owner,source.owner);
+    if(mode==="denied")return {status:"stopped"};
+    stored=true;
+    return {status:"verified"};
+   },
+   reviewAuthority({proposalHash,expiresAt}){
+    trace.push("approve");
+    return {status:"approved",decisionId,proposalHash,validUntil:expiresAt};
+   },
+  });
+  if(mode==="denied"||mode==="lost_read"){
+   await assert.rejects(operation, mode==="denied"?/MAPPING_NOT_VERIFIED/:/READ_FAILED/);
+   assert.deepEqual(trace,mode==="denied"?["lookup","verify"]:["lookup"]);
+  } else {
+   assert.equal((await operation).status,"registered");
+   assert.deepEqual(trace,mode==="existing"?["lookup","approve","register"]:["lookup","verify","lookup","approve","register"]);
+  }
  });
 }

@@ -1396,6 +1396,46 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261216130800",
+      "name": "eo07a_google_pmax_click_asset_group",
+      "file": "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql",
+      "created_with": "supabase@2.121.0 migration new eo07a_google_pmax_click_asset_group",
+      "repository_sql_sha256": "07e9e7778de8c463941af652d99e193cf25affe23efbe98e53e04ca6d2e7cc4b",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261216142154",
+      "name": "eo07a_google_search_sold_product_channel",
+      "file": "supabase/migrations/20261216142154_eo07a_google_search_sold_product_channel.sql",
+      "created_with": "supabase@2.121.0 migration new eo07a_google_search_sold_product_channel",
+      "repository_sql_sha256": "22ee6de544ffaec6f95ececb91466c26b07660d7f12d51428f8c4e42270b1d49",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261216173000",
+      "name": "eo07a_google_refresh_product_links",
+      "file": "supabase/migrations/20261216173000_eo07a_google_refresh_product_links.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "7ef359b43b81672d4e7155a6f76aa1111abb7fb3e03821d35d9799c8538b06b1",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261216210000",
+      "name": "eo07a_shopify_conversions_delivery_authority",
+      "file": "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "df53a6738de744c970dd7d027d470a4799f3ded0480174c9a2220265eed6dfae",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

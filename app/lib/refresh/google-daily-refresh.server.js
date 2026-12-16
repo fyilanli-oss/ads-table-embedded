@@ -2,13 +2,14 @@ import {createScheduledDatasetPostgresClient} from "../database/dataset-postgres
 import {createConfiguredSourceEvidenceCipher} from "../database/source-evidence-config.server.js";
 import {reconcileStoredDatasetSources} from "../database/dataset-reconciliation.server.js";
 import {createGoogleRawCaptureExecution} from "./google-raw-server.server.js";
+import {prepareGoogleDailyProductIdentity} from "./google-daily-product-identity.server.js";
 import {deliverClosedDataset} from "./closed-dataset-delivery.server.js";
 import {datasetWriteQueueReason, enqueueDatasetWrite} from "./dataset-write-queue.server.js";
 
 // Internal single-run composition. The caller owns the separately authorized
 // Shopify delivery adapter and its own deadline. No token is acquired here.
 export function createGoogleDailyRefreshExecution({
-  deliver, datasetPoolFactory, ...capture
+  deliver, datasetPoolFactory, productIdentity, ...capture
 } = {}) {
   if (typeof deliver !== "function") throw new TypeError("GOOGLE_DAILY_DELIVERY_REQUIRED");
   const environment = {...capture.environment}, now = capture.now ?? Date.now;
@@ -17,6 +18,15 @@ export function createGoogleDailyRefreshExecution({
   const raw = createGoogleRawCaptureExecution({
     ...capture, environment, collectCatalogUsage: true,
     async dailyDatasetHandoff({owner, batches, claim, window, limits, signal}) {
+      if (productIdentity) {
+        try {
+          await prepareGoogleDailyProductIdentity({
+            owner, batches, claim, window, limits, signal, cipher, now, environment, options: productIdentity,
+          });
+        } catch {
+          return {closed: false, status: "unconfirmed", reason: "google_product_identity_unconfirmed"};
+        }
+      }
       try {
         return await enqueueDatasetWrite({claim, deadlineAt: limits.deadlineAt, signal, now, async write() {
           const database = createScheduledDatasetPostgresClient({

@@ -1295,7 +1295,7 @@
       "app/lib/database/dataset-catalog-evidence.server.js": "b88d41ff6c25d46378dd481fa275af6377290eb2d13f027e6841613de5c00b7c",
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
-      "app/lib/database/dataset-postgres.server.js": "2b5adabb3c0ab3adb2d981d48ed2f50810991ee16181eb31e949f6d7f815d056",
+      "app/lib/database/dataset-postgres.server.js": "b50f783628693380befc8ee945c3083ca785a3d470e01b0339cadc893dd8ba04",
       "app/lib/database/dataset-reconciliation.server.js": "e7541aa091c2f78305903650be29b885fe4d37d440be32ff35ce3b3c8e702cfa",
       "app/lib/database/dataset-retention.server.js": "16ac5cef4b05ba9ee2f1fb8b961fcca04361f5070a308331d8e57c443e265584",
       "app/lib/database/dataset-rpc.server.js": "a2ac3b46dc6e0d11fc8bef53a98e809df17b89f58d61a47b48a681e556a29055",
@@ -1308,7 +1308,7 @@
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
       "app/lib/database/google-dataset-source-store.server.js": "255d13f9e40197a80cc9b8341283e6cc17c1e9e528d25697f6c55e460debacb6",
       "app/lib/database/google-pmax-history.server.js": "d880bab9f8bf60ffec3e8e5e9a4546bb78cfbf1ed43a66611dc2d1994a7aba7c",
-      "app/lib/database/google-report-product-registration.server.js": "920a270a3dd4a4ec159356fa14b7f8c4d5b0c630c6566d1109297b997cad80a9",
+      "app/lib/database/google-report-product-registration.server.js": "001f2f1983e7b640bae5c6292af3f751994e6828b7e33ffbd070dfc57306197f",
       "app/lib/database/google-source-postgres.server.js": "2d52362908c5147fa9f1f58024bc0d4afec2cd98ed7b15a8179f30ea6ab7a03c",
       "app/lib/database/identity-authority-repository.server.js": "a4d157e77dde93c26e2fb28c915f1c5a92fc3ebf11ccc59ca649dca2df032f0c",
       "app/lib/database/klaviyo-dataset-source-store.server.js": "05f2c72c37822ddcf8b91223f43b5e5e875b7b45985cb3a694a1ee5c0516b83c",
@@ -1899,8 +1899,10 @@
       "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql": "11680a6bb5e55e579e8fab1d3599fbe88177d4270d4ed9194667a997f3560a6e",
       "supabase/migrations/20261216142154_eo07a_google_search_sold_product_channel.sql": "2dff593b0118cf0c203c02bacf9d3832638ba337e5f9f5e7f9bf2bd7f0136009",
       "app/lib/refresh/closed-dataset-delivery.server.js": "1044977663920c8ec73b0b46c61a9642c1e642039f78c1ea7fa7c580fde59ded",
-      "app/lib/refresh/google-daily-refresh.server.js": "9ca43033b0fb34c28285fc5aeb70345b769eb4730bf15b326626b4764b4774ee",
-      "app/lib/refresh/dataset-write-queue.server.js": "1adb11f2af5c67a705b5b73dade8f839e6953e0b696fd269e94ddaaa75e55b07"
+      "app/lib/refresh/google-daily-refresh.server.js": "411ae07104e23d99cf7ab74d5e5ff0a30fdd6c539916441f6999dab3f6dc9324",
+      "app/lib/refresh/dataset-write-queue.server.js": "1adb11f2af5c67a705b5b73dade8f839e6953e0b696fd269e94ddaaa75e55b07",
+      "app/lib/refresh/google-daily-product-identity.server.js": "98e9127b46be08aa4daf7b7659c94a9736d4a9804b4eaac8e47314c97c9b2d07",
+      "supabase/migrations/20261216173000_eo07a_google_refresh_product_links.sql": "b9062dce641b55313e75c2d917c5269773f7ce99238726f2af6b3d52f2442566"
     }
   },
   "revisions": [
@@ -7562,13 +7564,17 @@
         "deploy": false
       },
       "changed_paths": [
+        "app/lib/database/dataset-postgres.server.js",
+        "app/lib/database/google-report-product-registration.server.js",
         "app/lib/refresh/closed-dataset-delivery.server.js",
         "app/lib/refresh/dataset-write-queue.server.js",
+        "app/lib/refresh/google-daily-product-identity.server.js",
         "app/lib/refresh/google-daily-refresh.server.js",
         "app/lib/refresh/google-raw-server.server.js",
         "app/lib/refresh/preflight-bridge.server.js",
         "app/lib/refresh/scheduled-queue-check.server.js",
-        "contracts/oauth/oauth-flow-constitution-v1.json"
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261216173000_eo07a_google_refresh_product_links.sql"
       ],
       "tests": [
         "tests/eo-07a-google-daily-refresh.test.js",
@@ -7577,7 +7583,9 @@
         "tests/eo-05a-refresh-preflight-bridge.test.js",
         "tests/eo-05a-refresh-scheduled-queue-check.test.js",
         "tests/shopify-google-conversions-delivery.test.js",
-        "tests/eo-07a-dataset-write-queue.test.js"
+        "tests/eo-07a-dataset-write-queue.test.js",
+        "tests/google-daily-packages.test.js",
+        "tests/shopify-product-identity-verification.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -7593,6 +7601,13 @@
             "source": "Tamam onaylıyorum başlayalım — approved the existing #517 follow-up for product identity before Dataset and controlled writes between providers, tested locally."
           },
           "scope": "Connect a shared process-local ready-work FIFO to the Google and scheduled Dataset entry points. Preserve the existing deadline, id/fence, SQL write authority, protected mapping review, and post-close delivery."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "onaylıyorum devam edelim — approved the narrow Google Merchant/feed + verified Shopify parent binding and its local test."
+          },
+          "scope": "Prepare a NOLOGIN Google report-link role and fenced daily report registration; reuse the current Merchant and Shopify candidate flow and explicit reviewers, check existing mapping first, then independently read persisted proof. No live OAuth, role login, database apply, merge, or deploy."
         }
       ]
     }

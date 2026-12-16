@@ -41,6 +41,16 @@ Bu kayıt tasarım ve kabul planıdır. Uygulama ve canlı doğrulama ayrı onay
 
 [Development provası](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_acceptance_followups_2026_12_02)
 
+### Sağlayıcı provaları ve test kapsamı
+
+16 Aralık 2026 ürün sahibi kararı. En küçük provider testi dahil tüm kapsamı sağlayıcı bazında yaz. Her sağlayıcı için tüm kampanya tiplerini ve alt kırılımlarını, kapsamdaki rapor tiplerini, Product ve Channel seviyelerini ve tüm alanları göster. Rapora özgü olmayan testlerde Conversions kullanılır. Conversions örneğinde Product, Platform, Campaign, Channel ve geçerli diğer boyutlar ile Click, Spend, CPC, Quantity Ordered, Purchase, Sales, Sales After Spend ve ROAS rapor tanımındaki seviyelerinde kontrol edilir. Intent, Contributions ve Comparison testlerinde ilgili mevcut raporun tüm sütunları kullanılır.
+
+Normal akış ilk provadır. Katalogsuz Search gibi Product satırının beklenmediği durumlarda satırın oluşmadığını gözle ve Channel metriklerini doğrula. Rapor kurallarınca geçerli bir alan yokluğunu, sağlayıcıdan beklenen bir değerin eksikliğini ve kontrolü yapılmamış adımı ayrı kaydet. Çelişkili örnekler Fırat istediğinde çalıştırılır.
+
+Her kombinasyonda aynı veriyi sağlayıcı yanıtından ve ham kayıttan Dataset yazımı ve geri okumaya, oradan Shopify gönderim yükü ve gönderim sonucuna, en son Shopify Analizler ekranındaki satır ve toplamlara kadar takip et. Bir test yalnız bir adımı doğrudan çalıştırıyorsa kalan adımların doğrulama durumu kapsam tablosunda görünür. Yerel ve sentetik kanıt ile gerçek sağlayıcı ve Shopify ekran kabulünü ayrı kaydet. İzin gerektiren bir adım henüz çalıştırılamıyorsa açık bırak.
+
+En küçük veri eksikliğinde veya hatasında Fırat’ı tespit anında bilgilendir. Sağlayıcı, kampanya tipi ve alt kırılım, rapor, seviye, alan, ilk hatalı adım ve beklenen/gözlenen değer birlikte bildirilir. Rapor ekranı dahil hangi adımların geçtiği ve hangilerinin açık kaldığı, kapanış ve merge onayı öncesinde gösterilir. [Çalışma kuralları](../AGENTS.md#sağlayıcı-prova-ve-test-kapsamı-16-aralık-2026) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo07a_provider_proof_coverage_2026_12_16)
+
 ### Bağımsız refresh ve Shopify gönderim hattı
 
 EO-07-A açık geliştirme işi. Önce paket içindeki açık konular birlikte gözden geçirilir. Geliştirme kapsamı ayrı onaylanır.

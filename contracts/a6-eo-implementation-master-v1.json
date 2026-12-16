@@ -5440,5 +5440,61 @@
     },
     "prepared": true,
     "native_acceptance": false
+  },
+  "eo07a_provider_proof_coverage_2026_12_16": {
+    "package": "A6-EO-07-A",
+    "decision_date": "2026-12-16",
+    "status": "binding",
+    "applies_to": "Every provider-related test or proof, including focused component and unit tests. Each is tracked against the full applicable provider matrix.",
+    "providers": [
+      "meta",
+      "google_ads",
+      "klaviyo"
+    ],
+    "coverage_axes": [
+      "all provider campaign types",
+      "all campaign subtypes including applicable catalog and non-catalog cases",
+      "all report types in test scope, default Conversions",
+      "Product and Channel",
+      "all dimensions and metrics of each scoped report"
+    ],
+    "report_types": [
+      "Intent",
+      "Conversions",
+      "Contributions",
+      "Comparison"
+    ],
+    "stages": [
+      "provider response",
+      "raw source record",
+      "Dataset write and readback",
+      "Shopify submission payload and outcome",
+      "Shopify Analytics report screen including rows, subtotals and totals"
+    ],
+    "evidence": "Record expected and observed values or absence. Distinguish intentional and verified absence, real zero, missing data and untested scope. Local or synthetic evidence covers only the observed stages. Screen acceptance requires actual Shopify Analytics evidence.",
+    "order": "Run ordinary valid data first. Use contradictory scenarios on explicit owner request.",
+    "immediate_notification": {
+      "recipient": "Fırat",
+      "when": "upon detection of any unexpected omission or discrepancy at any stage",
+      "fields": [
+        "provider",
+        "campaign type and subtype",
+        "report",
+        "level",
+        "field",
+        "first affected stage",
+        "expected value",
+        "observed value"
+      ],
+      "repeat_before": [
+        "closure",
+        "merge approval"
+      ]
+    },
+    "authorization": "Existing live provider, shared database, Shopify submission, release and merge gates apply. Report unverified stages as open.",
+    "references": [
+      "AGENTS.md",
+      "docs/EXECUTION_PLAN.md#sağlayıcı-provaları-ve-test-kapsamı"
+    ]
   }
 }

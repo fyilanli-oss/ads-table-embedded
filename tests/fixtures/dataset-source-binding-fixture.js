@@ -110,11 +110,11 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
          }
        }
        if (family === "pmax_product_group_aggregate_daily") {
-         for (const {group, item, units = "2", value = "12500000"} of googlePmaxDatedGroups ?? []) {
+         for (const {group, item, units = "2", value = "12500000", costMicros} of googlePmaxDatedGroups ?? []) {
            rows.push({customer: {id: owner.accountId}, campaign: {id: "10", shoppingSetting: {merchantId: "99", feedLabel: "US"}},
              assetGroup: {id: group}, assetGroupListingGroupFilter: {id: group, type: "UNIT_INCLUDED", listingSource: "SHOPPING",
                ...(item ? {caseValue: {productItemId: {value: item}}} : {})}, segments: {date: day},
-             metrics: {leadUnitsSold: units, leadRevenueMicros: value}});
+             metrics: {leadUnitsSold: units, leadRevenueMicros: value, costMicros}});
          }
        }
        if (family === "account_identity") rows[0].customer.currencyCode = googleCurrency;

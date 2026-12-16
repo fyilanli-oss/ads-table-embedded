@@ -180,6 +180,50 @@ function datedPmaxSaleLinks(productRows, day) {
   return links;
 }
 
+// Match only the advertised performance row. Sales and conversion actions have
+// their own source grains and cannot inherit this Asset Group.
+function datedPmaxSpendLinks(productRows, day) {
+  const productKey = (campaign, product) => JSON.stringify([campaign, product]);
+  const candidates = new Map(), blockedCampaigns = new Set(), performanceCounts = new Map();
+  for (const {f, family, page} of productRows) {
+    const campaign = get(f, "campaign.id", true);
+    if (family === "pmax_product_daily") {
+      const key = productKey(campaign, get(f, "segments.product_item_id"));
+      performanceCounts.set(key, (performanceCounts.get(key) ?? 0) + 1);
+    }
+    if (family !== "pmax_product_group_aggregate_daily"
+      || !page.payload.selectedFields.includes("asset_group_listing_group_filter.case_value.product_item_id.value")) continue;
+    const type = get(f, "asset_group_listing_group_filter.type", true);
+    if (type === "SUBDIVISION" || type === "UNIT_EXCLUDED") continue;
+    const cost = sourceDecimal(f["metrics.cost_micros"]);
+    if (cost === "0") continue;
+    const product = get(f, "asset_group_listing_group_filter.case_value.product_item_id.value", true);
+    const channelId = get(f, "asset_group.id", true), filterId = get(f, "asset_group_listing_group_filter.id", true);
+    const merchant = get(f, "campaign.shopping_setting.merchant_id", true), feed = get(f, "campaign.shopping_setting.feed_label", true);
+    if (!campaign || !product || !channelId || !/^[1-9][0-9]{0,18}$/.test(channelId) || !filterId || !merchant || !feed
+      || type !== "UNIT_INCLUDED" || f["asset_group_listing_group_filter.listing_source"] !== "SHOPPING"
+      || f["segments.date"] !== day || cost === null) {
+      blockedCampaigns.add(campaign);
+      continue;
+    }
+    const key = productKey(campaign, product);
+    candidates.set(key, candidates.has(key) ? null : {channelId, page, cost, merchant, feed});
+  }
+  const links = new Map();
+  for (const item of productRows) {
+    if (item.family !== "pmax_product_daily") continue;
+    const {f} = item, campaign = get(f, "campaign.id");
+    const key = productKey(campaign, get(f, "segments.product_item_id"));
+    const candidate = candidates.get(key);
+    if (!candidate || blockedCampaigns.has(campaign) || blockedCampaigns.has(null) || performanceCounts.get(key) !== 1
+      || f["segments.date"] !== day || candidate.cost !== sourceDecimal(f["metrics.cost_micros"])
+      || candidate.merchant !== get(f, "segments.product_merchant_id", true)
+      || candidate.feed !== get(f, "segments.product_feed_label", true)) continue;
+    links.set(item, candidate);
+  }
+  return links;
+}
+
 function addGoogleNonCatalogEvidence(account, accountRows, groups, day) {
   const pages = account.pages.filter(page => page.family === GOOGLE_CATALOG_USAGE_FAMILY);
   if (!pages.length || account.receipt.sourceState !== "complete"
@@ -333,6 +377,7 @@ function googleSource(bundle, reviewedPmaxMembership) {
   const pmaxLinks = products.receipt.sourceState === "complete"
     ? reviewedPmaxProductLinks(bundle, account, accountRows, productRows, reviewedPmaxMembership) : new Map();
   const datedLinks = [account, products].every(completeDataset) ? datedPmaxSaleLinks(productRows, day) : new Map();
+  const spendLinks = [account, products].every(completeDataset) ? datedPmaxSpendLinks(productRows, day) : new Map();
   for (const item of productRows) {
     const performance = ["shopping_product_daily", "pmax_product_daily"].includes(item.family);
     const sale = ["shopping_cart_data_product_sales_daily", "search_cart_data_product_sales_daily", "pmax_cart_data_product_sales_daily"].includes(item.family);
@@ -354,6 +399,11 @@ function googleSource(bundle, reviewedPmaxMembership) {
     // not necessarily the first receipt of the assembled product dataset.
     r.source_batch_id=item.page.ref.batch_id;
     if (account.receipt.sourceState === "partial") r.source_completeness = "partial";
+    const spendLink = spendLinks.get(item);
+    if (!pmaxLink && spendLink && r.source_completeness === "complete") {
+      r.provenance.pmax_spend_asset_group = {channelId: spendLink.channelId, sourcePageId: spendLink.page.ref.page_id};
+      r.provenance.sources = refs([...sourcePages, spendLink.page]);
+    }
     Object.assign(r, {root_entity_type: "campaign", root_entity_id: native.campaign_id, root_entity_name: get(f, "campaign.name", true),
       campaign_type: get(f, "campaign.advertising_channel_type"), product_context: {merchant_id: native.merchant_id, feed_label: native.feed_label, language: native.language},
       source_identity: {kind: "daily", namespace: performance ? "product_performance" : "product_sales", native}});

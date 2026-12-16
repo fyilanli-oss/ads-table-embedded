@@ -1302,7 +1302,7 @@
       "app/lib/database/dataset-source-binding.server.js": "039c4387a49cf9e7571dbff1b3a970710392b13b0b30a3ac5c09bcbd932ef5a4",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "f95c68dc9495fc151bd9c2c7749a6afe4ccbbf053a8fc9566ec2ca5f66907747",
+      "app/lib/database/dataset-storage.server.js": "6f44d39310e09d8bd768fc85ea486e41025e58bc302098c27bf6ec7ce049565a",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
@@ -1450,7 +1450,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "6a35c6c780bcfb45cabd59e18e8ac8602b1e4a8afbcfcd75f8be30da4da494f9",
+      "app/lib/providers/stored-dataset-projection.server.js": "f2ae1f492af38008310be255fa2abc571929b8b8e732c7fee968995c131b27c3",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "ca0f34d3ff76c527f5c249368d4e78c4bf1fa5a6cde42a62ff2e6a73fadd1b6c",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -1893,7 +1893,8 @@
       "app/lib/database/klaviyo-click-product-binding.server.js": "49113d386d2b73abb0b8b8a2773188cbe29b950d18d17efbb8b6fabe0ce4c546",
       "supabase/migrations/20261214182832_eo07a_klaviyo_click_product_binding.sql": "8c6f91dfb57f3aa964d59e35190d15d32ee4bd37e0c495a5ba5a89e232a60e65",
       "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql": "2a39c25464ebafb71ae15115752da986e608ac5aa40683f06c6a6c8afd5e22ae",
-      "supabase/migrations/20261215074929_eo07a_google_search_catalog_conversions.sql": "5bb9ac84823f406e09bdc707df9854560303a3b831d0330ede2b9a955418acd2"
+      "supabase/migrations/20261215074929_eo07a_google_search_catalog_conversions.sql": "5bb9ac84823f406e09bdc707df9854560303a3b831d0330ede2b9a955418acd2",
+      "supabase/migrations/20261216073602_eo07a_google_pmax_spend_asset_group.sql": "aa69a3a402c295186cc265c69d0314292af0df4d4bb1cff6624cd14c02072235"
     }
   },
   "revisions": [
@@ -7402,6 +7403,44 @@
       ],
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "eo07a-google-pmax-spend-asset-group-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Owner chat on 16 December 2026 explicitly approved linking PMax Spend evidence from authenticated raw data to Dataset, then approved the local migration, Conversions SQL read, and isolated PostgreSQL rehearsal."
+      },
+      "rationale": "Use the existing same-day explicit listing filter only when its positive native Spend exactly agrees with the single advertised product performance row. Preserve unassigned Spend and independent Purchase and Click scope.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Scheduled Dataset handoff and Product/Channel projection for exact Spend, zero, mismatch, duplicate, broad filters, and absent values.",
+        "Isolated PostgreSQL replay of the prepared migration, Dataset write, work completion, and scoped Conversions SQL read."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "native_desktop_mobile_owner_review",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-16",
+      "official_sources": [
+        "https://developers.google.com/google-ads/api/fields/v25/asset_group_product_group_view",
+        "https://developers.google.com/google-ads/api/performance-max/retail-reporting"
+      ],
+      "changed_paths": [
+        "app/lib/database/dataset-storage.server.js",
+        "app/lib/providers/stored-dataset-projection.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261216073602_eo07a_google_pmax_spend_asset_group.sql"
       ]
     }
   ],

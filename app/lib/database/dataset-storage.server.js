@@ -132,8 +132,9 @@ function validateRow(owner, table, row) {
   const reportingProof = Object.hasOwn(row.provenance ?? {}, "reporting_currency"), fxProof = Object.hasOwn(row.provenance ?? {}, "fx_policy");
   if (reportingProof !== fxProof) fail("FX_PROOF_REQUIRED");
   const catalogProof = Object.hasOwn(row.provenance ?? {}, "catalog_evidence");
+  const spendProof = Object.hasOwn(row.provenance ?? {}, "pmax_spend_asset_group");
   exact(row.provenance, ["projection_version", "sources", ...(Object.hasOwn(row.provenance ?? {}, "source_context") ? ["source_context"] : []),
-    ...(reportingProof ? ["reporting_currency", "fx_policy"] : []), ...(catalogProof ? ["catalog_evidence"] : [])]);
+    ...(reportingProof ? ["reporting_currency", "fx_policy"] : []), ...(catalogProof ? ["catalog_evidence"] : []), ...(spendProof ? ["pmax_spend_asset_group"] : [])]);
   if (reportingProof) {
     const c = row.provenance.reporting_currency, p = row.provenance.fx_policy;
     exact(c, ["version", "workspaceId", "installationId", "generation", "currency", "currencyVersion", "selectionOperationId", "source"]);
@@ -156,6 +157,15 @@ function validateRow(owner, table, row) {
     if (!id(ref.batch_id) || !id(ref.page_id) || !uuid.test(ref.commit_id) || !hash.test(ref.request_digest) || !hash.test(ref.payload_hash)) fail("PROVENANCE_INVALID");
   }
   if (!row.provenance.sources.some(r => r.batch_id === row.source_batch_id)) fail("PRIMARY_SOURCE_REQUIRED");
+  if (spendProof) {
+    const proof = row.provenance.pmax_spend_asset_group;
+    exact(proof, ["channelId", "sourcePageId"]);
+    if (owner.provider !== "google_ads" || table !== "cpd_product_performance_facts"
+      || row.campaign_type !== "PERFORMANCE_MAX" || row.channel_resolution !== "unresolved"
+      || row.source_identity?.kind !== "daily" || row.source_completeness !== "complete"
+      || row.spend_value === null || row.spend_value === "0" || !id(proof.channelId) || !id(proof.sourcePageId)
+      || !row.provenance.sources.some(ref => ref.page_id === proof.sourcePageId)) fail("PMAX_SPEND_ASSET_GROUP_INVALID");
+  }
   if (catalogProof) {
     const proof = row.provenance.catalog_evidence;
     exact(proof, ["basis", "businessDate", "usesProductCatalog", "sourcePageId"]);

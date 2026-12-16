@@ -3,6 +3,7 @@ import {resolveReadOnlyShopifyRouteAuthority} from "../shopify/shopify-route-aut
 import {resolveComparisonCalendar} from "./compare-calendar.server.js";
 
 import {projectChannelIntent, projectGoogleIntent} from "./channel-intent.server.js";
+import {projectShopifyIntentDraft} from "./shopify-intent-draft.server.js";
 import {projectMetaChannelIntent, readMetaProductIntent} from "./meta-product-intent.server.js";
 import {summarizeConversions} from "./conversion-metrics.server.js";
 import {projectGoogleConversionFacts} from "./google-product-conversions.server.js";
@@ -33,7 +34,11 @@ function combinedFacts(data) {
   const dataReadiness = Object.hasOwn(data, "klaviyo")
     ? {klaviyo: {status: "pending_live_data", label: "Gerçek veri kabulü bekliyor"}}
     : {};
-  return {providers, dataReadiness, channelIntent, googleProductIntent: googleIntent.product, ...summarizeConversions(product, channel)};
+  const shopifyIntentDraft = Object.hasOwn(data, "klaviyo") ? projectShopifyIntentDraft({
+    googleIntent, klaviyoChannelIntent: channelIntent.klaviyo, klaviyoProducts: product.filter(row => row.platform === "klaviyo"),
+  }) : undefined;
+  return {providers, dataReadiness, channelIntent, googleProductIntent: googleIntent.product, shopifyIntentDraft,
+    ...summarizeConversions(product, channel)};
 }
 
 function json(body, status = 200, headers = {}) {

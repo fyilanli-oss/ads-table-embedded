@@ -78,6 +78,10 @@ test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopif
   const report = await response.json();
   assert.equal(reads.length, 2);
   assert.deepEqual(Object.keys(report.providers).sort(), ["google_ads", "klaviyo", "meta"]);
+  assert.deepEqual(report.shopifyIntentDraft.product.map(row => [row.platform,row.productId,row.addToCart,row.checkout,row.purchase]),
+    [["google_ads","lotus","2.5","1","0"]]);
+  assert.deepEqual(report.shopifyIntentDraft.channel.map(row => [row.platform,row.productId,row.addToCart,row.checkout,row.purchase]),
+    [["google_ads","lotus","2.5","1","0"],["klaviyo",null,"4","2","1"]]);
   const draft = projectShopifyConversionsDraft(report);
   assert.equal(draft.unmatchedChannelIntent, undefined);
   assert.equal(draft.unmatchedProductIntent, undefined);

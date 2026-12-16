@@ -87,7 +87,9 @@ export function projectGoogleIntent(facts) {
     const key = JSON.stringify(identity);
     if (fact.source_completeness === "complete" && catalogUsage === "catalog") productCatalogProof.add(key);
     const observed = products.has(key) ? {addToCart: null, checkout: null, purchase: null} : counts;
-    products.set(key, {...identity, ...observed, campaign: fact.root_entity_name});
+    products.set(key, {...identity, ...observed, campaign: fact.root_entity_name,
+      ...(identity.channelId != null && fact.channel_name != null ? {channelLabel: fact.channel_name} : {}),
+    });
   }
 
   const rows = [...products.values()].map(googleIntentOutput);
@@ -103,6 +105,7 @@ export function projectGoogleIntent(facts) {
       metric, unresolved.has(catalogScopeKey(row)) ? null : row[metric],
     ]));
     addReportRow(groups, identity, row.campaign, counts);
+    if (row.channelLabel != null) groups.get(JSON.stringify(identity)).channelLabel ??= row.channelLabel;
   }
   const channels = [...groups.values()].map(googleIntentOutput);
   const search = nativeChannel.rows.filter(row => row.campaignType === "SEARCH");

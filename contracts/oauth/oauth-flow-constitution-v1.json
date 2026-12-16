@@ -1302,7 +1302,7 @@
       "app/lib/database/dataset-source-binding.server.js": "039c4387a49cf9e7571dbff1b3a970710392b13b0b30a3ac5c09bcbd932ef5a4",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "15cfef777ec8f5bd8beae2c55387d49746fdf450bd6eaa6f9886319899be4bce",
+      "app/lib/database/dataset-storage.server.js": "fbb0a4458f8ecc5caf7b0c3176427bea1f782576a1328c769bad67448825c647",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
@@ -1314,7 +1314,7 @@
       "app/lib/database/klaviyo-dataset-source-store.server.js": "05f2c72c37822ddcf8b91223f43b5e5e875b7b45985cb3a694a1ee5c0516b83c",
       "app/lib/database/klaviyo-raw-coordinator-postgres.server.js": "e16cbf3c5d0570706d60577f5d1c39683b4e83a7229b5bff5d7af925f8362344",
       "app/lib/database/klaviyo-setup-repository.server.js": "91886512d89d098ff42030805f81b38c4875e37ddc2786940b699df3703da546",
-      "app/lib/database/klaviyo-source-postgres.server.js": "2da2c0bb7393d2964c8ce18e6dfed5232d03b6c0da0bbd767d3ece0221aa4705",
+      "app/lib/database/klaviyo-source-postgres.server.js": "7a417dd6dd43c523aa1f7f1a75595dd1cecf4b5bd6dd781ed0aba0a44e245b46",
       "app/lib/database/klaviyo-spend-repository.server.js": "6a672b2cc8604bae1e89dff2821b90124bde366e6c405453d26abf58fe620bff",
       "app/lib/database/maturity-store.server.js": "2546b703d43fc48eb3f83038aed4d09699fbbff6c6a9d0a6d57d3d18c9e3cad5",
       "app/lib/database/meta-account-selection-repository.server.js": "4139b9a5fd828f1a47b306e79fed67700c6d487257a61ac9e49db80736785100",
@@ -1415,7 +1415,7 @@
       "app/lib/providers/klaviyo-reporting-authority.server.js": "51a48a24252a64b658f179a463434a8051a6828f1f9122c6d397970cb23a12d9",
       "app/lib/providers/klaviyo-reporting.server.d.ts": "176dc0c5418cfb2f0d9619a8ca6e860837626018a0205d34a138b53bdea6d5bb",
       "app/lib/providers/klaviyo-reporting.server.js": "7e42ecbfe1ad68246778994096100b3f953ec9621a85ea32fb872c2da50b699b",
-      "app/lib/providers/klaviyo-source-capture.server.js": "d8a8267374df2b3d2c08aa9132fd583f8adaf81ab259bdb8b56964a6c37fbbcd",
+      "app/lib/providers/klaviyo-source-capture.server.js": "595217c8d3698ee626160fedef0f38a2cb3c5b0761fd091247392478b5f7f38c",
       "app/lib/providers/klaviyo-source-write.server.js": "ba1747bc388bd145da209ec062c5b01da3ccd13408915fd10e68aa2859641681",
       "app/lib/providers/meta-adset-catalog-reference.server.js": "13faeb8db23586444b6d10949f9f30b5faf1dd29264d972c24d6760ca308ae2c",
       "app/lib/providers/meta-catalog-configuration.server.js": "1d8e9194676050969777e60b347280de37fb3270592256118ec5afb9cea5d5a5",
@@ -1451,7 +1451,7 @@
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
       "app/lib/providers/stored-dataset-projection.server.js": "0ff8d6f63fb9b52ff98f156ca25962e4c5c8b08f94ad3832fe50951a3c02ccfa",
-      "app/lib/providers/stored-klaviyo-dataset.server.js": "ca0f34d3ff76c527f5c249368d4e78c4bf1fa5a6cde42a62ff2e6a73fadd1b6c",
+      "app/lib/providers/stored-klaviyo-dataset.server.js": "95c086c2243c2e9c495b91be83a25005e09cdb8931f28e0c7c913739e561ebb3",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
@@ -1483,9 +1483,9 @@
       "app/lib/refresh/integrated-prewrite-review.server.js": "f528e47829307d3db235a3395f1cce8d72cba92ce507d7ab6d62fa94388a14f0",
       "app/lib/refresh/klaviyo-background-owner.server.js": "d6965d0331b0904aff7161b273db6ee4d1d956ddc56ae36300942b718e543756",
       "app/lib/refresh/klaviyo-private-request.server.js": "34240888886b864f79f862e5260ef3dc2dadfe2eb1207653dcf372162e39aedb",
-      "app/lib/refresh/klaviyo-raw-collection.server.js": "016b81ea19ed9e475178f07c2226aca53797768880c7b9b5abec990213169601",
+      "app/lib/refresh/klaviyo-raw-collection.server.js": "4519eb3556eacd5e44a501a95acb3ee627ca7fbeb85829aac24b4927b42e0c27",
       "app/lib/refresh/klaviyo-raw-dataset-plan.server.js": "d0336c61f9b2512a3a4db2f98b36e92141ea4e98bc07d35c659f077cd77f9012",
-      "app/lib/refresh/klaviyo-raw-datasets.server.js": "bbe8349bd814dbdaafd680a5662400c2ae6c42a2aae41889e675d1041858efc4",
+      "app/lib/refresh/klaviyo-raw-datasets.server.js": "6b781455206a4c10208bbe47b6ca1eda43d9e283b6dda7efb5755577f17ae623",
       "app/lib/refresh/klaviyo-raw-eligibility.server.js": "8514e9c26dbc4e6872d14e820c8e0d7d5084b20884438774448cabed130a1f56",
       "app/lib/refresh/klaviyo-raw-request.server.d.ts": "12e920d2c5403b280caa7ae3629d72409a48ea14ab6fb6137efc93f182fe1c98",
       "app/lib/refresh/klaviyo-raw-request.server.js": "c7f64c95300428a8dbaad35d9fe7bc787e5be26310d19b249d5a70a577447db3",
@@ -1905,7 +1905,9 @@
       "supabase/migrations/20261216173000_eo07a_google_refresh_product_links.sql": "7a2757c17061ecc0028e1836968468da09cdfd4a379e6373d737c3a2694a6430",
       "app/lib/refresh/daily-refresh.server.js": "921f588c53e028f8a7e733bf78097967e1c404119e97e0b0bbcf2e7bfe9b824c",
       "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
-      "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e"
+      "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e",
+      "app/lib/providers/klaviyo-intent-events.server.js": "87bcf4f18d40615f4d6da71a2896e6461fa9ebfbe92f37e439ec9e201e860bd7",
+      "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "8a68b59bfbe799a9700e631222e417ef5d5213f5d6821cacc3efc487b5a526ea"
     }
   },
   "revisions": [
@@ -7665,6 +7667,46 @@
         "merge": false,
         "deploy": false
       }
+    },
+    {
+      "id": "eo07a-klaviyo-product-intent-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "onaylıyorum Codex başlayalım — read available missing Google and Klaviyo Intent fields, then connect source-proven counters locally, without Shopify sending."
+      },
+      "rationale": "Use the already scoped Klaviyo Events API to select Shopify Product IDs and exact Campaign or Flow message attribution, aggregate Viewed Product, Added to Cart and Checkout Started by event day, and persist only the bounded aggregates within the existing verified daily capture. Preserve Google missing Product Views and Klaviyo send-day Channel totals. No change to OAuth scopes or live mutation.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "merge": false,
+        "deploy": false
+      },
+      "changed_paths": [
+        "app/lib/database/dataset-storage.server.js",
+        "app/lib/database/klaviyo-source-postgres.server.js",
+        "app/lib/providers/klaviyo-intent-events.server.js",
+        "app/lib/providers/klaviyo-source-capture.server.js",
+        "app/lib/providers/stored-klaviyo-dataset.server.js",
+        "app/lib/refresh/klaviyo-raw-collection.server.js",
+        "app/lib/refresh/klaviyo-raw-datasets.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql"
+      ],
+      "tests": [
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "tests/klaviyo-raw-datasets-permission.test.js",
+        "tests/eo-07a-shopify-intent-draft.test.js",
+        "tests/eo-07a-channel-intent.test.js",
+        "tests/eo-07a-google-daily-refresh.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ]
     }
   ],
   "coverage": {

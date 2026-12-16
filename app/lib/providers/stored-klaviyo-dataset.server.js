@@ -4,6 +4,7 @@ import {baseStoredFact, setStoredMetric, validateStoredProjectionScope, finalize
 import {sourceText, sourceDecimal} from "../database/dataset-source-values.server.js";
 import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
 import {KLAVIYO_LINK_CLICK_FAMILY, KLAVIYO_CLICK_EXTENSION, KLAVIYO_CLICK_BATCH_SIZE, validKlaviyoClickRecord} from "./klaviyo-click-source.server.js";
+import {klaviyoProductIntentFamily, klaviyoProductIntentExtension, klaviyoProductIntentMetrics, validKlaviyoProductIntentRow} from "./klaviyo-intent-events.server.js";
 
 const fail = code => {throw Error("DATASET_PROJECTION_" + code);};
 const pdSources = {"Placed Order": {impression: "delivered", ad_click: "clicks", purchase: "conversions", purchase_value: "conversion_value"},
@@ -64,6 +65,29 @@ function addStoredClickRows(bundle, dataset, metrics, rows) {
   }
 }
 
+function appendProductIntentRows(bundle, dataset, metrics, rows) {
+  const found = new Set();
+  for (const page of dataset.pages.filter(page => page.family === klaviyoProductIntentFamily)) {
+    const payload = page.payload, metric = metrics.get(payload.metricId);
+    if (!Object.hasOwn(klaviyoProductIntentMetrics, payload.metric) || found.has(payload.metric)
+      || metric?.attributes?.name !== payload.metric || metric.attributes.integration?.name !== "Shopify"
+      || payload.businessDate !== bundle.scope.window.from || payload.timeZone !== dataset.source.timezone
+      || payload.dateBasis !== "event_date" || !Array.isArray(payload.records)
+      || !payload.records.every(validKlaviyoProductIntentRow)) fail("KLAVIYO_PRODUCT_INTENT_INVALID");
+    found.add(payload.metric);
+    const metricKey = klaviyoProductIntentMetrics[payload.metric];
+    for (let offset = 0; offset < payload.records.length; offset += KLAVIYO_CLICK_BATCH_SIZE) {
+      const row = baseStoredFact(bundle, dataset, "pd_facts", [page]);
+      const entity_id = metricKey + ":" + String(offset / KLAVIYO_CLICK_BATCH_SIZE);
+      Object.assign(row, {entity_type: klaviyoProductIntentFamily, entity_id, extension_schema_version: klaviyoProductIntentExtension,
+        source_identity: {kind: "daily", namespace: "entity_performance", native: {entity_type: klaviyoProductIntentFamily, entity_id}},
+        metric_extensions: {metric: metricKey, rows: payload.records.slice(offset, offset + KLAVIYO_CLICK_BATCH_SIZE)},
+        reporting_scope: {...row.reporting_scope, conversion_scope: "klaviyo_product_intent"}});
+      rows.push({table: "pd_facts", row});
+    }
+  }
+}
+
 export function projectStoredKlaviyoDataset(bundle) {
   validateStoredProjectionScope(bundle); if (bundle.owner.provider !== "klaviyo") fail("PROVIDER_MISMATCH");
   const config = bundle.datasets.find(d => d.dataset === "configuration"), pd = bundle.datasets.find(d => d.dataset === "account_performance"), sales = bundle.datasets.find(d => d.dataset === "product_performance");
@@ -92,7 +116,7 @@ export function projectStoredKlaviyoDataset(bundle) {
   const reportMetrics = Object.keys(pdSources).filter(name =>
     coverage.some(entry => entry.family === "campaign:" + name || entry.family === "flow:" + name));
   for (const page of pd.pages) {
-    if (["klaviyo_account", "klaviyo_metrics", KLAVIYO_LINK_CLICK_FAMILY].includes(page.family)) continue;
+    if (["klaviyo_account", "klaviyo_metrics", KLAVIYO_LINK_CLICK_FAMILY, klaviyoProductIntentFamily].includes(page.family)) continue;
     const kind = page.family === "klaviyo_campaign_report" ? "campaign" : page.family === "klaviyo_flow_report" ? "flow" : null;
     if (!kind) fail("FAMILY_INVALID");
     const attrs = page.payload.request?.body?.data?.attributes, name = named.get(attrs?.conversion_metric_id);
@@ -174,5 +198,6 @@ export function projectStoredKlaviyoDataset(bundle) {
     annotateProductPurchases(purchases);
   }
   addStoredClickRows(bundle, pd, metricMap, rows);
+  appendProductIntentRows(bundle, pd, metricMap, rows);
   return finalizeStoredProjection(bundle, {rows, holds, auxiliary: ["klaviyo_account", "klaviyo_metrics"], estimatedSpendAllocated: false});
 }

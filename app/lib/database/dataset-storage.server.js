@@ -4,6 +4,7 @@ import {resolveReportWritePolicy} from "./report-retention-policy.server.js";
 import {readMetaIntentShopifyProduct} from "./meta-intent-product-binding.server.js";
 import {validStoredDatasetCatalogEvidence} from "./dataset-catalog-evidence.server.js";
 import {DATASET_FX_POLICY, datasetFxPublicationDate} from "./dataset-fx-policy.server.js";
+import {klaviyoProductIntentFamily, klaviyoProductIntentExtension, klaviyoProductIntentMetrics, validKlaviyoProductIntentRow} from "../providers/klaviyo-intent-events.server.js";
 import {KLAVIYO_LINK_CLICK_FAMILY, KLAVIYO_CLICK_EXTENSION, KLAVIYO_CLICK_BATCH_SIZE, validKlaviyoClickRecord} from "../providers/klaviyo-click-source.server.js";
 
 // Private storage boundary, deliberately not a provider projector or report
@@ -127,6 +128,13 @@ function validateRow(owner, table, row) {
       || keys.sort().join() !== "coverage,rows" || !["complete", "partial"].includes(extensions.coverage)
       || !Array.isArray(extensions.rows) || extensions.rows.length > KLAVIYO_CLICK_BATCH_SIZE
       || extensions.rows.some(record => !validKlaviyoClickRecord(record, row.business_date, {allowProductId: row.source_completeness === "complete" && extensions.coverage === "complete"}))
+      || metrics[table].some(metric => row[metric] !== null)) fail("EXTENSION_UNREGISTERED");
+  } else if (row.extension_schema_version === klaviyoProductIntentExtension) {
+    if (owner.provider !== "klaviyo" || table !== "pd_facts" || row.entity_type !== klaviyoProductIntentFamily
+      || row.source_identity?.kind !== "daily" || row.reporting_scope?.conversion_scope !== "klaviyo_product_intent"
+      || keys.sort().join() !== "metric,rows" || !Object.values(klaviyoProductIntentMetrics).includes(extensions.metric)
+      || !Array.isArray(extensions.rows) || extensions.rows.length < 1 || extensions.rows.length > KLAVIYO_CLICK_BATCH_SIZE
+      || !extensions.rows.every(validKlaviyoProductIntentRow)
       || metrics[table].some(metric => row[metric] !== null)) fail("EXTENSION_UNREGISTERED");
   } else if (row.extension_schema_version !== DATASET_EXTENSION_VERSION || keys.length) fail("EXTENSION_UNREGISTERED");
   const reportingProof = Object.hasOwn(row.provenance ?? {}, "reporting_currency"), fxProof = Object.hasOwn(row.provenance ?? {}, "fx_policy");

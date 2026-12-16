@@ -4,11 +4,14 @@ import {klaviyoRawDatasetsFixture} from "./fixtures/klaviyo-raw-datasets-fixture
 import {createKlaviyoDailyRefreshExecution} from "../app/lib/refresh/klaviyo-daily-refresh.server.js";
 import {createKlaviyoConversionsReportDelivery} from "../app/lib/reporting/shopify-conversions-delivery.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-evidence-config.server.js";
+import {projectShopifyIntentDraft} from "../app/lib/reporting/shopify-intent-draft.server.js";
+import {projectChannelIntent,projectGoogleIntent} from "../app/lib/reporting/channel-intent.server.js";
+import {projectOtherConversionFacts} from "../app/lib/reporting/meta-klaviyo-conversions.server.js";
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 
-function fixture() {
-  const x = klaviyoRawDatasetsFixture({linkClicksReady: true});
+function fixture({productIntentReady = false} = {}) {
+  const x = klaviyoRawDatasetsFixture({linkClicksReady: true, productIntentReady});
   const day = x.plan.target.window.from;
   const previous = new Date(Date.parse(day + "T00:00:00Z") - 86400000).toISOString().slice(0, 10);
   x.f.source.eligibleFromMs = Date.parse(previous + "T00:00:00Z");
@@ -34,6 +37,11 @@ function fixture() {
         name: "Clicked Email", integration: {name: "Klaviyo"},
       }}], links: {next: null}});
     }
+    const intentMetrics = [["view", "Viewed Product"], ["add", "Added to Cart"], ["finish", "Checkout Started"]];
+    if (productIntentReady && u.pathname === "/api/metrics") {
+      return Response.json({data: [...intentMetrics, ["metric2","Placed Order"], ["metric3","Ordered Product"]].map(([id,name]) =>
+        ({type:"metric",id,attributes:{name,integration:{name:"Shopify"}}})), links:{next:null}});
+    }
     if (u.pathname.includes("values-reports")) {
       const row = campaigns.find(({kind}) => u.pathname.includes(kind));
       const {kind, name, spend, sales} = row;
@@ -54,6 +62,24 @@ function fixture() {
       }, relationships: {metric: {data: {type: "metric", id: "clicked"}}}});
       return Response.json({data: second ? [click("flow", day), click("prior", previous)] : [click("campaign", day)],
         links: {next: second ? null : "https://a.klaviyo.com/api/events?page%5Bcursor%5D=flow-page"}});
+    }
+    const intent = intentMetrics.find(([id]) => u.searchParams.get("filter")?.includes("'" + id + "'"));
+    if (productIntentReady && intent) {
+      const [id] = intent;
+      const records = campaigns.map(({kind, product}) => {
+        const products = kind === "campaign" && id === "view" ? "103" : product;
+        const properties = id === "finish" ? {$extra:{line_items:[{product_id: products},{product:{id: products}}],email:"synthetic-private@example.invalid"}}
+          : {ProductID: products, email: "synthetic-private@example.invalid"};
+        return {type:"event",id:kind+"-"+id,attributes:{datetime:day+"T13:00:00Z",event_properties:properties},
+          relationships:{metric:{data:{type:"metric",id}},attributions:{data:[{type:"attribution",id:kind+"-"+id+"-attribution"}]}}};
+      });
+      return Response.json({data:records,included:campaigns.map(({kind})=>({
+        type:"attribution",id:kind+"-"+id+"-attribution",relationships:{
+          [kind]:{data:{type:kind,id:kind+"-1"}},
+          [kind+"-message"]:{data:{type:kind+"-message",id:kind+"-msg"}},
+          event:{data:{type:"event",id:kind+"-"+id}},
+        },
+      })),links:{next:null}});
     }
     return Response.json({
       data: campaigns.map(({kind, product, quantity, sales}) => ({type: "event", id: kind + "-sale",
@@ -106,7 +132,7 @@ function fixture() {
   // written above. There is no separate handcrafted metrics fixture at delivery.
   function publishedFacts() {
     return written.map(({table,row}) => {
-      if(row.entity_type==="klaviyo_link_clicks") return {table_name:row.entity_type,business_date:row.business_date,
+      if(["klaviyo_link_clicks","klaviyo_product_intent_events"].includes(row.entity_type)) return {table_name:row.entity_type,business_date:row.business_date,
         source_currency:row.source_currency,source_timezone:row.source_timezone,...row.metric_extensions};
       return {...row,platform:"klaviyo",table_name:table,campaign_type:row.root_entity_type,
         channel_type:table==="pd_facts"?row.entity_type:row.channel_type,
@@ -167,7 +193,7 @@ function fixture() {
     async deliver(args) {try {return await deliverReport({...args,deadlineAt:x.options.now()+10_000,accessToken:"SYNTHETIC",stop(){}});}
       catch(error){deliveryError=error; throw error;}},
   };
-  return {x, options, campaigns, day, previous, steps, sent, claims,
+  return {x, options, campaigns, day, previous, steps, sent, claims, publishedFacts,
     get written(){return written;},get clickRequests(){return clickRequests;},get deliveryError(){return deliveryError;}};
 }
 
@@ -205,4 +231,19 @@ test("Klaviyo connection-day records with pre-connection hours stay out of Datas
   assert.equal(result.datasetReason,"klaviyo_day_contains_preconnection_hours");
   assert.equal(result.delivery,"waiting_for_dataset");
   assert.deepEqual(f.steps,[]);
+});
+
+test("Klaviyo Product Intent preserves Campaign and Flow activity from raw events into Dataset and report", async () => {
+  const f = fixture({productIntentReady:true});
+  const result = await createKlaviyoDailyRefreshExecution(f.options).run();
+  assert.equal(result.status,"completed",JSON.stringify(result));
+  assert.equal(f.written.filter(({row})=>row.entity_type==="klaviyo_product_intent_events").length,3);
+  assert.ok(!JSON.stringify(f.written).includes("synthetic-private"));
+  const facts = f.publishedFacts();
+  const draft = projectShopifyIntentDraft({googleIntent:projectGoogleIntent([]),klaviyoChannelIntent:projectChannelIntent("klaviyo",facts),
+    klaviyoProducts:projectOtherConversionFacts("klaviyo",facts).product,klaviyoFacts:facts});
+  assert.deepEqual(draft.product.map(row=>[row.campaignType,row.productId,row.productViews,row.addToCart,row.checkout,row.purchase]).sort(), [
+    ["campaign","101",null,"1","1","1"], ["campaign","103","1",null,null,null], ["flow","102","1","1","1","1"],
+  ]);
+  assert.ok(draft.channel.every(row=>row.productViews===null));
 });

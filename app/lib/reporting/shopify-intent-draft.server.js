@@ -1,9 +1,11 @@
+import {klaviyoProductIntentFamily, validKlaviyoProductIntentRow} from "../providers/klaviyo-intent-events.server.js";
 import {addReportRow, channelIdentity, reportRatio} from "./conversion-metrics.server.js";
 
 const metrics = ["productViews", "addToCart", "checkout", "purchase"];
 const platformLabels = {google_ads: "Google Ads", klaviyo: "Klaviyo"};
 const countFields = row => Object.fromEntries(metrics.map(metric => [metric, row[metric] ?? null]));
 const channelKey = row => JSON.stringify(channelIdentity(row));
+const productKey = row => JSON.stringify([channelIdentity(row), row.productId]);
 
 function reportRow(row, counts) {
   return {
@@ -25,9 +27,33 @@ function reportRow(row, counts) {
 
 const hasCounts = counts => metrics.some(metric => counts[metric] !== null);
 
+function joinKlaviyoProductIntent(products, facts) {
+  const productsByKey = new Map(products.filter(row => row.productId != null).map(row =>
+    [productKey(row), {...row, purchase: row.intentPurchase ?? null}]));
+  const fieldNames = {product_views: "productViews", add_to_cart: "addToCart", checkout: "checkout"};
+  for (const fact of facts) {
+    if (fact.table_name !== klaviyoProductIntentFamily
+      || !Object.hasOwn(fieldNames, fact.metric) || !Array.isArray(fact.rows)) continue;
+    const field = fieldNames[fact.metric];
+    for (const aggregate of fact.rows) {
+      if (!validKlaviyoProductIntentRow(aggregate)) throw Error("KLAVIYO_PRODUCT_INTENT_RESULT_INVALID");
+      const row = {
+        platform: "klaviyo", businessDate: fact.business_date, currency: fact.source_currency, sourceTimezone: fact.source_timezone,
+        campaignType: aggregate.campaignType, campaignId: aggregate.campaignId,
+        channelType: aggregate.campaignType + "_message", channelId: aggregate.channelId, productId: aggregate.productId,
+      };
+      const key = productKey(row), existing = productsByKey.get(key) ?? row;
+      if (Object.hasOwn(existing, field)) throw Error("KLAVIYO_PRODUCT_INTENT_RESULT_DUPLICATE");
+      existing[field] = aggregate.count;
+      productsByKey.set(key, existing);
+    }
+  }
+  return [...productsByKey.values()];
+}
+
 // This draft uses the existing Dataset decisions. Product and channel rows
 // serve independent report grains and never borrow Conversions event rows.
-export function projectShopifyIntentDraft({googleIntent, klaviyoChannelIntent, klaviyoProducts}) {
+export function projectShopifyIntentDraft({googleIntent, klaviyoChannelIntent, klaviyoProducts, klaviyoFacts = []}) {
   const googleProducts = googleIntent.product.rows.filter(row => row.productId != null);
   const channelProducts = new Map(), googleProductTotals = new Map();
 
@@ -41,8 +67,7 @@ export function projectShopifyIntentDraft({googleIntent, klaviyoChannelIntent, k
 
   const product = [
     ...googleProducts.map(row => reportRow(row, countFields(row))),
-    ...klaviyoProducts.filter(row => row.productId != null)
-      .map(row => reportRow(row, countFields({purchase: row.intentPurchase}))),
+    ...joinKlaviyoProductIntent(klaviyoProducts, klaviyoFacts).map(row => reportRow(row, countFields(row))),
   ].filter(hasCounts);
 
   const channel = [

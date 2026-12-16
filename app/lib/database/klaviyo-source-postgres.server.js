@@ -52,7 +52,7 @@ export const KLAVIYO_SOURCE_RPC=Object.freeze([
   "evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)"
  ]
 ].map(Object.freeze));
-export const KLAVIYO_CHANNEL_INTENT_READY_SQL = "select pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') in ('klaviyo-channel-intent-v1','klaviyo-link-click-source-v1','klaviyo-send-day-dataset-v1') as enabled, pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') = 'klaviyo-send-day-dataset-v1' as link_clicks_enabled";
+export const KLAVIYO_CHANNEL_INTENT_READY_SQL = "select pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') in ('klaviyo-channel-intent-v1','klaviyo-link-click-source-v1','klaviyo-send-day-dataset-v1','klaviyo-product-intent-v1') as enabled, pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') in ('klaviyo-send-day-dataset-v1','klaviyo-product-intent-v1') as link_clicks_enabled, pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') = 'klaviyo-product-intent-v1' as product_intent_enabled";
 const queries=new Map(KLAVIYO_SOURCE_RPC.map(([sql])=>[sql,Math.max(...[...sql.matchAll(/\$(\d+)/g)].map(x=>Number(x[1])))]));
 const receiptQueries=new Set(KLAVIYO_SOURCE_RPC.filter(([,name])=>name==="evidence.read_source_receipt(jsonb,uuid,integer)").map(([sql])=>sql));
 const signatures=Object.freeze([...new Set(KLAVIYO_SOURCE_RPC.map(x=>x[1]))]);

@@ -36,6 +36,7 @@ function combinedFacts(data) {
     : {};
   const shopifyIntentDraft = Object.hasOwn(data, "klaviyo") ? projectShopifyIntentDraft({
     googleIntent, klaviyoChannelIntent: channelIntent.klaviyo, klaviyoProducts: product.filter(row => row.platform === "klaviyo"),
+    klaviyoFacts: data.klaviyo ?? [],
   }) : undefined;
   return {providers, dataReadiness, channelIntent, googleProductIntent: googleIntent.product, shopifyIntentDraft,
     ...summarizeConversions(product, channel)};

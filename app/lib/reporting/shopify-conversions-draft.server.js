@@ -131,10 +131,13 @@ function productIntentIdentity(row) {
 /** Prepare draft event attributes from the existing summarized Conversions output.
  * The caller supplies verified display names keyed in the source scope, when present.
  */
-export function projectShopifyConversionsDraft(summary, {productNames = new Map(), channelNames = new Map(), includeRowKeys = false} = {}) {
+export function projectShopifyConversionsDraft(summary, {productNames = new Map(), channelNames = new Map(), includeRowKeys = false, includeIntent = true} = {}) {
   const labels = {productNames, channelNames, includeRowKeys};
   const productIntent = new Map();
-  for (const row of [...(summary.metaProductIntent?.sourceRows ?? summary.metaProductIntent?.rows ?? []), ...(summary.googleProductIntent?.rows ?? [])]) {
+  const productIntentRows = includeIntent ? [
+    ...(summary.metaProductIntent?.sourceRows ?? summary.metaProductIntent?.rows ?? []), ...(summary.googleProductIntent?.rows ?? []),
+  ] : [];
+  for (const row of productIntentRows) {
     const counts = observedIntentCounts(row, productIntentFields);
     if (!Object.keys(counts).length) continue;
     const key = JSON.stringify(productIntentIdentity(row));
@@ -149,13 +152,13 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
       ? observedIntentCounts({purchase: row.intentPurchase === "0" ? null : row.intentPurchase}, productIntentFields)
       : productIntent.get(key);
     if (klaviyoProduct && counts.purchase !== undefined) event.attributes.conversion_purchase_count = counts.purchase;
-    Object.assign(event.attributes, intentEventAttributes(counts, productIntentFields));
+    if (includeIntent) Object.assign(event.attributes, intentEventAttributes(counts, productIntentFields));
     productIntent.delete(key);
     return event;
   });
 
   const channelIntent = new Map();
-  for (const {rows} of Object.values(summary.channelIntent ?? {})) {
+  for (const {rows} of Object.values(includeIntent ? summary.channelIntent ?? {} : {})) {
     for (const row of rows) {
       const counts = observedIntentCounts(row, channelIntentFields);
       if (!Object.keys(counts).length) continue;

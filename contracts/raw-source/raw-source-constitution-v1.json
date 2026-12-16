@@ -718,11 +718,11 @@
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "f581775e0829626d5afc2e3f25d759e427a15045c0ccf675e4b7739c815eda00",
       "app/lib/reporting/google-product-conversions.server.js": "7b06168c05223157fdf5b983b80ef23410e4704678a37436569129f460d3e70b",
-      "app/lib/reporting/meta-klaviyo-conversions.server.js": "9e65a7fcdb0bd30b240cbb76c71bd054a8fe812564be2b27db5dd7d4b4ee3b01",
+      "app/lib/reporting/meta-klaviyo-conversions.server.js": "280c45204c2fa048e8bcf7f78296afade2352e04021ce94f716cafc21bdb86c8",
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "fbddcf288de7806390c0002eb16cb5a0a31ad1a61d129e2e6e765352cba9dfea",
-      "app/lib/reporting/shopify-conversions-draft.server.js": "7c686a7233c6c2a64d6c759f612d93673e681532b482c8295d9ae826811ba0da",
+      "app/lib/reporting/shopify-conversions-draft.server.js": "6a7944a07606045e4c49d8363a61d0be75de8410a7085875b002af2929190912",
       "app/lib/reporting/shopify-initial-report-dispatch.server.js": "3ff967c5cb628b8c3b1afe27d565feaeb9f21250e9157db269882fd99f199f99",
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
       "app/lib/reporting/shopify-initial-report-schema.server.js": "53e6b96c5040f0187b0b6f2ffb110dc26641755db7e0d4154e4dae35bb7c0540",
@@ -1272,7 +1272,7 @@
       "tests/shopify-app-deploy-workflow.test.js": "4cf022e9e282e610eb824ad51f1a85ee06aa4fecc68a502df58b1bd5ad5102c0",
       "tests/shopify-boundary-production-build.test.js": "7e7d4ac5088a5b58a9c2bffbc355e81132ba2347d696270d08c6e090652c8488",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
-      "tests/shopify-conversions-draft.test.js": "64b964f84e085f46309d6ca5f5e8dfa91ec4efa987eee0a9a636ea7d95f77a61",
+      "tests/shopify-conversions-draft.test.js": "fee8ff1689c1b89678b26743c0d69b22abe073190e47b294ea66b74934c83ed1",
       "tests/shopify-initial-report-dispatch.test.js": "bb625cbf4ea3f913289288000d1e37faf3028e100c9be447221b9da06a5fdd88",
       "tests/shopify-initial-report-snapshot-writer.test.js": "dcceac9f42c0aa4170e213f0176cc0dbdf88b15defd8081b78a3d3c015d6101b",
       "tests/shopify-order-background-dispatcher.test.js": "c196176d07f65417f1e6d5cdce6fc2114241a5ff49ed358a684a18d59c1beb67",
@@ -6165,6 +6165,38 @@
         "tests/shopify-conversions-draft.test.js",
         "tests/shopify-google-conversions-delivery.test.js",
         "tools/eo05-google-daily-timing-probe.mjs"
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-conversions-payload-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 16 December 2026 Fırat approved separate-branch preparation and local tests for the two observed Klaviyo Conversions errors without opening a PR: duplicate Product Purchase in the Conversions-only payload and inconsistent campaign names on rows of the same Klaviyo channel."
+      },
+      "rationale": "A Conversions-only draft has the approved Purchase field and consistent campaign labels pinned to the same typed provider, date, campaign and message. Preserve the existing shared Intent draft behavior.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Normal Campaign and Flow Conversions payloads pass the existing event schema and group each native order count with the matching message campaign; the shared Intent draft still has its existing purchase field.",
+        "Synthetic raw collection and complete link page read, encrypted Dataset with Shopify parent mapping, isolated PostgreSQL write/readback and job completion, and validated Product and Channel drafts."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/meta-klaviyo-conversions.server.js",
+        "app/lib/reporting/shopify-conversions-draft.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/shopify-conversions-draft.test.js"
       ]
     }
   ],

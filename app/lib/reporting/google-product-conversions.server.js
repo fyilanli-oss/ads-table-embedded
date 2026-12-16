@@ -33,16 +33,27 @@ function productMetrics(rows, sales, includeProductPurchase = false) {
       ? {purchase: complete ? row.sales_quantity : null, sales: complete ? row.sales_value : null}
       : {spend: complete ? row.spend_value : null, click: complete ? row.ad_click ?? row.click ?? null : null};
     if (!sales && includeProductPurchase) {
-      values.productPurchase = complete && !products.has(JSON.stringify(identity))
+      values.productPurchase = (complete || row.pmax_purchase_report === true) && !products.has(JSON.stringify(identity))
         ? sourceDecimal(row.intent_counts?.purchase) : null;
     }
-    const spendGroup = row.pmax_spend_asset_group_id;
-    if (!sales && includeProductPurchase && complete && identity.campaignType === "PERFORMANCE_MAX"
-      && channelId === null && /^[1-9][0-9]{0,18}$/.test(spendGroup) && values.spend !== null) {
-      addReportRow(products, {...identity, channelType: "asset_group", channelId: spendGroup},
-        row.root_entity_name, {spend: values.spend});
-      values.spend = null;
-      if (values.productPurchase === null && values.click === null) continue;
+    if (!sales && includeProductPurchase && identity.campaignType === "PERFORMANCE_MAX" && channelId === null) {
+      const byGroup = new Map();
+      for (const [metric, group] of [["spend", row.pmax_spend_asset_group_id], ["productPurchase", row.pmax_purchase_asset_group_id]]) {
+        if (values[metric] === null || !/^[1-9][0-9]{0,18}$/.test(group)) continue;
+        if (!byGroup.has(group)) byGroup.set(group, {});
+        byGroup.get(group)[metric] = values[metric];
+        values[metric] = null;
+      }
+      for (const [group, metrics] of byGroup) {
+        const counts = row.pmax_purchase_report === true && metrics.productPurchase != null
+          ? {...metrics, channelProductPurchase: metrics.productPurchase} : metrics;
+        addReportRow(products, {...identity, channelType: "asset_group", channelId: group}, row.root_entity_name, counts);
+      }
+      if (byGroup.size && Object.values(values).every(value => value === null)) continue;
+    }
+    const shoppingGroup = identity.campaignType === "SHOPPING" && channelType === "ad_group" && channelId !== null;
+    if (!sales && includeProductPurchase && (shoppingGroup || row.pmax_purchase_report === true)) {
+      values.channelProductPurchase = values.productPurchase;
     }
     addReportRow(products, identity, row.root_entity_name, values);
   }
@@ -59,7 +70,7 @@ function channelMetrics(products, metrics) {
       identity.channelId = null;
       identity.channelType = null;
     }
-    const values = Object.fromEntries(metrics.map(metric => [metric, product[metric] ?? null]));
+    const values = Object.fromEntries(metrics.filter(metric => Object.hasOwn(product, metric)).map(metric => [metric, product[metric]]));
     addReportRow(channels, identity, product.campaign, values);
   }
   return channels;
@@ -78,14 +89,19 @@ export function rollupGoogleProductConversionSales(products) {
 }
 
 export function rollupGoogleProductConversions({sales, spend}) {
-  const channels = mergeSalesAndSpend(channelMetrics(sales, salesMetrics), channelMetrics(spend, spendMetrics));
+  const performance = [...spend];
+  const channels = mergeSalesAndSpend(channelMetrics(sales, salesMetrics), channelMetrics(performance, spendMetrics));
+  const purchases = channelMetrics(performance.filter(row => row.channelProductPurchase != null), ["channelProductPurchase"]);
   const unclassified = new Set(channels.filter(row => row.channelId === null).map(campaignDayKey));
-  return channels.map(row => ({
-    ...row,
-    channelLabel: row.channelId === null ? row.campaignType === "PERFORMANCE_MAX" ? unknownPmaxChannel : "Unknown" : null,
-    cpc: unclassified.has(campaignDayKey(row)) ? null : reportCpc(row.click, row.spend),
-    roas: unclassified.has(campaignDayKey(row)) ? null : reportRoas(row.sales, row.spend),
-  }));
+  return channels.map(row => {
+    const count = purchases.get(JSON.stringify(channelIdentity(row)))?.channelProductPurchase;
+    return {
+      ...row, ...(count == null ? {} : {productPurchase: count}),
+      channelLabel: row.channelId === null ? row.campaignType === "PERFORMANCE_MAX" ? unknownPmaxChannel : "Unknown" : null,
+      cpc: unclassified.has(campaignDayKey(row)) ? null : reportCpc(row.click, row.spend),
+      roas: unclassified.has(campaignDayKey(row)) ? null : reportRoas(row.sales, row.spend),
+    };
+  });
 }
 
 export function projectGoogleProductAndChannelConversionSales(bundle, options) {
@@ -153,7 +169,7 @@ export function projectGoogleConversionFacts(facts) {
     });
   }
   const {product, channel} = projectShoppingAndPmax(productFacts, true);
-  const forReport = ({productPurchase = null, ...row}) => ({...row, catalogUsage: "catalog",
+  const forReport = ({productPurchase = null, channelProductPurchase: _channelProductPurchase, ...row}) => ({...row, catalogUsage: "catalog",
     quantityOrdered: row.purchase, purchase: productPurchase,
     cpc: Object.hasOwn(row, "cpc") ? row.cpc : reportCpc(row.click, row.spend),
     roas: Object.hasOwn(row, "roas") ? row.roas : reportRoas(row.sales, row.spend)});

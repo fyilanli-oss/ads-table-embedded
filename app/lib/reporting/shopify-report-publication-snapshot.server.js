@@ -1,4 +1,5 @@
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
+import {conversionsDimensions, isConversionsReportEvent, validateConversionsReportFields} from "./shopify-initial-report-schema.server.js";
 
 const pageFamily = "shopify-report-publication-v1";
 const rowsPerPage = 1000;
@@ -44,7 +45,18 @@ function snapshotBinding(publication, now) {
   return Object.fromEntries(bindingFields.map(field => [field, publication[field]]));
 }
 
-function projection(row) {
+function projection(row, handle) {
+  if (isConversionsReportEvent(handle)) {
+    if (!isObject(row) || typeof row.rowKey !== "string" || !hash.test(row.rowKey)
+      || !isObject(row.dimensions) || !isObject(row.metrics)
+      || Object.keys(row.dimensions).length !== conversionsDimensions.length
+      || Object.keys(row.dimensions).some(field => !conversionsDimensions.includes(field))
+      || Object.keys(row.metrics).some(field => conversionsDimensions.includes(field))) {
+      throw new TypeError("SHOPIFY_REPORT_SNAPSHOT_ROW_INVALID");
+    }
+    validateConversionsReportFields(handle, {...row.dimensions, ...row.metrics});
+    return {rowKey: row.rowKey, dimensions: {...row.dimensions}, metrics: {...row.metrics}};
+  }
   if (!isObject(row) || typeof row.rowKey !== "string" || !hash.test(row.rowKey)
     || !isObject(row.dimensions) || !isObject(row.metrics)
     || Object.entries(row.dimensions).some(([field, value]) => !dimensions.has(field)
@@ -57,9 +69,9 @@ function projection(row) {
   return {rowKey: row.rowKey, dimensions: {...row.dimensions}, metrics: {...row.metrics}};
 }
 
-function sortedRows(rows) {
+function sortedRows(rows, handle) {
   if (!Array.isArray(rows)) throw new TypeError("SHOPIFY_REPORT_SNAPSHOT_ROWS_INVALID");
-  const result = rows.map(projection).sort((left, right) => left.rowKey.localeCompare(right.rowKey, "en"));
+  const result = rows.map(row => projection(row, handle)).sort((left, right) => left.rowKey.localeCompare(right.rowKey, "en"));
   if (result.some((row, index) => row.rowKey === result[index - 1]?.rowKey)) {
     throw new TypeError("SHOPIFY_REPORT_SNAPSHOT_DUPLICATE_ROW");
   }
@@ -67,13 +79,15 @@ function sortedRows(rows) {
 }
 
 function pageBinding(binding, ordinal) {
+  const conversions = isConversionsReportEvent(binding.eventHandle);
   return {
     owner: binding,
     attemptId: binding.publicationKey,
     ordinal,
     page: {
       family: pageFamily, ordinal, origin: "dataset-publication", schemaVersion: 1, sanitizerVersion: 1,
-      captureLayer: "report-projection", numericFidelity: "integer-minor-units", fieldCoverage: "shopify-report-row-v1",
+      captureLayer: "report-projection", numericFidelity: conversions ? "minor-units-and-exact-counts" : "integer-minor-units",
+      fieldCoverage: conversions ? "shopify-conversions-row-v1" : "shopify-report-row-v1",
     },
   };
 }
@@ -87,7 +101,7 @@ function snapshotDigest(binding, rowCount, pages) {
 export function prepareShopifyReportPublicationSnapshot({publication, rows, cipher, now}) {
   const binding = snapshotBinding(publication, now);
   if (publication.coverage !== "complete") throw new Error("SHOPIFY_REPORT_SNAPSHOT_PARTIAL");
-  const selected = sortedRows(rows);
+  const selected = sortedRows(rows, binding.eventHandle);
   const pages = [];
   const pageCount = Math.max(1, Math.ceil(selected.length / rowsPerPage));
   for (let ordinal = 0; ordinal < pageCount; ordinal++) {
@@ -122,5 +136,5 @@ export function readShopifyReportPublicationSnapshot({publication, expectedDiges
     }
     rows.push(...batch);
   }
-  return {...binding, coverage: "complete", rows: sortedRows(rows)};
+  return {...binding, coverage: "complete", rows: sortedRows(rows, binding.eventHandle)};
 }

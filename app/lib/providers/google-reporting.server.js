@@ -52,6 +52,19 @@ export function buildGoogleProductIntentQueries(requestedWindow) {
   };
 }
 
+export const GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN = "google-daily-product-purchase-v3";
+export const GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY = "pmax_product_group_purchase_daily";
+
+export function buildGooglePmaxProductPurchaseQuery(requestedWindow) {
+  return datedQuery(["customer.id", "campaign.id", "campaign.shopping_setting.merchant_id",
+    "campaign.shopping_setting.feed_label", "asset_group.id", "asset_group_listing_group_filter.id",
+    "asset_group_listing_group_filter.type", "asset_group_listing_group_filter.listing_source",
+    "asset_group_listing_group_filter.case_value.product_item_id.value", "segments.date",
+    "segments.conversion_action_category", "metrics.conversions"], "asset_group_product_group_view",
+    "campaign.advertising_channel_type = 'PERFORMANCE_MAX' AND campaign.shopping_setting.merchant_id IS NOT NULL"
+      + " AND segments.conversion_action_category = 'PURCHASE'", dateWindow(requestedWindow));
+}
+
 export class GoogleReportingError extends Error {
   constructor(code, message, details = null) {
     super(message);

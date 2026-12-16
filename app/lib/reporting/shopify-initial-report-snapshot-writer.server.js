@@ -1,20 +1,23 @@
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
 import {resolveReportRetentionPolicy} from "../database/report-retention-policy.server.js";
 import {klaviyoBusinessDayTimeframe} from "../providers/klaviyo-reporting.server.js";
-import {initialReportEventHandles as handles} from "./shopify-initial-report-schema.server.js";
+import {initialReportEventHandles, reportEventCurrency} from "./shopify-initial-report-schema.server.js";
 const digest = /^[a-f0-9]{64}$/;
 const unavailable = () => { throw new Error("SHOPIFY_INITIAL_REPORT_SNAPSHOT_UNCONFIRMED"); };
 
 // The trusted loader reads the approved report projection for this receipt.
 // Storage and crypto are supplied by the worker composition.
 export function createInitialShopifyReportSnapshotWriter({
-  loadReport, repository, prepareSnapshot, readSnapshot, cipher, now = Date.now, delivery,
+  loadReport, repository, prepareSnapshot, readSnapshot, cipher, now = Date.now, delivery, handles = initialReportEventHandles,
 }) {
   if ([loadReport, repository?.store, repository?.load, prepareSnapshot, readSnapshot, cipher?.seal, cipher?.open, now]
     .some(fn => typeof fn !== "function")) throw new TypeError("SHOPIFY_INITIAL_REPORT_SNAPSHOT_INPUT_INVALID");
   if (delivery !== undefined && [delivery?.dispatch, delivery?.resolveShopTimeZone].some(fn => typeof fn !== "function")) {
     throw new TypeError("SHOPIFY_INITIAL_REPORT_DELIVERY_INPUT_INVALID");
   }
+
+  const currency = reportEventCurrency(handles[0]);
+  if (!currency || handles.some(handle => reportEventCurrency(handle) !== currency)) unavailable();
 
   return async function saveInitialShopifyReport({owner, receipt, deadlineAt, stop}) {
     if (receipt?.revision !== 1 || receipt.status !== "consumed" || receipt.comparison !== "matched"
@@ -27,7 +30,7 @@ export function createInitialShopifyReportSnapshotWriter({
     stop();
     if (report?.coverage !== "complete" || report.publicationKey !== receipt.digest
       || report.businessDate !== receipt.businessDate || !receipt.batchIds.includes(report.sourceBatchId)
-      || report.currency !== "TRY" || !Array.isArray(report.views) || report.views.length !== handles.length
+      || report.currency !== currency || !Array.isArray(report.views) || report.views.length !== handles.length
       || handles.some(handle => report.views.filter(view => view?.eventHandle === handle && Array.isArray(view.rows)).length !== 1)) {
       unavailable();
     }

@@ -4,7 +4,7 @@ import {sourceStoreFixture} from "./source-store-fixture.js";
 import {datasetStorageFixture} from "./dataset-storage-fixture.js";
 import {sourcePayloadHash} from "../../app/lib/database/source-evidence-store.server.js";
 import {reportRetentionPolicy} from "../../app/lib/database/report-retention-policy.server.js";
-import {buildGoogleProductIntentQueries, GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_INTENT_PLAN, buildGoogleCatalogUsageQuery, GOOGLE_CATALOG_USAGE_FAMILY, buildGoogleReportingQueries, GOOGLE_REPORTING_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../../app/lib/providers/google-reporting.server.js";
+import {buildGooglePmaxProductPurchaseQuery, GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN, GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY, buildGoogleProductIntentQueries, GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_INTENT_PLAN, buildGoogleCatalogUsageQuery, GOOGLE_CATALOG_USAGE_FAMILY, buildGoogleReportingQueries, GOOGLE_REPORTING_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../../app/lib/providers/google-reporting.server.js";
 import {parseGoogleRawJson, projectGoogleRawPage} from "../../app/lib/providers/google-raw-projection.server.js";
 import {META_CATALOG_CONFIGURATION_FAMILY, META_CATALOG_CONFIGURATION_FIELDS, projectMetaCatalogConfiguration} from "../../app/lib/providers/meta-catalog-configuration.server.js";
 import {parseMetaRawJson, projectMetaRawPage} from "../../app/lib/providers/meta-raw-projection.server.js";
@@ -58,7 +58,7 @@ export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurc
 
 /** All native responses/credentials/owners are synthetic. Real capture projection,
  * AEAD and decrypt paths are used; this fake DB is not SQL/native acceptance. */
-export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePmaxDatedGroups, googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, klaviyoEvents=null, klaviyoClickPages=[], shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleSearchCatalogUsage, googleSearchFeeds, googleSearchCartSale=false, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
+export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePmaxDatedGroups, googlePmaxPurchaseGroups, googleProductPurchase = "0", googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, klaviyoEvents=null, klaviyoClickPages=[], shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleSearchCatalogUsage, googleSearchFeeds, googleSearchCartSale=false, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
   const owner = givenOwner ? structuredClone(givenOwner) : datasetStorageFixture().owner;
   if (!givenOwner) {owner.installationId = "1"; owner.provider = provider; owner.accountId = provider === "meta" ? "act_123" : provider === "klaviyo" ? "account-1" : "123";}
   if (provider === "klaviyo") owner.selectionEpoch = null;
@@ -73,10 +73,13 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
   if (provider === "google_ads") {
     if(!Number.isInteger(googlePageSize)||googlePageSize<1||googlePageSize>10000)throw Error("SYNTHETIC_GOOGLE_PAGE_SIZE_INVALID");
     const dateWindow = {start: day, end: day};
-    const queries = {...buildGoogleReportingQueries({dateWindow, pmaxDatedSales: googlePmaxDatedGroups !== undefined, campaignFeedTypes: googleSearchFeeds !== undefined}), ...buildGoogleProductIntentQueries(dateWindow), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(dateWindow)};
+    const queries = {...buildGoogleReportingQueries({dateWindow, pmaxDatedSales: googlePmaxDatedGroups !== undefined, campaignFeedTypes: googleSearchFeeds !== undefined}), ...buildGoogleProductIntentQueries(dateWindow), [GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]: buildGooglePmaxProductPurchaseQuery(dateWindow), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(dateWindow)};
     const accountFamilies = GOOGLE_REPORTING_QUERY_FAMILIES.slice(0, 9);
     if (googleSearchCatalogUsage) accountFamilies.push(GOOGLE_CATALOG_USAGE_FAMILY);
-    const productFamilies = googleProductIntent ? [...GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, ...GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES]
+    const pmaxPurchaseEnabled = googlePmaxPurchaseGroups !== undefined;
+    const productFamilies = googleProductIntent || pmaxPurchaseEnabled
+      ? [...GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, ...GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES,
+        ...(pmaxPurchaseEnabled ? [GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY] : [])]
       : googleDailyReport ? GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES : GOOGLE_REPORTING_QUERY_FAMILIES.slice(9);
     for (const [dataset, families] of [["account_performance", accountFamilies], ["product_performance", productFamilies]]) {
       native.push({dataset, pages: families.flatMap(family => {
@@ -85,7 +88,7 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
          const baseFamily = family === "shopping_product_intent_daily" ? "shopping_product_daily" : "pmax_product_daily";
          const products = googleDatasetNativeRows(baseFamily, owner.accountId, {nonempty, googleProducts, shopifyMapping});
          for (const product of products) for (const [conversionActionCategory, conversions] of [
-           ["ADD_TO_CART", "2.5"], ["BEGIN_CHECKOUT", "1"], ["PURCHASE", "0"],
+           ["ADD_TO_CART", "2.5"], ["BEGIN_CHECKOUT", "1"], ["PURCHASE", googleProductPurchase],
          ]) rows.push({...product, segments: {...product.segments, conversionActionCategory}, metrics: {conversions}});
        }
        if (googleSearchCatalogUsage || googleSearchFeeds !== undefined || googleSearchCartSale) {
@@ -107,6 +110,14 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
              : {...leaf, segments: {...leaf.segments, conversionAction: "customers/123/conversionActions/1", conversionActionCategory: "PURCHASE"},
                metrics: {conversions: googleSearchCartSale ? "3" : "1", conversionsValue: "30"}});
          }
+         }
+       }
+       if (family === GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY) {
+         for (const {group, item, conversions = "1.5"} of googlePmaxPurchaseGroups) {
+           rows.push({customer: {id: owner.accountId}, campaign: {id: "10", shoppingSetting: {merchantId: "99", feedLabel: "US"}},
+             assetGroup: {id: group}, assetGroupListingGroupFilter: {id: group, type: "UNIT_INCLUDED", listingSource: "SHOPPING",
+               ...(item ? {caseValue: {productItemId: {value: item}}} : {})}, segments: {date: day, conversionActionCategory: "PURCHASE"},
+             metrics: {conversions}});
          }
        }
        if (family === "pmax_product_group_aggregate_daily") {
@@ -200,9 +211,9 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
   }
   const seed = sourceStoreFixture({owner, ...givenCipher ? {cipher: givenCipher} : {}}), cipher = seed.input.cipher, batches = [], envelopes = new Map(); let nextId = 100;
   for (const item of native) {
-    const reportPlan = provider === "google_ads" && (googleDailyReport || googleProductIntent) && item.dataset === "product_performance"
-      ? {reportPlan: googleProductIntent ? GOOGLE_DAILY_PRODUCT_INTENT_PLAN : GOOGLE_DAILY_PRODUCT_REPORT_PLAN} : {};
-    if(provider==="google_ads"&&googleProducts>1){
+    const reportPlan = provider === "google_ads" && (googleDailyReport || googleProductIntent || googlePmaxPurchaseGroups !== undefined) && item.dataset === "product_performance"
+      ? {reportPlan: googlePmaxPurchaseGroups !== undefined ? GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN : googleProductIntent ? GOOGLE_DAILY_PRODUCT_INTENT_PLAN : GOOGLE_DAILY_PRODUCT_REPORT_PLAN} : {};
+    if(provider==="google_ads"&&(googleProducts>1||googleStorageMaxBytes<1048576)){
       const attemptId=randomUUID(),writes=prepareGoogleRawDatasetPackages({owner,attemptId,dataset:item.dataset,pages:item.pages,complete:true,
         cipher,policy:seed.input.policy,limits:{maxRows:1000,maxBytes:googleStorageMaxBytes},now:new Date().toISOString()});
       const read={jobId,fence,window,operationId,dataset:item.dataset,...reportPlan,...writes.length>1?{packageCount:writes.length,pageCount:item.pages.length,

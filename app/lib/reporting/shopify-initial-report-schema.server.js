@@ -2,6 +2,37 @@ export const productReportEvent = "adstable-1.product_ad_analysis";
 export const channelReportEvent = "adstable-1.channel_ad_analysis";
 export const initialReportEventHandles = Object.freeze([productReportEvent, channelReportEvent]);
 
+export const conversionsEventHandles = Object.freeze({
+  product: "adstable-1.product_conversions_usd",
+  channel: "adstable-1.channel_conversions_usd",
+});
+export const conversionsReportEventHandles = Object.freeze(Object.values(conversionsEventHandles));
+export const conversionsDimensions = Object.freeze(["product", "platform", "campaign", "channel"]);
+const conversionCurrencyFields = ["spend_amount", "sales_amount", "sales_after_spend_amount"];
+
+export function isConversionsReportEvent(handle) {
+  return conversionsReportEventHandles.includes(handle);
+}
+
+export function reportEventCurrency(handle) {
+  if (isConversionsReportEvent(handle)) return "USD";
+  return isInitialShopifyReportEvent(handle) ? "TRY" : null;
+}
+
+export function validateConversionsReportFields(eventHandle, attributes) {
+  const purchaseField = eventHandle === conversionsEventHandles.product ? "conversion_purchase_count" : "purchase_count";
+  const counts = ["click_count", "quantity_ordered_count", purchaseField];
+  if (!isConversionsReportEvent(eventHandle) || Object.getPrototypeOf(attributes ?? {}) !== Object.prototype
+    || conversionsDimensions.some(field => typeof attributes?.[field] !== "string"
+      || !attributes[field].trim() || Array.from(attributes[field]).length > 128 || /[\u0000-\u001f]/u.test(attributes[field]))
+    || Object.entries(attributes).some(([field, value]) => {
+      if (conversionsDimensions.includes(field)) return false;
+      if (counts.includes(field)) return !Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER;
+      return !conversionCurrencyFields.includes(field) || !Number.isSafeInteger(value)
+        || field !== "sales_after_spend_amount" && value < 0;
+    })) throw new TypeError("SHOPIFY_CONVERSIONS_EVENT_FIELDS_INVALID");
+}
+
 const commonRequired = [
   "advertised_product", "sold_product", "campaign", "sales_delta", "contribution_role",
 ];

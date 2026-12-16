@@ -14,7 +14,8 @@ export function addReportRow(groups, identity, campaign, values) {
     groups.set(key, {...identity, campaign, ...values});
     return;
   }
-  for (const [metric, value] of Object.entries(values)) existing[metric] = sumObserved(existing[metric], value);
+  for (const [metric, value] of Object.entries(values)) existing[metric] = Object.hasOwn(existing, metric)
+    ? sumObserved(existing[metric], value) : value;
 }
 
 export function mergeSalesAndSpend(sales, spend) {

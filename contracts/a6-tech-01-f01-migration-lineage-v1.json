@@ -1386,6 +1386,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261216090017",
+      "name": "eo07a_google_pmax_purchase_asset_group",
+      "file": "supabase/migrations/20261216090017_eo07a_google_pmax_purchase_asset_group.sql",
+      "created_with": "supabase@2.121.0 migration new eo07a_google_pmax_purchase_asset_group",
+      "repository_sql_sha256": "e6dc575f20772a82b08bcf6da17ab3298c848ec85a525a8a75ba26c290beb28b",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

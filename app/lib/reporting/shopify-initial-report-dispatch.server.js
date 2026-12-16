@@ -1,5 +1,5 @@
 import {prepareShopifyReportEvent, sendShopifyReportEvent} from "./shopify-report-event.server.js";
-import {isInitialShopifyReportEvent} from "./shopify-initial-report-schema.server.js";
+import {reportEventCurrency} from "./shopify-initial-report-schema.server.js";
 const digest = /^[a-f0-9]{64}$/;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const invalid = () => { throw new Error("SHOPIFY_INITIAL_REPORT_DISPATCH_INVALID"); };
@@ -49,7 +49,8 @@ export function createShopifyReportDeliveryRepository(database) {
 }
 
 function validateDispatch({binding, timestamp, shopTimeZone, stop}, now) {
-  if (typeof stop !== "function" || !isInitialShopifyReportEvent(binding?.eventHandle) || binding.currency !== "TRY"
+  const currency = reportEventCurrency(binding?.eventHandle);
+  if (typeof stop !== "function" || !currency || binding.currency !== currency
     || typeof binding.publicationKey !== "string" || !digest.test(binding.publicationKey)
     || reportDate(timestamp, shopTimeZone) !== binding.businessDate || Date.parse(timestamp) > now()) invalid();
 }

@@ -1,10 +1,10 @@
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
 import {channelIdentity, reportCpc, reportRoas} from "./conversion-metrics.server.js";
 
-export const conversionsEventHandles = Object.freeze({
-  product: "adstable-1.product_conversions_usd",
-  channel: "adstable-1.channel_conversions_usd",
-});
+import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
+import {conversionsEventHandles} from "./shopify-initial-report-schema.server.js";
+
+export {conversionsEventHandles};
 
 const platformLabels = Object.freeze({google_ads: "Google Ads", meta: "Meta", klaviyo: "Klaviyo"});
 const channelIntentFields = Object.freeze({
@@ -52,7 +52,7 @@ function usdCents(value, field) {
   return Number(cents);
 }
 
-function reportRow(row, grain, {productNames, channelNames}, channelPurchase) {
+function reportRow(row, grain, {productNames, channelNames, includeRowKeys}, channelPurchase) {
   if (row.currency !== "USD" || !Object.hasOwn(platformLabels, row.platform)) {
     throw new TypeError("SHOPIFY_CONVERSIONS_USD_SCOPE_REQUIRED");
   }
@@ -84,6 +84,8 @@ function reportRow(row, grain, {productNames, channelNames}, channelPurchase) {
   }
   return {
     eventHandle: conversionsEventHandles[grain],
+    ...(includeRowKeys ? {rowKey: sourcePayloadHash([channelIdentity(row), row.productId ?? null,
+      row.merchantId ?? null, row.feedLabel ?? null, row.language ?? null])} : {}),
     businessDate: row.businessDate,
     attributes,
     // These flags describe the existing Dataset decisions. The draft must be
@@ -129,8 +131,8 @@ function productIntentIdentity(row) {
 /** Prepare draft event attributes from the existing summarized Conversions output.
  * The caller supplies verified display names keyed in the source scope, when present.
  */
-export function projectShopifyConversionsDraft(summary, {productNames = new Map(), channelNames = new Map()} = {}) {
-  const labels = {productNames, channelNames};
+export function projectShopifyConversionsDraft(summary, {productNames = new Map(), channelNames = new Map(), includeRowKeys = false} = {}) {
+  const labels = {productNames, channelNames, includeRowKeys};
   const productIntent = new Map();
   for (const row of [...(summary.metaProductIntent?.sourceRows ?? summary.metaProductIntent?.rows ?? []), ...(summary.googleProductIntent?.rows ?? [])]) {
     const counts = observedIntentCounts(row, productIntentFields);
@@ -170,16 +172,17 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     const intentAttributes = intentEventAttributes(counts, channelIntentFields);
     const klaviyo = row.platform === "klaviyo";
     const googleSearch = row.platform === "google_ads" && row.campaignType === "SEARCH";
+    const googleCatalog = row.platform === "google_ads" && ["SHOPPING", "PERFORMANCE_MAX"].includes(row.campaignType);
     if (row.products.length === 0 || googleSearch) {
-      const purchase = row.catalogUsage === "non_catalog" || klaviyo || googleSearch ? row.purchase : null;
+      const purchase = row.catalogUsage === "non_catalog" || klaviyo || googleSearch || googleCatalog ? row.purchase : null;
       const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels, purchase);
       Object.assign(event.attributes, intentAttributes);
       return [event];
     }
     // Write the Channel-level metrics on one stable existing event so Shopify sums them once.
-    const carrier = counts && row.products.reduce((first, child) =>
+    const carrier = (counts || googleCatalog && row.purchase != null) && row.products.reduce((first, child) =>
       String(child.productId) < String(first.productId) ? child : first);
-    const purchaseCarrier = klaviyo ? row.products.find(child => child.productId == null) : null;
+    const purchaseCarrier = klaviyo ? row.products.find(child => child.productId == null) : googleCatalog ? carrier : null;
     return row.products.map(child => {
       const purchase = child === purchaseCarrier ? row.purchase : null;
       const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels, purchase);

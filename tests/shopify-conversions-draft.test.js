@@ -5,6 +5,7 @@ import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.serv
 import {projectGoogleConversionFacts} from "../app/lib/reporting/google-product-conversions.server.js";
 import {projectOtherConversionFacts} from "../app/lib/reporting/meta-klaviyo-conversions.server.js";
 import {conversionsEventHandles, projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
+import {validateConversionsReportFields} from "../app/lib/reporting/shopify-initial-report-schema.server.js";
 import {shopifyConversionsDraftTemplates} from "../app/lib/reporting/shopify-conversions-draft-templates.js";
 
 const scope = {
@@ -162,6 +163,47 @@ test("Klaviyo Channel Purchase writes the native order count once on the Unknown
   assert.deepEqual(result.product.map(({attributes: a}) => [a.product, a.conversion_purchase_count]), [
     ["silver", 2], ["gold", 1], ["Unknown", undefined], ["Unknown", undefined], ["Unknown", undefined],
   ]);
+});
+
+test("Klaviyo Campaign and Flow Conversions rows share names and pass the event validator", () => {
+  const cases = [
+    {kind: "campaign", id: "campaign-1", name: "Launch", message: "campaign-message", product: "101", spend: 60, sales: 75, quantity: 3},
+    {kind: "flow", id: "flow-1", name: "Welcome", message: "flow-message", product: "102", spend: 40, sales: 50, quantity: 2},
+  ];
+  const facts = cases.flatMap(({kind, id, name, message, product, spend, sales, quantity}) => {
+    const identity = {
+      platform: "klaviyo", business_date: scope.businessDate, root_entity_id: id,
+      campaign_type: kind, channel_type: kind + "_message", channel_id: message, channel_resolution: "verified",
+      source_currency: "USD", source_timezone: "UTC", source_completeness: "complete",
+    };
+    return [
+      {...identity, table_name: "pd_facts", root_entity_name: name, sales_quantity: "1", sales_value: String(sales),
+        klaviyo_email_delivered: String(spend), klaviyo_monthly_estimate: "3000"},
+      {...identity, table_name: "cpd_product_sales_facts", root_entity_name: null, native_sold_product_id: product,
+        quantity_ordered: String(quantity), sales_value: String(sales), intent_counts: {purchase: "1"}},
+    ];
+  });
+  facts.push({table_name: "klaviyo_link_clicks", business_date: scope.businessDate, source_currency: "USD", source_timezone: "UTC",
+    coverage: "complete", rows: cases.map(({message, product}) => ({sendDate: scope.businessDate, messageId: message, productId: product, clicks: "4"}))});
+  const projected = projectOtherConversionFacts("klaviyo", facts);
+  const summary = summarizeConversions(projected.product, projected.channel);
+  const result = projectShopifyConversionsDraft(summary, {includeIntent: false});
+  assert.equal(result.product.length, 4);
+  assert.equal(result.channel.length, 4);
+  for (const {name, message, product, spend, sales, quantity} of cases) {
+    const productRow = result.product.find(event => event.attributes.product === product);
+    assert.deepEqual(productRow.attributes, {
+      product, platform: "Klaviyo", campaign: name, channel: message, click_count: 4, spend_amount: spend * 100,
+      quantity_ordered_count: quantity, conversion_purchase_count: 1, sales_amount: sales * 100, sales_after_spend_amount: (sales - spend) * 100,
+    });
+    const channelRows = result.channel.filter(event => event.attributes.channel === message);
+    assert.deepEqual(channelRows.map(({attributes}) => [attributes.campaign, attributes.product, attributes.purchase_count]),
+      [[name, product, undefined], [name, "Unknown", 1]]);
+    assert.equal(channelRows[0].attributes.spend_amount, spend * 100);
+  }
+  for (const event of [...result.product, ...result.channel]) assert.doesNotThrow(() => validateConversionsReportFields(event.eventHandle, event.attributes));
+  const sharedDraft = projectShopifyConversionsDraft(summary);
+  assert.deepEqual(sharedDraft.product.filter(event => event.attributes.product !== "Unknown").map(event => event.attributes.purchase_count), [1, 1]);
 });
 
 test("Shopify rounds USD at the existing Product and Channel event grain", () => {

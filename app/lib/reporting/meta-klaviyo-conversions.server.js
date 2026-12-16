@@ -198,8 +198,8 @@ function projectKlaviyo(facts) {
   const {assigned, unassigned} = allocateKlaviyoEstimates(deliveries);
   const productRows = [], channels = [];
   for (const key of new Set([...productsByChannel.keys(), ...channel.keys()])) {
-    const rows = productsByChannel.get(key) ?? [];
     const native = channel.get(key);
+    const rows = (productsByChannel.get(key) ?? []).map(row => ({...row, campaign: native?.campaign ?? row.campaign}));
     const anchor = native ?? rows[0];
     const observed = sumConversionMetrics(rows).sales;
     const spend = assigned.get(key) ?? null;

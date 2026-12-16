@@ -520,6 +520,7 @@ declare
   facts jsonb;
   channel_intent jsonb;
   klaviyo_clicks jsonb;
+  klaviyo_intent_clicks jsonb;
   klaviyo_product_intent jsonb;
 begin
   if p_provider is null or p_provider not in ('google_ads','meta','klaviyo') then
@@ -557,15 +558,17 @@ begin
       and b.storage_state = 'committed' and b.handoff_state = 'consumed'
       and b.retain_until > statement_timestamp() and b.manifest->'privacyRedacted' is distinct from 'true'::jsonb
       and not (b.manifest ?| array['datasetReconciliationMismatch','datasetSupersededBy'])
-  ), native_performance as not materialized (
+  ), scoped_performance as not materialized (
     select f.*
     from analytics.pd_facts f join available b on b.id = f.source_batch_id
     where f.workspace_id = p_workspace and f.installation_id = p_installation and f.installation_generation = p_generation
       and f.provider_connection_id = selected_connection and f.platform = p_provider and f.platform_account_id = selected_account
       and (p_provider = 'klaviyo' or f.canonical_reporting_account_id = selected_account)
-      and f.business_date between p_start and p_end and f.retain_until > statement_timestamp()
+      and f.retain_until > statement_timestamp()
       and f.reporting_scope->>'conversion_scope' = 'normal'
       and f.reporting_scope->>'time_basis' = 'native_query_business_date'
+  ), native_performance as not materialized (
+    select * from scoped_performance where business_date between p_start and p_end
   ), facts_for_report as (
     select 'pd_facts'::text as table_name, f.platform, f.business_date, coalesce(f.campaign_type,f.root_entity_type) as campaign_type,
       f.root_entity_id, f.root_entity_name, case when p_provider = 'google_ads' then f.parent_entity_id else f.entity_id end as channel_id,
@@ -655,7 +658,7 @@ begin
       case when p_provider = 'google_ads' and f.campaign_type = 'SEARCH' then f.parent_entity_name else f.entity_name end as channel_name,
       case when p_provider = 'google_ads' and f.campaign_type = 'SEARCH' then 'ad_group' else f.entity_type end as channel_type,
       f.source_currency, f.source_timezone, f.source_completeness,
-      f.add_to_cart::text as add_to_cart, f.checkout::text as checkout, f.purchase::text as purchase
+      f.ad_click::text as click, f.add_to_cart::text as add_to_cart, f.checkout::text as checkout, f.purchase::text as purchase
     from native_performance f
     where f.root_entity_id is not null and (
       (p_provider = 'meta' and f.entity_type = 'ad' and f.entity_id is not null)
@@ -667,16 +670,10 @@ begin
         or (f.campaign_type = 'PERFORMANCE_MAX' and f.entity_type = 'asset_group' and f.entity_id is not null)
       ))
     )
-  ), klaviyo_clicks_for_report as (
-    select 'klaviyo_link_clicks'::text as table_name, f.business_date, f.source_currency, f.source_timezone,
+  ), scoped_klaviyo_clicks as not materialized (
+    select f.business_date, f.source_currency, f.source_timezone, f.metric_extensions->'rows' as rows,
       case when f.source_completeness = 'complete' and f.metric_extensions->>'coverage' = 'complete'
-        then 'complete' else 'partial' end as coverage,
-      coalesce((
-        select jsonb_agg(jsonb_build_object('sendDate', click.value->>'sendDate',
-          'messageId', click.value->>'messageId', 'productId', click.value->>'productId', 'clicks', click.value->>'clicks'))
-        from jsonb_array_elements(f.metric_extensions->'rows') as click(value)
-        where click.value->>'sendDate' is null or (click.value->>'sendDate')::date between p_start and p_end
-      ), '[]'::jsonb) as rows
+        then 'complete' else 'partial' end as coverage
     from analytics.pd_facts f join available b on b.id = f.source_batch_id
     where p_provider = 'klaviyo' and f.platform = 'klaviyo'
       and f.workspace_id = p_workspace and f.installation_id = p_installation and f.installation_generation = p_generation
@@ -685,6 +682,37 @@ begin
       and f.entity_type = 'klaviyo_link_clicks'
       and f.reporting_scope->>'conversion_scope' = 'klaviyo_click_evidence'
       and f.extension_schema_version = 'eo07a-klaviyo-send-day-clicks-v1'
+  ), klaviyo_clicks_for_report as (
+    select 'klaviyo_link_clicks'::text as table_name, f.business_date, f.source_currency, f.source_timezone, f.coverage,
+      coalesce((
+        select jsonb_agg(jsonb_build_object('sendDate', click.value->>'sendDate',
+          'messageId', click.value->>'messageId', 'productId', click.value->>'productId', 'clicks', click.value->>'clicks'))
+        from jsonb_array_elements(f.rows) as click(value)
+        where click.value->>'sendDate' is null or (click.value->>'sendDate')::date between p_start and p_end
+      ), '[]'::jsonb) as rows
+    from scoped_klaviyo_clicks f
+  ), klaviyo_intent_clicks_for_report as (
+    select 'klaviyo_product_intent_clicks'::text as table_name, f.business_date, f.source_currency, f.source_timezone,
+      f.coverage, coalesce((
+        select jsonb_agg(jsonb_build_object('campaignType', m.campaign_type, 'campaignId', m.campaign_id,
+          'campaign', m.campaign_name, 'messageId', click.value->>'messageId', 'channel', m.message_name,
+          'productId', click.value->>'productId', 'clicks', click.value->>'clicks'))
+        from jsonb_array_elements(f.rows) as click(value)
+        cross join lateral (
+          select min(p.root_entity_type) as campaign_type, min(p.root_entity_id) as campaign_id,
+            min(p.root_entity_name) as campaign_name, min(p.entity_name) as message_name
+          from scoped_performance p
+          where p.business_date = (click.value->>'sendDate')::date and p.entity_id = click.value->>'messageId'
+            and p.entity_type in ('campaign_message','flow_message') and p.root_entity_type in ('campaign','flow')
+            and p.root_entity_id is not null and p.source_completeness = 'complete'
+            and p.reporting_scope->'native_breakdowns'->>'provider_medium' = 'email'
+            and p.source_currency = f.source_currency and p.source_timezone = f.source_timezone
+          having count(distinct (p.root_entity_type, p.root_entity_id)) = 1
+        ) m
+        where click.value->>'clickDate' = f.business_date::text and click.value->>'productId' is not null
+      ), '[]'::jsonb) as rows
+    from scoped_klaviyo_clicks f
+    where f.business_date between p_start and p_end
   ), klaviyo_product_intent_for_report as (
     select 'klaviyo_product_intent_events'::text as table_name,
       f.business_date, f.source_currency, f.source_timezone,
@@ -701,8 +729,9 @@ begin
   select (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from facts_for_report limit 20001) row),
     (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from intent_for_report limit 20001) row),
     (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from klaviyo_clicks_for_report limit 20001) row),
-    (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from klaviyo_product_intent_for_report limit 20001) row)
-  into facts, channel_intent, klaviyo_clicks, klaviyo_product_intent;
+    (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from klaviyo_product_intent_for_report limit 20001) row),
+    (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from klaviyo_intent_clicks_for_report limit 20001) row)
+  into facts, channel_intent, klaviyo_clicks, klaviyo_product_intent, klaviyo_intent_clicks;
   if jsonb_array_length(facts) > 20000 then
     raise exception 'GOOGLE_CONVERSIONS_TOO_MANY_FACTS' using errcode = '54000';
   end if;
@@ -719,7 +748,12 @@ begin
   ) > 20000 then
     klaviyo_product_intent := '[]'::jsonb;
   end if;
-  return facts || channel_intent || klaviyo_clicks || klaviyo_product_intent;
+  if jsonb_array_length(klaviyo_intent_clicks) > 20000 or (
+    select coalesce(sum(jsonb_array_length(x.value->'rows')), 0) from jsonb_array_elements(klaviyo_intent_clicks) as x(value)
+  ) > 20000 then
+    klaviyo_intent_clicks := '[]'::jsonb;
+  end if;
+  return facts || channel_intent || klaviyo_clicks || klaviyo_product_intent || klaviyo_intent_clicks;
 end;
 $reader$;
 

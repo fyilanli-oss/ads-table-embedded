@@ -7,8 +7,8 @@ import {projectShopifyIntentDraft} from "../app/lib/reporting/shopify-intent-dra
 const day = "2026-12-15";
 const proof = {basis: "google_product_delivery", businessDate: day, usesProductCatalog: true};
 const base = {business_date: day, source_currency: "USD", source_timezone: "UTC", source_completeness: "complete"};
-const nativeFields = row => [row.productViews, row.addToCart, row.checkout, row.purchase];
-const ratios = row => [row.viewToCartRate, row.cartToCheckoutRate, row.checkoutToPurchaseRate, row.viewToPurchaseRate];
+const nativeFields = row => [row.click, row.addToCart, row.checkout, row.purchase];
+const ratios = row => [row.clickToCartRate, row.cartToCheckoutRate, row.checkoutToPurchaseRate];
 
 function googleProduct(campaignType, id, counts, overrides = {}) {
   const shopping = campaignType === "SHOPPING";
@@ -18,14 +18,15 @@ function googleProduct(campaignType, id, counts, overrides = {}) {
     channel_type: shopping ? "ad_group" : "asset_group", channel_resolution: "verified",
     table_name: "cpd_product_performance_facts", native_product_id: id,
     catalog_evidence: proof, product_context: {merchant_id: "10", feed_label: "US", language: "en"},
-    intent_counts: counts, ...overrides};
+    intent_counts: counts, ad_click: "10", ...overrides};
 }
 
 function draft(google, klaviyo = []) {
   return projectShopifyIntentDraft({
-    googleIntent: projectGoogleIntent(google),
+    googleIntent: projectGoogleIntent(google, {resolveClickGroup: true}),
     klaviyoChannelIntent: projectChannelIntent("klaviyo", klaviyo),
     klaviyoProducts: projectOtherConversionFacts("klaviyo", klaviyo).product,
+    klaviyoFacts: klaviyo,
   });
 }
 
@@ -36,22 +37,22 @@ test("Google Shopping and PMax Intent keep products with no sales or spend and s
     googleProduct("PERFORMANCE_MAX", "201", {add_to_cart: "3.5", checkout: "1", purchase: "1"}),
     googleProduct("PERFORMANCE_MAX", "202", {add_to_cart: "1.5", checkout: "1", purchase: "0"}),
     {...base, table_name: "channel_intent", campaign_type: "SEARCH", root_entity_id: "3", root_entity_name: "Search",
-      channel_id: "33", channel_name: "Search Group", channel_type: "ad_group", add_to_cart: "9", checkout: "3", purchase: "1"},
+      channel_id: "33", channel_name: "Search Group", channel_type: "ad_group", click: "30", add_to_cart: "9", checkout: "3", purchase: "1"},
   ];
   const result = draft(rows);
   assert.deepEqual(result.product.map(row => [row.productId, nativeFields(row), ratios(row)]), [
-    ["101", [null, "5", "2", "0"], [null, "0.4", "0", null]],
-    ["102", [null, "7", "4", "2"], [null, "0.571429", "0.5", null]],
-    ["201", [null, "3.5", "1", "1"], [null, "0.285714", "1", null]],
-    ["202", [null, "1.5", "1", "0"], [null, "0.666667", "0", null]],
+    ["101", ["10", "5", "2", "0"], [null, "0.4", "0"]],
+    ["102", ["10", "7", "4", "2"], [null, "0.571429", "0.5"]],
+    ["201", ["10", "3.5", "1", "1"], [null, "0.285714", "1"]],
+    ["202", ["10", "1.5", "1", "0"], [null, "0.666667", "0"]],
   ]);
   assert.deepEqual(result.channel.map(row => [row.channelId, row.productId, nativeFields(row)]), [
-    ["11", "101", [null, "5", "2", "0"]], ["11", "102", [null, "7", "4", "2"]],
-    ["22", "201", [null, "3.5", "1", "1"]], ["22", "202", [null, "1.5", "1", "0"]],
-    ["33", null, [null, "9", "3", "1"]],
+    ["11", "101", ["10", "5", "2", "0"]], ["11", "102", ["10", "7", "4", "2"]],
+    ["22", "201", ["10", "3.5", "1", "1"]], ["22", "202", ["10", "1.5", "1", "0"]],
+    ["33", null, ["30", "9", "3", "1"]],
   ]);
   assert.equal(result.channel.filter(row => row.channelId === "11").reduce((n, row) => n + Number(row.addToCart), 0), 12);
-  assert.ok(result.product.every(row => row.sku === null && !Object.hasOwn(row, "sales")));
+  assert.ok(result.product.every(row => row.sku === null && !Object.hasOwn(row, "sales") && !Object.hasOwn(row, "productViews")));
   assert.equal(result.channel.at(-1).product, "Unknown");
   assert.deepEqual(result.channel.map(row => row.channel), ["Ad Group", "Ad Group", "Asset Group", "Asset Group", "Search Group"]);
 });
@@ -61,7 +62,7 @@ test("incomplete or conflicting Google evidence cannot create misleading Channel
   const missingPurchase = googleProduct("SHOPPING", "102", {add_to_cart: "3", checkout: "1"});
   const result = draft([good, missingPurchase]);
   assert.equal(result.product[0].purchase, "1");
-  assert.deepEqual(result.channel.map(row => nativeFields(row)), [[null, "5", "2", null], [null, "3", "1", null]]);
+  assert.deepEqual(result.channel.map(row => nativeFields(row)), [["10", "5", "2", null], ["10", "3", "1", null]]);
   const unproven = googleProduct("SHOPPING", "103", {add_to_cart: "5", checkout: "2", purchase: "1"}, {catalog_evidence: null});
   assert.deepEqual(draft([good, missingPurchase, unproven]).channel, []);
   const conflict = {...good, table_name: "pd_facts", catalog_evidence: {
@@ -78,8 +79,8 @@ test("Klaviyo Campaign and Flow keep native channel totals and show only verifie
   const sale = (context, id, count) => ({...context, table_name: "cpd_product_sales_facts", channel_resolution: "verified",
     native_sold_product_id: id, quantity_ordered: "3", intent_counts: {purchase: count}});
   const facts = [
-    {...campaign, table_name: "channel_intent", add_to_cart: "4", checkout: "2", purchase: "1"},
-    {...flow, table_name: "channel_intent", add_to_cart: "0", checkout: "0", purchase: "0"},
+    {...campaign, table_name: "channel_intent", click: "8", add_to_cart: "4", checkout: "2", purchase: "1"},
+    {...flow, table_name: "channel_intent", click: "0", add_to_cart: "0", checkout: "0", purchase: "0"},
     sale(campaign, "201", "1"), sale(campaign, "202", "1"), sale(flow, "203", "0"), sale(flow, "204", undefined),
   ];
   const result = draft([], facts);
@@ -87,7 +88,44 @@ test("Klaviyo Campaign and Flow keep native channel totals and show only verifie
     ["201", [null, null, null, "1"]], ["202", [null, null, null, "1"]], ["203", [null, null, null, "0"]],
   ]);
   assert.deepEqual(result.channel.map(row => [row.campaign, row.product, nativeFields(row), ratios(row)]), [
-    ["Campaign", "Unknown", [null, "4", "2", "1"], [null, "0.5", "0.5", null]],
-    ["Flow", "Unknown", [null, "0", "0", "0"], [null, null, null, null]],
+    ["Campaign", "Unknown", ["8", "4", "2", "1"], ["0.5", "0.5", "0.5"]],
+    ["Flow", "Unknown", ["0", "0", "0", "0"], [null, null, null]],
   ]);
+});
+
+test("Klaviyo Product click uses the click day and Channel uses the message send day", () => {
+  const clickDay = "2026-12-16";
+  const campaign = {campaignType: "campaign", campaignId: "10", messageId: "100"};
+  const flow = {campaignType: "flow", campaignId: "20", messageId: "200"};
+  const sent = (message, click) => ({...base, table_name: "channel_intent", campaign_type: message.campaignType,
+    root_entity_id: message.campaignId, channel_type: message.campaignType + "_message", channel_id: message.messageId,
+    click, add_to_cart: "2", checkout: "1", purchase: "1"});
+  const product = (message, productId, clicks) => ({...message, productId, clicks});
+  const intentClicks = {...base, business_date: clickDay, table_name: "klaviyo_product_intent_clicks", coverage: "complete",
+    rows: [product(campaign, "201", "4"), product(campaign, "201", "4"), product(flow, "202", "3")]};
+  const activity = (metric, count) => ({...base, business_date: clickDay, table_name: "klaviyo_product_intent_events",
+    metric, rows: [{campaignType: "campaign", campaignId: "10", channelId: "100", productId: "201", count}]});
+  const result = draft([], [sent(campaign, "11"), sent(flow, "5"), intentClicks,
+    activity("product_views", "30"), activity("add_to_cart", "2"), activity("checkout", "1")]);
+  assert.deepEqual(result.product.map(row => [row.businessDate, row.campaignType, row.productId, nativeFields(row), ratios(row)]), [
+    [clickDay, "campaign", "201", ["8", "2", "1", null], ["0.25", "0.5", null]],
+    [clickDay, "flow", "202", ["3", null, null, null], [null, null, null]],
+  ]);
+  assert.deepEqual(result.channel.map(row => [row.businessDate, row.campaignType, row.click]), [
+    [day, "campaign", "11"], [day, "flow", "5"],
+  ]);
+  assert.equal(draft([], [{...intentClicks, coverage: "partial"}]).product.length, 0);
+});
+
+test("PMax click evidence can assign Click to an Asset Group without relocating cart or purchase counts", () => {
+  const product = googleProduct("PERFORMANCE_MAX", "201", {add_to_cart: "2", checkout: "1", purchase: "1"}, {
+    channel_resolution: "unresolved", channel_id: null, pmax_click_asset_group_id: "22",
+  });
+  const legacy = projectGoogleIntent([product]);
+  assert.deepEqual(legacy.product.rows.map(row => [row.channelId, row.addToCart, row.purchase]), [[null, "2", "1"]]);
+  const result = draft([product]);
+  assert.deepEqual(result.product.map(row => [row.channelId, nativeFields(row)]), [
+    ["22", ["10", null, null, null]], [null, [null, "2", "1", "1"]],
+  ]);
+  assert.deepEqual(result.channel.map(row => [row.channelId, nativeFields(row)]), [["22", ["10", null, null, null]]]);
 });

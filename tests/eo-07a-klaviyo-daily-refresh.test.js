@@ -131,7 +131,7 @@ function fixture({productIntentReady = false} = {}) {
   // Simulate the read RPC from the actual encrypted-source projection that was
   // written above. There is no separate handcrafted metrics fixture at delivery.
   function publishedFacts() {
-    return written.map(({table,row}) => {
+    const facts = written.map(({table,row}) => {
       if(["klaviyo_link_clicks","klaviyo_product_intent_events"].includes(row.entity_type)) return {table_name:row.entity_type,business_date:row.business_date,
         source_currency:row.source_currency,source_timezone:row.source_timezone,...row.metric_extensions};
       return {...row,platform:"klaviyo",table_name:table,campaign_type:row.root_entity_type,
@@ -144,6 +144,16 @@ function fixture({productIntentReady = false} = {}) {
         quantity_ordered:table==="cpd_product_sales_facts"?row.sales_quantity:null,
         intent_counts:row.native_sales_metrics?.klaviyo_purchase_event_count == null ? null : {purchase:row.native_sales_metrics.klaviyo_purchase_event_count}};
     });
+    const native = facts.filter(row => row.table_name === "pd_facts");
+    const channelIntent = native.map(row => ({...row, table_name:"channel_intent", click:row.ad_click}));
+    const intentClicks = facts.filter(row => row.table_name === "klaviyo_link_clicks").map(row => ({
+      ...row, table_name:"klaviyo_product_intent_clicks",
+      rows: row.rows.flatMap(link => {
+        const channel = native.find(message => message.channel_id === link.messageId && message.business_date === link.sendDate);
+        return channel && link.productId ? [{...link, campaignType:channel.campaign_type, campaignId:channel.root_entity_id}] : [];
+      }),
+    }));
+    return [...facts, ...channelIntent, ...intentClicks];
   }
   const database = {async query(sql, params) {
     if (sql.includes("analytics.read_closed_shopify_conversions")) {
@@ -242,8 +252,9 @@ test("Klaviyo Product Intent preserves Campaign and Flow activity from raw event
   const facts = f.publishedFacts();
   const draft = projectShopifyIntentDraft({googleIntent:projectGoogleIntent([]),klaviyoChannelIntent:projectChannelIntent("klaviyo",facts),
     klaviyoProducts:projectOtherConversionFacts("klaviyo",facts).product,klaviyoFacts:facts});
-  assert.deepEqual(draft.product.map(row=>[row.campaignType,row.productId,row.productViews,row.addToCart,row.checkout,row.purchase]).sort(), [
-    ["campaign","101",null,"1","1","1"], ["campaign","103","1",null,null,null], ["flow","102","1","1","1","1"],
+  assert.deepEqual(draft.product.map(row=>[row.campaignType,row.productId,row.click,row.addToCart,row.checkout,row.purchase]).sort(), [
+    ["campaign","101","1","1","1","1"], ["flow","102","1","1","1","1"],
   ]);
-  assert.ok(draft.channel.every(row=>row.productViews===null));
+  assert.deepEqual(draft.channel.map(row=>[row.campaignType,row.click,row.purchase]).sort(), [["campaign","1","1"],["flow","1","1"]]);
+  assert.ok([...draft.product,...draft.channel].every(row=>!Object.hasOwn(row,"productViews")));
 });

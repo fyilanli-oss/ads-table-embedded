@@ -1,7 +1,8 @@
 import {klaviyoProductIntentFamily, validKlaviyoProductIntentRow} from "../providers/klaviyo-intent-events.server.js";
+import {addSourceDecimals, sourceDecimal} from "../database/dataset-source-values.server.js";
 import {addReportRow, channelIdentity, reportRatio} from "./conversion-metrics.server.js";
 
-const metrics = ["productViews", "addToCart", "checkout", "purchase"];
+const metrics = ["click", "addToCart", "checkout", "purchase"];
 const platformLabels = {google_ads: "Google Ads", klaviyo: "Klaviyo"};
 const countFields = row => Object.fromEntries(metrics.map(metric => [metric, row[metric] ?? null]));
 const channelKey = row => JSON.stringify(channelIdentity(row));
@@ -18,10 +19,10 @@ function reportRow(row, counts) {
     campaign: row.campaign ?? row.campaignId ?? "Unknown",
     channel: row.channelLabel ?? row.channelId ?? "Unknown",
     ...counts,
-    viewToCartRate: reportRatio(counts.addToCart, counts.productViews),
+    // The existing Google counters do not isolate purchases or carts attributed to a click.
+    clickToCartRate: row.platform === "google_ads" ? null : reportRatio(counts.addToCart, counts.click),
     cartToCheckoutRate: reportRatio(counts.checkout, counts.addToCart),
     checkoutToPurchaseRate: reportRatio(counts.purchase, counts.checkout),
-    viewToPurchaseRate: reportRatio(counts.purchase, counts.productViews),
   };
 }
 
@@ -29,8 +30,8 @@ const hasCounts = counts => metrics.some(metric => counts[metric] !== null);
 
 function joinKlaviyoProductIntent(products, facts) {
   const productsByKey = new Map(products.filter(row => row.productId != null).map(row =>
-    [productKey(row), {...row, purchase: row.intentPurchase ?? null}]));
-  const fieldNames = {product_views: "productViews", add_to_cart: "addToCart", checkout: "checkout"};
+    [productKey(row), {...row, click: null, purchase: row.intentPurchase ?? null}]));
+  const fieldNames = {add_to_cart: "addToCart", checkout: "checkout"};
   for (const fact of facts) {
     if (fact.table_name !== klaviyoProductIntentFamily
       || !Object.hasOwn(fieldNames, fact.metric) || !Array.isArray(fact.rows)) continue;
@@ -47,6 +48,29 @@ function joinKlaviyoProductIntent(products, facts) {
       existing[field] = aggregate.count;
       productsByKey.set(key, existing);
     }
+  }
+  const clicks = new Map(), batchesByDay = new Map();
+  for (const fact of facts) {
+    if (fact.table_name !== "klaviyo_product_intent_clicks") continue;
+    const day = JSON.stringify([fact.business_date, fact.source_currency, fact.source_timezone]);
+    const prior = batchesByDay.get(day);
+    batchesByDay.set(day, prior || fact.coverage !== "complete" ? "partial" : "complete");
+    if (fact.coverage !== "complete") continue;
+    for (const aggregate of fact.rows) {
+      const row = {
+        platform: "klaviyo", businessDate: fact.business_date, currency: fact.source_currency, sourceTimezone: fact.source_timezone,
+        campaignType: aggregate.campaignType, campaignId: aggregate.campaignId,
+        channelType: aggregate.campaignType + "_message", channelId: aggregate.messageId, productId: aggregate.productId,
+        campaign: aggregate.campaign, channelLabel: aggregate.channel,
+      };
+      const key = productKey(row), click = sourceDecimal(aggregate.clicks);
+      const existing = clicks.get(key);
+      clicks.set(key, {day, row, click: addSourceDecimals(existing?.click ?? null, click)});
+    }
+  }
+  for (const [key, {day, row, click}] of clicks) {
+    if (batchesByDay.get(day) !== "complete" || click === null) continue;
+    productsByKey.set(key, {...row, ...productsByKey.get(key), click});
   }
   return [...productsByKey.values()];
 }

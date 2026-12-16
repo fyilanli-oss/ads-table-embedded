@@ -1,4 +1,4 @@
-import {addSourceDecimals, sourceDecimal} from "../database/dataset-source-values.server.js";
+import {sourceDecimal} from "../database/dataset-source-values.server.js";
 import {addReportRow, channelIdentity, reportRatio} from "./conversion-metrics.server.js";
 import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 
@@ -19,6 +19,7 @@ export function projectChannelIntent(platform, facts) {
     });
     const observed = row.source_completeness === "complete";
     addReportRow(channels, identity, row.root_entity_name, {
+      click: observed ? sourceDecimal(row.click) : null,
       addToCart: observed ? sourceDecimal(row.add_to_cart) : null,
       checkout: observed ? sourceDecimal(row.checkout) : null,
       purchase: observed ? sourceDecimal(row.purchase) : null,
@@ -57,25 +58,34 @@ function googleIntentRow(fact) {
   };
   const counts = Object.fromEntries(Object.entries(googleIntentMetrics).map(([field, source]) =>
     [field, sourceDecimal(fact.intent_counts?.[source])]));
+  counts.click = fact.source_completeness === "complete" ? sourceDecimal(fact.ad_click) : null;
   return {identity, counts};
+}
+
+function withVerifiedPmaxClickGroup(row, clickGroup) {
+  if (row.campaignType !== "PERFORMANCE_MAX" || row.channelId !== null || row.click === null
+    || typeof clickGroup !== "string" || !/^[1-9][0-9]{0,18}$/.test(clickGroup)) return [row];
+  const clickRow = {...row, channelType: "asset_group", channelId: clickGroup,
+    channelLabel: undefined, addToCart: null, checkout: null, purchase: null};
+  return [clickRow, {...row, click: null}];
 }
 
 function googleIntentOutput(row) {
   return {...row, productViews: null, viewToCartRate: null, viewToPurchaseRate: null,
     cartToCheckoutRate: reportRatio(row.checkout, row.addToCart),
     checkoutToPurchaseRate: reportRatio(row.purchase, row.checkout),
-    coverage: Object.keys(googleIntentMetrics).every(metric => row[metric] !== null) ? "complete" : "partial"};
+    coverage: [row.addToCart, row.checkout, row.purchase].every(count => count !== null) ? "complete" : "partial"};
 }
 
 function catalogScopeKey(row) {
   return JSON.stringify([row.businessDate, row.campaignType, row.campaignId, row.currency, row.sourceTimezone]);
 }
 
-export function projectGoogleIntent(facts) {
+export function projectGoogleIntent(facts, {resolveClickGroup = false} = {}) {
   const nativeChannel = projectChannelIntent("google_ads", facts);
   if (facts === null) return {product: nativeChannel, channel: nativeChannel};
 
-  const products = new Map();
+  const products = new Map(), pmaxClickGroups = new Map();
   const productCatalogProof = new Set();
   const nonCatalogScopes = new Set();
   for (const fact of facts) {
@@ -86,24 +96,29 @@ export function projectGoogleIntent(facts) {
     if (fact.table_name !== "cpd_product_performance_facts") continue;
     const key = JSON.stringify(identity);
     if (fact.source_completeness === "complete" && catalogUsage === "catalog") productCatalogProof.add(key);
-    const observed = products.has(key) ? {addToCart: null, checkout: null, purchase: null} : counts;
+    const observed = products.has(key) ? {click: null, addToCart: null, checkout: null, purchase: null} : counts;
+    if (resolveClickGroup) pmaxClickGroups.set(key, products.has(key) ? null : fact.pmax_click_asset_group_id);
     products.set(key, {...identity, ...observed, campaign: fact.root_entity_name,
       ...(identity.channelId != null && fact.channel_name != null ? {channelLabel: fact.channel_name} : {}),
     });
   }
 
-  const rows = [...products.values()].map(googleIntentOutput);
+  const expand = ([key, row]) => withVerifiedPmaxClickGroup(row, pmaxClickGroups.get(key));
+  const rows = [...products].flatMap(expand);
   const productRows = [...products]
     .filter(([key, row]) => productCatalogProof.has(key) && !nonCatalogScopes.has(catalogScopeKey(row)))
-    .map(([, row]) => googleIntentOutput(row));
+    .flatMap(expand).map(googleIntentOutput);
   const groups = new Map();
   const unresolved = new Set(rows.filter(row => row.channelId == null).map(catalogScopeKey));
+  const unresolvedClick = new Set([...products].filter(([key, row]) =>
+    row.channelId == null && expand([key, row]).length === 1).map(([, row]) => catalogScopeKey(row)));
   for (const row of rows) {
     if (row.channelId == null) continue;
     const identity = channelIdentity(row);
     const counts = Object.fromEntries(Object.keys(googleIntentMetrics).map(metric => [
       metric, unresolved.has(catalogScopeKey(row)) ? null : row[metric],
     ]));
+    counts.click = unresolvedClick.has(catalogScopeKey(row)) ? null : row.click;
     addReportRow(groups, identity, row.campaign, counts);
     if (row.channelLabel != null) groups.get(JSON.stringify(identity)).channelLabel ??= row.channelLabel;
   }

@@ -112,15 +112,15 @@ test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopif
 
 test("rolls up native Channel event counts before calculating rates", () => {
   const view = projectChannelIntent("google_ads", [
-    channel({add_to_cart: "8", checkout: "2", purchase: "1.5"}),
-    channel({add_to_cart: "2", checkout: "2", purchase: "0.5"}),
+    channel({click:"30", add_to_cart: "8", checkout: "2", purchase: "1.5"}),
+    channel({click:"10", add_to_cart: "2", checkout: "2", purchase: "0.5"}),
     channel({table_name: "cpd_product_sales_facts", quantity_ordered: "90"}),
   ]);
   assert.deepEqual(view, {status: "available", rows: [{
     platform: "google_ads", businessDate: "2026-12-01", campaignType: "SEARCH", campaignId: "100",
     channelType: "ad_group", channelId: "10", currency: "TRY", sourceTimezone: "Europe/Istanbul",
     campaign: "Search", channelLabel: "Bracelets",
-    addToCart: "10", checkout: "4", purchase: "2", productViews: null,
+    click: "40", addToCart: "10", checkout: "4", purchase: "2", productViews: null,
     viewToCartRate: null, cartToCheckoutRate: "0.4", checkoutToPurchaseRate: "0.5", viewToPurchaseRate: null,
   }]});
 });

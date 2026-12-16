@@ -1907,7 +1907,7 @@
       "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
       "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e",
       "app/lib/providers/klaviyo-intent-events.server.js": "87bcf4f18d40615f4d6da71a2896e6461fa9ebfbe92f37e439ec9e201e860bd7",
-      "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "8a68b59bfbe799a9700e631222e417ef5d5213f5d6821cacc3efc487b5a526ea"
+      "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "3819b15f2507191201cddecc43fdded8671671fb973bb080fbc78ff71d4ed19a"
     }
   },
   "revisions": [
@@ -7706,6 +7706,15 @@
         "exact_remote_content_verification",
         "native_desktop_mobile_owner_review",
         "separate_merge_approval"
+      ],
+      "owner_scope_amendments": [
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-16 owner: Tamam Codex onaylıyorum — Google and Klaviyo Product and Channel Intent start at Click"
+          },
+          "scope": "Reuse Google Dataset clicks and Klaviyo verified link clicks by event day for Product and native message counts by send day for Channel; calculate Klaviyo Click-to-Cart and keep Google's Click-to-Cart missing without a click-specific attribution count. Local code, tests and prepared migration only."
+        }
       ]
     }
   ],

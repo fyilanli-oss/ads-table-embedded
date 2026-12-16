@@ -1,3 +1,4 @@
+import {enqueueDatasetWrite} from "../app/lib/refresh/dataset-write-queue.server.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createGoogleDailyRefreshExecution} from "../app/lib/refresh/google-daily-refresh.server.js";
@@ -124,4 +125,26 @@ test("unknown Dataset close is neither delivered nor replayed", async () => {
   assert.equal(result.delivery, "waiting_for_dataset");
   assert.deepEqual(steps, ["stage", "publish", "readback", "close", "disconnect"]);
   assert.equal(x.f.state.paused, 0);
+});
+
+test("Google raw collection proceeds while a different provider holds the Dataset writer", async () => {
+  const {x, steps, datasetPoolFactory} = fixture();
+  const ready = Promise.withResolvers(), release = Promise.withResolvers();
+  const blocker = enqueueDatasetWrite({claim: {id: "meta-job", provider: "meta", fence: 1},
+    deadlineAt: Date.now() + 10_000, write: () => release.promise});
+  x.f.hooks.sql = (sql, args) => {
+    if (sql.includes("advance_refresh_work_stage") && args[7] === "ready_for_dataset") ready.resolve();
+  };
+  const execution = createGoogleDailyRefreshExecution({...x.options, datasetPoolFactory, deliver: async () => true});
+  const run = execution.run();
+  try {
+    await Promise.race([ready.promise, run.then(result => assert.fail(JSON.stringify(result)))]);
+    assert.ok(x.writes.some(write => write.read.dataset === "product_performance"));
+    assert.deepEqual(steps, [], "the Dataset pool was never opened while Meta was writing");
+  } finally {
+    release.resolve();
+    await blocker;
+  }
+  assert.equal((await run).delivery, "delivered");
+  assert.deepEqual(steps, ["stage", "publish", "readback", "close", "disconnect"]);
 });

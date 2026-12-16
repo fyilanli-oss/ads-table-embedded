@@ -4,6 +4,7 @@ import {runRefreshChunk} from "./chunk-worker.server.js";
 import {META_SALE_EVIDENCE_UNRESOLVED, reconcileStoredDatasetSources} from "../database/dataset-reconciliation.server.js";
 
 import {deliverClosedDataset} from "./closed-dataset-delivery.server.js";
+import {datasetWriteQueueReason, enqueueDatasetWrite} from "./dataset-write-queue.server.js";
 
 // Internal composition for a trusted work plan. The existing HTTP queue entry is queue-only.
 export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHistoricalWorkPlan, entitlementVerifier, readPage, validatePage, now, loadDatasetInputs, saveInitialShopifyReport, deliverShopifyReportCorrection, deliverAfterDatasetClose}) {
@@ -82,19 +83,21 @@ export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHisto
     const {owner,database,cipher,batches,expectedRevision,fxResolver,googleDailyPackages=false,metaIntentIdentity,klaviyoClickIdentity,reviewedPmaxMembership}=inputs;
     if (owner?.workspaceId!==claim.workspaceId || owner.generation!==claim.installGeneration || owner.provider!==claim.provider
       || owner.accountId!==claim.accountId || owner.connectionId!==binding.source.connectionId
-      || owner.connectionVersion!==String(binding.source.connectionVersion) || owner.selectionEpoch!==(binding.source.selectionId ?? null)
-      || await store.isClaimCurrent({claim})!==true) throw Error("REFRESH_DATASET_SCOPE_INVALID");
+      || owner.connectionVersion!==String(binding.source.connectionVersion) || owner.selectionEpoch!==(binding.source.selectionId ?? null)) throw Error("REFRESH_DATASET_SCOPE_INVALID");
     const withCurrentClaim = handler => handler && (async input => {
       input.stop();
       if (await store.isClaimCurrent({claim}) !== true) throw Error("REFRESH_DATASET_SCOPE_INVALID");
       input.stop();
       return handler(input);
     });
-    const receipt=await reconcileStoredDatasetSources({owner,database,cipher,batches,expectedRevision,fxResolver,googleDailyPackages,metaIntentIdentity,klaviyoClickIdentity,reviewedPmaxMembership,now,
-      limits:{maxPages:300,maxRows:limits.maxRows,maxBytes:limits.maxBytes,deadlineAt:limits.deadlineAt},
-      scheduled:true,admittedScope:{jobId:claim.id,fence:String(claim.fence),from:window.from,to:window.to},
-      saveInitialShopifyReport:withCurrentClaim(saveInitialShopifyReport),
-      deliverShopifyReportCorrection:binding.historical ? withCurrentClaim(deliverShopifyReportCorrection) : undefined});
+    const receipt=await enqueueDatasetWrite({claim,deadlineAt:limits.deadlineAt,now,async write(){
+      if (await store.isClaimCurrent({claim})!==true) throw Error("REFRESH_DATASET_SCOPE_INVALID");
+      return reconcileStoredDatasetSources({owner,database,cipher,batches,expectedRevision,fxResolver,googleDailyPackages,metaIntentIdentity,klaviyoClickIdentity,reviewedPmaxMembership,now,
+        limits:{maxPages:300,maxRows:limits.maxRows,maxBytes:limits.maxBytes,deadlineAt:limits.deadlineAt},
+        scheduled:true,admittedScope:{jobId:claim.id,fence:String(claim.fence),from:window.from,to:window.to},
+        saveInitialShopifyReport:withCurrentClaim(saveInitialShopifyReport),
+        deliverShopifyReportCorrection:binding.historical ? withCurrentClaim(deliverShopifyReportCorrection) : undefined});
+    }});
     const delivery = deliverAfterDatasetClose && !binding.historical
       ? await deliverClosedDataset({owner, receipt, businessDate:window.from, deliver:deliverAfterDatasetClose}) : undefined;
     const metaSaleHold = receipt.holds?.some(({reason}) => reason === META_SALE_EVIDENCE_UNRESOLVED);
@@ -103,8 +106,8 @@ export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHisto
         ...(metaSaleHold ? {reason:META_SALE_EVIDENCE_UNRESOLVED} : {})},reservationRetained:receipt.jobCompleted!==true};
   } catch (error) {
     // An unknown commit outcome cannot authorize execution or automatic reservation release.
-    const reason = error?.message === "DATASET_RECONCILIATION_SHOPIFY_DELIVERY_UNCONFIRMED"
-      ? "shopify_report_delivery_unconfirmed" : "preflight_unavailable";
+    const reason = datasetWriteQueueReason(error) ?? (error?.message === "DATASET_RECONCILIATION_SHOPIFY_DELIVERY_UNCONFIRMED"
+      ? "shopify_report_delivery_unconfirmed" : "preflight_unavailable");
     return {status:"needs_attention",reason,reservationMayExist:true,...claim?{claim}: {}};
   }
 }

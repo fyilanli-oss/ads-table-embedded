@@ -1396,6 +1396,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261216130800",
+      "name": "eo07a_google_pmax_click_asset_group",
+      "file": "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql",
+      "created_with": "supabase@2.121.0 migration new eo07a_google_pmax_click_asset_group",
+      "repository_sql_sha256": "07e9e7778de8c463941af652d99e193cf25affe23efbe98e53e04ca6d2e7cc4b",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

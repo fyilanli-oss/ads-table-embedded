@@ -687,6 +687,33 @@ test("PMax listing-group Purchase and Spend retain independent evidence and exac
   }
 });
 
+test("PMax verified Click completes the normal Product and Channel rollup", async () => {
+  const item = "shopify_US_123_456";
+  const f = await fixture("google_ads", {shopifyMapping: true, googleProductPurchase: "1",
+    googlePmaxDatedGroups: [{group: "40", item, costMicros: "1234567", clicks: "2"}],
+    googlePmaxPurchaseGroups: [{group: "40", item, conversions: "1"}]});
+  const rows = projectStoredGoogleDataset(await readStoredDatasetSources(f)).rows;
+  const facts = rows.map(({table,row}) => ({
+    ...row, table_name: table, intent_counts: row.metric_extensions,
+    pmax_spend_asset_group_id: row.provenance.pmax_spend_asset_group?.channelId,
+    pmax_click_asset_group_id: row.provenance.pmax_click_asset_group?.channelId,
+    pmax_purchase_asset_group_id: row.provenance.pmax_purchase_asset_group?.channelId,
+    pmax_purchase_report: row.campaign_type === "PERFORMANCE_MAX",
+  }));
+  const {product, channel} = projectGoogleConversionFacts(facts);
+  assert.equal(product.length, 1);
+  assert.equal(channel.length, 1);
+  for (const [row] of [product, channel]) {
+    assert.equal(row.channelId, "40");
+    assert.equal(row.click, "2");
+    assert.equal(row.spend, "1.234567");
+    assert.equal(row.quantityOrdered, "2");
+    assert.equal(row.purchase, "1");
+    assert.equal(row.sales, "12.5");
+    assert.ok(row.cpc !== null && row.roas !== null);
+  }
+});
+
 test("physical mismatch result is held and cannot claim consumption or checkpoint", async () => {
   const f = await fixture(), hook = f.hooks.query;
   f.hooks.query = (sql, args) => {const r = hook(sql, args);if (sql === DATASET_RECONCILE_SQL) Object.assign(r.rows[0].result, {status: "mismatch", comparison: "mismatch", consumerReceipt: false, checkpointAdvanced: false});return r;};

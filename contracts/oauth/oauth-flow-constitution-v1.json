@@ -1302,7 +1302,7 @@
       "app/lib/database/dataset-source-binding.server.js": "039c4387a49cf9e7571dbff1b3a970710392b13b0b30a3ac5c09bcbd932ef5a4",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "45a07d201cbb92b07bd003d228992224dcf52476dff72b381e155bab1437b897",
+      "app/lib/database/dataset-storage.server.js": "15cfef777ec8f5bd8beae2c55387d49746fdf450bd6eaa6f9886319899be4bce",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
@@ -1450,7 +1450,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "2d60a214b291db3ce8abed4e86b19d2a441276128c21b21be8adec17d11a1f03",
+      "app/lib/providers/stored-dataset-projection.server.js": "e9f4b5373ea4abb2016768e8f9875a5fd64c0dd3f6cb3c72e07ac61c6e0d990d",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "ca0f34d3ff76c527f5c249368d4e78c4bf1fa5a6cde42a62ff2e6a73fadd1b6c",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -1895,7 +1895,8 @@
       "supabase/migrations/20261214183420_eo07a_klaviyo_send_day_conversions.sql": "2a39c25464ebafb71ae15115752da986e608ac5aa40683f06c6a6c8afd5e22ae",
       "supabase/migrations/20261215074929_eo07a_google_search_catalog_conversions.sql": "5bb9ac84823f406e09bdc707df9854560303a3b831d0330ede2b9a955418acd2",
       "supabase/migrations/20261216073602_eo07a_google_pmax_spend_asset_group.sql": "aa69a3a402c295186cc265c69d0314292af0df4d4bb1cff6624cd14c02072235",
-      "supabase/migrations/20261216090017_eo07a_google_pmax_purchase_asset_group.sql": "a1822a4327da9a9673ebefb518a8c88b925b120bc1ea34e1ae568c49861deebf"
+      "supabase/migrations/20261216090017_eo07a_google_pmax_purchase_asset_group.sql": "a1822a4327da9a9673ebefb518a8c88b925b120bc1ea34e1ae568c49861deebf",
+      "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql": "11680a6bb5e55e579e8fab1d3599fbe88177d4270d4ed9194667a997f3560a6e"
     }
   },
   "revisions": [
@@ -7495,6 +7496,46 @@
         "supabase/migrations/20261216090017_eo07a_google_pmax_purchase_asset_group.sql",
         "tests/google-raw-datasets-permission.test.js",
         "tools/eo05-google-daily-timing-probe.mjs"
+      ]
+    },
+    {
+      "id": "eo07a-google-pmax-click-asset-group-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 16 December 2026 the owner explicitly approved storing verified PMax Click attribution in Dataset from the existing query, carrying it to Conversions, and testing the standard path locally."
+      },
+      "rationale": "Keep independently matched PMax product clicks with their verified daily reporting channel. Reuse the existing Google Ads query fields and preserve prior source and reporting rows.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Normal PMax complete source: one independently matched product click total rolls into one Product and one Channel result without creating an unresolved row. Existing separate Purchase and Spend regression.",
+        "Isolated PostgreSQL replay and encrypted Dataset handoff through existing synthetic App Events transport: matching Product and Channel both report Click 2, Spend 2, CPC 1, Quantity Ordered 2, Purchase 1, Sales 12.50, Sales After Spend 10.50 and ROAS 6.25.",
+        "Catalogless Search on isolated PostgreSQL: zero Product events, one Channel event with Click 1, Spend 2, CPC 2, Purchase 1, Sales 30, Sales After Spend 28 and ROAS 15; Quantity Ordered stays absent."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "native_desktop_mobile_owner_review",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "official_checked_at": "2026-12-16",
+      "official_sources": [
+        "https://developers.google.com/google-ads/api/fields/v25/asset_group_product_group_view",
+        "https://developers.google.com/google-ads/api/fields/v25/shopping_performance_view",
+        "https://supabase.com/docs/reference/cli/supabase-migration-new"
+      ],
+      "changed_paths": [
+        "app/lib/database/dataset-storage.server.js",
+        "app/lib/providers/stored-dataset-projection.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql"
       ]
     }
   ],

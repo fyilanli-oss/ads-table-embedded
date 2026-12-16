@@ -38,7 +38,10 @@ function productMetrics(rows, sales, includeProductPurchase = false) {
     }
     if (!sales && includeProductPurchase && identity.campaignType === "PERFORMANCE_MAX" && channelId === null) {
       const byGroup = new Map();
-      for (const [metric, group] of [["spend", row.pmax_spend_asset_group_id], ["productPurchase", row.pmax_purchase_asset_group_id]]) {
+      for (const [metric, group] of [
+        ["spend", row.pmax_spend_asset_group_id], ["click", row.pmax_click_asset_group_id],
+        ["productPurchase", row.pmax_purchase_asset_group_id],
+      ]) {
         if (values[metric] === null || !/^[1-9][0-9]{0,18}$/.test(group)) continue;
         if (!byGroup.has(group)) byGroup.set(group, {});
         byGroup.get(group)[metric] = values[metric];

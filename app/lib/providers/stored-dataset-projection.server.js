@@ -181,10 +181,10 @@ function datedPmaxSaleLinks(productRows, day) {
 }
 
 // Each metric must independently agree with its own single-product source.
-function datedPmaxPerformanceLinks(productRows, day, purchaseIntent = null) {
+function datedPmaxPerformanceLinks(productRows, day, metric, purchaseIntent = null) {
   const purchase = purchaseIntent !== null;
   const sourceFamily = purchase ? GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY : "pmax_product_group_aggregate_daily";
-  const metric = purchase ? "metrics.conversions" : "metrics.cost_micros";
+  const allowZero = metric === "metrics.clicks";
   const productKey = (campaign, product) => JSON.stringify([campaign, product]);
   const candidates = new Map(), blockedCampaigns = new Set(), performanceCounts = new Map();
   for (const {f, family, page} of productRows) {
@@ -199,7 +199,11 @@ function datedPmaxPerformanceLinks(productRows, day, purchaseIntent = null) {
     const type = get(f, "asset_group_listing_group_filter.type", true);
     if (type === "SUBDIVISION" || type === "UNIT_EXCLUDED") continue;
     const amount = sourceDecimal(f[metric]);
-    if (amount === "0") continue;
+    if (amount === "0" && !allowZero) continue;
+    if (allowZero && amount === null) {
+      blockedCampaigns.add(campaign);
+      continue;
+    }
     const product = get(f, "asset_group_listing_group_filter.case_value.product_item_id.value", true);
     const channelId = get(f, "asset_group.id", true), filterId = get(f, "asset_group_listing_group_filter.id", true);
     const merchant = get(f, "campaign.shopping_setting.merchant_id", true), feed = get(f, "campaign.shopping_setting.feed_label", true);
@@ -219,7 +223,7 @@ function datedPmaxPerformanceLinks(productRows, day, purchaseIntent = null) {
     const key = productKey(campaign, get(f, "segments.product_item_id"));
     const candidate = candidates.get(key);
     const amount = purchase ? purchaseIntent.get(canonicalSourceJson(googleProductIdentity(f, false)))?.counts.purchase
-      : sourceDecimal(f["metrics.cost_micros"]);
+      : sourceDecimal(f[metric]);
     if (!candidate || blockedCampaigns.has(campaign) || blockedCampaigns.has(null) || performanceCounts.get(key) !== 1
       || f["segments.date"] !== day || candidate.amount !== amount
       || candidate.merchant !== get(f, "segments.product_merchant_id", true)
@@ -385,9 +389,10 @@ function googleSource(bundle, reviewedPmaxMembership) {
   const pmaxLinks = products.receipt.sourceState === "complete"
     ? reviewedPmaxProductLinks(bundle, account, accountRows, productRows, reviewedPmaxMembership) : new Map();
   const datedLinks = [account, products].every(completeDataset) ? datedPmaxSaleLinks(productRows, day) : new Map();
-  const spendLinks = [account, products].every(completeDataset) ? datedPmaxPerformanceLinks(productRows, day) : new Map();
+  const spendLinks = [account, products].every(completeDataset) ? datedPmaxPerformanceLinks(productRows, day, "metrics.cost_micros") : new Map();
+  const clickLinks = [account, products].every(completeDataset) ? datedPmaxPerformanceLinks(productRows, day, "metrics.clicks") : new Map();
   const purchaseLinks = purchaseEnabled && [account, products].every(completeDataset)
-    ? datedPmaxPerformanceLinks(productRows, day, productIntent) : new Map();
+    ? datedPmaxPerformanceLinks(productRows, day, "metrics.conversions", productIntent) : new Map();
   for (const item of productRows) {
     const performance = ["shopping_product_daily", "pmax_product_daily"].includes(item.family);
     const sale = ["shopping_cart_data_product_sales_daily", "search_cart_data_product_sales_daily", "pmax_cart_data_product_sales_daily"].includes(item.family);
@@ -413,7 +418,10 @@ function googleSource(bundle, reviewedPmaxMembership) {
       // Purchase links already require the complete logical package. Spend
       // retains its existing physical completeness rule.
       const spend = r.source_completeness === "complete" ? spendLinks.get(item) : null;
-      for (const [field, link] of [["pmax_spend_asset_group", spend], ["pmax_purchase_asset_group", purchaseLinks.get(item)]]) {
+      const click = r.source_completeness === "complete" ? clickLinks.get(item) : null;
+      for (const [field, link] of [
+        ["pmax_spend_asset_group", spend], ["pmax_click_asset_group", click], ["pmax_purchase_asset_group", purchaseLinks.get(item)],
+      ]) {
         if (!link) continue;
         r.provenance[field] = {channelId: link.channelId, sourcePageId: link.page.ref.page_id};
         sourcePages.push(link.page);

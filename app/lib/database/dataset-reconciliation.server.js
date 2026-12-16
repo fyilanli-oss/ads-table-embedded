@@ -11,7 +11,7 @@ import {applyStoredDatasetFx} from "./dataset-fx-resolver.server.js";
 import {bindMetaIntentShopifyProducts} from "./meta-intent-product-binding.server.js";
 import {bindKlaviyoClickShopifyProducts} from "./klaviyo-click-product-binding.server.js";
 import {bindGoogleDailyProductMappings} from "./google-daily-product-mapping.server.js";
-import {GOOGLE_DAILY_PRODUCT_INTENT_PLAN, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../providers/google-reporting.server.js";
+import {GOOGLE_DAILY_PRODUCT_INTENT_PLAN, GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../providers/google-reporting.server.js";
 import {maturityInstant, maturityDate, freezeMaturity} from "../refresh/maturity-policy.server.js";
 import {SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL, META_PACKAGED_REPORT_SQL,
   GOOGLE_DAILY_STAGE_SQL, GOOGLE_DAILY_PUBLISH_SQL, GOOGLE_DAILY_CORRECT_SQL, GOOGLE_DAILY_INSPECT_SQL, GOOGLE_DAILY_FINISH_SQL,
@@ -178,7 +178,7 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
     const prepareWrites=()=>prepareDailyDatasetPackages({owner:bound,rows:projection.rows,policy,operationId,
       now:new Date(now()).toISOString(),context,maxPackages:20});
     const commit={database,owner:bound,context,operationId,deadlineAt:limits.deadlineAt,admittedScope,stop,afterReadback};
-    const bindMappings=googleDaily && source.datasets.some(dataset=>[GOOGLE_DAILY_PRODUCT_REPORT_PLAN,GOOGLE_DAILY_PRODUCT_INTENT_PLAN].includes(dataset.read.reportPlan));
+    const bindMappings=googleDaily && source.datasets.some(dataset=>[GOOGLE_DAILY_PRODUCT_REPORT_PLAN,GOOGLE_DAILY_PRODUCT_INTENT_PLAN,GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN].includes(dataset.read.reportPlan));
     const receipt=googleDaily
       ? await commitScheduledGoogleDailyReport({...commit,prepareWrites, writes:bindMappings?null:prepareWrites(),rows:projection.rows,cipher,now})
       : await commitScheduledKlaviyoDailyReport({...commit,writes:prepareWrites()});

@@ -147,8 +147,8 @@ async function reconcileCapturedGoogle(x, assertRows) {
  assertRows(writtenRows);
 }
 
-test("normal Google capture reads Shopping and PMax Product Purchase through the Shopify draft", async () => {
- const x = googleRawDatasetsFixture({googleProducts:1,productIntentReady:true});
+for (const pmaxPurchaseReady of [false,true]) test("normal Google capture reads Shopping and PMax Purchase, v3="+pmaxPurchaseReady, async () => {
+ const x = googleRawDatasetsFixture({googleProducts:1,productIntentReady:true,pmaxPurchaseReady});
  const customer = {id:"123"}, date = "2026-11-01";
  const pmax = {customer, campaign:{id:"11",name:"PMax",advertisingChannelType:"PERFORMANCE_MAX"},
   segments:{date,productItemId:"pmax-item",productMerchantId:"99",productFeedLabel:"US",productLanguage:"en"}};
@@ -156,6 +156,12 @@ test("normal Google capture reads Shopping and PMax Product Purchase through the
   if (url.hostname !== "googleads.googleapis.com") return;
   const {query} = JSON.parse(init.body);
   assert.ok(!query.includes("segments.ad_using_product_data"));
+  if (query.includes("FROM asset_group_product_group_view") && query.includes("= 'PURCHASE'")) {
+   assert.equal(pmaxPurchaseReady,true);
+   return Response.json({results:[{customer,campaign:{id:"11",shoppingSetting:{merchantId:"99",feedLabel:"US"}},
+    assetGroup:{id:"40"},assetGroupListingGroupFilter:{id:"41",type:"UNIT_INCLUDED",listingSource:"SHOPPING",caseValue:{productItemId:{value:"pmax-item"}}},
+    segments:{date,conversionActionCategory:"PURCHASE"},metrics:{conversions:"1.5"}}]});
+  }
   if (query.includes("FROM shopping_performance_view")) {
    if (query.includes("segments.conversion_action_category")) {
     if (query.includes("= 'PERFORMANCE_MAX'")) return Response.json({results:[{...pmax,
@@ -179,7 +185,7 @@ test("normal Google capture reads Shopping and PMax Product Purchase through the
  const result = await execution.run();
  await execution.close();
  assert.equal(result.datasets.product_performance?.status, "stored", JSON.stringify(result));
- assert.equal(x.writes.find(entry => entry.read.dataset === "product_performance").read.reportPlan,"google-daily-product-intent-v2");
+ assert.equal(x.writes.find(entry => entry.read.dataset === "product_performance").read.reportPlan,pmaxPurchaseReady?"google-daily-product-purchase-v3":"google-daily-product-intent-v2");
  await reconcileCapturedGoogle(x, rows => {
   const reportRows = rows.filter(({table,row}) => table !== "pd_facts" || row.campaign_type === "SEARCH");
   const conversionsFacts = reportRows.map(({table,row}) => ({
@@ -189,14 +195,18 @@ test("normal Google capture reads Shopping and PMax Product Purchase through the
    sales_quantity:table === "pd_facts" ? row.purchase : row.sales_quantity,
    sales_value:table === "pd_facts" ? row.purchase_value : row.sales_value,
    catalog_evidence:row.provenance.catalog_evidence,
+   pmax_purchase_asset_group_id:row.provenance.pmax_purchase_asset_group?.channelId,
+   pmax_purchase_report:pmaxPurchaseReady&&row.campaign_type==="PERFORMANCE_MAX",
   }));
   const {product,channel} = projectGoogleConversionFacts(conversionsFacts);
   const summary = summarizeConversions(product,channel);
   const draft = projectShopifyConversionsDraft(summary);
   assert.deepEqual(draft.product.map(({attributes}) =>
    [attributes.product,attributes.conversion_purchase_count,attributes.quantity_ordered_count]),
-  [["product-1",2,2],["pmax-item",1.5,4]]);
-  assert.ok(draft.channel.every(({attributes}) => !Object.hasOwn(attributes,"purchase_count")));
+  pmaxPurchaseReady ? [["product-1",2,2],["pmax-item",undefined,4],["pmax-item",1.5,undefined]]
+   : [["product-1",2,2],["pmax-item",1.5,4]]);
+  assert.deepEqual(draft.channel.filter(({attributes}) => Object.hasOwn(attributes,"purchase_count"))
+   .map(({attributes})=>[attributes.channel,attributes.purchase_count]),pmaxPurchaseReady?[["40",1.5]]:[]);
  });
 });
 

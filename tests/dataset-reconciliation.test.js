@@ -10,6 +10,7 @@ import {projectGoogleConversionFacts} from "../app/lib/reporting/google-product-
 import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.server.js";
 import {projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
+import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-projection.server.js";
 import {projectStoredKlaviyoDataset} from "../app/lib/providers/stored-klaviyo-dataset.server.js";
 import {readDatasetWritePlan} from "../app/lib/refresh/dataset-server.server.js";
 import {runScheduledRefreshWithDataset} from "../app/lib/refresh/scheduled-queue-check.server.js";
@@ -644,6 +645,45 @@ test("PMax dated listing group proves only Spend for the scheduled Dataset row",
       [[expectedGroup, "1.234567"]], label);
     assert.deepEqual(report.product.filter(row => row.purchase !== null).map(row => [row.channelId, row.purchase]),
       [[null, "0"]], label);
+  }
+});
+
+test("PMax listing-group Purchase and Spend retain independent evidence and exact counts", async () => {
+  const item = "shopify_US_123_456";
+  const exact = {group: "41", item};
+  for (const [label, rows, goal, multipart] of [
+    ["exact fractional count", [exact], "41"],
+    ["mismatch", [{...exact, conversions: "1.6"}], null],
+    ["two groups", [exact, {...exact, group: "42"}], null],
+    ["broader positive row", [exact, {group: "42"}], null],
+    ["no row", [], null],
+    ["complete multipart", [exact], "41", true],
+  ]) {
+    const f = await fixture("google_ads", {shopifyMapping: true, googleProductPurchase: "1.5",
+      googlePmaxChannel: true, googlePmaxDatedGroups: [{group: "40", item, costMicros: "1234567"}], googlePmaxPurchaseGroups: rows,
+      ...(multipart ? {googleStorageMaxBytes: 12000} : {})});
+    if (multipart) assert.ok([...f.envelopes.values()].some(entry => entry.receipt.manifest.googleDatasetRead.packageCount > 1));
+    let rowsForReport;
+    if (multipart) {
+      rowsForReport = projectStoredGoogleDataset(await readStoredDatasetSources(f)).rows;
+    } else {
+      const {window, jobId, fence} = [...f.envelopes.values()][0].receipt.manifest.googleDatasetRead;
+      const result = await reconcileStoredDatasetSources({...f, scheduled: true, admittedScope: {jobId, fence, ...window}});
+      assert.equal(result.jobCompleted, true, label);
+      rowsForReport = f.request().write.rows;
+    }
+    const facts = rowsForReport.filter(({table}) => table.startsWith("cpd_")).map(({table,row}) => ({
+      ...row, table_name: table, intent_counts: row.metric_extensions,
+      pmax_spend_asset_group_id: row.provenance.pmax_spend_asset_group?.channelId,
+      pmax_purchase_asset_group_id: row.provenance.pmax_purchase_asset_group?.channelId,
+      pmax_purchase_report: row.campaign_type === "PERFORMANCE_MAX",
+    }));
+    const report = projectGoogleConversionFacts(facts);
+    for (const grain of ["product","channel"]) {
+      assert.deepEqual(report[grain].filter(row => row.purchase !== null).map(row => [row.channelId,row.purchase]), [[goal,"1.5"]], label);
+      assert.deepEqual(report[grain].filter(row => row.spend !== null).map(row => [row.channelId,row.spend]), multipart ? [] : [["40","1.234567"]], label);
+      assert.deepEqual(report[grain].filter(row => row.quantityOrdered !== null).map(row => [row.channelId,row.quantityOrdered]), multipart ? [] : [["40","2"]], label);
+    }
   }
 });
 

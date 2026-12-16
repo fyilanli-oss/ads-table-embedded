@@ -1,9 +1,12 @@
 begin;
 
-create role adstable_google_report_link_runner nologin noinherit nocreatedb nocreaterole noreplication nobypassrls;
+-- Prepared authority only. Restore the migration session's role before cluster DDL.
+reset role;
+create role adstable_google_report_link_runner nologin noinherit nosuperuser
+  nocreatedb nocreaterole noreplication nobypassrls;
+set local role adstable_owner;
 grant usage on schema identity, evidence to adstable_google_report_link_runner;
 
-set local role adstable_owner;
 create function identity.lookup_google_refresh_product_mapping(o jsonb, target jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $fn$
 begin

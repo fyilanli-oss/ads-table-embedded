@@ -1902,7 +1902,7 @@
       "app/lib/refresh/google-daily-refresh.server.js": "411ae07104e23d99cf7ab74d5e5ff0a30fdd6c539916441f6999dab3f6dc9324",
       "app/lib/refresh/dataset-write-queue.server.js": "1adb11f2af5c67a705b5b73dade8f839e6953e0b696fd269e94ddaaa75e55b07",
       "app/lib/refresh/google-daily-product-identity.server.js": "98e9127b46be08aa4daf7b7659c94a9736d4a9804b4eaac8e47314c97c9b2d07",
-      "supabase/migrations/20261216173000_eo07a_google_refresh_product_links.sql": "b9062dce641b55313e75c2d917c5269773f7ce99238726f2af6b3d52f2442566"
+      "supabase/migrations/20261216173000_eo07a_google_refresh_product_links.sql": "7a2757c17061ecc0028e1836968468da09cdfd4a379e6373d737c3a2694a6430"
     }
   },
   "revisions": [
@@ -7608,6 +7608,13 @@
             "source": "onaylıyorum devam edelim — approved the narrow Google Merchant/feed + verified Shopify parent binding and its local test."
           },
           "scope": "Prepare a NOLOGIN Google report-link role and fenced daily report registration; reuse the current Merchant and Shopify candidate flow and explicit reviewers, check existing mapping first, then independently read persisted proof. No live OAuth, role login, database apply, merge, or deploy."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "tamam hatayı düzeltelim — fix the F01 replay failure in the draft migration's role-creation step."
+          },
+          "scope": "Use the existing session-to-owner role ordering in the prepared NOLOGIN migration. Same role and grants, isolated replay and CI only."
         }
       ]
     }

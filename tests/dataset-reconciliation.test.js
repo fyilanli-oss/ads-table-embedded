@@ -404,17 +404,19 @@ test("Google Search classifies only explicit false covering the campaign day's c
   }
 });
 
-test("Search catalog routing keeps native Channel totals and admits only scoped sold products to Product", async () => {
+test("Search routes verified sold products independently of catalog evidence and preserves native Channel totals", async () => {
   const direct = [["MERCHANT_CENTER_FEED"]];
   for (const [label, feeds, state, sold, options] of [
     ["same-day attachment and product", direct, "catalog", true, {}],
     ["same-day attachment without product", direct, "catalog", false, {googleSearchCartSale: false}],
-    ["missing feed list", [], "unknown", false, {}],
-    ["only a page feed", [["PAGE_FEED"]], "unknown", false, {}],
-    ["stale configuration", direct, "unknown", false, {stale: true}],
-    ["contradictory snapshots", [["MERCHANT_CENTER_FEED"], []], "unknown", false, {}],
-    ["conflicting negative source", direct, "unknown", false, {googleSearchCatalogUsage: [[false, "20"]]}],
-    ["documented negative evidence contract", [], "non_catalog", false, {googleSearchCatalogUsage: [[false, "20"]]}],
+    ["no campaign feed and verified sale", undefined, "non_catalog", true, {googleSearchCatalogUsage: [[false, "20"]]}],
+    ["no campaign feed and no sale", undefined, "non_catalog", false, {googleSearchCatalogUsage: [[false, "20"]], googleSearchCartSale: false}],
+    ["missing feed list", [], "unknown", true, {}],
+    ["only a page feed", [["PAGE_FEED"]], "unknown", true, {}],
+    ["stale configuration", direct, "unknown", true, {stale: true}],
+    ["contradictory snapshots", [["MERCHANT_CENTER_FEED"], []], "unknown", true, {}],
+    ["conflicting negative source", direct, "unknown", true, {googleSearchCatalogUsage: [[false, "20"]]}],
+    ["documented negative evidence contract", [], "non_catalog", true, {googleSearchCatalogUsage: [[false, "20"]]}],
   ]) {
     const {stale, ...sourceOptions} = options;
     const f = await fixture("google_ads", {nonempty: false, googleSearchFeeds: feeds, googleSearchCartSale: true, ...sourceOptions});
@@ -432,12 +434,13 @@ test("Search catalog routing keeps native Channel totals and admits only scoped 
     const expectedPurchase = sourceOptions.googleSearchCartSale === false ? "1" : "3";
     assert.deepEqual(summary.channel.map(row => [row.channelId,row.catalogUsage,row.purchase,row.sales,row.spend]),
       [["81",state,expectedPurchase,"30","2"]], label);
+    assert.equal(summary.channel[0].quantityOrdered, sold ? "2" : null, label);
     assert.deepEqual(summary.product.map(row => [row.productId,row.quantityOrdered,row.sales]),
       sold ? [["search-sold","2","20"]] : [], label);
     assert.equal(summary.channel[0].catalogLabel, state === "unknown" ? "Katalog belirsiz" : undefined, label);
     const draft = projectShopifyConversionsDraft(summary);
-    assert.deepEqual(draft.channel.map(({attributes}) => [attributes.channel,attributes.purchase_count,attributes.sales_amount]),
-      [["81",Number(expectedPurchase),3000]], label);
+    assert.deepEqual(draft.channel.map(({attributes}) => [attributes.channel,attributes.purchase_count,attributes.sales_amount,attributes.quantity_ordered_count]),
+      [["81",Number(expectedPurchase),3000,sold ? 2 : undefined]], label);
     assert.equal(draft.product.length, sold ? 1 : 0, label);
   }
 });

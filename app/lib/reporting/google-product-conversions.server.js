@@ -134,10 +134,9 @@ function searchProductSales(facts, catalogEvidence) {
   const products = new Map();
   for (const {table, row} of facts) {
     if (table !== "cpd_product_sales_facts" || row.campaign_type !== "SEARCH" || row.source_completeness !== "complete"
-      || row.channel_type !== "ad_group" || row.channel_resolution !== "verified" || !row.channel_id || !row.native_sold_product_id
-      || reportCatalogUsage("google_ads", row.catalog_evidence, row.business_date) !== "catalog") continue;
+      || row.channel_type !== "ad_group" || row.channel_resolution !== "verified" || !row.channel_id || !row.native_sold_product_id) continue;
     const channel = googleChannelIdentity(row);
-    if (catalogEvidence.get(JSON.stringify(channel)) !== "catalog") continue;
+    if (!catalogEvidence.has(JSON.stringify(channel))) continue;
     const {merchant_id: merchantId, feed_label: feedLabel, language} = row.product_context;
     const identity = {...channel, productId: row.native_sold_product_id, merchantId, feedLabel, language};
     addReportRow(products, identity, row.root_entity_name, {
@@ -145,7 +144,8 @@ function searchProductSales(facts, catalogEvidence) {
     });
   }
   return [...products.values()].map(row => ({
-    ...row, catalogUsage: "catalog", purchase: null, spend: null, click: null, cpc: null, roas: null,
+    ...row, catalogUsage: catalogEvidence.get(JSON.stringify(channelIdentity(row))),
+    purchase: null, spend: null, click: null, cpc: null, roas: null,
   }));
 }
 

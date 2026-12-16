@@ -1406,6 +1406,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261216142154",
+      "name": "eo07a_google_search_sold_product_channel",
+      "file": "supabase/migrations/20261216142154_eo07a_google_search_sold_product_channel.sql",
+      "created_with": "supabase@2.121.0 migration new eo07a_google_search_sold_product_channel",
+      "repository_sql_sha256": "22ee6de544ffaec6f95ececb91466c26b07660d7f12d51428f8c4e42270b1d49",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

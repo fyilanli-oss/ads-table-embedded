@@ -1450,7 +1450,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "e9f4b5373ea4abb2016768e8f9875a5fd64c0dd3f6cb3c72e07ac61c6e0d990d",
+      "app/lib/providers/stored-dataset-projection.server.js": "0ff8d6f63fb9b52ff98f156ca25962e4c5c8b08f94ad3832fe50951a3c02ccfa",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "ca0f34d3ff76c527f5c249368d4e78c4bf1fa5a6cde42a62ff2e6a73fadd1b6c",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -1896,7 +1896,8 @@
       "supabase/migrations/20261215074929_eo07a_google_search_catalog_conversions.sql": "5bb9ac84823f406e09bdc707df9854560303a3b831d0330ede2b9a955418acd2",
       "supabase/migrations/20261216073602_eo07a_google_pmax_spend_asset_group.sql": "aa69a3a402c295186cc265c69d0314292af0df4d4bb1cff6624cd14c02072235",
       "supabase/migrations/20261216090017_eo07a_google_pmax_purchase_asset_group.sql": "a1822a4327da9a9673ebefb518a8c88b925b120bc1ea34e1ae568c49861deebf",
-      "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql": "11680a6bb5e55e579e8fab1d3599fbe88177d4270d4ed9194667a997f3560a6e"
+      "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql": "11680a6bb5e55e579e8fab1d3599fbe88177d4270d4ed9194667a997f3560a6e",
+      "supabase/migrations/20261216142154_eo07a_google_search_sold_product_channel.sql": "2dff593b0118cf0c203c02bacf9d3832638ba337e5f9f5e7f9bf2bd7f0136009"
     }
   },
   "revisions": [
@@ -7503,9 +7504,9 @@
       "date": "2026-12-16",
       "owner_approval": {
         "explicit": true,
-        "source": "On 16 December 2026 the owner explicitly approved storing verified PMax Click attribution in Dataset from the existing query, carrying it to Conversions, and testing the standard path locally."
+        "source": "On 16 December 2026 the owner explicitly approved storing verified PMax Click attribution in Dataset from the existing query, carrying it to Conversions, and testing the standard path locally. The owner subsequently approved binding Google Search sold items to their reported Ad Group without a campaign-linked Merchant feed, summing only Quantity Ordered from verified sold-product rows, and preserving native Search Channel Click, Spend, Purchase and Sales. Approval covers local implementation and proof."
       },
-      "rationale": "Keep independently matched PMax product clicks with their verified daily reporting channel. Reuse the existing Google Ads query fields and preserve prior source and reporting rows.",
+      "rationale": "Keep independently matched PMax product clicks with their verified daily reporting channel. Reuse the existing Google Ads query fields and preserve prior source and reporting rows. Admit verified Search sold items by the exact daily native Ad Group independently of ad catalog classification.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -7517,7 +7518,8 @@
       "tests": [
         "Normal PMax complete source: one independently matched product click total rolls into one Product and one Channel result without creating an unresolved row. Existing separate Purchase and Spend regression.",
         "Isolated PostgreSQL replay and encrypted Dataset handoff through existing synthetic App Events transport: matching Product and Channel both report Click 2, Spend 2, CPC 1, Quantity Ordered 2, Purchase 1, Sales 12.50, Sales After Spend 10.50 and ROAS 6.25.",
-        "Catalogless Search on isolated PostgreSQL: zero Product events, one Channel event with Click 1, Spend 2, CPC 2, Purchase 1, Sales 30, Sales After Spend 28 and ROAS 15; Quantity Ordered stays absent."
+        "Catalogless Search on isolated PostgreSQL: zero Product events, one Channel event with Click 1, Spend 2, CPC 2, Purchase 1, Sales 30, Sales After Spend 28 and ROAS 15; Quantity Ordered stays absent.",
+        "Google Search normal sale with explicitly non-catalog ad delivery and no direct campaign feed: isolated raw receipt, Dataset, SQL read and synthetic Shopify transport carry Product 2 units and USD 20 Sales, Channel 2 units, 3 Purchase, 1 Click, USD 2 Spend, and USD 30 Sales. Other normal Google report cases are checked separately."
       ],
       "acceptance_required": [
         "required_CI",
@@ -7529,13 +7531,16 @@
       "official_sources": [
         "https://developers.google.com/google-ads/api/fields/v25/asset_group_product_group_view",
         "https://developers.google.com/google-ads/api/fields/v25/shopping_performance_view",
-        "https://supabase.com/docs/reference/cli/supabase-migration-new"
+        "https://supabase.com/docs/reference/cli/supabase-migration-new",
+        "https://support.google.com/google-ads/answer/16564103?hl=en",
+        "https://developers.google.com/google-ads/api/fields/v25/cart_data_sales_view"
       ],
       "changed_paths": [
         "app/lib/database/dataset-storage.server.js",
         "app/lib/providers/stored-dataset-projection.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
-        "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql"
+        "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql",
+        "supabase/migrations/20261216142154_eo07a_google_search_sold_product_channel.sql"
       ]
     }
   ],

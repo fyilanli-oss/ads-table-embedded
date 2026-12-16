@@ -120,9 +120,9 @@ function fixture() {
     });
   }
   const database = {async query(sql, params) {
-    if (sql.includes("analytics.read_conversions_facts")) {
+    if (sql.includes("analytics.read_closed_shopify_conversions")) {
       assert.equal(closed,true);
-      assert.match(sql,/klaviyoDatasetRead/);
+      assert.equal(params[11],"klaviyo");
       assert.equal(params[8],receipt.operationId);
       assert.equal(params[9],receipt.digest);
       steps.push("load");

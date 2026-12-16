@@ -8,43 +8,14 @@ import {createInitialShopifyReportSnapshotWriter} from "./shopify-initial-report
 import {prepareShopifyReportPublicationSnapshot, readShopifyReportPublicationSnapshot} from "./shopify-report-publication-snapshot.server.js";
 import {createShopifyReportSnapshotRepository} from "./shopify-report-snapshot-repository.server.js";
 
-// Verify the exact receipt and read the scoped facts in the same SQL statement.
-// The receipt reader also verifies that all facts for the account/day belong to it.
 const deliveryProviders = Object.freeze({
-  google_ads: {
-    readKey: "googleDatasetRead", project: projectGoogleConversionFacts,
-    selected: "selected.reporting_account_id=$6::text",
-  },
-  klaviyo: {
-    readKey: "klaviyoDatasetRead", project: facts => projectOtherConversionFacts("klaviyo", facts),
-    selected: `jsonb_array_length(selected.accounts)=1 and selected.accounts->0->>'id'=$6::text
-      and selected.accounts->0->>'kind'='account' and selected.accounts->0->>'status'='active'
-      and selected.accounts->0->'reporting_eligible'='true'::jsonb`,
-  },
+  google_ads: projectGoogleConversionFacts,
+  klaviyo: facts => projectOtherConversionFacts("klaviyo", facts),
 });
-const readClosedConversions = (provider, {readKey, selected}) => `with publication as materialized (
-  select analytics.read_shopify_report_dataset(
-    $1::uuid, $2::bigint, $3::bigint, $4::text, '${provider}', $5::uuid, $6::text,
-    $7::date, $8::text, $9::uuid, $10::text, $11::jsonb, 1
-  ) as result
-)
-select result->>'sourceBatchId' as "sourceBatchId",
-  case when result is not null and exists (
-    select 1 from integrations.load_provider_account_authority($1::uuid, $3::bigint, '${provider}') selected
-    where selected.connection_id=$5::uuid and (${selected})
-  ) and exists (
-    select 1 from evidence.source_batches source
-    join operations.refresh_runs run on run.workspace_id=source.workspace_id
-      and run.install_generation=source.installation_generation and run.provider=source.primary_source
-      and run.account_id=source.authority->>'accountId'
-      and run.job_id=source.manifest->'${readKey}'->>'jobId'
-      and run.fence::text=source.manifest->'${readKey}'->>'fence'
-    where source.id=(result->>'sourceBatchId')::bigint and source.workspace_id=$1::uuid
-      and source.installation_id=$2::bigint and source.installation_generation=$3::bigint
-      and run.status='completed' and run.finished_at is not null
-  ) then analytics.read_conversions_facts($1::uuid, $2::bigint, $3::bigint, $7::date, $7::date, '${provider}')
-  end as facts
-from publication`;
+const readClosedConversions = `select "sourceBatchId", facts from analytics.read_closed_shopify_conversions(
+  $1::uuid, $2::bigint, $3::bigint, $4::text, $5::uuid, $6::text, $7::date,
+  $8::text, $9::uuid, $10::text, $11::jsonb, $12::text
+)`;
 
 const endpoint = "https://api.shopify.com/app/2026-10/events";
 
@@ -71,20 +42,19 @@ function appEventsSubmit({accessToken, deadlineAt, now, fetchFn}) {
 function createConversionsReportDelivery(provider, {
   database, cipher, resolveShopTimeZone, now = Date.now, fetchFn = globalThis.fetch,
 }) {
-  const spec = deliveryProviders[provider];
-  const query = readClosedConversions(provider, spec);
-  const snapshots = createShopifyReportSnapshotRepository(database);
-  const deliveries = createShopifyReportDeliveryRepository(database);
+  const project = deliveryProviders[provider];
+  const snapshots = createShopifyReportSnapshotRepository(database, {conversions: true});
+  const deliveries = createShopifyReportDeliveryRepository(database, {conversions: true});
 
   async function loadReport({owner, receipt}) {
     if (owner?.provider !== provider || receipt?.jobCompleted !== true) return null;
-    const {rows} = await database.query(query, [
+    const {rows} = await database.query(readClosedConversions, [
       owner.workspaceId, owner.installationId, owner.generation, owner.shopId, owner.connectionId, owner.accountId,
-      receipt.businessDate, receipt.timeZone, receipt.operationId, receipt.digest, JSON.stringify(receipt.batchIds),
+      receipt.businessDate, receipt.timeZone, receipt.operationId, receipt.digest, JSON.stringify(receipt.batchIds), provider,
     ]);
     const publication = rows?.length === 1 ? rows[0] : null;
     if (!Array.isArray(publication?.facts) || !receipt.batchIds.includes(publication.sourceBatchId)) return null;
-    const {product, channel} = spec.project(publication.facts);
+    const {product, channel} = project(publication.facts);
     const draft = projectShopifyConversionsDraft(summarizeConversions(product, channel), {
       includeRowKeys: true, ...(provider === "klaviyo" ? {includeIntent: false} : {}),
     });

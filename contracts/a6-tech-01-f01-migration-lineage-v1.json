@@ -1426,6 +1426,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261216210000",
+      "name": "eo07a_shopify_conversions_delivery_authority",
+      "file": "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "df53a6738de744c970dd7d027d470a4799f3ded0480174c9a2220265eed6dfae",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

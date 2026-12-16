@@ -1755,7 +1755,7 @@
       "tests/google-meta-settings-flow.test.js": "a74b262516ff1ce7de12fd9867d47064983855fbf5a5954a04c8c0ce90cbd840",
       "tests/google-partial-permission-return.test.js": "438bce0193edd38cd3e7aafbf2f5007d86535254d41d1acc52126733196b2e63",
       "tests/google-pd-normal-scope.test.js": "832db70497b9143b1053bb86dc9a92e56f2a157fe34c899ff9c89dc0276c340a",
-      "tests/google-raw-datasets-permission.test.js": "1af0f76832e183c4dce07572e2838ba9dbda7e1d10499e6f8f6d2fde1128e06f",
+      "tests/google-raw-datasets-permission.test.js": "aac06674686930442c4f393a1902d2b5311ccb6bee790b6b7a33e3086f93b992",
       "tests/google-raw-duration-permission.test.js": "b7301f5715d047aca658b7569d57a303501876289ac930ea082039fb0ffd1507",
       "tests/google-raw-request-permission.test.js": "dc68dee80c52dedb248990525b7b6fac4138586f5aa08835facc08d4c0dee799",
       "tests/google-raw-server-permission.test.js": "0737ed3f1f00d6a9234b3d827c937e194046279e0a9ff121530ce9a830ef0791",
@@ -7452,7 +7452,7 @@
       "date": "2026-12-16",
       "owner_approval": {
         "explicit": true,
-        "source": "Owner chat on 16 December 2026 explicitly approved local development and tests for daily PMax Purchase Asset Group evidence from Google raw records through Dataset and Conversions, preserving unresolved Purchase when no single group can be proven."
+        "source": "Owner chat on 16 December 2026 explicitly approved local development and tests for daily PMax Purchase Asset Group evidence from Google raw records through Dataset and Conversions, preserving unresolved Purchase when no single group can be proven. The owner then asked to fix the verified Shopping Channel Purchase omission before reviewing the Shopify request. This follow-up only connects existing report counts and their draft payload."
       },
       "rationale": "Add a capability-gated fixed daily PURCHASE query and preserve prior source plans. Attribute a product's exact PURCHASE count independently of Spend, clicks and sold units, with the original count left unassigned when evidence is insufficient.",
       "scope": {
@@ -7465,7 +7465,8 @@
       },
       "tests": [
         "Mocked Google raw capture with v2 and v3, encrypted evidence collection and Dataset handoff, separate Product and Channel Purchase in the existing Shopify draft.",
-        "Exact fractional counts, disagreeing totals, duplicate groups, broad filters, absence and complete multipart evidence. Isolated PostgreSQL migration replay and actual Conversions SQL read."
+        "Exact fractional counts, disagreeing totals, duplicate groups, broad filters, absence and complete multipart evidence. Isolated PostgreSQL migration replay and actual Conversions SQL read.",
+        "Ordinary Shopping flow: two products with Purchase 1 and 3, verified Channel Purchase 4, once in the existing Channel event draft, with the other report metrics checked."
       ],
       "acceptance_required": [
         "required_CI",

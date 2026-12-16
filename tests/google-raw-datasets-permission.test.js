@@ -206,7 +206,7 @@ for (const pmaxPurchaseReady of [false,true]) test("normal Google capture reads 
   pmaxPurchaseReady ? [["product-1",2,2],["pmax-item",undefined,4],["pmax-item",1.5,undefined]]
    : [["product-1",2,2],["pmax-item",1.5,4]]);
   assert.deepEqual(draft.channel.filter(({attributes}) => Object.hasOwn(attributes,"purchase_count"))
-   .map(({attributes})=>[attributes.channel,attributes.purchase_count]),pmaxPurchaseReady?[["40",1.5]]:[]);
+   .map(({attributes})=>[attributes.channel,attributes.purchase_count]),pmaxPurchaseReady?[["20",2],["40",1.5]]:[["20",2]]);
  });
 });
 

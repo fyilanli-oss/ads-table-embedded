@@ -170,17 +170,17 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     const intentAttributes = intentEventAttributes(counts, channelIntentFields);
     const klaviyo = row.platform === "klaviyo";
     const googleSearch = row.platform === "google_ads" && row.campaignType === "SEARCH";
-    const pmax = row.platform === "google_ads" && row.campaignType === "PERFORMANCE_MAX";
+    const googleCatalog = row.platform === "google_ads" && ["SHOPPING", "PERFORMANCE_MAX"].includes(row.campaignType);
     if (row.products.length === 0 || googleSearch) {
-      const purchase = row.catalogUsage === "non_catalog" || klaviyo || googleSearch || pmax ? row.purchase : null;
+      const purchase = row.catalogUsage === "non_catalog" || klaviyo || googleSearch || googleCatalog ? row.purchase : null;
       const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels, purchase);
       Object.assign(event.attributes, intentAttributes);
       return [event];
     }
     // Write the Channel-level metrics on one stable existing event so Shopify sums them once.
-    const carrier = (counts || pmax && row.purchase != null) && row.products.reduce((first, child) =>
+    const carrier = (counts || googleCatalog && row.purchase != null) && row.products.reduce((first, child) =>
       String(child.productId) < String(first.productId) ? child : first);
-    const purchaseCarrier = klaviyo ? row.products.find(child => child.productId == null) : pmax ? carrier : null;
+    const purchaseCarrier = klaviyo ? row.products.find(child => child.productId == null) : googleCatalog ? carrier : null;
     return row.products.map(child => {
       const purchase = child === purchaseCarrier ? row.purchase : null;
       const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels, purchase);

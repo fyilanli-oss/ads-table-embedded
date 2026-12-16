@@ -51,7 +51,10 @@ function productMetrics(rows, sales, includeProductPurchase = false) {
       }
       if (byGroup.size && Object.values(values).every(value => value === null)) continue;
     }
-    if (!sales && row.pmax_purchase_report === true && values.productPurchase != null) values.channelProductPurchase = values.productPurchase;
+    const shoppingGroup = identity.campaignType === "SHOPPING" && channelType === "ad_group" && channelId !== null;
+    if (!sales && values.productPurchase != null && (shoppingGroup || row.pmax_purchase_report === true)) {
+      values.channelProductPurchase = values.productPurchase;
+    }
     addReportRow(products, identity, row.root_entity_name, values);
   }
   return products;

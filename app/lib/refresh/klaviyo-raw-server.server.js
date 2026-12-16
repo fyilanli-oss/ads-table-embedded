@@ -32,9 +32,10 @@ export function readKlaviyoRawCapturePlan(environment,now=Date.now()) {
 // Dedicated server process only. No route/request/session/verified-caller input,
 // OAuth execution, SDK global hook, role provisioning or owner-table SQL.
 export function createKlaviyoRawCaptureExecution({environment,operationId,signal,now=Date.now,fetchFn=globalThis.fetch,
- runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,delay,pacerFactory}={}) {
+ runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,delay,pacerFactory,dailyDatasetHandoff}={}) {
  const env={...environment},configuration=readKlaviyoRawCapturePlan(env,now()),p=configuration?.target;
  if(!p||p.operationId!==operationId||typeof now!=="function"||typeof fetchFn!=="function"
+  ||dailyDatasetHandoff!==undefined&&typeof dailyDatasetHandoff!=="function"
   ||typeof runtimePoolFactory!=="function"||signal!==undefined&&!(signal instanceof AbortSignal))fail();
  readRuntimeDatabaseConfig(env);readKlaviyoSourceDatabaseConfig(env);readShopifyPartnerRuntimeConfig(env);
  createConfiguredSourceEvidenceCipher(env);
@@ -111,9 +112,32 @@ export function createKlaviyoRawCaptureExecution({environment,operationId,signal
    captured=await reader.run();await reader.close();
    if(!["stored","partial"].includes(captured.status))return {...await stop(["provider_permission_denied","provider_throttled"].includes(captured.reason)?captured.reason:"request_outcome_unknown"),datasets:captured.datasets,reason:captured.reason};
    for(const dataset of Object.values(captured.datasets))validateKlaviyoRawEligibility(dataset.eligibility,{window:p.window,source});
-   if(!current()||deadline-now()<10000||!bound(await readIdentity())||!await work.loadBoundAuthority(context())
+   if(!current()||deadline-now()<10000)return stop("authority_check_failed_after_request");
+   const currentIdentity=await readIdentity();
+   if(!current()||!bound(currentIdentity)||!await work.loadBoundAuthority(context())
     ||await work.isEntitlementCurrent({...context(),receipt:entitlement.receipt})!==true)return stop("authority_check_failed_after_request");
    await advance("response_received");
+   if(dailyDatasetHandoff){
+    const datasets=Object.values(captured.datasets);
+    if(captured.contentVerified!==true||datasets.some(dataset=>dataset.status!=="stored"||dataset.eligibility.includesPreConnectionHours)){
+     const reason=datasets.some(dataset=>dataset.eligibility?.includesPreConnectionHours)
+      ?"klaviyo_day_contains_preconnection_hours":"klaviyo_source_incomplete";
+     return Object.freeze({...captured,operationId:p.operationId,...boundary,status:"awaiting_dataset",
+      datasetStatus:"held",datasetReason:reason,jobPaused:false,reservationMayExist:true});
+    }
+    await advance("ready_for_dataset");
+    const result=await dailyDatasetHandoff({
+     owner:{workspaceId:p.workspaceId,installationId:currentIdentity.installationId,generation:p.installGeneration,
+      shopId:p.shopId,shopDomain:p.shopDomain,provider:"klaviyo",connectionId:p.connectionId,
+      connectionVersion:String(currentIdentity.connectionVersion),credentialId:currentIdentity.credentialId,
+      accountId:p.accountId,selectionEpoch:currentIdentity.selectionEpoch},
+     batches:datasets.map(({attemptId})=>({attemptId,ordinal:0})),claim,window:p.window,signal:controller.signal,
+     limits:{maxPages:300,maxRows:20000,maxBytes:16777216,deadlineAt:deadline},
+    });
+    return Object.freeze({...captured,operationId:p.operationId,...boundary,status:result.closed?"completed":"awaiting_dataset",
+     datasetStatus:result.status,...(result.reason?{datasetReason:result.reason}:{}),DatasetWritePerformed:result.closed,
+     jobPaused:false,reservationMayExist:!result.closed});
+   }
    if(!current()||await work.finishClaim({claim,outcome:"paused"})!==true)return stopped("closure_unconfirmed");paused=true;
    if(!current()||!bound(await readIdentity()))return stopped("authority_check_failed_after_request");
    return Object.freeze({...captured,operationId:p.operationId,jobPaused:true,reservationMayExist:false,...boundary});

@@ -1,4 +1,5 @@
 import pg from "pg";
+import {LOOKUP_GOOGLE_REFRESH_MAPPING_SQL, REGISTER_GOOGLE_REFRESH_PRODUCT_SQL} from "./google-report-product-registration.server.js";
 import {GOOGLE_DAILY_REPORT_RPC, GOOGLE_DAILY_MAPPING_RPC, GOOGLE_DAILY_CORRECTION_RPC, DATASET_STORAGE_RPC, DATASET_RECONCILIATION_RPC, SCHEDULED_DATASET_RPC, KLAVIYO_DAILY_REPORT_RPC, META_PACKAGED_REPORT_RPC} from "./dataset-rpc.server.js";
 import {SUPABASE_ROOT_CA_2021} from "./supabase-root-ca-2021.server.js";
 import {GOOGLE_DATASET_SOURCE_RPC, GOOGLE_SOURCE_ROLE, GOOGLE_SOURCE_ROLE_CHECK_SQL, readGoogleSourceDatabaseConfig} from "./google-source-postgres.server.js";
@@ -69,6 +70,34 @@ export function createScheduledDatasetPostgresClient({environment, deadlineAt, s
     ...GOOGLE_DAILY_MAPPING_RPC,...GOOGLE_DAILY_CORRECTION_RPC,...META_PACKAGED_REPORT_RPC].map(([, signature]) => signature);
   return createBoundedDatasetClient({config, rpc, signatures, recognizedSignatures,
     profile: scheduledProfile, role: scheduledRole, deadlineAt, signal, now, poolFactory, transactionSupport: true});
+}
+
+export function createGoogleReportLinkPostgresClient({environment, deadlineAt, signal, now = Date.now, poolFactory = c => new pg.Pool(c)}) {
+  const role = "adstable_google_report_link_runner";
+  let config;
+  try {
+    const url = new URL(environment.ADSTABLE_GOOGLE_REPORT_LINK_DATABASE_URL);
+    const timeout = environment.ADSTABLE_GOOGLE_REPORT_LINK_DB_TIMEOUT_MS;
+    if (!["postgres:", "postgresql:"].includes(url.protocol) || decodeURIComponent(url.username) !== role + ".podpwkrpmjiksskxhwsu"
+      || decodeURIComponent(url.password).length < 24 || !/^aws-[0-9]+-eu-central-1\.pooler\.supabase\.com$/.test(url.hostname)
+      || url.port !== "6543" || url.pathname !== "/postgres" || url.hash || url.searchParams.size !== 1 || url.searchParams.get("sslmode") !== "require"
+      || typeof timeout !== "string" || !/^\d{1,5}$/.test(timeout) || Number(timeout) < 1 || Number(timeout) > 30000) throw failure();
+    url.search = "";
+    config = {connectionString: url.toString(), timeoutMs: Number(timeout), ssl: {ca: SUPABASE_ROOT_CA_2021, rejectUnauthorized: true}};
+  } catch {throw failure();}
+  const rpc = [
+    ...DATASET_STORAGE_RPC.filter(([, signature]) => [
+      "evidence.assert_source_owner(jsonb)",
+      "evidence.read_source_receipt(jsonb,uuid,integer)",
+      "evidence.read_source_pages(jsonb,uuid,integer,bigint,integer)",
+      "evidence.read_dataset_source_context(jsonb,text,bigint,date,date)",
+    ].includes(signature)),
+    [LOOKUP_GOOGLE_REFRESH_MAPPING_SQL, "identity.lookup_google_refresh_product_mapping(jsonb,jsonb)"],
+    [REGISTER_GOOGLE_REFRESH_PRODUCT_SQL, "identity.register_google_refresh_product_link(jsonb,jsonb,jsonb)"],
+  ];
+  const signatures = rpc.map(([, signature]) => signature);
+  const profile = scheduledProfile.replace("'analytics','USAGE'", "'identity','USAGE'");
+  return createBoundedDatasetClient({config,rpc,signatures,recognizedSignatures:signatures,profile,role,deadlineAt,signal,now,poolFactory});
 }
 
 function createBoundedDatasetClient({config, rpc, signatures, recognizedSignatures, profile, role, deadlineAt, signal, now, poolFactory, transactionSupport = false}) {

@@ -41,10 +41,10 @@ test("Google Shopping and PMax Intent keep products with no sales or spend and s
   ];
   const result = draft(rows);
   assert.deepEqual(result.product.map(row => [row.productId, nativeFields(row), ratios(row)]), [
-    ["101", ["10", "5", "2", "0"], [null, "0.4", "0"]],
-    ["102", ["10", "7", "4", "2"], [null, "0.571429", "0.5"]],
-    ["201", ["10", "3.5", "1", "1"], [null, "0.285714", "1"]],
-    ["202", ["10", "1.5", "1", "0"], [null, "0.666667", "0"]],
+    ["101", ["10", "5", "2", "0"], ["0.5", "0.4", "0"]],
+    ["102", ["10", "7", "4", "2"], ["0.7", "0.571429", "0.5"]],
+    ["201", ["10", "3.5", "1", "1"], ["0.35", "0.285714", "1"]],
+    ["202", ["10", "1.5", "1", "0"], ["0.15", "0.666667", "0"]],
   ]);
   assert.deepEqual(result.channel.map(row => [row.channelId, row.productId, nativeFields(row)]), [
     ["11", "101", ["10", "5", "2", "0"]], ["11", "102", ["10", "7", "4", "2"]],
@@ -54,6 +54,7 @@ test("Google Shopping and PMax Intent keep products with no sales or spend and s
   assert.equal(result.channel.filter(row => row.channelId === "11").reduce((n, row) => n + Number(row.addToCart), 0), 12);
   assert.ok(result.product.every(row => row.sku === null && !Object.hasOwn(row, "sales") && !Object.hasOwn(row, "productViews")));
   assert.equal(result.channel.at(-1).product, "Unknown");
+  assert.deepEqual(result.channel.map(row => row.clickToCartRate), ["0.5", "0.7", "0.35", "0.15", "0.3"]);
   assert.deepEqual(result.channel.map(row => row.channel), ["Ad Group", "Ad Group", "Asset Group", "Asset Group", "Search Group"]);
 });
 
@@ -128,4 +129,17 @@ test("PMax click evidence can assign Click to an Asset Group without relocating 
     ["22", ["10", null, null, null]], [null, [null, "2", "1", "1"]],
   ]);
   assert.deepEqual(result.channel.map(row => [row.channelId, nativeFields(row)]), [["22", ["10", null, null, null]]]);
+});
+
+test("Google Intent distinguishes a zero cart rate from a missing rate at Product and Channel", () => {
+  const product = (id, ad_click, add_to_cart) => googleProduct("SHOPPING", id,
+    {add_to_cart, checkout: "0", purchase: "0"}, {ad_click, channel_id: id});
+  const result = draft([
+    product("101", "10", "0"),
+    product("102", "0", "0"),
+    product("103", null, "2"),
+    product("104", "10", null),
+  ]);
+  assert.deepEqual(result.product.map(row => row.clickToCartRate), ["0", null, null, null]);
+  assert.deepEqual(result.channel.map(row => row.clickToCartRate), ["0", null, null, null]);
 });

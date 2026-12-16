@@ -1437,8 +1437,8 @@
       "app/lib/reporting/shopify-conversions-delivery.server.js": "adc38917b0fdaa73483a3ace4455c68e76ceedab3dcd38791fb339c214528569",
       "tests/eo-07a-klaviyo-daily-refresh.test.js": "7dc992498885e3bb4f7b8295f9dd1a9712cb961496a7c4947c28507f8cb22b24",
       "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e",
-      "app/lib/reporting/shopify-intent-draft.server.js": "54debe12d2fa7e46ab9e6544bee9d4f0701b226a61d7a510d256c765e714b021",
-      "tests/eo-07a-shopify-intent-draft.test.js": "dd7a094d2ed09389f4389fa3c5fd5a38d4b2cdc44b0720c4eab37020705e0e7f",
+      "app/lib/reporting/shopify-intent-draft.server.js": "ec3bf700bb005f88e643743b7143901e1d586c139bc5d78232a82d232a04d197",
+      "tests/eo-07a-shopify-intent-draft.test.js": "9d1c979a55dc7def1ee74941c0d7126d6e16796e67c1a0c1d6bcd1f051a8cf87",
       "app/lib/providers/klaviyo-intent-events.server.js": "87bcf4f18d40615f4d6da71a2896e6461fa9ebfbe92f37e439ec9e201e860bd7",
       "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "3819b15f2507191201cddecc43fdded8671671fb973bb080fbc78ff71d4ed19a"
     }
@@ -6469,6 +6469,13 @@
             "source": "2026-12-16 owner: Tamam Codex onaylıyorum — Google and Klaviyo Product and Channel Intent start at Click"
           },
           "scope": "Reuse Google Dataset clicks and Klaviyo verified link clicks by event day for Product and native message counts by send day for Channel; calculate Klaviyo Click-to-Cart and keep Google's Click-to-Cart missing without a click-specific attribution count. Local code, tests and prepared migration only."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-16 owner: tamam bağla o zaman clicke"
+          },
+          "scope": "Compute Google Product and Channel Intent Click-to-Cart from the existing scoped Dataset Add to Cart and Click totals; keep observed zero and missing distinct. No change to collection, API version, migration or delivery."
         }
       ]
     }

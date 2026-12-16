@@ -19,8 +19,7 @@ function reportRow(row, counts) {
     campaign: row.campaign ?? row.campaignId ?? "Unknown",
     channel: row.channelLabel ?? row.channelId ?? "Unknown",
     ...counts,
-    // The existing Google counters do not isolate purchases or carts attributed to a click.
-    clickToCartRate: row.platform === "google_ads" ? null : reportRatio(counts.addToCart, counts.click),
+    clickToCartRate: reportRatio(counts.addToCart, counts.click),
     cartToCheckoutRate: reportRatio(counts.checkout, counts.addToCart),
     checkoutToPurchaseRate: reportRatio(counts.purchase, counts.checkout),
   };

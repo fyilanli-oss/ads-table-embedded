@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "92a941e5ead5302c9b39c206d1d6f8b3c643f62a55c0f604eba4b9fa3671d2ce",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "c1b0de1ecd8f1ee9a591d9a6ccc017b09ee288236065d66560b10212dabcefdf",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1340,13 +1340,13 @@
       "tools/eo05-meta-source-capture-probe.mjs": "a8cea28c2c80ced0436fe660dd201b73351d02336a4a3bcba5540cb63f2135b4",
       "tools/eo05-pmax-history-probe.mjs": "97a7338edab5f58455cad9acba5638490d7cb2fab737afa77eb663cd78037e82",
       "tools/eo05-privacy-source-worker-probe.mjs": "c120d7f57b50390e8da14c4975994759a662dd87333bb6dbaaee36eec4e0adfd",
-      "tools/eo05-quota-authority-probe.mjs": "50c1b31cafb78cc774f7ed62af849d79136f39519375076e53f4eac896a2fdd5",
+      "tools/eo05-quota-authority-probe.mjs": "96cf74a3ce333c754a847a849218da7c111fe13146fe49078250d7daa4dde87d",
       "tools/eo05-quota-feedback-probe.mjs": "42b9cf4d7d32ffb4199462f6f04aa13dbff99f33f9b403b388628fff6b73ae5c",
       "tools/eo05-quota-scope-resolver-probe.mjs": "d48bc100b2a59bb081a04a1b033c73f67ee724a480f3d927063204367200b6b8",
       "tools/eo05-refresh-entitlement-probe.mjs": "398084b7276f99a73270bb9bc7fa82199664ddc9cddf4680d1216f66176c00ff",
       "tools/eo05-refresh-interrupted-work-probe.mjs": "b407fd7c3adc7bd24f57282c149bfce95d3a1a6ac6f449b946006e8eaf28642c",
       "tools/eo05-refresh-native-inventory-probe.mjs": "880074f1f492b50120977f1af4766416252d71a290837df78fb238197c7f3316",
-      "tools/eo05-refresh-preflight-probe.mjs": "e6adb59c37abb3e1206a59ae6407a1183f190c9c8f7dd9337213152465fe0e86",
+      "tools/eo05-refresh-preflight-probe.mjs": "5686901d072bc0e62276487c5fd6160917fb0a957a415303d428f0a388f339e2",
       "tools/eo05-refresh-queue-check-probe.mjs": "1416ced2fcbc08c20fcd3ec2d4237cee14907b6f0fd44dc191f0f55664ccb97a",
       "tools/eo05-refresh-queue-cron-entry-probe.mjs": "963eb459cda2dce12759050a431de55096e566049c03c579d3ce6f90fc1373da",
       "tools/eo05-refresh-scheduled-queue-probe.mjs": "fe524da7d7bdb8cf4851499b216a5e61d35c283cfce81ea6528a32cc8728be0c",
@@ -6057,9 +6057,9 @@
       "date": "2026-12-16",
       "owner_approval": {
         "explicit": true,
-        "source": "Owner chat on 16 December 2026 explicitly approved linking PMax Spend evidence from authenticated raw data to Dataset, then approved the local migration, Conversions SQL read, and isolated PostgreSQL rehearsal."
+        "source": "Owner chat on 16 December 2026 explicitly approved linking PMax Spend evidence from authenticated raw data to Dataset, then approved the local migration, Conversions SQL read, and isolated PostgreSQL rehearsal. The owner then separately approved isolating the F01 quota assertion in a fresh synthetic work claim after the runner passed the existing claim's deadline."
       },
-      "rationale": "Use the existing same-day explicit listing filter only when its positive native Spend exactly agrees with the single advertised product performance row. Preserve unassigned Spend and independent Purchase and Click scope.",
+      "rationale": "Use the existing same-day explicit listing filter only when its positive native Spend exactly agrees with the single advertised product performance row. Preserve unassigned Spend and independent Purchase and Click scope. Keep F01 authority checks on separate normal-duration synthetic claims so test setup cannot expire the claim before the pre-dispatch regression.",
       "scope": {
         "runtime_code": true,
         "live_provider": false,
@@ -6070,7 +6070,8 @@
       },
       "tests": [
         "Scheduled Dataset handoff and Product/Channel projection for exact Spend, zero, mismatch, duplicate, broad filters, and absent values.",
-        "Isolated PostgreSQL replay of the prepared migration, Dataset write, work completion, and scoped Conversions SQL read."
+        "Isolated PostgreSQL replay of the prepared migration, Dataset write, work completion, and scoped Conversions SQL read.",
+        "F01 exercises current authority at reservation, a connection change after reservation, zero HTTP requests, and exactly one settlement with fresh rollback-only synthetic claims."
       ],
       "acceptance_required": [
         "required_CI",
@@ -6092,7 +6093,9 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261216073602_eo07a_google_pmax_spend_asset_group.sql",
         "tests/dataset-reconciliation.test.js",
-        "tests/fixtures/dataset-source-binding-fixture.js"
+        "tests/fixtures/dataset-source-binding-fixture.js",
+        "tools/eo05-quota-authority-probe.mjs",
+        "tools/eo05-refresh-preflight-probe.mjs"
       ]
     }
   ],

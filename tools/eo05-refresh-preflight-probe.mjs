@@ -71,17 +71,13 @@ export async function refreshPreflightProbe(client,{workspace,connections,shopId
     await client.query("insert into operations.api_quota_routes values($1,$1,true)",[operation]);
     const quotaStore=createSharedQuotaRepository(client);
     const environment={SHOPIFY_PARTNER_ORG_ID:"123",SHOPIFY_APP_GID:"gid://shopify/App/456",SHOPIFY_PARTNER_API_ACCESS_TOKEN:"SYNTHETIC-ONLY"};
-    let authorityExecution=null;
-    args.readPage=async execution=>{
-      if(authorityExecution===null)authorityExecution=structuredClone({claim:execution.claim,window:execution.window,entitlementReceipt:execution.entitlementReceipt});
-      adCalls++;return {kind:"complete",payload:{}};
-    };
     const managedVerifier=()=>createAuthorityQuotaEntitlementVerifier({store,quotaStore,appId:"gid://shopify/App/456",now:Date.now,
       limits:plan().limits,environment,
       fetchFn:async()=>{billingCalls++;return new Response(JSON.stringify(payload),{headers:{"content-type":"application/json"}});}});
     args.entitlementVerifier=managedVerifier();
     const tickGeneration=randomUUID();
     await client.query("update operations.refresh_tick_control set enabled=true,generation=$1 where singleton",[tickGeneration]);
+    await client.query("savepoint scheduled_worker_scenario");
     const firstTick=await runScheduledRefreshCheck({store,generation:tickGeneration,work:args});
     assert.equal(firstTick.status,"queue_checked");
     const firstWait=firstTick.work;
@@ -113,15 +109,6 @@ export async function refreshPreflightProbe(client,{workspace,connections,shopId
     assert.equal(workerTick.status,"queue_checked");
     const result=workerTick.work;
     assert.equal(result.status,"awaiting_dataset");assert.equal(billingCalls,1);assert.equal(adCalls,1);
-    // SQL authority matrix is not native page latency. Use the same real claim and
-    // billing receipt after the worker handoff, with a rollback-only stage fixture.
-    // Keep the original one-second read timeout and handoff outcome unchanged.
-    await client.query("savepoint quota_authority_stage");
-    try{
-      await client.query("update operations.refresh_work_progress set stage='request_intent',rows_observed=0,bytes_observed=0 where workspace_id=$1 and provider=$2 and account_id=$3 and job_id=$4 and fence=$5",
-        [workspace,authorityExecution.claim.provider,authorityExecution.claim.accountId,authorityExecution.claim.id,authorityExecution.claim.fence]);
-      await quotaAuthorityProbe(client,{store,quotaStore,execution:authorityExecution,connection:connections.google_ads,environment,payload});
-    }finally{await client.query("rollback to savepoint quota_authority_stage");await client.query("release savepoint quota_authority_stage");}
     assert.equal((await client.query("select stage from operations.refresh_work_progress where workspace_id=$1 and provider=$2 and account_id=$3 and job_id=$4 and fence=$5",
       [workspace,result.claim.provider,result.claim.accountId,result.claim.id,result.claim.fence])).rows[0].stage,"ready_for_dataset");
     console.log("EO05_SCHEDULED_PREFLIGHT_PASS database_queue_to_fenced_worker=true fresh_billing=true quota_wait_no_HTTP=true synthetic_page=true dataset_write=false native_calls=0");
@@ -166,6 +153,37 @@ export async function refreshPreflightProbe(client,{workspace,connections,shopId
         assert.equal((await client.query("select has_function_privilege($1,$2,'EXECUTE') allowed",[role,`operations.${fn}`])).rows[0].allowed,false);
     console.log("EO05_PREFLIGHT_BRIDGE_PASS native_queue_to_fenced_worker=true missing_and_negative_cache_fresh_check=true fresh_denial_blocks_data=true selection_away_back_invalidates=true connection_change_invalidates=true explicit_period_required=true no_Dataset_commit=true actual_provider_calls=0 live_changes=false");
     console.log("EO05_QUOTA_WORK_WAIT_PASS first_boundary_only=true durable_wait=true fresh_fence=true stale_worker_denied=true same_source_period=true queue_age_preserved=true no_double_debit=true real_SQL=true synthetic_HTTP_only=true actual_provider_calls=0");
+    // Each authority scenario admits a distinct, fresh test claim with the
+    // normal deadline. Keep the queue and handoff assertions above independent.
+    await client.query("rollback to savepoint scheduled_worker_scenario");
+    await client.query("release savepoint scheduled_worker_scenario");
+    await client.query("update operations.api_quota_policies set interactive_reserve=0 where id=$1",[policy]);
+    await client.query("update operations.api_quota_route_profiles set quota_fingerprint=operations.shared_api_quota_fingerprint(operation_key) where operation_key=$1",[operation]);
+    const withFreshExecution=async(name,check)=>{
+      await client.query("savepoint quota_authority_scenario");
+      try {
+        let execution;
+        const outcome=await dispatchRefreshPreflight({
+          ...args,
+          buildWorkPlan:async source=>source.provider==="google_ads"?{...plan(),partitionId:"synthetic-quota-authority-"+name}:null,
+          entitlementVerifier:managedVerifier(),
+          readPage:async ({claim,window,entitlementReceipt})=>{
+            execution=structuredClone({claim,window,entitlementReceipt});
+            return {kind:"complete",payload:{}};
+          },
+        });
+        assert.equal(outcome.status,"awaiting_dataset",name);
+        assert.ok(execution && execution.claim.id!==result.claim.id,name);
+        assert.equal(await store.isClaimCurrent({claim:execution.claim}),true,name);
+        await client.query("update operations.refresh_work_progress set stage='request_intent',rows_observed=0,bytes_observed=0 where workspace_id=$1 and provider=$2 and account_id=$3 and job_id=$4 and fence=$5",
+          [workspace,execution.claim.provider,execution.claim.accountId,execution.claim.id,execution.claim.fence]);
+        await check(execution);
+      } finally {
+        await client.query("rollback to savepoint quota_authority_scenario");
+        await client.query("release savepoint quota_authority_scenario");
+      }
+    };
+    await quotaAuthorityProbe(client,{store,quotaStore,withFreshExecution,connection:connections.google_ads,environment,payload});
   } finally {await client.query("rollback");}
   await (await import("./eo05-klaviyo-raw-datasets-probe.mjs")).klaviyoFirstDayRehearsal(client,{workspace,shopId,shopDomain});
   await (await import("./eo05-meta-first-day-probe.mjs")).metaFirstDayRehearsal(client,{workspace,shopId,shopDomain});

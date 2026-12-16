@@ -607,6 +607,46 @@ test("dated Google product group rows reach the scheduled Dataset write without 
   }
 });
 
+test("PMax dated listing group proves only Spend for the scheduled Dataset row", async () => {
+  const item = "shopify_US_123_456";
+  const exact = {group: "40", item, costMicros: "1234567"};
+  for (const [label, rows, expectedGroup] of [
+    ["exact positive micros", [exact], "40"],
+    ["zero is not evidence", [{...exact, costMicros: "0"}], null],
+    ["different amount", [{...exact, costMicros: "1234568"}], null],
+    ["two groups", [exact, {...exact, group: "41"}], null],
+    ["broader positive row", [exact, {group: "41", costMicros: "10"}], null],
+    ["absent amount", [{group: "40", item}], null],
+  ]) {
+    const f = await fixture("google_ads", {shopifyMapping: true, googleProductIntent: true,
+      googlePmaxChannel: true, googlePmaxDatedGroups: rows});
+    const {window, jobId, fence} = [...f.envelopes.values()][0].receipt.manifest.googleDatasetRead;
+    const result = await reconcileStoredDatasetSources({...f, scheduled: true, admittedScope: {jobId, fence, ...window}});
+    assert.equal(result.jobCompleted, true, label);
+    const projected = f.request().write.rows;
+    const {row: performance} = projected.find(({table}) => table === "cpd_product_performance_facts");
+    const proof = performance.provenance.pmax_spend_asset_group;
+    assert.equal(proof?.channelId ?? null, expectedGroup, label);
+    assert.equal(performance.channel_id, null, label);
+    if (proof) {
+      const bundle = await readStoredDatasetSources(f);
+      const ref = bundle.datasets.find(dataset => dataset.dataset === "product_performance").pages
+        .find(page => page.family === "pmax_product_group_aggregate_daily").ref;
+      assert.deepEqual(performance.provenance.sources.find(source => source.page_id === proof.sourcePageId), ref, label);
+    }
+    const report = projectGoogleConversionFacts(projected.filter(({table}) => table.startsWith("cpd_")).map(({table, row}) => ({
+      ...row, table_name: table, intent_counts: row.metric_extensions,
+      pmax_spend_asset_group_id: row.provenance.pmax_spend_asset_group?.channelId,
+    })));
+    assert.deepEqual(report.product.filter(row => row.spend !== null).map(row => [row.channelId, row.spend]),
+      [[expectedGroup, "1.234567"]], label);
+    assert.deepEqual(report.channel.filter(row => row.spend !== null).map(row => [row.channelId, row.spend]),
+      [[expectedGroup, "1.234567"]], label);
+    assert.deepEqual(report.product.filter(row => row.purchase !== null).map(row => [row.channelId, row.purchase]),
+      [[null, "0"]], label);
+  }
+});
+
 test("physical mismatch result is held and cannot claim consumption or checkpoint", async () => {
   const f = await fixture(), hook = f.hooks.query;
   f.hooks.query = (sql, args) => {const r = hook(sql, args);if (sql === DATASET_RECONCILE_SQL) Object.assign(r.rows[0].result, {status: "mismatch", comparison: "mismatch", consumerReceipt: false, checkpointAdvanced: false});return r;};

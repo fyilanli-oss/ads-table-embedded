@@ -1376,6 +1376,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261216073602",
+      "name": "eo07a_google_pmax_spend_asset_group",
+      "file": "supabase/migrations/20261216073602_eo07a_google_pmax_spend_asset_group.sql",
+      "created_with": "local prepared migration",
+      "repository_sql_sha256": "2d9dd9554b6b9d8b61115b9a1ce2926bb85fca7fdc14792d633b72e0b2791f20",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

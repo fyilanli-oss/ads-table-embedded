@@ -9,14 +9,18 @@ import {identityOAuthAtomicProbe} from "./eo05-identity-oauth-atomic-probe.mjs";
 
 // Called while the real fenced worker is at request_intent, AFTER fresh billing proof.
 // All native data/provider tokens are synthetic. Each authority mutation rolls back to a savepoint.
-export async function quotaAuthorityProbe(client,{store,quotaStore,execution,connection,environment,payload}) {
+export async function quotaAuthorityProbe(client,{store,quotaStore,withFreshExecution,connection,environment,payload}) {
+  await withFreshExecution("admin",async execution=>adminQuotaContextProbe(client,{store,execution,connection}));
+  await adminCostBudgetProbe(client);
+  await withFreshExecution("merchant",async execution=>merchantQuotaContextProbe(client,{store,execution,connection}));
+  await withFreshExecution("identity",async execution=>identityAuthoritySnapshotProbe(client,{execution}));
+  await withFreshExecution("credential",async execution=>identityOAuthAtomicProbe(client,{execution}));
+  await withFreshExecution("dispatch",async execution=>checkDispatchAuthority(client,{store,quotaStore,execution,connection,environment,payload}));
+}
+
+async function checkDispatchAuthority(client,{store,quotaStore,execution,connection,environment,payload}) {
   const input={...execution,provider:execution.claim.provider};
   const current=await store.loadQuotaContext(input);assert.equal(current.accountId,execution.claim.accountId);
-  await adminQuotaContextProbe(client,{store,execution,connection});
-  await adminCostBudgetProbe(client);
-  await merchantQuotaContextProbe(client,{store,execution,connection});
-  await identityAuthoritySnapshotProbe(client,{execution});
-  await identityOAuthAtomicProbe(client,{execution});
   assert.equal(await store.loadQuotaContext({...input,entitlementReceipt:undefined}),null,"provider data needs fresh billing proof");
   assert.equal(await store.loadQuotaContext({...input,entitlementReceipt:{observedAt:"2000-01-01T00:00:00Z"}}),null);
   assert.equal(await store.loadQuotaContext({...input,claim:{...input.claim,fence:input.claim.fence+1}}),null);
@@ -38,17 +42,22 @@ export async function quotaAuthorityProbe(client,{store,quotaStore,execution,con
     assert.equal(await store.loadQuotaContext(input),null,"switch away/back cannot revive old work");
   } finally {await client.query("rollback to savepoint selection_probe");await client.query("release savepoint selection_probe");}
   // Real SQL authority loader + real HTTP wrapper. Only quota grant latency is simulated here.
-  let calls=0,settles=0,stops=0;
+  let calls=0,reservations=0,settles=0,stops=0;
   await client.query("savepoint dispatch_probe");
   try {
     const delayedStore={resolveRoute:x=>quotaStore.resolveRoute(x),reserve:async x=>{
+      reservations++;
       await client.query("update integrations.provider_connections set lifecycle_status='disconnect_pending' where id=$1",[connection]);
       return {...x,status:"reserved",dispatchBeforeMs:Date.now()+5000,dispatchBudgetMs:5000};
     },settle:async()=>{settles++;return true;},stop:async()=>{stops++;return true;}};
     const api=createRefreshQuotaClients({workStore:store,quotaStore:delayedStore,...execution,now:Date.now,
       fetchFn:async()=>{calls++;return new Response(JSON.stringify(payload));}}).shopify({environment});
-    await assert.rejects(api.activeSubscription({apiVersion:"2026-07",query:"query { activeSubscription { id } }",variables:{}}),e=>quotaBoundaryControl(e)?.status==="not_sent");
-    assert.equal(calls,0);assert.equal(settles,1);assert.equal(stops,0);
+    await assert.rejects(api.activeSubscription({apiVersion:"2026-07",query:"query { activeSubscription { id } }",variables:{}}),error=>{
+      const status=quotaBoundaryControl(error)?.status;
+      assert.equal(status,"not_sent","connection change after reservation must prevent dispatch");
+      return true;
+    });
+    assert.equal(reservations,1);assert.equal(calls,0);assert.equal(settles,1);assert.equal(stops,0);
   } finally {await client.query("rollback to savepoint dispatch_probe");await client.query("release savepoint dispatch_probe");}
   for(const role of ["anon","authenticated","service_role","adstable_runtime","adstable_refresh_coordinator"])
     assert.equal((await client.query("select has_table_privilege($1,'operations.refresh_quota_contexts','SELECT,INSERT,UPDATE,DELETE') allowed",[role])).rows[0].allowed,false);

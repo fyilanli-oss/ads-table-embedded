@@ -36,6 +36,14 @@ function productMetrics(rows, sales, includeProductPurchase = false) {
       values.productPurchase = complete && !products.has(JSON.stringify(identity))
         ? sourceDecimal(row.intent_counts?.purchase) : null;
     }
+    const spendGroup = row.pmax_spend_asset_group_id;
+    if (!sales && includeProductPurchase && complete && identity.campaignType === "PERFORMANCE_MAX"
+      && channelId === null && /^[1-9][0-9]{0,18}$/.test(spendGroup) && values.spend !== null) {
+      addReportRow(products, {...identity, channelType: "asset_group", channelId: spendGroup},
+        row.root_entity_name, {spend: values.spend});
+      values.spend = null;
+      if (values.productPurchase === null && values.click === null) continue;
+    }
     addReportRow(products, identity, row.root_entity_name, values);
   }
   return products;

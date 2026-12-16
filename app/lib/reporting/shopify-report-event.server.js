@@ -1,5 +1,5 @@
 import {createHash} from "node:crypto";
-import {isInitialShopifyReportEvent, validateInitialShopifyReportFields} from "./shopify-initial-report-schema.server.js";
+import {isConversionsReportEvent, reportEventCurrency, validateConversionsReportFields, validateInitialShopifyReportFields} from "./shopify-initial-report-schema.server.js";
 
 const textFields = new Set([
   "product_name", "platform", "campaign", "channel", "interactivity", "interacted_channel",
@@ -45,13 +45,19 @@ function reportAttributes(attributes) {
 // logical row within that revision, including its report grain and direction.
 export function prepareShopifyReportEvent({shopId, eventHandle, timestamp, publicationKey, rowKey, attributes}) {
   if (typeof shopId !== "string" || !/^gid:\/\/shopify\/Shop\/[1-9]\d{0,19}$/.test(shopId)
-      || !isInitialShopifyReportEvent(eventHandle) || !validTimestamp(timestamp)
+      || !reportEventCurrency(eventHandle) || !validTimestamp(timestamp)
       || [publicationKey, rowKey].some(key => typeof key !== "string" || key.trim() === "" || key.length > 512)) {
     throw new TypeError("SHOPIFY_REPORT_EVENT_IDENTITY_INVALID");
   }
 
-  const fields = reportAttributes(attributes);
-  validateInitialShopifyReportFields(eventHandle, fields);
+  let fields;
+  if (isConversionsReportEvent(eventHandle)) {
+    validateConversionsReportFields(eventHandle, attributes);
+    fields = Object.fromEntries(Object.entries(attributes).sort(([left], [right]) => left.localeCompare(right, "en")));
+  } else {
+    fields = reportAttributes(attributes);
+    validateInitialShopifyReportFields(eventHandle, fields);
+  }
   const payload = {
     shop_id: shopId,
     event_handle: eventHandle,

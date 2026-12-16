@@ -722,15 +722,15 @@
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "fbddcf288de7806390c0002eb16cb5a0a31ad1a61d129e2e6e765352cba9dfea",
-      "app/lib/reporting/shopify-conversions-draft.server.js": "e7e95e3b8c4f4fe4478be38376e85fcd66a74dbc26d564fadde069cb236b32b6",
-      "app/lib/reporting/shopify-initial-report-dispatch.server.js": "d7acf7e0ae4e86063d9e576d7007071be2222d0eb9b471b315f9dbb985f35736",
+      "app/lib/reporting/shopify-conversions-draft.server.js": "7c686a7233c6c2a64d6c759f612d93673e681532b482c8295d9ae826811ba0da",
+      "app/lib/reporting/shopify-initial-report-dispatch.server.js": "3ff967c5cb628b8c3b1afe27d565feaeb9f21250e9157db269882fd99f199f99",
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
-      "app/lib/reporting/shopify-initial-report-schema.server.js": "664553738e8d56afd4b08392dd62960bc08597f253843b76bd71d6e1505fdf07",
-      "app/lib/reporting/shopify-initial-report-snapshot-writer.server.js": "4ef65157e91f79fdc6bd85cb7a47bb33dfc0d3d9eabfe64364bfcc24f9d76415",
+      "app/lib/reporting/shopify-initial-report-schema.server.js": "53e6b96c5040f0187b0b6f2ffb110dc26641755db7e0d4154e4dae35bb7c0540",
+      "app/lib/reporting/shopify-initial-report-snapshot-writer.server.js": "0339d19de89bb25d59a16de096a882eb1f73c80efe8eec160f50a615608321ed",
       "app/lib/reporting/shopify-report-correction.server.js": "df648242551b4ccac6c67ab32e4a1870341c8431e609dfe39bce229fad7b9258",
       "app/lib/reporting/shopify-report-dataset-loader.server.js": "d27637c1b074409360ee82348541ab30c19412a057c0b3ed15171ac0a6013ec0",
-      "app/lib/reporting/shopify-report-event.server.js": "5b8dde70da5049250d8a8e3b8079a0b7eb045c1a550646fb0ef36164ef65eb8e",
-      "app/lib/reporting/shopify-report-publication-snapshot.server.js": "1f9aeb8dd5dbdd3035fb7ef96e1a2ecaf9ec3509f71d92086cb83efb490b7e31",
+      "app/lib/reporting/shopify-report-event.server.js": "ce227635d69b6eab43c2b7fab452e0cdf06821e0571f71f13787875df96b7e63",
+      "app/lib/reporting/shopify-report-publication-snapshot.server.js": "f1b298fc13e0aebdcd482e340ae147ac9acf30ff773342bd45730fa4b8c2c4d8",
       "app/lib/reporting/shopify-report-row.server.js": "d4e551e8511beebcd7d7e81799ea3d74899fdbf72bc9af2d04446889f230f6ed",
       "app/lib/reporting/shopify-report-snapshot-repository.server.js": "e85148a4853deae16d69caf37dbdc2268c684b9975e48205a2b71671b88748fe",
       "app/lib/reporting/shopify-report-templates.d.ts": "430e288e0a9f15718849e56bd2b5f8f4efd3adbf6c3e8e0f5ee4aaa2f1730504",
@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "5db278cd1da7719d6a5d31e754accac340834dab7962f792265b808607a0d57a",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "954717ba1039902d8aa9a5e75b30efff302be43fc261d7688d069d07b4e8dfff",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1420,7 +1420,9 @@
       "tests/eo-07a-klaviyo-send-day-conversions.test.js": "8cd96a45bf421d368de664e2ec6394734f30ea30b6046a9d942bbd8ca7fbd059",
       "supabase/migrations/20261215074929_eo07a_google_search_catalog_conversions.sql": "5bb9ac84823f406e09bdc707df9854560303a3b831d0330ede2b9a955418acd2",
       "supabase/migrations/20261216073602_eo07a_google_pmax_spend_asset_group.sql": "aa69a3a402c295186cc265c69d0314292af0df4d4bb1cff6624cd14c02072235",
-      "supabase/migrations/20261216090017_eo07a_google_pmax_purchase_asset_group.sql": "a1822a4327da9a9673ebefb518a8c88b925b120bc1ea34e1ae568c49861deebf"
+      "supabase/migrations/20261216090017_eo07a_google_pmax_purchase_asset_group.sql": "a1822a4327da9a9673ebefb518a8c88b925b120bc1ea34e1ae568c49861deebf",
+      "app/lib/reporting/shopify-google-conversions-delivery.server.js": "8772dda86fdbd9d8d923380c8dccb287877ba98a76c5a2ad5fd80f83ed9a58b6",
+      "tests/shopify-google-conversions-delivery.test.js": "5d54b4a66b9ddc1286e3ea6eaa8bd7383b2e291ab1c64d06682128cd0be2c86f"
     }
   },
   "revisions": [
@@ -6104,7 +6106,7 @@
       "date": "2026-12-16",
       "owner_approval": {
         "explicit": true,
-        "source": "Owner chat on 16 December 2026 explicitly approved local development and tests for daily PMax Purchase Asset Group evidence from Google raw records through Dataset and Conversions, preserving unresolved Purchase when no single group can be proven. The owner then asked to fix the verified Shopping Channel Purchase omission before reviewing the Shopify request. This follow-up only connects existing report counts and their draft payload."
+        "source": "Owner chat on 16 December 2026 explicitly approved local development and tests for daily PMax Purchase Asset Group evidence from Google raw records through Dataset and Conversions, preserving unresolved Purchase when no single group can be proven. The owner then asked to fix the verified Shopping Channel Purchase omission before reviewing the Shopify request. This follow-up only connects existing report counts and their draft payload. The owner then explicitly approved connecting the existing Google Product and Channel Conversions event definitions to the Shopify delivery path. The delivery job is tested locally from an independently closed Dataset, with an injected synthetic App Events response and token."
       },
       "rationale": "Add a capability-gated fixed daily PURCHASE query and preserve prior source plans. Attribute a product's exact PURCHASE count independently of Spend, clicks and sold units, with the original count left unassigned when evidence is insufficient.",
       "scope": {
@@ -6118,7 +6120,8 @@
       "tests": [
         "Mocked Google raw capture with v2 and v3, encrypted evidence collection and Dataset handoff, separate Product and Channel Purchase in the existing Shopify draft.",
         "Exact fractional counts, disagreeing totals, duplicate groups, broad filters, absence and complete multipart evidence. Isolated PostgreSQL migration replay and actual Conversions SQL read.",
-        "Ordinary Shopping flow: two products with Purchase 1 and 3, verified Channel Purchase 4, once in the existing Channel event draft, with the other report metrics checked."
+        "Ordinary Shopping flow: two products with Purchase 1 and 3, verified Channel Purchase 4, once in the existing Channel event draft, with the other report metrics checked.",
+        "Ordinary Google Shopping publication: exact closed receipt and current account read, both encrypted snapshots read back, two Product and two Channel HTTP payloads accepted by a synthetic Shopify responder, four ledger receipts, Channel Purchase 4 sent once."
       ],
       "acceptance_required": [
         "required_CI",
@@ -6130,7 +6133,8 @@
       "official_sources": [
         "https://developers.google.com/google-ads/api/fields/v25/asset_group_product_group_view",
         "https://developers.google.com/google-ads/api/docs/conversions/reporting",
-        "https://supabase.com/docs/guides/deployment/database-migrations"
+        "https://supabase.com/docs/guides/deployment/database-migrations",
+        "https://shopify.dev/docs/api/app-events/latest"
       ],
       "changed_paths": [
         "app/lib/database/dataset-reconciliation.server.js",
@@ -6143,6 +6147,12 @@
         "app/lib/reporting/conversion-metrics.server.js",
         "app/lib/reporting/google-product-conversions.server.js",
         "app/lib/reporting/shopify-conversions-draft.server.js",
+        "app/lib/reporting/shopify-google-conversions-delivery.server.js",
+        "app/lib/reporting/shopify-initial-report-dispatch.server.js",
+        "app/lib/reporting/shopify-initial-report-schema.server.js",
+        "app/lib/reporting/shopify-initial-report-snapshot-writer.server.js",
+        "app/lib/reporting/shopify-report-event.server.js",
+        "app/lib/reporting/shopify-report-publication-snapshot.server.js",
         "contracts/a6-tech-01-f01-migration-lineage-v1.json",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
@@ -6151,6 +6161,7 @@
         "tests/fixtures/dataset-source-binding-fixture.js",
         "tests/fixtures/google-raw-datasets-fixture.js",
         "tests/google-raw-datasets-permission.test.js",
+        "tests/shopify-google-conversions-delivery.test.js",
         "tools/eo05-google-daily-timing-probe.mjs"
       ]
     }

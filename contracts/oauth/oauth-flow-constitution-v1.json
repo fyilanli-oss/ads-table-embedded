@@ -7452,7 +7452,7 @@
       "date": "2026-12-16",
       "owner_approval": {
         "explicit": true,
-        "source": "Owner chat on 16 December 2026 explicitly approved local development and tests for daily PMax Purchase Asset Group evidence from Google raw records through Dataset and Conversions, preserving unresolved Purchase when no single group can be proven. The owner then asked to fix the verified Shopping Channel Purchase omission before reviewing the Shopify request. This follow-up only connects existing report counts and their draft payload."
+        "source": "Owner chat on 16 December 2026 explicitly approved local development and tests for daily PMax Purchase Asset Group evidence from Google raw records through Dataset and Conversions, preserving unresolved Purchase when no single group can be proven. The owner then asked to fix the verified Shopping Channel Purchase omission before reviewing the Shopify request. This follow-up only connects existing report counts and their draft payload. The owner then explicitly approved connecting the existing Google Product and Channel Conversions event definitions to the Shopify delivery path. The delivery job is tested locally from an independently closed Dataset, with an injected synthetic App Events response and token."
       },
       "rationale": "Add a capability-gated fixed daily PURCHASE query and preserve prior source plans. Attribute a product's exact PURCHASE count independently of Spend, clicks and sold units, with the original count left unassigned when evidence is insufficient.",
       "scope": {
@@ -7466,7 +7466,8 @@
       "tests": [
         "Mocked Google raw capture with v2 and v3, encrypted evidence collection and Dataset handoff, separate Product and Channel Purchase in the existing Shopify draft.",
         "Exact fractional counts, disagreeing totals, duplicate groups, broad filters, absence and complete multipart evidence. Isolated PostgreSQL migration replay and actual Conversions SQL read.",
-        "Ordinary Shopping flow: two products with Purchase 1 and 3, verified Channel Purchase 4, once in the existing Channel event draft, with the other report metrics checked."
+        "Ordinary Shopping flow: two products with Purchase 1 and 3, verified Channel Purchase 4, once in the existing Channel event draft, with the other report metrics checked.",
+        "Ordinary Google Shopping publication: exact closed receipt and current account read, both encrypted snapshots read back, two Product and two Channel HTTP payloads accepted by a synthetic Shopify responder, four ledger receipts, Channel Purchase 4 sent once."
       ],
       "acceptance_required": [
         "required_CI",
@@ -7478,7 +7479,8 @@
       "official_sources": [
         "https://developers.google.com/google-ads/api/fields/v25/asset_group_product_group_view",
         "https://developers.google.com/google-ads/api/docs/conversions/reporting",
-        "https://supabase.com/docs/guides/deployment/database-migrations"
+        "https://supabase.com/docs/guides/deployment/database-migrations",
+        "https://shopify.dev/docs/api/app-events/latest"
       ],
       "changed_paths": [
         "app/lib/database/dataset-reconciliation.server.js",

@@ -132,7 +132,7 @@ function validateRow(owner, table, row) {
   const reportingProof = Object.hasOwn(row.provenance ?? {}, "reporting_currency"), fxProof = Object.hasOwn(row.provenance ?? {}, "fx_policy");
   if (reportingProof !== fxProof) fail("FX_PROOF_REQUIRED");
   const catalogProof = Object.hasOwn(row.provenance ?? {}, "catalog_evidence");
-  const pmaxProofs = ["pmax_spend_asset_group", "pmax_purchase_asset_group"].filter(field => Object.hasOwn(row.provenance ?? {}, field));
+  const pmaxProofs = ["pmax_spend_asset_group", "pmax_click_asset_group", "pmax_purchase_asset_group"].filter(field => Object.hasOwn(row.provenance ?? {}, field));
   exact(row.provenance, ["projection_version", "sources", ...(Object.hasOwn(row.provenance ?? {}, "source_context") ? ["source_context"] : []),
     ...(reportingProof ? ["reporting_currency", "fx_policy"] : []), ...(catalogProof ? ["catalog_evidence"] : []), ...pmaxProofs]);
   if (reportingProof) {
@@ -159,15 +159,16 @@ function validateRow(owner, table, row) {
   if (!row.provenance.sources.some(r => r.batch_id === row.source_batch_id)) fail("PRIMARY_SOURCE_REQUIRED");
   for (const field of pmaxProofs) {
     const proof = row.provenance[field];
-    const spend = field === "pmax_spend_asset_group";
-    const value = spend ? row.spend_value : row.metric_extensions.purchase;
-    const complete = spend ? row.source_completeness === "complete"
+    const click = field === "pmax_click_asset_group";
+    const purchase = field === "pmax_purchase_asset_group";
+    const value = click ? row.click : purchase ? row.metric_extensions.purchase : row.spend_value;
+    const complete = !purchase ? row.source_completeness === "complete"
       : row.extension_schema_version === GOOGLE_PRODUCT_INTENT_EXTENSION && row.provenance.source_context != null;
     exact(proof, ["channelId", "sourcePageId"]);
     if (owner.provider !== "google_ads" || table !== "cpd_product_performance_facts"
       || row.campaign_type !== "PERFORMANCE_MAX" || row.channel_resolution !== "unresolved"
       || row.source_identity?.kind !== "daily" || !complete
-      || value == null || value === "0" || !id(proof.channelId) || !id(proof.sourcePageId)
+      || value == null || (!click && value === "0") || !id(proof.channelId) || !id(proof.sourcePageId)
       || !row.provenance.sources.some(ref => ref.page_id === proof.sourcePageId)) fail("PMAX_METRIC_ASSET_GROUP_INVALID");
   }
   if (catalogProof) {

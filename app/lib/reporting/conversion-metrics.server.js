@@ -124,8 +124,10 @@ export function summarizeConversions(product, channel) {
     const salesAfterSpend = row.coverage === "observed_products" ? null : reportSalesAfterSpend(row.sales, row.spend);
     if (!products.length) return {...row, salesAfterSpend, products};
     productByChannel.delete(key);
-    if (row.platform === "google_ads" && row.campaignType === "SEARCH") return {...row, salesAfterSpend, products};
     const metrics = sumConversionMetrics(products);
+    if (row.platform === "google_ads" && row.campaignType === "SEARCH") {
+      return {...row, quantityOrdered: metrics.quantityOrdered, salesAfterSpend, products};
+    }
     const sameAmounts = metrics.sales === row.sales && metrics.spend === row.spend;
     return {...row, ...metrics, purchase: isGoogleCatalogConversion(row) ? row.purchase ?? null : metrics.purchase,
       salesAfterSpend: sameAmounts ? salesAfterSpend : null,

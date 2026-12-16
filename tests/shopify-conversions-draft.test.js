@@ -133,8 +133,9 @@ test("Google Shopping and PMax Product Purchase uses the advertised product coun
   assert.equal(product("zero").conversion_purchase_count, 0);
   for (const id of ["missing", "partial", "duplicated"]) assert.equal(Object.hasOwn(product(id), "conversion_purchase_count"), false);
   assert.equal(summary.totals.product[0].purchase, "3.5");
-  assert.ok(summary.channel.every(row => row.purchase === null));
-  assert.ok(output.channel.every(({attributes}) => !Object.hasOwn(attributes, "purchase_count")));
+  assert.deepEqual(summary.channel.map(row => [row.campaignType, row.purchase]), [["SHOPPING", "2"], ["PERFORMANCE_MAX", null]]);
+  assert.deepEqual(output.channel.filter(({attributes}) => Object.hasOwn(attributes, "purchase_count"))
+    .map(({attributes}) => [attributes.channel, attributes.purchase_count]), [["SHOPPING-1", 2]]);
 });
 
 test("Klaviyo Channel Purchase writes the native order count once on the Unknown row", () => {

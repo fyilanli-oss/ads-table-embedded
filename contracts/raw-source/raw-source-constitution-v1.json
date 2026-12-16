@@ -717,7 +717,7 @@
       "app/lib/reporting/conversion-metrics.server.js": "00726da6a2a33b492d9bae192d8d7bd36087a73b218f9fe5818bc9cc2650ba91",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "f581775e0829626d5afc2e3f25d759e427a15045c0ccf675e4b7739c815eda00",
-      "app/lib/reporting/google-product-conversions.server.js": "bc23f4af091f7506624cce12c0631b16c56e2b62ef941f62c6cbdd76978050cc",
+      "app/lib/reporting/google-product-conversions.server.js": "7b06168c05223157fdf5b983b80ef23410e4704678a37436569129f460d3e70b",
       "app/lib/reporting/meta-klaviyo-conversions.server.js": "9e65a7fcdb0bd30b240cbb76c71bd054a8fe812564be2b27db5dd7d4b4ee3b01",
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "954717ba1039902d8aa9a5e75b30efff302be43fc261d7688d069d07b4e8dfff",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "3f3e40bb5d16bfdd969f3dd7fe22457abeba9109c61c173889f6d7d8d4788b83",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1272,7 +1272,7 @@
       "tests/shopify-app-deploy-workflow.test.js": "4cf022e9e282e610eb824ad51f1a85ee06aa4fecc68a502df58b1bd5ad5102c0",
       "tests/shopify-boundary-production-build.test.js": "7e7d4ac5088a5b58a9c2bffbc355e81132ba2347d696270d08c6e090652c8488",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
-      "tests/shopify-conversions-draft.test.js": "6e7ea80955736a3b5ceacf79ad06bbdd1f3c95f0b7cb70fa5446dab42f3ca908",
+      "tests/shopify-conversions-draft.test.js": "64b964f84e085f46309d6ca5f5e8dfa91ec4efa987eee0a9a636ea7d95f77a61",
       "tests/shopify-initial-report-dispatch.test.js": "bb625cbf4ea3f913289288000d1e37faf3028e100c9be447221b9da06a5fdd88",
       "tests/shopify-initial-report-snapshot-writer.test.js": "dcceac9f42c0aa4170e213f0176cc0dbdf88b15defd8081b78a3d3c015d6101b",
       "tests/shopify-order-background-dispatcher.test.js": "c196176d07f65417f1e6d5cdce6fc2114241a5ff49ed358a684a18d59c1beb67",
@@ -6106,7 +6106,7 @@
       "date": "2026-12-16",
       "owner_approval": {
         "explicit": true,
-        "source": "Owner chat on 16 December 2026 explicitly approved local development and tests for daily PMax Purchase Asset Group evidence from Google raw records through Dataset and Conversions, preserving unresolved Purchase when no single group can be proven. The owner then asked to fix the verified Shopping Channel Purchase omission before reviewing the Shopify request. This follow-up only connects existing report counts and their draft payload. The owner then explicitly approved connecting the existing Google Product and Channel Conversions event definitions to the Shopify delivery path. The delivery job is tested locally from an independently closed Dataset, with an injected synthetic App Events response and token."
+        "source": "Owner chat on 16 December 2026 explicitly approved local development and tests for daily PMax Purchase Asset Group evidence from Google raw records through Dataset and Conversions, preserving unresolved Purchase when no single group can be proven. The owner then asked to fix the verified Shopping Channel Purchase omission before reviewing the Shopify request. This follow-up only connects existing report counts and their draft payload. The owner then explicitly approved connecting the existing Google Product and Channel Conversions event definitions to the Shopify delivery path. The delivery job is tested locally from an independently closed Dataset, with an injected synthetic App Events response and token. The owner approved correcting the failing existing CI assertion for the Shopping Channel total."
       },
       "rationale": "Add a capability-gated fixed daily PURCHASE query and preserve prior source plans. Attribute a product's exact PURCHASE count independently of Spend, clicks and sold units, with the original count left unassigned when evidence is insufficient.",
       "scope": {
@@ -6121,7 +6121,8 @@
         "Mocked Google raw capture with v2 and v3, encrypted evidence collection and Dataset handoff, separate Product and Channel Purchase in the existing Shopify draft.",
         "Exact fractional counts, disagreeing totals, duplicate groups, broad filters, absence and complete multipart evidence. Isolated PostgreSQL migration replay and actual Conversions SQL read.",
         "Ordinary Shopping flow: two products with Purchase 1 and 3, verified Channel Purchase 4, once in the existing Channel event draft, with the other report metrics checked.",
-        "Ordinary Google Shopping publication: exact closed receipt and current account read, both encrypted snapshots read back, two Product and two Channel HTTP payloads accepted by a synthetic Shopify responder, four ledger receipts, Channel Purchase 4 sent once."
+        "Ordinary Google Shopping publication: exact closed receipt and current account read, both encrypted snapshots read back, two Product and two Channel HTTP payloads accepted by a synthetic Shopify responder, four ledger receipts, Channel Purchase 4 sent once.",
+        "Existing draft regression verifies that only the observed Shopping Product Purchase count reaches Channel, without counting duplicated product records or changing the earlier PMax report plan."
       ],
       "acceptance_required": [
         "required_CI",
@@ -6161,6 +6162,7 @@
         "tests/fixtures/dataset-source-binding-fixture.js",
         "tests/fixtures/google-raw-datasets-fixture.js",
         "tests/google-raw-datasets-permission.test.js",
+        "tests/shopify-conversions-draft.test.js",
         "tests/shopify-google-conversions-delivery.test.js",
         "tools/eo05-google-daily-timing-probe.mjs"
       ]

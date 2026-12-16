@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "b255a9baa4aa22d6b738d1f7da2b64fbfc81eafc89402b0cf2269936693de463",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "205e0ebe5f46481f68775dda5f7ed82a531b7293ccaacb96744da73af6abd51f",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1436,7 +1436,11 @@
       "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
       "app/lib/reporting/shopify-conversions-delivery.server.js": "adc38917b0fdaa73483a3ace4455c68e76ceedab3dcd38791fb339c214528569",
       "tests/eo-07a-klaviyo-daily-refresh.test.js": "428d4cc4106e54907fe8141cd84b4b5cff439488a8078f9729640ed104fbde50",
-      "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e"
+      "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e",
+      "app/lib/database/development-conversions-postgres.server.js": "8efb2171fc91d182a33f3aa767dcfcb51343a7e35037ac03e22916d164cb34a7",
+      "app/lib/refresh/development-conversions-start.server.js": "4b65e53082aeee49549e84240733c765d8913df50813f6df7ad3c6e403ecc222",
+      "tests/eo-07a-development-conversions-start.test.js": "ba0b4abcb626d96419623fc1687b55ba562bd2bff747b9893aa011bf115b941d",
+      "tools/run-development-conversions.mjs": "869d6cb26c8d48468ef5e5237a7226f692d302dc127788657e6b42b750aa53fc"
     }
   },
   "revisions": [
@@ -6401,6 +6405,42 @@
         "merge": false,
         "deploy": false
       }
+    },
+    {
+      "id": "eo07a-development-conversions-start-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Onaylıyorum Codex Development başlatma bağlantısını hazırla ben yayına alırım"
+      },
+      "rationale": "Connect a one-off private operator command to the existing Google Ads and Klaviyo refresh and verified Shopify Conversions delivery for the approved Development shop. Check the existing separate delivery role and Shopify installation before capture. No credential acquisition, new provider scopes, shared database change, live send, deployment or merge.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "merge": false,
+        "deploy": false
+      },
+      "changed_paths": [
+        "app/lib/database/development-conversions-postgres.server.js",
+        "app/lib/refresh/development-conversions-start.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-07a-development-conversions-start.test.js",
+        "tools/run-development-conversions.mjs"
+      ],
+      "tests": [
+        "tests/eo-07a-development-conversions-start.test.js",
+        "tests/eo-07a-google-daily-refresh.test.js",
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "tests/shopify-google-conversions-delivery.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ]
     }
   ],
   "dataset_retention_decision": {

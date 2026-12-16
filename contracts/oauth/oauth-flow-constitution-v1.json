@@ -1905,7 +1905,10 @@
       "supabase/migrations/20261216173000_eo07a_google_refresh_product_links.sql": "7a2757c17061ecc0028e1836968468da09cdfd4a379e6373d737c3a2694a6430",
       "app/lib/refresh/daily-refresh.server.js": "921f588c53e028f8a7e733bf78097967e1c404119e97e0b0bbcf2e7bfe9b824c",
       "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
-      "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e"
+      "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e",
+      "app/lib/database/development-conversions-postgres.server.js": "8efb2171fc91d182a33f3aa767dcfcb51343a7e35037ac03e22916d164cb34a7",
+      "app/lib/refresh/development-conversions-start.server.js": "4b65e53082aeee49549e84240733c765d8913df50813f6df7ad3c6e403ecc222",
+      "tools/run-development-conversions.mjs": "869d6cb26c8d48468ef5e5237a7226f692d302dc127788657e6b42b750aa53fc"
     }
   },
   "revisions": [
@@ -7665,6 +7668,40 @@
         "merge": false,
         "deploy": false
       }
+    },
+    {
+      "id": "eo07a-development-conversions-start-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Onaylıyorum Codex Development başlatma bağlantısını hazırla ben yayına alırım"
+      },
+      "rationale": "Connect a one-off private operator command to the existing Google Ads and Klaviyo refresh and verified Shopify Conversions delivery for the approved Development shop. Check the existing separate delivery role and Shopify installation before capture. No credential acquisition, new provider scopes, shared database change, live send, deployment or merge.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "merge": false,
+        "deploy": false
+      },
+      "changed_paths": [
+        "app/lib/database/development-conversions-postgres.server.js",
+        "app/lib/refresh/development-conversions-start.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tools/run-development-conversions.mjs"
+      ],
+      "tests": [
+        "tests/eo-07a-development-conversions-start.test.js",
+        "tests/eo-07a-google-daily-refresh.test.js",
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "tests/shopify-google-conversions-delivery.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ]
     }
   ],
   "coverage": {

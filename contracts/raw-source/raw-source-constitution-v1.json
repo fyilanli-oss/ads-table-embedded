@@ -658,7 +658,7 @@
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
-      "app/lib/refresh/google-raw-server.server.js": "dbc38c4cfe4c645dd0183012fa928ff9bcd9c6ca96f6b71baca864cbf2669bb7",
+      "app/lib/refresh/google-raw-server.server.js": "fdbf3b5773b5da8c103cc456f89b64b372374f19afc1e9d14ff39a033e185d37",
       "app/lib/refresh/google-read-runner.server.js": "062c18a85b675190e2847fe7129132b0852f5643923419a001cc5504153d80d4",
       "app/lib/refresh/google-refresh-credential.server.js": "b6cbd4b836cd9a5aa2c904ce651928017ac18122bcaeace3aa651f2c68f03b1c",
       "app/lib/refresh/google-server-runtime.server.js": "e6d28533aa6ed11badaef879bfada59b29249ad6b033c7f304b6c48e4750fd4a",
@@ -687,7 +687,7 @@
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
       "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
-      "app/lib/refresh/preflight-bridge.server.js": "0ba4577ccda4184789d7ab845d8b0cf406fa63cbbec818288290114340619717",
+      "app/lib/refresh/preflight-bridge.server.js": "43524497a67b2796ad4acc30ff49eb512876f679d40a8c18640135b3c011449f",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
@@ -696,7 +696,7 @@
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
       "app/lib/refresh/quota-scope-resolver.server.js": "6f86ca90dd2dcb7c4ef4f9eb1eb385047f3bb18eb07c9a30250c5027ba8b7369",
       "app/lib/refresh/quota-work-wait.server.js": "241ae261ce805bf76fe4c2f027969bbc67be6cf774f511201fb2381308f2cfcd",
-      "app/lib/refresh/scheduled-queue-check.server.js": "7c30a1b4bf2ecdd78dea36f686dae743b698046f6213b241bee5a6e8bff99bd5",
+      "app/lib/refresh/scheduled-queue-check.server.js": "6fffc3f522e63c00aec95f2e75e05c425c6442e2b68860cdb76dee3c4d0a5894",
       "app/lib/refresh/setup-proof-review.server.js": "4f2c59b4b72c791b944c3bb040fa1531eae96b91ba78b49e92aef2c952aeae91",
       "app/lib/refresh/shared-quota.server.js": "105a4f5ed3413395701e7f0246557b53de984be0cd68ba43f2225eaf3389852d",
       "app/lib/refresh/shopify-admin-identity-quota.server.js": "d0153139c038cb41ac4ba6547b572e10057f6ff3e8d8a1e52b0d0d2227e1b5ca",
@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "d4b0940b70eb670629c2ee28ca4ce769d62768ae48ec91f57559397c04b72b2b",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "2a03435a8bbad6570ef739fe9e7b4bb6c0371c72dd5ce6256510e1d2aa4bb366",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1424,7 +1424,10 @@
       "app/lib/reporting/shopify-google-conversions-delivery.server.js": "8772dda86fdbd9d8d923380c8dccb287877ba98a76c5a2ad5fd80f83ed9a58b6",
       "tests/shopify-google-conversions-delivery.test.js": "5d54b4a66b9ddc1286e3ea6eaa8bd7383b2e291ab1c64d06682128cd0be2c86f",
       "supabase/migrations/20261216130800_eo07a_google_pmax_click_asset_group.sql": "11680a6bb5e55e579e8fab1d3599fbe88177d4270d4ed9194667a997f3560a6e",
-      "supabase/migrations/20261216142154_eo07a_google_search_sold_product_channel.sql": "2dff593b0118cf0c203c02bacf9d3832638ba337e5f9f5e7f9bf2bd7f0136009"
+      "supabase/migrations/20261216142154_eo07a_google_search_sold_product_channel.sql": "2dff593b0118cf0c203c02bacf9d3832638ba337e5f9f5e7f9bf2bd7f0136009",
+      "app/lib/refresh/closed-dataset-delivery.server.js": "1044977663920c8ec73b0b46c61a9642c1e642039f78c1ea7fa7c580fde59ded",
+      "app/lib/refresh/google-daily-refresh.server.js": "bce993b726c62bf7720f280ee254e21c3492f8b799b40c735d57cc5a3da0d56b",
+      "tests/eo-07a-google-daily-refresh.test.js": "f805d3d8cc9a11e1ae9ac1b1b3c1dd5a817f3b728129c17c14afc7ecae85b789"
     }
   },
   "revisions": [
@@ -6218,6 +6221,47 @@
         "tests/dataset-reconciliation.test.js",
         "tests/fixtures/dataset-source-binding-fixture.js"
       ]
+    },
+    {
+      "id": "eo07a-closed-dataset-delivery-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Tamam Codex onaylıyorum başlayalım. — EO-07-A shared refresh and Shopify delivery, first Google Conversions slice, single internal start, existing job/fence through Dataset close; local rehearsal before Development activation."
+      },
+      "rationale": "Reuse the existing authorized Google daily collection path, exact source receipts, Dataset reconciliation and job-close RPC. Pass a closed receipt to the separate report delivery adapter. Existing raw-only entry still pauses. No changed token exchange, grant, account selection, source data schema or retention.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "merge": false,
+        "deploy": false
+      },
+      "changed_paths": [
+        "app/lib/refresh/closed-dataset-delivery.server.js",
+        "app/lib/refresh/google-daily-refresh.server.js",
+        "app/lib/refresh/google-raw-server.server.js",
+        "app/lib/refresh/preflight-bridge.server.js",
+        "app/lib/refresh/scheduled-queue-check.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-07a-google-daily-refresh.test.js"
+      ],
+      "tests": [
+        "tests/eo-07a-google-daily-refresh.test.js",
+        "tests/google-raw-server-permission.test.js",
+        "tests/google-raw-datasets-permission.test.js",
+        "tests/eo-05a-refresh-preflight-bridge.test.js",
+        "tests/eo-05a-refresh-scheduled-queue-check.test.js",
+        "tests/shopify-google-conversions-delivery.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "visual_acceptance": "not_applicable_no_UI_change"
     }
   ],
   "dataset_retention_decision": {

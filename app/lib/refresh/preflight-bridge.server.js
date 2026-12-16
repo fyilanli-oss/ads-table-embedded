@@ -3,8 +3,10 @@ import {planRefreshPreflightAdmissions} from "./admission-policy.server.js";
 import {runRefreshChunk} from "./chunk-worker.server.js";
 import {META_SALE_EVIDENCE_UNRESOLVED, reconcileStoredDatasetSources} from "../database/dataset-reconciliation.server.js";
 
+import {deliverClosedDataset} from "./closed-dataset-delivery.server.js";
+
 // Internal composition for a trusted work plan. The existing HTTP queue entry is queue-only.
-export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHistoricalWorkPlan, entitlementVerifier, readPage, validatePage, now, loadDatasetInputs, saveInitialShopifyReport, deliverShopifyReportCorrection}) {
+export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHistoricalWorkPlan, entitlementVerifier, readPage, validatePage, now, loadDatasetInputs, saveInitialShopifyReport, deliverShopifyReportCorrection, deliverAfterDatasetClose}) {
   if (!["readPreflightSnapshot","commitPreflight","loadBoundAuthority"].every(key=>typeof store?.[key]==="function")
     || [buildWorkPlan,readPage,validatePage,now,entitlementVerifier?.verify,entitlementVerifier?.isCurrent].some(fn=>typeof fn!=="function")) {
     throw new Error("REFRESH_PREFLIGHT_INPUT_INVALID");
@@ -13,6 +15,8 @@ export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHisto
   if (saveInitialShopifyReport !== undefined && (typeof saveInitialShopifyReport !== "function" || loadDatasetInputs === undefined)) {
     throw Error("REFRESH_DATASET_INPUT_INVALID");
   }
+  if (deliverAfterDatasetClose !== undefined && (typeof deliverAfterDatasetClose !== "function"
+    || loadDatasetInputs === undefined || saveInitialShopifyReport !== undefined)) throw Error("REFRESH_DATASET_INPUT_INVALID");
   const historicalEnabled=buildHistoricalWorkPlan!==undefined;
   if (deliverShopifyReportCorrection !== undefined && (!historicalEnabled || typeof deliverShopifyReportCorrection !== "function")) {
     throw Error("REFRESH_HISTORICAL_WORK_POLICY_REQUIRED");
@@ -91,8 +95,10 @@ export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHisto
       scheduled:true,admittedScope:{jobId:claim.id,fence:String(claim.fence),from:window.from,to:window.to},
       saveInitialShopifyReport:withCurrentClaim(saveInitialShopifyReport),
       deliverShopifyReportCorrection:binding.historical ? withCurrentClaim(deliverShopifyReportCorrection) : undefined});
+    const delivery = deliverAfterDatasetClose && !binding.historical
+      ? await deliverClosedDataset({owner, receipt, businessDate:window.from, deliver:deliverAfterDatasetClose}) : undefined;
     const metaSaleHold = receipt.holds?.some(({reason}) => reason === META_SALE_EVIDENCE_UNRESOLVED);
-    return {status:receipt.jobCompleted===true?"completed":"awaiting_dataset",claim:structuredClone(claim),
+    return {...(delivery ? {delivery} : {}),status:receipt.jobCompleted===true?"completed":"awaiting_dataset",claim:structuredClone(claim),
       dataset:{status:receipt.status,consumerReceipt:receipt.consumerReceipt,checkpointAdvanced:receipt.checkpointAdvanced,
         ...(metaSaleHold ? {reason:META_SALE_EVIDENCE_UNRESOLVED} : {})},reservationRetained:receipt.jobCompleted!==true};
   } catch (error) {

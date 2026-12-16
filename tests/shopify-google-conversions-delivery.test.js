@@ -28,9 +28,9 @@ test("closed Google Shopping Dataset sends Product and Channel Conversions and r
   ]);
   const snapshots = new Map(), claims = new Map(), sent = [];
   const database = {async query(sql, params) {
-    if (sql.includes("analytics.read_conversions_facts")) {
+    if (sql.includes("analytics.read_closed_shopify_conversions")) {
       assert.deepEqual(params, [owner.workspaceId, "11", "1", owner.shopId, owner.connectionId, "123",
-        businessDate, "UTC", receipt.operationId, receipt.digest, '["30","31"]']);
+        businessDate, "UTC", receipt.operationId, receipt.digest, '["30","31"]', "google_ads"]);
       return {rows: [{sourceBatchId: "30", facts}]};
     }
     if (sql.includes("store_shopify_report_snapshot")) {

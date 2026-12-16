@@ -17,7 +17,8 @@ function reportDate(timestamp, shopTimeZone) {
 
 // Use the trusted private database in autocommit. The claim must commit
 // before submit is called; an uncommitted transaction cannot own a send.
-export function createShopifyReportDeliveryRepository(database) {
+export function createShopifyReportDeliveryRepository(database, {conversions = false} = {}) {
+  const scope = conversions ? "_for_conversions" : "";
   if (typeof database?.query !== "function") invalid();
 
   async function single(sql, params) {
@@ -29,7 +30,7 @@ export function createShopifyReportDeliveryRepository(database) {
   return {
     claim(binding, rowKey, {payload, payloadHash}) {
       return single(`select decision, new_claim_id as "claimId", send_state as state
-        from operations.claim_shopify_report_delivery(
+        from operations.claim_shopify_report_delivery${scope}(
           $1::uuid, $2::bigint, $3::bigint, $4::text, $5::bigint, $6::date, $7::text, $8::text, $9::text, $10::text, $11::text
         )`, [
         binding.workspaceId, binding.installationId, binding.installationGeneration, binding.shopId, binding.sourceBatchId,
@@ -37,7 +38,7 @@ export function createShopifyReportDeliveryRepository(database) {
       ]);
     },
     async record(binding, claimId, outcome) {
-      const {recorded} = await single(`select operations.record_shopify_report_delivery(
+      const {recorded} = await single(`select operations.record_shopify_report_delivery${scope}(
         $1::uuid, $2::bigint, $3::bigint, $4::text, $5::uuid, $6::text, $7::integer
       ) as recorded`, [
         binding.workspaceId, binding.installationId, binding.installationGeneration, outcome.idempotencyKey,

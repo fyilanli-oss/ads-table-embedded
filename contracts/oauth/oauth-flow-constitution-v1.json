@@ -1904,7 +1904,8 @@
       "app/lib/refresh/google-daily-product-identity.server.js": "98e9127b46be08aa4daf7b7659c94a9736d4a9804b4eaac8e47314c97c9b2d07",
       "supabase/migrations/20261216173000_eo07a_google_refresh_product_links.sql": "7a2757c17061ecc0028e1836968468da09cdfd4a379e6373d737c3a2694a6430",
       "app/lib/refresh/daily-refresh.server.js": "921f588c53e028f8a7e733bf78097967e1c404119e97e0b0bbcf2e7bfe9b824c",
-      "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595"
+      "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
+      "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e"
     }
   },
   "revisions": [
@@ -7633,6 +7634,37 @@
           "scope": "Reuse current raw collector, scopes, quotas and Shopify click identity binding. Connect Google and Klaviyo to one private close and delivery implementation, synthetic SQL and transport tests, no live provider call, database change, merge or publish."
         }
       ]
+    },
+    {
+      "id": "eo07a-shopify-conversions-delivery-authority-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "After the currently revoked delivery permissions were explained, the owner requested 'hangi fonksiyonlara gerek varsa hepsini ekle' for the proposed local migration and tests."
+      },
+      "rationale": "Prepare a separate NOLOGIN Shopify Conversions delivery role. It can read a verified closed Google or Klaviyo publication, store and read its snapshots, claim an event and record its receipt. No provider OAuth changes, live migration, credential provisioning, send, deploy or merge are authorized.",
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql"
+      ],
+      "tests": [
+        "tests/shopify-google-conversions-delivery.test.js",
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "tools/check-migration-lineage.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "merge": false,
+        "deploy": false
+      }
     }
   ],
   "coverage": {

@@ -212,6 +212,21 @@
     },
     "implementation_authorized": false,
     "live_operations_authorized": false,
+    "klaviyo_development_capture": {
+      "status": "pending_development_run",
+      "max_requests": 20,
+      "budget_origin": "AdsTable Development capture plan",
+      "before_run": [
+        "prepare a fresh plan for the approved Development store and test day",
+        "read back and verify the store, day, expiry and maxRequests of 20"
+      ],
+      "expired_plan_reuse": false,
+      "local_normal_probe": {
+        "provider_requests": 16,
+        "mode": "Campaign and Flow Product and Channel Intent without Viewed Product fetch"
+      },
+      "development_execution_requires_separate_approval": true
+    },
     "document": "docs/EXECUTION_PLAN.md#bağımsız-refresh-ve-shopify-gönderim-hattı"
   },
   "eo06e_shopify_clean_initial_delivery_2026_12_02": {

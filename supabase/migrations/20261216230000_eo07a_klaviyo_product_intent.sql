@@ -478,8 +478,16 @@ begin
     where j->>metric.name is not null)
    then raise exception 'DATASET_EXTENSION_UNREGISTERED';end if;
   if exists(select 1 from jsonb_array_elements(new.metric_extensions->'rows') x
-    where jsonb_typeof(x) is distinct from 'object' or (select count(*) from jsonb_object_keys(x))<>5
+    where jsonb_typeof(x) is distinct from 'object'
+     or (select count(*) from jsonb_object_keys(x))<>5+(case when x ? 'sendDays' then 1 else 0 end)
      or not x ?& array['campaignType','campaignId','channelId','productId','count']
+     or (x ? 'sendDays' and (
+       jsonb_typeof(x->'sendDays') is distinct from 'object' or x->'sendDays'='{}'::jsonb
+       or exists(select 1 from jsonb_each(x->'sendDays') send
+         where send.key !~ '^\d{4}-\d{2}-\d{2}$' or send.key::date > new.business_date
+           or jsonb_typeof(send.value) is distinct from 'string' or (send.value#>>'{}') !~ '^[1-9][0-9]{0,4}$')
+       or (select sum(value::numeric) from jsonb_each_text(x->'sendDays')) > (x->>'count')::numeric
+     ))
      or coalesce(x->>'campaignType','') not in ('campaign','flow')
      or jsonb_typeof(x->'campaignId') is distinct from 'string' or coalesce(x->>'campaignId','') !~ '^[A-Za-z0-9_-]{1,256}$'
      or jsonb_typeof(x->'channelId') is distinct from 'string' or coalesce(x->>'channelId','') !~ '^[A-Za-z0-9_-]{1,256}$'
@@ -495,6 +503,13 @@ begin
  elsif new.extension_schema_version<>'eo05b-extensions-v1' or new.metric_extensions<>'{}'::jsonb then
   raise exception 'DATASET_EXTENSION_UNREGISTERED';
  end if;
+ if (j->'native_sales_metrics') ? 'klaviyo_intent_send_date' and (
+  tg_table_name<>'cpd_product_sales_facts' or new.platform<>'klaviyo'
+  or j->>'channel_resolution' is distinct from 'verified'
+  or jsonb_typeof(j->'native_sales_metrics'->'klaviyo_intent_send_date') is distinct from 'string'
+  or coalesce(j->'native_sales_metrics'->>'klaviyo_intent_send_date','') !~ '^\d{4}-\d{2}-\d{2}$'
+  or (j->'native_sales_metrics'->>'klaviyo_intent_send_date')::date > new.business_date
+ ) then raise exception 'DATASET_KLAVIYO_INTENT_SEND_DATE_INVALID';end if;
  keys:=case tg_table_name when 'pd_facts' then array['impression','ad_click','spend_value','add_to_cart','add_to_cart_value','checkout','checkout_value','purchase','purchase_value']
  when 'cpd_product_performance_facts' then array['impression','click','spend_value'] else array['sales_quantity','sales_value'] end;
  if (select count(*) from jsonb_object_keys(new.metric_support))<>cardinality(keys)
@@ -559,6 +574,7 @@ declare
   channel_intent jsonb;
   klaviyo_clicks jsonb;
   klaviyo_intent_clicks jsonb;
+  klaviyo_channel_products jsonb;
   klaviyo_product_intent jsonb;
 begin
   if p_provider is null or p_provider not in ('google_ads','meta','klaviyo') then
@@ -766,13 +782,45 @@ begin
       and f.source_completeness = 'complete' and f.entity_type = 'klaviyo_product_intent_events'
       and f.reporting_scope->>'conversion_scope' = 'klaviyo_product_intent'
       and f.extension_schema_version = 'eo07a-klaviyo-product-intent-v1'
+  ), klaviyo_channel_intent_for_report as (
+    select 'klaviyo_channel_intent_product'::text as table_name,
+      send.key as send_date, f.source_currency, f.source_timezone, f.metric_extensions->>'metric' as metric,
+      item.value->>'campaignType' as campaign_type, item.value->>'campaignId' as campaign_id,
+      item.value->>'channelId' as channel_id, item.value->>'productId' as product_id, send.value as count
+    from analytics.pd_facts f join available b on b.id=f.source_batch_id
+    cross join lateral jsonb_array_elements(f.metric_extensions->'rows') item(value)
+    cross join lateral jsonb_each_text(item.value->'sendDays') send
+    where p_provider='klaviyo' and f.platform='klaviyo'
+      and f.workspace_id=p_workspace and f.installation_id=p_installation and f.installation_generation=p_generation
+      and f.provider_connection_id=selected_connection and f.platform_account_id=selected_account
+      and f.business_date>=p_start and f.retain_until>statement_timestamp()
+      and f.source_completeness='complete' and f.entity_type='klaviyo_product_intent_events'
+      and f.extension_schema_version='eo07a-klaviyo-product-intent-v1'
+      and f.reporting_scope->>'conversion_scope'='klaviyo_product_intent'
+      and f.metric_extensions->>'metric' in ('add_to_cart','checkout')
+      and send.key between p_start::text and p_end::text
+    union all
+    select 'klaviyo_channel_intent_product', f.native_sales_metrics->>'klaviyo_intent_send_date',
+      f.source_currency, f.source_timezone, 'purchase', f.root_entity_type, f.root_entity_id,
+      f.channel_id, f.native_sold_product_id, f.native_sales_metrics->>'klaviyo_purchase_event_count'
+    from analytics.cpd_product_sales_facts f join available b on b.id=f.source_batch_id
+    where p_provider='klaviyo' and f.platform='klaviyo'
+      and f.workspace_id=p_workspace and f.installation_id=p_installation and f.installation_generation=p_generation
+      and f.provider_connection_id=selected_connection and f.platform_account_id=selected_account
+      and f.business_date>=p_start and f.retain_until>statement_timestamp()
+      and f.source_completeness='complete' and f.channel_resolution='verified' and f.native_sold_product_id is not null
+      and f.reporting_scope->>'conversion_scope'='normal'
+      and f.reporting_scope->>'time_basis'='native_query_business_date'
+      and f.native_sales_metrics ? 'klaviyo_purchase_event_count'
+      and f.native_sales_metrics->>'klaviyo_intent_send_date' between p_start::text and p_end::text
   )
   select (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from facts_for_report limit 20001) row),
     (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from intent_for_report limit 20001) row),
     (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from klaviyo_clicks_for_report limit 20001) row),
     (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from klaviyo_product_intent_for_report limit 20001) row),
-    (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from klaviyo_intent_clicks_for_report limit 20001) row)
-  into facts, channel_intent, klaviyo_clicks, klaviyo_product_intent, klaviyo_intent_clicks;
+    (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from klaviyo_intent_clicks_for_report limit 20001) row),
+    (select coalesce(jsonb_agg(to_jsonb(row)), '[]'::jsonb) from (select * from klaviyo_channel_intent_for_report limit 20001) row)
+  into facts, channel_intent, klaviyo_clicks, klaviyo_product_intent, klaviyo_intent_clicks, klaviyo_channel_products;
   if jsonb_array_length(facts) > 20000 then
     raise exception 'GOOGLE_CONVERSIONS_TOO_MANY_FACTS' using errcode = '54000';
   end if;
@@ -794,7 +842,10 @@ begin
   ) > 20000 then
     klaviyo_intent_clicks := '[]'::jsonb;
   end if;
-  return facts || channel_intent || klaviyo_clicks || klaviyo_product_intent || klaviyo_intent_clicks;
+  if jsonb_array_length(klaviyo_channel_products) > 20000 then
+    klaviyo_channel_products := '[]'::jsonb;
+  end if;
+  return facts || channel_intent || klaviyo_clicks || klaviyo_product_intent || klaviyo_intent_clicks || klaviyo_channel_products;
 end;
 $reader$;
 

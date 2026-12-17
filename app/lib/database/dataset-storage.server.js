@@ -4,7 +4,7 @@ import {resolveReportWritePolicy} from "./report-retention-policy.server.js";
 import {readMetaIntentShopifyProduct} from "./meta-intent-product-binding.server.js";
 import {validStoredDatasetCatalogEvidence} from "./dataset-catalog-evidence.server.js";
 import {DATASET_FX_POLICY, datasetFxPublicationDate} from "./dataset-fx-policy.server.js";
-import {klaviyoProductIntentFamily, klaviyoProductIntentExtension, klaviyoProductIntentMetrics, validKlaviyoProductIntentRow} from "../providers/klaviyo-intent-events.server.js";
+import {klaviyoIntentDate, klaviyoProductIntentFamily, klaviyoProductIntentExtension, klaviyoProductIntentMetrics, validKlaviyoProductIntentRow} from "../providers/klaviyo-intent-events.server.js";
 import {KLAVIYO_LINK_CLICK_FAMILY, KLAVIYO_CLICK_EXTENSION, KLAVIYO_CLICK_BATCH_SIZE, validKlaviyoClickRecord} from "../providers/klaviyo-click-source.server.js";
 
 // Private storage boundary, deliberately not a provider projector or report
@@ -134,7 +134,8 @@ function validateRow(owner, table, row) {
       || row.source_identity?.kind !== "daily" || row.reporting_scope?.conversion_scope !== "klaviyo_product_intent"
       || keys.sort().join() !== "metric,rows" || !Object.values(klaviyoProductIntentMetrics).includes(extensions.metric)
       || !Array.isArray(extensions.rows) || extensions.rows.length < 1 || extensions.rows.length > KLAVIYO_CLICK_BATCH_SIZE
-      || !extensions.rows.every(validKlaviyoProductIntentRow)
+      || !extensions.rows.every(item => validKlaviyoProductIntentRow(item)
+        && Object.keys(item.sendDays ?? {}).every(day => day <= row.business_date))
       || metrics[table].some(metric => row[metric] !== null)) fail("EXTENSION_UNREGISTERED");
   } else if (row.extension_schema_version !== DATASET_EXTENSION_VERSION || keys.length) fail("EXTENSION_UNREGISTERED");
   const reportingProof = Object.hasOwn(row.provenance ?? {}, "reporting_currency"), fxProof = Object.hasOwn(row.provenance ?? {}, "fx_policy");
@@ -214,6 +215,10 @@ function validateRow(owner, table, row) {
     else if (key === "occurred_at") {if (row[key] !== null && !instant(row[key])) fail("TIME_INVALID");}
     else if (!text(row[key], !["entity_type", "entity_id", "channel_resolution", "sales_role"].includes(key))) fail("ROW_INVALID");
   }
+  if (Object.hasOwn(row.native_sales_metrics ?? {}, "klaviyo_intent_send_date")
+    && (owner.provider !== "klaviyo" || table !== "cpd_product_sales_facts" || row.channel_resolution !== "verified"
+      || !klaviyoIntentDate(row.native_sales_metrics.klaviyo_intent_send_date)
+      || row.native_sales_metrics.klaviyo_intent_send_date > row.business_date)) fail("KLAVIYO_INTENT_SEND_DATE_INVALID");
   if (Object.hasOwn(row.product_context ?? {}, "shopify_intent_product")
     && (owner.provider !== "meta" || table !== "cpd_product_performance_facts"
       || row.source_identity?.kind !== "daily" || row.source_completeness !== "complete"

@@ -26,7 +26,7 @@ function combinedFacts(data) {
     }
     if (!Array.isArray(facts)) throw new Error("CONVERSIONS_RESULT_INVALID");
     providers[provider] = "available";
-    const conversionFacts = facts.filter(row => !["channel_intent", "channel_intent_range_too_wide", "klaviyo_product_intent_clicks"].includes(row.table_name));
+    const conversionFacts = facts.filter(row => !["channel_intent", "channel_intent_range_too_wide", "klaviyo_product_intent_clicks", "klaviyo_channel_intent_product"].includes(row.table_name));
     const view = provider === "google_ads" ? projectGoogleConversionFacts(conversionFacts) : projectOtherConversionFacts(provider, conversionFacts);
     product.push(...view.product);
     channel.push(...view.channel);

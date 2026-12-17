@@ -1442,7 +1442,7 @@
       "name": "eo07a_klaviyo_product_intent",
       "file": "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql",
       "created_with": "repository SQL",
-      "repository_sql_sha256": "04f980ae1b13d5ad4b19abff8c6b17074407ef18e80769757d24a5d22614d3fe",
+      "repository_sql_sha256": "ec74cd0de8fd3fd0120a22211529af733da456ad790dacbf7c8bc151f1fd740c",
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false

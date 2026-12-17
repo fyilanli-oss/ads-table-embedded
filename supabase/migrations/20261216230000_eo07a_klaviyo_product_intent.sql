@@ -135,6 +135,38 @@ begin
  return evidence.read_source_receipt(o,p_attempt,p_ordinal);
 end $fn$;
 
+-- The exact interaction IDs remain inside the encrypted page.
+create function evidence.read_klaviyo_click_history(o jsonb,p_day date,p_timezone text,p_after bigint)
+returns jsonb language plpgsql security definer set search_path='' as $fn$
+begin
+ if o->>'provider' is distinct from 'klaviyo' or p_day is null or not isfinite(p_day)
+  or p_timezone is null or p_after is null or p_after<0 then raise exception 'KLAVIYO_CLICK_HISTORY_INVALID'; end if;
+ perform evidence.assert_source_owner(o);
+ return coalesce((select jsonb_agg(jsonb_build_object('attemptId',x.attempt_id,'ordinal',0,'day',x.day,'page',
+  evidence.read_source_pages(o,x.attempt_id,0,x.page_id-1,1)->0))
+ from (select b.attempt_id,b.manifest->'klaviyoDatasetRead'->'window'->>'from' as day,p.id as page_id
+  from evidence.source_batches b join evidence.source_pages p on p.batch_id=b.id
+   and p.workspace_id=b.workspace_id and p.installation_id=b.installation_id and p.installation_generation=b.installation_generation
+  where b.workspace_id=(o->>'workspaceId')::uuid and b.installation_id=(o->>'installationId')::bigint
+   and b.installation_generation=(o->>'generation')::bigint and b.authority=o and b.primary_source='klaviyo'
+   and b.batch_ordinal=0 and b.storage_state='committed' and b.source_state='complete' and b.retain_until>statement_timestamp()
+   and b.manifest->>'privacyRedacted' is distinct from 'true' and b.manifest->>'retentionPruned' is distinct from 'true'
+   and b.manifest->'klaviyoDatasetRead'->>'dataset'='account_performance'
+   and b.manifest->'klaviyoDatasetRead'->'window'->>'from'<p_day::text
+   and b.manifest->'klaviyoRawEligibility'->>'timezone'=p_timezone
+   and b.manifest->'klaviyoRawEligibility'->>'includesPreConnectionHours'='false'
+   and p.origin='klaviyo' and p.family='klaviyo_link_clicks' and p.field_coverage ? 'interactionSends'
+   and p.purged_at is null and p.retain_until>statement_timestamp() and (p_after=0 or p.id<p_after)
+  order by p.id desc limit 1) x),'[]'::jsonb);
+end $fn$;
+revoke all on function evidence.read_klaviyo_click_history(jsonb,date,text,bigint)
+ from public,anon,authenticated,service_role,adstable_runtime,adstable_refresh_coordinator;
+do $grant$
+begin
+ if exists(select 1 from pg_catalog.pg_roles where rolname='adstable_klaviyo_source_runner') then
+  grant execute on function evidence.read_klaviyo_click_history(jsonb,date,text,bigint) to adstable_klaviyo_source_runner;
+ end if;
+end $grant$;
 create or replace function analytics.validate_dataset_fact() returns trigger
 language plpgsql security definer set search_path='' as $fn$
 declare j jsonb:=to_jsonb(new); b evidence.source_batches%rowtype; o jsonb; ref jsonb; m identity.product_identity_mappings%rowtype;

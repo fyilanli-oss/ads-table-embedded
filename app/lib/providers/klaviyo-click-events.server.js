@@ -108,12 +108,13 @@ export async function readKlaviyoClickEvents({
     for (const event of body.data) {
       const row = projectEvent(event, metricId, start, end, formatter);
       const key = JSON.stringify(row);
+      const eventTime = Date.parse(event.attributes.datetime);
       if (seen.has(event.id)) {
-        if (seen.get(event.id) !== key) fail("DUPLICATE_CONFLICT");
+        if (seen.get(event.id) !== eventTime + ":" + key) fail("DUPLICATE_CONFLICT");
         continue;
       }
-      seen.set(event.id, key);
-      if (onVerifiedSend && row.sendDate !== null) sendEvidence.set(event.id, {messageId: row.messageId, sendDate: row.sendDate, interactionTime: Date.parse(event.attributes.datetime)});
+      seen.set(event.id, eventTime + ":" + key);
+      if (onVerifiedSend && row.sendDate !== null) sendEvidence.set(event.id, {messageId: row.messageId, sendDate: row.sendDate, interactionTime: eventTime});
       const group = groups.get(key);
       if (group) group.clicks++;
       else groups.set(key, {...row, clicks: 1});

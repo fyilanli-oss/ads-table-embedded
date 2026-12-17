@@ -56,8 +56,7 @@ function attributedMessage(event, included) {
   return matches.size === 1 ? matches.values().next().value : null;
 }
 
-export function klaviyoIntentSendDate(event, included, sends, messageId) {
-  if (!sends?.size || !isId(messageId)) return null;
+export function klaviyoIntentInteractionId(event, included) {
   const interactionIds = new Set();
   for (const ref of event.relationships?.attributions?.data ?? []) {
     const row = included.get(ref.id);
@@ -66,8 +65,12 @@ export function klaviyoIntentSendDate(event, included, sends, messageId) {
       || !isId(interaction.id) || interaction.id === event.id) return null;
     interactionIds.add(interaction.id);
   }
-  if (interactionIds.size !== 1) return null;
-  const evidence = sends.get(interactionIds.values().next().value);
+  return interactionIds.size === 1 ? interactionIds.values().next().value : null;
+}
+
+export function klaviyoIntentSendDate(event, included, sends, messageId) {
+  if (!sends?.size || !isId(messageId)) return null;
+  const evidence = sends.get(klaviyoIntentInteractionId(event, included));
   if (!evidence || evidence.messageId !== messageId || !(evidence.interactionTime <= Date.parse(event.attributes?.datetime))) return null;
   return evidence.sendDate;
 }

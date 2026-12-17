@@ -7,15 +7,16 @@ import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-e
 import {projectShopifyIntentDraft} from "../app/lib/reporting/shopify-intent-draft.server.js";
 import {projectChannelIntent,projectGoogleIntent} from "../app/lib/reporting/channel-intent.server.js";
 import {projectOtherConversionFacts} from "../app/lib/reporting/meta-klaviyo-conversions.server.js";
+import {KLAVIYO_CLICK_HISTORY_SQL,KLAVIYO_CHANNEL_INTENT_READY_SQL} from "../app/lib/database/klaviyo-source-postgres.server.js";
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 
-function fixture({productIntentReady = false, channelIntentReady = false, maxRequests} = {}) {
+function fixture({productIntentReady = false, channelIntentReady = false, maxRequests, businessDate, rawKey} = {}) {
   const x = klaviyoRawDatasetsFixture({linkClicksReady: true, productIntentReady, intentReady: channelIntentReady});
-  if (maxRequests !== undefined) {
-    x.plan.limits.maxRequests = maxRequests;
-    x.setPlan();
-  }
+  if (maxRequests !== undefined) x.plan.limits.maxRequests = maxRequests;
+  if (businessDate) x.plan.target.window = {from: businessDate, to: businessDate};
+  if (rawKey) x.environment.ADSTABLE_SOURCE_EVIDENCE_ENCRYPTION_KEY_V1=rawKey;
+  x.setPlan();
   const day = x.plan.target.window.from;
   const previous = new Date(Date.parse(day + "T00:00:00Z") - 86400000).toISOString().slice(0, 10);
   x.f.source.eligibleFromMs = Date.parse(previous + "T00:00:00Z");
@@ -285,56 +286,91 @@ test("Klaviyo Campaign and Flow carry all Product and Channel Intent counters wi
 });
 
 
-test("Klaviyo one Flow message puts two verified products under its send-day Channel total", async () => {
-  const f=fixture({productIntentReady:true,channelIntentReady:true,maxRequests:20});
-  const day=f.day, products=["101","102"], group="flow-1", message="flow-msg";
-  const sendCohort=(Date.parse(day+"T09:00:00Z")/1000)+":"+message;
-  const fallback=f.x.hooks.fetch;
+async function verifyMessageIntent({crossDay=false,kind="flow"}={}) {
+  const config={productIntentReady:true,channelIntentReady:true,maxRequests:20};
+  const prior=crossDay?fixture({...config,businessDate:"2026-11-02"}):null;
+  const f=fixture({...config,...(prior?{businessDate:"2026-11-05",rawKey:prior.x.environment.ADSTABLE_SOURCE_EVIDENCE_ENCRYPTION_KEY_V1}:{})});
+  const day=f.day, sendDay=prior?.day??day, products=["101","102"], group=kind+"-1", message=kind+"-msg";
+  const sendCohort=(Date.parse(sendDay+"T09:00:00Z")/1000)+":"+message;
   function events(metric, fields) {
     return Response.json({data:products.map(product=>({type:"event",id:metric+"-"+product,
       attributes:{datetime:day+"T13:00:00Z",event_properties:fields(product)},
       relationships:{metric:{data:{type:"metric",id:metric}},attributions:{data:[{type:"attribution",id:"attr-"+metric+"-"+product}]}}})),
     included:products.map(product=>({type:"attribution",id:"attr-"+metric+"-"+product,relationships:{
-      flow:{data:{type:"flow",id:group}},"flow-message":{data:{type:"flow-message",id:message}},
+      [kind]:{data:{type:kind,id:group}},[kind+"-message"]:{data:{type:kind+"-message",id:message}},
       event:{data:{type:"event",id:metric+"-"+product}},
       "attributed-event":{data:{type:"event",id:"click-"+product}},
     }})),links:{next:null}});
   }
-  f.x.hooks.fetch=(url,init)=>{
-    if (url.hostname!=="a.klaviyo.com") return;
-    if (url.pathname.includes("values-reports")) {
-      const flow=url.pathname.includes("flow");
-      return Response.json({data:{type:flow?"flow-values-report":"campaign-values-report",attributes:{results:flow?[{
-        groupings:{flow_id:group,flow_name:"Welcome",flow_message_id:message,flow_message_name:"Welcome",send_channel:"email"},
-        statistics:{delivered:"2",clicks:"2",conversions:"2",conversion_value:"50"},
-      }]:[]}},links:{next:null}});
-    }
-    const filter=url.searchParams.get("filter");
-    if (url.pathname==="/api/events") {
-      if (filter?.includes("'clicked'")) return Response.json({data:products.map(product=>({type:"event",id:"click-"+product,
-        attributes:{datetime:day+"T10:00:00Z",event_properties:{$message:message,
-          "$_cohort$message_send_cohort":sendCohort,URL:"https://test.myshopify.com/products/product-"+product}},
-        relationships:{metric:{data:{type:"metric",id:"clicked"}}}})),links:{next:null}});
-      if (filter?.includes("'add'")) return events("add",ProductID=>({ProductID}));
-      if (filter?.includes("'finish'")) return events("finish",product=>({$extra:{line_items:[{product_id:product}]}}));
-      if (filter?.includes("'metric3'")) return events("metric3",ProductID=>({ProductID,Quantity:"1",$value:"25",OrderId:"order-"+ProductID}));
-    }
-    return fallback(url,init);
-  };
+  function source(run) {
+    const isHistoricalRun=run===prior;
+    const fallback=run.x.hooks.fetch;
+    run.x.hooks.fetch=(url,init)=>{
+      if (url.hostname!=="a.klaviyo.com") return;
+      if (url.pathname.includes("values-reports")) {
+        const flow=url.pathname.includes("flow");
+        return Response.json({data:{type:flow?"flow-values-report":"campaign-values-report",attributes:{results:(flow?"flow":"campaign")===kind&&(!prior||isHistoricalRun)?[{
+          groupings:{[kind+"_id"]:group,[kind+"_name"]:"Welcome",[kind+"_message_id"]:message,[kind+"_message_name"]:"Welcome",send_channel:"email"},
+          statistics:{delivered:"2",clicks:"2",conversions:"2",conversion_value:"50"},
+        }]:[]}},links:{next:null}});
+      }
+      const filter=url.searchParams.get("filter");
+      if (url.pathname==="/api/events") {
+        if (filter?.includes("'clicked'")) return Response.json({data:(prior&&!isHistoricalRun?[]:products).map(product=>({type:"event",id:"click-"+product,
+          attributes:{datetime:sendDay+"T10:00:00Z",event_properties:{$message:message,
+            "$_cohort$message_send_cohort":sendCohort,URL:"https://test.myshopify.com/products/product-"+product}},
+          relationships:{metric:{data:{type:"metric",id:"clicked"}}}})),links:{next:null}});
+        if (isHistoricalRun) return Response.json({data:[],links:{next:null}});
+        if (filter?.includes("'add'")) return events("add",ProductID=>({ProductID}));
+        if (filter?.includes("'finish'")) return events("finish",product=>({$extra:{line_items:[{product_id:product}]}}));
+        if (filter?.includes("'metric3'")) return events("metric3",ProductID=>({ProductID,Quantity:"1",$value:"25",OrderId:"order-"+ProductID}));
+      }
+      return fallback(url,init);
+    };
+  }
+  let historyReads=0;
+  if(prior){
+    source(prior);
+    prior.x.hooks.source=sql=>sql===KLAVIYO_CHANNEL_INTENT_READY_SQL?{rows:[{enabled:true,link_clicks_enabled:true,product_intent_enabled:true,click_history_enabled:true}]}:undefined;
+    const result=await createKlaviyoDailyRefreshExecution(prior.options).run();
+    assert.equal(result.status,"completed",JSON.stringify(result));
+    const batch=prior.x.writes.find(write=>write.read.dataset==="account_performance");
+    const page=batch.pages.find(page=>page.family==="klaviyo_link_clicks");
+    assert.ok(page.fieldCoverage.includes("interactionSends"));
+    f.x.hooks.source=(sql,params)=>{
+      if(sql===KLAVIYO_CHANNEL_INTENT_READY_SQL)return {rows:[{enabled:true,link_clicks_enabled:true,product_intent_enabled:true,click_history_enabled:true}]};
+      if(sql!==KLAVIYO_CLICK_HISTORY_SQL)return;
+      historyReads++;
+      assert.deepEqual(JSON.parse(params[0]),batch.owner);
+      assert.deepEqual(params.slice(1,3),[day,"UTC"]);
+      return {rows:[{result:params[3]==="0"?[{attemptId:batch.attemptId,ordinal:0,day:prior.day,page}]:[]}]};
+    };
+  }
+  source(f);
   const result=await createKlaviyoDailyRefreshExecution(f.options).run();
   assert.equal(result.status,"completed",JSON.stringify(result));
+  assert.equal(historyReads,prior?1:0);
   assert.deepEqual(f.steps,["write","readback","closed","load"]);
   assert.equal(f.x.f.http.map(value=>new URL(value)).filter(url=>url.hostname==="a.klaviyo.com").length,15);
   const facts=f.publishedFacts();
-  assert.equal(facts.filter(fact=>fact.table_name==="klaviyo_channel_intent_product"&&fact.send_date===day).length,6);
-  const channel=projectChannelIntent("klaviyo",facts);
+  assert.equal(facts.filter(fact=>fact.table_name==="klaviyo_channel_intent_product"&&fact.send_date===sendDay).length,6);
+  const channelFacts=prior?[...prior.publishedFacts(),...facts.filter(fact=>fact.table_name==="klaviyo_channel_intent_product")]:facts;
+  const channel=projectChannelIntent("klaviyo",channelFacts);
   const counts=row=>[row.click,row.addToCart,row.checkout,row.purchase];
   assert.deepEqual(channel.rows.map(counts),[["2","2","2","2"]]);
   const draft=projectShopifyIntentDraft({googleIntent:projectGoogleIntent([]),klaviyoChannelIntent:channel,
-    klaviyoProducts:projectOtherConversionFacts("klaviyo",facts).product,klaviyoFacts:facts});
-  for (const grain of ["product","channel"]) {
-    assert.deepEqual(draft[grain].map(row=>[row.productId,row.channelId,...counts(row),
+    klaviyoProducts:projectOtherConversionFacts("klaviyo",facts).product,klaviyoFacts:channelFacts});
+  for (const grain of prior?["channel"]:["product","channel"]) {
+    assert.deepEqual(draft[grain].map(row=>[row.businessDate,row.productId,row.channelId,...counts(row),
       row.clickToCartRate,row.cartToCheckoutRate,row.checkoutToPurchaseRate]).sort(),
-    products.map(id=>[id,message,"1","1","1","1","1","1","1"]));
+    products.map(id=>[sendDay,id,message,"1","1","1","1","1","1","1"]));
   }
-});
+}
+
+test("Klaviyo one Flow message puts two verified products under its send-day Channel total",()=>verifyMessageIntent());
+for(const kind of ["campaign","flow"]) {
+  test("Klaviyo Friday refresh links Thursday "+kind+" actions to Monday clicks from encrypted history",async t=>{
+    t.mock.method(Date,"now",()=>Date.parse("2026-11-06T12:00:00Z"));
+    await verifyMessageIntent({crossDay:true,kind});
+  });
+}

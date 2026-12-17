@@ -742,7 +742,7 @@
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
       "app/lib/reporting/shopify-initial-report-schema.server.js": "53e6b96c5040f0187b0b6f2ffb110dc26641755db7e0d4154e4dae35bb7c0540",
       "app/lib/reporting/shopify-initial-report-snapshot-writer.server.js": "0339d19de89bb25d59a16de096a882eb1f73c80efe8eec160f50a615608321ed",
-      "app/lib/reporting/shopify-intent-draft.server.js": "6ea25105e3921d7eb46f88c1e4687cfe1fad92faa3e112fc0fef20d3e8d18b48",
+      "app/lib/reporting/shopify-intent-draft.server.js": "d703abe022866b5355433bbcf3df7492ef9160281e0b01474dcd4ff72889e0e6",
       "app/lib/reporting/shopify-report-correction.server.js": "df648242551b4ccac6c67ab32e4a1870341c8431e609dfe39bce229fad7b9258",
       "app/lib/reporting/shopify-report-dataset-loader.server.js": "d27637c1b074409360ee82348541ab30c19412a057c0b3ed15171ac0a6013ec0",
       "app/lib/reporting/shopify-report-event.server.js": "ce227635d69b6eab43c2b7fab452e0cdf06821e0571f71f13787875df96b7e63",
@@ -1188,7 +1188,7 @@
       "tests/eo-07a-klaviyo-product-purchases.test.js": "454c001e82d28d66ebfec6df4892a10df9697d4eea6c7b5da70fca17d8aa8568",
       "tests/eo-07a-klaviyo-send-day-conversions.test.js": "8cd96a45bf421d368de664e2ec6394734f30ea30b6046a9d942bbd8ca7fbd059",
       "tests/eo-07a-meta-product-intent.test.js": "1dadeec3b36b7c6a0d08578e685a61ada02ec5e3c3bbeff6436819a70820d286",
-      "tests/eo-07a-shopify-intent-draft.test.js": "5e68213d8a6f1b88df00b4295d81d822e1c7e11f66c951fa24ecb4aa678fcb54",
+      "tests/eo-07a-shopify-intent-draft.test.js": "3610444809da0fde8265319f48988522a9dba59d7efe7eb379b36a9630fb582c",
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
@@ -6510,6 +6510,13 @@
             "source": "2026-12-17 Fırat: onaylıyorum Codex — after the specific request to record exact Clicked Email IDs with send-day evidence in encrypted same-owner daily raw pages and reuse them across earlier days."
           },
           "scope": "Retain exact interaction ID, message ID, send date and interaction timestamp in existing encrypted Klaviyo click pages. Read matching earlier retained pages under the current exact store, installation, provider account and connection. Preserve same-day precedence and reuse only exact references. Local code, prepared migration granting an internal read to the existing Klaviyo source role when present, and normal Campaign/Flow tests. No new Klaviyo API call, OAuth scope, live database change, Shopify delivery or merge."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-17 Fırat: tamam düzeltelim bu hatayı — correcting Product Intent Click being omitted when two complete Klaviyo Dataset batches cover one day."
+          },
+          "scope": "Correct the report projection so complete same-day Click batches accumulate and a genuinely incomplete batch still marks the day incomplete. Local report code and 51-group regression only. No raw collection, SQL, provider, OAuth, live database, deployment, Shopify delivery or merge."
         }
       ]
     }

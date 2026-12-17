@@ -48,13 +48,14 @@ function joinKlaviyoProductIntent(products, facts) {
       productsByKey.set(key, existing);
     }
   }
-  const clicks = new Map(), batchesByDay = new Map();
+  const clicks = new Map(), incompleteDays = new Set();
   for (const fact of facts) {
     if (fact.table_name !== "klaviyo_product_intent_clicks") continue;
     const day = JSON.stringify([fact.business_date, fact.source_currency, fact.source_timezone]);
-    const prior = batchesByDay.get(day);
-    batchesByDay.set(day, prior || fact.coverage !== "complete" ? "partial" : "complete");
-    if (fact.coverage !== "complete") continue;
+    if (fact.coverage !== "complete") {
+      incompleteDays.add(day);
+      continue;
+    }
     for (const aggregate of fact.rows) {
       const row = {
         platform: "klaviyo", businessDate: fact.business_date, currency: fact.source_currency, sourceTimezone: fact.source_timezone,
@@ -68,7 +69,7 @@ function joinKlaviyoProductIntent(products, facts) {
     }
   }
   for (const [key, {day, row, click}] of clicks) {
-    if (batchesByDay.get(day) !== "complete" || click === null) continue;
+    if (incompleteDays.has(day) || click === null) continue;
     productsByKey.set(key, {...row, ...productsByKey.get(key), click});
   }
   return [...productsByKey.values()];

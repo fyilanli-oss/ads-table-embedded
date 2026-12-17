@@ -118,6 +118,19 @@ test("Klaviyo Product click uses the click day and Channel uses the message send
   assert.equal(draft([], [{...intentClicks, coverage: "partial"}]).product.length, 0);
 });
 
+
+test("Klaviyo Product Intent keeps Click across two complete Dataset packages on the same day", () => {
+  const campaign = {campaignType: "campaign", campaignId: "10", messageId: "100"};
+  const flow = {campaignType: "flow", campaignId: "20", messageId: "200"};
+  const rows = Array.from({length: 50}, (_, index) => ({...campaign, productId: String(201 + index), clicks: "1"}));
+  const finalGroup = {...flow, productId: "201", clicks: "2"};
+  const batch = (...groups) => ({...base, table_name: "klaviyo_product_intent_clicks", coverage: "complete", rows: groups});
+  const result = draft([], [batch(...rows), batch(finalGroup)]);
+
+  assert.equal(result.product.length, 51);
+  assert.deepEqual(result.product.filter(row => row.productId === "201").map(row => [row.channelId, row.click]),
+    [["100", "1"], ["200", "2"]]);
+});
 test("PMax click evidence can assign Click to an Asset Group without relocating cart or purchase counts", () => {
   const product = googleProduct("PERFORMANCE_MAX", "201", {add_to_cart: "2", checkout: "1", purchase: "1"}, {
     channel_resolution: "unresolved", channel_id: null, pmax_click_asset_group_id: "22",

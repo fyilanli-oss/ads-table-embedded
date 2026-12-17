@@ -1309,7 +1309,7 @@
       "app/lib/database/google-dataset-source-store.server.js": "255d13f9e40197a80cc9b8341283e6cc17c1e9e528d25697f6c55e460debacb6",
       "app/lib/database/google-pmax-history.server.js": "d880bab9f8bf60ffec3e8e5e9a4546bb78cfbf1ed43a66611dc2d1994a7aba7c",
       "app/lib/database/google-report-product-registration.server.js": "001f2f1983e7b640bae5c6292af3f751994e6828b7e33ffbd070dfc57306197f",
-      "app/lib/database/google-source-postgres.server.js": "3f58581f3316feb861ce8b4e217a9cdbece32bdd8de402f0b91c5a0607e5fc79",
+      "app/lib/database/google-source-postgres.server.js": "7b605bc40ce83de778df8c07eac6ff056f00de9645c2b701c6bfd5f171bb6f72",
       "app/lib/database/identity-authority-repository.server.js": "a4d157e77dde93c26e2fb28c915f1c5a92fc3ebf11ccc59ca649dca2df032f0c",
       "app/lib/database/klaviyo-click-product-binding.server.js": "49113d386d2b73abb0b8b8a2773188cbe29b950d18d17efbb8b6fabe0ce4c546",
       "app/lib/database/klaviyo-dataset-source-store.server.js": "05f2c72c37822ddcf8b91223f43b5e5e875b7b45985cb3a694a1ee5c0516b83c",
@@ -7769,6 +7769,16 @@
             "Campaign 17 calls and Flow 16 calls with the 20-call ceiling",
             "Prepared migration and action-date projection rollback-only PostgreSQL check",
             "Product Intent 51 click groups across two complete Dataset batches"
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-17 Fırat: önce intent F01 neden durdu F01 i tekrar çalıştırmadan önce bir geliştirme daha eklenecek ti önce bu konuyu çözelim — local diagnosis and correction of the F01 Google readiness failure before restarting CI."
+          },
+          "scope": "Read PostgreSQL routine metadata by its exact schema, name and argument types, so Google raw collection can detect the installed Intent version without analytics schema USAGE, additional grants or executing the report function. No change to providers, report calculations, migrations, live roles, GitHub branch head or workflow runs.",
+          "verification": [
+            "Isolated PostgreSQL under a restricted role reproduced the F01 42501 with the old query. Fixed query returned the expected readiness before and after the rollback-only Intent migration, with analytics schema access denied in both reads."
           ]
         }
       ]

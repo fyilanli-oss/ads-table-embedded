@@ -10,8 +10,12 @@ import {projectOtherConversionFacts} from "../app/lib/reporting/meta-klaviyo-con
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 
-function fixture({productIntentReady = false} = {}) {
-  const x = klaviyoRawDatasetsFixture({linkClicksReady: true, productIntentReady});
+function fixture({productIntentReady = false, channelIntentReady = false, maxRequests} = {}) {
+  const x = klaviyoRawDatasetsFixture({linkClicksReady: true, productIntentReady, intentReady: channelIntentReady});
+  if (maxRequests !== undefined) {
+    x.plan.limits.maxRequests = maxRequests;
+    x.setPlan();
+  }
   const day = x.plan.target.window.from;
   const previous = new Date(Date.parse(day + "T00:00:00Z") - 86400000).toISOString().slice(0, 10);
   x.f.source.eligibleFromMs = Date.parse(previous + "T00:00:00Z");
@@ -243,11 +247,17 @@ test("Klaviyo connection-day records with pre-connection hours stay out of Datas
   assert.deepEqual(f.steps,[]);
 });
 
-test("Klaviyo Product Intent preserves Campaign and Flow activity from raw events into Dataset and report", async () => {
-  const f = fixture({productIntentReady:true});
+test("Klaviyo Campaign and Flow carry all Product and Channel Intent counters within the 20-request plan", async () => {
+  const f = fixture({productIntentReady:true, channelIntentReady:true, maxRequests:20});
   const result = await createKlaviyoDailyRefreshExecution(f.options).run();
   assert.equal(result.status,"completed",JSON.stringify(result));
-  assert.equal(f.written.filter(({row})=>row.entity_type==="klaviyo_product_intent_events").length,3);
+  assert.deepEqual(f.steps,["write","readback","closed","load"]);
+  const sourceRequests = f.x.f.http.map(value => new URL(value)).filter(url => url.hostname === "a.klaviyo.com");
+  assert.equal(sourceRequests.length,16);
+  assert.equal(f.clickRequests,2);
+  assert.ok(!sourceRequests.some(url=>url.pathname==="/api/events" && url.searchParams.get("filter")?.includes("'view'")));
+  assert.deepEqual(f.written.filter(({row})=>row.entity_type==="klaviyo_product_intent_events")
+    .map(({row})=>row.metric_extensions.metric).sort(), ["add_to_cart","checkout"]);
   assert.ok(!JSON.stringify(f.written).includes("synthetic-private"));
   const facts = f.publishedFacts();
   const draft = projectShopifyIntentDraft({googleIntent:projectGoogleIntent([]),klaviyoChannelIntent:projectChannelIntent("klaviyo",facts),
@@ -255,6 +265,9 @@ test("Klaviyo Product Intent preserves Campaign and Flow activity from raw event
   assert.deepEqual(draft.product.map(row=>[row.campaignType,row.productId,row.click,row.addToCart,row.checkout,row.purchase]).sort(), [
     ["campaign","101","1","1","1","1"], ["flow","102","1","1","1","1"],
   ]);
-  assert.deepEqual(draft.channel.map(row=>[row.campaignType,row.click,row.purchase]).sort(), [["campaign","1","1"],["flow","1","1"]]);
+  assert.deepEqual(draft.channel.map(row=>[row.campaignType,row.click,row.addToCart,row.checkout,row.purchase]).sort(),
+    [["campaign","1","1","1","1"],["flow","1","1","1","1"]]);
+  assert.ok([...draft.product,...draft.channel].every(row=>row.clickToCartRate==="1"
+    && row.cartToCheckoutRate==="1" && row.checkoutToPurchaseRate==="1"));
   assert.ok([...draft.product,...draft.channel].every(row=>!Object.hasOwn(row,"productViews")));
 });

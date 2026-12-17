@@ -1483,7 +1483,7 @@
       "app/lib/refresh/integrated-prewrite-review.server.js": "f528e47829307d3db235a3395f1cce8d72cba92ce507d7ab6d62fa94388a14f0",
       "app/lib/refresh/klaviyo-background-owner.server.js": "d6965d0331b0904aff7161b273db6ee4d1d956ddc56ae36300942b718e543756",
       "app/lib/refresh/klaviyo-private-request.server.js": "34240888886b864f79f862e5260ef3dc2dadfe2eb1207653dcf372162e39aedb",
-      "app/lib/refresh/klaviyo-raw-collection.server.js": "4519eb3556eacd5e44a501a95acb3ee627ca7fbeb85829aac24b4927b42e0c27",
+      "app/lib/refresh/klaviyo-raw-collection.server.js": "6af9b54b3f96a1ca01459e0acd4104d5d61fb372e6596a6020725b4654954316",
       "app/lib/refresh/klaviyo-raw-dataset-plan.server.js": "d0336c61f9b2512a3a4db2f98b36e92141ea4e98bc07d35c659f077cd77f9012",
       "app/lib/refresh/klaviyo-raw-datasets.server.js": "6b781455206a4c10208bbe47b6ca1eda43d9e283b6dda7efb5755577f17ae623",
       "app/lib/refresh/klaviyo-raw-eligibility.server.js": "8514e9c26dbc4e6872d14e820c8e0d7d5084b20884438774448cabed130a1f56",
@@ -7725,6 +7725,13 @@
             "source": "2026-12-17 Fırat: Tamam onaylıyorum — mevcut günlük PMax ürün grubu sorgusuna ADD_TO_CART ve BEGIN_CHECKOUT ekle, dört sayacı aynı Asset Group’ta doğrula ve günlük işten yerel provayı çalıştır."
           },
           "scope": "Expand the existing fixed PMax product-group query behind the prepared read/validation capability; retain the purchase-only query and captures, and record a Dataset Intent-only Asset Group reference after exact per-metric checks. Local code, prepared migration and local proof. No provider entitlement, live writes, Shopify delivery, release or merge."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-17 Fırat: tamam kendi sınırımızı artıralım viewed product ı kaldıralım o zaman"
+          },
+          "scope": "Stop fetching unused Viewed Product in Klaviyo Product Intent while retaining historical read support. Verify normal Campaign and Flow Product and Channel Intent with a local bounded 20-request plan and existing authorization."
         }
       ]
     }

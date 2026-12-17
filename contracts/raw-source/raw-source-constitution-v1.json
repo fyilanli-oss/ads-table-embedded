@@ -667,7 +667,7 @@
       "app/lib/refresh/integrated-prewrite-review.server.js": "f528e47829307d3db235a3395f1cce8d72cba92ce507d7ab6d62fa94388a14f0",
       "app/lib/refresh/klaviyo-background-owner.server.js": "d6965d0331b0904aff7161b273db6ee4d1d956ddc56ae36300942b718e543756",
       "app/lib/refresh/klaviyo-private-request.server.js": "34240888886b864f79f862e5260ef3dc2dadfe2eb1207653dcf372162e39aedb",
-      "app/lib/refresh/klaviyo-raw-collection.server.js": "4519eb3556eacd5e44a501a95acb3ee627ca7fbeb85829aac24b4927b42e0c27",
+      "app/lib/refresh/klaviyo-raw-collection.server.js": "6af9b54b3f96a1ca01459e0acd4104d5d61fb372e6596a6020725b4654954316",
       "app/lib/refresh/klaviyo-raw-dataset-plan.server.js": "d0336c61f9b2512a3a4db2f98b36e92141ea4e98bc07d35c659f077cd77f9012",
       "app/lib/refresh/klaviyo-raw-datasets.server.js": "6b781455206a4c10208bbe47b6ca1eda43d9e283b6dda7efb5755577f17ae623",
       "app/lib/refresh/klaviyo-raw-eligibility.server.js": "8514e9c26dbc4e6872d14e820c8e0d7d5084b20884438774448cabed130a1f56",
@@ -898,7 +898,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "36156f94eefa378af1946bb39a6a869302d379fb01b0f3a2d9467ee933757d23",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "83aac0d03ceef9979bb543cc0c458e37b26c5ca92148ca12d7f5d2095a086fab",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1435,7 +1435,7 @@
       "app/lib/refresh/daily-refresh.server.js": "921f588c53e028f8a7e733bf78097967e1c404119e97e0b0bbcf2e7bfe9b824c",
       "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
       "app/lib/reporting/shopify-conversions-delivery.server.js": "adc38917b0fdaa73483a3ace4455c68e76ceedab3dcd38791fb339c214528569",
-      "tests/eo-07a-klaviyo-daily-refresh.test.js": "7dc992498885e3bb4f7b8295f9dd1a9712cb961496a7c4947c28507f8cb22b24",
+      "tests/eo-07a-klaviyo-daily-refresh.test.js": "476f9d2569ca0dc7269e773d710ed774607d8595bd2c6c96ac77dbe4aa89d364",
       "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e",
       "app/lib/reporting/shopify-intent-draft.server.js": "ec3bf700bb005f88e643743b7143901e1d586c139bc5d78232a82d232a04d197",
       "tests/eo-07a-shopify-intent-draft.test.js": "5e68213d8a6f1b88df00b4295d81d822e1c7e11f66c951fa24ecb4aa678fcb54",
@@ -6488,6 +6488,13 @@
             "source": "2026-12-17 Fırat: Tamam onaylıyorum — mevcut günlük PMax ürün grubu sorgusuna ADD_TO_CART ve BEGIN_CHECKOUT ekle, dört sayacı aynı Asset Group’ta doğrula ve günlük işten yerel provayı çalıştır."
           },
           "scope": "Expand the existing fixed PMax product-group query behind the prepared read/validation capability; retain the purchase-only query and captures, and record a Dataset Intent-only Asset Group reference after exact per-metric checks. Local code, prepared migration and local proof. No provider entitlement, live writes, Shopify delivery, release or merge."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-17 Fırat: tamam kendi sınırımızı artıralım viewed product ı kaldıralım o zaman"
+          },
+          "scope": "Stop fetching unused Viewed Product in Klaviyo Product Intent while retaining historical read support. Verify normal Campaign and Flow Product and Channel Intent with a local bounded 20-request plan and existing authorization."
         }
       ]
     }

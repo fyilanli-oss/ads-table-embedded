@@ -103,7 +103,8 @@ export async function collectKlaviyoRawDatasets({accessToken,accountId,source,wi
   }
  }
  if (closedDay && includeProductIntent) {
-  for (const metric of Object.keys(klaviyoProductIntentMetrics)) {
+  for (const [metric, field] of Object.entries(klaviyoProductIntentMetrics)) {
+   if (field === "product_views") continue;
    const matches = metrics.items.filter(item => item.attributes.name === metric);
    if (matches.length !== 1) continue;
    const metricId = matches[0].id;

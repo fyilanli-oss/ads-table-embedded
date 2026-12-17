@@ -3,12 +3,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createGoogleDailyRefreshExecution} from "../app/lib/refresh/google-daily-refresh.server.js";
 import {createGoogleRawCaptureExecution} from "../app/lib/refresh/google-raw-server.server.js";
+import {GOOGLE_PRODUCT_INTENT_READY_SQL} from "../app/lib/database/google-source-postgres.server.js";
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {
   GOOGLE_DAILY_PRODUCT_LINKS_SQL, GOOGLE_DAILY_STAGE_SQL, GOOGLE_DAILY_PUBLISH_SQL,
   GOOGLE_DAILY_INSPECT_SQL, GOOGLE_DAILY_FINISH_SQL,
 } from "../app/lib/database/dataset-rpc.server.js";
 import {googleRawDatasetsFixture} from "./fixtures/google-raw-datasets-fixture.js";
+import {googleDatasetNativeRows} from "./fixtures/dataset-source-binding-fixture.js";
+import {buildGoogleProductIntentQueries, buildGooglePmaxProductPurchaseQuery} from "../app/lib/providers/google-reporting.server.js";
+import {projectGoogleIntent} from "../app/lib/reporting/channel-intent.server.js";
+import {projectShopifyIntentDraft} from "../app/lib/reporting/shopify-intent-draft.server.js";
 
 function fixture({lostClose = false} = {}) {
   const x = googleRawDatasetsFixture({googleProducts: 1, productIntentReady: true, pmaxPurchaseReady: true});
@@ -147,4 +152,75 @@ test("Google raw collection proceeds while a different provider holds the Datase
   }
   assert.equal((await run).delivery, "delivered");
   assert.deepEqual(steps, ["stage", "publish", "readback", "close", "disconnect"]);
+});
+
+
+test("daily PMax verifies one product and one Asset Group across all four Intent counters", async () => {
+  const {x, steps, rows, datasetPoolFactory} = fixture();
+  const {accountId, window} = x.plan.target;
+  const day = window.from;
+  const group = "40", item = "shopify_US_123_456";
+  const dateWindow = {start: day, end: day};
+  const source = googleDatasetNativeRows("pmax_product_daily", accountId, {shopifyMapping: true, googlePurchase: "1"})[0];
+  const actions = [["ADD_TO_CART", "1"], ["BEGIN_CHECKOUT", "1"], ["PURCHASE", "1"]];
+  const groupRow = {
+    customer: {id: accountId}, campaign: {id: "10", shoppingSetting: {merchantId: "99", feedLabel: "US"}},
+    assetGroup: {id: group}, assetGroupListingGroupFilter: {id: group, type: "UNIT_INCLUDED", listingSource: "SHOPPING",
+      caseValue: {productItemId: {value: item}}},
+    segments: {date: day},
+  };
+  const fullGroupQuery = buildGooglePmaxProductPurchaseQuery(dateWindow, {includeIntent: true});
+  const productQuery = buildGoogleProductIntentQueries(dateWindow).pmax_product_intent_daily;
+  x.hooks.source = sql => sql === GOOGLE_PRODUCT_INTENT_READY_SQL
+    ? {rows:[{enabled:true, pmax_purchase_enabled:true, pmax_intent_group_enabled:true}]} : undefined;
+  let groupQueryRead = false;
+  x.hooks.fetch = (url, init) => {
+    if (url.hostname !== "googleads.googleapis.com") return;
+    const query = JSON.parse(init.body).query;
+    const actionRows = row => actions.map(([conversionActionCategory, conversions]) =>
+      ({...row, segments: {...row.segments, conversionActionCategory}, metrics: {conversions}}));
+    if (query === fullGroupQuery) {
+      groupQueryRead = true;
+      return Response.json({results: actionRows(groupRow)});
+    }
+    if (query === productQuery) {
+      return Response.json({results: actionRows({customer: source.customer, campaign: source.campaign, segments: source.segments})});
+    }
+    if (query.includes("FROM asset_group_product_group_view") && query.includes("metrics.clicks")) {
+      return Response.json({results: [{...groupRow, metrics: {clicks: "2", costMicros: "1234567", leadUnitsSold: "2", leadRevenueMicros: "12500000"}}]});
+    }
+    if (query.includes("FROM shopping_performance_view") && query.includes("PERFORMANCE_MAX")) {
+      return Response.json({results: [{...source, metrics: {...source.metrics, clicks: "2"}}]});
+    }
+    if (query.includes("campaign.advertising_channel_type = 'SHOPPING'")
+      && /FROM (shopping_performance_view|cart_data_sales_view)/.test(query)) return Response.json({results: []});
+  };
+  const execution = createGoogleDailyRefreshExecution({...x.options, datasetPoolFactory, async deliver() {
+    assert.ok(steps.includes("close"));
+    return true;
+  }});
+  const result = await execution.run();
+  assert.equal(result.status, "completed", JSON.stringify(result));
+  assert.equal(groupQueryRead, true);
+  assert.deepEqual(steps, ["stage", "publish", "readback", "close", "disconnect"]);
+  const performance = rows.filter(({table}) => table === "cpd_product_performance_facts");
+  assert.equal(performance.length, 1);
+  const [{row}] = performance;
+  assert.equal(row.native_product_id, item);
+  assert.equal(row.click, "2");
+  assert.deepEqual(row.metric_extensions, {add_to_cart:"1", checkout:"1", purchase:"1"});
+  assert.equal(row.provenance.pmax_intent_asset_group?.channelId, group);
+
+  // The pending reader returns the recorded group with the same Dataset counters.
+  const fact = {...row, table_name:"cpd_product_performance_facts", ad_click:row.click,
+    catalog_evidence:row.provenance.catalog_evidence,
+    intent_counts:{...row.metric_extensions, asset_group_id:row.provenance.pmax_intent_asset_group.channelId}};
+  const draft = projectShopifyIntentDraft({
+    googleIntent:projectGoogleIntent([fact], {resolvePmaxIntentGroup:true}),
+    klaviyoChannelIntent:{rows:[]}, klaviyoProducts:[],
+  });
+  for (const grain of ["product","channel"]) {
+    assert.deepEqual(draft[grain].map(r=>[r.productId,r.channelId,r.click,r.addToCart,r.checkout,r.purchase,
+      r.clickToCartRate,r.cartToCheckoutRate,r.checkoutToPurchaseRate]), [[item,group,"2","1","1","1","0.5","1","1"]]);
+  }
 });

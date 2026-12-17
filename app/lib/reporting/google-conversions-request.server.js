@@ -3,6 +3,7 @@ import {resolveReadOnlyShopifyRouteAuthority} from "../shopify/shopify-route-aut
 import {resolveComparisonCalendar} from "./compare-calendar.server.js";
 
 import {projectChannelIntent, projectGoogleIntent} from "./channel-intent.server.js";
+import {projectShopifyIntentDraft} from "./shopify-intent-draft.server.js";
 import {projectMetaChannelIntent, readMetaProductIntent} from "./meta-product-intent.server.js";
 import {summarizeConversions} from "./conversion-metrics.server.js";
 import {projectGoogleConversionFacts} from "./google-product-conversions.server.js";
@@ -25,7 +26,7 @@ function combinedFacts(data) {
     }
     if (!Array.isArray(facts)) throw new Error("CONVERSIONS_RESULT_INVALID");
     providers[provider] = "available";
-    const conversionFacts = facts.filter(row => row.table_name !== "channel_intent" && row.table_name !== "channel_intent_range_too_wide");
+    const conversionFacts = facts.filter(row => !["channel_intent", "channel_intent_range_too_wide", "klaviyo_product_intent_clicks", "klaviyo_open_purchase"].includes(row.table_name));
     const view = provider === "google_ads" ? projectGoogleConversionFacts(conversionFacts) : projectOtherConversionFacts(provider, conversionFacts);
     product.push(...view.product);
     channel.push(...view.channel);
@@ -33,7 +34,12 @@ function combinedFacts(data) {
   const dataReadiness = Object.hasOwn(data, "klaviyo")
     ? {klaviyo: {status: "pending_live_data", label: "Gerçek veri kabulü bekliyor"}}
     : {};
-  return {providers, dataReadiness, channelIntent, googleProductIntent: googleIntent.product, ...summarizeConversions(product, channel)};
+  const shopifyIntentDraft = Object.hasOwn(data, "klaviyo") ? projectShopifyIntentDraft({
+    googleIntent: projectGoogleIntent(data.google_ads ?? null, {resolvePmaxIntentGroup: true}), klaviyoProducts: product.filter(row => row.platform === "klaviyo"),
+    klaviyoFacts: data.klaviyo ?? [],
+  }) : undefined;
+  return {providers, dataReadiness, channelIntent, googleProductIntent: googleIntent.product, shopifyIntentDraft,
+    ...summarizeConversions(product, channel)};
 }
 
 function json(body, status = 200, headers = {}) {

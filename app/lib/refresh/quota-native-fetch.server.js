@@ -100,8 +100,11 @@ function descriptor(provider,input,init) {
     if(/^\/api\/events\/[A-Za-z0-9_-]{1,256}$/.test(path)&&method==="GET"&&init?.body==null
       &&[...url.searchParams.keys()].length===3
       &&["include","fields[event]","fields[metric]"].every(k=>url.searchParams.getAll(k).length===1)
-      &&url.searchParams.get("include")==="metric"&&url.searchParams.get("fields[event]")==="id,datetime,timestamp"
+      &&url.searchParams.get("include")==="metric"&&["id,datetime,timestamp","id,datetime,timestamp,event_properties"].includes(url.searchParams.get("fields[event]"))
       &&url.searchParams.get("fields[metric]")==="id,name,integration") family="event_detail";
+    if(/^\/api\/campaigns\/[A-Za-z0-9_-]{1,256}\/relationships\/campaign-messages$/.test(path)
+      &&method==="GET"&&init?.body==null&&[...url.searchParams.keys()].every(k=>k==="page[cursor]")
+      &&url.searchParams.getAll("page[cursor]").length<=1) family="campaign_message_relationships";
   }
   if(!family) throw control("not_configured");
   if(provider==="klaviyo"&&path.startsWith("/api/")) version=init.headers?.get?.("revision")??null;

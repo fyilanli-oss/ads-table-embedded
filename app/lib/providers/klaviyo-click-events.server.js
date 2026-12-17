@@ -54,7 +54,7 @@ function cursorOf(body) {
 
 /** Collect one click day. A verified send day can be earlier than this work window. */
 export async function readKlaviyoClickEvents({
-  transport, checkCurrent, accessToken, grantedScopes, clickedEmailMetric, businessDate, timeZone, limits, signal,
+  transport, checkCurrent, accessToken, grantedScopes, clickedEmailMetric, businessDate, timeZone, limits, signal, onVerifiedSend,
 } = {}) {
   if (!isQuotaManagedFetchForProvider(transport, "klaviyo") || typeof checkCurrent !== "function"
     || typeof accessToken !== "string" || !accessToken || accessToken.length > 16384 || /\s/.test(accessToken)) fail("AUTHORITY_REQUIRED");
@@ -81,6 +81,7 @@ export async function readKlaviyoClickEvents({
   url.searchParams.set("sort", "datetime");
   const headers = {authorization: "Bearer " + accessToken, accept: "application/vnd.api+json", revision: KLAVIYO_REPORTING_API_REVISION};
   const seen = new Map(), groups = new Map(), cursors = new Set();
+  const sendEvidence = new Map();
   let bytes = 0, count = 0, complete = false;
   const current = async () => {
     if (signal?.aborted || await checkCurrent() !== true || signal?.aborted) fail("AUTHORITY_REQUIRED");
@@ -107,11 +108,13 @@ export async function readKlaviyoClickEvents({
     for (const event of body.data) {
       const row = projectEvent(event, metricId, start, end, formatter);
       const key = JSON.stringify(row);
+      const eventTime = Date.parse(event.attributes.datetime);
       if (seen.has(event.id)) {
-        if (seen.get(event.id) !== key) fail("DUPLICATE_CONFLICT");
+        if (seen.get(event.id) !== eventTime + ":" + key) fail("DUPLICATE_CONFLICT");
         continue;
       }
-      seen.set(event.id, key);
+      seen.set(event.id, eventTime + ":" + key);
+      if (onVerifiedSend && row.sendDate !== null) sendEvidence.set(event.id, {messageId: row.messageId, sendDate: row.sendDate, interactionTime: eventTime});
       const group = groups.get(key);
       if (group) group.clicks++;
       else groups.set(key, {...row, clicks: 1});
@@ -125,6 +128,7 @@ export async function readKlaviyoClickEvents({
     cursors.add(next);
     url.searchParams.set("page[cursor]", next);
   }
+  if (complete && onVerifiedSend) onVerifiedSend(sendEvidence);
   return Object.freeze({status: complete ? "complete" : "partial", businessDate, timeZone,
     rows: Object.freeze([...groups.values()].map(Object.freeze))});
 }

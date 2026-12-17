@@ -41,8 +41,9 @@ function googleRecords(dataset, families, day, account, allowCatalogUsage = fals
   const window = {start: day, end: day};
   const query = {...buildGoogleReportingQueries({dateWindow: window}), ...buildGoogleProductIntentQueries(window), [GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]: buildGooglePmaxProductPurchaseQuery(window), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(window)};
   const found = new Set(), result = [];
-  const extendedQueries = buildGoogleReportingQueries({dateWindow: window, pmaxDatedSales: true, campaignFeedTypes: true});
-  const versionedFamilies = new Set(["pmax_product_group_aggregate_daily", "campaign_context"]);
+  const extendedQueries = {...buildGoogleReportingQueries({dateWindow: window, pmaxDatedSales: true, campaignFeedTypes: true})};
+  extendedQueries[GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY] = buildGooglePmaxProductPurchaseQuery(window, {includeIntent: true});
+  const versionedFamilies = new Set(["pmax_product_group_aggregate_daily", "campaign_context", GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]);
   const seenQueries = new Map();
   for (const page of dataset.pages) {
     if (!families.includes(page.family) && !(allowCatalogUsage && page.family === GOOGLE_CATALOG_USAGE_FAMILY)) fail("FAMILY_INVALID");
@@ -60,6 +61,11 @@ function googleRecords(dataset, families, day, account, allowCatalogUsage = fals
       const f = fields(record);
       if (Object.keys(f).some(k => !page.payload.selectedFields.includes(k)) || sourceText(f["customer.id"]) !== account
         || f["segments.date"] !== undefined && f["segments.date"] !== day) fail("NATIVE_SCOPE_INVALID");
+      if (page.family === GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY) {
+        const category = f["segments.conversion_action_category"];
+        const expanded = expectedQuery === extendedQueries[page.family];
+        if (category !== "PURCHASE" && (!expanded || !["ADD_TO_CART", "BEGIN_CHECKOUT"].includes(category))) fail("CONVERSION_CATEGORY_INVALID");
+      }
       result.push({f, page, family: page.family, record});
     }
   }
@@ -181,10 +187,9 @@ function datedPmaxSaleLinks(productRows, day) {
 }
 
 // Each metric must independently agree with its own single-product source.
-function datedPmaxPerformanceLinks(productRows, day, metric, purchaseIntent = null) {
-  const purchase = purchaseIntent !== null;
-  const sourceFamily = purchase ? GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY : "pmax_product_group_aggregate_daily";
-  const allowZero = metric === "metrics.clicks";
+function datedPmaxPerformanceLinks(productRows, day, metric, conversion = null) {
+  const sourceFamily = conversion ? GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY : "pmax_product_group_aggregate_daily";
+  const allowZero = metric === "metrics.clicks" || conversion?.zero === true;
   const productKey = (campaign, product) => JSON.stringify([campaign, product]);
   const candidates = new Map(), blockedCampaigns = new Set(), performanceCounts = new Map();
   for (const {f, family, page} of productRows) {
@@ -195,7 +200,7 @@ function datedPmaxPerformanceLinks(productRows, day, metric, purchaseIntent = nu
     }
     if (family !== sourceFamily
       || !page.payload.selectedFields.includes("asset_group_listing_group_filter.case_value.product_item_id.value")) continue;
-    if (purchase && f["segments.conversion_action_category"] !== "PURCHASE") fail("CONVERSION_CATEGORY_INVALID");
+    if (conversion && f["segments.conversion_action_category"] !== conversion.category) continue;
     const type = get(f, "asset_group_listing_group_filter.type", true);
     if (type === "SUBDIVISION" || type === "UNIT_EXCLUDED") continue;
     const amount = sourceDecimal(f[metric]);
@@ -222,7 +227,7 @@ function datedPmaxPerformanceLinks(productRows, day, metric, purchaseIntent = nu
     const {f} = item, campaign = get(f, "campaign.id");
     const key = productKey(campaign, get(f, "segments.product_item_id"));
     const candidate = candidates.get(key);
-    const amount = purchase ? purchaseIntent.get(canonicalSourceJson(googleProductIdentity(f, false)))?.counts.purchase
+    const amount = conversion ? conversion.intent.get(canonicalSourceJson(googleProductIdentity(f, false)))?.counts[conversion.field]
       : sourceDecimal(f[metric]);
     if (!candidate || blockedCampaigns.has(campaign) || blockedCampaigns.has(null) || performanceCounts.get(key) !== 1
       || f["segments.date"] !== day || candidate.amount !== amount
@@ -395,8 +400,12 @@ function googleSource(bundle, reviewedPmaxMembership) {
   const datedLinks = [account, products].every(completeDataset) ? datedPmaxSaleLinks(productRows, day) : new Map();
   const spendLinks = [account, products].every(completeDataset) ? datedPmaxPerformanceLinks(productRows, day, "metrics.cost_micros") : new Map();
   const clickLinks = [account, products].every(completeDataset) ? datedPmaxPerformanceLinks(productRows, day, "metrics.clicks") : new Map();
-  const purchaseLinks = purchaseEnabled && [account, products].every(completeDataset)
-    ? datedPmaxPerformanceLinks(productRows, day, "metrics.conversions", productIntent) : new Map();
+  const intentLinks = (category, field, zero = true) => purchaseEnabled && [account, products].every(completeDataset)
+    ? datedPmaxPerformanceLinks(productRows, day, "metrics.conversions", {category, field, zero, intent: productIntent}) : new Map();
+  const purchaseLinks = intentLinks("PURCHASE", "purchase", false);
+  const intentPurchaseLinks = intentLinks("PURCHASE", "purchase");
+  const addToCartLinks = intentLinks("ADD_TO_CART", "add_to_cart");
+  const checkoutLinks = intentLinks("BEGIN_CHECKOUT", "checkout");
   for (const item of productRows) {
     const performance = ["shopping_product_daily", "pmax_product_daily"].includes(item.family);
     const sale = ["shopping_cart_data_product_sales_daily", "search_cart_data_product_sales_daily", "pmax_cart_data_product_sales_daily"].includes(item.family);
@@ -423,8 +432,19 @@ function googleSource(bundle, reviewedPmaxMembership) {
       // retains its existing physical completeness rule.
       const spend = r.source_completeness === "complete" ? spendLinks.get(item) : null;
       const click = r.source_completeness === "complete" ? clickLinks.get(item) : null;
+      const purchase = intentPurchaseLinks.get(item);
+      const addToCart = addToCartLinks.get(item), checkout = checkoutLinks.get(item);
+      if (click && addToCart?.channelId === click.channelId && checkout?.channelId === click.channelId
+        && purchase?.channelId === click.channelId) {
+        r.provenance.pmax_intent_asset_group = {
+          channelId: click.channelId, clickPageId: click.page.ref.page_id, addToCartPageId: addToCart.page.ref.page_id,
+          checkoutPageId: checkout.page.ref.page_id, purchasePageId: purchase.page.ref.page_id,
+        };
+        sourcePages.push(click.page, addToCart.page, checkout.page, purchase.page);
+      }
       for (const [field, link] of [
-        ["pmax_spend_asset_group", spend], ["pmax_click_asset_group", click], ["pmax_purchase_asset_group", purchaseLinks.get(item)],
+        ["pmax_spend_asset_group", spend], ["pmax_click_asset_group", click],
+        ["pmax_purchase_asset_group", purchaseLinks.get(item)],
       ]) {
         if (!link) continue;
         r.provenance[field] = {channelId: link.channelId, sourcePageId: link.page.ref.page_id};

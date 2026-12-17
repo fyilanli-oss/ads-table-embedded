@@ -42,10 +42,13 @@ export function projectChannelIntent(platform, facts) {
 const googleCatalogChannels = new Map([["SHOPPING", "ad_group"], ["PERFORMANCE_MAX", "asset_group"]]);
 const googleIntentMetrics = {addToCart: "add_to_cart", checkout: "checkout", purchase: "purchase"};
 
-function googleIntentRow(fact) {
+function googleIntentRow(fact, resolveIntentGroup) {
   const campaignType = fact.campaign_type;
   const channelType = googleCatalogChannels.get(campaignType);
-  const channelId = fact.channel_resolution === "verified" && fact.channel_type === channelType ? fact.channel_id : null;
+  const intentGroup = fact.intent_counts?.asset_group_id;
+  const channelId = fact.channel_resolution === "verified" && fact.channel_type === channelType ? fact.channel_id
+    : resolveIntentGroup && campaignType === "PERFORMANCE_MAX" && fact.source_completeness === "complete"
+      && typeof intentGroup === "string" && /^[1-9][0-9]{0,18}$/.test(intentGroup) ? intentGroup : null;
   const scope = channelIdentity({
     platform: "google_ads", businessDate: fact.business_date, campaignType, campaignId: fact.root_entity_id,
     channelType: channelId != null ? channelType : null, channelId,
@@ -81,7 +84,7 @@ function catalogScopeKey(row) {
   return JSON.stringify([row.businessDate, row.campaignType, row.campaignId, row.currency, row.sourceTimezone]);
 }
 
-export function projectGoogleIntent(facts, {resolveClickGroup = false} = {}) {
+export function projectGoogleIntent(facts, {resolvePmaxIntentGroup = false} = {}) {
   const nativeChannel = projectChannelIntent("google_ads", facts);
   if (facts === null) return {product: nativeChannel, channel: nativeChannel};
 
@@ -91,13 +94,13 @@ export function projectGoogleIntent(facts, {resolveClickGroup = false} = {}) {
   for (const fact of facts) {
     if (!googleCatalogChannels.has(fact.campaign_type)) continue;
     const catalogUsage = reportCatalogUsage("google_ads", fact.catalog_evidence, fact.business_date);
-    const {identity, counts} = googleIntentRow(fact);
+    const {identity, counts} = googleIntentRow(fact, resolvePmaxIntentGroup);
     if (catalogUsage === "non_catalog") nonCatalogScopes.add(catalogScopeKey(identity));
     if (fact.table_name !== "cpd_product_performance_facts") continue;
     const key = JSON.stringify(identity);
     if (fact.source_completeness === "complete" && catalogUsage === "catalog") productCatalogProof.add(key);
     const observed = products.has(key) ? {click: null, addToCart: null, checkout: null, purchase: null} : counts;
-    if (resolveClickGroup) pmaxClickGroups.set(key, products.has(key) ? null : fact.pmax_click_asset_group_id);
+    if (resolvePmaxIntentGroup) pmaxClickGroups.set(key, products.has(key) ? null : fact.pmax_click_asset_group_id);
     products.set(key, {...identity, ...observed, campaign: fact.root_entity_name,
       ...(identity.channelId != null && fact.channel_name != null ? {channelLabel: fact.channel_name} : {}),
     });

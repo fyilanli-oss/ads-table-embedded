@@ -182,6 +182,7 @@ begin
  or jsonb_array_length(new.provenance->'sources') not between 1 and 32
  or (select count(*) from jsonb_object_keys(new.provenance))<>2+(case when new.provenance ? 'source_context' then 1 else 0 end)+(case when new.provenance ? 'reporting_currency' then 2 else 0 end)
    +(case when new.provenance ? 'catalog_evidence' then 1 else 0 end)
+   +(case when new.provenance ? 'pmax_intent_asset_group' then 1 else 0 end)
    +(case when new.provenance ? 'pmax_spend_asset_group' then 1 else 0 end)
    +(case when new.provenance ? 'pmax_click_asset_group' then 1 else 0 end)
    +(case when new.provenance ? 'pmax_purchase_asset_group' then 1 else 0 end)
@@ -270,6 +271,43 @@ begin
         and p.field_coverage ?& array['metrics.conversions','segments.conversion_action_category','segments.date','asset_group.id',
           'asset_group_listing_group_filter.case_value.product_item_id.value'])
   then raise exception 'DATASET_PMAX_PURCHASE_ASSET_GROUP_INVALID';end if;
+ end if;
+ if new.provenance ? 'pmax_intent_asset_group' then
+  spend_proof:=new.provenance->'pmax_intent_asset_group';
+  if jsonb_typeof(spend_proof) is distinct from 'object'
+    or (select count(*) from jsonb_object_keys(spend_proof))<>5
+    or tg_table_name<>'cpd_product_performance_facts' or new.platform<>'google_ads'
+    or j->>'campaign_type' is distinct from 'PERFORMANCE_MAX'
+    or j->>'channel_resolution' is distinct from 'unresolved'
+    or new.source_identity->>'kind' is distinct from 'daily' or new.source_completeness is distinct from 'complete'
+    or new.extension_schema_version is distinct from 'eo07a-google-product-intent-v1'
+    or j->>'click' is null or new.metric_extensions->>'add_to_cart' is null
+    or new.metric_extensions->>'checkout' is null or new.metric_extensions->>'purchase' is null
+    or jsonb_typeof(spend_proof->'channelId') is distinct from 'string'
+    or coalesce(spend_proof->>'channelId','') !~ '^[1-9][0-9]{0,18}$'
+    or spend_proof->>'channelId' is distinct from new.provenance->'pmax_click_asset_group'->>'channelId'
+    or jsonb_typeof(spend_proof->'clickPageId') is distinct from 'string'
+    or spend_proof->>'clickPageId' is distinct from new.provenance->'pmax_click_asset_group'->>'sourcePageId'
+    or exists (
+      select 1 from unnest(array['addToCartPageId','checkoutPageId','purchasePageId']) key
+      where jsonb_typeof(spend_proof->key) is distinct from 'string'
+        or coalesce(spend_proof->>key,'') !~ '^[1-9][0-9]{0,18}$'
+        or not exists (
+          select 1 from jsonb_array_elements(new.provenance->'sources') s
+          join evidence.source_pages p on p.id::text=s->>'page_id' and p.batch_id::text=s->>'batch_id'
+          join evidence.source_batches pb on pb.id=p.batch_id and pb.workspace_id=p.workspace_id
+            and pb.installation_id=p.installation_id and pb.installation_generation=p.installation_generation
+          where p.id::text=spend_proof->>key and p.workspace_id=new.workspace_id
+            and p.installation_id=new.installation_id and p.installation_generation=new.installation_generation
+            and p.origin='google_ads' and p.family='pmax_product_group_purchase_daily'
+            and pb.authority=b.authority
+            and pb.manifest->'googleDatasetRead'->>'reportPlan'='google-daily-product-purchase-v3'
+            and pb.manifest->'googleDatasetRead'->'window'=jsonb_build_object('from',new.business_date::text,'to',new.business_date::text)
+            and p.field_coverage ?& array['metrics.conversions','segments.conversion_action_category','segments.date','asset_group.id',
+              'asset_group_listing_group_filter.case_value.product_item_id.value']
+        )
+    )
+  then raise exception 'DATASET_PMAX_INTENT_ASSET_GROUP_INVALID';end if;
  end if;
  if new.provenance ? 'catalog_evidence' then
   catalog_proof:=new.provenance->'catalog_evidence';
@@ -604,7 +642,10 @@ begin
       f.source_currency, f.source_timezone, f.source_completeness, f.spend_value::text, null, null,
       f.click::text, null, null, null, f.provenance->'catalog_evidence',
       case when p_provider = 'google_ads' and
-        f.extension_schema_version = 'eo07a-google-product-intent-v1' then f.metric_extensions end,
+        f.extension_schema_version = 'eo07a-google-product-intent-v1' then f.metric_extensions ||
+          case when f.provenance ? 'pmax_intent_asset_group'
+            then jsonb_build_object('asset_group_id', f.provenance->'pmax_intent_asset_group'->>'channelId')
+            else '{}'::jsonb end end,
       case when p_provider = 'google_ads' and f.campaign_type = 'PERFORMANCE_MAX' and f.source_completeness = 'complete'
         then f.provenance->'pmax_spend_asset_group'->>'channelId' end,
       case when p_provider = 'google_ads' and f.campaign_type = 'PERFORMANCE_MAX'
@@ -756,6 +797,8 @@ begin
   return facts || channel_intent || klaviyo_clicks || klaviyo_product_intent || klaviyo_intent_clicks;
 end;
 $reader$;
+
+comment on function analytics.read_conversions_facts(uuid,bigint,bigint,date,date,text) is 'eo07a-pmax-intent-asset-group-v1';
 
 comment on function evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb) is 'klaviyo-product-intent-v1';
 

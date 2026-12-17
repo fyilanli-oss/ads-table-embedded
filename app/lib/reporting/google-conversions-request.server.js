@@ -35,7 +35,7 @@ function combinedFacts(data) {
     ? {klaviyo: {status: "pending_live_data", label: "Gerçek veri kabulü bekliyor"}}
     : {};
   const shopifyIntentDraft = Object.hasOwn(data, "klaviyo") ? projectShopifyIntentDraft({
-    googleIntent: projectGoogleIntent(data.google_ads ?? null, {resolveClickGroup: true}), klaviyoChannelIntent: channelIntent.klaviyo, klaviyoProducts: product.filter(row => row.platform === "klaviyo"),
+    googleIntent: projectGoogleIntent(data.google_ads ?? null, {resolvePmaxIntentGroup: true}), klaviyoChannelIntent: channelIntent.klaviyo, klaviyoProducts: product.filter(row => row.platform === "klaviyo"),
     klaviyoFacts: data.klaviyo ?? [],
   }) : undefined;
   return {providers, dataReadiness, channelIntent, googleProductIntent: googleIntent.product, shopifyIntentDraft,

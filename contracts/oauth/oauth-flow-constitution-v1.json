@@ -1302,14 +1302,14 @@
       "app/lib/database/dataset-source-binding.server.js": "039c4387a49cf9e7571dbff1b3a970710392b13b0b30a3ac5c09bcbd932ef5a4",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "fbb0a4458f8ecc5caf7b0c3176427bea1f782576a1328c769bad67448825c647",
+      "app/lib/database/dataset-storage.server.js": "10058a31e6a5dd483d5754505113fe4a340af4f65ebe460de79c9b97de2f1e51",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
       "app/lib/database/google-dataset-source-store.server.js": "255d13f9e40197a80cc9b8341283e6cc17c1e9e528d25697f6c55e460debacb6",
       "app/lib/database/google-pmax-history.server.js": "d880bab9f8bf60ffec3e8e5e9a4546bb78cfbf1ed43a66611dc2d1994a7aba7c",
       "app/lib/database/google-report-product-registration.server.js": "001f2f1983e7b640bae5c6292af3f751994e6828b7e33ffbd070dfc57306197f",
-      "app/lib/database/google-source-postgres.server.js": "2d52362908c5147fa9f1f58024bc0d4afec2cd98ed7b15a8179f30ea6ab7a03c",
+      "app/lib/database/google-source-postgres.server.js": "3f58581f3316feb861ce8b4e217a9cdbece32bdd8de402f0b91c5a0607e5fc79",
       "app/lib/database/identity-authority-repository.server.js": "a4d157e77dde93c26e2fb28c915f1c5a92fc3ebf11ccc59ca649dca2df032f0c",
       "app/lib/database/klaviyo-dataset-source-store.server.js": "05f2c72c37822ddcf8b91223f43b5e5e875b7b45985cb3a694a1ee5c0516b83c",
       "app/lib/database/klaviyo-raw-coordinator-postgres.server.js": "e16cbf3c5d0570706d60577f5d1c39683b4e83a7229b5bff5d7af925f8362344",
@@ -1389,7 +1389,7 @@
       "app/lib/providers/google-reporting-authority.server.d.ts": "70107ae21296bcdb87561efadf2ea79316eacfb4e5a3d60275836cb18cc8a828",
       "app/lib/providers/google-reporting-authority.server.js": "580024dd12f72c21291c7483810cd564d524e1c2b69edc6f60582b9038e9492d",
       "app/lib/providers/google-reporting.server.d.ts": "b4eb70e3df19c82481f5a4e6d906807ccedff9fa5400d22f855c7ea4eda30c72",
-      "app/lib/providers/google-reporting.server.js": "3516864d7498bc44b56fe49d7f8bb36a5c6f5c9bbd1c1342a99dc0e834271696",
+      "app/lib/providers/google-reporting.server.js": "a0af1d9202afae0fdb31255ce5370d5f293df29ab5a696d877e771baeab26e58",
       "app/lib/providers/google-source-candidates.server.js": "6335720b3e58274e833b343a6d3c4c3a8a51c41b473507632647fa652ff4dba3",
       "app/lib/providers/google-source-links.server.d.ts": "f28b0ee64d246d5eee51ed0f00fd884d1d5e5c45834cb466a01982b3db5d4d33",
       "app/lib/providers/google-source-links.server.js": "aa6fda1a1259d9576faa6977360ccdf88282a09effdc1364bbec8e992c828ad1",
@@ -1450,7 +1450,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "0ff8d6f63fb9b52ff98f156ca25962e4c5c8b08f94ad3832fe50951a3c02ccfa",
+      "app/lib/providers/stored-dataset-projection.server.js": "d408e86578b4d6062a9ec028dd119d1c252f398d09409ae147d465eb3478ba71",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "95c086c2243c2e9c495b91be83a25005e09cdb8931f28e0c7c913739e561ebb3",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -1470,7 +1470,7 @@
       "app/lib/refresh/google-private-request.server.js": "7b0478039ba92f5edf5c885ff73f7d8c47b68372114f1b095b4454cc11bf4dfd",
       "app/lib/refresh/google-quota-observation.server.js": "9eb32e1a3139ee0308e3cf5f47978f680bda37685321f6bdd81b26975e424f2a",
       "app/lib/refresh/google-raw-dataset-plan.server.js": "a29082b72a0879d46a46406c00802b920a22c12b7925ff2156ebcb0d924a20f5",
-      "app/lib/refresh/google-raw-datasets.server.js": "0c2f7f1b47354b38e9636d667dea6cdb1b4333371b6ee633692dc4df09b4d8ff",
+      "app/lib/refresh/google-raw-datasets.server.js": "0068014bcac1c66987ccd0f207216169e5eca6a1c7cd8ac51964270259070798",
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
@@ -1907,7 +1907,7 @@
       "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
       "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e",
       "app/lib/providers/klaviyo-intent-events.server.js": "87bcf4f18d40615f4d6da71a2896e6461fa9ebfbe92f37e439ec9e201e860bd7",
-      "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "3819b15f2507191201cddecc43fdded8671671fb973bb080fbc78ff71d4ed19a"
+      "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "6198a02b04e7aec0bc2acd98d8ecc2c4a84f27564e7ef31eab889b8c159664ab"
     }
   },
   "revisions": [
@@ -7685,10 +7685,14 @@
       },
       "changed_paths": [
         "app/lib/database/dataset-storage.server.js",
+        "app/lib/database/google-source-postgres.server.js",
         "app/lib/database/klaviyo-source-postgres.server.js",
+        "app/lib/providers/google-reporting.server.js",
         "app/lib/providers/klaviyo-intent-events.server.js",
         "app/lib/providers/klaviyo-source-capture.server.js",
+        "app/lib/providers/stored-dataset-projection.server.js",
         "app/lib/providers/stored-klaviyo-dataset.server.js",
+        "app/lib/refresh/google-raw-datasets.server.js",
         "app/lib/refresh/klaviyo-raw-collection.server.js",
         "app/lib/refresh/klaviyo-raw-datasets.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
@@ -7714,6 +7718,13 @@
             "source": "2026-12-16 owner: Tamam Codex onaylıyorum — Google and Klaviyo Product and Channel Intent start at Click"
           },
           "scope": "Reuse Google Dataset clicks and Klaviyo verified link clicks by event day for Product and native message counts by send day for Channel; calculate Klaviyo Click-to-Cart and keep Google's Click-to-Cart missing without a click-specific attribution count. Local code, tests and prepared migration only."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-17 Fırat: Tamam onaylıyorum — mevcut günlük PMax ürün grubu sorgusuna ADD_TO_CART ve BEGIN_CHECKOUT ekle, dört sayacı aynı Asset Group’ta doğrula ve günlük işten yerel provayı çalıştır."
+          },
+          "scope": "Expand the existing fixed PMax product-group query behind the prepared read/validation capability; retain the purchase-only query and captures, and record a Dataset Intent-only Asset Group reference after exact per-metric checks. Local code, prepared migration and local proof. No provider entitlement, live writes, Shopify delivery, release or merge."
         }
       ]
     }

@@ -23,7 +23,7 @@ function googleProduct(campaignType, id, counts, overrides = {}) {
 
 function draft(google, klaviyo = []) {
   return projectShopifyIntentDraft({
-    googleIntent: projectGoogleIntent(google, {resolveClickGroup: true}),
+    googleIntent: projectGoogleIntent(google, {resolvePmaxIntentGroup: true}),
     klaviyoChannelIntent: projectChannelIntent("klaviyo", klaviyo),
     klaviyoProducts: projectOtherConversionFacts("klaviyo", klaviyo).product,
     klaviyoFacts: klaviyo,

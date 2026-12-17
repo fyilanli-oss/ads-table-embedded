@@ -141,8 +141,9 @@ function validateRow(owner, table, row) {
   if (reportingProof !== fxProof) fail("FX_PROOF_REQUIRED");
   const catalogProof = Object.hasOwn(row.provenance ?? {}, "catalog_evidence");
   const pmaxProofs = ["pmax_spend_asset_group", "pmax_click_asset_group", "pmax_purchase_asset_group"].filter(field => Object.hasOwn(row.provenance ?? {}, field));
+  const pmaxIntentProof = Object.hasOwn(row.provenance ?? {}, "pmax_intent_asset_group");
   exact(row.provenance, ["projection_version", "sources", ...(Object.hasOwn(row.provenance ?? {}, "source_context") ? ["source_context"] : []),
-    ...(reportingProof ? ["reporting_currency", "fx_policy"] : []), ...(catalogProof ? ["catalog_evidence"] : []), ...pmaxProofs]);
+    ...(reportingProof ? ["reporting_currency", "fx_policy"] : []), ...(catalogProof ? ["catalog_evidence"] : []), ...(pmaxIntentProof ? ["pmax_intent_asset_group"] : []), ...pmaxProofs]);
   if (reportingProof) {
     const c = row.provenance.reporting_currency, p = row.provenance.fx_policy;
     exact(c, ["version", "workspaceId", "installationId", "generation", "currency", "currencyVersion", "selectionOperationId", "source"]);
@@ -178,6 +179,21 @@ function validateRow(owner, table, row) {
       || row.source_identity?.kind !== "daily" || !complete
       || value == null || (!click && value === "0") || !id(proof.channelId) || !id(proof.sourcePageId)
       || !row.provenance.sources.some(ref => ref.page_id === proof.sourcePageId)) fail("PMAX_METRIC_ASSET_GROUP_INVALID");
+  }
+  if (pmaxIntentProof) {
+    const proof = row.provenance.pmax_intent_asset_group;
+    const pages = ["clickPageId", "addToCartPageId", "checkoutPageId", "purchasePageId"];
+    exact(proof, ["channelId", ...pages]);
+    if (owner.provider !== "google_ads" || table !== "cpd_product_performance_facts"
+      || row.campaign_type !== "PERFORMANCE_MAX" || row.channel_resolution !== "unresolved"
+      || row.source_identity?.kind !== "daily" || row.source_completeness !== "complete"
+      || row.extension_schema_version !== GOOGLE_PRODUCT_INTENT_EXTENSION || row.click == null
+      || ["add_to_cart", "checkout", "purchase"].some(key => row.metric_extensions[key] == null)
+      || !id(proof.channelId) || proof.channelId !== row.provenance.pmax_click_asset_group?.channelId
+      || proof.clickPageId !== row.provenance.pmax_click_asset_group?.sourcePageId
+      || pages.some(key => !id(proof[key]) || !row.provenance.sources.some(ref => ref.page_id === proof[key]))) {
+      fail("PMAX_INTENT_ASSET_GROUP_INVALID");
+    }
   }
   if (catalogProof) {
     const proof = row.provenance.catalog_evidence;

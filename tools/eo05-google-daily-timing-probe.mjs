@@ -697,6 +697,7 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
   return result;
  },kind);
  async function queryAsRole(role,sql,args=[]){
+  if(sql===GOOGLE_PRODUCT_INTENT_READY_SQL)sql=sql.replace(/^select\r?\n/,"select ");
   assert.ok(GOOGLE_TIMING_ROLES.includes(role));assert.match(sql,/^select /i);assert.ok(!sql.includes(";"));
   const checkedSql=finalSynthetic&&ledger.phase==="providerCollection"&&sql.startsWith("select current_user as role")
     ?reuseGoogleProfileOids(sql):sql;

@@ -1823,7 +1823,7 @@
       "tools/eo05-four-phase-diagnostics.mjs": "24acabcb3522760059189f769f33172ae598940d1a8dbc77aa46d951af3604d8",
       "tools/eo05-google-acceptance-probe.mjs": "f8580cc647e13e9db0411420e928e9e6f6e36f0c906acfe1f713a2a2274564b1",
       "tools/eo05-google-daily-packages-probe.mjs": "ce81c8bea0c04bc49f3f18274d509dca7c0b116037140427b841cdb2f71a8441",
-      "tools/eo05-google-daily-timing-probe.mjs": "798f8bd79de12ec5493786922ff5059e147d77abd3acb1c0beabd4a9842cece3",
+      "tools/eo05-google-daily-timing-probe.mjs": "848980972918ce2bdfc03077c6013e3a7520c09e8c927dfab6449a096dd7a119",
       "tools/eo05-google-hosted-benchmark.mjs": "2724b75f248a74a447108afb0a35b804be8c13bee98f1da3ba43b8bd26fbd77e",
       "tools/eo05-google-identity-renewal-probe.mjs": "2f429c983600225ccdc9cadeede2611de9d48522dc575d5cb583b324b6f07fd1",
       "tools/eo05-google-mapping-flow-probe.mjs": "4cbdd4f19fb6db6ae199daa1ffcc5921ec885e467d45a1ec4abf2e6e14650d2d",
@@ -7788,6 +7788,17 @@
             "source": "2026-12-17 Fırat: Tamam onaylıyorum devam edelim — teach the isolated F01 Google timing probe the extended PMax query selected by the same runtime readiness capability."
           },
           "scope": "Update only the synthetic F01 HTTP query-family matcher to select the same existing exact PMax request as the runtime. No production query, provider request or output change, no migration, deployment or merge. Preserve the current synthetic data and separate Purchase from Intent categories."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-17 Fırat: Tamam başlayalım onaylıyorum — diagnose and repair the isolated F01 Google source check and verify through Dataset close."
+          },
+          "scope": "Normalize the initial line break of the exact Google readiness SELECT inside the F01 timing adapter. Preserve all role, operation and SQL restrictions. No runtime, privilege, provider, migration, deployment or merge change.",
+          "verification": [
+            "The local reproduction identified the fixture SQL prefix assertion on the exact multiline readiness SELECT. With its formatting normalized, the same probe proceeded to the actual refresh quota context SQL.",
+            "All 24 Google refresh and timing tests passed."
+          ]
         }
       ]
     }

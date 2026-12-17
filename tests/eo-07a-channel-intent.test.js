@@ -21,19 +21,22 @@ const channel = (overrides = {}) => ({
 const googleProof = {basis: "google_product_delivery", businessDate: "2026-12-01", usesProductCatalog: true};
 
 test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopify draft", async () => {
-  const day = "2026-12-01", domain = "store-a.myshopify.com", shopId = "gid://shopify/Shop/111";
+  const sendDay = "2026-11-30", day = "2026-12-01", domain = "store-a.myshopify.com", shopId = "gid://shopify/Shop/111";
   const workspaceId = "11111111-1111-4111-8111-111111111111";
   const installation = {workspace_id: workspaceId, installation_id: "9007199254740995",
     install_generation: "3", installation_status: "active", shop_id: shopId, shop_domain: domain};
-  const scope = [workspaceId, installation.installation_id, 3, day, day];
+  const scope = [workspaceId, installation.installation_id, 3, sendDay, day];
   const meta = channel({platform: "meta", campaign_type: "OUTCOME_SALES", channel_type: "ad",
     root_entity_name: "Meta", source_currency: "USD"});
   const google = channel({platform: "google_ads", campaign_type: "SHOPPING",
     root_entity_name: "Shopping", source_currency: "USD"});
   const klaviyo = channel({platform: "klaviyo", campaign_type: "campaign", channel_type: "campaign_message",
-    root_entity_name: "Campaign", source_currency: "USD"});
+    business_date: sendDay, root_entity_name: "Campaign", source_currency: "USD"});
+  const klaviyoProductId = "721";
+  const klaviyoProduct = {campaignType: "campaign", campaignId: klaviyo.root_entity_id,
+    channelId: klaviyo.channel_id, productId: klaviyoProductId};
   const reads = [];
-  const request = new Request(`https://ads.example/api/reports/conversions?startDate=${day}&endDate=${day}`,
+  const request = new Request(`https://ads.example/api/reports/conversions?startDate=${sendDay}&endDate=${day}`,
     {headers: {authorization: "Bearer fixture-session"}});
   const authenticateAdmin = async () => ({
     sessionToken: {dest: `https://${domain}`},
@@ -67,9 +70,17 @@ test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopif
       ],
       google_ads: [{...google, table_name: "cpd_product_performance_facts", channel_resolution: "verified",
         native_product_id: "lotus", catalog_evidence: catalogProofsAvailable ? googleProof : null, product_context: {merchant_id: "2", feed_label: "US", language: "en"},
-        ad_click: "3", spend_value: "12", intent_counts: {add_to_cart: "2.5", checkout: "1", purchase: "0"}}],
-      klaviyo: [{...klaviyo, add_to_cart: "4", checkout: "2", purchase: "1"},
-        {...klaviyo, table_name: "pd_facts", sales_quantity: "1", sales_value: "90"}],
+        ad_click: "3", spend_value: "12", intent_counts: {add_to_cart: "2", checkout: "1", purchase: "0"}}],
+      klaviyo: [
+        {...klaviyo, add_to_cart: "4", checkout: "2", purchase: "1"},
+        {...klaviyo, table_name: "pd_facts", sales_quantity: "1", sales_value: "90"},
+        {...klaviyo, business_date: day, table_name: "cpd_product_sales_facts", channel_resolution: "verified",
+          native_sold_product_id: klaviyoProductId, sales_quantity: "1", sales_value: "90", intent_counts: {purchase: "1"}},
+        {...klaviyo, business_date: day, table_name: "klaviyo_product_intent_clicks", coverage: "complete",
+          rows: [{...klaviyoProduct, messageId: klaviyo.channel_id, clicks: "3"}]},
+        ...[["add_to_cart","2"],["checkout","1"]].map(([metric,count]) => ({...klaviyo, business_date: day,
+          table_name: "klaviyo_product_intent_events", metric, rows: [{...klaviyoProduct,count}]})),
+      ],
     }]};
   }};
   const dependencies = {authenticateAdmin, database, includeAllProviders: true};
@@ -78,10 +89,13 @@ test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopif
   const report = await response.json();
   assert.equal(reads.length, 2);
   assert.deepEqual(Object.keys(report.providers).sort(), ["google_ads", "klaviyo", "meta"]);
-  assert.deepEqual(report.shopifyIntentDraft.product.map(row => [row.platform,row.productId,row.addToCart,row.checkout,row.purchase]),
-    [["google_ads","lotus","2.5","1","0"]]);
-  assert.deepEqual(report.shopifyIntentDraft.channel.map(row => [row.platform,row.productId,row.addToCart,row.checkout,row.purchase]),
-    [["google_ads","lotus","2.5","1","0"],["klaviyo",null,"4","2","1"]]);
+  for (const grain of ["product","channel"]) {
+    assert.deepEqual(report.shopifyIntentDraft[grain].map(row => [row.platform,row.businessDate,row.productId,row.channelId,
+      row.click,row.addToCart,row.checkout,row.purchase]), [
+      ["google_ads",day,"lotus",google.channel_id,"3","2","1","0"],
+      ["klaviyo",day,klaviyoProductId,klaviyo.channel_id,"3","2","1","1"],
+    ]);
+  }
   const draft = projectShopifyConversionsDraft(report);
   assert.equal(draft.unmatchedChannelIntent, undefined);
   assert.equal(draft.unmatchedProductIntent, undefined);
@@ -90,8 +104,12 @@ test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopif
       [fields.product_view_count, fields.add_to_cart_count, fields.checkout_count, fields.intent_purchase_count]]);
   assert.equal(counts.length, 3);
   assert.deepEqual(Object.fromEntries(counts), {
-    Meta: [10, 3, 1, 1], "Google Ads": [undefined, 2.5, 1, 0], Klaviyo: [undefined, 4, 2, 1],
+    Meta: [10, 3, 1, 1], "Google Ads": [undefined, 2, 1, 0], Klaviyo: [undefined, 4, 2, 1],
   });
+  const klaviyoConversion = draft.channel.find(event => event.attributes.platform === "Klaviyo"
+    && event.attributes.intent_purchase_count !== undefined);
+  assert.equal(klaviyoConversion.businessDate, sendDay);
+  assert.equal(klaviyoConversion.attributes.intent_purchase_count, 1);
   assert.equal(draft.product.filter(event => event.attributes.purchase_count === 0).length, 2);
 
   migrationReady = false;
@@ -107,7 +125,10 @@ test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopif
   assert.deepEqual(unproven.metaProductIntent, {status: "no_data", rows: []});
   assert.deepEqual(unproven.googleProductIntent, {status: "no_data", rows: []});
   const unprovenDraft = projectShopifyConversionsDraft(unproven);
-  assert.ok(unprovenDraft.product.every(event => event.attributes.purchase_count === undefined));
+  const catalogProducts = unprovenDraft.product.filter(event => event.attributes.platform !== "Klaviyo");
+  assert.ok(catalogProducts.length > 0 && catalogProducts.every(event => event.attributes.purchase_count === undefined));
+  const klaviyoProductEvent = unprovenDraft.product.find(event => event.attributes.platform === "Klaviyo");
+  assert.equal(klaviyoProductEvent.attributes.conversion_purchase_count, 1);
 });
 
 test("rolls up native Channel event counts before calculating rates", () => {

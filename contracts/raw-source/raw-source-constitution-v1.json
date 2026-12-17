@@ -1181,7 +1181,7 @@
       "tests/eo-06a-klaviyo-email-click-aggregate.test.js": "05367426e5d6c7f5c2c5b887d6f828735ab8b8950e91a291d3da8741d1bddcdb",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
-      "tests/eo-07a-channel-intent.test.js": "100f7561bc5a4262c399e79853919c7b3831d29a611babffeb7ad88f4817ed4f",
+      "tests/eo-07a-channel-intent.test.js": "25db1e9eac12c1f1d262a39e38f0871b373c254ec56c319b8b3b7cdd1f25c4d6",
       "tests/eo-07a-dataset-write-queue.test.js": "9b2254b7c8376edd239703917d215f89b306223ff1fb2c9d39735b5e987ee3d4",
       "tests/eo-07a-google-daily-refresh.test.js": "c3c10a1d5f09b958e1c149dbb1a96a69addf6ed343b940d8e0251d12e75102a0",
       "tests/eo-07a-klaviyo-click-send-day.test.js": "501e8651f71eb44f9c0d084e04320a07b180a167846ffc40e6cdc33caeee714c",
@@ -6540,6 +6540,13 @@
             "Prepared migration and action-date projection rollback-only PostgreSQL check",
             "Product Intent 51 click groups across two complete Dataset batches"
           ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-17 Fırat: tamam yapalılm ama F01 e dokunmayalım — update only the shared report test locally for the approved Klaviyo action-day intent model."
+          },
+          "scope": "Replace the stale send-day-only Intent expectation with a verified Klaviyo product and normal integer activity. Assert the action date and metrics in both Intent grains and the original send date and purchase count in the separate Conversions draft. No production code, provider requests, deployment, merge or update of the running F01 branch head."
         }
       ]
     }

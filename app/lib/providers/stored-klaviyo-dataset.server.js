@@ -4,7 +4,7 @@ import {baseStoredFact, setStoredMetric, validateStoredProjectionScope, finalize
 import {sourceText, sourceDecimal} from "../database/dataset-source-values.server.js";
 import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
 import {KLAVIYO_LINK_CLICK_FAMILY, KLAVIYO_CLICK_EXTENSION, KLAVIYO_CLICK_BATCH_SIZE, validKlaviyoClickRecord} from "./klaviyo-click-source.server.js";
-import {klaviyoIntentDate, klaviyoProductIntentFamily, klaviyoProductIntentExtension, klaviyoProductIntentMetrics, validKlaviyoProductIntentRow} from "./klaviyo-intent-events.server.js";
+import {klaviyoIntentDate, klaviyoProductIntentFamily, klaviyoProductIntentExtension, klaviyoProductIntentMetrics, validKlaviyoOpenCampaign, validKlaviyoProductIntentRow} from "./klaviyo-intent-events.server.js";
 
 const fail = code => {throw Error("DATASET_PROJECTION_" + code);};
 const pdSources = {"Placed Order": {impression: "delivered", ad_click: "clicks", purchase: "conversions", purchase_value: "conversion_value"},
@@ -31,7 +31,7 @@ function nativeAttributions(event, included) {
     return out;
   });
 }
-function annotateProductPurchases(groups) {
+function annotateProductPurchases(groups, openCampaigns) {
   for (const events of groups.values()) {
     if (events.some(({row, orderId}) => !orderId || row.source_completeness !== "complete")) continue;
     const firstByOrder = new Map();
@@ -41,6 +41,15 @@ function annotateProductPurchases(groups) {
     }
     for (const {row, orderId} of events) {
       row.native_sales_metrics.klaviyo_purchase_event_count = firstByOrder.get(orderId) === row ? "1" : "0";
+    }
+  }
+  for (const [key, events] of openCampaigns) {
+    if (events.some(({row,orderId}) => !orderId || row.source_completeness!=="complete")) continue;
+    const counted = new Set((groups.get(key) ?? []).map(({orderId}) => orderId));
+    for (const {row,orderId,proof} of events.sort((a,b)=>a.row.provider_event_id.localeCompare(b.row.provider_event_id))) {
+      if (counted.has(orderId)) continue;
+      counted.add(orderId);
+      row.native_sales_metrics.klaviyo_open_purchase = proof;
     }
   }
 }
@@ -157,7 +166,7 @@ export function projectStoredKlaviyoDataset(bundle) {
   if (ordered.length > 1) fail("METRIC_CONTEXT_INVALID");
   if (!ordered.length) holds.push({reason: "klaviyo_ordered_product_unavailable"});
   else {
-    const purchases = new Map();
+    const purchases = new Map(), openCampaigns = new Map();
     let observed = false;
     const timeframe = klaviyoBusinessDayTimeframe({businessDate: bundle.scope.window.from, timeZone: sales.source.timezone});
     for (const page of sales.pages) {
@@ -190,20 +199,23 @@ export function projectStoredKlaviyoDataset(bundle) {
           if (r.channel_resolution === "verified") r.native_sales_metrics.klaviyo_intent_send_date = record.intentSendDate;
         }
         setStoredMetric(r, "sales_quantity", quantity); setStoredMetric(r, "sales_value", value); rows.push({table: "cpd_product_sales_facts", row: r});
-        if (productId && r.channel_resolution === "verified") {
+        if (record.intentOpenCampaign!==undefined&&!validKlaviyoOpenCampaign(record.intentOpenCampaign)) fail("KLAVIYO_INTENT_OPEN_INVALID");
+        if (productId && (r.channel_resolution === "verified" || record.intentOpenCampaign)) {
           const order = event.provider_order_properties.OrderId.value;
           const orderId = typeof order === "string" ? order : order?.jsonNumber;
           const validOrder = typeof orderId === "string" && orderId.length > 0 && orderId.length <= 256
             && orderId.trim() === orderId && !/[\x00-\x1f]/.test(orderId);
-          const key = canonicalSourceJson([r.business_date, r.root_entity_type, r.root_entity_id,
-            r.channel_type, r.channel_id, productId]);
-          if (!purchases.has(key)) purchases.set(key, []);
-          purchases.get(key).push({row: r, orderId: validOrder ? orderId : null});
+          const proof = r.channel_resolution==="verified" ? null : record.intentOpenCampaign;
+          const key = canonicalSourceJson([r.business_date, proof?"campaign":r.root_entity_type, proof?.campaignId??r.root_entity_id,
+            proof?"campaign_message":r.channel_type, proof?.messageId??r.channel_id, productId]);
+          const group = proof ? openCampaigns : purchases;
+          if (!group.has(key)) group.set(key, []);
+          group.get(key).push({row: r, orderId: validOrder ? orderId : null, proof});
         }
       }
     }
     if (!observed) fail("FAMILY_MISSING");
-    annotateProductPurchases(purchases);
+    annotateProductPurchases(purchases, openCampaigns);
   }
   addStoredClickRows(bundle, pd, metricMap, rows);
   appendProductIntentRows(bundle, pd, metricMap, rows);

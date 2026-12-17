@@ -30,7 +30,7 @@ export function klaviyoIntentProductIds(metric, properties, readId) {
   return [...products].sort();
 }
 
-function attributedMessage(event, included) {
+function attributedMessage(event, included, campaignProof) {
   const links = event.relationships?.attributions?.data ?? [];
   if (!Array.isArray(links)) invalid();
   const matches = new Map();
@@ -48,7 +48,8 @@ function attributedMessage(event, included) {
     const campaign = relationship("campaign"), flow = relationship("flow");
     const campaignMessage = relationship("campaign-message"), flowMessage = relationship("flow-message");
     if ((campaign || campaignMessage) && (flow || flowMessage)) return null;
-    const match = campaign && campaignMessage ? ["campaign", campaign, campaignMessage]
+    const confirmedMessage = campaignMessage ?? (campaignProof?.campaignId === campaign ? campaignProof.messageId : null);
+    const match = campaign && confirmedMessage ? ["campaign", campaign, confirmedMessage]
       : flow && flowMessage ? ["flow", flow, flowMessage] : null;
     if (!match) return null;
     matches.set(JSON.stringify(match), match);
@@ -68,6 +69,25 @@ export function klaviyoIntentInteractionId(event, included) {
   return interactionIds.size === 1 ? interactionIds.values().next().value : null;
 }
 
+export function klaviyoOpenCampaignCandidate(event, included, evidence) {
+  const interactionId = klaviyoIntentInteractionId(event, included);
+  const open = evidence?.get(interactionId);
+  if (open?.kind !== "open" || !(open.interactionTime <= Date.parse(event.attributes?.datetime))) return null;
+  const campaigns = new Set();
+  for (const ref of event.relationships.attributions.data) {
+    const relations = included.get(ref.id).relationships;
+    const campaign = relations.campaign?.data;
+    if (campaign?.type !== "campaign" || !isId(campaign.id) || relations.flow?.data
+      || relations["flow-message"]?.data || relations["campaign-message"]?.data) return null;
+    campaigns.add(campaign.id);
+  }
+  return campaigns.size === 1 ? {campaignId: campaigns.values().next().value, messageId: open.messageId} : null;
+}
+
+export function validKlaviyoOpenCampaign(value) {
+  return value && Object.keys(value).sort().join() === "campaignId,messageId" && isId(value.campaignId) && isId(value.messageId);
+}
+
 export function klaviyoIntentSendDate(event, included, sends, messageId) {
   if (!sends?.size || !isId(messageId)) return null;
   const evidence = sends.get(klaviyoIntentInteractionId(event, included));
@@ -81,7 +101,7 @@ export function klaviyoIntentDate(value) {
   return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
 }
 
-export function aggregateKlaviyoProductIntent(pages, {metric, metricId, start, end, sends}) {
+export function aggregateKlaviyoProductIntent(pages, {metric, metricId, start, end, sends, campaignProofs}) {
   if (!Object.hasOwn(klaviyoProductIntentMetrics, metric) || !isId(metricId)) invalid();
   const included = new Map(), events = new Map(), counted = new Map();
   for (const page of pages) for (const row of page.included) {
@@ -100,7 +120,7 @@ export function aggregateKlaviyoProductIntent(pages, {metric, metricId, start, e
       continue;
     }
     events.set(event.id, event);
-    const message = attributedMessage(event, included);
+    const message = attributedMessage(event, included, campaignProofs?.get(event.id));
     if (!message) continue;
     const [campaignType, campaignId, channelId] = message;
     const sendDate = klaviyoIntentSendDate(event, included, sends, channelId);

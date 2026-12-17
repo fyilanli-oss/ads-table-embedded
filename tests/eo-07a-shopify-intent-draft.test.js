@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {projectGoogleIntent, projectChannelIntent} from "../app/lib/reporting/channel-intent.server.js";
+import {projectGoogleIntent} from "../app/lib/reporting/channel-intent.server.js";
 import {projectOtherConversionFacts} from "../app/lib/reporting/meta-klaviyo-conversions.server.js";
 import {projectShopifyIntentDraft} from "../app/lib/reporting/shopify-intent-draft.server.js";
 
@@ -24,7 +24,6 @@ function googleProduct(campaignType, id, counts, overrides = {}) {
 function draft(google, klaviyo = []) {
   return projectShopifyIntentDraft({
     googleIntent: projectGoogleIntent(google, {resolvePmaxIntentGroup: true}),
-    klaviyoChannelIntent: projectChannelIntent("klaviyo", klaviyo),
     klaviyoProducts: projectOtherConversionFacts("klaviyo", klaviyo).product,
     klaviyoFacts: klaviyo,
   });
@@ -73,7 +72,7 @@ test("incomplete or conflicting Google evidence cannot create misleading Channel
   assert.deepEqual(contradictory, {product: [], channel: []});
 });
 
-test("Klaviyo Campaign and Flow keep native channel totals and show only verified product purchases", () => {
+test("Klaviyo Campaign and Flow group the same verified product purchases on the action day", () => {
   const campaign = {...base, platform: "klaviyo", campaign_type: "campaign", channel_type: "campaign_message",
     root_entity_id: "10", root_entity_name: "Campaign", channel_id: "100"};
   const flow = {...campaign, campaign_type: "flow", channel_type: "flow_message", root_entity_id: "20", root_entity_name: "Flow", channel_id: "200"};
@@ -88,13 +87,10 @@ test("Klaviyo Campaign and Flow keep native channel totals and show only verifie
   assert.deepEqual(result.product.map(row => [row.productId, nativeFields(row)]), [
     ["201", [null, null, null, "1"]], ["202", [null, null, null, "1"]], ["203", [null, null, null, "0"]],
   ]);
-  assert.deepEqual(result.channel.map(row => [row.campaign, row.product, nativeFields(row), ratios(row)]), [
-    ["Campaign", "Unknown", ["8", "4", "2", "1"], ["0.5", "0.5", "0.5"]],
-    ["Flow", "Unknown", ["0", "0", "0", "0"], [null, null, null]],
-  ]);
+  assert.deepEqual(result.channel,result.product);
 });
 
-test("Klaviyo Product click uses the click day and Channel uses the message send day", () => {
+test("Klaviyo Product and Channel Intent both use the click and activity day", () => {
   const clickDay = "2026-12-16";
   const campaign = {campaignType: "campaign", campaignId: "10", messageId: "100"};
   const flow = {campaignType: "flow", campaignId: "20", messageId: "200"};
@@ -112,9 +108,7 @@ test("Klaviyo Product click uses the click day and Channel uses the message send
     [clickDay, "campaign", "201", ["8", "2", "1", null], ["0.25", "0.5", null]],
     [clickDay, "flow", "202", ["3", null, null, null], [null, null, null]],
   ]);
-  assert.deepEqual(result.channel.map(row => [row.businessDate, row.campaignType, row.click]), [
-    [day, "campaign", "11"], [day, "flow", "5"],
-  ]);
+  assert.deepEqual(result.channel,result.product);
   assert.equal(draft([], [{...intentClicks, coverage: "partial"}]).product.length, 0);
 });
 

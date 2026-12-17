@@ -4,7 +4,7 @@ import {resolveReportWritePolicy} from "./report-retention-policy.server.js";
 import {readMetaIntentShopifyProduct} from "./meta-intent-product-binding.server.js";
 import {validStoredDatasetCatalogEvidence} from "./dataset-catalog-evidence.server.js";
 import {DATASET_FX_POLICY, datasetFxPublicationDate} from "./dataset-fx-policy.server.js";
-import {klaviyoIntentDate, klaviyoProductIntentFamily, klaviyoProductIntentExtension, klaviyoProductIntentMetrics, validKlaviyoProductIntentRow} from "../providers/klaviyo-intent-events.server.js";
+import {klaviyoIntentDate, klaviyoProductIntentFamily, klaviyoProductIntentExtension, klaviyoProductIntentMetrics, validKlaviyoProductIntentRow, validKlaviyoOpenCampaign} from "../providers/klaviyo-intent-events.server.js";
 import {KLAVIYO_LINK_CLICK_FAMILY, KLAVIYO_CLICK_EXTENSION, KLAVIYO_CLICK_BATCH_SIZE, validKlaviyoClickRecord} from "../providers/klaviyo-click-source.server.js";
 
 // Private storage boundary, deliberately not a provider projector or report
@@ -219,6 +219,10 @@ function validateRow(owner, table, row) {
     && (owner.provider !== "klaviyo" || table !== "cpd_product_sales_facts" || row.channel_resolution !== "verified"
       || !klaviyoIntentDate(row.native_sales_metrics.klaviyo_intent_send_date)
       || row.native_sales_metrics.klaviyo_intent_send_date > row.business_date)) fail("KLAVIYO_INTENT_SEND_DATE_INVALID");
+  if (Object.hasOwn(row.native_sales_metrics ?? {}, "klaviyo_open_purchase")
+    && (owner.provider !== "klaviyo" || table !== "cpd_product_sales_facts" || row.channel_resolution === "verified"
+      || row.source_completeness !== "complete" || !row.native_sold_product_id
+      || !validKlaviyoOpenCampaign(row.native_sales_metrics.klaviyo_open_purchase))) fail("KLAVIYO_INTENT_OPEN_INVALID");
   if (Object.hasOwn(row.product_context ?? {}, "shopify_intent_product")
     && (owner.provider !== "meta" || table !== "cpd_product_performance_facts"
       || row.source_identity?.kind !== "daily" || row.source_completeness !== "complete"

@@ -48,6 +48,14 @@ function joinKlaviyoProductIntent(products, facts) {
       productsByKey.set(key, existing);
     }
   }
+  for (const fact of facts) {
+    if (fact.table_name !== "klaviyo_open_purchase") continue;
+    const row = {platform:"klaviyo", businessDate:fact.business_date, currency:fact.source_currency, sourceTimezone:fact.source_timezone,
+      campaignType:"campaign", campaignId:fact.campaign_id, channelType:"campaign_message", channelId:fact.channel_id, productId:fact.product_id};
+    const key = productKey(row), joined = productsByKey.get(key) ?? row;
+    joined.purchase = addSourceDecimals(joined.purchase ?? null,"1");
+    productsByKey.set(key,joined);
+  }
   const clicks = new Map(), incompleteDays = new Set();
   for (const fact of facts) {
     if (fact.table_name !== "klaviyo_product_intent_clicks") continue;
@@ -75,50 +83,7 @@ function joinKlaviyoProductIntent(products, facts) {
   return [...productsByKey.values()];
 }
 
-function klaviyoChannelProductRows(channels, facts) {
-  const productGroups = new Map(), messages = new Map();
-  const messageKey = (day, currency, timezone, message) => JSON.stringify([day, currency, timezone, message]);
-  for (const row of channels) {
-    const key = messageKey(row.businessDate, row.currency, row.sourceTimezone, row.channelId);
-    messages.set(key, messages.has(key) ? null : row);
-  }
-  function count(parent, productId, field, value) {
-    if (!parent || !productId || value === null) return;
-    const key = channelKey(parent);
-    if (!productGroups.has(key)) productGroups.set(key, new Map());
-    const products = productGroups.get(key);
-    const counts = products.get(productId) ?? {};
-    counts[field] = addSourceDecimals(counts[field] ?? null, value);
-    products.set(productId, counts);
-  }
-  const fields = {add_to_cart:"addToCart", checkout:"checkout", purchase:"purchase"};
-  const clickFacts = facts.filter(fact => fact.table_name === "klaviyo_link_clicks");
-  if (clickFacts.every(fact => fact.coverage === "complete")) {
-    for (const fact of clickFacts) for (const row of fact.rows) {
-      const parent = messages.get(messageKey(row.sendDate, fact.source_currency, fact.source_timezone, row.messageId));
-      count(parent, row.productId, "click", sourceDecimal(row.clicks));
-    }
-  }
-  for (const fact of facts) {
-    if (fact.table_name !== "klaviyo_channel_intent_product" || !Object.hasOwn(fields, fact.metric)) continue;
-    const parent = messages.get(messageKey(fact.send_date, fact.source_currency, fact.source_timezone, fact.channel_id));
-    if (parent?.campaignId === fact.campaign_id && parent.campaignType === fact.campaign_type) {
-      count(parent, fact.product_id, fields[fact.metric], sourceDecimal(fact.count));
-    }
-  }
-  return channels.flatMap(parent => {
-    const products = [...(productGroups.get(channelKey(parent)) ?? [])];
-    if (!products.length || metrics.some(field => parent[field] == null || products.reduce((sum, [, counts]) =>
-      addSourceDecimals(sum, counts[field] ?? null), null) !== parent[field])) {
-      return [reportRow(parent, countFields(parent))];
-    }
-    return products.map(([productId, counts]) => reportRow({...parent, productId}, countFields(counts)));
-  });
-}
-
-// This draft uses the existing Dataset decisions. Product and channel rows
-// serve independent report grains and never borrow Conversions event rows.
-export function projectShopifyIntentDraft({googleIntent, klaviyoChannelIntent, klaviyoProducts, klaviyoFacts = []}) {
+export function projectShopifyIntentDraft({googleIntent, klaviyoProducts, klaviyoFacts = []}) {
   const googleProducts = googleIntent.product.rows.filter(row => row.productId != null);
   const channelProducts = new Map(), googleProductTotals = new Map();
 
@@ -130,10 +95,9 @@ export function projectShopifyIntentDraft({googleIntent, klaviyoChannelIntent, k
     addReportRow(googleProductTotals, identity, row.campaign, countFields(row));
   }
 
-  const product = [
-    ...googleProducts.map(row => reportRow(row, countFields(row))),
-    ...joinKlaviyoProductIntent(klaviyoProducts, klaviyoFacts).map(row => reportRow(row, countFields(row))),
-  ].filter(hasCounts);
+  // Both Klaviyo Intent grains group on the action day and share verified products.
+  const klaviyoRows = joinKlaviyoProductIntent(klaviyoProducts, klaviyoFacts).map(row => reportRow(row, countFields(row)));
+  const product = [...googleProducts.map(row => reportRow(row, countFields(row))), ...klaviyoRows].filter(hasCounts);
 
   const channel = [
     ...googleIntent.channel.rows.flatMap(row => {
@@ -147,7 +111,7 @@ export function projectShopifyIntentDraft({googleIntent, klaviyoChannelIntent, k
         countFields(Object.fromEntries(supported.map(metric => [metric, child[metric]]))),
       ));
     }),
-    ...klaviyoChannelProductRows(klaviyoChannelIntent.rows, klaviyoFacts),
+    ...klaviyoRows,
   ].filter(hasCounts);
 
   return {product, channel};

@@ -99,6 +99,50 @@ function reportRow(row, grain, {productNames, channelNames, includeRowKeys}, cha
   };
 }
 
+// Search has native Ad Group metrics. Never split them by product or multiply them.
+function searchChildren(row, control, labels, searchProducts) {
+  const known = row.products.filter(child => !Object.hasOwn(child, "merchantId")
+    && /^gid:\/\/shopify\/Product\/[1-9][0-9]*$/.test(child.productId));
+  const totals = control.attributes;
+  if (!known.length || totals.sales_amount == null || known.some(child => child.sales == null)) return [control];
+  // Compare exact source sales before rounding. Split a rounding cent only when
+  // needed, using stable parent order and the same cents in both event streams.
+  known.sort((a, b) => a.productId.localeCompare(b.productId));
+  const sum = known.reduce((total, child) => addSourceDecimals(total, child.sales), "0");
+  const expected = sourceDecimal(row.sales);
+  const balance = totals.sales_amount - usdCents(sum, "sales");
+  if (balance < 0) return [control];
+  const complete = known.length === row.products.length && sum === expected;
+  let running = "0", previous = 0;
+  const items = known.map(child => {
+    const item = reportRow({...child, channelLabel: totals.channel,
+      click: null, spend: null, salesAfterSpend: null}, "channel", labels);
+    running = addSourceDecimals(running, child.sales);
+    const cents = usdCents(running, "sales");
+    item.attributes.sales_amount = cents - previous;
+    previous = cents;
+    const product = searchProducts.get(JSON.stringify(productIntentIdentity(child)));
+    if (product) product.attributes.sales_amount = item.attributes.sales_amount;
+    return item;
+  });
+  if (complete && items.length === 1) {
+    // Preserve the existing single Channel event key, including for historical replays.
+    totals.product = items[0].attributes.product;
+    return [control];
+  }
+  const verified = new Set(known);
+  const remaining = row.products.filter(child => !verified.has(child));
+  if (complete) totals.product = "Channel only";
+  if (balance || remaining.length) totals.sales_amount = Number(balance);
+  else delete totals.sales_amount;
+  delete totals.quantity_ordered_count;
+  if (remaining.length && remaining.every(child => child.quantityOrdered != null)) {
+    totals.quantity_ordered_count = reportNumber(remaining.reduce((sum, child) =>
+      addSourceDecimals(sum, child.quantityOrdered), null), "quantity");
+  }
+  return [control, ...items];
+}
+
 function observedIntentCounts(row, fields) {
   return Object.fromEntries(Object.entries(fields).flatMap(([metric, attribute]) => {
     const count = reportNumber(row[metric], attribute);
@@ -161,8 +205,12 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     if (productIntent.has(key)) throw new TypeError("SHOPIFY_PRODUCT_INTENT_DUPLICATE");
     productIntent.set(key, counts);
   }
+  const searchProducts = new Map();
   const product = summary.product.map(row => {
     const event = reportRow(row, "product", labels);
+    if (row.platform === "google_ads" && row.campaignType === "SEARCH") {
+      searchProducts.set(JSON.stringify(productIntentIdentity(row)), event);
+    }
     const klaviyoProduct = row.platform === "klaviyo" && row.productId != null;
     const counts = klaviyoProduct
       ? observedIntentCounts({purchase: row.intentPurchase === "0" ? null : row.intentPurchase}, productIntentFields)
@@ -195,7 +243,7 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
       const purchase = row.catalogUsage === "non_catalog" || klaviyo || googleSearch || googleCatalog ? row.purchase : null;
       const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels, purchase);
       Object.assign(event.attributes, intentAttributes);
-      return [event];
+      return googleSearch ? searchChildren(row, event, labels, searchProducts) : [event];
     }
     // Write the Channel-level metrics on one stable existing event so Shopify sums them once.
     const carrier = (counts || googleCatalog && row.purchase != null) && row.products.reduce((first, child) =>

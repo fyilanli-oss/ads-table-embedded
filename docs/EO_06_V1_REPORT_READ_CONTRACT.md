@@ -141,7 +141,18 @@ SINCE 2026-11-23 UNTIL 2026-11-23
 
 Her sorguda beklenen sonuç, ilgili kırılımda tek rapor satırı, **1 adet ve ₺80**. GraphQL veya ShopifyQL hatası, boş/eksik tablo, yanlış mağaza, beklenmeyen para birimi ya da eşleşmeyen sonuç kabulü durdurur. Hata metniyle birlikte hangi sorgunun durduğunu kaydet. Bu kampanya filtresi tek Development provasının kanıtıdır. Birden çok gerçek yayını birbirinden ayırabilecek görünürlük kanıtı ayrıca doğrulanır.
 
-### V1 kararı · Shopify yedinci gün düzeltmesi
+### Geçmiş Gün Kayıtlarının Güncellenmesi
+
+**EO-07-A · Açık.** Dört raporun veri yapıları netleşince ortak güncelleme akışı kurulacak. Yedinci gün tekrar okuması tek bir senaryodur. Geç gelen işlemler, sağlayıcı revizyonları, maliyet düzeltmeleri ve kampanya adı değişiklikleri de kapsamdadır. Güncelleme ihtiyacı yedinci gün takviminden bağımsızdır.
+
+- **Conversions · [#507, Klaviyo 1.3](https://github.com/fyilanli-oss/ads-table-embedded/issues/507#issuecomment-7842648904).** Campaign ve Flow için pazartesi gönderilen mesaja atfedilen perşembe satışının pazartesi toplamına girdiği [yerel yeniden hesaplamada](https://github.com/fyilanli-oss/ads-table-embedded/commit/0a683bea6b44279a0cca933b02b3a4f6bdbd4199) doğrulandı. **Açık kısım** perşembe verisi işlendiğinde daha önce yayımlanmış pazartesi kaydının otomatik güncellenmesi. Product ve Channel raporlarında satış yalnız bir kez sayılmalı. Tutar zaten kanal toplamındaysa ürün dağılımı düzeltilirken kanal toplamı artmamalı.
+- **Intent.** İşlem gününü koru. Bu örnekte satın alma perşembede kalır. Geçmiş bir günün sepet veya Checkout sayısı değişirse o günün adetlerini ve geçiş oranlarını yeniden doğrula.
+- **Contribution.** Geç gelen veya değişen satıştan etkilenen ürün ve kanal katkılarını ilgili rapor gününde güncelle.
+- **Comparison.** Düzeltilen kaynak değerlerin Product seviyesinde ilgili platforma ve karşılaştırma sonucuna bir kez yansıdığını doğrula.
+
+**Ortak kabul.** Her rapor etkilenen gün ve satırları kendi kurallarına göre belirler. Ortak akış, doğrulanmış önceki yayınla yeni sonucu karşılaştırır ve gerekli farkı özgün güne gönderir. Aynı düzeltmenin tekrarı ek satış veya harcama üretmez. Etiket değiştiğinde eski ve yeni kırılımlar birlikte kontrol edilir. Aşağıdaki ₺100 → ₺80 Development provası başlangıç kanıtıdır. Her raporun otomatik güncellenmesi ayrıca doğrulanır.
+
+#### V1 kararı · Shopify yedinci gün düzeltmesi
 
 Shopify raporundaki görünürlük şartının takibi EO-07-A’dadır.
 
@@ -215,7 +226,7 @@ Temizlik ve yeni veri gönderimi ayrı işlem adımları olarak izlenir. [Shopif
 | Channel Intent ve Conversions | Bracelets’ta Intent Add to Cart 4, Checkout 2, Purchases 1 ve Checkout-to-Purchase %50. Aynı provada Conversions Quantity Ordered 3. Gönderilmeyen Conversions Purchase ekranda 0 göründü. | [#481](https://github.com/fyilanli-oss/ads-table-embedded/pull/481) · [#482](https://github.com/fyilanli-oss/ads-table-embedded/pull/482) |
 | Meta Product Intent | Lotus 7 inceleme, 2 sepet, 1 checkout ve 1 satın alma. Kare Zirkon kontrol satırında oranlar için veri yoktu. | [#482](https://github.com/fyilanli-oss/ads-table-embedded/pull/482) |
 
-**Açık kabul.** Shopify gönderilmeyen bazı toplama ölçülerini `0` gösterdi. Karma satırlarda bu davranış CPC, Sales After Spend ve ROAS toplamlarının yorumunu etkiliyor. Eksik ve doğrulanmış sıfırın görünümü açık. Comparison’da Sales After Spend düşüş sırası, Channel altındaki ürünler ve diğer dönem senaryoları ayrı doğrulanacak. Yedinci gün düzeltmesi ve gerçek Meta, Google Ads ve Klaviyo kabulü açık. [#465](https://github.com/fyilanli-oss/ads-table-embedded/pull/465) · [Comparison kabul senaryosu](EXECUTION_PLAN.md#comparison-kabulü--product-ve-channel)
+**Açık kabul.** Shopify gönderilmeyen bazı toplama ölçülerini `0` gösterdi. Karma satırlarda bu davranış CPC, Sales After Spend ve ROAS toplamlarının yorumunu etkiliyor. Eksik ve doğrulanmış sıfırın görünümü açık. Comparison’da Sales After Spend düşüş sırası, Channel altındaki ürünler ve diğer dönem senaryoları ayrı doğrulanacak. Geçmiş gün kayıtlarının güncellenmesi ve gerçek Meta, Google Ads ve Klaviyo kabulü açık. [#465](https://github.com/fyilanli-oss/ads-table-embedded/pull/465) · [Comparison kabul senaryosu](EXECUTION_PLAN.md#comparison-kabulü--product-ve-channel)
 
 #### 13 Aralık 2026 · Yeni Shopify raporlarının kabul kontrolleri
 
@@ -223,7 +234,7 @@ Aşağıdaki kontroller **bekliyor**. Aynı AdsTable Development mağazasında e
 
 | Madde | Prova ve kabul ölçütü |
 | --- | --- |
-| **2. Geçmiş gün düzeltmesi** | [Önceki Development provasında](#adstable-developmentta-rapor-doğrulaması) Product ve Channel raporlarında aynı güne gönderilen −₺20 farkıyla ₺100 → ₺80 ve 1 adet doğrulandı. Yeni Conversions olaylarında aynı deneyi USD ile yap. İlk 100 USD raporda görünür olduktan sonra özgün güne −20 USD farkını gönder. Aynı gün ve aynı satırda 80 USD ve 1 adet görünsün. Bugünün verisi değişmesin. Tekrar işleme toplamı değiştirmesin. Ayrı senaryoda kampanya etiketi değiştiğinde tutar yeni etikete taşınsın ve toplam yalnız bir kez sayılsın. Eski etiketin sıfırla listelenip listelenmediğini kaydet. **Güncellemeleri etkinleştir** düğmesi görünüyorsa etkisini ayrı gözlemle. |
+| **2. [Geçmiş Gün Kayıtlarının Güncellenmesi](#geçmiş-gün-kayıtlarının-güncellenmesi)** | [Önceki Development provasında](#adstable-developmentta-rapor-doğrulaması) Product ve Channel raporlarında aynı güne gönderilen −₺20 farkıyla ₺100 → ₺80 ve 1 adet doğrulandı. Yeni Conversions olaylarında aynı deneyi USD ile yap. İlk 100 USD raporda görünür olduktan sonra özgün güne −20 USD farkını gönder. Aynı gün ve aynı satırda 80 USD ve 1 adet görünsün. Bugünün verisi değişmesin. Tekrar işleme toplamı değiştirmesin. Ayrı senaryoda kampanya etiketi değiştiğinde tutar yeni etikete taşınsın ve toplam yalnız bir kez sayılsın. Eski etiketin sıfırla listelenip listelenmediğini kaydet. **Güncellemeleri etkinleştir** düğmesi görünüyorsa etkisini ayrı gözlemle. |
 | **3. Rapor kategorisi** | Shopify **Analizler → Raporlar** listesinde daha önce **Satışlar** olarak görülen kaydedilmiş Contribution raporunu aç. Yeni Intent raporlarını kaydedip aynı listede kategorilerini karşılaştır. **Satışlar** veya **Yok** sonucunu ve hangi açma veya kaydetme akışında çıktığını kaydet. Olayın `category` alanı ayrı kaydedilir. |
 | **4. Rapor adı** | AdsTable **Reports** sekmesinden iki Intent raporunu aç. Shopify **Kaydet** penceresindeki hazır adı, kullanıcı herhangi bir ad girmeden kontrol et. Beklenen adlar **Product level intent** ve **Channel level intent**. Raporları kaydettikten sonra aynı adlarla **Raporlar** listesinde bul ve yeniden aç. **Yeni keşif** değeri kalıyorsa sonucu kaydet. [Önceki adla kayıt kanıtı](https://github.com/fyilanli-oss/ads-table-embedded/commit/92c682b9d20ed39185cb332d100049c5151f7f7a) · [Mevcut açılış akışı #491](https://github.com/fyilanli-oss/ads-table-embedded/pull/491) |
 | **5. Boyut önekleri** | Yeni olaylarda **SKU**, **Product**, **Platform**, **Campaign** ve **Channel** etiketlerini kullan. Sorguda boyut takma adı kullanma. Product sırası **SKU → Product → Platform → Campaign → Channel**. Channel sırası **Platform → Campaign → Channel → SKU → Product**. Her iki raporda başlıkları ilk açılışta ve kaydedip listeden yeniden açınca kontrol et. Başlıklarda olay adı görünmemeli. |

@@ -1,3 +1,4 @@
+import {labelConversions} from "./conversion-labels.server.js";
 import {readKlaviyoSaleShopifyProduct} from "../database/klaviyo-click-product-binding.server.js";
 import {klaviyoSendDayClickWeights} from "./klaviyo-conversion-clicks.server.js";
 import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
@@ -307,7 +308,7 @@ function projectKlaviyo(facts) {
     productRows.push(unknown);
     channels.push({...unknown});
   }
-  return {product: productRows, channel: channels};
+  return labelConversions("klaviyo", facts, {product: productRows, channel: channels});
 }
 
 export function projectOtherConversionFacts(provider, facts) {

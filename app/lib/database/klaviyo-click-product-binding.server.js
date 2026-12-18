@@ -13,13 +13,14 @@ export async function bindKlaviyoClickShopifyProducts(source, datasetRows, input
     || !Number.isSafeInteger(input.maxPages) || input.maxPages < 1) fail("SCOPE_INVALID");
   if (!input.grantedScopes.includes("read_products")) return;
 
-  const records = datasetRows.filter(({table, row}) => table === "pd_facts"
+  const batches = datasetRows.filter(({table, row}) => table === "pd_facts"
     && row.extension_schema_version === KLAVIYO_CLICK_EXTENSION && row.source_completeness === "complete"
-    && row.metric_extensions.coverage === "complete").flatMap(({row}) => row.metric_extensions.rows);
+    && row.metric_extensions.coverage === "complete");
+  const records = batches.flatMap(({row}) => row.metric_extensions.rows);
   const desired = new Set(records.map(record => record.destinationDigest).filter(Boolean));
   if (!records.length) return;
 
-  const matches = new Map(), previousCursors = new Set();
+  const matches = new Map(), titles = new Map(), previousCursors = new Set();
   const admin = input.admin.graphql.bind(input.admin);
   let after = null;
   let complete = desired.size === 0;
@@ -43,6 +44,11 @@ export async function bindKlaviyoClickShopifyProducts(source, datasetRows, input
       if (!address || !desired.has(address.digest)) continue;
       const previous = matches.get(address.digest);
       const productId = product.legacyResourceId;
+      const title = product.title;
+      if (typeof title === "string" && title.trim() && Buffer.byteLength(title, "utf8") <= 128
+        && !/[\u0000-\u001f]/u.test(title)) {
+        titles.set(productId, titles.has(productId) && titles.get(productId) !== title ? null : title);
+      }
       matches.set(address.digest, previous === undefined || previous === productId ? productId : null);
     }
 
@@ -55,7 +61,16 @@ export async function bindKlaviyoClickShopifyProducts(source, datasetRows, input
   }
   // An incomplete catalog cannot prove an unmatched or ambiguous destination.
   if (!complete) return;
-  for (const record of records) record.productId = matches.get(record.destinationDigest) ?? null;
+  for (const {row} of batches) {
+    // The 16 KiB metric extension retains its existing schema and batch size.
+    const labels = {};
+    for (const record of row.metric_extensions.rows) {
+      record.productId = matches.get(record.destinationDigest) ?? null;
+      const title = titles.get(record.productId);
+      if (title) labels[record.productId] = title;
+    }
+    if (Object.keys(labels).length) row.provenance.klaviyo_product_titles = labels;
+  }
 }
 
 // The Shopify-integrated Ordered Product source supplies the native product ID.

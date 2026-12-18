@@ -1302,7 +1302,7 @@
       "app/lib/database/dataset-source-binding.server.js": "a076dcae401469317f4159f6b2a7f0258d9c2c07c5ea2bdd7e1b1439f6bfd5e4",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "dd559c2bb396236e7cf53a7651cb5c8bb50c9c138f3e5ec5f1c4cc5f997dad4c",
+      "app/lib/database/dataset-storage.server.js": "e134cfaebd5ec10191499b0c3071bf8f74b5f99903d26933bdd83253f01f058d",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
@@ -1311,7 +1311,7 @@
       "app/lib/database/google-report-product-registration.server.js": "001f2f1983e7b640bae5c6292af3f751994e6828b7e33ffbd070dfc57306197f",
       "app/lib/database/google-source-postgres.server.js": "7b605bc40ce83de778df8c07eac6ff056f00de9645c2b701c6bfd5f171bb6f72",
       "app/lib/database/identity-authority-repository.server.js": "a4d157e77dde93c26e2fb28c915f1c5a92fc3ebf11ccc59ca649dca2df032f0c",
-      "app/lib/database/klaviyo-click-product-binding.server.js": "3bedcac89e4c5f5d81b0b83d8e3871a87f93b33e60e00e8d47689915a552e4f5",
+      "app/lib/database/klaviyo-click-product-binding.server.js": "42d6bc970a8eacd2502148a7c78fc0f506967908aa848fd7782bb1cc75e28317",
       "app/lib/database/klaviyo-dataset-source-store.server.js": "05f2c72c37822ddcf8b91223f43b5e5e875b7b45985cb3a694a1ee5c0516b83c",
       "app/lib/database/klaviyo-raw-coordinator-postgres.server.js": "e16cbf3c5d0570706d60577f5d1c39683b4e83a7229b5bff5d7af925f8362344",
       "app/lib/database/klaviyo-setup-repository.server.js": "91886512d89d098ff42030805f81b38c4875e37ddc2786940b699df3703da546",
@@ -1550,7 +1550,7 @@
       "app/lib/shopify/installation-authority.server.js": "94c8f6833202110a51becb2793dae684bbacd61a7b883f64070b428edc6fe1c5",
       "app/lib/shopify/installed-app-return.server.d.ts": "ff91900f1eeb89c7e395079b5ee93f2a77abf6498c8be3fa9f58be07870c1759",
       "app/lib/shopify/installed-app-return.server.js": "b90aef537b1ed3deedb315c7150d0c34ed0be25e95f93909f5cb46ca7c83376b",
-      "app/lib/shopify/klaviyo-click-product-verification.server.js": "57f8dfdcc1bca55507d66bbdbb5dbd1e1df33cfae42ea87a66bc188a820d0173",
+      "app/lib/shopify/klaviyo-click-product-verification.server.js": "8671d0dc9fc78e6b1aa9aa147f9f5576e4caac329309ad07113eb5903d594440",
       "app/lib/shopify/order-collection.server.js": "14e48839754605d7e372286dbfdef83476b4162384311cb6c72d219153a3b183",
       "app/lib/shopify/order-prewrite.server.js": "6b120d5cfd5d9bc1eb19ab745b7f7896e4a81e2c63db93f639a44950b435e84b",
       "app/lib/shopify/order-read-protocol.server.js": "60731d5731a5bb683f202558d7806e32c04e67fa4facede1631664a4e269e0c6",
@@ -1765,6 +1765,7 @@
       "supabase/migrations/20261218100000_eo07a_klaviyo_mobile_clicks.sql": "d71e3eb5a08e9c241064b0901d60c8bc3bf2de88f091248609812870004c24c9",
       "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql": "60dd40060736102ec88106436bba3e9faff279aa6062304d3550a389eb53be1b",
       "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql": "59ad513915e95887f624f8d6f9b084c20dcf67ed4c305182c28d64c0dce2a8de",
+      "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql": "633bd0f7a53c149caa6ae3f4c9bb5c226dc1c0dd3f96b6de002c3f1ffc7021eb",
       "tests/a6-docs-01-turkish-standardization.test.js": "d42604f2600cf7390db18840415bd650c905aa07d004e6ab723b7a30796545e0",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "82e5c397b0aebdcd1585b24d4bfd8e6bad8e36ec6f608b884ab427f0e94570d8",
@@ -7896,10 +7897,12 @@
         "app/lib/providers/klaviyo-product-identity.server.js",
         "app/lib/providers/stored-klaviyo-dataset.server.js",
         "app/lib/refresh/klaviyo-raw-collection.server.js",
+        "app/lib/shopify/klaviyo-click-product-verification.server.js",
         "app/lib/shopify/product-identity-verification.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql",
-        "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql"
+        "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql",
+        "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql"
       ],
       "tests": [
         "tests/dataset-reconciliation.test.js",
@@ -7945,6 +7948,16 @@
           "scope": "Klaviyo Conversions 1.1–1.3. Reuse verified Campaign open message and existing intentSendDate from collection through Dataset. Local migration for open date validation and scoped read. Exclude store-only events, preserve action day for Intent and reconcile sales against message send day. No additional HTTP calls, OAuth, permission changes, shared DB, deployment, external delivery or merge.",
           "verification": [
             "tests/eo-07a-klaviyo-daily-refresh.test.js: normal Campaign/Flow email, SMS and WhatsApp, open and direct orders, separate organic store order and Monday sends with Thursday purchases."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Faz 2.3 ile devam edelim. Yerel gelistirme ve testleri onayliyorum."
+          },
+          "scope": "Conversions 2.3 Klaviyo: carry verified Shopify catalog title on complete link click bindings. Include names in local Product and Channel drafts. Scope includes local SQL, guards and normal tests. No new scopes, real API calls, shared DB, deployment or merge.",
+          "verification": [
+            "tests/eo-07a-klaviyo-daily-refresh.test.js: Campaign/Flow email, SMS and WhatsApp, both levels."
           ]
         }
       ]

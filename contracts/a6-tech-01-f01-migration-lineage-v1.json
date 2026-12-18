@@ -1478,6 +1478,17 @@
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false,
       "depends_on": "20261218130000_eo07a_klaviyo_sale_product_proof"
+    },
+    {
+      "version": "20261218180000",
+      "name": "eo07a_klaviyo_click_titles",
+      "file": "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "b564f29048668262de6344d8b7c8a6dd5f91aec69d073c032cc7759fe48d1105",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261218150000_eo07a_klaviyo_conversion_attribution"
     }
   ],
   "scoped_live_apply_approvals": [

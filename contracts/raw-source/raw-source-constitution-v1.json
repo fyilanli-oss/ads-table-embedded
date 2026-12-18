@@ -1190,7 +1190,7 @@
       "tests/eo-07a-dataset-write-queue.test.js": "9b2254b7c8376edd239703917d215f89b306223ff1fb2c9d39735b5e987ee3d4",
       "tests/eo-07a-google-daily-refresh.test.js": "c3c10a1d5f09b958e1c149dbb1a96a69addf6ed343b940d8e0251d12e75102a0",
       "tests/eo-07a-klaviyo-click-send-day.test.js": "f688043d279d13dc524f50e6ca350e40a14cb67836f7e9f84faff8f6debde576",
-      "tests/eo-07a-klaviyo-daily-refresh.test.js": "5dbdc3c6cae05a26591ac999f883bbf6283bced6a46dac1502f0c5cf28d120a3",
+      "tests/eo-07a-klaviyo-daily-refresh.test.js": "261f54bd24b33b98b422a2a8f76aff1a58dbd2947fcde83c61e7291313066a28",
       "tests/eo-07a-klaviyo-product-purchases.test.js": "1f989f255d91c39a4ba5d64c7e02b95c2165069fcea45202ba9c1099aef804c2",
       "tests/eo-07a-klaviyo-send-day-conversions.test.js": "8cd96a45bf421d368de664e2ec6394734f30ea30b6046a9d942bbd8ca7fbd059",
       "tests/eo-07a-meta-product-intent.test.js": "1dadeec3b36b7c6a0d08578e685a61ada02ec5e3c3bbeff6436819a70820d286",
@@ -6855,6 +6855,16 @@
           "scope": "4.4 normal Product Sales After Spend. Local tests only. No raw capture, OAuth, schema, live calls, deployment or merge.",
           "verification": [
             "Google tests/google-conversion-parent.test.js checks Product draft, total and chart in Shopping, PMax and Search. Klaviyo tests/eo-07a-klaviyo-daily-refresh.test.js checks ten Campaign and Flow rows, daily total and chart with simulated local delivery."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Faz 4.5 ile devam edelim onayliyorum."
+          },
+          "scope": "4.5 normal Channel Sales After Spend. Local tests only. No raw capture, OAuth, schema, live calls, deployment or merge.",
+          "verification": [
+            "Google tests/google-conversion-parent.test.js checks Channel draft, total and chart in Shopping, PMax and Search. Klaviyo tests/eo-07a-klaviyo-daily-refresh.test.js checks six Channel totals against ten Campaign and Flow rows, daily total and chart with simulated local delivery."
           ]
         }
       ]

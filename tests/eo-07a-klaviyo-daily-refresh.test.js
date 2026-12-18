@@ -647,6 +647,24 @@ test("Klaviyo Campaign and Flow A/B messages allocate clicks and spend once at b
     .map(e => amounts(e.attributes)).sort(),expectedProductNet);
   assert.deepEqual(summary.totals.product.map(r => [r.sales,r.spend,r.salesAfterSpend]),[["205","142","63"]]);
   assert.deepEqual(summary.charts.product.points.map(p => p.salesAfterSpend),["63"]);
+  const channelEvents = f.sent.filter(e => e.event_handle === "adstable-1.channel_conversions_usd");
+  assert.deepEqual(draft.channel.map(e => amounts(e.attributes)).sort(),expectedProductNet);
+  assert.deepEqual(channelEvents.map(e => amounts(e.attributes)).sort(),expectedProductNet);
+  assert.equal(summary.channel.length,6);
+  for (const [label,sales,cost,net] of [
+    ["Launch",75,60,15],["Welcome",50,40,10],
+    ["Launch sms",20,12,8],["Welcome sms",20,12,8],
+    ["Launch whatsapp",20,9,11],["Welcome whatsapp",20,9,11],
+  ]) {
+    const group = summary.channel.find(r => r.products.some(p => p.conversionChannelName === label));
+    assert.deepEqual([group.sales,group.spend,group.salesAfterSpend],[String(sales),String(cost),String(net)],label);
+    const children = channelEvents.map(e => e.attributes).filter(a => a.channel === label);
+    const sums = ["sales_amount","spend_amount","sales_after_spend_amount"]
+      .map(field => children.reduce((sum,a) => sum + a[field],0));
+    assert.deepEqual(sums,[sales*100,cost*100,net*100],label);
+  }
+  assert.deepEqual(summary.totals.channel.map(r => [r.sales,r.spend,r.salesAfterSpend]),[["205","142","63"]]);
+  assert.deepEqual(summary.charts.channel.points.map(p => p.salesAfterSpend),["63"]);
   for (const grain of ["product","channel"]) {
     const rows = grain === "product" ? summary.product : summary.channel.flatMap(group => group.products);
     const sold = rows.filter(row => row.quantityOrdered != null);

@@ -212,6 +212,21 @@
     },
     "implementation_authorized": false,
     "live_operations_authorized": false,
+    "klaviyo_development_capture": {
+      "status": "pending_development_run",
+      "max_requests": 20,
+      "budget_origin": "AdsTable Development capture plan",
+      "before_run": [
+        "prepare a fresh plan for the approved Development store and test day",
+        "read back and verify the store, day, expiry and maxRequests of 20"
+      ],
+      "expired_plan_reuse": false,
+      "local_normal_probe": {
+        "provider_requests": 16,
+        "mode": "Campaign and Flow Product and Channel Intent without Viewed Product fetch"
+      },
+      "development_execution_requires_separate_approval": true
+    },
     "document": "docs/EXECUTION_PLAN.md#bağımsız-refresh-ve-shopify-gönderim-hattı"
   },
   "eo06e_shopify_clean_initial_delivery_2026_12_02": {
@@ -5440,5 +5455,81 @@
     },
     "prepared": true,
     "native_acceptance": false
+  },
+  "eo07a_provider_proof_coverage_2026_12_16": {
+    "package": "A6-EO-07-A",
+    "decision_date": "2026-12-16",
+    "status": "binding",
+    "applies_to": "Every provider-related test or proof, including focused component and unit tests. Each is tracked against the full applicable provider matrix.",
+    "providers": [
+      "meta",
+      "google_ads",
+      "klaviyo"
+    ],
+    "coverage_axes": [
+      "all provider campaign types",
+      "all campaign subtypes including applicable catalog and non-catalog cases",
+      "all report types in test scope, default Conversions",
+      "Product and Channel",
+      "all dimensions and metrics of each scoped report"
+    ],
+    "report_types": [
+      "Intent",
+      "Conversions",
+      "Contributions",
+      "Comparison"
+    ],
+    "stages": [
+      "provider response",
+      "raw source record",
+      "Dataset write and readback",
+      "Shopify submission payload and outcome",
+      "Shopify Analytics report screen including rows, subtotals and totals"
+    ],
+    "evidence": "Record expected and observed values or absence. Distinguish intentional and verified absence, real zero, missing data and untested scope. Local or synthetic evidence covers only the observed stages. Screen acceptance requires actual Shopify Analytics evidence.",
+    "order": "Run ordinary valid data first. Use contradictory scenarios on explicit owner request.",
+    "immediate_notification": {
+      "recipient": "Fırat",
+      "when": "upon detection of any unexpected omission or discrepancy at any stage",
+      "fields": [
+        "provider",
+        "campaign type and subtype",
+        "report",
+        "level",
+        "field",
+        "first affected stage",
+        "expected value",
+        "observed value"
+      ],
+      "repeat_before": [
+        "closure",
+        "merge approval"
+      ]
+    },
+    "authorization": "Existing live provider, shared database, Shopify submission, release and merge gates apply. Report unverified stages as open.",
+    "references": [
+      "AGENTS.md",
+      "docs/EXECUTION_PLAN.md#sağlayıcı-provaları-ve-test-kapsamı"
+    ],
+    "normal_workflow_integrity": {
+      "observed_behavior_is_the_basis": true,
+      "inputs_must_match": [
+        "natural ecommerce advertising workflows",
+        "verified provider data behavior"
+      ],
+      "prohibited": [
+        "claim unexecuted behavior",
+        "alter inputs, outputs or runtime flow to make a test pass",
+        "reuse manipulated data as a test or proof"
+      ],
+      "normal_inputs_exclude": [
+        "ambiguous",
+        "contradictory",
+        "meaningless",
+        "contrary to natural ecommerce advertising or verified provider data behavior"
+      ],
+      "exceptional_scenario": "Run an explicitly requested ambiguous or contradictory scenario separately from normal proof and only within Fırat's request. Integrity and notification still apply.",
+      "formula_blocked": "Stop the affected proof immediately and notify Fırat with the formula, field, first affected stage, and expected and observed values. Do not invent or alter data to continue."
+    }
   }
 }

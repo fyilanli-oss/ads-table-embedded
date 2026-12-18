@@ -70,6 +70,21 @@ canlı işlem, merge ve yayın onay sınırları geçerlidir.
 
 - 31 Ekim güncel owner onaylı dar kod/test kapsamı: yukarıdaki hesap elemesi yalnız CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION koduyla genişletilir. Gerçek REST search HTTP403/PERMISSION_DENIED ve tamamı aynı izinli authorizationError olan dolu kayıtlar gerekir; karışık/eksik yanıtlar ve diğer strict hatalar durur. Tek hesap reddi diğer okunabilen hesapları engellemez; bütün hesaplar reddedilirse başarı yoktur. Canlı çağrı/config/merge/yayın yetkisi yoktur. Kayıt: contracts/eo-05-permission-explanation-design-v1.json#Google_mixed_account_access_isolation_2026_10_31.
 
+## Sağlayıcı prova ve test kapsamı (16 Aralık 2026)
+
+Meta, Google Ads ve Klaviyo ile ilgili en küçük test dahil her prova ve test, ilgili sağlayıcının tam kapsam tablosuna bağlanır. Testin küçük olması kapsamı daraltmaz. Önce normal akış kullanılır. Çelişkili senaryo için Fırat’ın açık isteği gerekir.
+
+- Sağlayıcının tüm kampanya tiplerini ve her tipin tüm alt kırılımlarını kapsa. Örneğin Google Ads için PMax, Shopping ve Search ile her birine uygulanabilen kataloglu ve katalogsuz durumlar. Klaviyo için Campaign ve Flow. Uygulanmayan kombinasyonun nedenini yaz ve beklenen satır yokluğu varsa doğrula.
+- Testin konusu olan tüm rapor tiplerini, Product ve Channel seviyelerini ve her rapordaki bütün sütunları kapsa. Rapor belirtilmemişse Conversions ve onun tüm alanları varsayılandır. Her hücre için beklenen ve gözlenen değeri veya beklenen yokluğu kaydet. Satır, ara toplam ve dip toplamı karşılaştır. Gerçek sıfırı eksik değerden ayır.
+- Sağlayıcı yanıtı ve ham kayıt → Dataset yazımı ve geri okuma → Shopify gönderim yükü ve gönderim sonucu → Shopify Analizler rapor ekranı dahil her adımı ayrı doğrula. Birim testi, sentetik yanıt, yerel gönderim ve CI yalnız gözlemlenen adımı kanıtlar. Kapsam tablosunda denenmeyen satır veya görülemeyen ekran açık kalır. Canlı sağlayıcı, ortak veritabanı, Shopify gönderimi, yayın ve merge için mevcut izin kapıları geçerlidir.
+- Beklenen bir veri herhangi bir adımda eksik veya hatalıysa Fırat’a **tespit edildiği anda** bildir. Sağlayıcıyı, kampanya ve alt kırılımı, raporu, seviyeyi, alanı, farkın ilk görüldüğü adımı ve beklenen/görülen değeri belirt. Kapsam dışı kalan ya da doğrulanamayan her adımı sonuçta, kapanıştan ve merge onayı istemeden önce açıkça göster.
+
+- Testte mevcut kodun gerçek davranışı esas alınır. Prova verisi sağlayıcının doğrulanmış veri davranışına ve e-ticaret reklamcılığının doğal akışına uygun olur. Kodun yürütmediği bir adımı geçmiş saymak, sonucu geçirmek için girdiyi, çıktıyı veya çalışan akışı değiştirmek ve manipüle edilmiş veriden yeni test ya da kanıt üretmek yasaktır.
+- Normal akış provasında belirsiz, çelişkili, anlamsız veya sağlayıcının veri davranışına aykırı veri kullanılmaz. Fırat belirsiz veya çelişkili bir senaryoyu açıkça isterse, yalnız istenen senaryo normal akış provasından ayrı çalıştırılır. Manipülasyon yasağı ve bildirim yükümlülüğü bu senaryoda da geçerlidir.
+- Nizami akışta geçerli veri bir rapor formülünü uygulamaya elvermiyorsa etkilenen prova derhal durdurulur ve Fırat’a tespit anında bildirilir. Formül, etkilenen alan, ilk aşama ve beklenen ile gözlenen değer kaydedilir. Testi sürdürmek için varsayımsal değer eklenmez veya veri değiştirilmez.
+
+[Execution Plan](docs/EXECUTION_PLAN.md#sağlayıcı-provaları-ve-test-kapsamı) ve [makine sözleşmesi](contracts/a6-eo-implementation-master-v1.json#eo07a_provider_proof_coverage_2026_12_16) bu kuralın bağlayıcı kaydıdır.
+
 ## Governing authority
 
 - `docs/EXECUTION_PLAN.md` ve `contracts/a6-eo-implementation-master-v1.json` bağlayıcıdır.

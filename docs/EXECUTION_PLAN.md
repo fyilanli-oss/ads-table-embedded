@@ -41,6 +41,22 @@ Bu kayıt tasarım ve kabul planıdır. Uygulama ve canlı doğrulama ayrı onay
 
 [Development provası](EO_06_V1_REPORT_READ_CONTRACT.md#development-kabulü) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo06e_shopify_acceptance_followups_2026_12_02)
 
+### Sağlayıcı provaları ve test kapsamı
+
+16 Aralık 2026 ürün sahibi kararı. En küçük provider testi dahil tüm kapsamı sağlayıcı bazında yaz. Her sağlayıcı için tüm kampanya tiplerini ve alt kırılımlarını, kapsamdaki rapor tiplerini, Product ve Channel seviyelerini ve tüm alanları göster. Rapora özgü olmayan testlerde Conversions kullanılır. Conversions örneğinde Product, Platform, Campaign, Channel ve geçerli diğer boyutlar ile Click, Spend, CPC, Quantity Ordered, Purchase, Sales, Sales After Spend ve ROAS rapor tanımındaki seviyelerinde kontrol edilir. Intent, Contributions ve Comparison testlerinde ilgili mevcut raporun tüm sütunları kullanılır.
+
+Normal akış ilk provadır. Katalogsuz Search gibi Product satırının beklenmediği durumlarda satırın oluşmadığını gözle ve Channel metriklerini doğrula. Rapor kurallarınca geçerli bir alan yokluğunu, sağlayıcıdan beklenen bir değerin eksikliğini ve kontrolü yapılmamış adımı ayrı kaydet. Çelişkili örnekler Fırat istediğinde çalıştırılır.
+
+Her kombinasyonda aynı veriyi sağlayıcı yanıtından ve ham kayıttan Dataset yazımı ve geri okumaya, oradan Shopify gönderim yükü ve gönderim sonucuna, en son Shopify Analizler ekranındaki satır ve toplamlara kadar takip et. Bir test yalnız bir adımı doğrudan çalıştırıyorsa kalan adımların doğrulama durumu kapsam tablosunda görünür. Yerel ve sentetik kanıt ile gerçek sağlayıcı ve Shopify ekran kabulünü ayrı kaydet. İzin gerektiren bir adım henüz çalıştırılamıyorsa açık bırak.
+
+En küçük veri eksikliğinde veya hatasında Fırat’ı tespit anında bilgilendir. Sağlayıcı, kampanya tipi ve alt kırılım, rapor, seviye, alan, ilk hatalı adım ve beklenen/gözlenen değer birlikte bildirilir. Rapor ekranı dahil hangi adımların geçtiği ve hangilerinin açık kaldığı, kapanış ve merge onayı öncesinde gösterilir. [Çalışma kuralları](../AGENTS.md#sağlayıcı-prova-ve-test-kapsamı-16-aralık-2026) · [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo07a_provider_proof_coverage_2026_12_16)
+
+Testte mevcut kodun gerçek davranışı esas alınır. Prova verisi sağlayıcının doğrulanmış veri davranışına ve e-ticaret reklamcılığının doğal akışına uygun olur. Kodun yürütmediği bir adımı geçmiş saymak, sonucu geçirmek için girdiyi, çıktıyı veya çalışan akışı değiştirmek ve manipüle edilmiş veriden yeni test ya da kanıt üretmek yasaktır.
+
+Normal akış provasında belirsiz, çelişkili, anlamsız veya sağlayıcının veri davranışına aykırı veri kullanılmaz. Fırat belirsiz veya çelişkili bir senaryoyu açıkça isterse, yalnız istenen senaryo normal akış provasından ayrı çalıştırılır. Manipülasyon yasağı ve bildirim yükümlülüğü bu senaryoda da geçerlidir.
+
+Nizami akışta geçerli veri bir rapor formülünü uygulamaya elvermiyorsa etkilenen prova derhal durdurulur ve Fırat’a tespit anında bildirilir. Formül, etkilenen alan, ilk aşama ve beklenen ile gözlenen değer kaydedilir. Testi sürdürmek için varsayımsal değer eklenmez veya veri değiştirilmez.
+
 ### Bağımsız refresh ve Shopify gönderim hattı
 
 EO-07-A açık geliştirme işi. Önce paket içindeki açık konular birlikte gözden geçirilir. Geliştirme kapsamı ayrı onaylanır.
@@ -48,6 +64,8 @@ EO-07-A açık geliştirme işi. Önce paket içindeki açık konular birlikte g
 1. Meta, Google Ads ve Klaviyo veriyi bağımsız toplar. Aynı Shopify mağazasında doğrulanmış varyant → ana Product ID eşlemesi yeniden kullanılabilir. Sağlayıcının ham kimliği, eşleme kanıtı ve raporda kullanılan ana Product ID ayrı saklanır.
 2. `ready_for_dataset` aşamasına gelen işler Dataset yazımı, geri okuma ve iş kapanışı için sıraya alınır. İşin mevcut süre sınırı korunur. Sırada süresi dolan iş yazıma başlamaz ve süre aşımı görünür. Aynı işin tekrar yazılması engellenir.
 3. Shopify gönderimi ayrı bir iş olarak doğrulanmış Dataset sürümünü okur. Ortak günlük rapor, mağazanın o gün için gerekli bağlı sağlayıcıları hazır olduğunda gönderilir. Shopify gönderim hatası sağlayıcı verisinin yeniden çekilmesini gerektirmez. Gönderim sonucu belirsizse mevcut makbuz ve tekrar kontrolü kullanılır.
+
+- [ ] **Klaviyo Development çekimi.** Onaylı test günü ve Development mağazası için yeni, geçerli planı `limits.maxRequests: 20` ile hazırla. İşi başlatmadan önce kaydedilen değeri, mağaza hedefini, test gününü ve planın geçerliliğini salt okunur doğrula. Süresi dolmuş önceki planı yeniden kullanma. Campaign ve Flow normal akışında Product ve Channel Intent sayaçlarını kontrol et. Yerel provada Viewed Product okuması kaldırıldıktan sonra 16 istek kullanıldı. Development denemesi açık ve kendi çalıştırma onayına tabi.
 
 **Yerel prova kanıtı.** İzole PostgreSQL 17’de Meta ve Google biner sentetik satır yazdı. Eşzamanlı yazımda ortak kilit beklemesi görüldü. Bir koşuda Google Dataset’i doğrulandı fakat 120 saniye sınırında işi kapanmadı. Kontrollü sırada iki 120 saniye koşusu 95,5 ve 83,8 saniyede, iki 90 saniye koşusu 81,5 ve 82,0 saniyede kapandı. Sırada süresi dolan işin sıfır Dataset çağrısı ve sıfır yazılmış satırı olduğu doğrulandı. Bu ölçümler Dataset aşamasına ait. Tam refresh, Klaviyo ile birlikte eşzamanlı yük ve Supabase kapasite kabulü açık. [Makine kaydı](../contracts/a6-eo-implementation-master-v1.json#eo07a_independent_refresh_and_shopify_delivery_plan)
 

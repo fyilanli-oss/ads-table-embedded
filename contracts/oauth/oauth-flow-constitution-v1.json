@@ -1281,7 +1281,7 @@
       ".github/workflows/database-integrity.yml": "7b41c78eef7940aef01da4ff9ff858b1b046b1bbd647a7a98e76c203d7a8a2d5",
       ".github/workflows/repository-governance.yml": "d0c6feecc08f145588c72fac541040ca2e14949af7785961e5df27c01628b852",
       ".github/workflows/shopify-app-deploy.yml": "ef078addb630fdb624189c0f12625524a7e3dcaf708f2059f95e7a2884cf5d24",
-      "AGENTS.md": "70d673a7d27bb947102138022d9c0c2cd399cd72ee4471f9be55028d83a6e1f2",
+      "AGENTS.md": "c519f90f975cddda0a5d7e6bd2aa4dc8d8b55eb907adab7d158edc248230aaaa",
       "app/components/adstable-navigation.tsx": "70796a909052a149c8e3818c3ef535b04c0221dd0fd796e8548caca19b36e5e1",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
@@ -1613,12 +1613,12 @@
       "app/routes/settings.provider-live-evidence.ts": "89fbcb7087fc480fefba708bbc730146f1ba41af48d98f1b0a10fe1427120495",
       "app/routes/webhooks.shopify.tsx": "eac0ea30fcca28d6bba3c11105a5c4fda7778d1398c23f21fcb02f717d8bd056",
       "app/shopify.server.ts": "cc5959867dd5c413b222d51c4aad7d9a39c7c3d15e590aada86a1ddfefdc6fad",
-      "contracts/a6-eo-implementation-master-v1.json": "5ba330c89429960ea0d0c3c16b60cd52c31085623fa95da4f29d7c4a969d3e66",
+      "contracts/a6-eo-implementation-master-v1.json": "ae97c7d2c4ee3043cf6d44e63680d8b0438d9037eda3a7ba81b7feb12fe703ee",
       "contracts/eo-05-oauth-setup-permission-policy-v1.json": "c1914f91011464d3b16b4b0a7710e49878ce6dbb57427e3d0f7c68d9ec4ec681",
       "contracts/eo-05-permission-explanation-design-v1.json": "ad4753b9ad4a6becd14764b7b33fb917f0cc491ad774cc1f1fe9053c5f189f35",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "docs/EO_05_STEP07_SETTINGS_CORRECTIONS_BRIEF.md": "c602fd4d7760e8f32c109e1f0456907c739c12906d71becf88476cad2007d6a1",
-      "docs/EXECUTION_PLAN.md": "2e42bbb562eb286de5149534bf07a08b62343f6fe572d0dc59890da11ec2244d",
+      "docs/EXECUTION_PLAN.md": "7ef0d3aea2a45149df0509ceb46bfe28991a790bfb7c293d2a92e66a5a2af7a9",
       "docs/OAUTH_FLOW_CONSTITUTION.md": "74d7a8f327a9558712c3ac8bb54a6633fff7a7e2045405d236d35f265d124b28",
       "docs/templates/SHOPIFY_EMBEDDED_UI_TASK_TEMPLATE.md": "49e253b08959faa9f0b2bf208ed5eb6d3c078a0ddf9097e667a9bf1483dc7350",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
@@ -7868,6 +7868,54 @@
           "verification": [
             "Mixed email/SMS/WhatsApp normal refresh: 18 API requests, completed Dataset and local Conversions delivery, separate Product and Channel Intent projections, verified mobile send-day evidence; 69 tests passed and one existing opt-in test skipped. Intent automated delivery is outside this PR."
           ]
+        }
+      ]
+    },
+    {
+      "id": "eo07a-provider-proof-coverage-2026-12-16",
+      "date": "2026-12-16",
+      "owner_approval": {
+        "explicit": true,
+        "source": "On 16 December 2026 Fırat explicitly requested the complete provider test and proof coverage, Shopify Analytics screen verification, and immediate disclosure rules be recorded in AGENTS.md and applicable governing documents."
+      },
+      "rationale": "Record the owner-approved scope and disclosure rule in the governing documents. Preserve all existing OAuth, raw source, live operations and release boundaries.",
+      "scope": {
+        "runtime_code": false,
+        "live_provider": false,
+        "live_database": false,
+        "config": false,
+        "deploy": false,
+        "merge": false
+      },
+      "tests": [
+        "Verify both constitution guards and the repository documentation tests for a documentation-only change."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "AGENTS.md",
+        "contracts/a6-eo-implementation-master-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "docs/EXECUTION_PLAN.md"
+      ],
+      "owner_scope_amendments": [
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-16 Fırat istedi: AGENTS.md ve anayasadaki mevcut sağlayıcı testi maddesine nizami akış, gözlemlenen kod davranışı, manipülasyon yasağı ve formül engelinde derhal durup bildirme kurallarını ekle."
+          },
+          "scope": "Governing documentation and guard revision record only."
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-17 Fırat: bubu işleyelim mi plana — yeni Klaviyo Development çekiminde maxRequests 20 olsun ve başlamadan doğrulansın."
+          },
+          "scope": "Document fresh Development plan preparation and requested request bound. Documentation only."
         }
       ]
     }

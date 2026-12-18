@@ -570,12 +570,13 @@
       "app/lib/providers/google-pmax-source-links.server.js": "4ea497071d5c49f23c56acf0cba85af39c8c58b457449717e2f16976af629773",
       "app/lib/providers/google-product-identity-reader.server.js": "ada44bab4f0b2b9b3a2938927fe2c850cea2a0bfd6e3b228b11d53198e60f534",
       "app/lib/providers/google-product-identity-resolution.server.js": "e3ec98f132a4379c2abca55e930d46c9e58989254a2ac2269356205059224ec3",
+      "app/lib/providers/google-product-language.server.js": "93c14dea907acce72dace5c08aa4390d73ed22414851f8814022f7f43494fce7",
       "app/lib/providers/google-product-sales.server.js": "530c30c649be77eebee872e1e280d2f22da5334d55c8573e13e5bb855ee2110d",
       "app/lib/providers/google-raw-projection.server.js": "984280183586bb4260679cf60ff90a5dea54c50412d4469b83e78ef20534a483",
       "app/lib/providers/google-reporting-authority.server.d.ts": "70107ae21296bcdb87561efadf2ea79316eacfb4e5a3d60275836cb18cc8a828",
       "app/lib/providers/google-reporting-authority.server.js": "580024dd12f72c21291c7483810cd564d524e1c2b69edc6f60582b9038e9492d",
       "app/lib/providers/google-reporting.server.d.ts": "b4eb70e3df19c82481f5a4e6d906807ccedff9fa5400d22f855c7ea4eda30c72",
-      "app/lib/providers/google-reporting.server.js": "a0af1d9202afae0fdb31255ce5370d5f293df29ab5a696d877e771baeab26e58",
+      "app/lib/providers/google-reporting.server.js": "d774aaa59c1c6ebdd29b4594efc1f7971ee4741eda689bd54613440a68b5b2ad",
       "app/lib/providers/google-source-candidates.server.js": "6335720b3e58274e833b343a6d3c4c3a8a51c41b473507632647fa652ff4dba3",
       "app/lib/providers/google-source-links.server.d.ts": "f28b0ee64d246d5eee51ed0f00fd884d1d5e5c45834cb466a01982b3db5d4d33",
       "app/lib/providers/google-source-links.server.js": "aa6fda1a1259d9576faa6977360ccdf88282a09effdc1364bbec8e992c828ad1",
@@ -641,7 +642,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "d408e86578b4d6062a9ec028dd119d1c252f398d09409ae147d465eb3478ba71",
+      "app/lib/providers/stored-dataset-projection.server.js": "3a838a7e6107177bcb9cd33f969f2d2ca1568dbfc6cdea3ee291a45c90f8ee41",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "32c79d4dc8f30587b9ad113f05c83fd0ad5e09fc2cea45e2dcdc108dd9061c6e",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -723,14 +724,14 @@
       "app/lib/refresh/shopify-order-reconciliation.server.js": "ce5447273a67f1389f74e11dcc49e9433ae03789b6ad36a0bd1274e2009bb30d",
       "app/lib/refresh/shopify-order-work-reservation.server.js": "fda53410962e762c15bbfcb3bee2b1514562c4b66a43e86127370421be8add4e",
       "app/lib/refresh/work-stop-policy.server.js": "807206c9e6532d0f56d0495021ec2cd9647fcdf5b69ba81bc1602b36e2d1bea5",
-      "app/lib/reporting/channel-intent.server.js": "7de853d4f64713db96e1be498ec3089c68ccff5bd877bcdaa5b5329d8c0effa3",
+      "app/lib/reporting/channel-intent.server.js": "6e30baaef5b958205168fd04dedb2a7fee4fc9c94f622b62b085376e41cff70a",
       "app/lib/reporting/compare-calendar.server.js": "835612ae103397bcf9bffab07ab7204c1d60a128552d6693ca6fbb1ba435f180",
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
       "app/lib/reporting/conversion-metrics.server.js": "165a3a510e1b352cf5b94a9c837b4c99637fab2271c6e0a451696fb64758385a",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "f452ce2843382151f2d9a5b991b56702f35b31512620c9737f7f7729f14fbf62",
-      "app/lib/reporting/google-product-conversions.server.js": "f74204cd3d105ab3f8a3cd50396ce6d75588be79b14278ec66fd2f3bcc8f94a8",
+      "app/lib/reporting/google-product-conversions.server.js": "0987442936b3714d7e98cc39822c4cb1b9d3303a8d4173ba10f3fa6b0a78c17c",
       "app/lib/reporting/klaviyo-conversion-clicks.server.js": "be5ae3a8a890bee4e04b3b29bcda6ff7248c34c2fac707a06ff620ba1080ec43",
       "app/lib/reporting/meta-klaviyo-conversions.server.js": "d2dac2ee069c94ea1ac72e28a9b3d2f0805a70fd8281a2d41180e47e5c271836",
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
@@ -916,7 +917,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "e28c24b31ef60f27a6091780d2988d0ab41090bcdede06f53f1bba97e312d9f8",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "b941af8dd021e1905591270677eff6eca92863190961cb53529dbfaac1e9951f",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1194,7 +1195,7 @@
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
-      "tests/fixtures/dataset-source-binding-fixture.js": "87e4cf0eecf99974644f4c8087009cdb68f61b9110f78d853cd12c8ca9be95b7",
+      "tests/fixtures/dataset-source-binding-fixture.js": "bb7dfa39d30780f0f1e3fbdebee69a6fe7030ed1bc1cc4ac7971da32b817bbe1",
       "tests/fixtures/dataset-storage-fixture.js": "33592e181bc429d3032548b6b27fff70f802323699ca1d9dfcd2d3606e33761e",
       "tests/fixtures/eo05-klaviyo-bulk-writer-378.sql": "9f91643d8c11d61318bf108dc81f217f348d404b218e0f749c360bcfeb513659",
       "tests/fixtures/google-acceptance-fixture.js": "e7bf9aa5faf8094f87366f197bfdbbf0ca65f13e9c7909be0473d96c6460cf2c",
@@ -1213,7 +1214,7 @@
       "tests/fixtures/source-store-fixture.js": "beb281da7854346724bcdb2528495010ae9793a2a4a17f54627004251d0bf5ae",
       "tests/fixtures/verified-mapping-fixture.js": "47d378f237292d96e2ec39ed072cc9520a108ee615f2bb209a1ddf77b25aca2e",
       "tests/google-acceptance.test.js": "4f5758592bc8056ee5f0f1a49a434c011f77cba09137961b3d3b03e2d1ff42ee",
-      "tests/google-daily-packages.test.js": "ae4a5a8f397b01c0ec3bfb46329e6435dd8cdc063789aa27c6e7795685964ee4",
+      "tests/google-daily-packages.test.js": "41d13112a3937a53cb630393fd8b53b3eafde58f88e66d63c65ca13257bcdf50",
       "tests/google-daily-timing-probe.test.js": "accca12dafcab8363e01e65b8c4dbb491d7cdc703815972a3942662733839796",
       "tests/google-identity-collection.test.js": "2a140381e16aa50470f15af7854c83a0c9a620aa9be227f205281a55e5b9160a",
       "tests/google-identity-credential-lifecycle.test.js": "653b984b00b8cd57f5efd9c17702eed2661fed4f4dd722b924dea71003037462",
@@ -6653,6 +6654,61 @@
           "scope": "Reuse all three existing click sources for Product and Channel Intent, preserve interaction send-day evidence by source page, and verify shared Conversions and Intent with normal Campaign and Flow data. Prepared migration only. No live provider, database application, Shopify event changes, publish or merge.",
           "verification": [
             "Mixed email/SMS/WhatsApp normal refresh: 18 API requests, completed Dataset and local Conversions delivery, separate Product and Channel Intent projections, verified mobile send-day evidence; 69 tests passed and one existing opt-in test skipped. Intent automated delivery is outside this PR."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eo07a-google-product-language-2026-12-18",
+      "date": "2026-12-18",
+      "owner_approval": {
+        "explicit": true,
+        "source": "2026-12-18 Fırat: Tamam onaylıyorum devam edelim — approved correction of missing Google Shopping and Search product identity language after the normal TRY Contribution proof stopped."
+      },
+      "rationale": "The fixed Shopping and Search product queries omitted the language dimension required by the existing Merchant verified mapping. Google Ads documents language resource names, so decode known language constants through its published reference before using the existing Merchant content-language matching. Preserve raw native identity, historical fixed query signatures, and existing authorization, quota and storage guards. Keep Shopping Intent query language aligned with the product query and read mapped Merchant contexts in Conversions and Intent.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "merge": false,
+        "deploy": false
+      },
+      "changed_paths": [
+        "app/lib/providers/google-product-language.server.js",
+        "app/lib/providers/google-reporting.server.js",
+        "app/lib/providers/stored-dataset-projection.server.js",
+        "app/lib/reporting/channel-intent.server.js",
+        "app/lib/reporting/google-product-conversions.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/fixtures/dataset-source-binding-fixture.js",
+        "tests/google-daily-packages.test.js"
+      ],
+      "tests": [
+        "tests/google-daily-packages.test.js",
+        "tests/dataset-source-binding.test.js",
+        "tests/dataset-reconciliation.test.js",
+        "tests/eo-06a-google-product-conversions.test.js",
+        "tests/eo-07a-google-daily-refresh.test.js",
+        "tests/google-raw-datasets-permission.test.js",
+        "tests/eo-07a-shopify-intent-draft.test.js",
+        "tests/eo-04c-google-reporting-runtime.test.js",
+        "tests/eo-04c-google-reporting-runtime-contract.test.js",
+        "tests/eo-04c-google-reporting-authority.test.js",
+        "tests/pd-cpd-query-standard.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "owner_scope_amendments": [
+        {
+          "scope": "No new API requests, OAuth scopes, database migration, Shopify submission or release. Local native-format synthetic language mapping verified for PMax, Shopping and Search with and without attached feed. TRY Contribution event projection separately verified for PMax, Shopping and Search with feed. The older non-catalog Search Contribution SQL routing and report delivery are still open; no real provider data acceptance.",
+          "verification": [
+            "179 tests passed, one existing opt-in PostgreSQL test skipped.",
+            "Google Ads API v25 official fields and published language codes checked 2026-12-18: https://developers.google.com/google-ads/api/fields/v25/shopping_performance_view and https://developers.google.com/google-ads/api/fields/v25/segments and https://developers.google.com/google-ads/api/data/codes-formats#languages"
           ]
         }
       ]

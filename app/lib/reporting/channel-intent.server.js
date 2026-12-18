@@ -57,7 +57,7 @@ function googleIntentRow(fact, resolveIntentGroup) {
   const context = fact.product_context ?? {};
   const identity = {
     ...scope, productId: fact.native_product_id, merchantId: context.merchant_id,
-    feedLabel: context.feed_label, language: context.language,
+    feedLabel: context.feed_label, language: context.language ?? context.content_language ?? null,
   };
   const counts = Object.fromEntries(Object.entries(googleIntentMetrics).map(([field, source]) =>
     [field, sourceDecimal(fact.intent_counts?.[source])]));

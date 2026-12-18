@@ -1199,7 +1199,7 @@
       "tests/eo05b-demo-fixture.test.js": "d63b2bbb733d25c1f4585314f4094b010e4b6de2ca23032fc2b2d36f1aabde41",
       "tests/f01-live-readiness.test.js": "5225024e104f9087337452827f674961944f4dd1d53b808a0a0ac66bdef0a6eb",
       "tests/fixtures/customer-worker-fixture.js": "11b10dbd255ff34d6af9b11496866c3ad22145f21e60343ca0d50587eba21352",
-      "tests/fixtures/dataset-source-binding-fixture.js": "bb7dfa39d30780f0f1e3fbdebee69a6fe7030ed1bc1cc4ac7971da32b817bbe1",
+      "tests/fixtures/dataset-source-binding-fixture.js": "bfdcfb771677ca3a9961c3938f9532280772629c4c9b75ffdf18cb10507f50ac",
       "tests/fixtures/dataset-storage-fixture.js": "33592e181bc429d3032548b6b27fff70f802323699ca1d9dfcd2d3606e33761e",
       "tests/fixtures/eo05-klaviyo-bulk-writer-378.sql": "9f91643d8c11d61318bf108dc81f217f348d404b218e0f749c360bcfeb513659",
       "tests/fixtures/google-acceptance-fixture.js": "e7bf9aa5faf8094f87366f197bfdbbf0ca65f13e9c7909be0473d96c6460cf2c",
@@ -1218,7 +1218,7 @@
       "tests/fixtures/source-store-fixture.js": "beb281da7854346724bcdb2528495010ae9793a2a4a17f54627004251d0bf5ae",
       "tests/fixtures/verified-mapping-fixture.js": "50a3efa081d358d8ddb416b89a19d42a5fa4affb9ff7391afcede2f4aecc728d",
       "tests/google-acceptance.test.js": "4f5758592bc8056ee5f0f1a49a434c011f77cba09137961b3d3b03e2d1ff42ee",
-      "tests/google-conversion-parent.test.js": "e02655b9325a1eafd932ca387e6505274849f7fa33567c6ceb8033eb3fec043e",
+      "tests/google-conversion-parent.test.js": "40231202fc7497fdabf7b383020d3483c26cc01e136c2562c4e98f1b0c894367",
       "tests/google-daily-packages.test.js": "843e735076f3fab337c9d04c1bed3e74d6e7db60a366647e3dbc0e78a1be9e25",
       "tests/google-daily-timing-probe.test.js": "accca12dafcab8363e01e65b8c4dbb491d7cdc703815972a3942662733839796",
       "tests/google-identity-collection.test.js": "08769e7b77d2d62b739a16a5178da6696f8eb438990f822d86ba36175744cd65",
@@ -6787,6 +6787,16 @@
           "scope": "Google Search Channel Conversions: preserve verified Shopify parents and native Channel totals in local event drafts. Local tests only. No live calls, SQL changes, merge or deployment.",
           "verification": [
             "tests/google-conversion-parent.test.js: Shopping, PMax, both Search subtypes, one and two verified parents. Isolated SQL reader and local HTTP replay."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Tamam Codex onayliyorum. Faz 3.1 ile devam edelim."
+          },
+          "scope": "Google Conversions 3.1 Purchase matching regression tests and opt-in integer cart count in synthetic fixture only. Local tests only. No live calls, SQL changes, merge or deployment.",
+          "verification": [
+            "tests/google-conversion-parent.test.js: Shopping/PMax purchase match in encrypted fixture projection with both Search controls and separate parent rollups."
           ]
         }
       ]

@@ -58,7 +58,7 @@ export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurc
 
 /** All native responses/credentials/owners are synthetic. Real capture projection,
  * AEAD and decrypt paths are used; this fake DB is not SQL/native acceptance. */
-export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePmaxDatedGroups, googlePmaxPurchaseGroups, googleProductPurchase = "0", googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, klaviyoEvents=null, klaviyoReportRows=null, klaviyoClickPages=[], shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleSearchCatalogUsage, googleSearchFeeds, googleSearchCartSale=false, googleSearchOrderCount, googleSearchSalesValue, googleProductLanguage, googleOfferId, googleProductLanguages=true, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
+export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePmaxDatedGroups, googlePmaxPurchaseGroups, googleProductPurchase = "0", googleProductCarts = "2.5", googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, klaviyoEvents=null, klaviyoReportRows=null, klaviyoClickPages=[], shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleSearchCatalogUsage, googleSearchFeeds, googleSearchCartSale=false, googleSearchOrderCount, googleSearchSalesValue, googleProductLanguage, googleOfferId, googleProductLanguages=true, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
   const owner = givenOwner ? structuredClone(givenOwner) : datasetStorageFixture().owner;
   if (!givenOwner) {owner.installationId = "1"; owner.provider = provider; owner.accountId = provider === "meta" ? "act_123" : provider === "klaviyo" ? "account-1" : "123";}
   if (provider === "klaviyo") owner.selectionEpoch = null;
@@ -88,7 +88,7 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
          const baseFamily = family === "shopping_product_intent_daily" ? "shopping_product_daily" : "pmax_product_daily";
          const products = googleDatasetNativeRows(baseFamily, owner.accountId, {nonempty, googleProducts, shopifyMapping});
          for (const product of products) for (const [conversionActionCategory, conversions] of [
-           ["ADD_TO_CART", "2.5"], ["BEGIN_CHECKOUT", "1"], ["PURCHASE", googleProductPurchase],
+           ["ADD_TO_CART", googleProductCarts], ["BEGIN_CHECKOUT", "1"], ["PURCHASE", googleProductPurchase],
          ]) rows.push({...product, segments: {...product.segments, conversionActionCategory}, metrics: {conversions}});
        }
        if (googleSearchCatalogUsage || googleSearchFeeds !== undefined || googleSearchCartSale) {

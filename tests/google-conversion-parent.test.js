@@ -5,6 +5,10 @@ import {projectGoogleConversionFacts} from "../app/lib/reporting/google-product-
 import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.server.js";
 import {projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
 
+import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
+import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
+import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-projection.server.js";
+
 const parent = "gid://shopify/Product/123";
 const names = {"20":"Shopping Bracelets","40":"Summer Bracelets","81":"Jewelry Search","82":"Brand Search"};
 const day = "2026-12-10";
@@ -13,7 +17,7 @@ const variants = [
   ["shopify_US_123_457", "10", "20", "2", "3", "90"],
 ];
 
-function normalFacts(twoSearchParents = false, pricing = null) {
+function normalFacts(twoSearchParents = false, pricing = null, twoCatalogParents = false) {
   const facts = [];
   for (const [campaign, group, type, catalog] of [
     ["10", "20", "SHOPPING", true], ["11", "40", "PERFORMANCE_MAX", true],
@@ -30,7 +34,7 @@ function normalFacts(twoSearchParents = false, pricing = null) {
         basis: catalog ? "google_search_campaign_feed" : "google_ad_product_data"}});
     if (!catalog && !twoSearchParents) continue;
     for (const [id, clicks, spend, purchase, units, sales] of variants) {
-      const second = twoSearchParents && type === "SEARCH" && id.endsWith("_457");
+      const second = (type === "SEARCH" ? twoSearchParents : twoCatalogParents) && id.endsWith("_457");
       const offer = {...base, verified_shopify_product_id: second ? "gid://shopify/Product/124" : parent,
         verified_shopify_product_title: second ? "Silver Earring" : "Lotus Bracelet",
         product_context: {merchant_id: "99", feed_label: "US", content_language: "en"}};
@@ -125,5 +129,65 @@ test("Google verified Search parents reconcile decimal USD sales on both levels"
       assert.deepEqual(items, byProduct("product"));
       assert.equal(items[0][1] + items[1][1], cents);
     }
+  }
+});
+
+test("Google standard Purchase matching from encrypted Shopping and PMax sources with Search controls", async () => {
+  const item = "shopify_US_123_456";
+  for (const [type, options] of [
+    ["SHOPPING", {googlePmaxPurchaseGroups: []}],
+    ["PERFORMANCE_MAX", {shopifyMapping:true, googlePmaxChannel:true,
+      googlePmaxDatedGroups:[{group:"40", item, clicks:"2", costMicros:"1234567"}],
+      googlePmaxPurchaseGroups:[{group:"40", item, conversions:"1"}]}],
+    ["SEARCH", {nonempty:false, googleSearchFeeds:[["MERCHANT_CENTER_FEED"]], googleSearchCartSale:true}],
+    ["SEARCH", {nonempty:false, googleSearchFeeds:[], googleSearchCatalogUsage:[[false,"20"]]}],
+  ]) {
+    const source = await datasetSourceBindingFixture("google_ads", {...options, googleDailyReport:true,
+      googleOfferId:item, googleProductLanguage:"languageConstants/1000", googleProductCarts:"2",
+      googlePurchase:"1", googleProductPurchase:"1", googleSearchOrderCount:"1", googleSearchSalesValue:"20"});
+    const bundle = await readStoredDatasetSources(source);
+    const {rows} = projectStoredGoogleDataset(bundle);
+    const matching = table => rows.filter(r => r.table === table && r.row.campaign_type === type).map(r => r.row);
+    const sales = matching("cpd_product_sales_facts");
+    const performance = matching("cpd_product_performance_facts");
+    if (type === "SEARCH") {
+      assert.equal(performance.length, 0);
+      assert.equal(sales.length, options.googleSearchCartSale ? 1 : 0);
+      assert.equal(matching("pd_facts").find(r => r.entity_id === "82").purchase, "1");
+      continue;
+    }
+    assert.equal(performance.length, 1);
+    assert.equal(sales.length, 1);
+    const [offer] = performance;
+    assert.equal(offer.native_product_id, item);
+    assert.equal(offer.metric_extensions.purchase, "1");
+    assert.equal(sales[0].sales_quantity, "2");
+    assert.equal(sales[0].sales_value, "12.5");
+    assert.equal(offer.click, "2");
+    assert.equal(offer.spend_value, "1.234567");
+    if (type === "PERFORMANCE_MAX") assert.equal(offer.provenance.pmax_purchase_asset_group.channelId, "40");
+    else assert.equal(offer.channel_id, "20");
+  }
+});
+
+test("Google standard Purchase stays with each verified parent before Channel rollup", () => {
+  const {product, channel} = projectGoogleConversionFacts(normalFacts(false, null, true));
+  const summary = summarizeConversions(product, channel);
+  const draft = projectShopifyConversionsDraft(summary, {includeRowKeys:true});
+  for (const id of ["20","40"]) {
+    const group = summary.channel.find(row => row.channelId === id);
+    assert.deepEqual([group.click, group.spend, group.cpc, group.quantityOrdered, group.purchase,
+      group.sales, group.salesAfterSpend, group.roas], ["15","30","2","5","3","120","90","4"]);
+    const byName = grain => draft[grain].map(event => event.attributes).filter(row => row.channel === names[id]);
+    const products = byName("product");
+    assert.deepEqual(products.map(a => [a.product,a.click_count,a.spend_amount,a.quantity_ordered_count,
+      a.conversion_purchase_count,a.sales_amount,a.sales_after_spend_amount]).sort(),
+      [["Lotus Bracelet",5,1000,2,1,3000,2000],["Silver Earring",10,2000,3,2,9000,7000]]);
+    const children = byName("channel");
+    assert.equal(children.length, 2);
+    // Per-child Channel allocation is checked separately in 3.2.
+    assert.deepEqual(["click_count","spend_amount","quantity_ordered_count","purchase_count","sales_amount",
+      "sales_after_spend_amount"].map(field => children.reduce((sum, a) => sum + (a[field] ?? 0), 0)),
+      [15,3000,5,3,12000,9000]);
   }
 });

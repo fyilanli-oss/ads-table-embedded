@@ -17,8 +17,8 @@ Fazın hedefi: Her satışın doğru kampanyaya, doğru Channel'a, doğru güne 
 | --- | --- | --- | --- | --- | --- |
 | 2.1 | Google | Varyantların doğrulanmış Shopify ana ürününde birleştirilmesi | Aynı ürün farklı varyantlarla ayrı görünebilir. | Yerel test ve çift denetim geçti | [#523](https://github.com/fyilanli-oss/ads-table-embedded/commit/6610eb889380fb456e1314d644bfb624019aa93b) · İki varyant tek ana ürün. Shopping ve PMax ayrı ayrı 15 Click, 30 USD Spend, 2 USD CPC, 5 Quantity Ordered, 3 Purchase, 120 USD Sales, 90 USD Sales After Spend ve 4 ROAS. Search ürününde 5 adet ve 120 USD. Search Channel altındaki Unknown 2.4’te açık. Katalogsuz Search yalnız Channel. 3 normal test geçti. Ham kayıt eşlemesi ayrı sınandı. İzole PostgreSQL’de sınırlı şemaya girilen sentetik Dataset’ten yerel HTTP alıcısına 3 Product ve 4 Channel olayı ulaştı. Kısmi veri ve bölünmüş atıf test edilmedi. CI, ortak DB, gerçek gönderim ve ekran kabulü yapılmadı. |
 | 2.2 | Klaviyo | Doğrulanmış Shopify ana ürün bilgisinin Conversions'a taşınması | Dataset'teki doğrulanmış kimlik kullanılmıyor. | Yerel test ve çift denetim geçti | [Kod](https://github.com/fyilanli-oss/ads-table-embedded/commit/7b09eed25e0c20940e5d9cd8f9baefbbdb62d945) · Campaign ve Flow için e-posta, SMS ve WhatsApp. 6 normal test ve iki bağımsız denetim geçti. Dataset okuması simüle edildi. 6 satış satırında ana ürün hem Product hem Channel altında doğrulandı. USD yerel gönderiminde her düzeyde 14 Click, 142 USD Spend, 9 adet, 6 Purchase ve 205 USD Sales. Ürün etiketleri hâlâ sayısal (2.3). Eksik veya çelişkili kanıt test edilmedi. 4.4 ve 4.5 açık. CI, merge ve Development kabulü yapılmadı. |
-| 2.3 | Google + Klaviyo | Product ve Channel isimlerinin taşınması | Raporda isim yerine ID görünüyor. | Açık | — |
-| 2.4 | Google | Search Channel altında bilinen ürünlerin gösterilmesi | Satılan ürün bilindiği halde Unknown görünüyor. | Açık | — |
+| 2.3 | Google + Klaviyo | Product ve Channel isimlerinin taşınması | Raporda isim yerine ID görünüyor. | Yerel test ve çift denetim geçti | [Google](https://github.com/fyilanli-oss/ads-table-embedded/commit/f81c72a70e1700647b4da619417f0d15a1f17634) · [Klaviyo](https://github.com/fyilanli-oss/ads-table-embedded/commit/8ce3da21a35690c83bbf1e1f658ab00c78b4a00d) · 4 Google ve 6 Klaviyo normal test. İki düzeyde doğrulanmış ürün ve Channel adları. Başlıksız eski kayıtta başka doğrulanmış ad yoksa ID korunur. Google okuması ve 7 yerel olay, Klaviyo SQL okumasında 6 mesaj ve ayrıca simüle Dataset üzerinden yerel gönderim. Ortak SQL sayaç hatası düzeltildi. 3 izole INSERT yalnız ilgili koşulu sınadı. CI, merge, ortak DB ve Shopify ekranı doğrulanmadı. |
+| 2.4 | Google | Search Channel altında bilinen ürünlerin gösterilmesi | Satılan ürün bilindiği halde Unknown görünüyor. | Açık | 2.3 Google yerel gönderiminde Jewelry Search altında Product Lotus Bracelet, Channel Unknown. Her iki düzeyde 5 adet ve 120 USD. Brand Search katalogsuz ve yalnız Channel. |
 | 2.5 | Google + Klaviyo | Aynı isimli farklı ürün ve kampanyaların kontrolü | Shopify gruplamasında yanlış birleşme riski var. | Açık | — |
 
 Fazın hedefi: Kullanıcının hangi ürünün hangi kampanya ve Channel altında satıldığını doğru görebilmesi.
@@ -58,7 +58,7 @@ Fazın hedefi: Harcama ve satışların bütün hesaplamalarda matematiksel olar
 | 5.3 | Yapılan değişikliklerin Intent ve Contribution üzerindeki etkilerinin kontrolü | Açık | — |
 | 5.4 | İki bağımsız denetçinin son incelemesi | Açık | — |
 | 5.5 | #507 ile geçmiş bulguların karşılaştırılması | Açık | — |
-| 5.6 | Eksikliklerin giderilmesi, CI ve F01 kapsamında son doğrulama | Açık | — |
+| 5.6 | Eksikliklerin giderilmesi, CI ve F01 kapsamında son doğrulama | Açık | 2.3 sonrası dalları birleştirirken iki sağlayıcının Dataset alan izinlerini, koruma kayıtlarını ve migration sırasını birlikte kontrol et. Tam yazım tetikleyicisi ve iki sağlayıcının ortak akışı ayrıca sınanacak. |
 
 ## Şimdilik ayrı tuttuğumuz işler
 

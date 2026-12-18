@@ -27,8 +27,8 @@ Fazın hedefi: Kullanıcının hangi ürünün hangi kampanya ve Channel altınd
 
 | Sıra | Sağlayıcı | Yapılacak iş | Neden gerekli? | Durum | Test sonucu |
 | --- | --- | --- | --- | --- | --- |
-| 3.1 | Google | Shopping ve PMax Purchase eşlemesinin kontrolü | Performans eşleşmesi sırasında Purchase kaybolabilir. | Açık | — |
-| 3.2 | Google | Channel Purchase'ın tek ürün üzerinde taşınmasının düzeltilmesi | Kanalın bütün satın almaları tek ürüne aitmiş gibi görünebilir. | Açık | — |
+| 3.1 | Google | Shopping ve PMax Purchase eşlemesinin kontrolü | Performans eşleşmesi sırasında Purchase kaybolabilir. | Normal akış yerel test ve çift denetim geçti | [#523 testleri](https://github.com/fyilanli-oss/ads-table-embedded/commit/f79667e300348568c5a274fd6243f50ca5fd5136) · 8 test. Şifreli sentetik Shopping ve PMax ham kayıtlarından ürün performansında 1 Purchase, satışta 2 adet. İki Search kontrolü. Ayrı Dataset örneğinde iki ana ürün 1 ve 2 Purchase, Channel 3 Purchase ve 5 adet. Ayrı izole SQL okuması ve yerel HTTP alıcısında 3 Product ve 4 Channel olayı. Tek kesintisiz hat testi 5.1’de. 3.2 ve 4.3 açık. CI, merge ve Development kapsam dışı. |
+| 3.2 | Google | Channel Purchase'ın tek ürün üzerinde taşınmasının düzeltilmesi | Kanalın bütün satın almaları tek ürüne aitmiş gibi görünebilir. | Açık | 3.1 yerel taslağında Shopping ve PMax ürünleri Lotus Bracelet 1, Silver Earring 2 Purchase iken Channel altında Lotus 3, Silver boş. Toplam doğru, ürün dağılımı yanlış. |
 | 3.3 | Klaviyo | Çok ürünlü siparişlerde Product Purchase kontrolü | Ürün bazındaki satın alma sayısı ile sipariş sayısı ayrışabilir. | Açık | — |
 | 3.4 | Klaviyo | Channel Purchase için oluşturulan Unknown satırlarının değerlendirilmesi | Gereksiz ürün satırları oluşuyor. | Açık | — |
 | 3.5 | Google + Klaviyo | Quantity Ordered ve Purchase ara toplamlarının doğrulanması | Ürün adedi ile satın alma sayısının karışmasını önlemek gerekiyor. | Açık | — |
@@ -41,7 +41,7 @@ Fazın hedefi: Product ve Channel seviyelerinde her metriğin kendi anlamını k
 | --- | --- | --- | --- | --- | --- |
 | 4.1 | Klaviyo | Email Estimated Spend dağıtımının yeniden doğrulanması | Atıf düzeltmelerinin maliyet dağıtımına etkisi kontrol edilmeli. | Açık | — |
 | 4.2 | Klaviyo | SMS ve WhatsApp maliyet dağıtımının doğrulanması | Ürün paylarının Channel toplamıyla tutması gerekiyor. | Açık | — |
-| 4.3 | Google + Klaviyo | Gerçek sıfır ile eksik veri ayrımı | Satışsız ürünün maliyeti doğru hesaplanmalı. | Açık | — |
+| 4.3 | Google + Klaviyo | Gerçek sıfır ile eksik veri ayrımı | Satışsız ürünün maliyeti doğru hesaplanmalı. | Açık | 3.1 kod denetimi · Aynı ana üründe bir varyantın Purchase değeri eksikse Product boş kalabilir, Channel yalnız mevcut değerleri toplayabilir. Bu durum için test çalıştırılmadı. |
 | 4.4 | Google + Klaviyo | Product Sales After Spend düzeltmesi | Klaviyo provasında 14 USD fark oluştu. | Açık | Klaviyo 1.4 provasında yerel gönderimdeki dolu Sales After Spend alanları toplamı −48 USD’den 77 USD’ye geldi. Beklenen 205 − 142 = 63 USD. Satışsız dört üründe toplam 14 USD gider eksik. Formül kontrolü durduruldu. |
 | 4.5 | Google + Klaviyo | Channel Sales After Spend düzeltmesi | Ürün satırlarından gelen toplam kanal sonucunu bozabiliyor. | Açık | Klaviyo 1.4 provasında yerel gönderimdeki dolu Sales After Spend alanları toplamı −48 USD’den 77 USD’ye geldi. Beklenen 205 − 142 = 63 USD. Satışsız dört üründe toplam 14 USD gider eksik. Formül kontrolü durduruldu. |
 | 4.6 | Google + Klaviyo | CPC ve ROAS kapsam kontrolü | Eksik verilerle yanıltıcı oranlar oluşabilir. | Açık | — |

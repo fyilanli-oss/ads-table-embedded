@@ -1,5 +1,5 @@
 import {isQuotaManagedFetchForProvider} from "../refresh/quota-native-fetch.server.js";
-import {klaviyoClickDestination} from "./klaviyo-click-source.server.js";
+import {klaviyoClickDestination, KLAVIYO_CLICK_MEDIA} from "./klaviyo-click-source.server.js";
 import {KLAVIYO_REPORTING_API_REVISION, klaviyoBusinessDayTimeframe} from "./klaviyo-reporting.server.js";
 
 const endpoint = "https://a.klaviyo.com/api/events";
@@ -54,17 +54,17 @@ function cursorOf(body) {
 
 /** Collect one click day. A verified send day can be earlier than this work window. */
 export async function readKlaviyoClickEvents({
-  transport, checkCurrent, accessToken, grantedScopes, clickedEmailMetric, businessDate, timeZone, limits, signal,
+  transport, checkCurrent, accessToken, grantedScopes, clickedEmailMetric, clickedMetric = clickedEmailMetric, businessDate, timeZone, limits, signal, onVerifiedSend,
 } = {}) {
   if (!isQuotaManagedFetchForProvider(transport, "klaviyo") || typeof checkCurrent !== "function"
     || typeof accessToken !== "string" || !accessToken || accessToken.length > 16384 || /\s/.test(accessToken)) fail("AUTHORITY_REQUIRED");
   if (!Array.isArray(grantedScopes) || !grantedScopes.includes("events:read")) fail("SCOPE_MISSING");
-  if (clickedEmailMetric?.type !== "metric" || !id(clickedEmailMetric.id)
-    || clickedEmailMetric.attributes?.name !== "Clicked Email"
-    || clickedEmailMetric.attributes?.integration?.name !== "Klaviyo") fail("METRIC_REQUIRED");
+  if (clickedMetric?.type !== "metric" || !id(clickedMetric.id)
+    || !Object.hasOwn(KLAVIYO_CLICK_MEDIA, clickedMetric.attributes?.name)
+    || clickedMetric.attributes?.integration?.name !== "Klaviyo") fail("METRIC_REQUIRED");
   const {maxPages, maxRows, maxBytes} = limits ?? {};
   if ([maxPages, maxRows, maxBytes].some(value => !Number.isSafeInteger(value) || value < 1)) fail("LIMIT_INVALID");
-  const metricId = clickedEmailMetric.id;
+  const metricId = clickedMetric.id;
   const timeframe = klaviyoBusinessDayTimeframe({businessDate, timeZone});
   const start = Date.parse(timeframe.start), end = Date.parse(timeframe.end) + 999;
   const formatter = new Intl.DateTimeFormat("en-CA", {timeZone, year: "numeric", month: "2-digit", day: "2-digit"});
@@ -81,6 +81,7 @@ export async function readKlaviyoClickEvents({
   url.searchParams.set("sort", "datetime");
   const headers = {authorization: "Bearer " + accessToken, accept: "application/vnd.api+json", revision: KLAVIYO_REPORTING_API_REVISION};
   const seen = new Map(), groups = new Map(), cursors = new Set();
+  const sendEvidence = new Map();
   let bytes = 0, count = 0, complete = false;
   const current = async () => {
     if (signal?.aborted || await checkCurrent() !== true || signal?.aborted) fail("AUTHORITY_REQUIRED");
@@ -107,11 +108,13 @@ export async function readKlaviyoClickEvents({
     for (const event of body.data) {
       const row = projectEvent(event, metricId, start, end, formatter);
       const key = JSON.stringify(row);
+      const eventTime = Date.parse(event.attributes.datetime);
       if (seen.has(event.id)) {
-        if (seen.get(event.id) !== key) fail("DUPLICATE_CONFLICT");
+        if (seen.get(event.id) !== eventTime + ":" + key) fail("DUPLICATE_CONFLICT");
         continue;
       }
-      seen.set(event.id, key);
+      seen.set(event.id, eventTime + ":" + key);
+      if (onVerifiedSend && row.sendDate !== null) sendEvidence.set(event.id, {messageId: row.messageId, sendDate: row.sendDate, interactionTime: eventTime});
       const group = groups.get(key);
       if (group) group.clicks++;
       else groups.set(key, {...row, clicks: 1});
@@ -125,6 +128,7 @@ export async function readKlaviyoClickEvents({
     cursors.add(next);
     url.searchParams.set("page[cursor]", next);
   }
+  if (complete && onVerifiedSend) onVerifiedSend(sendEvidence);
   return Object.freeze({status: complete ? "complete" : "partial", businessDate, timeZone,
     rows: Object.freeze([...groups.values()].map(Object.freeze))});
 }

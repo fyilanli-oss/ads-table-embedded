@@ -58,7 +58,7 @@ export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurc
 
 /** All native responses/credentials/owners are synthetic. Real capture projection,
  * AEAD and decrypt paths are used; this fake DB is not SQL/native acceptance. */
-export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePmaxDatedGroups, googlePmaxPurchaseGroups, googleProductPurchase = "0", googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, klaviyoEvents=null, klaviyoClickPages=[], shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleSearchCatalogUsage, googleSearchFeeds, googleSearchCartSale=false, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
+export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePmaxDatedGroups, googlePmaxPurchaseGroups, googleProductPurchase = "0", googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, klaviyoEvents=null, klaviyoReportRows=null, klaviyoClickPages=[], shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleSearchCatalogUsage, googleSearchFeeds, googleSearchCartSale=false, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
   const owner = givenOwner ? structuredClone(givenOwner) : datasetStorageFixture().owner;
   if (!givenOwner) {owner.installationId = "1"; owner.provider = provider; owner.accountId = provider === "meta" ? "act_123" : provider === "klaviyo" ? "account-1" : "123";}
   if (provider === "klaviyo") owner.selectionEpoch = null;
@@ -183,11 +183,11 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
       const input = {accessToken: "synthetic", businessDate: day, timeZone: "UTC", conversionMetricId: id};
       const request = name === "Placed Order" ? (kind === "campaign" ? buildKlaviyoCampaignValuesRequest : buildKlaviyoFlowValuesRequest)(input)
         : buildKlaviyoPdValuesRequest({...input, kind, conversionMetricName: name});
-      const records = nonempty && (kind === "campaign" || klaviyoEvents?.some(event => event.kind === "flow")) ? [{groupings: {
+      const records = klaviyoReportRows?.[kind]?.[name] ?? (nonempty && (kind === "campaign" || klaviyoEvents?.some(event => event.kind === "flow")) ? [{groupings: {
         [kind + "_id"]: kind + "-1", [kind + "_name"]: kind === "campaign" ? "Campaign" : "Flow",
         [kind + "_message_id"]: kind === "campaign" ? "message-1" : "flow-message-1",
         [kind + "_message_name"]: "Message", send_channel: "email"},
-        statistics: {delivered: "9007199254740993", clicks: "4", conversions: "2.5", conversion_value: "12.500000000000000001"}}] : [];
+        statistics: {delivered: "9007199254740993", clicks: "4", conversions: "2.5", conversion_value: "12.500000000000000001"}}] : []);
       reports.push(await nativeKlaviyoPage("/api/" + kind + "-values-reports", {data: {type: kind + "-values-report", attributes: {results: records}}, links: {next: null}}, request));
       coverage.push({family: kind + ":" + name, metricId: id, state: "present", pageCount: 1, recordCount: records.length});
     }

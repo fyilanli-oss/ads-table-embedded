@@ -1,21 +1,57 @@
 import {randomUUID} from "node:crypto";
-import {KLAVIYO_REPORTING_API_REVISION} from "../providers/klaviyo-reporting.server.js";
+import {KLAVIYO_REPORTING_API_REVISION,klaviyoBusinessDayTimeframe} from "../providers/klaviyo-reporting.server.js";
 import {collectKlaviyoRawDatasets} from "./klaviyo-raw-collection.server.js";
 import {createIdentityRuntimeAuthorityLoader} from "../providers/identity-runtime-authority.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../database/source-evidence-config.server.js";
-import {createKlaviyoSourcePostgresClient,KLAVIYO_CHANNEL_INTENT_READY_SQL} from "../database/klaviyo-source-postgres.server.js";
+import {createKlaviyoSourcePostgresClient,KLAVIYO_CHANNEL_INTENT_READY_SQL,KLAVIYO_CLICK_HISTORY_SQL} from "../database/klaviyo-source-postgres.server.js";
 import {createRefreshWorkRepository} from "../database/refresh-work-repository.server.js";
 import {createSharedQuotaRepository} from "../database/shared-quota-repository.server.js";
 import {storeKlaviyoRawDataset} from "../database/klaviyo-dataset-source-store.server.js";
 import {createRefreshKlaviyoRawTransport} from "./quota-authority-binding.server.js";
 import {isKlaviyoBackgroundOwner} from "./klaviyo-background-owner.server.js";
 import {runIdentityReadDeadline} from "../providers/identity-read-deadline.server.js";
+import {klaviyoIntentDate} from "../providers/klaviyo-intent-events.server.js";
 import {quotaRouteIdentity} from "./quota-scope-resolver.server.js";
 
 export const KLAVIYO_RAW_DATASETS=Object.freeze({configuration:"klaviyo_account",account_performance:"klaviyo_campaign_report",product_performance:"klaviyo_ordered_product_events"});
 const fail=code=>{throw Error(code);};
 export const KLAVIYO_DAILY_INTENT_MAX_MS = 90_000;
 const boundary={mappingVerified:false,DatasetWritePerformed:false,authorizesActivation:false,catalogueIdentityVerified:false};
+function createKlaviyoClickHistory({database,cipher,owner,guard,businessDate,timeZone,maxBytes}) {
+ const sends=new Map();let cursor="0",bytes=0,exhausted=false;
+ return async function findSends(ids){
+  while(!exhausted&&ids.some(id=>!sends.has(id))){
+   await guard();
+   const result=await database.query(KLAVIYO_CLICK_HISTORY_SQL,[JSON.stringify(owner),businessDate,timeZone,cursor]);
+   await guard();
+   const batch=result.rows?.length===1?result.rows[0].result:undefined;
+   if(!Array.isArray(batch)||batch.length>1)fail("response_invalid");
+   if(!batch.length){exhausted=true;break;}
+   const [{attemptId,ordinal,day,page}]=batch;
+   if(!/^[1-9]\d*$/.test(page?.id??"")||cursor!=="0"&&BigInt(page.id)>=BigInt(cursor)||!klaviyoIntentDate(day)||day>=businessDate
+    ||ordinal!==0||page.family!=="klaviyo_link_clicks"||page.origin!=="klaviyo"||page.available!==true
+    ||page.expired!==false||page.retentionPruned!==false||!Number.isSafeInteger(page.plainBytes)||page.plainBytes<1)fail("response_invalid");
+   cursor=page.id;bytes+=page.plainBytes;
+   if(bytes>maxBytes)fail("klaviyo_click_history_read_limit");
+   const payload=cipher.open({owner,attemptId,ordinal,page});
+   if(payload.family!==page.family||payload.coverage!=="complete"||payload.businessDate!==day||payload.timeZone!==timeZone
+    ||!Array.isArray(payload.interactionSends))fail("response_invalid");
+   const timeframe=klaviyoBusinessDayTimeframe({businessDate:day,timeZone});
+   const start=Date.parse(timeframe.start),end=Date.parse(timeframe.end)+999;
+   for(const entry of payload.interactionSends){
+    const {id,messageId,sendDate,interactionTime}=entry;
+    if(!/^[A-Za-z0-9_-]{1,256}$/.test(id??"")||!/^[A-Za-z0-9_-]{1,256}$/.test(messageId??"")
+     ||!klaviyoIntentDate(sendDate)||sendDate>day||!Number.isSafeInteger(interactionTime)
+     ||interactionTime<start||interactionTime>end)fail("response_invalid");
+    const previous=sends.get(id);
+    if(previous&&(previous.messageId!==messageId||previous.sendDate!==sendDate||previous.interactionTime!==interactionTime))fail("response_invalid");
+    sends.set(id,{messageId,sendDate,interactionTime});
+   }
+  }
+  return ids.flatMap(id=>sends.has(id)?[[id,sends.get(id)]]:[]);
+ };
+}
+
 export function createKlaviyoRawDatasetReader({environment,verified,tokenVault,execution,configuration,signal,now=Date.now,poolFactory,delay,pacerFactory,fetchFn=globalThis.fetch}){
  if(!isKlaviyoBackgroundOwner(verified)||execution?.claim?.provider!=="klaviyo")fail("KLAVIYO_RAW_OWNER_REQUIRED");
  const env={...environment},c=structuredClone(configuration),scope=structuredClone(execution),l=c.limits;
@@ -57,7 +93,19 @@ export function createKlaviyoRawDatasetReader({environment,verified,tokenVault,e
    const owner={workspaceId:verified.installationAuthority.workspaceId,installationId:current.installationId,generation:String(verified.installationAuthority.installGeneration),
     shopId:verified.identity.shop.shopId,shopDomain:verified.identity.shop.myshopifyDomain,provider:"klaviyo",connectionId:current.connectionId,
     connectionVersion:String(current.connectionVersion),credentialId:current.credentialId,accountId:current.account.id,selectionEpoch:current.selectionEpoch};
-   await collectKlaviyoRawDatasets({accessToken:current.tokenSet.access_token,accountId:current.account.id,source,window:scope.window,limits:l,transport,guard,signal:child,now,delay,dailyReport:true,includeDailyIntent,linkClickScopes,deadlineAt,pacerFactory,
+   const includeProductIntent=readiness?.product_intent_enabled===true&&linkClickScopes!==null;
+   const canUseRoute=async (family,includes)=>{
+    const descriptor=quotaRouteIdentity(initial,{provider:"klaviyo",family,accountId:null,organizationId:null,
+     version:KLAVIYO_REPORTING_API_REVISION,includes});
+    const ready=await quotaStore.resolveRoute(descriptor)===descriptor.routeKey;check();return ready;
+   };
+   const openReadsEnabled=includeProductIntent&&await canUseRoute("event_detail",["metric"]);
+   const canVerifyIntentCampaign=openReadsEnabled&&current.grantedScopes.includes("campaigns:read")
+    &&await canUseRoute("campaign_message_relationships",[]);
+   const loadHistoricalSends=readiness?.click_history_enabled===true&&linkClickScopes!==null
+    ? createKlaviyoClickHistory({database,cipher,owner,guard,maxBytes:l.maxBytes,businessDate:scope.window.from,timeZone:source.timezone}) : undefined;
+   const {intentAttributionPartial}=await collectKlaviyoRawDatasets({accessToken:current.tokenSet.access_token,accountId:current.account.id,source,window:scope.window,limits:l,transport,guard,signal:child,now,delay,dailyReport:true,includeDailyIntent,includeProductIntent,includeMobileClicks:readiness?.mobile_clicks_enabled===true,linkClickScopes,loadHistoricalSends,deadlineAt,pacerFactory,
+    canReadIntentOpen:openReadsEnabled?reserved=>requests+reserved<Math.min(20,l.maxRequests):undefined,canVerifyIntentCampaign,
     onStartDataset:dataset=>{active=dataset;writeSent=false;writeKnown=false;},
     onDataset:async({dataset,pages,complete,coverage,recordCount})=>{
      active=dataset;writeSent=false;writeKnown=false;await guard();writeSent=true;
@@ -69,9 +117,9 @@ export function createKlaviyoRawDatasetReader({environment,verified,tokenVault,e
     }});
    const complete=Object.values(datasets).every(v=>v.status==="stored");
    rows=complete?Object.values(datasets).reduce((n,v)=>n+v.recordCount,0):null;
-   return {status:complete?"stored":"partial",sourceStored:true,receiptVerified:true,contentVerified:true,recordCount:rows,empty:rows===null?null:rows===0,datasets,responseBytes:bytes,...boundary};
+   return {status:complete?"stored":"partial",sourceStored:true,receiptVerified:true,contentVerified:true,recordCount:rows,empty:rows===null?null:rows===0,datasets,responseBytes:bytes,...(intentAttributionPartial?{intentAttributionPartial:true}:{}),...boundary};
   }});}catch(error){
-   const permitted=new Set(["authority_changed","read_aborted","response_invalid","response_limit","request_limit","page_limit","row_limit","cursor_loop","credential_refresh_required","read_deadline_exceeded"]);
+   const permitted=new Set(["authority_changed","read_aborted","response_invalid","response_limit","request_limit","klaviyo_click_history_read_limit","page_limit","row_limit","cursor_loop","credential_refresh_required","read_deadline_exceeded"]);
    const reason=providerFailure??(error?.code==="IDENTITY_RUNTIME_CREDENTIAL_REFRESH_REQUIRED"?"credential_refresh_required":error?.code==="IDENTITY_READ_DEADLINE_EXCEEDED"?"read_deadline_exceeded":error?.code==="IDENTITY_READ_ABORTED"?"read_aborted":permitted.has(error?.message)?error.message:
     ["GOOGLE_RAW_RESPONSE_INVALID","KLAVIYO_RAW_RESPONSE_INVALID"].includes(error?.message)?"response_invalid":"capture_unconfirmed");
    if(active)datasets[active]={status:writeSent?"unconfirmed":"failed",reason,recordCount:null,empty:null};

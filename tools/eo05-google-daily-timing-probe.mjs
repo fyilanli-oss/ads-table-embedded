@@ -697,6 +697,7 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
   return result;
  },kind);
  async function queryAsRole(role,sql,args=[]){
+  if(sql===GOOGLE_PRODUCT_INTENT_READY_SQL)sql=sql.replace(/^select\r?\n/,"select ");
   assert.ok(GOOGLE_TIMING_ROLES.includes(role));assert.match(sql,/^select /i);assert.ok(!sql.includes(";"));
   const checkedSql=finalSynthetic&&ledger.phase==="providerCollection"&&sql.startsWith("select current_user as role")
     ?reuseGoogleProfileOids(sql):sql;
@@ -820,7 +821,7 @@ export async function googleDailyTimingProbe(client,{ownerFixture,collectionDiag
   const purchaseEnabled=capability?.pmax_purchase_enabled===true;
   const dateWindow={start:day,end:day};
   const queries={...buildGoogleReportingQueries({dateWindow,pmaxDatedSales:true,campaignFeedTypes:true}),...buildGoogleProductIntentQueries(dateWindow),
-    [GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]:buildGooglePmaxProductPurchaseQuery(dateWindow)};
+    [GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]:buildGooglePmaxProductPurchaseQuery(dateWindow,{includeIntent:capability?.pmax_intent_group_enabled===true})};
   const batches=[];let requests=0,claimId,scope;
   ledger.start();
   if(!sharedRefresh)await store.checkQueueFromAuthority({expectedRevision:(await store.readQueueCheck()).revision});

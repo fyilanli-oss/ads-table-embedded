@@ -1,4 +1,5 @@
 import {KLAVIYO_REPORTING_API_REVISION, KLAVIYO_REPORTING_STATISTICS} from "./klaviyo-reporting.server.js";
+import {klaviyoIntentProductIds} from "./klaviyo-intent-events.server.js";
 
 const fail = () => {throw Error("KLAVIYO_SOURCE_RESPONSE_INVALID");};
 const numeric = new WeakSet();
@@ -66,9 +67,9 @@ function attribution(row) {
   result.relationships = relations; return result;
 }
 const properties = ["ProductID", "VariantID", "Variant ID", "SKU", "ProductName", "Name", "Variant Name", "Quantity", "$value", "OrderId"];
-function event(row, detail) {
+function event(row, detail, includeProperties = true) {
   const result = select(row, ["type", "id"]); result.attributes = scalarSelect(row?.attributes, detail ? ["datetime", "timestamp"] : ["datetime", "timestamp", "uuid"]);
-  if (!detail && own(row?.attributes, "event_properties")) {
+  if (!detail && includeProperties && own(row?.attributes, "event_properties")) {
     const p = row.attributes.event_properties;
     // A native object resembling our numeric tag is not a native number.
     result.attributes.event_properties = scalarSelect(p, properties);
@@ -81,7 +82,7 @@ function event(row, detail) {
   }
   result.relationships = relations; return result;
 }
-function projection(body, path) {
+function projection(body, path, intentMetric) {
   if (!object(body)) fail(); let family, records;
   if (path === "/api/accounts/") {
     family = "klaviyo_account"; if (!Array.isArray(body.data)) fail();
@@ -90,7 +91,13 @@ function projection(body, path) {
     family = "klaviyo_metrics"; if (!Array.isArray(body.data)) fail(); records = body.data.map(metric);
   } else if (path === "/api/events" || /^\/api\/events\/[A-Za-z0-9_-]+$/.test(path)) {
     const detail = path !== "/api/events"; family = detail ? "klaviyo_interaction" : "klaviyo_ordered_product_events";
-    const rows = detail ? [body.data] : body.data; if (!Array.isArray(rows)) fail(); records = rows.map(row => event(row, detail));
+    const rows = detail ? [body.data] : body.data; if (!Array.isArray(rows)) fail(); records = rows.map(row => {
+      if (!intentMetric) return event(row, detail);
+      const sanitized = event(row, detail, false);
+      sanitized.productIds = klaviyoIntentProductIds(intentMetric, row.attributes?.event_properties,
+        value => numeric.has(value) ? value.jsonNumber : value);
+      return sanitized;
+    });
   } else if (["/api/campaign-values-reports", "/api/flow-values-reports"].includes(path)) {
     const kind = path.includes("campaign") ? "campaign" : "flow"; family = "klaviyo_" + kind + "_report";
     const rows = body.data?.attributes?.results; if (!Array.isArray(rows)) fail();
@@ -112,7 +119,7 @@ export function createKlaviyoSourceCapture({maxBytes, check, signal}) {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > 16777216 || typeof check !== "function") fail();
   const pages = []; let total = 0;
   return Object.freeze({
-    async read(response, endpoint) {
+    async read(response, endpoint, intentMetric) {
       check(); if (typeof response?.clone !== "function") fail();
       const reader = response.clone().body?.getReader(); if (!reader) fail();
       const chunks = [], cancel = () => {reader.cancel().catch(() => {});};
@@ -123,7 +130,7 @@ export function createKlaviyoSourceCapture({maxBytes, check, signal}) {
         const text = new TextDecoder("utf-8", {fatal: true}).decode(Buffer.concat(chunks)), lossless = parse(text);
         const body = await response.json(); check();
         if (JSON.stringify(body) !== JSON.stringify(decode(lossless))) fail();
-        pages.push(projection(lossless, new URL(endpoint).pathname)); return body;
+        pages.push(projection(lossless, new URL(endpoint).pathname, intentMetric)); return body;
       } catch {cancel(); response.body?.cancel().catch(() => {}); fail();} finally {signal?.removeEventListener("abort", cancel); reader.releaseLock();}
     },
     finish() {return structuredClone(pages);},

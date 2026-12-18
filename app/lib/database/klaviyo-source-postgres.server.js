@@ -52,7 +52,9 @@ export const KLAVIYO_SOURCE_RPC=Object.freeze([
   "evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)"
  ]
 ].map(Object.freeze));
-export const KLAVIYO_CHANNEL_INTENT_READY_SQL = "select pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') in ('klaviyo-channel-intent-v1','klaviyo-link-click-source-v1','klaviyo-send-day-dataset-v1') as enabled, pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') = 'klaviyo-send-day-dataset-v1' as link_clicks_enabled";
+export const KLAVIYO_CHANNEL_INTENT_READY_SQL = "select pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') in ('klaviyo-channel-intent-v1','klaviyo-link-click-source-v1','klaviyo-send-day-dataset-v1','klaviyo-product-intent-v1','klaviyo-mobile-clicks-v1') as enabled, pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') in ('klaviyo-send-day-dataset-v1','klaviyo-product-intent-v1','klaviyo-mobile-clicks-v1') as link_clicks_enabled, pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') in ('klaviyo-product-intent-v1','klaviyo-mobile-clicks-v1') as product_intent_enabled, coalesce(pg_catalog.has_function_privilege(current_user,pg_catalog.to_regprocedure('evidence.read_klaviyo_click_history(jsonb,date,text,bigint)')::oid,'EXECUTE'),false) as click_history_enabled, pg_catalog.obj_description(pg_catalog.to_regprocedure('evidence.commit_klaviyo_dataset_source(jsonb,uuid,integer,jsonb,jsonb)')::oid,'pg_proc') = 'klaviyo-mobile-clicks-v1' as mobile_clicks_enabled";
+export const KLAVIYO_CLICK_HISTORY_SQL = "select evidence.read_klaviyo_click_history($1::jsonb,$2::date,$3::text,$4::bigint) as result";
+const historyFunction = "evidence.read_klaviyo_click_history(jsonb,date,text,bigint)";
 const queries=new Map(KLAVIYO_SOURCE_RPC.map(([sql])=>[sql,Math.max(...[...sql.matchAll(/\$(\d+)/g)].map(x=>Number(x[1])))]));
 const receiptQueries=new Set(KLAVIYO_SOURCE_RPC.filter(([,name])=>name==="evidence.read_source_receipt(jsonb,uuid,integer)").map(([sql])=>sql));
 const signatures=Object.freeze([...new Set(KLAVIYO_SOURCE_RPC.map(x=>x[1]))]);
@@ -71,7 +73,7 @@ export const KLAVIYO_SOURCE_ROLE_CHECK_SQL=`select current_user as role,
    or not coalesce(has_function_privilege(current_user,to_regprocedure(s.signature)::oid,'EXECUTE'),false))
  and not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname in ('app','shopify','integrations','operations','billing','privacy','analytics','evidence','identity','source')
-   and has_function_privilege(current_user,p.oid,'EXECUTE') ${DATASET_OPTIONAL_PRIVILEGES_SQL} and p.oid not in
+   and has_function_privilege(current_user,p.oid,'EXECUTE') ${DATASET_OPTIONAL_PRIVILEGES_SQL} and p.oid is distinct from to_regprocedure('${historyFunction}')::oid and p.oid not in
     (select to_regprocedure(s.signature)::oid from unnest($1::text[]) s(signature)))
  ) as profile_ready from pg_roles r where r.rolname=current_user`;
 const failure=()=>Error("KLAVIYO_SOURCE_DATABASE_UNAVAILABLE");
@@ -92,7 +94,10 @@ export function createKlaviyoSourcePostgresClient({environment,poolFactory=confi
  if(typeof inspectionOnly!=="boolean"||typeof datasetMode!=="boolean"||typeof poolFactory!=="function")throw failure();
  const rpc=KLAVIYO_SOURCE_RPC;
  const allowedQueries=datasetMode?new Map(rpc.map(([sql])=>[sql,Math.max(...[...sql.matchAll(/\$(\d+)/g)].map(x=>Number(x[1])))])):queries;
- if(datasetMode)allowedQueries.set(KLAVIYO_CHANNEL_INTENT_READY_SQL,0);
+ if(datasetMode){
+  allowedQueries.set(KLAVIYO_CHANNEL_INTENT_READY_SQL,0);
+  allowedQueries.set(KLAVIYO_CLICK_HISTORY_SQL,4);
+ }
  const requiredSignatures=datasetMode?[...new Set(rpc.map(x=>x[1]))]:signatures;
  const c=readKlaviyoSourceDatabaseConfig(environment);let pool;
  try{pool=poolFactory({connectionString:c.connectionString,ssl:c.ssl,max:1,query_timeout:c.timeoutMs,

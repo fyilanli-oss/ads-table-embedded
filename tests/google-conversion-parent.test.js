@@ -171,9 +171,12 @@ test("Google standard Purchase matching from encrypted Shopping and PMax sources
 });
 
 test("Google standard Purchase stays with each verified parent before Channel rollup", () => {
-  const {product, channel} = projectGoogleConversionFacts(normalFacts(false, null, true));
+  const facts = normalFacts(false, null, true);
+  const {product, channel} = projectGoogleConversionFacts(facts);
+  const intent = projectGoogleIntent(facts, {resolvePmaxIntentGroup:true});
   const summary = summarizeConversions(product, channel);
-  const draft = projectShopifyConversionsDraft(summary, {includeRowKeys:true});
+  const draft = projectShopifyConversionsDraft({...summary, googleProductIntent:intent.product,
+    channelIntent:{google_ads:intent.channel}}, {includeRowKeys:true});
   for (const id of ["20","40"]) {
     const group = summary.channel.find(row => row.channelId === id);
     assert.deepEqual([group.click, group.spend, group.cpc, group.quantityOrdered, group.purchase,
@@ -185,7 +188,11 @@ test("Google standard Purchase stays with each verified parent before Channel ro
       [["Lotus Bracelet",5,1000,2,1,3000,2000],["Silver Earring",10,2000,3,2,9000,7000]]);
     const children = byName("channel");
     assert.equal(children.length, 2);
-    // Per-child Channel allocation is checked separately in 3.2.
+    assert.deepEqual(children.map(a => [a.product,a.click_count,a.spend_amount,a.quantity_ordered_count,
+      a.purchase_count,a.sales_amount,a.sales_after_spend_amount]).sort(),
+      [["Lotus Bracelet",5,1000,2,1,3000,2000],["Silver Earring",10,2000,3,2,9000,7000]]);
+    assert.deepEqual(children.filter(a => a.intent_purchase_count != null)
+      .map(a => [a.add_to_cart_count,a.checkout_count,a.intent_purchase_count]), [[8,6,3]]);
     assert.deepEqual(["click_count","spend_amount","quantity_ordered_count","purchase_count","sales_amount",
       "sales_after_spend_amount"].map(field => children.reduce((sum, a) => sum + (a[field] ?? 0), 0)),
       [15,3000,5,3,12000,9000]);

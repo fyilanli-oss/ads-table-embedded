@@ -732,14 +732,14 @@
       "app/lib/reporting/conversion-metrics.server.js": "165a3a510e1b352cf5b94a9c837b4c99637fab2271c6e0a451696fb64758385a",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "f452ce2843382151f2d9a5b991b56702f35b31512620c9737f7f7729f14fbf62",
-      "app/lib/reporting/google-product-conversions.server.js": "4c2ca8f9a8faf10740d2c728c59daa2459ba8a25977d1b896f28ca3238cff025",
+      "app/lib/reporting/google-product-conversions.server.js": "cfdad7a272884f9a3c1ea66e85dd51f63d36ac16eacc89a65fa83cfb22db0dd0",
       "app/lib/reporting/klaviyo-conversion-clicks.server.js": "be5ae3a8a890bee4e04b3b29bcda6ff7248c34c2fac707a06ff620ba1080ec43",
       "app/lib/reporting/meta-klaviyo-conversions.server.js": "d2dac2ee069c94ea1ac72e28a9b3d2f0805a70fd8281a2d41180e47e5c271836",
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-delivery.server.js": "adc38917b0fdaa73483a3ace4455c68e76ceedab3dcd38791fb339c214528569",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "fbddcf288de7806390c0002eb16cb5a0a31ad1a61d129e2e6e765352cba9dfea",
-      "app/lib/reporting/shopify-conversions-draft.server.js": "3a1fb547c443db1cbb43f31f2b016c7343917a5ddb227e1ed01f12f4b0b43b38",
+      "app/lib/reporting/shopify-conversions-draft.server.js": "7245c168932841d2b0aac24ba5774c4f65f7821c0ab86739bde127613f240665",
       "app/lib/reporting/shopify-google-conversions-delivery.server.js": "98bf6f50071a2a5f7160c385e58e93b6a32cff89ee79baeac4f3721719295de5",
       "app/lib/reporting/shopify-initial-report-dispatch.server.js": "491be0bc0976f0cd267297d680de7df6937f773e82b228446a7e237160a1e967",
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
@@ -1218,7 +1218,7 @@
       "tests/fixtures/source-store-fixture.js": "beb281da7854346724bcdb2528495010ae9793a2a4a17f54627004251d0bf5ae",
       "tests/fixtures/verified-mapping-fixture.js": "50a3efa081d358d8ddb416b89a19d42a5fa4affb9ff7391afcede2f4aecc728d",
       "tests/google-acceptance.test.js": "4f5758592bc8056ee5f0f1a49a434c011f77cba09137961b3d3b03e2d1ff42ee",
-      "tests/google-conversion-parent.test.js": "40231202fc7497fdabf7b383020d3483c26cc01e136c2562c4e98f1b0c894367",
+      "tests/google-conversion-parent.test.js": "d0b1be7f1b0290be0c10213705bf6e2d99612ffb3190cdc7d2910f659b924e58",
       "tests/google-daily-packages.test.js": "843e735076f3fab337c9d04c1bed3e74d6e7db60a366647e3dbc0e78a1be9e25",
       "tests/google-daily-timing-probe.test.js": "accca12dafcab8363e01e65b8c4dbb491d7cdc703815972a3942662733839796",
       "tests/google-identity-collection.test.js": "08769e7b77d2d62b739a16a5178da6696f8eb438990f822d86ba36175744cd65",
@@ -1317,7 +1317,7 @@
       "tests/shopify-boundary-production-build.test.js": "7e7d4ac5088a5b58a9c2bffbc355e81132ba2347d696270d08c6e090652c8488",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
       "tests/shopify-conversions-draft.test.js": "fee8ff1689c1b89678b26743c0d69b22abe073190e47b294ea66b74934c83ed1",
-      "tests/shopify-google-conversions-delivery.test.js": "583f6eac2af200697d60f671df8c028ac1b9e3b9ee7775d0a7af455bf490819e",
+      "tests/shopify-google-conversions-delivery.test.js": "c18e337cb5959f1586abe8b266c9ab406cc783a3cc23bdcd090e970246a51164",
       "tests/shopify-initial-report-dispatch.test.js": "bb625cbf4ea3f913289288000d1e37faf3028e100c9be447221b9da06a5fdd88",
       "tests/shopify-initial-report-snapshot-writer.test.js": "dcceac9f42c0aa4170e213f0176cc0dbdf88b15defd8081b78a3d3c015d6101b",
       "tests/shopify-order-background-dispatcher.test.js": "c196176d07f65417f1e6d5cdce6fc2114241a5ff49ed358a684a18d59c1beb67",
@@ -6707,6 +6707,7 @@
         "tests/google-identity-collection.test.js",
         "tests/google-product-query-split.test.js",
         "tests/google-source-links.test.js",
+        "tests/shopify-google-conversions-delivery.test.js",
         "tests/shopify-report-dataset-loader.test.js"
       ],
       "tests": [
@@ -6725,6 +6726,7 @@
         "tests/google-raw-datasets-permission.test.js",
         "tests/google-source-links.test.js",
         "tests/pd-cpd-query-standard.test.js",
+        "tests/shopify-google-conversions-delivery.test.js",
         "tests/shopify-report-dataset-loader.test.js",
         "tests/shopify-report-row.test.js"
       ],
@@ -6797,6 +6799,16 @@
           "scope": "Google Conversions 3.1 Purchase matching regression tests and opt-in integer cart count in synthetic fixture only. Local tests only. No live calls, SQL changes, merge or deployment.",
           "verification": [
             "tests/google-conversion-parent.test.js: Shopping/PMax purchase match in encrypted fixture projection with both Search controls and separate parent rollups."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Tamam Codex onayliyorum. Faz 3.2 ile devam edelim."
+          },
+          "scope": "Google Conversions 3.2: preserve eligible Shopping and PMax purchase counts per product under Channel, with Channel Intent counted once. Local reporting projections, tests and protection records. No live calls, SQL changes, merge or deployment.",
+          "verification": [
+            "tests/google-conversion-parent.test.js: Shopping/PMax per-parent Channel counts, totals, Intent and Search controls. tests/shopify-google-conversions-delivery.test.js: Shopping per-product HTTP payload."
           ]
         }
       ]

@@ -29,6 +29,8 @@ function parentMetrics(native, performance = false) {
     for (const metric of ["click", "spend", "purchase", "quantityOrdered", "sales", "productPurchase"]) {
       if (Object.hasOwn(row, metric)) values[metric] = row[metric];
     }
+    // Match the Channel rollup: only offers eligible for this group contribute.
+    if (performance && row.channelProductPurchase != null) values.channelProductPurchase = row.channelProductPurchase;
     addReportRow(result, identity, row.campaign, values);
     if (performance) {
       const parent = result.get(JSON.stringify(identity));
@@ -222,7 +224,7 @@ export function projectGoogleConversionFacts(facts) {
     });
   }
   const {product, channel} = projectShoppingAndPmax(productFacts, true);
-  const forReport = ({productPurchase = null, channelProductPurchase: _channelProductPurchase, ...row}) => ({...row, catalogUsage: "catalog",
+  const forReport = ({productPurchase = null, ...row}) => ({...row, catalogUsage: "catalog",
     quantityOrdered: row.purchase, purchase: productPurchase,
     cpc: Object.hasOwn(row, "cpc") ? row.cpc : reportCpc(row.click, row.spend),
     roas: Object.hasOwn(row, "roas") ? row.roas : reportRoas(row.sales, row.spend)});

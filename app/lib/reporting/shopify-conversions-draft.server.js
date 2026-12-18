@@ -245,12 +245,14 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
       Object.assign(event.attributes, intentAttributes);
       return googleSearch ? searchChildren(row, event, labels, searchProducts) : [event];
     }
-    // Write the Channel-level metrics on one stable existing event so Shopify sums them once.
-    const carrier = (counts || googleCatalog && row.purchase != null) && row.products.reduce((first, child) =>
+    // Channel Intent stays on one stable event. Google Conversions uses each eligible product.
+    const carrier = counts && row.products.reduce((first, child) =>
       String(child.productId) < String(first.productId) ? child : first);
-    const purchaseCarrier = klaviyo ? row.products.find(child => child.productId == null) : googleCatalog ? carrier : null;
+    const klaviyoCarrier = klaviyo && row.products.find(child => child.productId == null);
     return row.products.map(child => {
-      const purchase = child === purchaseCarrier ? row.purchase : null;
+      const purchase = googleCatalog && row.purchase != null
+        ? child.channelProductPurchase ?? null
+        : child === klaviyoCarrier ? row.purchase : null;
       const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels, purchase);
       if (child === carrier) Object.assign(event.attributes, intentAttributes);
       return event;

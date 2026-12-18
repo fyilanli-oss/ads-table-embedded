@@ -71,7 +71,7 @@ test("closed Google Shopping Dataset sends Product and Channel Conversions and r
   const rows = grain => sent.filter(event => event.event_handle === "adstable-1." + grain + "_conversions_usd")
     .map(event => event.attributes).sort((a, b) => a.product.localeCompare(b.product));
   assert.deepEqual(rows("product").map(row => [row.product, row.conversion_purchase_count]), [["A", 1], ["B", 3]]);
-  assert.deepEqual(rows("channel").map(row => [row.product, row.purchase_count ?? null]), [["A", 4], ["B", null]]);
+  assert.deepEqual(rows("channel").map(row => [row.product, row.purchase_count ?? null]), [["A", 1], ["B", 3]]);
   for (const grain of ["product", "channel"]) {
     assert.deepEqual(["click_count", "spend_amount", "quantity_ordered_count", "sales_amount", "sales_after_spend_amount"]
       .map(field => rows(grain).reduce((sum, row) => sum + row[field], 0)), [6, 800, 4, 2500, 1700]);

@@ -733,7 +733,7 @@
       "app/lib/reporting/google-conversions-request.server.js": "f452ce2843382151f2d9a5b991b56702f35b31512620c9737f7f7729f14fbf62",
       "app/lib/reporting/google-product-conversions.server.js": "f74204cd3d105ab3f8a3cd50396ce6d75588be79b14278ec66fd2f3bcc8f94a8",
       "app/lib/reporting/klaviyo-conversion-clicks.server.js": "be5ae3a8a890bee4e04b3b29bcda6ff7248c34c2fac707a06ff620ba1080ec43",
-      "app/lib/reporting/meta-klaviyo-conversions.server.js": "04a24a9697ab9f6483b64450d132595a180792e0dc9d31615a5d0569339c0fbb",
+      "app/lib/reporting/meta-klaviyo-conversions.server.js": "fb569840135c53e8bb9b1f26aad62dfed4ae34b97a42eae354b87859149a0d50",
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-delivery.server.js": "adc38917b0fdaa73483a3ace4455c68e76ceedab3dcd38791fb339c214528569",
@@ -1190,7 +1190,7 @@
       "tests/eo-07a-dataset-write-queue.test.js": "9b2254b7c8376edd239703917d215f89b306223ff1fb2c9d39735b5e987ee3d4",
       "tests/eo-07a-google-daily-refresh.test.js": "c3c10a1d5f09b958e1c149dbb1a96a69addf6ed343b940d8e0251d12e75102a0",
       "tests/eo-07a-klaviyo-click-send-day.test.js": "f688043d279d13dc524f50e6ca350e40a14cb67836f7e9f84faff8f6debde576",
-      "tests/eo-07a-klaviyo-daily-refresh.test.js": "cb614a2fb1d3d1c71f2507fc07bb30acd4d5efb4e7dc81a3bf8287c30f3dcc97",
+      "tests/eo-07a-klaviyo-daily-refresh.test.js": "d16b59c00459f2dd3f308783fb55ba106b540453db252508d20bda565f4782de",
       "tests/eo-07a-klaviyo-product-purchases.test.js": "1f989f255d91c39a4ba5d64c7e02b95c2165069fcea45202ba9c1099aef804c2",
       "tests/eo-07a-klaviyo-send-day-conversions.test.js": "8cd96a45bf421d368de664e2ec6394734f30ea30b6046a9d942bbd8ca7fbd059",
       "tests/eo-07a-meta-product-intent.test.js": "1dadeec3b36b7c6a0d08578e685a61ada02ec5e3c3bbeff6436819a70820d286",
@@ -6835,6 +6835,16 @@
           "scope": "4.2 Klaviyo local normal SMS and WhatsApp Conversions spend allocation for Campaign and Flow. Daily refresh test and protection record only, no OAuth or runtime changes, live operation, deployment or merge.",
           "verification": [
             "tests/eo-07a-klaviyo-daily-refresh.test.js: synthetic USD text_message_spend supplied for four messages. SMS 12+6, WhatsApp 9+3. Opposite product click weights, SMS A/B variations on and off, 100 USD email estimate independent. Simulated DB and local delivery only. Live WhatsApp field availability unverified."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Faz 4.3 ile devam edelim onayliyorum."
+          },
+          "scope": "4.3 normal Google and Klaviyo Conversions zero versus absent metrics. Local reports and tests only. No raw capture, OAuth, schema, live calls, deployment or merge.",
+          "verification": [
+            "Google branch: tests/google-conversion-parent.test.js verifies numeric zero and inapplicable fields in Shopping, PMax and Search drafts. Klaviyo branch: tests/eo-07a-klaviyo-daily-refresh.test.js verifies explicit zero orders and reconciled click-only costs across Campaign and Flow using simulated DB and local delivery."
           ]
         }
       ]

@@ -122,7 +122,7 @@ function divideKlaviyoSpend(amount, weights, total, scale = 2) {
   }));
 }
 
-function applyKlaviyoProductClicks(rows, anchor, spend, clicks, estimated) {
+function applyKlaviyoProductClicks(rows, anchor, spend, clicks, estimated, noRevenueLeft, noOrders) {
   if (!clicks) return {spend, click: null};
   const total = [...clicks.values()].reduce((sum, count) => sum + count, 0n);
   const scale = Math.max(2, spend?.split(".")[1]?.length ?? 0);
@@ -131,7 +131,10 @@ function applyKlaviyoProductClicks(rows, anchor, spend, clicks, estimated) {
   for (const [productId, count] of clicks) {
     if (productId === null) continue;
     const row = byProduct.get(productId) ?? {
-      ...channelIdentity(anchor), campaign: anchor.campaign, productId, sales: null, quantityOrdered: null, purchase: null,
+      ...channelIdentity(anchor), campaign: anchor.campaign, productId,
+      // Only a new click-only row can take the reconciled zero. Never overwrite
+      // an observed sale, or infer units from money (a product can be free).
+      sales: noRevenueLeft ? "0" : null, quantityOrdered: noOrders ? "0" : null, purchase: null,
     };
     if (!byProduct.has(productId)) rows.push(row);
     row.click = count.toString();
@@ -256,6 +259,7 @@ function projectKlaviyo(facts) {
     const remainder = unallocatedSales(native.sales, datedSales.get(key)?.sales ?? null);
     if (remainder === null || sumConversionMetrics(entries.map(entry => entry[2])).sales !== remainder) continue;
     for (const entry of entries) addSale(...entry);
+    pending.delete(key);
   }
 
 
@@ -277,8 +281,11 @@ function projectKlaviyo(facts) {
     const spend = estimated ? assigned.get(key) : mobileReportSpend(mobileSpend.get(key)?.spend ?? null);
     const source = clickSources.get(key);
     const clickWeights = source ? readClickWeights(source.row) : null;
-    const unassigned = applyKlaviyoProductClicks(rows, anchor, spend, clickWeights, estimated);
     const remainder = unallocatedSales(native?.sales, observed);
+    const noOrders = !rows.length && native?.purchase === "0" && native.sales === "0" && !pending.has(key);
+    const noRevenueLeft = noOrders || (!pending.has(key) && remainder === "0" && rows.length > 0 &&
+      rows.every(row => row.productId != null && row.sales != null && row.quantityOrdered != null));
+    const unassigned = applyKlaviyoProductClicks(rows, anchor, spend, clickWeights, estimated, noRevenueLeft, noOrders);
     if (unassigned.spend !== null || unassigned.click !== null
       || (remainder !== null && (remainder !== "0" || rows.length === 0))) {
       const unknown = {...unknownProduct(anchor), ...unassigned, sales: remainder};

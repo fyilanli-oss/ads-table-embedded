@@ -13,7 +13,7 @@ import {KLAVIYO_CLICK_HISTORY_SQL,KLAVIYO_CHANNEL_INTENT_READY_SQL} from "../app
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 
-function fixture({productIntentReady = false, channelIntentReady = false, mobileReady = false, maxRequests, maxRows, businessDate, rawKey, contributionProof = false, proofCurrency = "TRY", organicOrder = false, emailVariations = false, smsVariations = false, separateOrders = false, multiProduct = false, weightedEmail = false, distinctMobile = false, campaignOpen = contributionProof} = {}) {
+function fixture({productIntentReady = false, channelIntentReady = false, mobileReady = false, maxRequests, maxRows, businessDate, rawKey, contributionProof = false, proofCurrency = "TRY", organicOrder = false, emailVariations = false, smsVariations = false, separateOrders = false, multiProduct = false, weightedEmail = false, distinctMobile = false, noOrders = false, campaignOpen = contributionProof} = {}) {
   const x = klaviyoRawDatasetsFixture({linkClicksReady: true, productIntentReady, intentReady: channelIntentReady});
   if (maxRequests !== undefined) x.plan.limits.maxRequests = maxRequests;
   if (maxRows !== undefined) x.plan.limits.maxRows = maxRows;
@@ -76,8 +76,8 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
           [kind + "_message_id"]: kind + "-msg", [kind + "_message_name"]: name, send_channel: "email",
           ...(variation ? {variation, variation_name: "Version " + variation} : {})},
         statistics: {delivered: String(emailVariations ? delivered / 2 : delivered),
-          clicks: variation === "B" ? "0" : weightedEmail ? "4" : multiProduct ? "2" : "1", conversions: variation === "B" ? "0" : separateOrders ? "2" : "1",
-          conversion_value: variation === "B" ? "0" : String(sales)},
+          clicks: variation === "B" ? "0" : weightedEmail ? "4" : multiProduct ? "2" : "1", conversions: noOrders || variation === "B" ? "0" : separateOrders ? "2" : "1",
+          conversion_value: noOrders || variation === "B" ? "0" : String(sales)},
       }));
       const mobileRows = mobileMessages.filter(message => message.kind === kind).flatMap(message => {
         const parts = smsVariations && message.medium === "sms"
@@ -87,8 +87,8 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
           groupings: {[kind+"_id"]:kind+"-1", [kind+"_name"]:name, [kind+"_message_id"]:message.message,
             [kind+"_message_name"]:message.name, send_channel:message.medium,
             ...(variation ? {variation, variation_name:"Version "+variation} : {})},
-          statistics: {delivered:String(delivered), clicks:String(clicks), conversions:String(conversions),
-            conversion_value:String(value), text_message_spend:String(cost)},
+          statistics: {delivered:String(delivered), clicks:String(clicks), conversions:noOrders ? "0" : String(conversions),
+            conversion_value:noOrders ? "0" : String(value), text_message_spend:String(cost)},
         }));
       });
       return Response.json({data: {type: kind + "-values-report", attributes: {results: [
@@ -137,7 +137,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
         },
       })),links:{next:null}});
     }
-    const salesRows = [...campaigns,...mobileMessages].flatMap(item=>contributionProof ? Array.from({length:item.quantity},(_,index)=>({
+    const salesRows = noOrders ? [] : [...campaigns,...mobileMessages].flatMap(item=>contributionProof ? Array.from({length:item.quantity},(_,index)=>({
       ...item, product:multiProduct ? (index === item.quantity-1 ? "102" : "101") : item.product,
       event:(item.event??item.kind)+"-unit-"+index, orderId:(item.event??item.kind)+"-order"+(separateOrders ? (index === item.quantity-1 ? "-silver" : "-lotus") : ""),
       message:item.message??item.kind+"-msg", quantity:1, sales:item.sales/item.quantity,
@@ -666,6 +666,15 @@ test("Klaviyo Campaign and Flow A/B messages allocate clicks and spend once at b
     assert.deepEqual([total("click_count"),total("spend_amount"),total("quantity_ordered_count"),
       total("sales_amount")],
       [14,14200,9,20500]);
+    // Revenue reconciles fully. Four additional clicked products have costs
+    // but no remaining revenue. Money alone cannot prove unit counts.
+    const clickOnly = rows.filter(r => r.sales_amount === 0);
+    assert.deepEqual(clickOnly.map(r => [r.channel,r.product,r.spend_amount,r.sales_after_spend_amount]).sort(),[
+      ["Launch sms","Silver Earring",400,-400],["Launch whatsapp","Silver Earring",300,-300],
+      ["Welcome sms","Lotus Bracelet",400,-400],["Welcome whatsapp","Lotus Bracelet",300,-300],
+    ]);
+    assert.ok(clickOnly.every(r => !Object.hasOwn(r,"quantity_ordered_count")));
+    assert.equal(total("sales_after_spend_amount"),6300);
     for (const [channel,product,spend,net] of [["Launch","Lotus Bracelet",6000,1500],["Welcome","Silver Earring",4000,1000]]) {
       const email = rows.filter(row => row.channel === channel);
       assert.deepEqual(email.filter(row => row.product === product)
@@ -901,5 +910,47 @@ test("Klaviyo mobile spend follows each Campaign and Flow message through both C
       assert.deepEqual(totals(events),[16,13000,13,20500,7500]);
     }
     assert.ok(f.claims.size > 0 && [...f.claims.values()].every(value => value === "received"));
+  }
+});
+
+test("Klaviyo zero order day retains true zeros and every product cost for Campaign and Flow", async () => {
+  const f = fixture({maxRequests:20,maxRows:200,productIntentReady:true,channelIntentReady:true,
+    mobileReady:true,contributionProof:true,proofCurrency:"USD",multiProduct:true,noOrders:true});
+  const result = await createKlaviyoDailyRefreshExecution(f.options).run();
+  if (f.deliveryError) throw f.deliveryError;
+  assert.equal(result.status,"completed",JSON.stringify(result));
+  assert.equal(result.delivery,"delivered");
+  assert.deepEqual(f.steps,["write","readback","closed","load"]);
+  const facts = f.publishedFacts();
+  assert.equal(facts.filter(r => r.table_name === "cpd_product_sales_facts").length,0);
+  const native = facts.filter(r => r.table_name === "pd_facts");
+  assert.equal(native.length,6);
+  assert.ok(native.every(r => r.sales_quantity === "0" && r.sales_value === "0"));
+  const projected = projectOtherConversionFacts("klaviyo",facts);
+  const summary = summarizeConversions(projected.product,projected.channel);
+  const fields = r => [r.click,r.spend,r.cpc,r.quantityOrdered,r.sales,r.salesAfterSpend,r.roas];
+  for (const [label,click,cost,cpc,lotus,silver] of [
+    ["Launch","2","60","30",30,30],["Welcome","2","40","20",20,20],
+    ["Launch sms","3","12","4",8,4],["Welcome sms","3","12","4",4,8],
+    ["Launch whatsapp","3","9","3",6,3],["Welcome whatsapp","3","9","3",3,6],
+  ]) {
+    const channel = summary.channel.find(r => r.conversionChannelName === label);
+    assert.deepEqual(fields(channel),[click,cost,cpc,"0","0","-"+cost,"0"],label);
+    for (const grain of ["product","channel"]) {
+      const rows = grain === "product" ? summary.product : channel.products;
+      const events = f.sent.filter(e => e.event_handle === "adstable-1."+grain+"_conversions_usd" && e.attributes.channel === label);
+      assert.equal(events.length,2);
+      for (const [id,name,amount] of [["101","Lotus Bracelet",lotus],["102","Silver Earring",silver]]) {
+        const clicks = amount / Number(cpc);
+        assert.deepEqual(fields(rows.find(r => r.productId === id && r.conversionChannelName === label)),
+          [String(clicks),String(amount),cpc,"0","0",String(-amount),"0"],label);
+        const a = events.find(e => e.attributes.product === name).attributes;
+        assert.deepEqual([a.platform,a.campaign,a.click_count,a.spend_amount,a.quantity_ordered_count,
+          a.sales_amount,a.sales_after_spend_amount],["Klaviyo",label.split(" ")[0],clicks,amount*100,0,0,-amount*100]);
+      }
+    }
+  }
+  for (const grain of ["product","channel"]) {
+    assert.deepEqual(fields(summary.totals[grain][0]),["16","142","8.875","0","0","-142","0"]);
   }
 });

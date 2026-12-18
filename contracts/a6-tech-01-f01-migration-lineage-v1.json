@@ -1446,6 +1446,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261218100000",
+      "name": "eo07a_klaviyo_mobile_clicks",
+      "file": "supabase/migrations/20261218100000_eo07a_klaviyo_mobile_clicks.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "0cad60e0d8cade61489c70f9d7d03d617c1610cacef2519e231e43c13ad359de",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

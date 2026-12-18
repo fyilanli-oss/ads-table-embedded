@@ -4,7 +4,7 @@ const clickTable = "klaviyo_link_clicks";
 const dayMs = 86_400_000;
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const dateMs = date => typeof date === "string" && datePattern.test(date) ? Date.parse(date + "T00:00:00Z") : NaN;
-const groupKey = (currency, timezone) => JSON.stringify([currency, timezone]);
+const groupKey = (currency, timezone, medium) => JSON.stringify([currency, timezone, medium]);
 const messageKey = (date, id) => JSON.stringify([date, id]);
 const id = value => typeof value === "string" && /^[A-Za-z0-9_-]{1,256}$/.test(value);
 
@@ -14,7 +14,9 @@ export function klaviyoSendDayClickWeights(facts) {
     if (fact.table_name !== clickTable) continue;
     const date = dateMs(fact.business_date);
     if (!Number.isFinite(date) || typeof fact.source_currency !== "string" || typeof fact.source_timezone !== "string") continue;
-    const key = groupKey(fact.source_currency, fact.source_timezone);
+    const medium = fact.klaviyo_medium ?? "email";
+    if (!["email", "sms", "whatsapp"].includes(medium)) continue;
+    const key = groupKey(fact.source_currency, fact.source_timezone, medium);
     let source = sources.get(key);
     if (!source) {
       source = {coverage: new Map(), latest: date, weights: new Map(), unknownThrough: new Map()};
@@ -51,8 +53,9 @@ export function klaviyoSendDayClickWeights(facts) {
   }
 
   return row => {
-    if (row.source_completeness !== "complete" || row.klaviyo_email_delivered == null || !id(row.channel_id)) return null;
-    const source = sources.get(groupKey(row.source_currency, row.source_timezone));
+    const medium = row.klaviyo_medium ?? (row.klaviyo_email_delivered == null ? null : "email");
+    if (row.source_completeness !== "complete" || !["email", "sms", "whatsapp"].includes(medium) || !id(row.channel_id)) return null;
+    const source = sources.get(groupKey(row.source_currency, row.source_timezone, medium));
     const sent = dateMs(row.business_date);
     if (!source || !Number.isFinite(sent) || sent < source.earliestComplete || sent > source.latest
       || (source.unknownThrough.get(null) ?? -Infinity) >= sent

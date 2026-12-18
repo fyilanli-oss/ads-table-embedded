@@ -59,7 +59,7 @@ function joinKlaviyoProductIntent(products, facts) {
   const clicks = new Map(), incompleteDays = new Set();
   for (const fact of facts) {
     if (fact.table_name !== "klaviyo_product_intent_clicks") continue;
-    const day = JSON.stringify([fact.business_date, fact.source_currency, fact.source_timezone]);
+    const day = JSON.stringify([fact.business_date, fact.source_currency, fact.source_timezone, fact.klaviyo_medium ?? "email"]);
     if (fact.coverage !== "complete") {
       incompleteDays.add(day);
       continue;

@@ -11,6 +11,7 @@ export const KLAVIYO_REPORTING_STATISTICS = Object.freeze([
   "conversions",
   "conversion_uniques",
   "conversion_value",
+  "text_message_spend",
 ]);
 export const KLAVIYO_PD_CONVERSION_METRICS = Object.freeze(["Placed Order", "Added to Cart", "Checkout Started"]);
 const PD_SOURCES = Object.freeze({

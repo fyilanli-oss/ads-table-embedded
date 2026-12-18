@@ -11,7 +11,7 @@ import {KLAVIYO_CLICK_HISTORY_SQL,KLAVIYO_CHANNEL_INTENT_READY_SQL} from "../app
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 
-function fixture({productIntentReady = false, channelIntentReady = false, maxRequests, businessDate, rawKey} = {}) {
+function fixture({productIntentReady = false, channelIntentReady = false, mobileReady = false, maxRequests, businessDate, rawKey} = {}) {
   const x = klaviyoRawDatasetsFixture({linkClicksReady: true, productIntentReady, intentReady: channelIntentReady});
   if (maxRequests !== undefined) x.plan.limits.maxRequests = maxRequests;
   if (businessDate) x.plan.target.window = {from: businessDate, to: businessDate};
@@ -29,18 +29,24 @@ function fixture({productIntentReady = false, channelIntentReady = false, maxReq
     {kind: "campaign", name: "Launch", product: "101", spend: 60, sales: 75, quantity: 3},
     {kind: "flow", name: "Welcome", product: "102", spend: 40, sales: 50, quantity: 2},
   ];
+  const mobileMessages = mobileReady ? campaigns.flatMap(({kind, name, product}) =>
+    ["sms", "whatsapp"].map(medium => ({kind, name: name+" "+medium, product, medium,
+      message: kind+"-"+medium, event: kind+"-"+medium, spend: medium==="sms"?12:9, sales:20, quantity:1}))) : [];
   const urlFor = product => "https://test.myshopify.com/products/product-" + product;
   let clickRequests = 0;
   let written = [], receipt, closed = false;
   const steps = [], sent = [], snapshots = new Map(), claims = new Map();
   let deliveryError;
   const response = result => ({rows: [{result}]});
+  if(mobileReady)x.hooks.source=sql=>sql===KLAVIYO_CHANNEL_INTENT_READY_SQL
+    ?{rows:[{link_clicks_enabled:true,mobile_clicks_enabled:true,enabled:channelIntentReady,product_intent_enabled:productIntentReady}]}:undefined;
   x.hooks.fetch = u => {
     if (u.hostname !== "a.klaviyo.com") return;
     if (u.pathname === "/api/metrics" && u.searchParams.get("filter")?.includes("'Klaviyo'")) {
       return Response.json({data: [{type: "metric", id: "clicked", attributes: {
         name: "Clicked Email", integration: {name: "Klaviyo"},
-      }}], links: {next: null}});
+      }}, ...(mobileReady?[["clicked-sms","Clicked Text Message"],["clicked-whatsapp","Clicked WhatsApp"]].map(([id,name])=>
+        ({type:"metric",id,attributes:{name,integration:{name:"Klaviyo"}}})):[])], links: {next: null}});
     }
     const intentMetrics = [["view", "Viewed Product"], ["add", "Added to Cart"], ["finish", "Checkout Started"]];
     if (productIntentReady && u.pathname === "/api/metrics") {
@@ -54,9 +60,21 @@ function fixture({productIntentReady = false, channelIntentReady = false, maxReq
         groupings: {[kind + "_id"]: kind + "-1", [kind + "_name"]: name,
           [kind + "_message_id"]: kind + "-msg", [kind + "_message_name"]: name, send_channel: "email"},
         statistics: {delivered: String(spend), clicks: "1", conversions: "1", conversion_value: String(sales)},
-      }]}}, links: {next: null}});
+      }, ...mobileMessages.filter(message=>message.kind===kind).map(message=>({groupings:{
+        [kind+"_id"]:kind+"-1",[kind+"_name"]:name,[kind+"_message_id"]:message.message,
+        [kind+"_message_name"]:message.name,send_channel:message.medium},
+        statistics:{delivered:"100",clicks:"3",conversions:"1",conversion_value:String(message.sales),text_message_spend:String(message.spend)}}))]}}, links: {next: null}});
     }
     if (u.pathname !== "/api/events") return;
+    const mobileMetric=["sms","whatsapp"].find(medium=>u.searchParams.get("filter")?.includes("'clicked-"+medium+"'"));
+    if(mobileMetric){
+      clickRequests++;
+      return Response.json({data:mobileMessages.filter(message=>message.medium===mobileMetric).flatMap(message=>
+        [message.product,message.product,message.product==="101"?"102":"101"].map((product,index)=>({
+          type:"event",id:message.event+"-click-"+index,attributes:{datetime:day+"T12:00:00Z",event_properties:{
+            $message:message.message,URL:urlFor(product),"$_cohort$message_send_cohort":(Date.parse(day+"T09:00:00Z")/1000)+":"+message.message,
+          }},relationships:{metric:{data:{type:"metric",id:"clicked-"+mobileMetric}}}}))),links:{next:null}});
+    }
     if (u.searchParams.get("filter")?.includes("clicked")) {
       clickRequests++;
       const second = u.searchParams.has("page[cursor]");
@@ -71,31 +89,33 @@ function fixture({productIntentReady = false, channelIntentReady = false, maxReq
     const intent = intentMetrics.find(([id]) => u.searchParams.get("filter")?.includes("'" + id + "'"));
     if (productIntentReady && intent) {
       const [id] = intent;
-      const records = campaigns.map(({kind, product}) => {
+      const records = [...campaigns,...mobileMessages].map(({kind, product,event=kind}) => {
         const products = kind === "campaign" && id === "view" ? "103" : product;
         const properties = id === "finish" ? {$extra:{line_items:[{product_id: products},{product:{id: products}}],email:"synthetic-private@example.invalid"}}
           : {ProductID: products, email: "synthetic-private@example.invalid"};
-        return {type:"event",id:kind+"-"+id,attributes:{datetime:day+"T13:00:00Z",event_properties:properties},
-          relationships:{metric:{data:{type:"metric",id}},attributions:{data:[{type:"attribution",id:kind+"-"+id+"-attribution"}]}}};
+        return {type:"event",id:event+"-"+id,attributes:{datetime:day+"T13:00:00Z",event_properties:properties},
+          relationships:{metric:{data:{type:"metric",id}},attributions:{data:[{type:"attribution",id:event+"-"+id+"-attribution"}]}}};
       });
-      return Response.json({data:records,included:campaigns.map(({kind})=>({
-        type:"attribution",id:kind+"-"+id+"-attribution",relationships:{
+      return Response.json({data:records,included:[...campaigns,...mobileMessages].map(({kind,event=kind,message=kind+"-msg"})=>({
+        type:"attribution",id:event+"-"+id+"-attribution",relationships:{
           [kind]:{data:{type:kind,id:kind+"-1"}},
-          [kind+"-message"]:{data:{type:kind+"-message",id:kind+"-msg"}},
-          event:{data:{type:"event",id:kind+"-"+id}},
+          [kind+"-message"]:{data:{type:kind+"-message",id:message}},
+          event:{data:{type:"event",id:event+"-"+id}},
+          ...(event!==kind?{"attributed-event":{data:{type:"event",id:event+"-click-0"}}}:{}),
         },
       })),links:{next:null}});
     }
     return Response.json({
-      data: campaigns.map(({kind, product, quantity, sales}) => ({type: "event", id: kind + "-sale",
+      data: [...campaigns,...mobileMessages].map(({kind, product, quantity, sales,event=kind}) => ({type: "event", id: event + "-sale",
         attributes: {datetime: day + "T13:00:00Z", event_properties: {
-          ProductID: product, Quantity: String(quantity), $value: String(sales), OrderId: kind + "-order",
+          ProductID: product, Quantity: String(quantity), $value: String(sales), OrderId: event + "-order",
         }}, relationships: {metric: {data: {type: "metric", id: "metric3"}},
-          attributions: {data: [{type: "attribution", id: kind + "-attribution"}]}}})),
-      included: campaigns.map(({kind}) => ({type: "attribution", id: kind + "-attribution", relationships: {
+          attributions: {data: [{type: "attribution", id: event + "-attribution"}]}}})),
+      included: [...campaigns,...mobileMessages].map(({kind,event=kind,message=kind+"-msg"}) => ({type: "attribution", id: event + "-attribution", relationships: {
         [kind]: {data: {type: kind, id: kind + "-1"}},
-        [kind + "-message"]: {data: {type: kind + "-message", id: kind + "-msg"}},
-        event: {data: {type: "event", id: kind + "-sale"}},
+        [kind + "-message"]: {data: {type: kind + "-message", id: message}},
+        event: {data: {type: "event", id: event + "-sale"}},
+        ...(event!==kind?{"attributed-event":{data:{type:"event",id:event+"-click-0"}}}:{}),
       }})), links: {next: null},
     });
   };
@@ -138,14 +158,15 @@ function fixture({productIntentReady = false, channelIntentReady = false, maxReq
   function publishedFacts() {
     const facts = written.map(({table,row}) => {
       if(["klaviyo_link_clicks","klaviyo_product_intent_events"].includes(row.entity_type)) return {table_name:row.entity_type,business_date:row.business_date,
-        source_currency:row.source_currency,source_timezone:row.source_timezone,...row.metric_extensions};
-      return {...row,platform:"klaviyo",table_name:table,campaign_type:row.root_entity_type,
+        source_currency:row.source_currency,source_timezone:row.source_timezone,klaviyo_medium:row.reporting_scope.native_breakdowns?.provider_medium,...row.metric_extensions};
+      const medium=row.reporting_scope.native_breakdowns?.provider_medium;
+      return {...row,platform:"klaviyo",table_name:table,campaign_type:row.root_entity_type,klaviyo_medium:medium,
         channel_type:table==="pd_facts"?row.entity_type:row.channel_type,
         channel_id:table==="pd_facts"?row.entity_id:row.channel_id,
         sales_quantity:table==="pd_facts"?row.purchase:row.sales_quantity,
         sales_value:table==="pd_facts"?row.purchase_value:row.sales_value,
-        klaviyo_email_delivered:table==="pd_facts"?row.impression:null,
-        klaviyo_monthly_estimate:table==="pd_facts"?"3000":null,
+        klaviyo_email_delivered:table==="pd_facts"&&medium==="email"?row.impression:null,
+        klaviyo_monthly_estimate:table==="pd_facts"&&medium==="email"?"3000":null,
         quantity_ordered:table==="cpd_product_sales_facts"?row.sales_quantity:null,
         intent_counts:row.native_sales_metrics?.klaviyo_purchase_event_count == null ? null : {purchase:row.native_sales_metrics.klaviyo_purchase_event_count}};
     });
@@ -154,7 +175,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, maxReq
     const intentClicks = facts.filter(row => row.table_name === "klaviyo_link_clicks").map(row => ({
       ...row, table_name:"klaviyo_product_intent_clicks",
       rows: row.rows.flatMap(link => {
-        const channel = native.find(message => message.channel_id === link.messageId && message.business_date === link.sendDate);
+        const channel = native.find(message => message.channel_id === link.messageId && message.business_date === link.sendDate && message.klaviyo_medium === (row.klaviyo_medium??"email"));
         return channel && link.productId ? [{...link, campaignType:channel.campaign_type, campaignId:channel.root_entity_id}] : [];
       }),
     }));
@@ -243,6 +264,70 @@ test("single Klaviyo start writes Campaign and Flow and delivers both Conversion
   assert.deepEqual(products.filter(row=>row.product!=="Unknown").map(row=>[row.product,row.conversion_purchase_count]).sort(),
     [["101",1],["102",1]]);
   assert.ok([...f.claims.values()].every(state=>state==="received"));
+});
+
+test("Klaviyo daily Campaign and Flow share product costs across email and mobile message reports", async () => {
+  const f=fixture({mobileReady:true,maxRequests:20});
+  const result=await createKlaviyoDailyRefreshExecution(f.options).run();
+  assert.equal(result.status,"completed",JSON.stringify(result));
+  if(f.deliveryError)throw f.deliveryError;
+  assert.equal(result.delivery,"delivered");
+  assert.deepEqual(f.steps,["write","readback","closed","load"]);
+  const clickFacts=f.written.filter(({row})=>row.entity_type==="klaviyo_link_clicks");
+  assert.deepEqual(clickFacts.map(({row})=>row.reporting_scope.native_breakdowns?.provider_medium??"email").sort(),["email","sms","whatsapp"]);
+  const report=projectOtherConversionFacts("klaviyo",f.publishedFacts());
+  for(const kind of ["campaign","flow"]){
+    for(const [medium,spend,first,second] of [["sms","12","8","4"],["whatsapp","9","6","3"]]){
+      const channel=report.channel.find(row=>row.channelId===kind+"-"+medium);
+      assert.equal(channel.spend,spend);
+      assert.equal(channel.click,"3");
+      assert.equal(channel.cpc,medium==="sms"?"4":"3");
+      assert.equal(channel.roas,medium==="sms"?"1.666667":"2.222222");
+      assert.equal(channel.sales,"20");
+      assert.equal(channel.quantityOrdered,"1");
+      assert.equal(channel.purchase,"1");
+      assert.deepEqual(report.product.filter(row=>row.channelId===channel.channelId&&row.productId!=null)
+        .map(row=>[row.click,row.spend]).sort(),[["1",second],["2",first]]);
+      assert.ok(report.product.filter(row=>row.channelId===channel.channelId).every(row=>row.spendBasis!=="estimated"));
+    }
+  }
+  for (const grain of ["product","channel"]) {
+    const rows=f.sent.filter(event=>event.event_handle===`adstable-1.${grain}_conversions_usd`).map(event=>event.attributes);
+    assert.equal(rows.reduce((sum,row)=>sum+(row.spend_amount??0),0),14200);
+    assert.equal(rows.reduce((sum,row)=>sum+(row.sales_amount??0),0),20500);
+    assert.equal(rows.reduce((sum,row)=>sum+(row.quantity_ordered_count??0),0),9);
+    assert.equal(rows.reduce((sum,row)=>sum+(row.click_count??0),0),14);
+    const purchaseField=grain==="product"?"conversion_purchase_count":"purchase_count";
+    assert.equal(rows.reduce((sum,row)=>sum+(row[purchaseField]??0),0),6);
+  }
+});
+
+test("Klaviyo Campaign and Flow deliver email and mobile conversions and intent in the same refresh", async () => {
+  const f=fixture({mobileReady:true,productIntentReady:true,channelIntentReady:true,maxRequests:20});
+  const result=await createKlaviyoDailyRefreshExecution(f.options).run();
+  assert.equal(result.status,"completed",JSON.stringify(result));
+  if(f.deliveryError)throw f.deliveryError;
+  assert.deepEqual(f.steps,["write","readback","closed","load"]);
+  const requests=f.x.f.http.filter(value=>new URL(value).hostname==="a.klaviyo.com").length;
+  assert.equal(requests,18);
+  const mobileSales=f.written.filter(({row})=>row.native_sales_metrics?.klaviyo_intent_send_date===f.day);
+  assert.equal(mobileSales.length,4);
+  const facts=f.publishedFacts();
+  const conversion=projectOtherConversionFacts("klaviyo",facts);
+  const intent=projectShopifyIntentDraft({googleIntent:projectGoogleIntent([]),klaviyoProducts:conversion.product,klaviyoFacts:facts});
+  for(const rows of [intent.product,intent.channel]){
+    for(const kind of ["campaign","flow"])for(const medium of ["sms","whatsapp"]){
+      const message=kind+"-"+medium;
+      const product=kind==="campaign"?"101":"102";
+      const sold=rows.find(row=>row.channelId===message&&row.productId===product);
+      assert.deepEqual([sold.click,sold.addToCart,sold.checkout,sold.purchase],["2","1","1","1"]);
+      assert.equal(sold.clickToCartRate,"0.5");
+      assert.equal(sold.cartToCheckoutRate,"1");
+      assert.equal(sold.checkoutToPurchaseRate,"1");
+      assert.equal(rows.filter(row=>row.channelId===message).reduce((sum,row)=>sum+Number(row.click??0),0),3);
+    }
+  }
+  assert.equal(conversion.channel.reduce((sum,row)=>sum+Number(row.spend??0),0),142);
 });
 
 test("Klaviyo connection-day records with pre-connection hours stay out of Dataset and delivery", async () => {

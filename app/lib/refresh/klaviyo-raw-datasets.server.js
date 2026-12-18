@@ -104,7 +104,7 @@ export function createKlaviyoRawDatasetReader({environment,verified,tokenVault,e
     &&await canUseRoute("campaign_message_relationships",[]);
    const loadHistoricalSends=readiness?.click_history_enabled===true&&linkClickScopes!==null
     ? createKlaviyoClickHistory({database,cipher,owner,guard,maxBytes:l.maxBytes,businessDate:scope.window.from,timeZone:source.timezone}) : undefined;
-   const {intentAttributionPartial}=await collectKlaviyoRawDatasets({accessToken:current.tokenSet.access_token,accountId:current.account.id,source,window:scope.window,limits:l,transport,guard,signal:child,now,delay,dailyReport:true,includeDailyIntent,includeProductIntent,linkClickScopes,loadHistoricalSends,deadlineAt,pacerFactory,
+   const {intentAttributionPartial}=await collectKlaviyoRawDatasets({accessToken:current.tokenSet.access_token,accountId:current.account.id,source,window:scope.window,limits:l,transport,guard,signal:child,now,delay,dailyReport:true,includeDailyIntent,includeProductIntent,includeMobileClicks:readiness?.mobile_clicks_enabled===true,linkClickScopes,loadHistoricalSends,deadlineAt,pacerFactory,
     canReadIntentOpen:openReadsEnabled?reserved=>requests+reserved<Math.min(20,l.maxRequests):undefined,canVerifyIntentCampaign,
     onStartDataset:dataset=>{active=dataset;writeSent=false;writeKnown=false;},
     onDataset:async({dataset,pages,complete,coverage,recordCount})=>{

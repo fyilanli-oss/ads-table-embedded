@@ -133,6 +133,42 @@ test("Klaviyo daily purchase reports preserve message metrics and Ordered Produc
   assert.equal(sale.channel_id, "message-1");
 });
 
+test("Klaviyo preserves paid mobile message costs from both daily report families in USD", async () => {
+  const media = [["email", "0"], ["sms", "8.75"], ["whatsapp", "3.25"], ["push-notification", "0"]];
+  const reports = Object.fromEntries(["campaign", "flow"].map(kind => [kind, {"Placed Order": media.map(([medium, spend], index) => ({
+    groupings: {
+      [kind + "_id"]: kind + "-1",
+      [kind + "_name"]: kind === "campaign" ? "Campaign" : "Flow",
+      [kind + "_message_id"]: index === 0 ? (kind === "campaign" ? "message-1" : "flow-message-1") : kind + "-" + medium,
+      [kind + "_message_name"]: medium,
+      send_channel: medium,
+    },
+    statistics: {delivered: "100", clicks: "8", conversions: index === 0 ? "1" : "0",
+      conversion_value: index === 0 ? "12.50" : "0", text_message_spend: spend},
+  }))}]));
+  const fixture = await datasetSourceBindingFixture("klaviyo", {
+    klaviyoDailyPurchaseOnly: true, klaviyoReportRows: reports,
+    klaviyoEvents: [
+      {id: "event-1", orderId: "order-1", kind: "campaign", productId: "product-1", quantity: "1"},
+      {id: "event-2", orderId: "order-2", kind: "flow", productId: "product-2", quantity: "1"},
+    ],
+  });
+  const result = await bindStoredDatasetSources(fixture);
+  assert.equal(result.status, "stored");
+  const performance = fixture.writes[0].rows.filter(row => row.table === "pd_facts").map(row => row.row);
+  assert.equal(performance.length, 8);
+  for (const kind of ["campaign", "flow"]) {
+    const rows = performance.filter(row => row.root_entity_type === kind);
+    for (const [medium, spend] of media) {
+      const row = rows.find(row => row.reporting_scope.native_breakdowns.provider_medium === medium);
+      assert.equal(row.source_currency, "USD");
+      const paid = medium === "sms" || medium === "whatsapp";
+      assert.equal(row.spend_value, paid ? spend : null);
+      assert.equal(row.metric_support.spend_value, paid ? "supported" : "unsupported");
+    }
+  }
+});
+
 test("Klaviyo keeps unrelated native metrics as evidence without using them as Shopify sales", async () => {
   const f = await datasetSourceBindingFixture("klaviyo", {mixedMetrics: true}), r = await bindStoredDatasetSources(f);
   assert.equal(r.status, "stored"); assert.equal(r.rowsStored, 2);

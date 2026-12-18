@@ -74,9 +74,9 @@ function projectMeta(facts) {
 }
 
 // The ledger stores fixed two-decimal estimates. Keep allocations in integer cents.
-function cents(value) {
+function scaledInteger(value, scale = 2) {
   const [whole, fraction = ""] = value.split(".");
-  return BigInt(whole + fraction.padEnd(2, "0"));
+  return BigInt(whole + fraction.padEnd(scale, "0"));
 }
 
 function decimalAtScale(value, scale) {
@@ -84,6 +84,13 @@ function decimalAtScale(value, scale) {
   if (scale === 0) return digits;
   const fraction = digits.slice(-scale).replace(/0+$/, "");
   return digits.slice(0, -scale) + (fraction ? "." + fraction : "");
+}
+
+function mobileReportSpend(value) {
+  if (value === null) return null;
+  const scale = Math.max(2, value.split(".")[1]?.length ?? 0);
+  const factor = 10n ** BigInt(scale - 2);
+  return decimalAtScale((scaledInteger(value, scale) + factor / 2n) / factor, 2);
 }
 
 function unallocatedSales(nativeSales, observedSales) {
@@ -98,7 +105,7 @@ function unallocatedSales(nativeSales, observedSales) {
   return rest < 0n ? null : decimalAtScale(rest, scale);
 }
 
-function divideKlaviyoSpend(amount, weights, total) {
+function divideKlaviyoSpend(amount, weights, total, scale = 2) {
   const parts = [...weights].map(([key, count]) => {
     const weight = amount * count;
     return {key, amount: weight / total, remainder: weight % total};
@@ -109,14 +116,15 @@ function divideKlaviyoSpend(amount, weights, total) {
   return new Map(parts.map(part => {
     const adjustment = remainder > 0n ? 1n : 0n;
     remainder -= adjustment;
-    return [part.key, decimalAtScale(part.amount + adjustment, 2)];
+    return [part.key, decimalAtScale(part.amount + adjustment, scale)];
   }));
 }
 
-function applyKlaviyoProductClicks(rows, anchor, spend, clicks) {
+function applyKlaviyoProductClicks(rows, anchor, spend, clicks, estimated) {
   if (!clicks) return {spend, click: null};
   const total = [...clicks.values()].reduce((sum, count) => sum + count, 0n);
-  const shares = spend !== null && total > 0n ? divideKlaviyoSpend(cents(spend), clicks, total) : new Map();
+  const scale = Math.max(2, spend?.split(".")[1]?.length ?? 0);
+  const shares = spend !== null && total > 0n ? divideKlaviyoSpend(scaledInteger(spend, scale), clicks, total, scale) : new Map();
   const byProduct = new Map(rows.map(row => [row.productId, row]));
   for (const [productId, count] of clicks) {
     if (productId === null) continue;
@@ -128,7 +136,7 @@ function applyKlaviyoProductClicks(rows, anchor, spend, clicks) {
     row.spend = shares.get(productId) ?? null;
     row.cpc = reportCpc(row.click, row.spend);
     row.roas = reportRoas(row.sales, row.spend);
-    if (row.spend !== null) row.spendBasis = "estimated";
+    if (estimated && row.spend !== null) row.spendBasis = "estimated";
   }
   return {
     spend: total === 0n ? spend : shares.get(null) ?? null,
@@ -146,7 +154,7 @@ function allocateKlaviyoEstimates(deliveries) {
   for (const rows of byDay.values()) {
     const estimates = new Set(rows.map(row => row.estimate));
     if (estimates.size !== 1 || rows[0].estimate == null) continue;
-    const daily = (cents(rows[0].estimate) + 15n) / 30n;
+    const daily = (scaledInteger(rows[0].estimate) + 15n) / 30n;
     const wholeCounts = rows.every(row => row.delivered != null && /^\d+$/.test(row.delivered));
     const total = wholeCounts ? rows.reduce((sum, row) => sum + BigInt(row.delivered), 0n) : 0n;
     if (total === 0n) {
@@ -163,15 +171,21 @@ function allocateKlaviyoEstimates(deliveries) {
 }
 
 function projectKlaviyo(facts) {
-  const product = new Map(), channel = new Map(), deliveries = new Map(), productClicks = new Map();
+  const product = new Map(), channel = new Map(), deliveries = new Map(), productClicks = new Map(), mobileSpend = new Map();
   const readClickWeights = klaviyoSendDayClickWeights(facts);
   for (const row of facts) {
     const identity = dimensions(row);
     if (row.table_name === "pd_facts") {
       addReportRow(channel, identity, row.root_entity_name, salesFrom(row));
-      if (row.klaviyo_email_delivered != null) {
+      const medium = row.klaviyo_medium ?? (row.klaviyo_email_delivered != null ? "email" : null);
+      if (["email", "sms", "whatsapp"].includes(medium)) {
         const key = JSON.stringify(identity);
         productClicks.set(key, productClicks.has(key) ? null : readClickWeights(row));
+      }
+      if (medium === "sms" || medium === "whatsapp") {
+        addReportRow(mobileSpend, identity, row.root_entity_name, {
+          spend: row.source_completeness === "complete" ? sourceDecimal(row.spend_value) : null,
+        });
       }
       if (row.klaviyo_monthly_estimate != null) {
         addReportRow(deliveries, identity, row.root_entity_name, {
@@ -202,20 +216,22 @@ function projectKlaviyo(facts) {
     const rows = (productsByChannel.get(key) ?? []).map(row => ({...row, campaign: native?.campaign ?? row.campaign}));
     const anchor = native ?? rows[0];
     const observed = sumConversionMetrics(rows).sales;
-    const spend = assigned.get(key) ?? null;
+    const estimated = assigned.has(key);
+    const spend = estimated ? assigned.get(key) : mobileReportSpend(mobileSpend.get(key)?.spend ?? null);
     const clickWeights = productClicks.get(key);
-    const unassigned = applyKlaviyoProductClicks(rows, anchor, spend, clickWeights);
+    const unassigned = applyKlaviyoProductClicks(rows, anchor, spend, clickWeights, estimated);
     const remainder = unallocatedSales(native?.sales, observed);
     if (unassigned.spend !== null || unassigned.click !== null || native?.purchase != null
       || (remainder !== null && (remainder !== "0" || rows.length === 0))) {
       const unknown = {...unknownProduct(anchor), ...unassigned, purchase: native?.purchase ?? null, sales: remainder};
+      if (estimated && unknown.spend !== null) unknown.spendBasis = "estimated";
       unknown.cpc = reportCpc(unknown.click, unknown.spend);
       unknown.roas = reportRoas(unknown.sales, unknown.spend);
       const index = rows.findIndex(row => row.productId === null);
       if (index >= 0) {
         const previous = rows[index];
         const mergedUnknown = sumConversionMetrics([previous, unknown]);
-        rows[index] = {...previous, ...mergedUnknown, cpc: reportCpc(mergedUnknown.click, mergedUnknown.spend),
+        rows[index] = {...previous, ...mergedUnknown, ...(estimated && mergedUnknown.spend !== null ? {spendBasis: "estimated"} : {}), cpc: reportCpc(mergedUnknown.click, mergedUnknown.spend),
           roas: reportRoas(mergedUnknown.sales, mergedUnknown.spend)};
       } else {
         rows.push(unknown);
@@ -227,14 +243,14 @@ function projectKlaviyo(facts) {
     channels.push({...channelIdentity(anchor), campaign: anchor.campaign, ...merged,
       cpc: clickWeights ? reportCpc(merged.click, merged.spend) : null,
       roas: sameSalesScope ? reportRoas(merged.sales, merged.spend) : null,
-      ...(spend !== null ? {spendBasis: "estimated"} : {})});
+      ...(estimated && spend !== null ? {spendBasis: "estimated"} : {})});
   }
   for (const row of unassigned) {
     const unknown = {...unknownProduct({...row, sales: null}), spend: row.spend, spendBasis: "estimated"};
     productRows.push(unknown);
     channels.push({...unknown});
   }
-  return {product: productRows.map(row => ({...row, ...(row.spend != null ? {spendBasis: "estimated"} : {})})), channel: channels};
+  return {product: productRows, channel: channels};
 }
 
 export function projectOtherConversionFacts(provider, facts) {

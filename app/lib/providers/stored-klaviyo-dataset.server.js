@@ -3,7 +3,7 @@ import {resolveKlaviyoOrderedProductSales} from "./klaviyo-attribution-resolutio
 import {baseStoredFact, setStoredMetric, validateStoredProjectionScope, finalizeStoredProjection} from "./stored-dataset-projection.server.js";
 import {sourceText, sourceDecimal} from "../database/dataset-source-values.server.js";
 import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
-import {KLAVIYO_LINK_CLICK_FAMILY, KLAVIYO_CLICK_EXTENSION, KLAVIYO_CLICK_BATCH_SIZE, validKlaviyoClickRecord} from "./klaviyo-click-source.server.js";
+import {KLAVIYO_LINK_CLICK_FAMILY, KLAVIYO_CLICK_EXTENSION, KLAVIYO_CLICK_BATCH_SIZE, KLAVIYO_CLICK_MEDIA, validKlaviyoClickRecord} from "./klaviyo-click-source.server.js";
 import {klaviyoIntentDate, klaviyoProductIntentFamily, klaviyoProductIntentExtension, klaviyoProductIntentMetrics, validKlaviyoOpenCampaign, validKlaviyoProductIntentRow} from "./klaviyo-intent-events.server.js";
 
 const fail = code => {throw Error("DATASET_PROJECTION_" + code);};
@@ -56,24 +56,29 @@ function annotateProductPurchases(groups, openCampaigns) {
 
 function addStoredClickRows(bundle, dataset, metrics, rows) {
   const pages = dataset.pages.filter(page => page.family === KLAVIYO_LINK_CLICK_FAMILY);
-  if (pages.length > 1) fail("CLICK_SOURCE_DUPLICATE");
-  const page = pages[0];
-  if (!page || page.payload.dateBasis === "click_event_date") return;
-  const payload = page.payload, date = bundle.scope.window.from;
-  const metric = metrics.get(payload.metricId);
-  if (payload.dateBasis !== "click_and_send_date" || payload.businessDate !== date || payload.timeZone !== dataset.source.timezone
-    || !["complete", "partial"].includes(payload.coverage)
-    || metric?.attributes?.name !== "Clicked Email" || metric.attributes.integration?.name !== "Klaviyo"
-    || !Array.isArray(payload.records) || payload.records.some(record => !validKlaviyoClickRecord(record, date))) fail("CLICK_SOURCE_INVALID");
-  const entity_type = KLAVIYO_LINK_CLICK_FAMILY;
-  for (let offset = 0; offset < Math.max(payload.records.length, 1); offset += KLAVIYO_CLICK_BATCH_SIZE) {
-    const entity_id = String(offset / KLAVIYO_CLICK_BATCH_SIZE);
-    const row = baseStoredFact(bundle, dataset, "pd_facts", [page]);
-    Object.assign(row, {entity_type, entity_id, extension_schema_version: KLAVIYO_CLICK_EXTENSION,
-      source_identity: {kind: "daily", namespace: "entity_performance", native: {entity_type, entity_id}},
-      metric_extensions: {coverage: payload.coverage, rows: payload.records.slice(offset, offset + KLAVIYO_CLICK_BATCH_SIZE).map(record => ({...record}))},
-      reporting_scope: {...row.reporting_scope, conversion_scope: "klaviyo_click_evidence"}});
-    rows.push({table: "pd_facts", row});
+  const seen = new Set();
+  for (const page of pages) {
+    const payload = page.payload, date = bundle.scope.window.from;
+    const medium = payload.providerMedium ?? "email";
+    if (!["email", "sms", "whatsapp"].includes(medium) || seen.has(medium)) fail("CLICK_SOURCE_DUPLICATE");
+    seen.add(medium);
+    if (payload.dateBasis === "click_event_date" && medium === "email") continue;
+    const metric = metrics.get(payload.metricId);
+    if (payload.dateBasis !== "click_and_send_date" || payload.businessDate !== date || payload.timeZone !== dataset.source.timezone
+      || !["complete", "partial"].includes(payload.coverage)
+      || KLAVIYO_CLICK_MEDIA[metric?.attributes?.name] !== medium || metric.attributes.integration?.name !== "Klaviyo"
+      || (medium !== "email" && !payload.selectedFields?.includes("medium:" + medium))
+      || !Array.isArray(payload.records) || payload.records.some(record => !validKlaviyoClickRecord(record, date))) fail("CLICK_SOURCE_INVALID");
+    const entity_type = KLAVIYO_LINK_CLICK_FAMILY;
+    for (let offset = 0; offset < Math.max(payload.records.length, 1); offset += KLAVIYO_CLICK_BATCH_SIZE) {
+      const entity_id = (medium === "email" ? "" : medium + ":") + String(offset / KLAVIYO_CLICK_BATCH_SIZE);
+      const row = baseStoredFact(bundle, dataset, "pd_facts", [page], medium === "email" ? {} : {provider_medium: medium});
+      Object.assign(row, {entity_type, entity_id, extension_schema_version: KLAVIYO_CLICK_EXTENSION,
+        source_identity: {kind: "daily", namespace: "entity_performance", native: {entity_type, entity_id}},
+        metric_extensions: {coverage: payload.coverage, rows: payload.records.slice(offset, offset + KLAVIYO_CLICK_BATCH_SIZE).map(record => ({...record}))},
+        reporting_scope: {...row.reporting_scope, conversion_scope: "klaviyo_click_evidence"}});
+      rows.push({table: "pd_facts", row});
+    }
   }
 }
 
@@ -157,6 +162,17 @@ export function projectStoredKlaviyoDataset(bundle) {
       const fp = canonicalSourceJson(record), old = group.observations.get(name);
       if (old) {if (old !== fp) fail("DUPLICATE_CONFLICT"); continue;} group.observations.set(name, fp);
       for (const [target, source] of Object.entries(pdSources[name])) setStoredMetric(group.row, target, sourceDecimal(record.statistics?.[source]));
+      if (name === "Placed Order" && ["sms", "whatsapp"].includes(channel.provider_medium)
+        && attrs.statistics.includes("text_message_spend")) {
+        // Klaviyo's statistic is USD even when the account reports sales in another currency.
+        // Keep the native amount in the source envelope; do not mislabel it as account currency.
+        if (group.row.source_currency === "USD") {
+          setStoredMetric(group.row, "spend_value", sourceDecimal(record.statistics?.text_message_spend));
+        } else {
+          group.row.metric_support.spend_value = "unknown";
+          group.row.observation_state.spend_value = "unknown";
+        }
+      }
       group.row.provenance.sources = mergeRefs([...group.row.provenance.sources, page.ref]);
     }
   }

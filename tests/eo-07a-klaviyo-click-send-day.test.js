@@ -72,6 +72,22 @@ test("Tuesday clicks on one Flow message retain their separate Monday and Tuesda
   assert.doesNotMatch(JSON.stringify(result), /private-fixture|native-event|store\.example/);
 });
 
+test("native text and WhatsApp click metrics use the same scoped reader and destination", async () => {
+  for (const [name, metricId] of [["Clicked Text Message", "clicked-text"], ["Clicked WhatsApp", "clicked-whatsapp"]]) {
+    const clickedMetric = {type: "metric", id: metricId, attributes: {name, integration: {name: "Klaviyo"}}};
+    const click = tuesdayClick();
+    click.relationships.metric.data.id = metricId;
+    const {requests, run} = fixture([page([click])], {clickedMetric});
+    const result = await run();
+    assert.equal(result.status, "complete");
+    assert.equal(result.rows.length, 1);
+    assert.equal(result.rows[0].destinationDigest, klaviyoClickDestination(zircon).digest);
+    assert.equal(result.rows[0].sendDate, tuesday);
+    assert.equal(result.rows[0].clicks, 1);
+    assert.match(requests[0].searchParams.get("filter"), new RegExp("equals\\(metric_id,'" + metricId + "'\\)"));
+  }
+});
+
 test("missing and conflicting send observations retain the click without assigning a send date", async () => {
   const field = "$_cohort$message_send_cohort", good = mondayClick();
   const rows = [

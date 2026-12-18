@@ -7908,7 +7908,9 @@
         "tests/eo-04c-google-reporting-authority.test.js",
         "tests/pd-cpd-query-standard.test.js",
         "tests/shopify-report-dataset-loader.test.js",
-        "tests/shopify-report-row.test.js"
+        "tests/shopify-report-row.test.js",
+        "tests/google-product-query-split.test.js",
+        "tests/google-source-links.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -7933,6 +7935,12 @@
           "verification": [
             "28 ordinary targeted tests passed; the new isolated PostgreSQL 17 SQL regression passed with native Channel total equal to verified product Sales, and with an ordinary unassigned 25 TRY remainder.",
             "Existing opt-in tests not executed as a suite; no live data acceptance."
+          ]
+        },
+        {
+          "scope": "Previously approved Merchant language field: update two exact-query regression expectations after Repository Governance reported the old field lists. Preserve the unchanged general cart query and the historical Shopping signature via productLanguages:false. No runtime change.",
+          "verification": [
+            "13 tests passed in google-product-query-split and google-source-links. F01 prior SHA 27bff16a passed; Governance requires rerun."
           ]
         }
       ]

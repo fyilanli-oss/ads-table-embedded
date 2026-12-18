@@ -20,10 +20,13 @@ const selectedFields = query => query.split("\nFROM ")[0].replace(/^SELECT\n/, "
 test("Shopping and PMax retain every product field with disjoint campaign filters", () => {
   const queries = buildGoogleReportingQueries({dateWindow: window});
   assert.deepEqual(selectedFields(queries.shopping_product_daily), [
-    ...productFields.slice(0, 4), "ad_group.id", "ad_group.name", ...productFields.slice(4),
+    ...productFields.slice(0, 4), "ad_group.id", "ad_group.name", ...productFields.slice(4), "segments.product_language",
   ]);
-  // PMax adds language to disambiguate the product namespace for Channel links;
-  // the existing Shopping projection and every shared product field are retained.
+  // Both product queries include the Merchant content language. Historical Shopping
+  // query signatures remain readable through the explicit legacy option.
+  assert.deepEqual(selectedFields(buildGoogleReportingQueries({dateWindow:window,productLanguages:false}).shopping_product_daily), [
+    ...productFields.slice(0,4), "ad_group.id", "ad_group.name", ...productFields.slice(4),
+  ]);
   assert.deepEqual(selectedFields(queries.pmax_product_daily), [...productFields, "segments.product_language"]);
   for (const [family, type] of [["shopping_product_daily", "SHOPPING"], ["pmax_product_daily", "PERFORMANCE_MAX"]]) {
     assert.equal(queries[family].split("\nFROM ")[1],

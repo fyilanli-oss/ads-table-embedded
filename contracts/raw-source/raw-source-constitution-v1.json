@@ -917,7 +917,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "12c19e1d627971b73cc7cf78be42a7a39339de7221458322292c536ce7924ff9",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "cf8a9edcde3c47b946ca92628ecab2495e03c7306660aeb3aa8a13c5c9213f7b",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1231,7 +1231,7 @@
       "tests/google-pmax-history.test.js": "e753ff14f755013b24cbbb789508ca02f8cea216723103a6e88b5b9dd5d4194d",
       "tests/google-pmax-source-links.test.js": "51fd3b43f077dea809ca5930a4208635fa3832e58296174f047a3fce7ae07c6b",
       "tests/google-product-identity-reader.test.js": "ee549faceb249a2ec5774b3de9b4a7c0137790aaaaec53fe952c3d1435faa56c",
-      "tests/google-product-query-split.test.js": "e609ae188d71fb8b3c7c44454afd703e178b309c867cf35855f9dd422610dfa8",
+      "tests/google-product-query-split.test.js": "641e5d621dd1cf7db73fdcb24fec5deb99b85b20b585f98204a4afbe118f78ae",
       "tests/google-raw-datasets-permission.test.js": "aac06674686930442c4f393a1902d2b5311ccb6bee790b6b7a33e3086f93b992",
       "tests/google-raw-duration-permission.test.js": "b7301f5715d047aca658b7569d57a303501876289ac930ea082039fb0ffd1507",
       "tests/google-raw-request-permission.test.js": "dc68dee80c52dedb248990525b7b6fac4138586f5aa08835facc08d4c0dee799",
@@ -1239,7 +1239,7 @@
       "tests/google-read-runner.test.js": "44dce16c21e264d72ca323ad4637aaf4f433d847f055130c9e933d68ccc525fc",
       "tests/google-refresh-renewal-permission.test.js": "f48d684ce014702119237dcd87d10414bdb3045d52b35c9e8b6086eb56ad29c7",
       "tests/google-rest-permission-log.test.js": "7c6f3816c4b2bf79e12ddf1b942d548d4fa245dfac00f1f003b767226515686d",
-      "tests/google-source-links.test.js": "9a1fc4a5b07c5a8aa8e927c1b14f7813546fdc1eb8e535921c8da298dbf6d9a3",
+      "tests/google-source-links.test.js": "9ddfd745ec005081da14bc6d9915d6accf809582708df9f017617d30ce8a8996",
       "tests/google-source-role-plan.test.js": "e908c49bef4e44b23618630151f6c6f5875a7b90812ea577384dc7450a8943d2",
       "tests/google-source-server.test.js": "9c063757fcb534a5f538a6141f8347bd8ab3458176d730d5489ecc0fecd77e3d",
       "tests/google-unavailable-account-discovery.test.js": "31e2f899688f24aed0b238870efffa0e3b2380665c0fba14bfe34d14da2f5905",
@@ -6688,6 +6688,8 @@
         "supabase/migrations/20261218120000_eo07a_google_search_contribution.sql",
         "tests/fixtures/dataset-source-binding-fixture.js",
         "tests/google-daily-packages.test.js",
+        "tests/google-product-query-split.test.js",
+        "tests/google-source-links.test.js",
         "tests/shopify-report-dataset-loader.test.js"
       ],
       "tests": [
@@ -6703,7 +6705,9 @@
         "tests/eo-04c-google-reporting-authority.test.js",
         "tests/pd-cpd-query-standard.test.js",
         "tests/shopify-report-dataset-loader.test.js",
-        "tests/shopify-report-row.test.js"
+        "tests/shopify-report-row.test.js",
+        "tests/google-product-query-split.test.js",
+        "tests/google-source-links.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -6728,6 +6732,12 @@
           "verification": [
             "28 ordinary targeted tests passed; the new isolated PostgreSQL 17 SQL regression passed with native Channel total equal to verified product Sales, and with an ordinary unassigned 25 TRY remainder.",
             "Existing opt-in tests not executed as a suite; no live data acceptance."
+          ]
+        },
+        {
+          "scope": "Previously approved Merchant language field: update two exact-query regression expectations after Repository Governance reported the old field lists. Preserve the unchanged general cart query and the historical Shopping signature via productLanguages:false. No runtime change.",
+          "verification": [
+            "13 tests passed in google-product-query-split and google-source-links. F01 prior SHA 27bff16a passed; Governance requires rerun."
           ]
         }
       ]

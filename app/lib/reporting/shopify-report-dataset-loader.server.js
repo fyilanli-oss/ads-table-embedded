@@ -33,7 +33,8 @@ export function createShopifyReportDatasetLoader({database, projectReport, now =
       || publication.provider !== owner.provider || publication.accountId !== owner.accountId
       || !receipt.batchIds.includes(publication.sourceBatchId)
       || !Array.isArray(publication.sales) || !Array.isArray(publication.placements)
-      || (publication.channelSales !== undefined && !Array.isArray(publication.channelSales))) {
+      || (publication.channelSales !== undefined && !Array.isArray(publication.channelSales))
+      || (publication.searchChannelSales !== undefined && !Array.isArray(publication.searchChannelSales))) {
       throw new Error("SHOPIFY_REPORT_DATASET_READ_INVALID");
     }
 

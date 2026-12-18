@@ -292,11 +292,8 @@ test("normal Shopping, PMax and Search sales retain language and bind their veri
   assert.equal(sale.advertised_product_mapping_id,campaignType==="SEARCH"?null:"1");
   assert.equal(sale.sales_quantity,"2");
   assert.equal(sale.sales_value,campaignType==="SEARCH"?"20":"12.5");
-  // The legacy Contribution SQL still suppresses the non-catalog Search sale;
-  // verify the ordinary mapped sale projection separately until that reader is revised.
-  if(options.googleSearchCatalogUsage) continue;
   const productId=mapping.mapping.productId;
-  const report=projectShopifyReportDataset({provider:"google_ads",businessDate:bundle.scope.window.from,placements:[],sales:[{
+  const report=projectShopifyReportDataset({provider:"google_ads",businessDate:bundle.scope.window.from,placements:[],searchChannelSales:campaignType==="SEARCH"?[{campaignId:sale.root_entity_id,campaignType:sale.root_entity_type,campaignName:sale.root_entity_name,channelId:sale.channel_id,channelType:sale.channel_type,sourceCompleteness:"complete",currency:sale.source_currency,salesValue:sale.sales_value}]:[],sales:[{
     rowKey:sourcePayloadHash(sale.source_identity),campaignId:sale.root_entity_id,campaignType:sale.root_entity_type,campaignName:sale.root_entity_name,
     channelId:sale.channel_id,channelType:sale.channel_type,channelResolution:sale.channel_resolution,
     advertisedProductId:sale.advertised_product_mapping_id?productId:null,soldProductId:productId,advertisedMappingMissing:false,soldMappingMissing:false,

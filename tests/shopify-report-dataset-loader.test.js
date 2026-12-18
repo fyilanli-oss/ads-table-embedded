@@ -559,3 +559,41 @@ test("receipt-bound catalogue-free Channel Sales replace product allocations in 
     await db.close();
   }
 });
+
+
+test("Search Contribution preserves verified sold products and the native Channel total", {
+  skip: pglitePath ? false : "Opt-in isolated replay uses external PGlite 0.3.14",
+}, async () => {
+  const {PGlite} = await import(pathToFileURL(resolve(pglitePath)).href);
+  const db = new PGlite();
+  try {
+    await seed(db, {catalog: true});
+    await db.exec("reset role");
+    await db.exec(readFileSync(new URL("../supabase/migrations/20261218120000_eo07a_google_search_contribution.sql", import.meta.url), "utf8"));
+    await db.exec("set role adstable_owner");
+    await db.exec("update analytics.cpd_product_sales_facts set advertised_product_mapping_id = null, native_advertised_product_id = null, sales_role = 'Assisted'");
+    await db.query(`insert into analytics.pd_facts values
+      ($1,1,2,$2,'google_ads','1001','2026-11-23','America/New_York',102,'2029-11-24',
+      '1001','campaign','campaign-1','Campaign one','ad-1','ad','channel-1','ad_group','SEARCH',
+      'TRY',125.00,'complete',$3,'{"purchase_value":"supported"}','{"purchase_value":"present"}',$4)`,
+      [workspaceId, connectionId, JSON.stringify({conversion_scope:"normal",time_basis:"native_query_business_date"}),
+        JSON.stringify({catalog_evidence:{basis:"google_ad_product_data",businessDate:receipt.businessDate,usesProductCatalog:false}})]);
+    const extendedReceipt = {...receipt, rowCount: 3};
+    await db.query("update evidence.source_batches set manifest = $1 where id = 101", [JSON.stringify({googleDailyReceipt:extendedReceipt})]);
+    const load = createShopifyReportDatasetLoader({database: db, projectReport: projectShopifyReportDataset, now: () => baseTime});
+    const result = await load({...input, receipt: extendedReceipt});
+    const [product, channel] = result.views;
+    assert.equal(product.rows.length, 1);
+    assert.equal(channel.rows.length, 2);
+    for (const {rows} of result.views) {
+      assert.equal(rows[0].dimensions.sold_product, "gid://shopify/Product/22");
+      assert.equal(rows[0].dimensions.sales_role, "Indirect");
+      assert.equal(rows[0].metrics.ordered_quantity, 1);
+      assert.equal(rows[0].metrics.sales_delta, 10000);
+    }
+    assert.equal(channel.rows[1].dimensions.sold_product, "Unknown");
+    assert.equal(channel.rows[1].metrics.ordered_quantity, null);
+    assert.equal(channel.rows[1].metrics.sales_delta, 2500);
+    assert.equal(channel.rows.reduce((total,row) => total + row.metrics.sales_delta, 0), 12500);
+  } finally { await db.close(); }
+});

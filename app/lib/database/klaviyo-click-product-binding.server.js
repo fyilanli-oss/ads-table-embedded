@@ -90,13 +90,16 @@ export async function bindKlaviyoSaleShopifyProducts(source, datasetRows, input,
     const productId = proof.shopify_product_id.split("/").at(-1);
     const variantId = proof.shopify_variant_id?.split("/").at(-1) ?? null;
     if (productId !== row.native_sold_product_id || variantId !== row.product_context.variant_id) fail("SALE_IDENTITY_MISMATCH");
-    row.product_context.shopify_sale_product = {product_id: productId, variant_id: variantId};
+    row.product_context.shopify_sale_product = {product_id: productId, variant_id: variantId,
+      ...(proof.product_title ? {product_title:proof.product_title} : {})};
   }
 }
 
 export function readKlaviyoSaleShopifyProduct(row) {
   const proof = row.product_context?.shopify_sale_product;
-  if (!proof || typeof proof !== "object" || Object.keys(proof).sort().join() !== "product_id,variant_id"
+  if (!proof || typeof proof !== "object" || !["product_id,variant_id","product_id,product_title,variant_id"].includes(Object.keys(proof).sort().join())
+    || (Object.hasOwn(proof,"product_title") && (typeof proof.product_title !== "string" || !proof.product_title.trim()
+      || Buffer.byteLength(proof.product_title,"utf8") > 128 || /[\u0000-\u001f]/u.test(proof.product_title)))
     || !validKlaviyoShopifyProductId(proof.product_id) || proof.product_id !== row.native_sold_product_id
     || proof.product_id !== row.product_context.product_id || proof.variant_id !== row.product_context.variant_id
     || (proof.variant_id !== null && !validKlaviyoShopifyProductId(proof.variant_id))) return null;

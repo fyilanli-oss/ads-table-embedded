@@ -220,6 +220,10 @@ function validateRow(owner, table, row) {
     && (owner.provider !== "klaviyo" || table !== "cpd_product_sales_facts" || row.channel_resolution !== "verified"
       || !klaviyoIntentDate(row.native_sales_metrics.klaviyo_intent_send_date)
       || row.native_sales_metrics.klaviyo_intent_send_date > row.business_date)) fail("KLAVIYO_INTENT_SEND_DATE_INVALID");
+  if (Object.hasOwn(row.native_sales_metrics ?? {}, "klaviyo_open_sale")
+    && (owner.provider !== "klaviyo" || table !== "cpd_product_sales_facts" || row.channel_resolution !== "unresolved"
+      || row.source_completeness !== "complete" || !row.native_sold_product_id
+      || !validKlaviyoOpenCampaign(row.native_sales_metrics.klaviyo_open_sale))) fail("KLAVIYO_OPEN_SALE_INVALID");
   if (Object.hasOwn(row.native_sales_metrics ?? {}, "klaviyo_open_purchase")
     && (owner.provider !== "klaviyo" || table !== "cpd_product_sales_facts" || row.channel_resolution === "verified"
       || row.source_completeness !== "complete" || !row.native_sold_product_id

@@ -216,6 +216,9 @@ export function projectStoredKlaviyoDataset(bundle) {
         }
         setStoredMetric(r, "sales_quantity", quantity); setStoredMetric(r, "sales_value", value); rows.push({table: "cpd_product_sales_facts", row: r});
         if (record.intentOpenCampaign!==undefined&&!validKlaviyoOpenCampaign(record.intentOpenCampaign)) fail("KLAVIYO_INTENT_OPEN_INVALID");
+        if (r.channel_resolution === "unresolved" && r.source_completeness === "complete" && productId && record.intentOpenCampaign) {
+          r.native_sales_metrics.klaviyo_open_sale = record.intentOpenCampaign;
+        }
         if (productId && (r.channel_resolution === "verified" || record.intentOpenCampaign)) {
           const order = event.provider_order_properties.OrderId.value;
           const orderId = typeof order === "string" ? order : order?.jsonNumber;

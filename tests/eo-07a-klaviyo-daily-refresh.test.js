@@ -45,6 +45,13 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
     if (u.hostname !== "a.klaviyo.com") return;
     if (contributionProof && u.pathname === "/api/accounts/") return Response.json({data:[{type:"account",
       id:x.plan.target.accountId,attributes:{timezone:"UTC",preferred_currency:"TRY"}}]});
+    if (contributionProof && u.pathname === "/api/events/opened-campaign") return Response.json({
+      data:{type:"event",id:"opened-campaign",attributes:{datetime:day+"T10:00:00Z",event_properties:{
+        $message:"campaign-msg","$_cohort$message_send_cohort":(Date.parse(day+"T09:00:00Z")/1000)+":campaign-msg"}},
+        relationships:{metric:{data:{type:"metric",id:"open"}}}},
+      included:[{type:"metric",id:"open",attributes:{name:"Opened Email",integration:{name:"Klaviyo"}}}]});
+    if (contributionProof && u.pathname === "/api/campaigns/campaign-1/relationships/campaign-messages")
+      return Response.json({data:[{type:"campaign-message",id:"campaign-msg"}],links:{next:null}});
     if (u.pathname === "/api/metrics" && u.searchParams.get("filter")?.includes("'Klaviyo'")) {
       return Response.json({data: [{type: "metric", id: "clicked", attributes: {
         name: "Clicked Email", integration: {name: "Klaviyo"},
@@ -121,7 +128,8 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
           attributions: {data: [{type: "attribution", id: event + "-attribution"}]}}})),
       included: salesRows.map(({kind,event=kind,message=kind+"-msg"}) => ({type: "attribution", id: event + "-attribution", relationships: {
         [kind]: {data: {type: kind, id: kind + "-1"}},
-        [kind + "-message"]: {data: {type: kind + "-message", id: message}},
+        ...(contributionProof&&message==="campaign-msg"?{"attributed-event":{data:{type:"event",id:"opened-campaign"}}}
+          :{[kind+"-message"]:{data:{type:kind+"-message",id:message}}}),
         event: {data: {type: "event", id: event + "-sale"}},
         ...(!contributionProof&&event!==kind?{"attributed-event":{data:{type:"event",id:event+"-click-0"}}}:{}),
       }})), links: {next: null},
@@ -236,7 +244,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
         const {shopId:id,shopDomain:myshopifyDomain}=ownerScope.owner;
         if (variables.productId) {
           const product=campaigns.find(item=>variables.productId===`gid://shopify/Product/${item.product}`);
-          const parent=product?{id:variables.productId,legacyResourceId:product.product}:null;
+          const parent=product?{id:variables.productId,legacyResourceId:product.product,title:product.product==="101"?"Lotus Bracelet":"Silver Earring"}:null;
           const variant=variables.variantId?{productVariant:{id:variables.variantId,legacyResourceId:"202",product:parent}}:{};
           return Response.json({data:{shop:{id,myshopifyDomain},product:parent,...variant}});
         }
@@ -468,7 +476,13 @@ async function verifyMessageIntent({crossDay=false,kind="flow",withOpen=false}={
     assert.deepEqual(activity.map(row=>row.sendDays),Array(4).fill({[sendDay]:"1"}));
     assert.deepEqual(sales.map(row=>row.klaviyo_intent_send_date),[sendDay,sendDay]);
   }
-  if(withOpen&&kind==="campaign")assert.equal(facts.filter(fact=>fact.table_name==="klaviyo_open_purchase"&&fact.business_date===day).length,1);
+  if(withOpen&&kind==="campaign"){
+    assert.equal(facts.filter(fact=>fact.table_name==="klaviyo_open_purchase"&&fact.business_date===day).length,1);
+    const opened=f.written.find(({table,row})=>table==="cpd_product_sales_facts"&&row.native_sold_product_id==="102").row;
+    assert.deepEqual(opened.native_sales_metrics.klaviyo_open_sale,{campaignId:group,messageId:message});
+    assert.equal(opened.sales_quantity,"1");
+    assert.equal(opened.sales_value,"25");
+  }
   const counts=row=>[row.click,row.addToCart,row.checkout,row.purchase];
   const draft=projectShopifyIntentDraft({googleIntent:projectGoogleIntent([]),klaviyoChannelIntent:projectChannelIntent("klaviyo",facts),
     klaviyoProducts:projectOtherConversionFacts("klaviyo",facts).product,klaviyoFacts:facts});
@@ -511,10 +525,15 @@ test("Klaviyo normal TRY Campaign and Flow unit sales bind the verified Shopify 
   assert.equal(sales.length,9);
   assert.ok(sales.every(row=>row.sales_quantity==="1"&&row.source_currency==="TRY"));
   for(const row of sales){
-    assert.deepEqual(row.product_context.shopify_sale_product,{product_id:row.native_sold_product_id,variant_id:row.root_entity_type==="flow"?"202":null});
+    assert.deepEqual(row.product_context.shopify_sale_product,{product_id:row.native_sold_product_id,variant_id:row.native_sold_product_id==="102"?"202":null,
+      product_title:row.native_sold_product_id==="101"?"Lotus Bracelet":"Silver Earring"});
   }
+  const opened=sales.filter(row=>row.native_sales_metrics.klaviyo_open_sale);
+  assert.equal(opened.length,3);
+  assert.ok(opened.every(row=>row.native_sales_metrics.klaviyo_open_sale.messageId==="campaign-msg"));
+  assert.equal(opened.filter(row=>row.native_sales_metrics.klaviyo_open_purchase).length,1);
   for(const kind of ["campaign","flow"]){
-    const rows=sales.filter(row=>row.root_entity_type===kind);
+    const rows=sales.filter(row=>row.root_entity_type===kind||kind==="campaign"&&row.native_sales_metrics.klaviyo_open_sale);
     assert.equal(rows.reduce((total,row)=>total+Number(row.sales_quantity),0),kind==="campaign"?5:4);
     assert.equal(rows.reduce((total,row)=>total+Number(row.sales_value),0),kind==="campaign"?115:90);
   }

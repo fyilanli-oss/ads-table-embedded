@@ -194,9 +194,11 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
     const sold = verifiedProduct(products, sale.soldProductId);
     const campaign = usableLabel(sale.campaignName) ? sale.campaignName : sale.campaignId;
     if (!usableLabel(campaign)) return hold("campaign_evidence_missing");
-    const channel = sale.channelResolution === "verified" && usableLabel(sale.channelId) ? sale.channelId : unknown;
+    const channel = sale.channelResolution === "verified" && usableLabel(sale.channelId)
+      ? publication.provider === "klaviyo" && usableLabel(sale.channelName) ? sale.channelName : sale.channelId : unknown;
+    const soldTitle = sold.title ?? (publication.provider === "klaviyo" && usableLabel(sale.soldProductTitle) ? sale.soldProductTitle : sale.soldProductId);
     const common = {platform, campaign, channel, sales_role: role,
-      advertised_product: advertised.title ?? sale.advertisedProductId ?? unknown, sold_product: sold.title ?? sale.soldProductId};
+      advertised_product: advertised.title ?? sale.advertisedProductId ?? unknown, sold_product: soldTitle};
     const relation = channelContribution(sale, role, placements);
     try {
       const {skuDimensions, metrics} = metricProjection(sale, from, advertised.sku, sold.sku);
@@ -213,7 +215,7 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
       }
       const rowKey = sourcePayloadHash([sale.rowKey, from]);
       const dimensions = {...common, ...skuDimensions, contribution_role: from};
-      productRows.push({rowKey, dimensions: {...dimensions, product_name: sold.title ?? sale.soldProductId}, metrics});
+      productRows.push({rowKey, dimensions: {...dimensions, product_name: soldTitle}, metrics});
       channelRows.push({rowKey, dimensions: {...dimensions, ...relation}, metrics});
 
       if (role === "Cross Sell") {

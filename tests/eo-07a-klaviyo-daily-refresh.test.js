@@ -257,12 +257,12 @@ test("single Klaviyo start writes Campaign and Flow and delivers both Conversion
     [["Launch","101",1,6000,3,7500,1500],["Welcome","102",1,4000,2,5000,1000]]);
     assert.equal(rows.reduce((sum,row)=>sum+(row.spend_amount??0),0),10000);
     const purchaseField=grain==="product"?"conversion_purchase_count":"purchase_count";
-    assert.equal(rows.reduce((sum,row)=>sum+(row[purchaseField]??0),0),2);
+    assert.ok(rows.every(row => !Object.hasOwn(row,purchaseField)));
     assert.ok(rows.every(row=>!Object.hasOwn(row,"add_to_cart_count")));
   }
   const products=f.sent.filter(row=>row.event_handle==="adstable-1.product_conversions_usd").map(r=>r.attributes);
   assert.deepEqual(products.filter(row=>row.product!=="Unknown").map(row=>[row.product,row.conversion_purchase_count]).sort(),
-    [["101",1],["102",1]]);
+    [["101",undefined],["102",undefined]]);
   assert.ok([...f.claims.values()].every(state=>state==="received"));
 });
 
@@ -298,7 +298,7 @@ test("Klaviyo daily Campaign and Flow share product costs across email and mobil
     assert.equal(rows.reduce((sum,row)=>sum+(row.quantity_ordered_count??0),0),9);
     assert.equal(rows.reduce((sum,row)=>sum+(row.click_count??0),0),14);
     const purchaseField=grain==="product"?"conversion_purchase_count":"purchase_count";
-    assert.equal(rows.reduce((sum,row)=>sum+(row[purchaseField]??0),0),6);
+    assert.ok(rows.every(row => !Object.hasOwn(row,purchaseField)));
   }
 });
 

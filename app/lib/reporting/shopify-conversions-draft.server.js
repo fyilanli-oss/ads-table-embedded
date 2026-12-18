@@ -52,7 +52,7 @@ function usdCents(value, field) {
   return Number(cents);
 }
 
-function reportRow(row, grain, {productNames, channelNames, includeRowKeys}, channelPurchase) {
+function reportRow(row, grain, {productNames, channelNames, includeRowKeys}) {
   if (row.currency !== "USD" || !Object.hasOwn(platformLabels, row.platform)) {
     throw new TypeError("SHOPIFY_CONVERSIONS_USD_SCOPE_REQUIRED");
   }
@@ -67,15 +67,10 @@ function reportRow(row, grain, {productNames, channelNames, includeRowKeys}, cha
   };
   const expectedCpc = reportCpc(row.click, row.spend);
   const expectedRoas = reportRoas(row.sales ?? null, row.spend ?? null);
-  const productPurchasePlatform = row.platform === "meta" || row.platform === "google_ads"
-    && (row.campaignType === "SHOPPING" || row.campaignType === "PERFORMANCE_MAX");
   const values = {
     click_count: reportNumber(row.click, "click"),
     spend_amount: usdCents(row.spend, "spend"),
     quantity_ordered_count: reportNumber(row.quantityOrdered, "quantity"),
-    purchase_count: reportNumber(channelPurchase, "purchase"),
-    conversion_purchase_count: grain === "product" && productPurchasePlatform && row.catalogUsage === "catalog" && row.productId != null
-      ? reportNumber(row.purchase, "conversion_purchase") : undefined,
     sales_amount: usdCents(row.sales, "sales"),
     sales_after_spend_amount: usdCents(row.salesAfterSpend, "sales_after_spend"),
   };
@@ -215,7 +210,6 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     const counts = klaviyoProduct
       ? observedIntentCounts({purchase: row.intentPurchase === "0" ? null : row.intentPurchase}, productIntentFields)
       : takeProductCounts(row, productIntent);
-    if (klaviyoProduct && counts.purchase !== undefined) event.attributes.conversion_purchase_count = counts.purchase;
     if (includeIntent) Object.assign(event.attributes, intentEventAttributes(counts, productIntentFields));
     return event;
   });
@@ -236,24 +230,17 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     const counts = channelIntent.get(key)?.counts;
     channelIntent.delete(key);
     const intentAttributes = intentEventAttributes(counts, channelIntentFields);
-    const klaviyo = row.platform === "klaviyo";
     const googleSearch = row.platform === "google_ads" && row.campaignType === "SEARCH";
-    const googleCatalog = row.platform === "google_ads" && ["SHOPPING", "PERFORMANCE_MAX"].includes(row.campaignType);
     if (row.products.length === 0 || googleSearch) {
-      const purchase = row.catalogUsage === "non_catalog" || klaviyo || googleSearch || googleCatalog ? row.purchase : null;
-      const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels, purchase);
+      const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels);
       Object.assign(event.attributes, intentAttributes);
       return googleSearch ? searchChildren(row, event, labels, searchProducts) : [event];
     }
-    // Channel Intent stays on one stable event. Google Conversions uses each eligible product.
+    // Only shared Intent metrics need a single stable Channel event.
     const carrier = counts && row.products.reduce((first, child) =>
       String(child.productId) < String(first.productId) ? child : first);
-    const klaviyoCarrier = klaviyo && row.products.find(child => child.productId == null);
     return row.products.map(child => {
-      const purchase = googleCatalog && row.purchase != null
-        ? child.channelProductPurchase ?? null
-        : child === klaviyoCarrier ? row.purchase : null;
-      const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels, purchase);
+      const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels);
       if (child === carrier) Object.assign(event.attributes, intentAttributes);
       return event;
     });

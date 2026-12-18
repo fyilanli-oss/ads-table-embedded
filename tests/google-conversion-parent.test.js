@@ -82,11 +82,11 @@ function checkParents(facts) {
   for (const {attributes: a} of draft.product) {
     assert.deepEqual([a.product, a.quantity_ordered_count, a.sales_amount], ["Lotus Bracelet", 5, 12000]);
     if (a.channel !== names["81"]) assert.deepEqual([a.click_count, a.spend_amount, a.conversion_purchase_count,
-      a.sales_after_spend_amount, a.purchase_count, a.add_to_cart_count, a.checkout_count], [15, 3000, 3, 9000, 3, 8, 6]);
+      a.sales_after_spend_amount, a.purchase_count, a.add_to_cart_count, a.checkout_count], [15, 3000, undefined, 9000, 3, 8, 6]);
   }
   for (const {attributes: a} of draft.channel) {
     assert.deepEqual([a.click_count, a.spend_amount, a.purchase_count, a.sales_amount, a.sales_after_spend_amount],
-      [15, 3000, 3, 12000, 9000]);
+      [15, 3000, undefined, 12000, 9000]);
   }
 }
 
@@ -106,7 +106,7 @@ test("Google verified Search parents keep distinct sales and one set of Channel 
     assert.equal(control.product, "Channel only");
     assert.deepEqual([control.click_count, control.spend_amount, control.purchase_count,
       control.sales_after_spend_amount, control.sales_amount, control.quantity_ordered_count],
-      [15, 3000, 3, 9000, undefined, undefined]);
+      [15, 3000, undefined, 9000, undefined, undefined]);
     assert.deepEqual(children, rows("product"));
     assert.deepEqual(children.map(a => [a.product, a.quantity_ordered_count, a.sales_amount]).sort(),
       [["Lotus Bracelet", 2, 3000], ["Silver Earring", 3, 9000]]);
@@ -170,7 +170,7 @@ test("Google standard Purchase matching from encrypted Shopping and PMax sources
   }
 });
 
-test("Google standard Purchase stays with each verified parent before Channel rollup", () => {
+test("Google standard Purchase stays in Intent and out of Shopping and PMax Conversions", () => {
   const facts = normalFacts(false, null, true);
   const {product, channel} = projectGoogleConversionFacts(facts);
   const intent = projectGoogleIntent(facts, {resolvePmaxIntentGroup:true});
@@ -185,16 +185,16 @@ test("Google standard Purchase stays with each verified parent before Channel ro
     const products = byName("product");
     assert.deepEqual(products.map(a => [a.product,a.click_count,a.spend_amount,a.quantity_ordered_count,
       a.conversion_purchase_count,a.sales_amount,a.sales_after_spend_amount]).sort(),
-      [["Lotus Bracelet",5,1000,2,1,3000,2000],["Silver Earring",10,2000,3,2,9000,7000]]);
+      [["Lotus Bracelet",5,1000,2,undefined,3000,2000],["Silver Earring",10,2000,3,undefined,9000,7000]]);
     const children = byName("channel");
     assert.equal(children.length, 2);
     assert.deepEqual(children.map(a => [a.product,a.click_count,a.spend_amount,a.quantity_ordered_count,
       a.purchase_count,a.sales_amount,a.sales_after_spend_amount]).sort(),
-      [["Lotus Bracelet",5,1000,2,1,3000,2000],["Silver Earring",10,2000,3,2,9000,7000]]);
+      [["Lotus Bracelet",5,1000,2,undefined,3000,2000],["Silver Earring",10,2000,3,undefined,9000,7000]]);
     assert.deepEqual(children.filter(a => a.intent_purchase_count != null)
       .map(a => [a.add_to_cart_count,a.checkout_count,a.intent_purchase_count]), [[8,6,3]]);
-    assert.deepEqual(["click_count","spend_amount","quantity_ordered_count","purchase_count","sales_amount",
+    assert.deepEqual(["click_count","spend_amount","quantity_ordered_count","sales_amount",
       "sales_after_spend_amount"].map(field => children.reduce((sum, a) => sum + (a[field] ?? 0), 0)),
-      [15,3000,5,3,12000,9000]);
+      [15,3000,5,12000,9000]);
   }
 });

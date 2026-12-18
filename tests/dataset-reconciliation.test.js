@@ -440,7 +440,7 @@ test("Search routes verified sold products independently of catalog evidence and
     assert.equal(summary.channel[0].catalogLabel, state === "unknown" ? "Katalog belirsiz" : undefined, label);
     const draft = projectShopifyConversionsDraft(summary);
     assert.deepEqual(draft.channel.map(({attributes}) => [attributes.channel,attributes.purchase_count,attributes.sales_amount,attributes.quantity_ordered_count]),
-      [["81",Number(expectedPurchase),3000,sold ? 2 : undefined]], label);
+      [["81",undefined,3000,sold ? 2 : undefined]], label);
     assert.equal(draft.product.length, sold ? 1 : 0, label);
   }
 });

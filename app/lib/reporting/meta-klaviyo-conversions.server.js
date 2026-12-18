@@ -221,9 +221,9 @@ function projectKlaviyo(facts) {
     const clickWeights = productClicks.get(key);
     const unassigned = applyKlaviyoProductClicks(rows, anchor, spend, clickWeights, estimated);
     const remainder = unallocatedSales(native?.sales, observed);
-    if (unassigned.spend !== null || unassigned.click !== null || native?.purchase != null
+    if (unassigned.spend !== null || unassigned.click !== null
       || (remainder !== null && (remainder !== "0" || rows.length === 0))) {
-      const unknown = {...unknownProduct(anchor), ...unassigned, purchase: native?.purchase ?? null, sales: remainder};
+      const unknown = {...unknownProduct(anchor), ...unassigned, sales: remainder};
       if (estimated && unknown.spend !== null) unknown.spendBasis = "estimated";
       unknown.cpc = reportCpc(unknown.click, unknown.spend);
       unknown.roas = reportRoas(unknown.sales, unknown.spend);
@@ -240,7 +240,7 @@ function projectKlaviyo(facts) {
     const merged = sumConversionMetrics(rows);
     productRows.push(...rows);
     const sameSalesScope = native?.sales != null && merged.sales === native.sales;
-    channels.push({...channelIdentity(anchor), campaign: anchor.campaign, ...merged,
+    channels.push({...channelIdentity(anchor), campaign: anchor.campaign, ...merged, purchase: native?.purchase ?? null,
       cpc: clickWeights ? reportCpc(merged.click, merged.spend) : null,
       roas: sameSalesScope ? reportRoas(merged.sales, merged.spend) : null,
       ...(estimated && spend !== null ? {spendBasis: "estimated"} : {})});

@@ -13,7 +13,7 @@ import {KLAVIYO_CLICK_HISTORY_SQL,KLAVIYO_CHANNEL_INTENT_READY_SQL} from "../app
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 
-function fixture({productIntentReady = false, channelIntentReady = false, mobileReady = false, maxRequests, maxRows, businessDate, rawKey, contributionProof = false, proofCurrency = "TRY", organicOrder = false, emailVariations = false, smsVariations = false, separateOrders = false, multiProduct = false} = {}) {
+function fixture({productIntentReady = false, channelIntentReady = false, mobileReady = false, maxRequests, maxRows, businessDate, rawKey, contributionProof = false, proofCurrency = "TRY", organicOrder = false, emailVariations = false, smsVariations = false, separateOrders = false, multiProduct = false, weightedEmail = false, campaignOpen = contributionProof} = {}) {
   const x = klaviyoRawDatasetsFixture({linkClicksReady: true, productIntentReady, intentReady: channelIntentReady});
   if (maxRequests !== undefined) x.plan.limits.maxRequests = maxRequests;
   if (maxRows !== undefined) x.plan.limits.maxRows = maxRows;
@@ -30,8 +30,8 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
     ADSTABLE_REFRESH_DATASET_DB_TIMEOUT_MS: "5000",
   });
   const campaigns = [
-    {kind: "campaign", name: "Launch", product: "101", spend: 60, sales: 75, quantity: 3},
-    {kind: "flow", name: "Welcome", product: "102", spend: 40, sales: 50, quantity: 2},
+    {kind: "campaign", name: "Launch", product: "101", delivered: weightedEmail ? 600 : 60, sales: 75, quantity: 3},
+    {kind: "flow", name: "Welcome", product: "102", delivered: weightedEmail ? 400 : 40, sales: 50, quantity: 2},
   ];
   const mobileMessages = mobileReady ? campaigns.flatMap(({kind, name, product}) =>
     ["sms", "whatsapp"].map(medium => ({kind, name: name+" "+medium, product, medium,
@@ -68,13 +68,13 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
     }
     if (u.pathname.includes("values-reports")) {
       const row = campaigns.find(({kind}) => u.pathname.includes(kind));
-      const {kind, name, spend, sales} = row;
+      const {kind, name, delivered, sales} = row;
       const emailRows = (emailVariations ? ["A", "B"] : [null]).map(variation => ({
         groupings: {[kind + "_id"]: kind + "-1", [kind + "_name"]: name,
           [kind + "_message_id"]: kind + "-msg", [kind + "_message_name"]: name, send_channel: "email",
           ...(variation ? {variation, variation_name: "Version " + variation} : {})},
-        statistics: {delivered: String(emailVariations ? spend / 2 : spend),
-          clicks: variation === "B" ? "0" : multiProduct ? "2" : "1", conversions: variation === "B" ? "0" : separateOrders ? "2" : "1",
+        statistics: {delivered: String(emailVariations ? delivered / 2 : delivered),
+          clicks: variation === "B" ? "0" : weightedEmail ? "4" : multiProduct ? "2" : "1", conversions: variation === "B" ? "0" : separateOrders ? "2" : "1",
           conversion_value: variation === "B" ? "0" : String(sales)},
       }));
       const mobileRows = mobileMessages.filter(message => message.kind === kind).flatMap(message => {
@@ -111,6 +111,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
           "$_cohort$message_send_cohort": (Date.parse(sendDate + "T09:00:00Z") / 1000) + ":" + type + "-msg"},
       }, relationships: {metric: {data: {type: "metric", id: "clicked"}}}});
       const today = [click(kind, day)];
+      if (weightedEmail) today.push(click(kind+"-third", day), click(kind+"-fourth", day));
       if (multiProduct) today.push(click(kind+"-second", day, kind, product==="101"?"102":"101"));
       return Response.json({data: second ? [...today, click("prior", previous)] : today,
         links: {next: second ? null : "https://a.klaviyo.com/api/events?page%5Bcursor%5D=flow-page"}});
@@ -151,7 +152,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
           attributions: {data: [{type: "attribution", id: event + "-attribution"}]}}}))],
       included: salesRows.map(({kind,event=kind,message=kind+"-msg"}) => ({type: "attribution", id: event + "-attribution", relationships: {
         [kind]: {data: {type: kind, id: kind + "-1"}},
-        ...(contributionProof&&message==="campaign-msg"?{"attributed-event":{data:{type:"event",id:"opened-campaign"}}}
+        ...(campaignOpen&&message==="campaign-msg"?{"attributed-event":{data:{type:"event",id:"opened-campaign"}}}
           :{[kind+"-message"]:{data:{type:kind+"-message",id:message}}}),
         event: {data: {type: "event", id: event + "-sale"}},
         ...(!contributionProof&&event!==kind?{"attributed-event":{data:{type:"event",id:event+"-click-0"}}}:{}),
@@ -210,7 +211,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
         sales_quantity:table==="pd_facts"?row.purchase:row.sales_quantity,
         sales_value:table==="pd_facts"?row.purchase_value:row.sales_value,
         klaviyo_email_delivered:table==="pd_facts"&&medium==="email"?row.impression:null,
-        klaviyo_monthly_estimate:table==="pd_facts"&&medium==="email"?"3000":null,
+        klaviyo_monthly_estimate:table==="pd_facts"&&medium==="email"?(weightedEmail ? "2400" : "3000"):null,
         quantity_ordered:table==="cpd_product_sales_facts"?row.sales_quantity:null,
         intent_counts:!metrics ? null : {purchase:metrics.klaviyo_purchase_event_count,
           open_sale:metrics.klaviyo_open_sale,open_purchase:metrics.klaviyo_open_purchase?"1":undefined,
@@ -774,3 +775,59 @@ async function checkKlaviyoOrders(separateOrders) {
       .map(key => sum(rows,key)), [16,14200,13,20500,6300]);
   }
 }
+
+test("Klaviyo email estimate is shared once by delivered volume then clicks across Campaign and Flow attribution", async () => {
+  // 2400 USD / 30 = 80 USD. 600:400 deliveries allocate 48:32 USD.
+  // Campaign click weights are 3:1 and Flow weights are 1:3. Both products sell.
+  const expected = [
+    ["Launch","Lotus Bracelet",3,36,"12",2,50,14,"1.388889"],
+    ["Launch","Silver Earring",1,12,"12",1,25,13,"2.083333"],
+    ["Welcome","Lotus Bracelet",1,8,"8",1,25,17,"3.125"],
+    ["Welcome","Silver Earring",3,24,"8",1,25,1,"1.041667"],
+  ];
+  for (const [campaignOpen,emailVariations] of [[false,false],[true,false],[false,true],[true,true]]) {
+    const f = fixture({maxRequests:20,maxRows:200,productIntentReady:true,channelIntentReady:true,
+      mobileReady:true,contributionProof:true,proofCurrency:"USD",multiProduct:true,weightedEmail:true,campaignOpen,emailVariations});
+    const result = await createKlaviyoDailyRefreshExecution(f.options).run();
+    if (f.deliveryError) throw f.deliveryError;
+    assert.equal(result.status,"completed",JSON.stringify(result));
+    assert.equal(result.delivery,"delivered");
+    assert.deepEqual(f.steps,["write","readback","closed","load"]);
+    const facts = f.publishedFacts();
+    const messages = facts.filter(row => row.table_name === "pd_facts");
+    assert.deepEqual(messages.filter(row => row.klaviyo_medium === "email")
+      .map(row => [row.channel_id,row.klaviyo_email_delivered,row.klaviyo_monthly_estimate]).sort(),
+      emailVariations
+        ? [["campaign-msg","300","2400"],["campaign-msg","300","2400"],["flow-msg","200","2400"],["flow-msg","200","2400"]]
+        : [["campaign-msg","600","2400"],["flow-msg","400","2400"]]);
+    assert.ok(messages.filter(row => row.klaviyo_medium !== "email").every(row => row.klaviyo_monthly_estimate == null));
+    assert.ok(f.written.some(({row}) => row.entity_type === "klaviyo_link_clicks" &&
+      row.metric_extensions.rows.some(link => link.sendDate === f.previous && link.clickDate === f.day)));
+    assert.equal(facts.some(row => row.table_name === "klaviyo_open_purchase" && row.channel_id === "campaign-msg"),campaignOpen);
+    const projected = projectOtherConversionFacts("klaviyo",facts);
+    const summary = summarizeConversions(projected.product,projected.channel);
+    const email = r => ["campaign-msg","flow-msg"].includes(r.channelId);
+    const measures = r => [Number(r.click),Number(r.spend),r.cpc,Number(r.quantityOrdered),
+      Number(r.sales),Number(r.salesAfterSpend),r.roas];
+    assert.deepEqual(summary.channel.filter(email).map(r => [r.conversionChannelName,...measures(r)]).sort(),
+      [["Launch",4,48,"12",3,75,27,"1.5625"],["Welcome",4,32,"8",2,50,18,"1.5625"]]);
+    for (const grain of ["product","channel"]) {
+      const rows = grain === "product" ? summary.product : summary.channel.flatMap(group => group.products);
+      assert.deepEqual(rows.filter(email).map(r => [r.conversionChannelName,r.shopifyProductTitle,...measures(r)]).sort(),expected);
+      assert.ok(summary[grain].every(r => (r.spendBasis === "estimated") === email(r)));
+      const events = f.sent.filter(e => e.event_handle === "adstable-1."+grain+"_conversions_usd").map(e => e.attributes);
+      assert.equal(events.length,12);
+      const sentEmail = events.filter(a => a.channel === "Launch" || a.channel === "Welcome");
+      assert.deepEqual(sentEmail.map(a => [a.channel,a.product,a.click_count,a.spend_amount,
+        a.quantity_ordered_count,a.sales_amount,a.sales_after_spend_amount]).sort(),
+        expected.map(([channel,product,click,cost,,qty,sales,net]) => [channel,product,click,cost*100,qty,sales*100,net*100]));
+      assert.equal(sentEmail.reduce((n,a) => n+a.spend_amount,0),8000);
+      assert.deepEqual(sentEmail.map(a => [a.platform,a.campaign,a.channel]).sort(),
+        expected.map(([channel]) => ["Klaviyo",channel,channel]));
+      assert.ok(events.every(a => !Object.hasOwn(a,grain === "product" ? "conversion_purchase_count" : "purchase_count")));
+      assert.deepEqual(["click_count","spend_amount","quantity_ordered_count","sales_amount","sales_after_spend_amount"]
+        .map(field => events.reduce((n,a) => n+a[field],0)),[20,12200,13,20500,8300]);
+    }
+    assert.ok(f.claims.size > 0 && [...f.claims.values()].every(value => value === "received"));
+  }
+});

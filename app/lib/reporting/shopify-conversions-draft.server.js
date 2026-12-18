@@ -1,4 +1,4 @@
-import {sourceDecimal} from "../database/dataset-source-values.server.js";
+import {addSourceDecimals, sourceDecimal} from "../database/dataset-source-values.server.js";
 import {channelIdentity, reportCpc, reportRoas} from "./conversion-metrics.server.js";
 
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
@@ -106,6 +106,23 @@ function observedIntentCounts(row, fields) {
   }));
 }
 
+function takeProductCounts(row, productIntent) {
+  const members = (row.googleOffers ?? [row]).map(offer => {
+    const key = JSON.stringify(productIntentIdentity({...row, ...offer}));
+    const counts = productIntent.get(key);
+    productIntent.delete(key);
+    return counts;
+  });
+  if (members.length <= 1) return members[0];
+  const totals = {};
+  for (const metric of Object.keys(productIntentFields)) {
+    if (members.every(counts => counts?.[metric] != null)) {
+      totals[metric] = members.reduce((sum, counts) => addSourceDecimals(sum, String(counts[metric])), null);
+    }
+  }
+  return observedIntentCounts(totals, productIntentFields);
+}
+
 function intentEventAttributes(counts, fields) {
   return Object.fromEntries(Object.entries(counts ?? {}).map(([metric, count]) => [fields[metric], count]));
 }
@@ -145,15 +162,13 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     productIntent.set(key, counts);
   }
   const product = summary.product.map(row => {
-    const key = JSON.stringify(productIntentIdentity(row));
     const event = reportRow(row, "product", labels);
     const klaviyoProduct = row.platform === "klaviyo" && row.productId != null;
     const counts = klaviyoProduct
       ? observedIntentCounts({purchase: row.intentPurchase === "0" ? null : row.intentPurchase}, productIntentFields)
-      : productIntent.get(key);
+      : takeProductCounts(row, productIntent);
     if (klaviyoProduct && counts.purchase !== undefined) event.attributes.conversion_purchase_count = counts.purchase;
     if (includeIntent) Object.assign(event.attributes, intentEventAttributes(counts, productIntentFields));
-    productIntent.delete(key);
     return event;
   });
 

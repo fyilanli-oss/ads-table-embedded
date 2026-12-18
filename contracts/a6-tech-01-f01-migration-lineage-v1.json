@@ -1466,6 +1466,17 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261218160000",
+      "name": "eo07a_google_conversion_parent",
+      "file": "supabase/migrations/20261218160000_eo07a_google_conversion_parent.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "bd4dd99be5e50aa9b81e9400a98aa001397888018eda077679f37581d980f4b4",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261218120000_eo07a_google_search_contribution"
     }
   ],
   "scoped_live_apply_approvals": [

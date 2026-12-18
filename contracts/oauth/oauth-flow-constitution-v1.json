@@ -1765,6 +1765,7 @@
       "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "080f6272c65bf06e877037f3cba8ff56cd174276c30b45e0c23ca24fcc1a2afa",
       "supabase/migrations/20261218100000_eo07a_klaviyo_mobile_clicks.sql": "d71e3eb5a08e9c241064b0901d60c8bc3bf2de88f091248609812870004c24c9",
       "supabase/migrations/20261218120000_eo07a_google_search_contribution.sql": "18366f0259458e0607e8201b57d80c2c3958a86a21d6302f4daaf2b7b436d245",
+      "supabase/migrations/20261218160000_eo07a_google_conversion_parent.sql": "065d717635c13359f96addd1157ce57533c6f76828caf595030060cccdcbec5a",
       "tests/a6-docs-01-turkish-standardization.test.js": "d42604f2600cf7390db18840415bd650c905aa07d004e6ab723b7a30796545e0",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "82e5c397b0aebdcd1585b24d4bfd8e6bad8e36ec6f608b884ab427f0e94570d8",
@@ -7893,24 +7894,26 @@
         "app/lib/providers/google-reporting.server.js",
         "app/lib/providers/stored-dataset-projection.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
-        "supabase/migrations/20261218120000_eo07a_google_search_contribution.sql"
+        "supabase/migrations/20261218120000_eo07a_google_search_contribution.sql",
+        "supabase/migrations/20261218160000_eo07a_google_conversion_parent.sql"
       ],
       "tests": [
-        "tests/google-daily-packages.test.js",
-        "tests/dataset-source-binding.test.js",
         "tests/dataset-reconciliation.test.js",
+        "tests/dataset-source-binding.test.js",
+        "tests/eo-04c-google-reporting-authority.test.js",
+        "tests/eo-04c-google-reporting-runtime-contract.test.js",
+        "tests/eo-04c-google-reporting-runtime.test.js",
         "tests/eo-06a-google-product-conversions.test.js",
         "tests/eo-07a-google-daily-refresh.test.js",
-        "tests/google-raw-datasets-permission.test.js",
         "tests/eo-07a-shopify-intent-draft.test.js",
-        "tests/eo-04c-google-reporting-runtime.test.js",
-        "tests/eo-04c-google-reporting-runtime-contract.test.js",
-        "tests/eo-04c-google-reporting-authority.test.js",
+        "tests/google-conversion-parent.test.js",
+        "tests/google-daily-packages.test.js",
+        "tests/google-product-query-split.test.js",
+        "tests/google-raw-datasets-permission.test.js",
+        "tests/google-source-links.test.js",
         "tests/pd-cpd-query-standard.test.js",
         "tests/shopify-report-dataset-loader.test.js",
-        "tests/shopify-report-row.test.js",
-        "tests/google-product-query-split.test.js",
-        "tests/google-source-links.test.js"
+        "tests/shopify-report-row.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -7941,6 +7944,16 @@
           "scope": "Previously approved Merchant language field: update two exact-query regression expectations after Repository Governance reported the old field lists. Preserve the unchanged general cart query and the historical Shopping signature via productLanguages:false. No runtime change.",
           "verification": [
             "13 tests passed in google-product-query-split and google-source-links. F01 prior SHA 27bff16a passed; Governance requires rerun."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Faz 2.1 ile devam edelim. Yerel migration, koruma kayitlari ve testleri onayliyorum."
+          },
+          "scope": "Google Conversions 2.1. Scoped migration reads already verified Shopify parent IDs from separate sold and performance mapping references. Roll up per day and Channel before draft, retain native offer joins for Intent. Local only. No new provider permissions, live calls, deployment, shared database or merge.",
+          "verification": [
+            "tests/google-conversion-parent.test.js: Shopping, PMax and Search product variants and channel totals, both Search subtypes. Isolated PostgreSQL reader replay."
           ]
         }
       ]

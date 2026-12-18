@@ -85,6 +85,12 @@ Meta, Google Ads ve Klaviyo ile ilgili en küçük test dahil her prova ve test,
 
 [Execution Plan](docs/EXECUTION_PLAN.md#sağlayıcı-provaları-ve-test-kapsamı) ve [makine sözleşmesi](contracts/a6-eo-implementation-master-v1.json#eo07a_provider_proof_coverage_2026_12_16) bu kuralın bağlayıcı kaydıdır.
 
+## Bağımsız çift denetim (18 Aralık 2026)
+
+Her geliştirmede [çift denetim adımlarını](docs/EXECUTION_PLAN.md#bağımsız-çift-denetim) uygula. Geliştirme öncesinde, nizami testlerden sonra ve düzeltmelerin son kontrolünde iki denetçi aynı sabit sürümü ayrı, temiz oturumlarda salt okunur inceler. Denetçiler birbirinin sonuçlarını, geliştiricinin varsayımlarını ve geçmiş bulguları ilk raporlarını teslim edene kadar görmez. İkisine de iş kurallarını ve kapsamı ver.
+
+Sorumlu geliştirici bulguları koddan doğrular, sonra geçmiş kayıtlarla karşılaştırır. İki denetçinin de atladığı açıklar kendiliğinden kapanmaz. Eksik incelemeyi açıkça bildir. Anında bildirim, durdurma ve izin kuralları her aşamada geçerlidir. CI ve F01 öncesinde sonuçları, açıkları ve doğrulama sınırlarını kaydet.
+
 ## Governing authority
 
 - `docs/EXECUTION_PLAN.md` ve `contracts/a6-eo-implementation-master-v1.json` bağlayıcıdır.

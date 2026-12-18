@@ -57,6 +57,17 @@ Normal akış provasında belirsiz, çelişkili, anlamsız veya sağlayıcının
 
 Nizami akışta geçerli veri bir rapor formülünü uygulamaya elvermiyorsa etkilenen prova derhal durdurulur ve Fırat’a tespit anında bildirilir. Formül, etkilenen alan, ilk aşama ve beklenen ile gözlenen değer kaydedilir. Testi sürdürmek için varsayımsal değer eklenmez veya veri değiştirilmez.
 
+### Bağımsız çift denetim
+
+18 Aralık 2026 ürün sahibi kararı. Her geliştirmede sorumlu geliştirici iki bağımsız denetçiyi aşağıdaki sırayla görevlendirir. Her turda aynı commit veya aynı sabitlenmiş dosya kümesi kullanılır. İki denetçiye aynı kabul ölçütleri, kapsam, geçerli kararlar ve erişim sınırları verilir. Her biri ayrı, temiz oturumda salt okunur çalışır. Geliştiricinin çözüm varsayımları, önceki incelemeler, açık hata listeleri ve diğer denetçinin sonuçları ilk raporlar teslim edilene kadar paylaşılmaz.
+
+1. Geliştirme öncesinde bir denetçi mevcut altyapıyı ve veri akışını, diğeri bağımlılıkları ve başka raporlara etkileri inceler.
+2. Geliştirici onaylı işi uygular ve nizami testleri çalıştırır. Sonrasında bir denetçi kaynaktan çıktıya veri kaybını ve eksik uygulamayı, diğeri çıktıdan kaynağa iş kurallarını, formülleri ve test kapsamını denetler. İkisi de tüm kapsamı değerlendirir.
+3. Bulgular için dosya ve satır, ilk etkilenen aşama, beklenen ve gözlenen davranış, doğrulama yöntemi ve sınırı kaydedilir. Kritik fark derhal ürün sahibine iletilir. Sorumlu geliştirici iki raporu koddan doğrular, ardından önceki kayıtlarla karşılaştırır. Doğrulanan hata, olası risk, denenmemiş adım ve kapanan madde ayrılır. Önceki açık ancak düzeltme ve ilgili doğrulama ile kapanır.
+4. Düzeltmelerden sonra geliştirici etkilenen nizami testleri yeniden çalıştırır. Ardından iki bağımsız denetçi son sürümü aynı koşullarda yeniden inceler. CI ve F01 öncesinde sürümleri, kapsamı, iki raporun karşılaştırmasını, kapanış kanıtlarını ve açıkları ilgili iş kaydına işle. Sürüm değişirse etkilenen kapsamı yeniden denetle. Eksik denetim tamamlanmış sayılamaz.
+
+Bu yöntem ortak veritabanı, refresh, Shopify incelemesine hazırlık ve iş planı denetimlerinde de uygulanır. İş planında bir denetçi plandan koda, diğeri koddan plana iz sürer. Sağlayıcı prova kuralları, ayrı işlem izinleri, zorunlu CI ve ürün sahibinin birleştirme onayı geçerlidir.
+
 ### Bağımsız refresh ve Shopify gönderim hattı
 
 EO-07-A açık geliştirme işi. Önce paket içindeki açık konular birlikte gözden geçirilir. Geliştirme kapsamı ayrı onaylanır.

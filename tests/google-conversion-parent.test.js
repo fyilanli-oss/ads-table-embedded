@@ -255,3 +255,24 @@ test("Google standard zero delivery metrics stay numeric while unavailable produ
     }
   }
 });
+
+test("Google standard Product Sales After Spend reconciles per product and day without assigning Search costs", () => {
+  const facts = normalFacts(false, null, true);
+  const expected = ["20","40"].flatMap(id => [
+    [names[id],"Lotus Bracelet",3000,1000,2000],
+    [names[id],"Silver Earring",9000,2000,7000],
+  ]);
+  for (const includeSearch of [false,true]) {
+    const {product,channel} = projectGoogleConversionFacts(
+      facts.filter(f => includeSearch || f.campaign_type !== "SEARCH"));
+    const summary = summarizeConversions(product,channel);
+    const draft = projectShopifyConversionsDraft(summary,{includeIntent:false});
+    const rows = draft.product.map(({attributes:a}) =>
+      [a.channel,a.product,a.sales_amount,a.spend_amount,a.sales_after_spend_amount]);
+    const search = [[names["81"],"Lotus Bracelet",12000,undefined,undefined]];
+    assert.deepEqual(rows.sort(),expected.concat(includeSearch ? search : []).sort());
+    const net = includeSearch ? null : "180";
+    assert.deepEqual(summary.totals.product.map(r => r.salesAfterSpend),[net]);
+    assert.deepEqual(summary.charts.product.points.map(p => [p.businessDate,p.salesAfterSpend]),[[day,net]]);
+  }
+});

@@ -276,3 +276,33 @@ test("Google standard Product Sales After Spend reconciles per product and day w
     assert.deepEqual(summary.charts.product.points.map(p => [p.businessDate,p.salesAfterSpend]),[[day,net]]);
   }
 });
+
+test("Google standard Channel Sales After Spend counts each product and Search spend once per day", () => {
+  for (const twoSearchProducts of [false,true]) {
+    const price = twoSearchProducts ? {amount:"45",total:"90"} : null;
+    const {product,channel} = projectGoogleConversionFacts(normalFacts(twoSearchProducts,price,true));
+    const summary = summarizeConversions(product,channel);
+    const draft = projectShopifyConversionsDraft(summary,{includeIntent:false});
+    assert.equal(summary.channel.length,4);
+    assert.equal(draft.channel.length,twoSearchProducts ? 10 : 6);
+    for (const id of ["20","40","81","82"]) {
+      const search = id === "81" || id === "82";
+      const sales = search && twoSearchProducts ? 90 : 120;
+      const group = summary.channel.find(r => r.channelId === id);
+      assert.deepEqual([group.click,group.spend,group.cpc,group.quantityOrdered,group.sales,group.salesAfterSpend,group.roas],
+        ["15","30","2",id === "82" && !twoSearchProducts ? null : "5",String(sales),String(sales-30),String(sales/30)]);
+      const rows = draft.channel.map(e => e.attributes).filter(a => a.channel === names[id]);
+      const money = rows.map(a => [a.product,a.sales_amount,a.spend_amount,a.sales_after_spend_amount]).sort();
+      const expected = !search
+        ? [["Lotus Bracelet",3000,1000,2000],["Silver Earring",9000,2000,7000]]
+        : twoSearchProducts
+          ? [["Channel only",undefined,3000,6000],["Lotus Bracelet",4500,undefined,undefined],
+            ["Silver Earring",4500,undefined,undefined]]
+          : [[id === "81" ? "Lotus Bracelet" : "Unknown",12000,3000,9000]];
+      assert.deepEqual(money,expected,id);
+    }
+    const daily = twoSearchProducts ? ["420","120","300"] : ["480","120","360"];
+    assert.deepEqual(summary.totals.channel.map(r => [r.sales,r.spend,r.salesAfterSpend]),[daily]);
+    assert.deepEqual(summary.charts.channel.points.map(p => [p.businessDate,p.salesAfterSpend]),[[day,daily[2]]]);
+  }
+});

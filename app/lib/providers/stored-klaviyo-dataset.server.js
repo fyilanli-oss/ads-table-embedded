@@ -157,6 +157,17 @@ export function projectStoredKlaviyoDataset(bundle) {
       const fp = canonicalSourceJson(record), old = group.observations.get(name);
       if (old) {if (old !== fp) fail("DUPLICATE_CONFLICT"); continue;} group.observations.set(name, fp);
       for (const [target, source] of Object.entries(pdSources[name])) setStoredMetric(group.row, target, sourceDecimal(record.statistics?.[source]));
+      if (name === "Placed Order" && ["sms", "whatsapp"].includes(channel.provider_medium)
+        && attrs.statistics.includes("text_message_spend")) {
+        // Klaviyo's statistic is USD even when the account reports sales in another currency.
+        // Keep the native amount in the source envelope; do not mislabel it as account currency.
+        if (group.row.source_currency === "USD") {
+          setStoredMetric(group.row, "spend_value", sourceDecimal(record.statistics?.text_message_spend));
+        } else {
+          group.row.metric_support.spend_value = "unknown";
+          group.row.observation_state.spend_value = "unknown";
+        }
+      }
       group.row.provenance.sources = mergeRefs([...group.row.provenance.sources, page.ref]);
     }
   }

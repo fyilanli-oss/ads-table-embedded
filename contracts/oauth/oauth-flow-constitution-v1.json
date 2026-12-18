@@ -1421,7 +1421,7 @@
       "app/lib/providers/klaviyo-reporting-authority.server.d.ts": "cf54aec285bbaabfe3dadcf3639d25eb0d23ad2b89e83cd95c8c8b958026cdce",
       "app/lib/providers/klaviyo-reporting-authority.server.js": "51a48a24252a64b658f179a463434a8051a6828f1f9122c6d397970cb23a12d9",
       "app/lib/providers/klaviyo-reporting.server.d.ts": "176dc0c5418cfb2f0d9619a8ca6e860837626018a0205d34a138b53bdea6d5bb",
-      "app/lib/providers/klaviyo-reporting.server.js": "7e42ecbfe1ad68246778994096100b3f953ec9621a85ea32fb872c2da50b699b",
+      "app/lib/providers/klaviyo-reporting.server.js": "ced1e7b5521f7d8ede317b8d858a18c080a5e647f0840824b7462eb923554dfd",
       "app/lib/providers/klaviyo-source-capture.server.js": "595217c8d3698ee626160fedef0f38a2cb3c5b0761fd091247392478b5f7f38c",
       "app/lib/providers/klaviyo-source-write.server.js": "ba1747bc388bd145da209ec062c5b01da3ccd13408915fd10e68aa2859641681",
       "app/lib/providers/meta-adset-catalog-reference.server.js": "13faeb8db23586444b6d10949f9f30b5faf1dd29264d972c24d6760ca308ae2c",
@@ -1458,7 +1458,7 @@
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
       "app/lib/providers/stored-dataset-projection.server.js": "d408e86578b4d6062a9ec028dd119d1c252f398d09409ae147d465eb3478ba71",
-      "app/lib/providers/stored-klaviyo-dataset.server.js": "cef0eb14687e131edf36e422f420bc34691ffe036d2684ff053d10b246e6e6e3",
+      "app/lib/providers/stored-klaviyo-dataset.server.js": "2da0798e075a3388ac2cf47e8bd619140004be3e3efcb11d5ef8c5d370c84a53",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
@@ -7799,6 +7799,44 @@
             "The local reproduction identified the fixture SQL prefix assertion on the exact multiline readiness SELECT. With its formatting normalized, the same probe proceeded to the actual refresh quota context SQL.",
             "All 24 Google refresh and timing tests passed."
           ]
+        }
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-mobile-spend-source-2026-12-18",
+      "date": "2026-12-18",
+      "owner_approval": {
+        "explicit": true,
+        "source": "2026-12-18 Fırat: Tamam süper başlayalım. Approved first three steps: extend existing Klaviyo Campaign/Flow requests with text_message_spend, store Channel spend in Dataset, allocate by product link clicks."
+      },
+      "rationale": "Native mobile spend is a separate cost from the email subscription. Capture the documented USD statistic within existing report requests and retain exact source evidence. Do not mix USD with a non-USD account amount.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "merge": false,
+        "deploy": false
+      },
+      "changed_paths": [
+        "app/lib/providers/klaviyo-reporting.server.js",
+        "app/lib/providers/stored-klaviyo-dataset.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ],
+      "tests": [
+        "tests/dataset-source-binding.test.js",
+        "tests/klaviyo-raw-datasets-permission.test.js",
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "tests/klaviyo-pd-funnel.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "owner_scope_amendments": [
+        {
+          "scope": "Current PR portion covers source capture and USD Channel Dataset write. Existing email link collection is email-only; mobile product click evidence and allocation remain open. No new query family, token, grant, OAuth screen, database migration, live call, event schema or report delivery. WhatsApp non-null expenditure in the synthetic input is an approved design assumption, not native evidence. Non-USD account spend remains unknown in account-currency Dataset and native USD is retained in the encrypted source."
         }
       ]
     }

@@ -42,7 +42,7 @@ function normalFacts(twoSearchParents = false, pricing = null, twoCatalogParents
         ...(type === "PERFORMANCE_MAX" ? {channel_resolution: "unresolved", channel_type: null, channel_id: null,
           pmax_spend_asset_group_id: group, pmax_click_asset_group_id: group, pmax_purchase_asset_group_id: group} : {}),
         catalog_evidence: {basis: "google_product_delivery", businessDate: day, usesProductCatalog: true},
-        ad_click: clicks, spend_value: spend, intent_counts: {add_to_cart: "4", checkout: "3", purchase,
+        ad_click: clicks, spend_value: pricing?.offerSpend ?? spend, intent_counts: {add_to_cart: "4", checkout: "3", purchase,
           ...(type === "PERFORMANCE_MAX" ? {asset_group_id: group} : {})}, pmax_purchase_report: type === "PERFORMANCE_MAX"});
       facts.push({...offer, table_name: "cpd_product_sales_facts", native_sold_product_id: second ? "shopify_US_124_457" : id,
         sales_quantity: units, sales_value: type === "SEARCH" && pricing ? pricing.amount : sales});
@@ -115,11 +115,17 @@ test("Google verified Search parents keep distinct sales and one set of Channel 
   }
 });
 
-test("Google verified Search parents reconcile decimal USD sales on both levels", () => {
-  for (const [amount, total, cents] of [["1.005", "2.01", 201], ["1.004", "2.008", 201]]) {
-    const facts = normalFacts(true, {amount, total});
+test("Google verified Search parents round independently on both levels without shifting cents", () => {
+  for (const [amount, total, cents] of [["1.005", "2.01", 101], ["1.004", "2.008", 100]]) {
+    const facts = normalFacts(true, {amount, total, offerSpend:"1.234567"}, true);
     const {product, channel} = projectGoogleConversionFacts(facts);
     const draft = projectShopifyConversionsDraft(summarizeConversions(product, channel));
+    for (const name of [names["20"], names["40"]]) {
+      for (const grain of ["product","channel"]) {
+        const rows = draft[grain].map(e => e.attributes).filter(a => a.channel === name);
+        assert.deepEqual(rows.map(a => a.spend_amount), [123,123]);
+      }
+    }
     for (const name of [names["81"], names["82"]]) {
       const byProduct = grain => draft[grain].map(event => event.attributes)
         .filter(row => row.channel === name && row.sales_amount != null)
@@ -127,7 +133,7 @@ test("Google verified Search parents reconcile decimal USD sales on both levels"
       const items = byProduct("channel");
       assert.deepEqual(items.map(([name]) => name), ["Lotus Bracelet", "Silver Earring"]);
       assert.deepEqual(items, byProduct("product"));
-      assert.equal(items[0][1] + items[1][1], cents);
+      assert.deepEqual(items.map(([,value]) => value), [cents,cents]);
     }
   }
 });

@@ -171,7 +171,7 @@ function allocateKlaviyoEstimates(deliveries) {
 }
 
 function projectKlaviyo(facts) {
-  const product = new Map(), channel = new Map(), deliveries = new Map(), productClicks = new Map(), mobileSpend = new Map();
+  const product = new Map(), channel = new Map(), deliveries = new Map(), clickSources = new Map(), mobileSpend = new Map();
   const readClickWeights = klaviyoSendDayClickWeights(facts);
   const pending = new Map(), datedSales = new Map();
   for (const row of facts) {
@@ -179,9 +179,15 @@ function projectKlaviyo(facts) {
     if (row.table_name === "pd_facts") {
       addReportRow(channel, identity, row.root_entity_name, salesFrom(row));
       const medium = row.klaviyo_medium ?? (row.klaviyo_email_delivered != null ? "email" : null);
-      if (["email", "sms", "whatsapp"].includes(medium)) {
-        const key = JSON.stringify(identity);
-        productClicks.set(key, productClicks.has(key) ? null : readClickWeights(row));
+      // PD splits variations, but link clicks already cover the entire message.
+      // Keep one lookup per channel only if every row is complete and agrees on medium.
+      const key = JSON.stringify(identity);
+      const source = clickSources.get(key);
+      if (row.source_completeness !== "complete" || !["email", "sms", "whatsapp"].includes(medium)
+        || (source !== undefined && source?.medium !== medium)) {
+        clickSources.set(key, null);
+      } else if (source === undefined) {
+        clickSources.set(key, {medium, row});
       }
       if (medium === "sms" || medium === "whatsapp") {
         addReportRow(mobileSpend, identity, row.root_entity_name, {
@@ -250,7 +256,8 @@ function projectKlaviyo(facts) {
     const observed = sumConversionMetrics(rows).sales;
     const estimated = assigned.has(key);
     const spend = estimated ? assigned.get(key) : mobileReportSpend(mobileSpend.get(key)?.spend ?? null);
-    const clickWeights = productClicks.get(key);
+    const source = clickSources.get(key);
+    const clickWeights = source ? readClickWeights(source.row) : null;
     const unassigned = applyKlaviyoProductClicks(rows, anchor, spend, clickWeights, estimated);
     const remainder = unallocatedSales(native?.sales, observed);
     if (unassigned.spend !== null || unassigned.click !== null || native?.purchase != null

@@ -15,7 +15,7 @@ Fazın hedefi: Her satışın doğru kampanyaya, doğru Channel'a, doğru güne 
 
 | Sıra | Sağlayıcı | Yapılacak iş | Neden gerekli? | Durum | Test sonucu |
 | --- | --- | --- | --- | --- | --- |
-| 2.1 | Google | Varyantların doğrulanmış Shopify ana ürününde birleştirilmesi | Aynı ürün farklı varyantlarla ayrı görünebilir. | Açık | — |
+| 2.1 | Google | Varyantların doğrulanmış Shopify ana ürününde birleştirilmesi | Aynı ürün farklı varyantlarla ayrı görünebilir. | Yerel test ve çift denetim geçti | [#523](https://github.com/fyilanli-oss/ads-table-embedded/commit/6610eb889380fb456e1314d644bfb624019aa93b) · İki varyant tek ana ürün. Shopping ve PMax ayrı ayrı 15 Click, 30 USD Spend, 2 USD CPC, 5 Quantity Ordered, 3 Purchase, 120 USD Sales, 90 USD Sales After Spend ve 4 ROAS. Search ürününde 5 adet ve 120 USD. Search Channel altındaki Unknown 2.4’te açık. Katalogsuz Search yalnız Channel. 3 normal test geçti. Ham kayıt eşlemesi ayrı sınandı. İzole PostgreSQL’de sınırlı şemaya girilen sentetik Dataset’ten yerel HTTP alıcısına 3 Product ve 4 Channel olayı ulaştı. Kısmi veri ve bölünmüş atıf test edilmedi. CI, ortak DB, gerçek gönderim ve ekran kabulü yapılmadı. |
 | 2.2 | Klaviyo | Doğrulanmış Shopify ana ürün bilgisinin Conversions'a taşınması | Dataset'teki doğrulanmış kimlik kullanılmıyor. | Açık | — |
 | 2.3 | Google + Klaviyo | Product ve Channel isimlerinin taşınması | Raporda isim yerine ID görünüyor. | Açık | — |
 | 2.4 | Google | Search Channel altında bilinen ürünlerin gösterilmesi | Satılan ürün bilindiği halde Unknown görünüyor. | Açık | — |

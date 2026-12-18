@@ -161,7 +161,7 @@ test("Klaviyo Channel Purchase writes the native order count once on the Unknown
     ["zero", "Unknown", undefined, 0], ["missing", "Unknown", undefined, undefined],
   ]);
   assert.deepEqual(result.product.map(({attributes: a}) => [a.product, a.conversion_purchase_count]), [
-    ["silver", 2], ["gold", 1], ["Unknown", undefined], ["Unknown", undefined], ["Unknown", undefined],
+    ["silver", 2], ["gold", 1], ["Unknown", undefined], ["Unknown", undefined],
   ]);
 });
 
@@ -188,8 +188,8 @@ test("Klaviyo Campaign and Flow Conversions rows share names and pass the event 
   const projected = projectOtherConversionFacts("klaviyo", facts);
   const summary = summarizeConversions(projected.product, projected.channel);
   const result = projectShopifyConversionsDraft(summary, {includeIntent: false});
-  assert.equal(result.product.length, 4);
-  assert.equal(result.channel.length, 4);
+  assert.equal(result.product.length, 2);
+  assert.equal(result.channel.length, 2);
   for (const {name, message, product, spend, sales, quantity} of cases) {
     const productRow = result.product.find(event => event.attributes.product === product);
     assert.deepEqual(productRow.attributes, {
@@ -198,7 +198,7 @@ test("Klaviyo Campaign and Flow Conversions rows share names and pass the event 
     });
     const channelRows = result.channel.filter(event => event.attributes.channel === message);
     assert.deepEqual(channelRows.map(({attributes}) => [attributes.campaign, attributes.product, attributes.purchase_count]),
-      [[name, product, undefined], [name, "Unknown", 1]]);
+      [[name, product, 1]]);
     assert.equal(channelRows[0].attributes.spend_amount, spend * 100);
   }
   for (const event of [...result.product, ...result.channel]) assert.doesNotThrow(() => validateConversionsReportFields(event.eventHandle, event.attributes));

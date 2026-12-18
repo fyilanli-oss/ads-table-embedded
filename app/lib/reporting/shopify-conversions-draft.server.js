@@ -1,5 +1,5 @@
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
-import {channelIdentity, reportCpc, reportRoas} from "./conversion-metrics.server.js";
+import {channelIdentity, reportCpc, reportRoas, sumConversionMetrics} from "./conversion-metrics.server.js";
 
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
 import {conversionsEventHandles} from "./shopify-initial-report-schema.server.js";
@@ -129,6 +129,16 @@ function productIntentIdentity(row) {
   return {...identity, productId: row.productId};
 }
 
+// Shopify sums a single Purchase field. Only emit per-product counts when
+// the complete product breakdown reconciles with the native Placed Order total.
+function canSendKlaviyoProductCounts(row) {
+  if (row.purchase == null || !row.products.every(child =>
+    (child.quantityOrdered == null && child.sales == null) ||
+    (child.productId != null && child.purchase != null))) return false;
+  const totals = sumConversionMetrics(row.products);
+  return totals.purchase === row.purchase;
+}
+
 /** Prepare draft event attributes from the existing summarized Conversions output.
  * The caller supplies verified display names keyed in the source scope, when present.
  */
@@ -188,13 +198,22 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     // Write the Channel-level metrics on one stable existing event so Shopify sums them once.
     const carrier = (counts || googleCatalog && row.purchase != null) && row.products.reduce((first, child) =>
       String(child.productId) < String(first.productId) ? child : first);
-    const purchaseCarrier = klaviyo ? row.products.find(child => child.productId == null) : googleCatalog ? carrier : null;
-    return row.products.map(child => {
-      const purchase = child === purchaseCarrier ? row.purchase : null;
+    const sendProductCounts = klaviyo && canSendKlaviyoProductCounts(row);
+    const purchaseCarrier = klaviyo && !sendProductCounts ? row.products.find(child => child.productId == null)
+      : googleCatalog ? carrier : null;
+    const events = row.products.map(child => {
+      const purchase = sendProductCounts ? child.purchase : child === purchaseCarrier ? row.purchase : null;
       const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels, purchase);
       if (child === carrier) Object.assign(event.attributes, intentAttributes);
       return event;
     });
+    if (klaviyo && row.purchase != null && !sendProductCounts && !purchaseCarrier) {
+      // Multi-product orders cannot be summed as unique orders on this schema.
+      events.push(reportRow({...channelIdentity(row), campaign: row.campaign,
+        channelLabel: row.channelLabel, conversionChannelName: row.conversionChannelName,
+        product: "Unknown", productId: null}, "channel", labels, row.purchase));
+    }
+    return events;
   });
   const result = {product, channel};
   if (productIntent.size) result.unmatchedProductIntent = Array.from(productIntent, ([key, counts]) => ({

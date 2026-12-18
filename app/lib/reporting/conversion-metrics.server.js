@@ -120,7 +120,11 @@ export function summarizeConversions(product, channel) {
   const productByChannel = groupRows(productRows, row => JSON.stringify(channelIdentity(row)));
   const withProducts = channel.map(row => {
     const key = JSON.stringify(channelIdentity(row));
-    const products = productByChannel.get(key) ?? [];
+    const linked = productByChannel.get(key) ?? [];
+    // Klaviyo counts each order once per product, but once overall for the message.
+    const products = row.platform === "klaviyo" ? linked.map(child => ({...child,
+      purchase: child.productId == null ? null : child.conversionPurchase ?? child.intentPurchase ?? null,
+    })) : linked;
     const salesAfterSpend = row.coverage === "observed_products" ? null : reportSalesAfterSpend(row.sales, row.spend);
     if (!products.length) return {...row, salesAfterSpend, products};
     productByChannel.delete(key);
@@ -129,7 +133,7 @@ export function summarizeConversions(product, channel) {
       return {...row, quantityOrdered: metrics.quantityOrdered, salesAfterSpend, products};
     }
     const sameAmounts = metrics.sales === row.sales && metrics.spend === row.spend;
-    return {...row, ...metrics, purchase: isGoogleCatalogConversion(row) ? row.purchase ?? null : metrics.purchase,
+    return {...row, ...metrics, purchase: (row.platform === "klaviyo" || isGoogleCatalogConversion(row)) ? row.purchase ?? null : metrics.purchase,
       salesAfterSpend: sameAmounts ? salesAfterSpend : null,
       cpc: metrics.click === row.click && metrics.spend === row.spend ? row.cpc : null,
       roas: metrics.sales === row.sales && metrics.spend === row.spend ? row.roas : null,

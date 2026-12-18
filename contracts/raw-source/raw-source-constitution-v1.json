@@ -728,17 +728,17 @@
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
       "app/lib/reporting/conversion-labels.server.js": "8b99a6b9379b0d19bbb62760b0fec8b66285b99b352ae21f1ec4526ca20861f8",
-      "app/lib/reporting/conversion-metrics.server.js": "165a3a510e1b352cf5b94a9c837b4c99637fab2271c6e0a451696fb64758385a",
+      "app/lib/reporting/conversion-metrics.server.js": "9b23c3e00f8337cb923e83a00a7dfa930decbf57ae4ec3240bb3782f925fb3d2",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "f452ce2843382151f2d9a5b991b56702f35b31512620c9737f7f7729f14fbf62",
       "app/lib/reporting/google-product-conversions.server.js": "f74204cd3d105ab3f8a3cd50396ce6d75588be79b14278ec66fd2f3bcc8f94a8",
       "app/lib/reporting/klaviyo-conversion-clicks.server.js": "be5ae3a8a890bee4e04b3b29bcda6ff7248c34c2fac707a06ff620ba1080ec43",
-      "app/lib/reporting/meta-klaviyo-conversions.server.js": "6d05d30a4562f9f6dcce85f81f4fcb8c0c460cd80b70010be24a7c41f858b744",
+      "app/lib/reporting/meta-klaviyo-conversions.server.js": "27a88a2ea510cd4b8299c55d53010227f2a5a599b3adbf73584c1dc53b132661",
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-delivery.server.js": "adc38917b0fdaa73483a3ace4455c68e76ceedab3dcd38791fb339c214528569",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "fbddcf288de7806390c0002eb16cb5a0a31ad1a61d129e2e6e765352cba9dfea",
-      "app/lib/reporting/shopify-conversions-draft.server.js": "ad3972a396dd1fb753baa4bb2f22ff629dae2fa7a9f06b698cd0bc42ce61a274",
+      "app/lib/reporting/shopify-conversions-draft.server.js": "947cc332dd3dccb3562841539ad02a0f6ce196fea34f5549f6f2fc2a834b572a",
       "app/lib/reporting/shopify-google-conversions-delivery.server.js": "98bf6f50071a2a5f7160c385e58e93b6a32cff89ee79baeac4f3721719295de5",
       "app/lib/reporting/shopify-initial-report-dispatch.server.js": "491be0bc0976f0cd267297d680de7df6937f773e82b228446a7e237160a1e967",
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
@@ -1190,7 +1190,7 @@
       "tests/eo-07a-dataset-write-queue.test.js": "9b2254b7c8376edd239703917d215f89b306223ff1fb2c9d39735b5e987ee3d4",
       "tests/eo-07a-google-daily-refresh.test.js": "c3c10a1d5f09b958e1c149dbb1a96a69addf6ed343b940d8e0251d12e75102a0",
       "tests/eo-07a-klaviyo-click-send-day.test.js": "f688043d279d13dc524f50e6ca350e40a14cb67836f7e9f84faff8f6debde576",
-      "tests/eo-07a-klaviyo-daily-refresh.test.js": "a717c3b9731007012a57270993dfc4ba60ea5690d33e9522e535dbf8e3d118f2",
+      "tests/eo-07a-klaviyo-daily-refresh.test.js": "dbe05ea9f447bbbae17511bea0cb6f5cc9c30652278672946858be975bfcc2eb",
       "tests/eo-07a-klaviyo-product-purchases.test.js": "ff77024a93b98ce00ca8f6e0da9ce0e5c10c8d788db9c7ecc1719d5eb3b328dc",
       "tests/eo-07a-klaviyo-send-day-conversions.test.js": "8cd96a45bf421d368de664e2ec6394734f30ea30b6046a9d942bbd8ca7fbd059",
       "tests/eo-07a-meta-product-intent.test.js": "1dadeec3b36b7c6a0d08578e685a61ada02ec5e3c3bbeff6436819a70820d286",
@@ -1314,7 +1314,7 @@
       "tests/shopify-app-deploy-workflow.test.js": "4cf022e9e282e610eb824ad51f1a85ee06aa4fecc68a502df58b1bd5ad5102c0",
       "tests/shopify-boundary-production-build.test.js": "7e7d4ac5088a5b58a9c2bffbc355e81132ba2347d696270d08c6e090652c8488",
       "tests/shopify-clean-initial-report.test.js": "9655debafb12a0440e5fc6b283b8336e0813db8ffc550693ad7e7228912e8eda",
-      "tests/shopify-conversions-draft.test.js": "fee8ff1689c1b89678b26743c0d69b22abe073190e47b294ea66b74934c83ed1",
+      "tests/shopify-conversions-draft.test.js": "134fe5baeed0b0d27e9f1c281fe31eb6fdb470ab5235ae0d3ad97beb92c11bc0",
       "tests/shopify-google-conversions-delivery.test.js": "583f6eac2af200697d60f671df8c028ac1b9e3b9ee7775d0a7af455bf490819e",
       "tests/shopify-initial-report-dispatch.test.js": "bb625cbf4ea3f913289288000d1e37faf3028e100c9be447221b9da06a5fdd88",
       "tests/shopify-initial-report-snapshot-writer.test.js": "dcceac9f42c0aa4170e213f0176cc0dbdf88b15defd8081b78a3d3c015d6101b",
@@ -6685,6 +6685,7 @@
         "app/lib/providers/stored-klaviyo-dataset.server.js",
         "app/lib/refresh/klaviyo-raw-collection.server.js",
         "app/lib/reporting/conversion-labels.server.js",
+        "app/lib/reporting/conversion-metrics.server.js",
         "app/lib/reporting/meta-klaviyo-conversions.server.js",
         "app/lib/reporting/shopify-conversions-draft.server.js",
         "app/lib/reporting/shopify-intent-draft.server.js",
@@ -6698,7 +6699,8 @@
         "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql",
         "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql",
         "tests/eo-07a-klaviyo-daily-refresh.test.js",
-        "tests/eo-07a-klaviyo-product-purchases.test.js"
+        "tests/eo-07a-klaviyo-product-purchases.test.js",
+        "tests/shopify-conversions-draft.test.js"
       ],
       "tests": [
         "tests/dataset-reconciliation.test.js",
@@ -6708,6 +6710,7 @@
         "tests/klaviyo-raw-datasets-permission.test.js",
         "tests/meta-product-identity-resolution.test.js",
         "tests/shopify-admin-identity-quota.test.js",
+        "tests/shopify-conversions-draft.test.js",
         "tests/shopify-product-identity-verification.test.js",
         "tests/shopify-report-row.test.js"
       ],
@@ -6785,6 +6788,16 @@
           "scope": "Klaviyo 3.3 local normal multi-product Campaign and Flow Purchase tests, fixture alignment to existing Shopify verification, protection records only. No live calls, deployment, SQL change or merge.",
           "verification": [
             "tests/eo-07a-klaviyo-daily-refresh.test.js and tests/eo-07a-klaviyo-product-purchases.test.js: eight normal tests passed, including six multi-product orders and repeated lines."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Tamam Codex 3.4 te Klaviyo Product Purchase degerlerini Channel altindaki urun satirlarina baglayalim. Nizami testleri yapip Product ve Channel tablolarini tekrar dok."
+          },
+          "scope": "3.4 Klaviyo Conversions local Product Purchase on Channel children. Preserve native Placed Order total for multi-product purchases. Local normal tests, reporting and guard records only. No live requests, schema change, merge or deployment.",
+          "verification": [
+            "tests/eo-07a-klaviyo-daily-refresh.test.js, tests/shopify-conversions-draft.test.js and tests/eo-07a-klaviyo-product-purchases.test.js: five normal tests. Distinct orders across six messages send 12 product counts in both reports. Shared orders retain 6 native orders using Channel-only fallback."
           ]
         }
       ]

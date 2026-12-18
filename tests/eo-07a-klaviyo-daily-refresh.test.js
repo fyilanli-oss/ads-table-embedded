@@ -13,7 +13,7 @@ import {KLAVIYO_CLICK_HISTORY_SQL,KLAVIYO_CHANNEL_INTENT_READY_SQL} from "../app
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 
-function fixture({productIntentReady = false, channelIntentReady = false, mobileReady = false, maxRequests, maxRows, businessDate, rawKey, contributionProof = false, proofCurrency = "TRY", organicOrder = false, emailVariations = false, smsVariations = false, multiProduct = false} = {}) {
+function fixture({productIntentReady = false, channelIntentReady = false, mobileReady = false, maxRequests, maxRows, businessDate, rawKey, contributionProof = false, proofCurrency = "TRY", organicOrder = false, emailVariations = false, smsVariations = false, separateOrders = false, multiProduct = false} = {}) {
   const x = klaviyoRawDatasetsFixture({linkClicksReady: true, productIntentReady, intentReady: channelIntentReady});
   if (maxRequests !== undefined) x.plan.limits.maxRequests = maxRequests;
   if (maxRows !== undefined) x.plan.limits.maxRows = maxRows;
@@ -74,13 +74,13 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
           [kind + "_message_id"]: kind + "-msg", [kind + "_message_name"]: name, send_channel: "email",
           ...(variation ? {variation, variation_name: "Version " + variation} : {})},
         statistics: {delivered: String(emailVariations ? spend / 2 : spend),
-          clicks: variation === "B" ? "0" : multiProduct ? "2" : "1", conversions: variation === "B" ? "0" : "1",
+          clicks: variation === "B" ? "0" : multiProduct ? "2" : "1", conversions: variation === "B" ? "0" : separateOrders ? "2" : "1",
           conversion_value: variation === "B" ? "0" : String(sales)},
       }));
       const mobileRows = mobileMessages.filter(message => message.kind === kind).flatMap(message => {
         const parts = smsVariations && message.medium === "sms"
           ? [["A", 60, 2, 1, 20, 7.2], ["B", 40, 1, 0, 0, 4.8]]
-          : [[null, 100, 3, 1, message.sales, message.spend]];
+          : [[null, 100, 3, separateOrders ? 2 : 1, message.sales, message.spend]];
         return parts.map(([variation, delivered, clicks, conversions, value, cost]) => ({
           groupings: {[kind+"_id"]:kind+"-1", [kind+"_name"]:name, [kind+"_message_id"]:message.message,
             [kind+"_message_name"]:message.name, send_channel:message.medium,
@@ -136,7 +136,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
     }
     const salesRows = [...campaigns,...mobileMessages].flatMap(item=>contributionProof ? Array.from({length:item.quantity},(_,index)=>({
       ...item, product:multiProduct ? (index === item.quantity-1 ? "102" : "101") : item.product,
-      event:(item.event??item.kind)+"-unit-"+index, orderId:(item.event??item.kind)+"-order",
+      event:(item.event??item.kind)+"-unit-"+index, orderId:(item.event??item.kind)+"-order"+(separateOrders ? (index === item.quantity-1 ? "-silver" : "-lotus") : ""),
       message:item.message??item.kind+"-msg", quantity:1, sales:item.sales/item.quantity,
     })) : [item]);
     return Response.json({
@@ -710,9 +710,15 @@ test("Klaviyo Campaign and Flow split SMS spend once across products when both v
   }
 });
 
-test("Klaviyo multi-product Campaign and Flow orders count once per product and once per message", async () => {
+test("Klaviyo multi-product Campaign and Flow orders count once per product and once per message", () =>
+  checkKlaviyoOrders(false));
+
+test("Klaviyo distinct Campaign and Flow orders carry each purchase on its own Channel product", () =>
+  checkKlaviyoOrders(true));
+
+async function checkKlaviyoOrders(separateOrders) {
   const f = fixture({maxRequests:20, maxRows:200, productIntentReady:true, channelIntentReady:true,
-    mobileReady:true, contributionProof:true, proofCurrency:"USD", multiProduct:true});
+    mobileReady:true, contributionProof:true, proofCurrency:"USD", multiProduct:true, separateOrders});
   const result = await createKlaviyoDailyRefreshExecution(f.options).run();
   if (f.deliveryError) throw f.deliveryError;
   assert.equal(result.status, "completed", JSON.stringify(result));
@@ -742,7 +748,12 @@ test("Klaviyo multi-product Campaign and Flow orders count once per product and 
     assert.deepEqual(source.map(r => [r.productId,r.cpc,r.roas]),
       expected.map((r,i) => [String(101+i),r[2],r[5]]), name);
     const group = summary.channel.find(row => row.conversionChannelName === name);
-    assert.deepEqual([group.cpc, group.roas, group.purchase], [cpc,roas,"1"], name);
+    assert.deepEqual([group.cpc, group.roas, group.purchase], [cpc,roas,separateOrders ? "2" : "1"], name);
+    assert.deepEqual(group.products.map(row => [row.productId,row.purchase]).sort(), [["101","1"],["102","1"]]);
+    assert.equal(items.length, 2, name);
+    assert.deepEqual(group.products.map(row => [row.productId,row.cpc,row.roas]).sort(),
+      expected.map((r,i) => [String(101+i),r[2],r[5]]), name);
+    assert.equal(children.length, separateOrders ? 2 : 3, name);
     const sold = rows => rows.filter(row => row.quantity_ordered_count != null);
     for (const rows of [items, children]) {
       assert.deepEqual(sold(rows).sort((a,b) => a.product.localeCompare(b.product))
@@ -755,8 +766,15 @@ test("Klaviyo multi-product Campaign and Flow orders count once per product and 
     }
     assert.deepEqual(sold(items).map(row => row.conversion_purchase_count), [1,1], name);
     assert.equal(sum(items,"conversion_purchase_count"),2,name);
-    assert.equal(sum(children,"purchase_count"),1,name);
+    if (separateOrders) {
+      assert.deepEqual(children.map(row => [row.product,row.purchase_count]).sort(),
+        [["Lotus Bracelet",1],["Silver Earring",1]], name);
+    } else {
+      assert.deepEqual(children.filter(row => row.purchase_count != null).map(row => [row.product,row.purchase_count]),
+        [["Unknown",1]], name);
+    }
+    assert.equal(sum(children,"purchase_count"),separateOrders ? 2 : 1,name);
   }
   assert.equal(sum(products,"conversion_purchase_count"),12);
-  assert.equal(sum(channels,"purchase_count"),6);
-});
+  assert.equal(sum(channels,"purchase_count"),separateOrders ? 12 : 6);
+}

@@ -1,61 +1,76 @@
-# EO-07-A · Conversions geliştirme ve kabul takibi
+# Conversion geliştirme planı
 
-18 Aralık 2026 · Google Ads ve Klaviyo · Product ve Channel. Meta beklemede.
+## Faz 1 — Satışların doğruluğu
 
-**Sıradaki karar 1.4.** Önceki konuşmadaki 1.4 başlığı, [#507 denetim kaydında](https://github.com/fyilanli-oss/ads-table-embedded/issues/507#issuecomment-7842648904) ayrı bir madde olarak bulunamadı. Tanımı netleşene kadar Faz 1 açık. Faz 2 başlamadı.
+| Sıra | Sağlayıcı | Yapılacak iş | Neden gerekli? | Durum | Test sonucu |
+| --- | --- | --- | --- | --- | --- |
+| 1.1 | Klaviyo | Açılış atıflı mükerrer satışın düzeltilmesi | 205 TL satış 280 TL görünüyor. | Yerel test geçti | 3 birim ve 75 TRY tek sipariş. Product ve Channel ayrı ayrı 9 birim ve 205 TRY. Önceki sonuç 280 TRY idi. |
+| 1.2 | Klaviyo | Organik siparişlerin ayrıştırılması | Klaviyo'nun katkısı olmayan satışlar rapora giriyor. | Yerel test geçti | 25 USD organik sipariş Dataset’te korundu, iki raporun satışına eklenmedi. USD provasında 9 birim, 6 Purchase ve 205 USD satış. |
+| 1.3 | Klaviyo | Gönderim günü ile satış günü ilişkisinin düzeltilmesi | Farklı günlerde aynı satışın iki defa sayılma riski var. | Yerel yeniden hesaplama geçti. Otomatik güncelleme açık | Campaign ve Flow ayrı ayrı sınandı. Pazartesi gönderilen mesajın perşembe satışları Conversions’da pazartesiye 2 birim ve 50 USD olarak yazıldı. Perşembe tekrar sayılmadı. Intent satın alma günü perşembe kaldı. Yayımlanmış günün otomatik düzeltilmesi [EO-07-A ortak işinde](https://github.com/fyilanli-oss/ads-table-embedded/blob/fbb983140ad4ce066936ac119518903d6e9a4683/docs/EO_06_V1_REPORT_READ_CONTRACT.md#geçmiş-gün-kayıtlarının-güncellenmesi) izleniyor. |
+| 1.4 | Klaviyo | Campaign ve Flow mesaj varyasyonlarının doğrulanması | Click ve maliyet dağıtımı kaybolabilir. | Sırada | — |
 
-Bu belge Conversions ilerlemesini tutar. #507 ilk bulguları, [#493](https://github.com/fyilanli-oss/ads-table-embedded/pull/493) ortak rapor kararlarını tutar. Aşağıdaki sıra, denetimin yedi başlığını beş fazda gruplar. 1.4 için kapsam uydurulmadı. Her değişiklikte ilgili satırın durumu, kod sürümü, test sonucu ve açık kalan adımı birlikte güncelle.
+Fazın hedefi: Her satışın doğru kampanyaya, doğru Channel'a, doğru güne ve yalnızca bir kez yazılması.
 
-## Durumların anlamı
+## Faz 2 — Ürün ve Channel kimlikleri
 
-Yapılmadı → Geliştirme tamamlandı → Yerel test geçti → Çift denetim geçti → CI geçti → Merge edildi → Development doğrulandı.
+| Sıra | Sağlayıcı | Yapılacak iş | Neden gerekli? | Durum | Test sonucu |
+| --- | --- | --- | --- | --- | --- |
+| 2.1 | Google | Varyantların doğrulanmış Shopify ana ürününde birleştirilmesi | Aynı ürün farklı varyantlarla ayrı görünebilir. | Açık | — |
+| 2.2 | Klaviyo | Doğrulanmış Shopify ana ürün bilgisinin Conversions'a taşınması | Dataset'teki doğrulanmış kimlik kullanılmıyor. | Açık | — |
+| 2.3 | Google + Klaviyo | Product ve Channel isimlerinin taşınması | Raporda isim yerine ID görünüyor. | Açık | — |
+| 2.4 | Google | Search Channel altında bilinen ürünlerin gösterilmesi | Satılan ürün bilindiği halde Unknown görünüyor. | Açık | — |
+| 2.5 | Google + Klaviyo | Aynı isimli farklı ürün ve kampanyaların kontrolü | Shopify gruplamasında yanlış birleşme riski var. | Açık | — |
 
-Her aşama için aynı kod sürümündeki sonucu ve bağlantısını kaydet. Yalnızca doküman PR’ında geçen CI geliştirmeye yazılmaz. Bir aşamanın yalnız bir kısmı geçtiyse açık bölümü ayrıca göster. Gerçek sağlayıcı kabulü EO-07-F kapsamındadır.
+Fazın hedefi: Kullanıcının hangi ürünün hangi kampanya ve Channel altında satıldığını doğru görebilmesi.
 
-## Faz 1 · Klaviyo satış atfı ve tekilleştirme
+## Faz 3 — Purchase ve Quantity Ordered
 
-| No | İş | Son doğrulanan durum | Sonuç ve açık kısım |
-|---|---|---|---|
-| 1.1 | Campaign açılışına bağlı satışın iki kez sayılmasını önle | Yerel test geçti | 3 birim ve 75 TRY tek sipariş. Product ve Channel ayrı ayrı 9 birim ve 205 TRY. Önceki sonuç 280 TRY idi. |
-| 1.2 | Organik mağaza siparişini Klaviyo satışından ayır | Yerel test geçti | 25 USD organik sipariş Dataset’te korundu, iki raporun satışına eklenmedi. USD provasında 9 birim, 6 Purchase ve 205 USD satış. |
-| 1.3 | Mesaj gönderim günü ile satış gününü uzlaştır | Yerel yeniden hesaplama geçti. Otomatik güncelleme açık | Campaign ve Flow ayrı ayrı sınandı. Pazartesi gönderilen mesajın perşembe satışları Conversions’da pazartesiye 2 birim ve 50 USD olarak yazıldı. Perşembe tekrar sayılmadı. Intent satın alma günü perşembe kaldı. Yayımlanmış günün otomatik düzeltilmesi [EO-07-A ortak işinde](https://github.com/fyilanli-oss/ads-table-embedded/blob/fbb983140ad4ce066936ac119518903d6e9a4683/docs/EO_06_V1_REPORT_READ_CONTRACT.md#geçmiş-gün-kayıtlarının-güncellenmesi) izleniyor. |
-| 1.4 | Önceki alt maddenin tanımı netleştirilecek | Açık | Kapsam doğrulanmadan yeni bir görev veya tamamlanma durumu atanmaz. |
+| Sıra | Sağlayıcı | Yapılacak iş | Neden gerekli? | Durum | Test sonucu |
+| --- | --- | --- | --- | --- | --- |
+| 3.1 | Google | Shopping ve PMax Purchase eşlemesinin kontrolü | Performans eşleşmesi sırasında Purchase kaybolabilir. | Açık | — |
+| 3.2 | Google | Channel Purchase'ın tek ürün üzerinde taşınmasının düzeltilmesi | Kanalın bütün satın almaları tek ürüne aitmiş gibi görünebilir. | Açık | — |
+| 3.3 | Klaviyo | Çok ürünlü siparişlerde Product Purchase kontrolü | Ürün bazındaki satın alma sayısı ile sipariş sayısı ayrışabilir. | Açık | — |
+| 3.4 | Klaviyo | Channel Purchase için oluşturulan Unknown satırlarının değerlendirilmesi | Gereksiz ürün satırları oluşuyor. | Açık | — |
+| 3.5 | Google + Klaviyo | Quantity Ordered ve Purchase ara toplamlarının doğrulanması | Ürün adedi ile satın alma sayısının karışmasını önlemek gerekiyor. | Açık | — |
+
+Fazın hedefi: Product ve Channel seviyelerinde her metriğin kendi anlamını koruması.
+
+## Faz 4 — Maliyet dağıtımı ve formüller
+
+| Sıra | Sağlayıcı | Yapılacak iş | Neden gerekli? | Durum | Test sonucu |
+| --- | --- | --- | --- | --- | --- |
+| 4.1 | Klaviyo | Email Estimated Spend dağıtımının yeniden doğrulanması | Atıf düzeltmelerinin maliyet dağıtımına etkisi kontrol edilmeli. | Açık | — |
+| 4.2 | Klaviyo | SMS ve WhatsApp maliyet dağıtımının doğrulanması | Ürün paylarının Channel toplamıyla tutması gerekiyor. | Açık | — |
+| 4.3 | Google + Klaviyo | Gerçek sıfır ile eksik veri ayrımı | Satışsız ürünün maliyeti doğru hesaplanmalı. | Açık | — |
+| 4.4 | Google + Klaviyo | Product Sales After Spend düzeltmesi | Klaviyo provasında 14 USD fark oluştu. | Açık | — |
+| 4.5 | Google + Klaviyo | Channel Sales After Spend düzeltmesi | Ürün satırlarından gelen toplam kanal sonucunu bozabiliyor. | Açık | — |
+| 4.6 | Google + Klaviyo | CPC ve ROAS kapsam kontrolü | Eksik verilerle yanıltıcı oranlar oluşabilir. | Açık | — |
+| 4.7 | Google + Klaviyo | Kuruş yuvarlama ve dip toplam kontrolü | Satır toplamları ile genel toplam farklılaşabilir. | Açık | — |
+
+Fazın hedefi: Harcama ve satışların bütün hesaplamalarda matematiksel olarak tutarlı olması.
+
+## Faz 5 — Birleşik kontrol ve teslim hazırlığı
+
+| Sıra | Yapılacak iş | Durum | Test sonucu |
+| --- | --- | --- | --- |
+| 5.1 | Google ve Klaviyo bütün normal kampanya senaryolarının ham kayıttan yerel gönderime kadar çalıştırılması | Açık | — |
+| 5.2 | Product ve Channel bütün sütunlarının karşılaştırılması | Açık | — |
+| 5.3 | Yapılan değişikliklerin Intent ve Contribution üzerindeki etkilerinin kontrolü | Açık | — |
+| 5.4 | İki bağımsız denetçinin son incelemesi | Açık | — |
+| 5.5 | #507 ile geçmiş bulguların karşılaştırılması | Açık | — |
+| 5.6 | Eksikliklerin giderilmesi, CI ve F01 kapsamında son doğrulama | Açık | — |
+
+## Şimdilik ayrı tuttuğumuz işler
+
+| Konu | Durum |
+| --- | --- |
+| Meta | Mevcut bekleme kararı |
+| Raporlama dövizi | Ortak rapor kararları |
+| Shopify yeni olay tanımlamaları | Rapor geliştirmelerinden sonra |
+| Ortak veritabanına uygulama | Planlanan sonraki aşama |
+| Development gönderimi ve Shopify ekran kabulü | Birleşik rapor kontrolünden sonra |
+| Comparison | En son |
 
 **Kod ve test kaydı.** [Klaviyo değişikliği 0a683bea](https://github.com/fyilanli-oss/ads-table-embedded/commit/0a683bea6b44279a0cca933b02b3a4f6bdbd4199) ve [normal akış testleri](https://github.com/fyilanli-oss/ads-table-embedded/blob/0a683bea6b44279a0cca933b02b3a4f6bdbd4199/tests/eo-07a-klaviyo-daily-refresh.test.js). 11 yerel test geçti. İzole PostgreSQL’de okuma işlevi sınırlı şemada ayrıca çalıştırıldı. Son denetimin eksik tutar bulgusu üzerine koruma eklendi. Son kod sürümünde çift denetim kapanışı, tam veritabanı akışı, CI, merge ve Development doğrulaması açık. Kod ayrı dalda. Önceki migration [#523](https://github.com/fyilanli-oss/ads-table-embedded/pull/523) ile sıralı.
 
-## Faz 2 · Ortak ürün ve Channel kimliği
-
-| No | İş ve kabul koşulu | Durum |
-|---|---|---|
-| 2.1 | Google Merchant teklif kimliğini ve Klaviyo ürün kimliğini doğrulanmış Shopify ana ürününe bağla. İki raporda doğru ürün adını göster. | Conversions kabulü açık |
-| 2.2 | Aynı ana ürünün varyantlarını ilgili Channel içinde birleştir. Satış ve adet toplamlarını koru. | Açık |
-| 2.3 | Product ve Channel satırlarında doğru Channel adını taşı. | Açık |
-| 2.4 | Aynı adlı farklı kimliklerin ve aynı ürünün farklı Channel kayıtlarının birbirine karışmadığını doğrula. | Açık |
-
-## Faz 3 · Google Search ve Klaviyo maliyetleri
-
-| No | İş ve kabul koşulu | Durum |
-|---|---|---|
-| 3.1 | Search’te ürünü bilinen iki Ad Group için Channel altında doğru ürünü göster. Channel metriklerini bir kez say. Ürün satışı olmayan Search’te ürün satırı üretme. | Açık |
-| 3.2 | Campaign ve Flow mesaj varyasyonlarını ayır. Click ve CPC kaybını, Spend’in yanlışlıkla Unknown’a taşınmasını kontrol et. | Risk açık |
-| 3.3 | Sonraki gün tıklamasını gönderim gününe bağla. Ürün payını ve kanal maliyetini karşılaştır. | Gün bağı yerelde görüldü. Yayımlanmış gün ortak güncelleme işinde açık. |
-| 3.4 | SMS ve WhatsApp harcamasını e-posta planından ayrı koru. TRY provasında 100 TRY e-posta, 24 USD SMS ve 18 USD WhatsApp var. | [#493 raporlama dövizi](https://github.com/fyilanli-oss/ads-table-embedded/blob/fbb983140ad4ce066936ac119518903d6e9a4683/docs/EO_06_V1_REPORT_READ_CONTRACT.md#raporlama-dövizi--conversions-ve-contributions) kapsamında açık. |
-
-## Faz 4 · Purchase ve formüller
-
-| No | İş ve kabul koşulu | Durum |
-|---|---|---|
-| 4.1 | Shopping ve PMax’te tek ürün üzerinde taşınan Channel Purchase değerini ve performans eşleşmesi olmayan satırları incele. Alt satırları ve toplamı ayrı doğrula. | Açık |
-| 4.2 | Klaviyo’da Unknown üzerinde taşınan Channel Purchase ile çok ürünlü siparişlerin Product Purchase ve Quantity Ordered değerlerini karşılaştır. | Açık |
-| 4.3 | Klaviyo’da 205 USD satış ve 142 USD gider için Sales After Spend 63 USD olmalı. Dolu satırlar 77 USD veriyor. Satışsız dört ürünün 14 USD giderini ve Google Shopping/PMax alt toplamlarını incele. | Açık |
-| 4.4 | Doğrulanmış sıfır ile eksik değeri ayır. CPC ve ROAS hesaplamalarını, ShopifyQL kapsamını, yuvarlamaları, ara ve dip toplamları doğrula. | Açık |
-
-## Faz 5 · Çift denetim ve teslim
-
-| No | İş ve kabul koşulu | Durum |
-|---|---|---|
-| 5.1 | Nihai sürümü iki bağımsız denetçi birbirlerinin bulgularını görmeden inceler. İki rapor geldikten sonra ilk bulgularla karşılaştır. | Açık |
-| 5.2 | Normal akışı ham kayıt, Dataset, iş emri kapanışı, gönderim ve Shopify raporunda ayrı ayrı doğrula. CI ve merge için ilgili geliştirme PR’larını bağla. | Açık |
-| 5.3 | [#520](https://github.com/fyilanli-oss/ads-table-embedded/pull/520) Development başlatma bağlantısı, son olay tanımları, gün gruplaması, isim, kayıt, yeniden açılış ve Product/Channel ekran kabulünü doğrula. | Açık |
-
-**Test kapsamı.** Google Shopping, PMax ve Search’in ilgili katalog ve feed durumları ile Klaviyo Campaign ve Flow’un e-posta, SMS ve WhatsApp akışları. Product ve Channel boyutları, Click, Spend, CPC, Quantity Ordered, Purchase, Sales, Sales After Spend ve ROAS kontrol edilir. Eksik veri veya formül engeli ortaya çıktığı aşamada Fırat’a bildirilir. Önceki Google yerel referansı 5 Channel, 33 Click, 66 USD Spend, 7 Purchase, 340 USD Sales ve 274 USD Sales After Spend. Bu toplamlar tek başına satır doğruluğunu veya Development kabulünü göstermez.
+Yapılmadı → Geliştirme tamamlandı → Yerel test geçti → Çift denetim geçti → CI geçti → Merge edildi → Development doğrulandı.

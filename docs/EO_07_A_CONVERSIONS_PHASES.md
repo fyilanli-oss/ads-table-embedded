@@ -76,3 +76,23 @@ Fazın hedefi: Harcama ve satışların bütün hesaplamalarda matematiksel olar
 **1.1–1.3 kod ve test kaydı.** [Klaviyo değişikliği 0a683bea](https://github.com/fyilanli-oss/ads-table-embedded/commit/0a683bea6b44279a0cca933b02b3a4f6bdbd4199) ve [normal akış testleri](https://github.com/fyilanli-oss/ads-table-embedded/blob/0a683bea6b44279a0cca933b02b3a4f6bdbd4199/tests/eo-07a-klaviyo-daily-refresh.test.js). 11 yerel test geçti. İzole PostgreSQL’de okuma işlevi sınırlı şemada ayrıca çalıştırıldı. Son denetimin eksik tutar bulgusu üzerine koruma eklendi. Son kod sürümünde çift denetim kapanışı, tam veritabanı akışı, CI, merge ve Development doğrulaması açık. Kod ayrı dalda. Önceki migration [#523](https://github.com/fyilanli-oss/ads-table-embedded/pull/523) ile sıralı.
 
 Yapılmadı → Geliştirme tamamlandı → Yerel test geçti → Çift denetim geçti → CI geçti → Merge edildi → Development doğrulandı.
+
+## Kritik Google senaryoları
+
+### Aynı ürün, iki PMax Asset Group ve iki Search kampanyası — açık
+
+**5.1 ve 5.2** kapsamında aynı mağaza, gün ve ürün için PMax 40 ve 41’de birer adet ve 10’ar USD, kataloglu Search 81’de 2 adet ve 20 USD, katalogsuz Search 91’de 3 adet ve 30 USD satış sınanacak. İki Search satışında da satılan ürün kimliği sepet verisinde var.
+
+[Mevcut yerel test](https://github.com/fyilanli-oss/ads-table-embedded/commit/f9daf3645b5091e307b22d3644f3fd936849fcbf) her iki düzeyde 7 adet ve 70 USD’yi birer kez korudu. SQL okuması ve Shopify ürün eşlemesi simüle edildi. PMax tek satırda kaldı. Product’ta Unknown, Channel’da Asset Group belirsiz. Bu, mevcut kuralın sonucu. İki gruba ayrı atıf doğrulanmadı.
+
+Product ve Channel için tüm sütunları, Search’te ürün harcaması yokken boş kalan alanları ve dip toplamları Shopify ekranına kadar karşılaştır. PMax’i iki gruba tahminen dağıtma. **5.3** kapsamında Contribution’da reklam ürünü, satılan ürün, rol ve Asset Group eşlemesini ayrıca sınayıp sonucu kaydet.
+
+### Google verisinin bir saat gecikmesi — açık
+
+**5.1 ve 5.2** kapsamında aynı mağaza, ürün, kampanya ve rapor günü için aşağıdaki iki başlangıcı ayrı ayrı çalıştır. Her birinde ilk okuma, bir saat sonraki okuma ve aynı sonucun tekrar işlenmesi sırasında ham kayıt, Dataset, gönderim ve Shopify Product ile Channel ekranlarını karşılaştır.
+
+- **09.00, satış verisi eksik.** Click 10, Spend 20 USD, CPC 2 USD. Quantity Ordered, Sales, Sales After Spend ve ROAS eksik. Gerçek sıfırdan ayrıldığını kontrol et. Shopify’ın 0 mı yoksa — mı gösterdiği doğrulanmadı.
+- **09.00, hiç kayıt gelmedi.** İlk okumada yeni satış veya sıfır satırı üretilmemeli. Başarılı boş yanıtı başarısız istekten ayır. Daha önce gösterilen verinin durumunu ve iş emrinin tekrar çalışıp çalışamadığını kaydet.
+- **10.00, veri tamamlandı.** Her iki başlangıçta da aynı güne ait son sonuç 10 Click, 20 USD Spend, 2 USD CPC, 3 Quantity Ordered, 150 USD Sales, 130 USD Sales After Spend ve 7,5 ROAS olmalı. İlk durumda mevcut satır düzelmeli, ikinci durumda eksik satır oluşmalı. Tekrar işleme tıklama, gider, adet ve satışı çoğaltmamalı.
+
+Bir saat örnek gecikmedir. Saatlik refresh kararı alınmadı. Otomatik yeniden okuma ve geçmiş gün düzeltmesi [EO-07-A](https://github.com/fyilanli-oss/ads-table-embedded/blob/fbb983140ad4ce066936ac119518903d6e9a4683/docs/EO_06_V1_REPORT_READ_CONTRACT.md#geçmiş-gün-kayıtlarının-güncellenmesi) ile birlikte doğrulanacak. Bu senaryo uçtan uca çalıştırılmadı.

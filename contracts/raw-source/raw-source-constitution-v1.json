@@ -728,7 +728,7 @@
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
       "app/lib/reporting/conversion-labels.server.js": "8b99a6b9379b0d19bbb62760b0fec8b66285b99b352ae21f1ec4526ca20861f8",
-      "app/lib/reporting/conversion-metrics.server.js": "57e34d5d18247f272bdd25b4ef9f6dcc838c0a8636c9de4a4b42a1b6a126d2af",
+      "app/lib/reporting/conversion-metrics.server.js": "60cd278cf4b07861878413cf8cf1763a01c15f7042a3252d7b1b26dd3017832e",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "f452ce2843382151f2d9a5b991b56702f35b31512620c9737f7f7729f14fbf62",
       "app/lib/reporting/google-product-conversions.server.js": "f74204cd3d105ab3f8a3cd50396ce6d75588be79b14278ec66fd2f3bcc8f94a8",
@@ -1190,7 +1190,7 @@
       "tests/eo-07a-dataset-write-queue.test.js": "9b2254b7c8376edd239703917d215f89b306223ff1fb2c9d39735b5e987ee3d4",
       "tests/eo-07a-google-daily-refresh.test.js": "c3c10a1d5f09b958e1c149dbb1a96a69addf6ed343b940d8e0251d12e75102a0",
       "tests/eo-07a-klaviyo-click-send-day.test.js": "f688043d279d13dc524f50e6ca350e40a14cb67836f7e9f84faff8f6debde576",
-      "tests/eo-07a-klaviyo-daily-refresh.test.js": "261f54bd24b33b98b422a2a8f76aff1a58dbd2947fcde83c61e7291313066a28",
+      "tests/eo-07a-klaviyo-daily-refresh.test.js": "b571ed4c8ee8e4d6cc6c62946a27de0743cc5f09122fd24463dfaa3116474f97",
       "tests/eo-07a-klaviyo-product-purchases.test.js": "1f989f255d91c39a4ba5d64c7e02b95c2165069fcea45202ba9c1099aef804c2",
       "tests/eo-07a-klaviyo-send-day-conversions.test.js": "8cd96a45bf421d368de664e2ec6394734f30ea30b6046a9d942bbd8ca7fbd059",
       "tests/eo-07a-meta-product-intent.test.js": "1dadeec3b36b7c6a0d08578e685a61ada02ec5e3c3bbeff6436819a70820d286",
@@ -6865,6 +6865,16 @@
           "scope": "4.5 normal Channel Sales After Spend. Local tests only. No raw capture, OAuth, schema, live calls, deployment or merge.",
           "verification": [
             "Google tests/google-conversion-parent.test.js checks Channel draft, total and chart in Shopping, PMax and Search. Klaviyo tests/eo-07a-klaviyo-daily-refresh.test.js checks six Channel totals against ten Campaign and Flow rows, daily total and chart with simulated local delivery."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Faz 4.6 ile devam edelim onayliyorum."
+          },
+          "scope": "4.6 Product CPC and ROAS coverage in local Conversions summaries and tests only. No raw capture, OAuth, schema, live calls, deployment or merge.",
+          "verification": [
+            "Google tests/google-conversion-parent.test.js checks Product and Channel CPC and ROAS coverage in Shopping, PMax and Search. Klaviyo tests/eo-07a-klaviyo-daily-refresh.test.js checks CPC and ROAS on Campaign and Flow products, channels and weighted totals with simulated local delivery."
           ]
         }
       ]

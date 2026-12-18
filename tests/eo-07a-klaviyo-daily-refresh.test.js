@@ -666,6 +666,23 @@ test("Klaviyo Campaign and Flow A/B messages allocate clicks and spend once at b
   assert.deepEqual(summary.totals.channel.map(r => [r.sales,r.spend,r.salesAfterSpend]),[["205","142","63"]]);
   assert.deepEqual(summary.charts.channel.points.map(p => p.salesAfterSpend),["63"]);
   for (const grain of ["product","channel"]) {
+    const [total] = summary.totals[grain];
+    assert.deepEqual([total.click,total.spend,total.cpc,total.sales,total.roas],
+      ["14","142","10.142857","205","1.443662"]);
+    assert.ok(draft[grain].every(e => e.coverage.cpc && e.coverage.roas));
+  }
+  for (const group of summary.channel) {
+    const label = group.products[0].conversionChannelName;
+    const sms = label.endsWith(" sms");
+    const whatsapp = label.endsWith(" whatsapp");
+    const cpc = sms ? "4" : whatsapp ? "3" : label === "Launch" ? "60" : "40";
+    assert.deepEqual([group.cpc,group.roas],[cpc,sms ? "1.666667" : whatsapp ? "2.222222" : "1.25"],label);
+    for (const item of group.products) {
+      const roas = item.sales === "0" ? "0" : sms ? "2.5" : whatsapp ? "3.333333" : "1.25";
+      assert.deepEqual([item.cpc,item.roas],[cpc,roas],label);
+    }
+  }
+  for (const grain of ["product","channel"]) {
     const rows = grain === "product" ? summary.product : summary.channel.flatMap(group => group.products);
     const sold = rows.filter(row => row.quantityOrdered != null);
     assert.equal(sold.length, 6);

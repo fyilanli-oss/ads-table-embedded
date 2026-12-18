@@ -1456,6 +1456,17 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261218130000",
+      "name": "eo07a_klaviyo_sale_product_proof",
+      "file": "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "0d8614ba2d65fb41da9762d148f67ad532c2d94a64d3900cd6a3337a204ad0f3",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261218120000_eo07a_google_search_contribution (PR #523; merge before this change)"
     }
   ],
   "scoped_live_apply_approvals": [

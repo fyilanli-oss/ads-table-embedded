@@ -9,7 +9,7 @@ import {projectStoredMetaDataset} from "../providers/stored-meta-dataset.server.
 import {projectStoredKlaviyoDataset} from "../providers/stored-klaviyo-dataset.server.js";
 import {applyStoredDatasetFx} from "./dataset-fx-resolver.server.js";
 import {bindMetaIntentShopifyProducts} from "./meta-intent-product-binding.server.js";
-import {bindKlaviyoClickShopifyProducts} from "./klaviyo-click-product-binding.server.js";
+import {bindKlaviyoClickShopifyProducts, bindKlaviyoSaleShopifyProducts} from "./klaviyo-click-product-binding.server.js";
 import {bindGoogleDailyProductMappings} from "./google-daily-product-mapping.server.js";
 import {GOOGLE_DAILY_PRODUCT_INTENT_PLAN, GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../providers/google-reporting.server.js";
 import {maturityInstant, maturityDate, freezeMaturity} from "../refresh/maturity-policy.server.js";
@@ -146,7 +146,10 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
     || dailyPackages && !googleDaily && !klaviyoRevision && projection.rows.length===0) return freezeMaturity({status: "held", holds: projection.holds,
     sourceVerified: true, rowsStored: 0, consumerReceipt: false, checkpointAdvanced: false, reportValuesChanged: false, publishable: false, authorizesActivation: false});
   if (metaIntentIdentity !== undefined) await bindMetaIntentShopifyProducts(source, projection.rows, metaIntentIdentity, stop, signal);
-  if (klaviyoClickIdentity !== undefined) await bindKlaviyoClickShopifyProducts(source, projection.rows, klaviyoClickIdentity, stop, signal);
+  if (klaviyoClickIdentity !== undefined) {
+    await bindKlaviyoClickShopifyProducts(source, projection.rows, klaviyoClickIdentity, stop, signal);
+    await bindKlaviyoSaleShopifyProducts(source, projection.rows, klaviyoClickIdentity, stop, signal);
+  }
   const businessDate = maturityDate(source.scope.window.from), timeZone = source.datasets[0].source.timezone;
   if (source.datasets.some(d => d.source.timezone !== timeZone)) fail("TIMEZONE_MISMATCH");
   const clocks = source.datasets.map(d => ({started: maturityInstant(d.read.observedAt), completed: maturityInstant(d.read.completedAt)}));

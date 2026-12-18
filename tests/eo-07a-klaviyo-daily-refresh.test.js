@@ -11,9 +11,10 @@ import {KLAVIYO_CLICK_HISTORY_SQL,KLAVIYO_CHANNEL_INTENT_READY_SQL} from "../app
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 
-function fixture({productIntentReady = false, channelIntentReady = false, mobileReady = false, maxRequests, businessDate, rawKey} = {}) {
+function fixture({productIntentReady = false, channelIntentReady = false, mobileReady = false, maxRequests, businessDate, rawKey, contributionProof = false} = {}) {
   const x = klaviyoRawDatasetsFixture({linkClicksReady: true, productIntentReady, intentReady: channelIntentReady});
   if (maxRequests !== undefined) x.plan.limits.maxRequests = maxRequests;
+  if (contributionProof) x.f.source.currency = "TRY";
   if (businessDate) x.plan.target.window = {from: businessDate, to: businessDate};
   if (rawKey) x.environment.ADSTABLE_SOURCE_EVIDENCE_ENCRYPTION_KEY_V1=rawKey;
   x.setPlan();
@@ -42,6 +43,8 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
     ?{rows:[{link_clicks_enabled:true,mobile_clicks_enabled:true,enabled:channelIntentReady,product_intent_enabled:productIntentReady}]}:undefined;
   x.hooks.fetch = u => {
     if (u.hostname !== "a.klaviyo.com") return;
+    if (contributionProof && u.pathname === "/api/accounts/") return Response.json({data:[{type:"account",
+      id:x.plan.target.accountId,attributes:{timezone:"UTC",preferred_currency:"TRY"}}]});
     if (u.pathname === "/api/metrics" && u.searchParams.get("filter")?.includes("'Klaviyo'")) {
       return Response.json({data: [{type: "metric", id: "clicked", attributes: {
         name: "Clicked Email", integration: {name: "Klaviyo"},
@@ -105,17 +108,22 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
         },
       })),links:{next:null}});
     }
+    const salesRows = [...campaigns,...mobileMessages].flatMap(item=>contributionProof ? Array.from({length:item.quantity},(_,index)=>({
+      ...item, event:(item.event??item.kind)+"-unit-"+index, orderId:(item.event??item.kind)+"-order",
+      message:item.message??item.kind+"-msg", quantity:1, sales:item.sales/item.quantity,
+    })) : [item]);
     return Response.json({
-      data: [...campaigns,...mobileMessages].map(({kind, product, quantity, sales,event=kind}) => ({type: "event", id: event + "-sale",
+      data: salesRows.map(({kind, product, quantity, sales,event=kind,orderId}) => ({type: "event", id: event + "-sale",
         attributes: {datetime: day + "T13:00:00Z", event_properties: {
-          ProductID: product, Quantity: String(quantity), $value: String(sales), OrderId: event + "-order",
+          ProductID: product, Quantity: String(quantity), $value: String(sales), OrderId: orderId ?? event + "-order",
+          ...(contributionProof && kind === "flow" ? {"Variant ID":"202"} : {}),
         }}, relationships: {metric: {data: {type: "metric", id: "metric3"}},
           attributions: {data: [{type: "attribution", id: event + "-attribution"}]}}})),
-      included: [...campaigns,...mobileMessages].map(({kind,event=kind,message=kind+"-msg"}) => ({type: "attribution", id: event + "-attribution", relationships: {
+      included: salesRows.map(({kind,event=kind,message=kind+"-msg"}) => ({type: "attribution", id: event + "-attribution", relationships: {
         [kind]: {data: {type: kind, id: kind + "-1"}},
         [kind + "-message"]: {data: {type: kind + "-message", id: message}},
         event: {data: {type: "event", id: event + "-sale"}},
-        ...(event!==kind?{"attributed-event":{data:{type:"event",id:event+"-click-0"}}}:{}),
+        ...(!contributionProof&&event!==kind?{"attributed-event":{data:{type:"event",id:event+"-click-0"}}}:{}),
       }})), links: {next: null},
     });
   };
@@ -223,9 +231,15 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
   const options={...x.options,datasetPoolFactory,
     loadClickIdentity: async ownerScope => ({
       owner:ownerScope.owner,grantedScopes:["read_products"],maxPages:1,
-      admin:{async graphql(){
+      admin:{async graphql(_query,{variables}){
         assert.equal(closed,false);
         const {shopId:id,shopDomain:myshopifyDomain}=ownerScope.owner;
+        if (variables.productId) {
+          const product=campaigns.find(item=>variables.productId===`gid://shopify/Product/${item.product}`);
+          const parent=product?{id:variables.productId,legacyResourceId:product.product}:null;
+          const variant=variables.variantId?{productVariant:{id:variables.variantId,legacyResourceId:"202",product:parent}}:{};
+          return Response.json({data:{shop:{id,myshopifyDomain},product:parent,...variant}});
+        }
         return Response.json({data:{shop:{id,myshopifyDomain},products:{
           nodes:campaigns.map(({product})=>({id:"gid://shopify/Product/"+product,legacyResourceId:product,onlineStoreUrl:urlFor(product)})),
           pageInfo:{hasNextPage:false,endCursor:null},
@@ -483,3 +497,25 @@ for (const kind of ["campaign","flow"]) {
     await verifyMessageIntent({kind,withOpen:true,crossDay:true});
   });
 }
+
+
+test("Klaviyo normal TRY Campaign and Flow unit sales bind the verified Shopify main product before the Dataset receipt", async () => {
+  const f=fixture({maxRequests:20,productIntentReady:true,channelIntentReady:true,mobileReady:true,contributionProof:true});
+  let publication;
+  const result=await createKlaviyoDailyRefreshExecution({...f.options,async deliver(args){publication=args;return false;}}).run();
+  assert.equal(result.status,"completed",JSON.stringify(result));
+  assert.equal(result.delivery,"unconfirmed");
+  assert.equal(publication.receipt.jobCompleted,true);
+  assert.deepEqual(f.steps,["write","readback","closed"]);
+  const sales=f.written.filter(({table})=>table==="cpd_product_sales_facts").map(({row})=>row);
+  assert.equal(sales.length,9);
+  assert.ok(sales.every(row=>row.sales_quantity==="1"&&row.source_currency==="TRY"));
+  for(const row of sales){
+    assert.deepEqual(row.product_context.shopify_sale_product,{product_id:row.native_sold_product_id,variant_id:row.root_entity_type==="flow"?"202":null});
+  }
+  for(const kind of ["campaign","flow"]){
+    const rows=sales.filter(row=>row.root_entity_type===kind);
+    assert.equal(rows.reduce((total,row)=>total+Number(row.sales_quantity),0),kind==="campaign"?5:4);
+    assert.equal(rows.reduce((total,row)=>total+Number(row.sales_value),0),kind==="campaign"?115:90);
+  }
+});

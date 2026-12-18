@@ -1296,13 +1296,13 @@
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
       "app/lib/database/dataset-postgres.server.js": "b50f783628693380befc8ee945c3083ca785a3d470e01b0339cadc893dd8ba04",
-      "app/lib/database/dataset-reconciliation.server.js": "e7541aa091c2f78305903650be29b885fe4d37d440be32ff35ce3b3c8e702cfa",
+      "app/lib/database/dataset-reconciliation.server.js": "e903d0667bca364f8c38ab144af5bfc8a4218718e49787a2257b5a7c1653cf1b",
       "app/lib/database/dataset-retention.server.js": "16ac5cef4b05ba9ee2f1fb8b961fcca04361f5070a308331d8e57c443e265584",
       "app/lib/database/dataset-rpc.server.js": "a2ac3b46dc6e0d11fc8bef53a98e809df17b89f58d61a47b48a681e556a29055",
-      "app/lib/database/dataset-source-binding.server.js": "039c4387a49cf9e7571dbff1b3a970710392b13b0b30a3ac5c09bcbd932ef5a4",
+      "app/lib/database/dataset-source-binding.server.js": "a076dcae401469317f4159f6b2a7f0258d9c2c07c5ea2bdd7e1b1439f6bfd5e4",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "02754512ce38e4788b7d1e71078044ecfe089dad8d031430173259bbfba1fac5",
+      "app/lib/database/dataset-storage.server.js": "41944e276d5819280c07289329b2772777628e067261878c3795bd8bfac1fe20",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
@@ -1311,7 +1311,7 @@
       "app/lib/database/google-report-product-registration.server.js": "001f2f1983e7b640bae5c6292af3f751994e6828b7e33ffbd070dfc57306197f",
       "app/lib/database/google-source-postgres.server.js": "7b605bc40ce83de778df8c07eac6ff056f00de9645c2b701c6bfd5f171bb6f72",
       "app/lib/database/identity-authority-repository.server.js": "a4d157e77dde93c26e2fb28c915f1c5a92fc3ebf11ccc59ca649dca2df032f0c",
-      "app/lib/database/klaviyo-click-product-binding.server.js": "49113d386d2b73abb0b8b8a2773188cbe29b950d18d17efbb8b6fabe0ce4c546",
+      "app/lib/database/klaviyo-click-product-binding.server.js": "8dbf45f04f891530b5771f3eb636d7a3f2f72aba924903113d9be664295a5697",
       "app/lib/database/klaviyo-dataset-source-store.server.js": "05f2c72c37822ddcf8b91223f43b5e5e875b7b45985cb3a694a1ee5c0516b83c",
       "app/lib/database/klaviyo-raw-coordinator-postgres.server.js": "e16cbf3c5d0570706d60577f5d1c39683b4e83a7229b5bff5d7af925f8362344",
       "app/lib/database/klaviyo-setup-repository.server.js": "91886512d89d098ff42030805f81b38c4875e37ddc2786940b699df3703da546",
@@ -1763,6 +1763,7 @@
       "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e",
       "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "080f6272c65bf06e877037f3cba8ff56cd174276c30b45e0c23ca24fcc1a2afa",
       "supabase/migrations/20261218100000_eo07a_klaviyo_mobile_clicks.sql": "d71e3eb5a08e9c241064b0901d60c8bc3bf2de88f091248609812870004c24c9",
+      "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql": "b988c6966f590d7b92383373adcd7996b64dfe906e037408e0874e664b0d92db",
       "tests/a6-docs-01-turkish-standardization.test.js": "d42604f2600cf7390db18840415bd650c905aa07d004e6ab723b7a30796545e0",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "82e5c397b0aebdcd1585b24d4bfd8e6bad8e36ec6f608b884ab427f0e94570d8",
@@ -7867,6 +7868,53 @@
           "scope": "Reuse all three existing click sources for Product and Channel Intent, preserve interaction send-day evidence by source page, and verify shared Conversions and Intent with normal Campaign and Flow data. Prepared migration only. No live provider, database application, Shopify event changes, publish or merge.",
           "verification": [
             "Mixed email/SMS/WhatsApp normal refresh: 18 API requests, completed Dataset and local Conversions delivery, separate Product and Channel Intent projections, verified mobile send-day evidence; 69 tests passed and one existing opt-in test skipped. Intent automated delivery is outside this PR."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eo07a-klaviyo-sale-product-proof-2026-12-18",
+      "date": "2026-12-18",
+      "owner_approval": {
+        "explicit": true,
+        "source": "2026-12-18 Fırat: Tamam onaylıyorum devam edelim — approved linking sold-product Shopify main-product verification before Klaviyo Dataset write after the normal Contribution rehearsal stopped."
+      },
+      "rationale": "Klaviyo Shopify Ordered Product documents ProductID and optional Variant ID. Reuse its existing same-store candidate verifier in the scheduled and stored Dataset binders. Store a narrowly validated daily source observation for report identity, without claiming an approved canonical mapping. The prepared reader depends on PR #523. No external send, live write or OAuth permission change.",
+      "scope": {
+        "runtime_code": true,
+        "live_provider": false,
+        "live_database": false,
+        "merge": false,
+        "deploy": false
+      },
+      "changed_paths": [
+        "app/lib/database/dataset-reconciliation.server.js",
+        "app/lib/database/dataset-source-binding.server.js",
+        "app/lib/database/dataset-storage.server.js",
+        "app/lib/database/klaviyo-click-product-binding.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql"
+      ],
+      "tests": [
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "tests/klaviyo-raw-datasets-permission.test.js",
+        "tests/dataset-source-binding.test.js",
+        "tests/dataset-reconciliation.test.js",
+        "tests/shopify-report-row.test.js",
+        "tests/eo-07a-klaviyo-product-purchases.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "native_desktop_mobile_owner_review",
+        "separate_merge_approval"
+      ],
+      "owner_scope_amendments": [
+        {
+          "scope": "Local review only, no live database or Shopify send. Native Campaign and Flow Email, SMS and WhatsApp unit-event TRY rehearsal used direct product 101 and variant 202 of product 102, each Quantity 1. Dataset consumed and job closed in fixture. Isolated native PostgreSQL 17 applied prepared reader and proof constraint with the actual produced rows and receipt; local App Events payload preparation returned nine events per grain, 9 units and 205 TRY total per grain. Campaign 5 units/115 TRY, Flow 4 units/90 TRY. Both report directions use Indirect with advertised Unknown. Display label mapping and open attribution remain separate open work. No Shopify report acceptance.",
+          "verification": [
+            "110 targeted tests passed, one pre-existing opt-in test skipped. Separate isolated PostgreSQL 17 reader rehearsal passed.",
+            "Klaviyo Shopify data reference checked 2026-12-18: https://help.klaviyo.com/hc/en-us/articles/115005080447; Shopify read_products scope checked: https://shopify.dev/docs/api/admin-graphql/latest/objects/Product"
           ]
         }
       ]

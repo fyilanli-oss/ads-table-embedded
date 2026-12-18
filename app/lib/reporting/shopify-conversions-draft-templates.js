@@ -11,7 +11,6 @@ function conversionsQuery(grain) {
     "  " + namespace + "spend AS spend,",
     "  spend / click AS cpc,",
     "  " + namespace + "quantity_ordered,",
-    "  " + namespace + (grain === "channel" ? "purchase," : "conversion_purchase,"),
     "  " + namespace + "sales AS sales,",
     "  " + namespace + "sales_after_spend AS sales_after_spend,",
     "  sales / spend AS roas",

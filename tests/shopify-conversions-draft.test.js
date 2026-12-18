@@ -57,7 +57,7 @@ test("non-catalog sales, verified zero and estimated spend retain their distinct
   assert.equal(projected.channel[1].coverage.estimatedSpend, true);
 });
 
-test("Channel Purchase uses native ad occurrences and does not copy catalog child counts", () => {
+test("Channel Conversions omits Purchase for catalog and non-catalog ads", () => {
   const children = [
     row({productId: "1", quantityOrdered: "2", purchase: "1", sales: "60", click: "5", spend: "20"}),
     row({productId: "2", quantityOrdered: "1", purchase: "1", sales: "40", click: "5", spend: "20"}),
@@ -81,13 +81,13 @@ test("Channel Purchase uses native ad occurrences and does not copy catalog chil
     const attrs = output.channel.map(event => event.attributes);
     assert.deepEqual(attrs.map(event => [event.channel, event.quantity_ordered_count, event.purchase_count]), [
       ["ad1", 2, undefined], ["ad1", 1, undefined],
-      ["non-catalog", undefined, 1], ["verified-zero", undefined, 0], ["missing-purchase", undefined, undefined],
+      ["non-catalog", undefined, undefined], ["verified-zero", undefined, undefined], ["missing-purchase", undefined, undefined],
     ]);
     assert.ok(output.product.every(event => !Object.hasOwn(event.attributes, "purchase_count")));
   }
 });
 
-test("Meta Product Conversion Purchase preserves zero and uses its own source field", () => {
+test("Meta Product retains Purchase only for Intent", () => {
   const product = [
     row({catalogUsage: "catalog", productId: "1", purchase: "2", quantityOrdered: "7"}),
     row({catalogUsage: "catalog", productId: "2", purchase: "0"}),
@@ -99,13 +99,13 @@ test("Meta Product Conversion Purchase preserves zero and uses its own source fi
   const summary = summarizeConversions(product, []);
   summary.metaProductIntent = {rows: [row({productId: "1", purchase: "1"})]};
   const result = projectShopifyConversionsDraft(summary);
-  assert.deepEqual(result.product.map(({attributes}) => attributes.conversion_purchase_count), [2, 0, undefined, undefined, undefined, undefined]);
+  assert.deepEqual(result.product.map(({attributes}) => attributes.conversion_purchase_count), Array(6).fill(undefined));
   assert.equal(result.product[0].attributes.quantity_ordered_count, 7);
   assert.equal(result.product[0].attributes.purchase_count, 1);
   assert.ok(result.channel.every(({attributes}) => !Object.hasOwn(attributes, "conversion_purchase_count")));
 });
 
-test("Google Shopping and PMax Product Purchase uses the advertised product count through the Shopify draft", () => {
+test("Google Shopping and PMax retain Purchase upstream and omit it in Conversions", () => {
   const base = {platform: "google_ads", business_date: scope.businessDate, root_entity_name: "Retail",
     channel_resolution: "verified", source_currency: "USD", source_timezone: "UTC", source_completeness: "complete"};
   const performance = (campaignType, product, count, completeness = "complete") => ({
@@ -128,18 +128,18 @@ test("Google Shopping and PMax Product Purchase uses the advertised product coun
   const output = projectShopifyConversionsDraft(summary);
   const product = id => output.product.find(({attributes}) => attributes.product === id).attributes;
   assert.deepEqual([product("shopping-product").conversion_purchase_count, product("shopping-product").quantity_ordered_count,
-    product("shopping-product").sales_amount], [2, 7, 6000]);
+    product("shopping-product").sales_amount], [undefined, 7, 6000]);
   assert.deepEqual([product("pmax-advertised").conversion_purchase_count, product("pmax-advertised").quantity_ordered_count,
-    product("pmax-sold").conversion_purchase_count, product("pmax-sold").quantity_ordered_count], [1.5, undefined, undefined, 7]);
-  assert.equal(product("zero").conversion_purchase_count, 0);
+    product("pmax-sold").conversion_purchase_count, product("pmax-sold").quantity_ordered_count], [undefined, undefined, undefined, 7]);
+  assert.equal(product("zero").conversion_purchase_count, undefined);
   for (const id of ["missing", "partial", "duplicated"]) assert.equal(Object.hasOwn(product(id), "conversion_purchase_count"), false);
   assert.equal(summary.totals.product[0].purchase, "3.5");
   assert.deepEqual(summary.channel.map(row => [row.campaignType, row.purchase]), [["SHOPPING", "2"], ["PERFORMANCE_MAX", null]]);
   assert.deepEqual(output.channel.filter(({attributes}) => Object.hasOwn(attributes, "purchase_count"))
-    .map(({attributes}) => [attributes.channel, attributes.purchase_count]), [["SHOPPING-1", 2]]);
+    .map(({attributes}) => [attributes.channel, attributes.purchase_count]), []);
 });
 
-test("Klaviyo Channel Purchase writes the native order count once on the Unknown row", () => {
+test("Klaviyo keeps native order counts without Purchase-only Unknown rows", () => {
   const campaign = {
     platform: "klaviyo", business_date: scope.businessDate, root_entity_id: "campaign-1", root_entity_name: "Launch",
     campaign_type: "campaign", channel_type: "campaign_message", channel_id: "launch", channel_resolution: "verified",
@@ -157,8 +157,8 @@ test("Klaviyo Channel Purchase writes the native order count once on the Unknown
   const summary = summarizeConversions(projected.product, projected.channel);
   const result = projectShopifyConversionsDraft(summary);
   assert.deepEqual(result.channel.map(({attributes: a}) => [a.channel, a.product, a.quantity_ordered_count, a.purchase_count]), [
-    ["launch", "silver", 3, undefined], ["launch", "gold", 1, undefined], ["launch", "Unknown", undefined, 2],
-    ["zero", "Unknown", undefined, 0], ["missing", "Unknown", undefined, undefined],
+    ["launch", "silver", 3, undefined], ["launch", "gold", 1, undefined],
+    ["zero", "Unknown", undefined, undefined], ["missing", "Unknown", undefined, undefined],
   ]);
   assert.deepEqual(result.product.map(({attributes: a}) => [a.product, a.conversion_purchase_count]), [
     ["silver", 2], ["gold", 1], ["Unknown", undefined], ["Unknown", undefined],
@@ -188,17 +188,18 @@ test("Klaviyo Campaign and Flow Conversions rows share names and pass the event 
   const projected = projectOtherConversionFacts("klaviyo", facts);
   const summary = summarizeConversions(projected.product, projected.channel);
   const result = projectShopifyConversionsDraft(summary, {includeIntent: false});
+  assert.deepEqual(summary.metricColumns.map(c => c.label), ["Click","Spend","CPC","Quantity Ordered","Sales","Sales After Spend","ROAS"]);
   assert.equal(result.product.length, 2);
   assert.equal(result.channel.length, 2);
   for (const {name, message, product, spend, sales, quantity} of cases) {
     const productRow = result.product.find(event => event.attributes.product === product);
     assert.deepEqual(productRow.attributes, {
       product, platform: "Klaviyo", campaign: name, channel: message, click_count: 4, spend_amount: spend * 100,
-      quantity_ordered_count: quantity, conversion_purchase_count: 1, sales_amount: sales * 100, sales_after_spend_amount: (sales - spend) * 100,
+      quantity_ordered_count: quantity, sales_amount: sales * 100, sales_after_spend_amount: (sales - spend) * 100,
     });
     const channelRows = result.channel.filter(event => event.attributes.channel === message);
     assert.deepEqual(channelRows.map(({attributes}) => [attributes.campaign, attributes.product, attributes.purchase_count]),
-      [[name, product, 1]]);
+      [[name, product, undefined]]);
     assert.equal(channelRows[0].attributes.spend_amount, spend * 100);
   }
   for (const event of [...result.product, ...result.channel]) assert.doesNotThrow(() => validateConversionsReportFields(event.eventHandle, event.attributes));
@@ -253,13 +254,12 @@ test("draft queries use the declared USD events, explicit aliases and Sales orde
     assert.match(template.query, /spend \/ click AS cpc,/);
     assert.match(template.query, /sales \/ spend AS roas\n/);
     assert.match(template.query, /WITH GROUP_TOTALS, TOTALS\nDURING yesterday\nORDER BY sales DESC/);
-    assert.doesNotMatch(template.query, /sales_per_item/);
+    assert.doesNotMatch(template.query, /sales_per_item|purchase/i);
+    assert.match(template.query, /\.quantity_ordered,\n  .*\.sales AS sales,/);
   }
   assert.match(shopifyConversionsDraftTemplates[0].query, /^FROM app_events\nSHOW .*\.product,/);
-  assert.match(shopifyConversionsDraftTemplates[0].query, /\.quantity_ordered,\n  .*\.conversion_purchase,/);
   assert.doesNotMatch(shopifyConversionsDraftTemplates[0].query, /\.purchase,/);
   assert.match(shopifyConversionsDraftTemplates[1].query, /^FROM app_events\nSHOW .*\.platform,/);
-  assert.match(shopifyConversionsDraftTemplates[1].query, /\.quantity_ordered,\n  .*\.purchase,/);
 });
 
 test("Channel Intent writes Add to Cart, Checkout and Purchases once and preserves the Conversions fields", () => {
@@ -286,7 +286,7 @@ test("Channel Intent writes Add to Cart, Checkout and Purchases once and preserv
   }), baseline.channel);
   assert.deepEqual(output.channel.map(({attributes}) =>
     [attributes.quantity_ordered_count, attributes.purchase_count, attributes.intent_purchase_count]), [
-    [1, undefined, undefined], [2, undefined, 1], [undefined, 3, 0], [undefined, undefined, undefined],
+    [1, undefined, undefined], [2, undefined, 1], [undefined, undefined, 0], [undefined, undefined, undefined],
   ]);
   assert.equal(output.unmatchedChannelIntent.length, 1);
   assert.equal(output.unmatchedChannelIntent[0].businessDate, "2026-12-06");

@@ -1785,7 +1785,7 @@
       "tests/google-meta-settings-flow.test.js": "a74b262516ff1ce7de12fd9867d47064983855fbf5a5954a04c8c0ce90cbd840",
       "tests/google-partial-permission-return.test.js": "438bce0193edd38cd3e7aafbf2f5007d86535254d41d1acc52126733196b2e63",
       "tests/google-pd-normal-scope.test.js": "832db70497b9143b1053bb86dc9a92e56f2a157fe34c899ff9c89dc0276c340a",
-      "tests/google-raw-datasets-permission.test.js": "aac06674686930442c4f393a1902d2b5311ccb6bee790b6b7a33e3086f93b992",
+      "tests/google-raw-datasets-permission.test.js": "599b68dc02157ea6612215e191f5518c6f983870a6f696161da929103f6f5569",
       "tests/google-raw-duration-permission.test.js": "b7301f5715d047aca658b7569d57a303501876289ac930ea082039fb0ffd1507",
       "tests/google-raw-request-permission.test.js": "dc68dee80c52dedb248990525b7b6fac4138586f5aa08835facc08d4c0dee799",
       "tests/google-raw-server-permission.test.js": "0737ed3f1f00d6a9234b3d827c937e194046279e0a9ff121530ce9a830ef0791",
@@ -7902,13 +7902,15 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql",
         "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql",
-        "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql"
+        "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql",
+        "tests/google-raw-datasets-permission.test.js"
       ],
       "tests": [
         "tests/dataset-reconciliation.test.js",
         "tests/dataset-source-binding.test.js",
         "tests/eo-07a-klaviyo-daily-refresh.test.js",
         "tests/eo-07a-klaviyo-product-purchases.test.js",
+        "tests/google-raw-datasets-permission.test.js",
         "tests/klaviyo-raw-datasets-permission.test.js",
         "tests/meta-product-identity-resolution.test.js",
         "tests/shopify-admin-identity-quota.test.js",
@@ -7958,6 +7960,16 @@
           "scope": "Conversions 2.3 Klaviyo: carry verified Shopify catalog title on complete link click bindings. Include names in local Product and Channel drafts. Scope includes local SQL, guards and normal tests. No new scopes, real API calls, shared DB, deployment or merge.",
           "verification": [
             "tests/eo-07a-klaviyo-daily-refresh.test.js: Campaign/Flow email, SMS and WhatsApp, both levels."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: tamama Codex onayliyorum. Separate protected Google test and guard approval: Yerel test ve koruma kaydini onayliyorum."
+          },
+          "scope": "Only adjust Google raw dataset permission test report expectations and record protection. No OAuth, scope, auth or provider changes.",
+          "verification": [
+            "Local normal Conversions tests. Google Shopping, PMax and Search on Google branch. Klaviyo Campaign and Flow on Klaviyo branch. Existing edge cases not executed."
           ]
         }
       ]

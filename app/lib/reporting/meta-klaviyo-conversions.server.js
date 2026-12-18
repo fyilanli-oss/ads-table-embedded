@@ -279,7 +279,7 @@ function projectKlaviyo(facts) {
     const clickWeights = source ? readClickWeights(source.row) : null;
     const unassigned = applyKlaviyoProductClicks(rows, anchor, spend, clickWeights, estimated);
     const remainder = unallocatedSales(native?.sales, observed);
-    if (unassigned.spend !== null || unassigned.click !== null || (rows.length === 0 && native?.purchase != null)
+    if (unassigned.spend !== null || unassigned.click !== null
       || (remainder !== null && (remainder !== "0" || rows.length === 0))) {
       const unknown = {...unknownProduct(anchor), ...unassigned, sales: remainder};
       if (estimated && unknown.spend !== null) unknown.spendBasis = "estimated";

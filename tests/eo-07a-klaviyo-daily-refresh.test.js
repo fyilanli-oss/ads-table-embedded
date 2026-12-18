@@ -313,12 +313,12 @@ test("single Klaviyo start writes Campaign and Flow and delivers both Conversion
     [["Launch","Lotus Bracelet",1,6000,3,7500,1500],["Welcome","Silver Earring",1,4000,2,5000,1000]]);
     assert.equal(rows.reduce((sum,row)=>sum+(row.spend_amount??0),0),10000);
     const purchaseField=grain==="product"?"conversion_purchase_count":"purchase_count";
-    assert.equal(rows.reduce((sum,row)=>sum+(row[purchaseField]??0),0),2);
+    assert.ok(rows.every(row => !Object.hasOwn(row,purchaseField)));
     assert.ok(rows.every(row=>!Object.hasOwn(row,"add_to_cart_count")));
   }
   const products=f.sent.filter(row=>row.event_handle==="adstable-1.product_conversions_usd").map(r=>r.attributes);
   assert.deepEqual(products.filter(row=>row.product!=="Unknown").map(row=>[row.product,row.conversion_purchase_count]).sort(),
-    [["Lotus Bracelet",1],["Silver Earring",1]]);
+    [["Lotus Bracelet",undefined],["Silver Earring",undefined]]);
   assert.ok([...f.claims.values()].every(state=>state==="received"));
 });
 
@@ -354,7 +354,7 @@ test("Klaviyo daily Campaign and Flow share product costs across email and mobil
     assert.equal(rows.reduce((sum,row)=>sum+(row.quantity_ordered_count??0),0),9);
     assert.equal(rows.reduce((sum,row)=>sum+(row.click_count??0),0),14);
     const purchaseField=grain==="product"?"conversion_purchase_count":"purchase_count";
-    assert.equal(rows.reduce((sum,row)=>sum+(row[purchaseField]??0),0),6);
+    assert.ok(rows.every(row => !Object.hasOwn(row,purchaseField)));
   }
 });
 
@@ -605,7 +605,7 @@ test("Klaviyo Campaign opens reconcile once and store-only sales stay outside bo
     const rows=f.sent.filter(event=>event.event_handle==="adstable-1."+grain+"_conversions_usd").map(event=>event.attributes);
     const total=field=>rows.reduce((n,row)=>n+(row[field]??0),0);
     assert.deepEqual([total("click_count"),total("spend_amount"),total("quantity_ordered_count"),
-      total(grain==="product"?"conversion_purchase_count":"purchase_count"),total("sales_amount")],[14,14200,9,6,20500]);
+      total("sales_amount")],[14,14200,9,20500]);
   }
 });
 
@@ -661,8 +661,8 @@ test("Klaviyo Campaign and Flow A/B messages allocate clicks and spend once at b
     assert.ok(rows.every(r => ["Lotus Bracelet","Silver Earring","Unknown"].includes(r.product)));
     const total = field => rows.reduce((sum,row) => sum + (row[field] ?? 0), 0);
     assert.deepEqual([total("click_count"),total("spend_amount"),total("quantity_ordered_count"),
-      total(grain === "product" ? "conversion_purchase_count" : "purchase_count"),total("sales_amount")],
-      [14,14200,9,6,20500]);
+      total("sales_amount")],
+      [14,14200,9,20500]);
     for (const [channel,product,spend,net] of [["Launch","Lotus Bracelet",6000,1500],["Welcome","Silver Earring",4000,1000]]) {
       const email = rows.filter(row => row.channel === channel);
       assert.deepEqual(email.filter(row => row.product === product)
@@ -705,7 +705,7 @@ test("Klaviyo Campaign and Flow split SMS spend once across products when both v
         .map(r => [r.product,r.click_count,r.spend_amount]).sort(), [[sold==="101"?"Lotus Bracelet":"Silver Earring",2,800],[other==="101"?"Lotus Bracelet":"Silver Earring",1,400]].sort());
       const sum = key => rows.reduce((n,r) => n + (r[key] ?? 0), 0);
       assert.deepEqual([sum("click_count"),sum("spend_amount"),sum("quantity_ordered_count"),
-        sum(grain==="product"?"conversion_purchase_count":"purchase_count"),sum("sales_amount")],[14,14200,9,6,20500]);
+        sum("sales_amount")],[14,14200,9,20500]);
     }
   }
 });
@@ -713,7 +713,7 @@ test("Klaviyo Campaign and Flow split SMS spend once across products when both v
 test("Klaviyo multi-product Campaign and Flow orders count once per product and once per message", () =>
   checkKlaviyoOrders(false));
 
-test("Klaviyo distinct Campaign and Flow orders carry each purchase on its own Channel product", () =>
+test("Klaviyo distinct Campaign and Flow orders retain quantity without Purchase in Conversions", () =>
   checkKlaviyoOrders(true));
 
 async function checkKlaviyoOrders(separateOrders) {
@@ -749,11 +749,11 @@ async function checkKlaviyoOrders(separateOrders) {
       expected.map((r,i) => [String(101+i),r[2],r[5]]), name);
     const group = summary.channel.find(row => row.conversionChannelName === name);
     assert.deepEqual([group.cpc, group.roas, group.purchase], [cpc,roas,separateOrders ? "2" : "1"], name);
-    assert.deepEqual(group.products.map(row => [row.productId,row.purchase]).sort(), [["101","1"],["102","1"]]);
+    assert.deepEqual(group.products.map(row => [row.productId,row.conversionPurchase]).sort(), [["101","1"],["102","1"]]);
     assert.equal(items.length, 2, name);
     assert.deepEqual(group.products.map(row => [row.productId,row.cpc,row.roas]).sort(),
       expected.map((r,i) => [String(101+i),r[2],r[5]]), name);
-    assert.equal(children.length, separateOrders ? 2 : 3, name);
+    assert.equal(children.length, 2, name);
     const sold = rows => rows.filter(row => row.quantity_ordered_count != null);
     for (const rows of [items, children]) {
       assert.deepEqual(sold(rows).sort((a,b) => a.product.localeCompare(b.product))
@@ -764,17 +764,13 @@ async function checkKlaviyoOrders(separateOrders) {
       assert.deepEqual(["click_count","spend_amount","quantity_ordered_count","sales_amount","sales_after_spend_amount"]
         .map(key => sum(rows,key)), [clicks,spend*100,units,sales*100,(sales-spend)*100], name);
     }
-    assert.deepEqual(sold(items).map(row => row.conversion_purchase_count), [1,1], name);
-    assert.equal(sum(items,"conversion_purchase_count"),2,name);
-    if (separateOrders) {
-      assert.deepEqual(children.map(row => [row.product,row.purchase_count]).sort(),
-        [["Lotus Bracelet",1],["Silver Earring",1]], name);
-    } else {
-      assert.deepEqual(children.filter(row => row.purchase_count != null).map(row => [row.product,row.purchase_count]),
-        [["Unknown",1]], name);
-    }
-    assert.equal(sum(children,"purchase_count"),separateOrders ? 2 : 1,name);
+    assert.ok(items.every(item => !Object.hasOwn(item,"conversion_purchase_count")), name);
+    assert.ok(children.every(child => !Object.hasOwn(child,"purchase_count")), name);
   }
-  assert.equal(sum(products,"conversion_purchase_count"),12);
-  assert.equal(sum(channels,"purchase_count"),separateOrders ? 12 : 6);
+  for (const rows of [products, channels]) {
+    assert.equal(rows.length, 12);
+    assert.ok(rows.every(row => row.product !== "Unknown"));
+    assert.deepEqual(["click_count","spend_amount","quantity_ordered_count","sales_amount","sales_after_spend_amount"]
+      .map(key => sum(rows,key)), [16,14200,13,20500,6300]);
+  }
 }

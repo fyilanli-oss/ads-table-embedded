@@ -49,7 +49,7 @@ test("Klaviyo Campaign and Flow count distinct purchases separately from quantit
   assert.deepEqual(sales.map(row => row.native_sales_metrics.klaviyo_purchase_event_count), ["0", "1", "1", "1", "1"]);
   assert.deepEqual(draft.product.map(({attributes: a}) =>
     [a.campaign, a.product, a.quantity_ordered_count, a.purchase_count, a.conversion_purchase_count]),
-  [["campaign-1", "silver", 3, 1, 1], ["campaign-1", "gold", 1, 1, 1], ["flow-1", "silver", 4, 2, 2]]);
+  [["campaign-1", "silver", 3, 1, undefined], ["campaign-1", "gold", 1, 1, undefined], ["flow-1", "silver", 4, 2, undefined]]);
   assert.ok(draft.product.every(({attributes}) => attributes.product_view_count === undefined &&
     attributes.add_to_cart_count === undefined && attributes.checkout_count === undefined));
   assert.ok(draft.channel.every(({attributes}) => attributes.intent_purchase_count === undefined &&
@@ -68,5 +68,5 @@ test("missing Klaviyo OrderId leaves the affected product purchase count blank w
   assert.deepEqual(sales.map(row => row.native_sales_metrics.klaviyo_purchase_event_count), [undefined, undefined, "1"]);
   assert.deepEqual(draft.product.map(({attributes: a}) =>
     [a.campaign, a.quantity_ordered_count, a.purchase_count, a.conversion_purchase_count]),
-  [["campaign-1", 3, undefined, undefined], ["flow-1", 1, 1, 1]]);
+  [["campaign-1", 3, undefined, undefined], ["flow-1", 1, 1, undefined]]);
 });

@@ -732,12 +732,12 @@
       "app/lib/reporting/google-conversions-request.server.js": "f452ce2843382151f2d9a5b991b56702f35b31512620c9737f7f7729f14fbf62",
       "app/lib/reporting/google-product-conversions.server.js": "f74204cd3d105ab3f8a3cd50396ce6d75588be79b14278ec66fd2f3bcc8f94a8",
       "app/lib/reporting/klaviyo-conversion-clicks.server.js": "be5ae3a8a890bee4e04b3b29bcda6ff7248c34c2fac707a06ff620ba1080ec43",
-      "app/lib/reporting/meta-klaviyo-conversions.server.js": "3282e410109933c5938182d6841b6c1bab13fc9899643564278c5cbafe23c21c",
+      "app/lib/reporting/meta-klaviyo-conversions.server.js": "0d7473f6010562df3d69da1ff073fe7c408923e1aa42f9e8412c37cf9bc039ee",
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
       "app/lib/reporting/report-catalog-evidence.server.js": "f4358b2e2c5ad1118d8a5ac82d8395c7352429144e79657ff2f2cabe45db5dc6",
       "app/lib/reporting/shopify-conversions-delivery.server.js": "adc38917b0fdaa73483a3ace4455c68e76ceedab3dcd38791fb339c214528569",
       "app/lib/reporting/shopify-conversions-draft-templates.js": "fbddcf288de7806390c0002eb16cb5a0a31ad1a61d129e2e6e765352cba9dfea",
-      "app/lib/reporting/shopify-conversions-draft.server.js": "58a35635add99a4f7946ff4c825232dbb9dbb93b1681a5bdc06d85de91f76112",
+      "app/lib/reporting/shopify-conversions-draft.server.js": "7db1f08a705d1a4bb81f7b01668d1f32d0af01b4ee24433545b981743e9c2151",
       "app/lib/reporting/shopify-google-conversions-delivery.server.js": "98bf6f50071a2a5f7160c385e58e93b6a32cff89ee79baeac4f3721719295de5",
       "app/lib/reporting/shopify-initial-report-dispatch.server.js": "491be0bc0976f0cd267297d680de7df6937f773e82b228446a7e237160a1e967",
       "app/lib/reporting/shopify-initial-report-publication.server.js": "bad90e30f64b0c6971c20e03a68ede494ebb848df29439b997900066815afd25",
@@ -1188,7 +1188,7 @@
       "tests/eo-07a-dataset-write-queue.test.js": "9b2254b7c8376edd239703917d215f89b306223ff1fb2c9d39735b5e987ee3d4",
       "tests/eo-07a-google-daily-refresh.test.js": "c3c10a1d5f09b958e1c149dbb1a96a69addf6ed343b940d8e0251d12e75102a0",
       "tests/eo-07a-klaviyo-click-send-day.test.js": "f688043d279d13dc524f50e6ca350e40a14cb67836f7e9f84faff8f6debde576",
-      "tests/eo-07a-klaviyo-daily-refresh.test.js": "7cde4a9b8ed55bb97a9e18919a28a6941f2a95ea1ec9bdf1963262e664e29bb9",
+      "tests/eo-07a-klaviyo-daily-refresh.test.js": "deefc9d3bafbfbc7b1c4687769bc148d41d9599346f09b135555f173e84e16ed",
       "tests/eo-07a-klaviyo-product-purchases.test.js": "454c001e82d28d66ebfec6df4892a10df9697d4eea6c7b5da70fca17d8aa8568",
       "tests/eo-07a-klaviyo-send-day-conversions.test.js": "8cd96a45bf421d368de664e2ec6394734f30ea30b6046a9d942bbd8ca7fbd059",
       "tests/eo-07a-meta-product-intent.test.js": "1dadeec3b36b7c6a0d08578e685a61ada02ec5e3c3bbeff6436819a70820d286",
@@ -6749,6 +6749,16 @@
           "verification": [
             "tests/eo-07a-klaviyo-daily-refresh.test.js: Campaign/Flow A/B email, SMS and WhatsApp, Product/Channel conversions and Intent regression.",
             "Combined Campaign/Flow email and SMS A/B fixture, WhatsApp single message. Default fixture maxRows=100 blocked the combined case before Dataset. Only this test requests maxRows=200 within the supported plan, same input and expected metrics."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Tamam Codex onayliyorum. Faz 2.2 ile devam edelim."
+          },
+          "scope": "Conversions 2.2: use existing validated Klaviyo sale parent evidence in Campaign and Flow Product and Channel children and draft label lookup. Keep native product keys for clicks, send-day costs and Intent. No collection, OAuth, permissions, SQL, external delivery, deployment or merge.",
+          "verification": [
+            "tests/eo-07a-klaviyo-daily-refresh.test.js: normal Campaign/Flow email, SMS and WhatsApp, A/B, direct and open sales, verified parent and variant, both grains through local delivery."
           ]
         }
       ]

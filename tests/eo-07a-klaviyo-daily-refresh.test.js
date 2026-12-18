@@ -4,6 +4,7 @@ import {klaviyoRawDatasetsFixture} from "./fixtures/klaviyo-raw-datasets-fixture
 import {createKlaviyoDailyRefreshExecution} from "../app/lib/refresh/klaviyo-daily-refresh.server.js";
 import {createKlaviyoConversionsReportDelivery} from "../app/lib/reporting/shopify-conversions-delivery.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-evidence-config.server.js";
+import {projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
 import {projectShopifyIntentDraft} from "../app/lib/reporting/shopify-intent-draft.server.js";
 import {projectChannelIntent,projectGoogleIntent} from "../app/lib/reporting/channel-intent.server.js";
 import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.server.js";
@@ -613,6 +614,21 @@ test("Klaviyo Campaign and Flow A/B messages allocate clicks and spend once at b
   const summary = summarizeConversions(projected.product, projected.channel);
   const intent = projectShopifyIntentDraft({googleIntent:projectGoogleIntent([]),
     klaviyoProducts:projected.product, klaviyoFacts:facts});
+  const names = new Map([
+    ["gid://shopify/Product/101", "Lotus Bracelet"], ["gid://shopify/Product/102", "Silver Earring"],
+  ]);
+  const draft = projectShopifyConversionsDraft(summary, {productNames:names, includeRowKeys:true});
+  for (const grain of ["product","channel"]) {
+    const rows = grain === "product" ? summary.product : summary.channel.flatMap(group => group.products);
+    const sold = rows.filter(row => row.quantityOrdered != null);
+    assert.equal(sold.length, 6);
+    for (const row of sold) {
+      assert.equal(row.shopifyProductId, "gid://shopify/Product/" + row.productId);
+      assert.equal(row.shopifyProductTitle, names.get(row.shopifyProductId));
+      assert.ok(draft[grain].some(({attributes:a}) => a.channel === row.channelId
+        && a.product === row.shopifyProductTitle && a.quantity_ordered_count === Number(row.quantityOrdered)));
+    }
+  }
   for (const [kind, product, spend, qty, sales, net] of [
     ["campaign","101","60","3","75","15"], ["flow","102","40","2","50","10"],
   ]) {

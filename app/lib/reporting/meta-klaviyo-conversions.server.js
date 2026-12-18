@@ -1,3 +1,4 @@
+import {readKlaviyoSaleShopifyProduct} from "../database/klaviyo-click-product-binding.server.js";
 import {klaviyoSendDayClickWeights} from "./klaviyo-conversion-clicks.server.js";
 import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
@@ -174,6 +175,19 @@ function projectKlaviyo(facts) {
   const product = new Map(), channel = new Map(), deliveries = new Map(), clickSources = new Map(), mobileSpend = new Map();
   const readClickWeights = klaviyoSendDayClickWeights(facts);
   const pending = new Map(), datedSales = new Map();
+  const verifiedParents = new Map();
+  function addSale(identity, campaign, values, proof) {
+    addReportRow(product, identity, campaign, values);
+    if (!proof) return;
+    const key = JSON.stringify(identity);
+    const previous = verifiedParents.get(key);
+    // Title changes must never split the same parent into multiple sales.
+    const title = proof.product_title ?? null;
+    verifiedParents.set(key, {
+      shopifyProductId: "gid://shopify/Product/" + proof.product_id,
+      shopifyProductTitle: previous && previous.shopifyProductTitle !== title ? null : title,
+    });
+  }
   for (const row of facts) {
     const identity = dimensions(row);
     if (row.table_name === "pd_facts") {
@@ -214,17 +228,21 @@ function projectKlaviyo(facts) {
         ? sourceDecimal(counts?.purchase) : null;
       if (opened || row.channel_resolution === "verified") identity.businessDate = counts?.send_date ?? row.business_date;
       const key = JSON.stringify(identity);
-      const entry = [{...identity, productId: row.native_sold_product_id}, row.root_entity_name,
+      const proof = complete ? readKlaviyoSaleShopifyProduct(row) : null;
+      // Preserve older native-only projections. Never treat a failed Shopify
+      // verification in a Dataset context as a confirmed link destination.
+      const productId = proof?.product_id ?? (row.product_context == null ? row.native_sold_product_id : null);
+      const entry = [{...identity, productId}, row.root_entity_name,
         {quantityOrdered: complete ? sourceDecimal(row.quantity_ordered) : null,
           sales: salesFrom(row).sales,
           conversionPurchase: opened ? counts.open_purchase ?? "0" : direct,
-          ...(direct !== null && identity.businessDate === row.business_date ? {intentPurchase: direct} : {})}];
+          ...(direct !== null && identity.businessDate === row.business_date ? {intentPurchase: direct} : {})}, proof];
       if (counts?.action_in_range !== undefined && !counts.send_date) {
         // No cohort date. Never create a second channel from an unmatched order.
         if (!pending.has(key)) pending.set(key, []);
         pending.get(key).push(entry);
       } else {
-        addReportRow(product, ...entry);
+        addSale(...entry);
         addReportRow(datedSales, identity, row.root_entity_name, {sales: entry[2].sales});
       }
     }
@@ -236,15 +254,15 @@ function projectKlaviyo(facts) {
       || (datedSales.has(key) && datedSales.get(key).sales == null)) continue;
     const remainder = unallocatedSales(native.sales, datedSales.get(key)?.sales ?? null);
     if (remainder === null || sumConversionMetrics(entries.map(entry => entry[2])).sales !== remainder) continue;
-    for (const entry of entries) addReportRow(product, ...entry);
+    for (const entry of entries) addSale(...entry);
   }
 
 
   const productsByChannel = new Map();
-  for (const row of product.values()) {
+  for (const [productKey, row] of product) {
     const key = JSON.stringify(channelIdentity(row));
     if (!productsByChannel.has(key)) productsByChannel.set(key, []);
-    productsByChannel.get(key).push({...row, ...(row.productId === null ? {product: "Unknown"} : {}),
+    productsByChannel.get(key).push({...row, ...verifiedParents.get(productKey), ...(row.productId === null ? {product: "Unknown"} : {}),
       click: null, cpc: null, spend: null, roas: null, purchase: null});
   }
   const {assigned, unassigned} = allocateKlaviyoEstimates(deliveries);

@@ -173,6 +173,7 @@ function allocateKlaviyoEstimates(deliveries) {
 function projectKlaviyo(facts) {
   const product = new Map(), channel = new Map(), deliveries = new Map(), productClicks = new Map(), mobileSpend = new Map();
   const readClickWeights = klaviyoSendDayClickWeights(facts);
+  const pending = new Map(), datedSales = new Map();
   for (const row of facts) {
     const identity = dimensions(row);
     if (row.table_name === "pd_facts") {
@@ -194,13 +195,44 @@ function projectKlaviyo(facts) {
         deliveries.get(JSON.stringify(identity)).estimate = sourceDecimal(row.klaviyo_monthly_estimate);
       }
     } else if (row.table_name === "cpd_product_sales_facts") {
-      addReportRow(product, {...identity, productId: row.native_sold_product_id}, row.root_entity_name,
-        {quantityOrdered: row.source_completeness === "complete" ? sourceDecimal(row.quantity_ordered) : null,
+      const counts = row.intent_counts;
+      if (counts?.conversion_in_range === false || counts?.attribution_reason === "attribution_not_observed") continue;
+      const complete = row.source_completeness === "complete";
+      const opened = complete && row.channel_resolution === "unresolved" && row.native_sold_product_id
+        ? counts?.open_sale : null;
+      if (opened) Object.assign(identity, {
+        campaignType: "campaign", campaignId: opened.campaignId,
+        channelType: "campaign_message", channelId: opened.messageId,
+      });
+      const direct = complete && row.channel_resolution === "verified" && row.native_sold_product_id
+        ? sourceDecimal(counts?.purchase) : null;
+      if (opened || row.channel_resolution === "verified") identity.businessDate = counts?.send_date ?? row.business_date;
+      const key = JSON.stringify(identity);
+      const entry = [{...identity, productId: row.native_sold_product_id}, row.root_entity_name,
+        {quantityOrdered: complete ? sourceDecimal(row.quantity_ordered) : null,
           sales: salesFrom(row).sales,
-          intentPurchase: row.source_completeness === "complete" && row.channel_resolution === "verified" && row.native_sold_product_id
-            ? sourceDecimal(row.intent_counts?.purchase) : null});
+          conversionPurchase: opened ? counts.open_purchase ?? "0" : direct,
+          ...(direct !== null && identity.businessDate === row.business_date ? {intentPurchase: direct} : {})}];
+      if (counts?.action_in_range !== undefined && !counts.send_date) {
+        // No cohort date. Never create a second channel from an unmatched order.
+        if (!pending.has(key)) pending.set(key, []);
+        pending.get(key).push(entry);
+      } else {
+        addReportRow(product, ...entry);
+        addReportRow(datedSales, identity, row.root_entity_name, {sales: entry[2].sales});
+      }
     }
   }
+  for (const [key, entries] of pending) {
+    // Only break down existing message revenue. Never infer a different send day.
+    const native = channel.get(key);
+    if (!native || native.sales == null || entries.some(entry => entry[2].sales == null)
+      || (datedSales.has(key) && datedSales.get(key).sales == null)) continue;
+    const remainder = unallocatedSales(native.sales, datedSales.get(key)?.sales ?? null);
+    if (remainder === null || sumConversionMetrics(entries.map(entry => entry[2])).sales !== remainder) continue;
+    for (const entry of entries) addReportRow(product, ...entry);
+  }
+
 
   const productsByChannel = new Map();
   for (const row of product.values()) {

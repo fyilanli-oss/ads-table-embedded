@@ -218,6 +218,7 @@ export function projectStoredKlaviyoDataset(bundle) {
         if (record.intentOpenCampaign!==undefined&&!validKlaviyoOpenCampaign(record.intentOpenCampaign)) fail("KLAVIYO_INTENT_OPEN_INVALID");
         if (r.channel_resolution === "unresolved" && r.source_completeness === "complete" && productId && record.intentOpenCampaign) {
           r.native_sales_metrics.klaviyo_open_sale = record.intentOpenCampaign;
+          if (record.intentSendDate) r.native_sales_metrics.klaviyo_open_send_date = record.intentSendDate;
         }
         if (productId && (r.channel_resolution === "verified" || record.intentOpenCampaign)) {
           const order = event.provider_order_properties.OrderId.value;

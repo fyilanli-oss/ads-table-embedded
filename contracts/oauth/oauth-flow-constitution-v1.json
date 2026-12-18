@@ -1302,7 +1302,7 @@
       "app/lib/database/dataset-source-binding.server.js": "a076dcae401469317f4159f6b2a7f0258d9c2c07c5ea2bdd7e1b1439f6bfd5e4",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "c1c6efe7a6ddae7e99088ea65aed3c3284cb702f9b8b9e2326d7f0b73e4de8b7",
+      "app/lib/database/dataset-storage.server.js": "dd559c2bb396236e7cf53a7651cb5c8bb50c9c138f3e5ec5f1c4cc5f997dad4c",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
@@ -1458,7 +1458,7 @@
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
       "app/lib/providers/stored-dataset-projection.server.js": "d408e86578b4d6062a9ec028dd119d1c252f398d09409ae147d465eb3478ba71",
-      "app/lib/providers/stored-klaviyo-dataset.server.js": "588b94f4b886a8bf8adbfb0b0a7211257108c755afdb6af53b8b6820e9a6c0b8",
+      "app/lib/providers/stored-klaviyo-dataset.server.js": "ecd319268aec4e51dceede5eb2351e4664833c1f05de04f67bdf30b18c16d2d7",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
@@ -1496,7 +1496,7 @@
       "app/lib/refresh/klaviyo-background-owner.server.js": "d6965d0331b0904aff7161b273db6ee4d1d956ddc56ae36300942b718e543756",
       "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
       "app/lib/refresh/klaviyo-private-request.server.js": "34240888886b864f79f862e5260ef3dc2dadfe2eb1207653dcf372162e39aedb",
-      "app/lib/refresh/klaviyo-raw-collection.server.js": "2aa253092f88711b7bf616c871b2cf84f6a58e8e591220e109b7094a0fec1d63",
+      "app/lib/refresh/klaviyo-raw-collection.server.js": "43c07f3ddcba15c46bdec6dd2b9dfb8328a0293133893acecc1f0a354796a34e",
       "app/lib/refresh/klaviyo-raw-dataset-plan.server.js": "d0336c61f9b2512a3a4db2f98b36e92141ea4e98bc07d35c659f077cd77f9012",
       "app/lib/refresh/klaviyo-raw-datasets.server.js": "1b29ac168e1cd80ff48da37bb0968a6618a443a43014ba26da09ee14ec515bf7",
       "app/lib/refresh/klaviyo-raw-eligibility.server.js": "8514e9c26dbc4e6872d14e820c8e0d7d5084b20884438774448cabed130a1f56",
@@ -1764,6 +1764,7 @@
       "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "080f6272c65bf06e877037f3cba8ff56cd174276c30b45e0c23ca24fcc1a2afa",
       "supabase/migrations/20261218100000_eo07a_klaviyo_mobile_clicks.sql": "d71e3eb5a08e9c241064b0901d60c8bc3bf2de88f091248609812870004c24c9",
       "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql": "60dd40060736102ec88106436bba3e9faff279aa6062304d3550a389eb53be1b",
+      "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql": "59ad513915e95887f624f8d6f9b084c20dcf67ed4c305182c28d64c0dce2a8de",
       "tests/a6-docs-01-turkish-standardization.test.js": "d42604f2600cf7390db18840415bd650c905aa07d004e6ab723b7a30796545e0",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "82e5c397b0aebdcd1585b24d4bfd8e6bad8e36ec6f608b884ab427f0e94570d8",
@@ -7894,20 +7895,22 @@
         "app/lib/database/klaviyo-click-product-binding.server.js",
         "app/lib/providers/klaviyo-product-identity.server.js",
         "app/lib/providers/stored-klaviyo-dataset.server.js",
+        "app/lib/refresh/klaviyo-raw-collection.server.js",
         "app/lib/shopify/product-identity-verification.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
-        "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql"
+        "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql",
+        "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql"
       ],
       "tests": [
-        "tests/eo-07a-klaviyo-daily-refresh.test.js",
-        "tests/klaviyo-raw-datasets-permission.test.js",
-        "tests/dataset-source-binding.test.js",
         "tests/dataset-reconciliation.test.js",
-        "tests/shopify-report-row.test.js",
+        "tests/dataset-source-binding.test.js",
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
         "tests/eo-07a-klaviyo-product-purchases.test.js",
-        "tests/shopify-product-identity-verification.test.js",
+        "tests/klaviyo-raw-datasets-permission.test.js",
+        "tests/meta-product-identity-resolution.test.js",
         "tests/shopify-admin-identity-quota.test.js",
-        "tests/meta-product-identity-resolution.test.js"
+        "tests/shopify-product-identity-verification.test.js",
+        "tests/shopify-report-row.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -7932,6 +7935,16 @@
           "verification": [
             "168 targeted tests passed after the final fixture change. Full normal TRY Campaign/Flow Email/SMS/WhatsApp fixture: 9 unit events, 3 open-attributed units in one Campaign email order, only one distinct Purchase for those units. Isolated PostgreSQL 17 minimal reader schema accepted the new constraints and prepared both local report event sets. Both held 9 units / 205 TRY total, including Lotus Bracelet / Launch / Launch 3 units, 75 TRY and Silver Earring / Welcome / Welcome 2 units, 50 TRY. All six channels, verified names, Indirect, advertised Unknown. The full database writer trigger replay remains for F01.",
             "Shopify Product.title official check 2026-12-18: https://shopify.dev/docs/api/admin-graphql/latest/objects/Product"
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Fırat: Tamam konu kapanmıştır. 1.1 1.2 ve 1.3 başlayabilrisin Codex."
+          },
+          "scope": "Klaviyo Conversions 1.1–1.3. Reuse verified Campaign open message and existing intentSendDate from collection through Dataset. Local migration for open date validation and scoped read. Exclude store-only events, preserve action day for Intent and reconcile sales against message send day. No additional HTTP calls, OAuth, permission changes, shared DB, deployment, external delivery or merge.",
+          "verification": [
+            "tests/eo-07a-klaviyo-daily-refresh.test.js: normal Campaign/Flow email, SMS and WhatsApp, open and direct orders, separate organic store order and Monday sends with Thursday purchases."
           ]
         }
       ]

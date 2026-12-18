@@ -1496,7 +1496,7 @@
       "app/lib/refresh/klaviyo-background-owner.server.js": "d6965d0331b0904aff7161b273db6ee4d1d956ddc56ae36300942b718e543756",
       "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
       "app/lib/refresh/klaviyo-private-request.server.js": "34240888886b864f79f862e5260ef3dc2dadfe2eb1207653dcf372162e39aedb",
-      "app/lib/refresh/klaviyo-raw-collection.server.js": "86d740378a2a5f9b21d0a42a398115389099f70850041f9a07d22246094e6f48",
+      "app/lib/refresh/klaviyo-raw-collection.server.js": "2aa253092f88711b7bf616c871b2cf84f6a58e8e591220e109b7094a0fec1d63",
       "app/lib/refresh/klaviyo-raw-dataset-plan.server.js": "d0336c61f9b2512a3a4db2f98b36e92141ea4e98bc07d35c659f077cd77f9012",
       "app/lib/refresh/klaviyo-raw-datasets.server.js": "1b29ac168e1cd80ff48da37bb0968a6618a443a43014ba26da09ee14ec515bf7",
       "app/lib/refresh/klaviyo-raw-eligibility.server.js": "8514e9c26dbc4e6872d14e820c8e0d7d5084b20884438774448cabed130a1f56",
@@ -1762,7 +1762,7 @@
       "supabase/migrations/20261216173000_eo07a_google_refresh_product_links.sql": "7a2757c17061ecc0028e1836968468da09cdfd4a379e6373d737c3a2694a6430",
       "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e",
       "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "080f6272c65bf06e877037f3cba8ff56cd174276c30b45e0c23ca24fcc1a2afa",
-      "supabase/migrations/20261218100000_eo07a_klaviyo_mobile_clicks.sql": "72b352b250092c1adba26e23ddde22e7f5b13173aed148d87bc3d8e74a1eeed1",
+      "supabase/migrations/20261218100000_eo07a_klaviyo_mobile_clicks.sql": "d71e3eb5a08e9c241064b0901d60c8bc3bf2de88f091248609812870004c24c9",
       "tests/a6-docs-01-turkish-standardization.test.js": "d42604f2600cf7390db18840415bd650c905aa07d004e6ab723b7a30796545e0",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "82e5c397b0aebdcd1585b24d4bfd8e6bad8e36ec6f608b884ab427f0e94570d8",
@@ -7857,6 +7857,16 @@
           "verification": [
             "Normal mixed Campaign and Flow synthetic raw-to-local-delivery: 142 USD total, email 100, SMS 24, WhatsApp 18.",
             "68 local tests passed; one opt-in isolated test skipped. Migration applied in isolated PostgreSQL transaction and rolled back; readiness query passed."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Fırat: Tamam Codex yapılacaklar sıralamanı onaylıyorum başlayalım."
+          },
+          "scope": "Reuse all three existing click sources for Product and Channel Intent, preserve interaction send-day evidence by source page, and verify shared Conversions and Intent with normal Campaign and Flow data. Prepared migration only. No live provider, database application, Shopify event changes, publish or merge.",
+          "verification": [
+            "Mixed email/SMS/WhatsApp normal refresh: 18 API requests, completed Dataset and local Conversions delivery, separate Product and Channel Intent projections, verified mobile send-day evidence; 69 tests passed and one existing opt-in test skipped. Intent automated delivery is outside this PR."
           ]
         }
       ]

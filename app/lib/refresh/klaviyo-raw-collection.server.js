@@ -126,9 +126,10 @@ export async function collectKlaviyoRawDatasets({accessToken,accountId,source,wi
     && KLAVIYO_CLICK_MEDIA[metric.attributes?.name]===medium);
    if(clicked.length>1)fail("response_invalid");
    if(clicked.length===0)continue;
+   let mediumSends;
    const result=await readKlaviyoClickEvents({transport,checkCurrent:async()=>{await guard();check();return true;},accessToken,
     grantedScopes:linkClickScopes,clickedMetric:clicked[0],timeZone:account.timezone,businessDate:window.from,limits,signal,
-    onVerifiedSend:includeProductIntent && medium==="email" ? evidence => {sends=evidence;} : undefined});
+    onVerifiedSend:includeProductIntent ? evidence => {mediumSends=evidence;} : undefined});
    const page={family:KLAVIYO_LINK_CLICK_FAMILY,businessDate:result.businessDate,timeZone:result.timeZone,
     dateBasis:"click_and_send_date",coverage:result.status,metricId:clicked[0].id,
     selectedFields:["messageId","sendDate","clickDate","destinationDigest","clicks"],
@@ -137,9 +138,17 @@ export async function collectKlaviyoRawDatasets({accessToken,accountId,source,wi
     page.providerMedium=medium;
     page.selectedFields.push("medium:"+medium);
    }
-   if(medium==="email"&&loadHistoricalSends&&sends?.size){
+   if(mediumSends?.size){
+    sends??=new Map();
+    for(const [id,evidence] of mediumSends){
+     const previous=sends.get(id);
+     if(previous&&JSON.stringify(previous)!==JSON.stringify(evidence))fail("response_invalid");
+     sends.set(id,evidence);
+    }
+   }
+   if(loadHistoricalSends&&mediumSends?.size){
     page.selectedFields.push("interactionSends");
-    page.interactionSends=[...sends].sort(([a],[b])=>a.localeCompare(b)).map(([id,evidence])=>({id,...evidence}));
+    page.interactionSends=[...mediumSends].sort(([a],[b])=>a.localeCompare(b)).map(([id,evidence])=>({id,...evidence}));
    }
    total+=page.records.length;if(total>limits.maxRows)fail("row_limit");
    const metricPage=nativeMetrics.pages.find(item=>item.records.some(record=>record.id===clicked[0].id));

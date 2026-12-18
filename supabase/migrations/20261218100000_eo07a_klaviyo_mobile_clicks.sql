@@ -781,7 +781,7 @@ begin
     from scoped_klaviyo_clicks f
   ), klaviyo_intent_clicks_for_report as (
     select 'klaviyo_product_intent_clicks'::text as table_name, f.business_date, f.source_currency, f.source_timezone,
-      f.coverage, coalesce((
+      f.coverage, f.klaviyo_medium, coalesce((
         select jsonb_agg(jsonb_build_object('campaignType', m.campaign_type, 'campaignId', m.campaign_id,
           'campaign', m.campaign_name, 'messageId', click.value->>'messageId', 'channel', m.message_name,
           'productId', click.value->>'productId', 'clicks', click.value->>'clicks'))
@@ -793,14 +793,14 @@ begin
           where p.business_date = (click.value->>'sendDate')::date and p.entity_id = click.value->>'messageId'
             and p.entity_type in ('campaign_message','flow_message') and p.root_entity_type in ('campaign','flow')
             and p.root_entity_id is not null and p.source_completeness = 'complete'
-            and p.reporting_scope->'native_breakdowns'->>'provider_medium' = 'email'
+            and p.reporting_scope->'native_breakdowns'->>'provider_medium' = f.klaviyo_medium
             and p.source_currency = f.source_currency and p.source_timezone = f.source_timezone
           having count(distinct (p.root_entity_type, p.root_entity_id)) = 1
         ) m
         where click.value->>'clickDate' = f.business_date::text and click.value->>'productId' is not null
       ), '[]'::jsonb) as rows
     from scoped_klaviyo_clicks f
-    where f.klaviyo_medium = 'email' and f.business_date between p_start and p_end
+    where f.business_date between p_start and p_end
   ), klaviyo_product_intent_for_report as (
     select 'klaviyo_product_intent_events'::text as table_name,
       f.business_date, f.source_currency, f.source_timezone,

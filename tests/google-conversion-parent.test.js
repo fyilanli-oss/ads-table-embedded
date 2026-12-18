@@ -271,6 +271,17 @@ test("Google standard Product Sales After Spend reconciles per product and day w
       [a.channel,a.product,a.sales_amount,a.spend_amount,a.sales_after_spend_amount]);
     const search = [[names["81"],"Lotus Bracelet",12000,undefined,undefined]];
     assert.deepEqual(rows.sort(),expected.concat(includeSearch ? search : []).sort());
+    const ratios = r => [r.cpc,r.roas];
+    assert.deepEqual(summary.totals.product.map(ratios),[includeSearch ? [null,null] : ["2","4"]]);
+    assert.deepEqual(summary.totals.channel.map(ratios),[["2","4"]]);
+    for (const r of summary.product) {
+      assert.deepEqual(ratios(r),r.campaignType === "SEARCH" ? [null,null]
+        : ["2",r.productId === parent ? "3" : "4.5"]);
+    }
+    for (const {attributes:a,coverage} of draft.product) {
+      const covered = a.channel !== names["81"];
+      assert.deepEqual([coverage.cpc,coverage.roas],[covered,covered],a.channel);
+    }
     const net = includeSearch ? null : "180";
     assert.deepEqual(summary.totals.product.map(r => r.salesAfterSpend),[net]);
     assert.deepEqual(summary.charts.product.points.map(p => [p.businessDate,p.salesAfterSpend]),[[day,net]]);
@@ -302,6 +313,7 @@ test("Google standard Channel Sales After Spend counts each product and Search s
       assert.deepEqual(money,expected,id);
     }
     const daily = twoSearchProducts ? ["420","120","300"] : ["480","120","360"];
+    assert.deepEqual(summary.totals.channel.map(r => [r.cpc,r.roas]),[["2",twoSearchProducts ? "3.5" : "4"]]);
     assert.deepEqual(summary.totals.channel.map(r => [r.sales,r.spend,r.salesAfterSpend]),[daily]);
     assert.deepEqual(summary.charts.channel.points.map(p => [p.businessDate,p.salesAfterSpend]),[[day,daily[2]]]);
   }

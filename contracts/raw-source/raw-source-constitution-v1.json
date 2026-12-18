@@ -729,7 +729,7 @@
       "app/lib/reporting/compare-request.server.d.ts": "06ae937361e4bce00588a11112824a821cc7a9c38d2988cd0df4a37b8f03a52d",
       "app/lib/reporting/compare-request.server.js": "01a07d2ec96ef777852670147be06488014a42da1deba87e086b5d59f42a7d04",
       "app/lib/reporting/conversion-labels.server.js": "8b99a6b9379b0d19bbb62760b0fec8b66285b99b352ae21f1ec4526ca20861f8",
-      "app/lib/reporting/conversion-metrics.server.js": "57e34d5d18247f272bdd25b4ef9f6dcc838c0a8636c9de4a4b42a1b6a126d2af",
+      "app/lib/reporting/conversion-metrics.server.js": "60cd278cf4b07861878413cf8cf1763a01c15f7042a3252d7b1b26dd3017832e",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "f452ce2843382151f2d9a5b991b56702f35b31512620c9737f7f7729f14fbf62",
       "app/lib/reporting/google-product-conversions.server.js": "cfdad7a272884f9a3c1ea66e85dd51f63d36ac16eacc89a65fa83cfb22db0dd0",
@@ -1218,7 +1218,7 @@
       "tests/fixtures/source-store-fixture.js": "beb281da7854346724bcdb2528495010ae9793a2a4a17f54627004251d0bf5ae",
       "tests/fixtures/verified-mapping-fixture.js": "50a3efa081d358d8ddb416b89a19d42a5fa4affb9ff7391afcede2f4aecc728d",
       "tests/google-acceptance.test.js": "4f5758592bc8056ee5f0f1a49a434c011f77cba09137961b3d3b03e2d1ff42ee",
-      "tests/google-conversion-parent.test.js": "18d5fb5bdcc1424aa77808c4f33f30739bda95e738fae61ddefb45d3b378547e",
+      "tests/google-conversion-parent.test.js": "83fbcc46a1d93fbf290c806f3d3579edbe2a99c2d4aad1204968d9ea2636b2dd",
       "tests/google-daily-packages.test.js": "843e735076f3fab337c9d04c1bed3e74d6e7db60a366647e3dbc0e78a1be9e25",
       "tests/google-daily-timing-probe.test.js": "accca12dafcab8363e01e65b8c4dbb491d7cdc703815972a3942662733839796",
       "tests/google-identity-collection.test.js": "08769e7b77d2d62b739a16a5178da6696f8eb438990f822d86ba36175744cd65",
@@ -6863,6 +6863,16 @@
           "scope": "4.5 normal Channel Sales After Spend. Local tests only. No raw capture, OAuth, schema, live calls, deployment or merge.",
           "verification": [
             "Google tests/google-conversion-parent.test.js checks Channel draft, total and chart in Shopping, PMax and Search. Klaviyo tests/eo-07a-klaviyo-daily-refresh.test.js checks six Channel totals against ten Campaign and Flow rows, daily total and chart with simulated local delivery."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Faz 4.6 ile devam edelim onayliyorum."
+          },
+          "scope": "4.6 Product CPC and ROAS coverage in local Conversions summaries and tests only. No raw capture, OAuth, schema, live calls, deployment or merge.",
+          "verification": [
+            "Google tests/google-conversion-parent.test.js checks Product and Channel CPC and ROAS coverage in Shopping, PMax and Search. Klaviyo tests/eo-07a-klaviyo-daily-refresh.test.js checks CPC and ROAS on Campaign and Flow products, channels and weighted totals with simulated local delivery."
           ]
         }
       ]

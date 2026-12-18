@@ -629,6 +629,24 @@ test("Klaviyo Campaign and Flow A/B messages allocate clicks and spend once at b
     ["gid://shopify/Product/101", "Lotus Bracelet"], ["gid://shopify/Product/102", "Silver Earring"],
   ]);
   const draft = projectShopifyConversionsDraft(summary, {includeRowKeys:true});
+  const expectedProductNet = [
+    ["Launch","Lotus Bracelet",7500,6000,1500],
+    ["Launch sms","Lotus Bracelet",2000,800,1200],
+    ["Launch sms","Silver Earring",0,400,-400],
+    ["Launch whatsapp","Lotus Bracelet",2000,600,1400],
+    ["Launch whatsapp","Silver Earring",0,300,-300],
+    ["Welcome","Silver Earring",5000,4000,1000],
+    ["Welcome sms","Lotus Bracelet",0,400,-400],
+    ["Welcome sms","Silver Earring",2000,800,1200],
+    ["Welcome whatsapp","Lotus Bracelet",0,300,-300],
+    ["Welcome whatsapp","Silver Earring",2000,600,1400],
+  ].sort();
+  const amounts = a => [a.channel,a.product,a.sales_amount,a.spend_amount,a.sales_after_spend_amount];
+  assert.deepEqual(draft.product.map(e => amounts(e.attributes)).sort(),expectedProductNet);
+  assert.deepEqual(f.sent.filter(e => e.event_handle === "adstable-1.product_conversions_usd")
+    .map(e => amounts(e.attributes)).sort(),expectedProductNet);
+  assert.deepEqual(summary.totals.product.map(r => [r.sales,r.spend,r.salesAfterSpend]),[["205","142","63"]]);
+  assert.deepEqual(summary.charts.product.points.map(p => p.salesAfterSpend),["63"]);
   for (const grain of ["product","channel"]) {
     const rows = grain === "product" ? summary.product : summary.channel.flatMap(group => group.products);
     const sold = rows.filter(row => row.quantityOrdered != null);

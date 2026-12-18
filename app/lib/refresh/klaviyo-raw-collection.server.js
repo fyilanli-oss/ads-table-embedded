@@ -4,7 +4,7 @@ import {buildKlaviyoShopifyMetricsRequest,buildKlaviyoNativeMetricsRequest,build
  buildKlaviyoPdValuesRequest,buildKlaviyoOrderedProductEventsRequest,normalizeKlaviyoReportRow,
  normalizeKlaviyoOrderedProductEvent,klaviyoBusinessDayTimeframe,selectKlaviyoPdShopifyMetrics,KLAVIYO_PD_CONVERSION_METRICS} from "../providers/klaviyo-reporting.server.js";
 import {readKlaviyoClickEvents} from "../providers/klaviyo-click-events.server.js";
-import {KLAVIYO_LINK_CLICK_FAMILY} from "../providers/klaviyo-click-source.server.js";
+import {KLAVIYO_LINK_CLICK_FAMILY, KLAVIYO_CLICK_MEDIA} from "../providers/klaviyo-click-source.server.js";
 import {aggregateKlaviyoProductIntent, klaviyoIntentInteractionId, klaviyoOpenCampaignCandidate, klaviyoIntentSendDate, klaviyoProductIntentFamily, klaviyoProductIntentMetrics} from "../providers/klaviyo-intent-events.server.js";
 import {createKlaviyoIntentOpenReader} from "../providers/klaviyo-intent-opens.server.js";
 const fail=code=>{throw Error(code);};
@@ -29,7 +29,7 @@ function cursorOf(body,path,parameter){
  return cursor;
 }
 // Only fixed approved builders; no composition, identity mapping or Profile API.
-export async function collectKlaviyoRawDatasets({accessToken,accountId,source,window,limits,transport,guard,signal,now,delay,dailyReport=false,includeDailyIntent=false,includeProductIntent=false,linkClickScopes=null,deadlineAt=Infinity,pacerFactory=createKlaviyoRawPacer,loadHistoricalSends,canReadIntentOpen,canVerifyIntentCampaign=false,onStartDataset=()=>{},onDataset}){
+export async function collectKlaviyoRawDatasets({accessToken,accountId,source,window,limits,transport,guard,signal,now,delay,dailyReport=false,includeDailyIntent=false,includeProductIntent=false,includeMobileClicks=false,linkClickScopes=null,deadlineAt=Infinity,pacerFactory=createKlaviyoRawPacer,loadHistoricalSends,canReadIntentOpen,canVerifyIntentCampaign=false,onStartDataset=()=>{},onDataset}){
  const check=()=>{if(signal.aborted)fail("read_aborted");if(now()>=deadlineAt)fail("read_deadline_exceeded");};
  const capture=createKlaviyoSourceCapture({maxBytes:limits.maxBytes,check,signal});
  const pace=pacerFactory({now,signal,delay,deadlineAt}),accountPages=[];let account=null,total=0;
@@ -120,17 +120,24 @@ export async function collectKlaviyoRawDatasets({accessToken,accountId,source,wi
  }
  if(closedDay&&linkClickScopes?.includes("metrics:read")&&linkClickScopes.includes("events:read")){
   const nativeMetrics=await collect(cursor=>buildKlaviyoNativeMetricsRequest({accessToken,cursor}));
-  const clicked=nativeMetrics.items.filter(metric=>metric.attributes?.integration?.name==="Klaviyo"&&metric.attributes?.name==="Clicked Email");
-  if(clicked.length>1)fail("response_invalid");
-  if(clicked.length===1){
+  const media=includeMobileClicks?["email","sms","whatsapp"]:["email"];
+  for(const medium of media){
+   const clicked=nativeMetrics.items.filter(metric=>metric.attributes?.integration?.name==="Klaviyo"
+    && KLAVIYO_CLICK_MEDIA[metric.attributes?.name]===medium);
+   if(clicked.length>1)fail("response_invalid");
+   if(clicked.length===0)continue;
    const result=await readKlaviyoClickEvents({transport,checkCurrent:async()=>{await guard();check();return true;},accessToken,
-    grantedScopes:linkClickScopes,clickedEmailMetric:clicked[0],timeZone:account.timezone,businessDate:window.from,limits,signal,
-    onVerifiedSend:includeProductIntent ? evidence => {sends=evidence;} : undefined});
+    grantedScopes:linkClickScopes,clickedMetric:clicked[0],timeZone:account.timezone,businessDate:window.from,limits,signal,
+    onVerifiedSend:includeProductIntent && medium==="email" ? evidence => {sends=evidence;} : undefined});
    const page={family:KLAVIYO_LINK_CLICK_FAMILY,businessDate:result.businessDate,timeZone:result.timeZone,
     dateBasis:"click_and_send_date",coverage:result.status,metricId:clicked[0].id,
     selectedFields:["messageId","sendDate","clickDate","destinationDigest","clicks"],
     records:result.rows.map(row=>({...row,clicks:String(row.clicks)}))};
-   if(loadHistoricalSends&&sends?.size){
+   if(medium!=="email"){
+    page.providerMedium=medium;
+    page.selectedFields.push("medium:"+medium);
+   }
+   if(medium==="email"&&loadHistoricalSends&&sends?.size){
     page.selectedFields.push("interactionSends");
     page.interactionSends=[...sends].sort(([a],[b])=>a.localeCompare(b)).map(([id,evidence])=>({id,...evidence}));
    }

@@ -3,6 +3,12 @@ import {createHash} from "node:crypto";
 export const KLAVIYO_LINK_CLICK_FAMILY = "klaviyo_link_clicks";
 export const KLAVIYO_CLICK_EXTENSION = "eo07a-klaviyo-send-day-clicks-v1";
 export const KLAVIYO_CLICK_BATCH_SIZE = 50;
+export const KLAVIYO_CLICK_MEDIA = Object.freeze({
+  "Clicked Email": "email",
+  "Clicked Text Message": "sms",
+  "Clicked SMS": "sms",
+  "Clicked WhatsApp": "whatsapp",
+});
 
 const calendarDate = value => {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;

@@ -1456,6 +1456,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261218120000",
+      "name": "eo07a_google_search_contribution",
+      "file": "supabase/migrations/20261218120000_eo07a_google_search_contribution.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "1e0e804aff2e294a5056bc70f55cedcc2f2995baafea845ab204835f070008b8",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

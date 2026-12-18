@@ -172,6 +172,20 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
     productRows.push({rowKey, dimensions: {...dimensions, product_name: unknown}, metrics});
     channelRows.push({rowKey, dimensions, metrics});
   }
+  const searchTotals = new Map();
+  if (publication.searchChannelSales !== undefined && !Array.isArray(publication.searchChannelSales)) return hold("publication_invalid");
+  for (const sale of publication.searchChannelSales ?? []) {
+    const key = channelIdentity(sale);
+    if (publication.provider !== "google_ads" || !key || sale.channelType !== "ad_group"
+      || searchTotals.has(key) || sale.sourceCompleteness !== "complete" || sale.currency !== "TRY"
+      || typeof sale.salesValue !== "string") return hold("search_channel_evidence_invalid");
+    try {
+      searchTotals.set(key, {sale, total: exactInteger(sale.salesValue, 2, "SHOPIFY_REPORT_SALES"), known: 0});
+    } catch (error) {
+      if (/^SHOPIFY_REPORT_SALES_(?:INVALID|PRECISION_UNSUPPORTED|OUT_OF_RANGE)$/.test(error?.message ?? "")) return hold("metric_unrepresentable");
+      throw error;
+    }
+  }
   const seen = new Set();
   const placements = rememberPlacements(publication.placements);
   for (const sale of publication.sales) {
@@ -211,6 +225,11 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
       if (metrics.ordered_quantity === null || metrics.sales_delta === null) {
         return hold("required_metric_unknown");
       }
+      const search = searchTotals.get(channelIdentity(sale));
+      if (search && sale.channelResolution === "verified") {
+        search.known += metrics.sales_delta;
+        if (!Number.isSafeInteger(search.known)) return hold("metric_unrepresentable");
+      }
       const rowKey = sourcePayloadHash([sale.rowKey, from]);
       const dimensions = {...common, ...skuDimensions, contribution_role: from};
       productRows.push({rowKey, dimensions: {...dimensions, product_name: sold.title ?? sale.soldProductId}, metrics});
@@ -233,6 +252,15 @@ export function projectShopifyReportDataset(publication, {products = new Map()} 
       }
       throw error;
     }
+  }
+  for (const [key, {sale, total, known}] of searchTotals) {
+    const remainder = total - known;
+    if (!Number.isSafeInteger(remainder) || remainder < 0) return hold("search_channel_sales_mismatch");
+    if (remainder === 0) continue;
+    const campaign = usableLabel(sale.campaignName) ? sale.campaignName : sale.campaignId;
+    const dimensions = {platform, campaign, channel: sale.channelId, advertised_product: unknown, sold_product: unknown};
+    const metrics = {ordered_quantity: null, contributed_quantity: null, sales_delta: remainder, contribution_to_sales_amount: null};
+    channelRows.push({rowKey: sourcePayloadHash(["search-unidentified-sales", key]), dimensions, metrics});
   }
   return {coverage: "complete", currency: "TRY", views: [
     {eventHandle: productReportEvent, rows: productRows},

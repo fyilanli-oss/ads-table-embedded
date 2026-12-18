@@ -16,7 +16,7 @@ function productMetrics(rows, sales, includeProductPurchase = false) {
 
     const channelType = row.channel_resolution === "verified" ? row.channel_type : null;
     const channelId = row.channel_resolution === "verified" ? row.channel_id : null;
-    const {merchant_id: merchantId, feed_label: feedLabel, language} = row.product_context;
+    const {merchant_id: merchantId, feed_label: feedLabel, language, content_language: contentLanguage} = row.product_context;
     const identity = {
       platform: "google_ads",
       businessDate: row.business_date,
@@ -26,7 +26,7 @@ function productMetrics(rows, sales, includeProductPurchase = false) {
       currency: row.source_currency,
       sourceTimezone: row.source_timezone,
       productId: sales ? row.native_sold_product_id : row.native_product_id,
-      merchantId, feedLabel, language,
+      merchantId, feedLabel, language: language ?? contentLanguage ?? null,
     };
     const complete = row.source_completeness === "complete";
     const values = sales
@@ -137,8 +137,8 @@ function searchProductSales(facts, catalogEvidence) {
       || row.channel_type !== "ad_group" || row.channel_resolution !== "verified" || !row.channel_id || !row.native_sold_product_id) continue;
     const channel = googleChannelIdentity(row);
     if (!catalogEvidence.has(JSON.stringify(channel))) continue;
-    const {merchant_id: merchantId, feed_label: feedLabel, language} = row.product_context;
-    const identity = {...channel, productId: row.native_sold_product_id, merchantId, feedLabel, language};
+    const {merchant_id: merchantId, feed_label: feedLabel, language, content_language: contentLanguage} = row.product_context;
+    const identity = {...channel, productId: row.native_sold_product_id, merchantId, feedLabel, language: language ?? contentLanguage ?? null};
     addReportRow(products, identity, row.root_entity_name, {
       quantityOrdered: sourceDecimal(row.quantity_ordered ?? row.sales_quantity), sales: sourceDecimal(row.sales_value),
     });

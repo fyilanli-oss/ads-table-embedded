@@ -15,6 +15,8 @@ import {bindGoogleDailyProductMappings} from "../app/lib/database/google-daily-p
 import {verifiedMappingFixture} from "./fixtures/verified-mapping-fixture.js";
 import {REGISTER_GOOGLE_REPORT_PRODUCT_SQL,REGISTER_GOOGLE_REFRESH_PRODUCT_SQL,LOOKUP_GOOGLE_REFRESH_MAPPING_SQL,registerReviewedGoogleReportProduct} from "../app/lib/database/google-report-product-registration.server.js";
 import {randomUUID} from "node:crypto";
+import {projectShopifyReportDataset} from "../app/lib/reporting/shopify-report-row.server.js";
+import {prepareShopifyReportEvent} from "../app/lib/reporting/shopify-report-event.server.js";
 
 test("Google report link registration requires authenticated report evidence and an exact approval", async () => {
  const base=verifiedMappingFixture("google_ads");
@@ -255,3 +257,59 @@ for (const mode of ["existing", "new", "denied", "lost_read"]) {
   }
  });
 }
+// Native Google resource names and Shopify Merchant language codes must agree
+// before the actual scheduled mapping reader can bind a product.
+test("normal Shopping, PMax and Search sales retain language and bind their verified products", async () => {
+ const item="shopify_US_123_456";
+ const cases=[
+  ["SHOPPING",{googleDailyReport:true},"20"],
+  ["PERFORMANCE_MAX",{googleDailyReport:true,shopifyMapping:true,googlePmaxChannel:true,googlePmaxDatedGroups:[{group:"40",item}]},"40"],
+  ["SEARCH",{nonempty:false,googleDailyReport:true,googleSearchCartSale:true,googleSearchFeeds:[["MERCHANT_CENTER_FEED"]],googleSearchOrderCount:"2",googleSearchSalesValue:"20"},"81"],
+  ["SEARCH",{nonempty:false,googleDailyReport:true,googleSearchCartSale:true,googleSearchFeeds:[],googleSearchCatalogUsage:[[false,"20"]],googleSearchOrderCount:"2",googleSearchSalesValue:"20"},"81"],
+ ];
+ for(const [campaignType,options,channel] of cases){
+  const source=await datasetSourceBindingFixture("google_ads",{...options,googleCurrency:"TRY",googlePurchase:"2",googleProductLanguage:"languageConstants/1000",googleOfferId:item});
+  const bundle=await readStoredDatasetSources(source);
+  const {rows}=projectStoredGoogleDataset(bundle);
+  const f=verifiedMappingFixture("google_ads",{owner:source.owner,cipher:source.cipher});
+  const mapping=f.snapshot();
+  Object.assign(mapping.mapping,{state:"verified",productId:"gid://shopify/Product/123",variantId:"gid://shopify/ProductVariant/456"});
+  const sale=rows.find(({row})=>row.campaign_type===campaignType&&row.native_sold_product_id===item).row;
+  assert.equal(sale.product_context.language,"en");
+  assert.equal(sale.source_identity.native.language,"languageConstants/1000");
+  assert.equal(sale.channel_id,channel);
+  const database={async query(sql,args){
+   if(sql===GOOGLE_DAILY_PRODUCT_LINKS_SQL){
+    const keys=JSON.parse(args[3]);assert.ok(keys.length>0);
+    assert.ok(keys.every(key=>key.language==="en"&&key.nativeId===item));
+    return {rows:[{result:keys.map((_,index)=>({index,mappingId:"1",context:mapping.mapping.context}))}]};
+   }
+   assert.equal(sql,GOOGLE_DAILY_PRODUCT_MAPPING_SQL);
+   return {rows:[{result:mapping}]};
+  }};
+  await bindGoogleDailyProductMappings({database,owner:source.owner,rows,cipher:source.cipher,now:()=>f.now,stop(){}});
+  assert.equal(sale.sold_product_mapping_id,"1");
+  assert.equal(sale.advertised_product_mapping_id,campaignType==="SEARCH"?null:"1");
+  assert.equal(sale.sales_quantity,"2");
+  assert.equal(sale.sales_value,campaignType==="SEARCH"?"20":"12.5");
+  const productId=mapping.mapping.productId;
+  const report=projectShopifyReportDataset({provider:"google_ads",businessDate:bundle.scope.window.from,placements:[],searchChannelSales:campaignType==="SEARCH"?[{campaignId:sale.root_entity_id,campaignType:sale.root_entity_type,campaignName:sale.root_entity_name,channelId:sale.channel_id,channelType:sale.channel_type,sourceCompleteness:"complete",currency:sale.source_currency,salesValue:sale.sales_value}]:[],sales:[{
+    rowKey:sourcePayloadHash(sale.source_identity),campaignId:sale.root_entity_id,campaignType:sale.root_entity_type,campaignName:sale.root_entity_name,
+    channelId:sale.channel_id,channelType:sale.channel_type,channelResolution:sale.channel_resolution,
+    advertisedProductId:sale.advertised_product_mapping_id?productId:null,soldProductId:productId,advertisedMappingMissing:false,soldMappingMissing:false,
+    salesRole:sale.sales_role,sourceCompleteness:sale.source_completeness,salesQuantity:sale.sales_quantity,salesValue:sale.sales_value,currency:sale.source_currency,
+    quantitySupport:sale.metric_support.sales_quantity,quantityObservation:sale.observation_state.sales_quantity,valueSupport:sale.metric_support.sales_value,valueObservation:sale.observation_state.sales_value,
+  }]});
+  assert.equal(report.coverage,"complete");
+  for(const view of report.views){
+    const [row]=view.rows;assert.equal(view.rows.length,1);
+    const {payload}=prepareShopifyReportEvent({shopId:source.owner.shopId,eventHandle:view.eventHandle,publicationKey:sourcePayloadHash("normal-try-contribution"),timestamp:bundle.scope.window.from+"T12:00:00.000Z",rowKey:row.rowKey,attributes:{...row.dimensions,...row.metrics}});
+    assert.deepEqual([payload.attributes.ordered_quantity,payload.attributes.sales_delta,payload.attributes.contributed_quantity,payload.attributes.contribution_to_sales_amount],[2,campaignType==="SEARCH"?2000:1250,0,0]);
+    assert.equal(payload.attributes.sales_role,campaignType==="SEARCH"?"Indirect":"Direct");
+    assert.equal(payload.attributes.channel,channel);
+  }
+ }
+ const previous=await datasetSourceBindingFixture("google_ads",{googleDailyReport:true,googlePurchase:"2",googleProductLanguages:false});
+ const prior=projectStoredGoogleDataset(await readStoredDatasetSources(previous));
+ assert.equal(prior.rows.find(({table})=>table==="cpd_product_sales_facts").row.product_context.language,null);
+});

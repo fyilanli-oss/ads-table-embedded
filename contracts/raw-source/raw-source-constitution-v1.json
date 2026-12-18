@@ -1218,7 +1218,7 @@
       "tests/fixtures/source-store-fixture.js": "beb281da7854346724bcdb2528495010ae9793a2a4a17f54627004251d0bf5ae",
       "tests/fixtures/verified-mapping-fixture.js": "50a3efa081d358d8ddb416b89a19d42a5fa4affb9ff7391afcede2f4aecc728d",
       "tests/google-acceptance.test.js": "4f5758592bc8056ee5f0f1a49a434c011f77cba09137961b3d3b03e2d1ff42ee",
-      "tests/google-conversion-parent.test.js": "d0790ab99532825ca6be87c948506d70a0e47baba14b591b52d85a8f554115b7",
+      "tests/google-conversion-parent.test.js": "59de899c4aff19b8b1b5dbafcc88d6e5c6b5d416bb724b9c470391141cb13e87",
       "tests/google-daily-packages.test.js": "843e735076f3fab337c9d04c1bed3e74d6e7db60a366647e3dbc0e78a1be9e25",
       "tests/google-daily-timing-probe.test.js": "accca12dafcab8363e01e65b8c4dbb491d7cdc703815972a3942662733839796",
       "tests/google-identity-collection.test.js": "08769e7b77d2d62b739a16a5178da6696f8eb438990f822d86ba36175744cd65",
@@ -6833,6 +6833,16 @@
           "scope": "Conversions 3.4 and 3.5: remove Purchase from Product and Channel metric lists, templates, local event output and validator. Preserve raw/Dataset/Intent counts and quantities. Remove Klaviyo purchase-only Unknown events. Local tests only. No schema deployment, DB, live call, merge or publication.",
           "verification": [
             "Local normal Conversions tests. Google Shopping, PMax and Search on Google branch. Klaviyo Campaign and Flow on Klaviyo branch. Existing edge cases not executed."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Faz 4.3 ile devam edelim onayliyorum."
+          },
+          "scope": "4.3 normal Google and Klaviyo Conversions zero versus absent metrics. Local reports and tests only. No raw capture, OAuth, schema, live calls, deployment or merge.",
+          "verification": [
+            "Google branch: tests/google-conversion-parent.test.js verifies numeric zero and inapplicable fields in Shopping, PMax and Search drafts. Klaviyo branch: tests/eo-07a-klaviyo-daily-refresh.test.js verifies explicit zero orders and reconciled click-only costs across Campaign and Flow using simulated DB and local delivery."
           ]
         }
       ]

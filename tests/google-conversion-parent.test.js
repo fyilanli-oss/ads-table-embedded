@@ -198,3 +198,60 @@ test("Google standard Purchase stays in Intent and out of Shopping and PMax Conv
       [15,3000,5,12000,9000]);
   }
 });
+
+test("Google standard zero delivery metrics stay numeric while unavailable product metrics stay absent", () => {
+  // Shopping and PMax receive impressions without clicks. Search has paid
+  // traffic, a confirmed zero on one ad group and a cart sale on the other.
+  const facts = [];
+  for (const [type,id,group] of [["SHOPPING","10","20"],["PERFORMANCE_MAX","11","40"],
+    ["SEARCH","12","81"],["SEARCH","13","82"]]) {
+    const base = {campaign_type:type, business_date:day, root_entity_id:id, root_entity_name:type+" "+id,
+      channel_id:group, channel_type:type === "PERFORMANCE_MAX" ? "asset_group" : "ad_group",
+      channel_resolution:"verified",source_currency:"USD",source_timezone:"UTC",source_completeness:"complete"};
+    facts.push({...base,table_name:"channel_intent",channel_name:names[group]});
+    const offer = {...base,verified_shopify_product_id:parent,verified_shopify_product_title:"Lotus Bracelet",
+      product_context:{merchant_id:"99",feed_label:"US",content_language:"en"}};
+    if (type !== "SEARCH") {
+      facts.push({...offer,table_name:"cpd_product_performance_facts",native_product_id:variants[0][0],
+        impression:"100",ad_click:"0",spend_value:"0",
+        catalog_evidence:{basis:"google_product_delivery",businessDate:day,usesProductCatalog:true},
+        ...(type === "PERFORMANCE_MAX" ? {channel_resolution:"unresolved",channel_type:null,channel_id:null,
+          pmax_spend_asset_group_id:group,pmax_click_asset_group_id:group} : {})});
+      continue;
+    }
+    const catalog = group === "81";
+    facts.push({...base,table_name:"pd_facts",ad_click:"5",spend_value:"10",
+      sales_quantity:catalog ? "1" : "0",sales_value:catalog ? "30" : "0",
+      catalog_evidence:{businessDate:day,usesProductCatalog:catalog,
+        basis:catalog ? "google_search_campaign_feed" : "google_ad_product_data"}});
+    if (catalog) facts.push({...offer,table_name:"cpd_product_sales_facts",
+      native_sold_product_id:variants[0][0],sales_quantity:"2",sales_value:"30"});
+  }
+  const projection = projectGoogleConversionFacts(facts);
+  const summary = summarizeConversions(projection.product,projection.channel);
+  const draft = projectShopifyConversionsDraft(summary,{includeIntent:false});
+  assert.equal(draft.product.length,3);
+  assert.equal(draft.channel.length,4);
+  for (const grain of ["product","channel"]) {
+    for (const id of ["20","40","81","82"]) {
+      const row = summary[grain].find(r => r.channelId === id);
+      const event = draft[grain].find(e => e.attributes.channel === names[id]);
+      if (grain === "product" && id === "82") {
+        assert.equal(row,undefined);
+        assert.equal(event,undefined);
+        continue;
+      }
+      const expected = id === "82" ? ["5","10","2",null,"0","-10","0"]
+        : id !== "81" ? ["0","0",null,null,null,null,null]
+        : grain === "product" ? [null,null,null,"2","30",null,null] : ["5","10","2","2","30","20","3"];
+      assert.deepEqual([row.click,row.spend,row.cpc,row.quantityOrdered,row.sales,row.salesAfterSpend,row.roas],expected,grain+id);
+      const a = event.attributes;
+      assert.deepEqual([a.platform,a.campaign,a.product],["Google Ads",row.campaign,id === "82" ? "Unknown" : "Lotus Bracelet"]);
+      for (const [key,index,scale] of [["click_count",0,1],["spend_amount",1,100],["quantity_ordered_count",3,1],
+        ["sales_amount",4,100],["sales_after_spend_amount",5,100]]) {
+        if (expected[index] == null) assert.ok(!Object.hasOwn(a,key),grain+id+key);
+        else assert.equal(a[key],Number(expected[index])*scale,grain+id+key);
+      }
+    }
+  }
+});

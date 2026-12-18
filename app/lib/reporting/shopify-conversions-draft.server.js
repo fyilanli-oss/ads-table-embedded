@@ -60,10 +60,10 @@ function reportRow(row, grain, {productNames, channelNames, includeRowKeys}, cha
     throw new TypeError("SHOPIFY_CONVERSIONS_DATE_INVALID");
   }
   const attributes = {
-    product: reportLabel(row.product ?? productNames.get(row.productId) ?? row.productId),
+    product: reportLabel(row.product ?? row.conversionProductName ?? productNames.get(row.productId) ?? row.productId),
     platform: platformLabels[row.platform],
     campaign: reportLabel(row.campaign ?? row.campaignId),
-    channel: reportLabel(row.channelLabel ?? channelNames.get(row.channelId) ?? row.channelId),
+    channel: reportLabel(row.channelLabel ?? row.conversionChannelName ?? channelNames.get(row.channelId) ?? row.channelId),
   };
   const expectedCpc = reportCpc(row.click, row.spend);
   const expectedRoas = reportRoas(row.sales ?? null, row.spend ?? null);

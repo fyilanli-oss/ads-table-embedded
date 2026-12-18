@@ -271,7 +271,7 @@ test("normal Shopping, PMax and Search sales retain language and bind their veri
   const source=await datasetSourceBindingFixture("google_ads",{...options,googleCurrency:"TRY",googlePurchase:"2",googleProductLanguage:"languageConstants/1000",googleOfferId:item});
   const bundle=await readStoredDatasetSources(source);
   const {rows}=projectStoredGoogleDataset(bundle);
-  const f=verifiedMappingFixture("google_ads",{owner:source.owner,cipher:source.cipher});
+  const f=verifiedMappingFixture("google_ads",{owner:source.owner,cipher:source.cipher,productTitle:"Lotus Bracelet"});
   const mapping=f.snapshot();
   Object.assign(mapping.mapping,{state:"verified",productId:"gid://shopify/Product/123",variantId:"gid://shopify/ProductVariant/456"});
   const sale=rows.find(({row})=>row.campaign_type===campaignType&&row.native_sold_product_id===item).row;
@@ -289,6 +289,7 @@ test("normal Shopping, PMax and Search sales retain language and bind their veri
   }};
   await bindGoogleDailyProductMappings({database,owner:source.owner,rows,cipher:source.cipher,now:()=>f.now,stop(){}});
   assert.equal(sale.sold_product_mapping_id,"1");
+  assert.equal(sale.provenance.google_product_title,"Lotus Bracelet");
   assert.equal(sale.advertised_product_mapping_id,campaignType==="SEARCH"?null:"1");
   assert.equal(sale.sales_quantity,"2");
   assert.equal(sale.sales_value,campaignType==="SEARCH"?"20":"12.5");

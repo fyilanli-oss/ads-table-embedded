@@ -1,3 +1,4 @@
+import {labelConversions} from "./conversion-labels.server.js";
 import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
 import {addReportRow, channelIdentity, mergeSalesAndSpend, nonCatalogChannel, reportCpc, reportRoas} from "./conversion-metrics.server.js";
@@ -229,6 +230,6 @@ export function projectGoogleConversionFacts(facts) {
     const catalogUsage = catalogEvidence.get(key);
     return {...nonCatalogChannel(row), catalogUsage, ...(catalogUsage === "unknown" ? {catalogLabel: "Katalog belirsiz"} : {})};
   });
-  return {product: [...product.map(forReport), ...searchProductSales(productFacts, catalogEvidence)],
-    channel: [...channel.map(forReport), ...searchChannels]};
+  return labelConversions("google_ads", facts, {product: [...product.map(forReport), ...searchProductSales(productFacts, catalogEvidence)],
+    channel: [...channel.map(forReport), ...searchChannels]});
 }

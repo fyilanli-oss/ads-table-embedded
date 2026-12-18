@@ -6,6 +6,7 @@ import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.serv
 import {projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
 
 const parent = "gid://shopify/Product/123";
+const names = {"20":"Shopping Bracelets","40":"Summer Bracelets","81":"Jewelry Search","82":"Brand Search"};
 const day = "2026-12-10";
 const variants = [
   ["shopify_US_123_456", "5", "10", "1", "2", "30"],
@@ -23,12 +24,13 @@ function normalFacts() {
       channel_id: group, channel_type: type === "PERFORMANCE_MAX" ? "asset_group" : "ad_group",
       channel_resolution: "verified", source_currency: "USD", source_timezone: "UTC", source_completeness: "complete",
     };
+    facts.push({...base,table_name:"channel_intent",channel_name:names[group]});
     if (type === "SEARCH") facts.push({...base, table_name: "pd_facts", ad_click: "15", spend_value: "30",
       sales_quantity: "3", sales_value: "120", catalog_evidence: {businessDate: day, usesProductCatalog: catalog,
         basis: catalog ? "google_search_campaign_feed" : "google_ad_product_data"}});
     if (!catalog) continue;
     for (const [id, clicks, spend, purchase, units, sales] of variants) {
-      const offer = {...base, verified_shopify_product_id: parent,
+      const offer = {...base, verified_shopify_product_id: parent, verified_shopify_product_title:"Lotus Bracelet",
         product_context: {merchant_id: "99", feed_label: "US", content_language: "en"}};
       if (type !== "SEARCH") facts.push({...offer, table_name: "cpd_product_performance_facts", native_product_id: id,
         ...(type === "PERFORMANCE_MAX" ? {channel_resolution: "unresolved", channel_type: null, channel_id: null,
@@ -64,10 +66,15 @@ function checkParents(facts) {
   assert.equal(draft.unmatchedProductIntent, undefined);
   assert.equal(draft.product.length, 3);
   assert.equal(draft.channel.length, 4);
+  assert.deepEqual(draft.product.map(r => r.attributes.channel).sort(), [names["20"],names["40"],names["81"]].sort());
+  assert.deepEqual(draft.channel.map(r => r.attributes.channel).sort(), Object.values(names).sort());
+  for (const {attributes:a} of draft.channel) {
+    if ([names["20"],names["40"]].includes(a.channel)) assert.equal(a.product,"Lotus Bracelet");
+  }
   assert.equal(new Set(draft.product.map(r => r.rowKey)).size, 3);
   for (const {attributes: a} of draft.product) {
-    assert.deepEqual([a.product, a.quantity_ordered_count, a.sales_amount], [parent, 5, 12000]);
-    if (a.channel !== "81") assert.deepEqual([a.click_count, a.spend_amount, a.conversion_purchase_count,
+    assert.deepEqual([a.product, a.quantity_ordered_count, a.sales_amount], ["Lotus Bracelet", 5, 12000]);
+    if (a.channel !== names["81"]) assert.deepEqual([a.click_count, a.spend_amount, a.conversion_purchase_count,
       a.sales_after_spend_amount, a.purchase_count, a.add_to_cart_count, a.checkout_count], [15, 3000, 3, 9000, 3, 8, 6]);
   }
   for (const {attributes: a} of draft.channel) {

@@ -140,10 +140,17 @@ function validateRow(owner, table, row) {
   } else if (row.extension_schema_version !== DATASET_EXTENSION_VERSION || keys.length) fail("EXTENSION_UNREGISTERED");
   const reportingProof = Object.hasOwn(row.provenance ?? {}, "reporting_currency"), fxProof = Object.hasOwn(row.provenance ?? {}, "fx_policy");
   if (reportingProof !== fxProof) fail("FX_PROOF_REQUIRED");
+  const googleTitle = Object.hasOwn(row.provenance ?? {}, "google_product_title");
+  if (googleTitle) {
+    const title = row.provenance.google_product_title;
+    if (row.platform !== "google_ads" || !(row.product_mapping_id || row.sold_product_mapping_id)
+      || typeof title !== "string" || !title.trim() || Buffer.byteLength(title,"utf8") > 128
+      || /[\u0000-\u001f]/u.test(title)) fail("GOOGLE_PRODUCT_TITLE_INVALID");
+  }
   const catalogProof = Object.hasOwn(row.provenance ?? {}, "catalog_evidence");
   const pmaxProofs = ["pmax_spend_asset_group", "pmax_click_asset_group", "pmax_purchase_asset_group"].filter(field => Object.hasOwn(row.provenance ?? {}, field));
   const pmaxIntentProof = Object.hasOwn(row.provenance ?? {}, "pmax_intent_asset_group");
-  exact(row.provenance, ["projection_version", "sources", ...(Object.hasOwn(row.provenance ?? {}, "source_context") ? ["source_context"] : []),
+  exact(row.provenance, [...(googleTitle ? ["google_product_title"] : []), "projection_version", "sources", ...(Object.hasOwn(row.provenance ?? {}, "source_context") ? ["source_context"] : []),
     ...(reportingProof ? ["reporting_currency", "fx_policy"] : []), ...(catalogProof ? ["catalog_evidence"] : []), ...(pmaxIntentProof ? ["pmax_intent_asset_group"] : []), ...pmaxProofs]);
   if (reportingProof) {
     const c = row.provenance.reporting_currency, p = row.provenance.fx_policy;

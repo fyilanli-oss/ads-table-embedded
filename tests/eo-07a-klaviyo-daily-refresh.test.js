@@ -13,7 +13,7 @@ import {KLAVIYO_CLICK_HISTORY_SQL,KLAVIYO_CHANNEL_INTENT_READY_SQL} from "../app
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 
-function fixture({productIntentReady = false, channelIntentReady = false, mobileReady = false, maxRequests, maxRows, businessDate, rawKey, contributionProof = false, proofCurrency = "TRY", organicOrder = false, emailVariations = false, smsVariations = false} = {}) {
+function fixture({productIntentReady = false, channelIntentReady = false, mobileReady = false, maxRequests, maxRows, businessDate, rawKey, contributionProof = false, proofCurrency = "TRY", organicOrder = false, emailVariations = false, smsVariations = false, multiProduct = false} = {}) {
   const x = klaviyoRawDatasetsFixture({linkClicksReady: true, productIntentReady, intentReady: channelIntentReady});
   if (maxRequests !== undefined) x.plan.limits.maxRequests = maxRequests;
   if (maxRows !== undefined) x.plan.limits.maxRows = maxRows;
@@ -35,7 +35,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
   ];
   const mobileMessages = mobileReady ? campaigns.flatMap(({kind, name, product}) =>
     ["sms", "whatsapp"].map(medium => ({kind, name: name+" "+medium, product, medium,
-      message: kind+"-"+medium, event: kind+"-"+medium, spend: medium==="sms"?12:9, sales:20, quantity:1}))) : [];
+      message: kind+"-"+medium, event: kind+"-"+medium, spend: medium==="sms"?12:9, sales:20, quantity:multiProduct ? 2 : 1}))) : [];
   const urlFor = product => "https://test.myshopify.com/products/product-" + product;
   let clickRequests = 0;
   let written = [], receipt, closed = false;
@@ -74,7 +74,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
           [kind + "_message_id"]: kind + "-msg", [kind + "_message_name"]: name, send_channel: "email",
           ...(variation ? {variation, variation_name: "Version " + variation} : {})},
         statistics: {delivered: String(emailVariations ? spend / 2 : spend),
-          clicks: variation === "B" ? "0" : "1", conversions: variation === "B" ? "0" : "1",
+          clicks: variation === "B" ? "0" : multiProduct ? "2" : "1", conversions: variation === "B" ? "0" : "1",
           conversion_value: variation === "B" ? "0" : String(sales)},
       }));
       const mobileRows = mobileMessages.filter(message => message.kind === kind).flatMap(message => {
@@ -106,11 +106,13 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
       clickRequests++;
       const second = u.searchParams.has("page[cursor]");
       const {kind, product} = campaigns[second ? 1 : 0];
-      const click = (id, sendDate, type = kind) => ({type: "event", id, attributes: {
-        datetime: day + "T12:00:00Z", event_properties: {$message: type + "-msg", URL: urlFor(product),
+      const click = (id, sendDate, type = kind, destination = product) => ({type: "event", id, attributes: {
+        datetime: day + "T12:00:00Z", event_properties: {$message: type + "-msg", URL: urlFor(destination),
           "$_cohort$message_send_cohort": (Date.parse(sendDate + "T09:00:00Z") / 1000) + ":" + type + "-msg"},
       }, relationships: {metric: {data: {type: "metric", id: "clicked"}}}});
-      return Response.json({data: second ? [click("flow", day), click("prior", previous)] : [click("campaign", day)],
+      const today = [click(kind, day)];
+      if (multiProduct) today.push(click(kind+"-second", day, kind, product==="101"?"102":"101"));
+      return Response.json({data: second ? [...today, click("prior", previous)] : today,
         links: {next: second ? null : "https://a.klaviyo.com/api/events?page%5Bcursor%5D=flow-page"}});
     }
     const intent = intentMetrics.find(([id]) => u.searchParams.get("filter")?.includes("'" + id + "'"));
@@ -133,7 +135,8 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
       })),links:{next:null}});
     }
     const salesRows = [...campaigns,...mobileMessages].flatMap(item=>contributionProof ? Array.from({length:item.quantity},(_,index)=>({
-      ...item, event:(item.event??item.kind)+"-unit-"+index, orderId:(item.event??item.kind)+"-order",
+      ...item, product:multiProduct ? (index === item.quantity-1 ? "102" : "101") : item.product,
+      event:(item.event??item.kind)+"-unit-"+index, orderId:(item.event??item.kind)+"-order",
       message:item.message??item.kind+"-msg", quantity:1, sales:item.sales/item.quantity,
     })) : [item]);
     return Response.json({
@@ -143,7 +146,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
         ...salesRows.map(({kind, product, quantity, sales,event=kind,orderId}) => ({type: "event", id: event + "-sale",
         attributes: {datetime: day + "T13:00:00Z", event_properties: {
           ProductID: product, Quantity: String(quantity), $value: String(sales), OrderId: orderId ?? event + "-order",
-          ...(contributionProof && kind === "flow" ? {"Variant ID":"202"} : {}),
+          ...(contributionProof && kind === "flow" ? {"Variant ID":multiProduct && product==="101" ? "201" : "202"} : {}),
         }}, relationships: {metric: {data: {type: "metric", id: "metric3"}},
           attributions: {data: [{type: "attribution", id: event + "-attribution"}]}}}))],
       included: salesRows.map(({kind,event=kind,message=kind+"-msg"}) => ({type: "attribution", id: event + "-attribution", relationships: {
@@ -274,7 +277,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
         if (variables.productId) {
           const product=campaigns.find(item=>variables.productId===`gid://shopify/Product/${item.product}`);
           const parent=product?{id:variables.productId,legacyResourceId:product.product,title:product.product==="101"?"Lotus Bracelet":"Silver Earring"}:null;
-          const variant=variables.variantId?{productVariant:{id:variables.variantId,legacyResourceId:"202",product:parent}}:{};
+          const variant=variables.variantId?{productVariant:{id:variables.variantId,legacyResourceId:multiProduct && product?.product==="101" ? "201" : "202",product:parent}}:{};
           return Response.json({data:{shop:{id,myshopifyDomain},product:parent,...variant}});
         }
         return Response.json({data:{shop:{id,myshopifyDomain},products:{
@@ -705,4 +708,55 @@ test("Klaviyo Campaign and Flow split SMS spend once across products when both v
         sum(grain==="product"?"conversion_purchase_count":"purchase_count"),sum("sales_amount")],[14,14200,9,6,20500]);
     }
   }
+});
+
+test("Klaviyo multi-product Campaign and Flow orders count once per product and once per message", async () => {
+  const f = fixture({maxRequests:20, maxRows:200, productIntentReady:true, channelIntentReady:true,
+    mobileReady:true, contributionProof:true, proofCurrency:"USD", multiProduct:true});
+  const result = await createKlaviyoDailyRefreshExecution(f.options).run();
+  if (f.deliveryError) throw f.deliveryError;
+  assert.equal(result.status, "completed", JSON.stringify(result));
+  assert.equal(result.delivery, "delivered");
+  assert.deepEqual(f.steps, ["write","readback","closed","load"]);
+  const projection = projectOtherConversionFacts("klaviyo", f.publishedFacts());
+  const summary = summarizeConversions(projection.product, projection.channel);
+  const sent = grain => f.sent.filter(event => event.event_handle === "adstable-1."+grain+"_conversions_usd")
+    .map(event => event.attributes);
+  const products = sent("product"), channels = sent("channel");
+  const sum = (rows, key) => rows.reduce((total,row) => total + (row[key] ?? 0), 0);
+  assert.equal(summary.channel.length, 6);
+  for (const [name, clicks, spend, units, sales, cpc, roas] of [
+    ["Launch",2,60,3,75,"30","1.25"], ["Welcome",2,40,2,50,"20","1.25"],
+    ["Launch sms",3,12,2,20,"4","1.666667"], ["Welcome sms",3,12,2,20,"4","1.666667"],
+    ["Launch whatsapp",3,9,2,20,"3","2.222222"], ["Welcome whatsapp",3,9,2,20,"3","2.222222"],
+  ]) {
+    const byName = row => row.channel === name;
+    const items = products.filter(byName), children = channels.filter(byName);
+    const expected = name === "Launch" ? [[1,30,"30",50,20,"1.666667"],[1,30,"30",25,-5,"0.833333"]]
+      : name === "Welcome" ? [[1,20,"20",25,5,"1.25"],[1,20,"20",25,5,"1.25"]]
+      : name.endsWith("sms") ? [[2,8,"4",10,2,"1.25"],[1,4,"4",10,6,"2.5"]]
+      : [[2,6,"3",10,4,"1.666667"],[1,3,"3",10,7,"3.333333"]];
+    if (name.startsWith("Welcome ")) expected.reverse();
+    const source = summary.product.filter(r => r.conversionChannelName === name && r.productId != null)
+      .sort((a,b) => a.productId.localeCompare(b.productId));
+    assert.deepEqual(source.map(r => [r.productId,r.cpc,r.roas]),
+      expected.map((r,i) => [String(101+i),r[2],r[5]]), name);
+    const group = summary.channel.find(row => row.conversionChannelName === name);
+    assert.deepEqual([group.cpc, group.roas, group.purchase], [cpc,roas,"1"], name);
+    const sold = rows => rows.filter(row => row.quantity_ordered_count != null);
+    for (const rows of [items, children]) {
+      assert.deepEqual(sold(rows).sort((a,b) => a.product.localeCompare(b.product))
+        .map(row => [row.click_count,row.spend_amount,row.sales_amount,row.sales_after_spend_amount]),
+        expected.map(([click,cost,,amount,net]) => [click,cost*100,amount*100,net*100]), name);
+      assert.deepEqual(sold(rows).map(row => [row.product,row.quantity_ordered_count]).sort(),
+        [["Lotus Bracelet",units-1],["Silver Earring",1]], name);
+      assert.deepEqual(["click_count","spend_amount","quantity_ordered_count","sales_amount","sales_after_spend_amount"]
+        .map(key => sum(rows,key)), [clicks,spend*100,units,sales*100,(sales-spend)*100], name);
+    }
+    assert.deepEqual(sold(items).map(row => row.conversion_purchase_count), [1,1], name);
+    assert.equal(sum(items,"conversion_purchase_count"),2,name);
+    assert.equal(sum(children,"purchase_count"),1,name);
+  }
+  assert.equal(sum(products,"conversion_purchase_count"),12);
+  assert.equal(sum(channels,"purchase_count"),6);
 });

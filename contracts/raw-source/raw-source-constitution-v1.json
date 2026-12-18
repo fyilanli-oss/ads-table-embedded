@@ -1190,8 +1190,8 @@
       "tests/eo-07a-dataset-write-queue.test.js": "9b2254b7c8376edd239703917d215f89b306223ff1fb2c9d39735b5e987ee3d4",
       "tests/eo-07a-google-daily-refresh.test.js": "c3c10a1d5f09b958e1c149dbb1a96a69addf6ed343b940d8e0251d12e75102a0",
       "tests/eo-07a-klaviyo-click-send-day.test.js": "f688043d279d13dc524f50e6ca350e40a14cb67836f7e9f84faff8f6debde576",
-      "tests/eo-07a-klaviyo-daily-refresh.test.js": "d8b336c846682646bd909f87b8d7b25be3d8e0ee1ed867bfed1ba7855a796ab5",
-      "tests/eo-07a-klaviyo-product-purchases.test.js": "454c001e82d28d66ebfec6df4892a10df9697d4eea6c7b5da70fca17d8aa8568",
+      "tests/eo-07a-klaviyo-daily-refresh.test.js": "a717c3b9731007012a57270993dfc4ba60ea5690d33e9522e535dbf8e3d118f2",
+      "tests/eo-07a-klaviyo-product-purchases.test.js": "ff77024a93b98ce00ca8f6e0da9ce0e5c10c8d788db9c7ecc1719d5eb3b328dc",
       "tests/eo-07a-klaviyo-send-day-conversions.test.js": "8cd96a45bf421d368de664e2ec6394734f30ea30b6046a9d942bbd8ca7fbd059",
       "tests/eo-07a-meta-product-intent.test.js": "1dadeec3b36b7c6a0d08578e685a61ada02ec5e3c3bbeff6436819a70820d286",
       "tests/eo-07a-shopify-intent-draft.test.js": "db74484fb1dea8da63f218809f409d43726cd160e5740546366b2343a223d95d",
@@ -6697,7 +6697,8 @@
         "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql",
         "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql",
         "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql",
-        "tests/eo-07a-klaviyo-daily-refresh.test.js"
+        "tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "tests/eo-07a-klaviyo-product-purchases.test.js"
       ],
       "tests": [
         "tests/dataset-reconciliation.test.js",
@@ -6774,6 +6775,16 @@
           "scope": "Conversions 2.3 Klaviyo: carry verified Shopify catalog title on complete link click bindings. Include names in local Product and Channel drafts. Scope includes local SQL, guards and normal tests. No new scopes, real API calls, shared DB, deployment or merge.",
           "verification": [
             "tests/eo-07a-klaviyo-daily-refresh.test.js: Campaign/Flow email, SMS and WhatsApp, both levels."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-18 Firat: Tamam Codex onayliyorum. Faz 3.3 ile devam edelim."
+          },
+          "scope": "Klaviyo 3.3 local normal multi-product Campaign and Flow Purchase tests, fixture alignment to existing Shopify verification, protection records only. No live calls, deployment, SQL change or merge.",
+          "verification": [
+            "tests/eo-07a-klaviyo-daily-refresh.test.js and tests/eo-07a-klaviyo-product-purchases.test.js: eight normal tests passed, including six multi-product orders and repeated lines."
           ]
         }
       ]

@@ -8,11 +8,26 @@ import {projectOtherConversionFacts} from "../app/lib/reporting/meta-klaviyo-con
 import {projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
 import {datasetSourceBindingFixture} from "./fixtures/dataset-source-binding-fixture.js";
 
-const event = (id, kind, productId, orderId, quantity) => ({id, kind, productId, orderId, quantity});
+import {bindKlaviyoSaleShopifyProducts} from "../app/lib/database/klaviyo-click-product-binding.server.js";
+
+const products = new Map([["101", "silver"], ["102", "gold"]]);
+const event = (id, kind, title, orderId, quantity) => ({
+  id, kind, productId: [...products].find(([, name]) => title === name)[0], orderId, quantity,
+});
 
 async function draftFor(events) {
   const bundle = await readStoredDatasetSources(await datasetSourceBindingFixture("klaviyo", {klaviyoEvents: events}));
   const {rows} = projectStoredKlaviyoDataset(bundle);
+  await bindKlaviyoSaleShopifyProducts(bundle, rows, {
+    owner: bundle.owner, grantedScopes: ["read_products"],
+    admin: {async graphql(_query, {variables}) {
+      const {shopId: id, shopDomain: myshopifyDomain} = bundle.owner;
+      const legacyResourceId = variables.productId.split("/").at(-1);
+      assert.ok(products.has(legacyResourceId));
+      return Response.json({data: {shop: {id, myshopifyDomain},
+        product: {id: variables.productId, legacyResourceId, title: products.get(legacyResourceId)}}});
+    }},
+  }, () => {});
   const sales = rows.filter(fact => fact.table === "cpd_product_sales_facts").map(({row}) => row);
   const facts = sales.map(row => ({...row, platform: "klaviyo", table_name: "cpd_product_sales_facts",
     campaign_type: row.root_entity_type, quantity_ordered: row.sales_quantity, sales_value: row.sales_value,

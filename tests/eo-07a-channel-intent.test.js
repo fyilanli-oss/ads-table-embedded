@@ -128,7 +128,8 @@ test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopif
   const catalogProducts = unprovenDraft.product.filter(event => event.attributes.platform !== "Klaviyo");
   assert.ok(catalogProducts.length > 0 && catalogProducts.every(event => event.attributes.purchase_count === undefined));
   const klaviyoProductEvent = unprovenDraft.product.find(event => event.attributes.platform === "Klaviyo");
-  assert.equal(klaviyoProductEvent.attributes.conversion_purchase_count, 1);
+  assert.equal(Object.hasOwn(klaviyoProductEvent.attributes, "conversion_purchase_count"), false);
+  assert.equal(klaviyoProductEvent.attributes.purchase_count, 1);
 });
 
 test("rolls up native Channel event counts before calculating rates", () => {

@@ -89,12 +89,12 @@ export async function seedShopifyMappingTimingFixture(client,{owner,cipher,windo
     }
   };
   const mappingId=receipt.manifest.ids["mapping:m"];
-  async function seedGoogleDailyReportLinks({batches,deadlineAt,includeAdvertised=false}) {
+  async function seedGoogleDailyReportLinks({batches,deadlineAt,includeAdvertised=false,day=window.from,dailyOffer=offer}) {
     assert.equal(google,true);
     const source=await readStoredDatasetSources({database:client,cipher,owner,batches,
       limits:{maxRows:2000,maxPages:100,maxBytes:16777216,deadlineAt}});
     const pages=source.datasets.find(dataset=>dataset.dataset==="product_performance").pages;
-    const roles=offer?[...offer.roles]:[["performance","pmax_product_daily"],["sold","pmax_cart_data_product_sales_daily"]];
+    const roles=dailyOffer?[...dailyOffer.roles]:[["performance","pmax_product_daily"],["sold","pmax_cart_data_product_sales_daily"]];
     if(!offer&&includeAdvertised)roles.push(["advertised","pmax_cart_data_product_sales_daily"]);
     // One reviewed link per day, role and mapping. Shopping and Search
     // use the same verified offer, merchant, language and feed as PMax.
@@ -109,7 +109,7 @@ export async function seedShopifyMappingTimingFixture(client,{owner,cipher,windo
         }});
       assert.equal(receipt.mappingId,mappingId);
     }
-    assert.equal((await client.query("select count(*)::int as total from identity.google_report_product_links where mapping_id=$1 and decision_id is not null and source_page_id is not null",[mappingId])).rows[0].total,roles.length);
+    assert.equal((await client.query("select count(*)::int as total from identity.google_report_product_links where mapping_id=$1 and business_date=$2 and decision_id is not null and source_page_id is not null",[mappingId,day])).rows[0].total,roles.length);
   }
   return {bindSyntheticMappings,seedGoogleDailyReportLinks,mappingId,
     productId:verified.candidate.product_id,nativeId:identity.nativeId,summary:()=>({reads,lookupMs})};

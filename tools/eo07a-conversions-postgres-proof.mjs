@@ -10,11 +10,23 @@ export function conversionsProof(client,{owner,cipher,now,day,scenario}) {
   assert.equal(client.connectionParameters.host,"127.0.0.1");
   assert.equal(Number(client.connectionParameters.port),54322);
   const sent=[];
+  const matrix=Boolean(scenario?.date);
+  let facts, pending, batchIds;
+  // Observe the actual response used by the sender. Forward every SQL call
+  // unchanged on the same connection, including snapshot and receipt writes.
+  const database={async query(sql,args){
+    const result=await client.query(sql,args);
+    if(sql.includes("analytics.read_closed_shopify_conversions(")){
+      assert.equal(result.rows.length,1);
+      facts=result.rows[0].facts;
+    }
+    return result;
+  }};
   const cost=scenario==="cost",pages=scenario==="pages";
   const google=owner.provider==="google_ads";
   assert.ok(google || owner.provider==="klaviyo");
   const create=google?createGoogleConversionsReportDelivery:createKlaviyoConversionsReportDelivery;
-  const deliver=create({database:client,cipher,now,resolveShopTimeZone:async()=>"UTC",
+  const deliver=create({database,cipher,now,resolveShopTimeZone:async()=>"UTC",
     async fetchFn(url,init){
       assert.equal(url,"https://api.shopify.com/app/2026-10/events");
       assert.equal(init.method,"POST");
@@ -24,10 +36,10 @@ export function conversionsProof(client,{owner,cipher,now,day,scenario}) {
       return Response.json({success:true},{status:202});
     }});
   let failure,closed;
-  return {
-    async deliverAfterDatasetClose(input) {
+  async function send(input) {
       try {
         const {receipt}=input;
+        batchIds=receipt.batchIds;
         assert.equal(receipt.jobCompleted,true);
         assert.equal(receipt.businessDate,day);
         const {rows}=await client.query(`select b.id::text,run.job_id from evidence.source_batches b
@@ -45,19 +57,40 @@ export function conversionsProof(client,{owner,cipher,now,day,scenario}) {
         await client.query("set local role adstable_owner");
         return ok;
       } catch(error) { failure=error; throw error; }
-    },
-    async verify(run) {
+  }
+  const deferred=matrix&&!google&&day==="2026-12-14";
+  async function verify(run) {
       if(failure) throw failure;
       assert.equal(run.work?.status,"completed");
-      assert.equal(run.work.delivery,"delivered");
+      if(!deferred)assert.equal(run.work.delivery,"delivered");
       assert.deepEqual(closed,new Set([run.work.claim.id]));
       const {rows}=await client.query(`select idempotency_key,state,response_status from operations.shopify_report_deliveries
-        where workspace_id=$1`,[owner.workspaceId]);
+        where workspace_id=$1 and business_date=$2 and source_batch_id=any($3::bigint[])`,[owner.workspaceId,day,batchIds]);
       assert.equal(rows.length,sent.length);
       assert.ok(rows.every(r=>r.state==="received"&&r.response_status===202));
       assert.deepEqual(rows.map(r=>r.idempotency_key).sort(),sent.map(r=>r.idempotency_key).sort());
-      const {rows:[{n}]}=await client.query("select count(*)::int n from operations.shopify_report_snapshots where workspace_id=$1",[owner.workspaceId]);
+      const {rows:[{n}]}=await client.query("select count(*)::int n from operations.shopify_report_snapshots where workspace_id=$1 and business_date=$2 and source_batch_id=any($3::bigint[])",[owner.workspaceId,day,batchIds]);
       assert.equal(n,2);
+      if(matrix){
+        assert.ok(Array.isArray(facts));
+        const events=Object.fromEntries(Object.entries(conversionsEventHandles).map(([level,handle])=>
+          [level,sent.filter(event=>event.event_handle===handle).map(event=>event.attributes)]));
+        assert.equal(events.product.length+events.channel.length,sent.length);
+        const record={day,provider:owner.provider,workspace:owner.workspaceId,facts,events,
+          job:run.work.claim.id,received:rows.length};
+        if(!google&&day==="2026-12-13"){
+          const stored=await client.query(`select sales_value::text as amount from analytics.cpd_product_sales_facts
+            where workspace_id=$1 and provider_connection_id=$2 and business_date=$3
+              and sales_role_evidence->>'reason'='attribution_not_observed'`,[owner.workspaceId,owner.connectionId,day]);
+          record.organic=stored.rows.map(r=>Number(r.amount));
+          const variants=await client.query(`select distinct reporting_scope->'native_breakdowns'->>'variation_id' as variant
+            from analytics.pd_facts where workspace_id=$1 and provider_connection_id=$2 and business_date=$3
+              and reporting_scope->'native_breakdowns'->>'variation_id' is not null`,[owner.workspaceId,owner.connectionId,day]);
+          record.variants=variants.rows.map(r=>r.variant).sort();
+        }
+        record.pages=scenario.pages;
+        return record;
+      }
       for(const [level,handle] of Object.entries(conversionsEventHandles)){
         const items=sent.filter(e=>e.event_handle===handle).map(e=>e.attributes);
         verifyItems(items,level,owner.provider,scenario);
@@ -69,6 +102,21 @@ export function conversionsProof(client,{owner,cipher,now,day,scenario}) {
         assert.deepEqual(totals,expected,owner.provider+" "+level);
       }
       return {provider:owner.provider,day,scenario,closed:true,received:rows.length,http:"synthetic",rollbackOnly:true};
+  }
+  return {
+    deliverAfterDatasetClose: deferred ? async input=>{pending=input;return false;} : send,
+    async verify(run){
+      if(!deferred)return verify(run);
+      assert.equal(run.work.status,"completed");
+      assert.equal(run.work.delivery,"unconfirmed");
+      assert.ok(pending?.receipt.jobCompleted);
+      // First publication of Dec 14 waits for the Dec 17 sale. This is
+      // not a correction of a previously published Shopify event.
+      scenario.series.publish14=async()=>{
+        assert.equal(await send(pending),true);
+        return verify(run);
+      };
+      return null;
     }
   };
 }

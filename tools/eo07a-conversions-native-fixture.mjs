@@ -57,13 +57,15 @@ const urlFor = (owner, link) => "https://"+owner.shopDomain+link.link;
 const metrics = {email:"Clicked Email",sms:"Clicked Text Message",whatsapp:"Clicked WhatsApp"};
 
 export function klaviyoIdentity(owner,date="2026-12-12") {
-  const {links}=daily(date);
+
   const shop = {id:owner.shopId,myshopifyDomain:owner.shopDomain};
-  const nodes = [...new Set(links.map(l=>l.ref))].map(ref=>{
-    const {productId,title}=product(ref);
-    return {id:"gid://shopify/Product/"+productId,legacyResourceId:productId,title,
-      onlineStoreUrl:urlFor(owner,links.find(l=>l.ref===ref))};
-  });
+  const catalog=new Map();
+  for(const l of input.links.filter(l=>l.ref)){
+    const {productId,title}=product(l.ref);
+    if(!catalog.has(productId))catalog.set(productId,{id:"gid://shopify/Product/"+productId,
+      legacyResourceId:productId,title,onlineStoreUrl:urlFor(owner,l).split("?")[0]});
+  }
+  const nodes=[...catalog.values()];
   return {owner,grantedScopes:["read_products"],maxPages:1,admin:{async graphql(query,{variables}){
     if (!variables.productId) return Response.json({data:{shop,products:{nodes,pageInfo:{hasNextPage:false,endCursor:null}}}});
     const parent=nodes.find(p=>p.id===variables.productId);
@@ -85,43 +87,58 @@ export function klaviyoResponse(endpoint,owner,day,date="2026-12-12") {
     return reply(Object.entries(native?metrics:{m0:"Placed Order",m1:"Added to Cart",m2:"Checkout Started",m3:"Ordered Product"})
       .map(([id,name])=>({type:"metric",id,attributes:{name,integration:{name:native?"Klaviyo":"Shopify"}}})));
   }
+  if(url.pathname==="/api/events/opened13")return Response.json({
+    data:{type:"event",id:"opened13",attributes:{datetime:day+"T10:00:00Z",event_properties:{
+      $message:"mail13","$_cohort$message_send_cohort":Date.parse(day+"T09:00:00Z")/1000+":mail13"}},
+      relationships:{metric:{data:{type:"metric",id:"open"}}}},
+    included:[{type:"metric",id:"open",attributes:{name:"Opened Email",integration:{name:"Klaviyo"}}}]});
+  if(url.pathname==="/api/campaigns/campaign13/relationships/campaign-messages")
+    return reply([{type:"campaign-message",id:"mail13"}]);
   if(url.pathname.includes("values-reports")){
     const kind=url.pathname.includes("campaign")?"campaign":"flow";
-    const results=messages.filter(m=>m.kind.toLowerCase()===kind).map(m=>{
-      const sales=orders.filter(o=>o.messageId===m.messageId);
-      const clicks=links.filter(l=>l.messageId===m.messageId).reduce((a,l)=>a+l.clicks,0);
-      return {groupings:{[kind+"_id"]:m.campaignId,[kind+"_name"]:m.campaign,[kind+"_message_id"]:m.messageId,
-        [kind+"_message_name"]:m.channel,send_channel:m.medium},statistics:{
-        ...(m.emailDelivered==null?{text_message_spend:String(m.mobileUSD)}:{delivered:String(m.emailDelivered)}),
-        clicks:String(clicks),conversions:String(sales.length),
-        conversion_value:String(sales.flatMap(o=>o.items).reduce((s,i)=>s+i.units*i.unitUSD,0))}};
+    const results=messages.filter(m=>m.kind.toLowerCase()===kind).flatMap(m=>{
+      const match=x=>x.messageId===m.messageId&&x.sendDate===date;
+      const clicks=input.links.filter(match).reduce((a,l)=>a+l.clicks,0);
+      // The sample has message totals. Supply two whole-number native click
+      // counts for each A/B report without changing any message total.
+      return (m.variations.length?m.variations:[null]).map((v,index)=>{
+        const sales=input.orders.filter(o=>match(o)&&(!v||o.variation===v.id));
+        return {groupings:{[kind+"_id"]:m.campaignId,[kind+"_name"]:m.campaign,[kind+"_message_id"]:m.messageId,
+          [kind+"_message_name"]:m.channel,send_channel:m.medium,...(v?{variation:v.id,variation_name:v.id}:{})},statistics:{
+          ...(m.emailDelivered==null?{text_message_spend:String(v?.mobileUSD??m.mobileUSD)}:{delivered:String(v?.delivered??m.emailDelivered)}),
+          clicks:String(v?(index?Math.floor(clicks/2):Math.ceil(clicks/2)):clicks),conversions:String(sales.length),
+          conversion_value:String(sales.flatMap(o=>o.items).reduce((s,i)=>s+i.units*i.unitUSD,0))}};
+      });
     });
     return reply({type:kind+"-values-report",attributes:{results}});
   }
   assert.equal(url.pathname,"/api/events");
   const medium=Object.keys(metrics).find(k=>filter.includes("'"+k+"'"));
   if(medium){
-    const groups=links.filter(l=>messages.find(m=>m.messageId===l.messageId).medium===medium);
-    const paged=date===input.pagination.clickDate, second=url.searchParams.has("page[cursor]");
+    const groups=links.filter(l=>input.messages.find(m=>m.sendDate===l.sendDate&&m.messageId===l.messageId).medium===medium);
+    const paged=date===input.pagination.clickDate&&medium===input.pagination.medium, second=url.searchParams.has("page[cursor]");
     const split=input.pagination.apiGroupCounts[0];
     const events=(paged?(second?groups.slice(split):groups.slice(0,split)):groups)
-      .flatMap((l,n)=>Array.from({length:l.clicks},(_,i)=>({type:"event",id:medium+"-"+Number(second)+"-"+n+"-"+i,
+      .flatMap((l,n)=>Array.from({length:l.clicks},(_,i)=>({type:"event",id:medium+"-"+date+"-"+Number(second)+"-"+n+"-"+i,
         attributes:{datetime:day+"T12:00:00Z",event_properties:{$message:l.messageId,URL:urlFor(owner,l),
-          "$_cohort$message_send_cohort":Date.parse(day+"T09:00:00Z")/1000+":"+l.messageId}},
+          "$_cohort$message_send_cohort":Date.parse(l.sendDate+"T09:00:00Z")/1000+":"+l.messageId}},
         relationships:{metric:{data:{type:"metric",id:medium}}}})));
     if(paged&&!second)return Response.json({data:events,links:{next:"https://a.klaviyo.com/api/events?page%5Bcursor%5D=second"}});
     return reply(events);
   }
+  if(filter.includes("'m1'")||filter.includes("'m2'"))return reply([],[]);
   assert.ok(filter.includes("'m3'"));
   const included=[];
   return reply(orders.flatMap(o=>o.items.map((i,n)=>{
-    const kind=messages.find(m=>m.messageId===o.messageId).kind.toLowerCase();
+    const kind=input.messages.find(m=>m.messageId===o.messageId&&m.sendDate===o.sendDate)?.kind.toLowerCase();
     const id=o.id+"-"+n,attr={type:"attribution",id:"attr-"+id};
-    included.push({...attr,relationships:{[kind]:{data:{type:kind,id:o.campaignId}},
-      [kind+"-message"]:{data:{type:kind+"-message",id:o.messageId}},event:{data:{type:"event",id}}}});
+    if(kind)included.push({...attr,relationships:{[kind]:{data:{type:kind,id:o.campaignId}},
+      ...(o.attribution==="open"?{"attributed-event":{data:{type:"event",id:"opened13"}}}:
+        {[kind+"-message"]:{data:{type:kind+"-message",id:o.messageId}},
+        ...(date==="2026-12-17"?{"attributed-event":{data:{type:"event",id:"email-2026-12-15-0-0-0"}}}:{})}),event:{data:{type:"event",id}}}});
     return {type:"event",id,attributes:{datetime:day+"T13:00:00Z",event_properties:{
       ProductID:product(i.ref).productId,"Variant ID":product(i.ref).variantId,OrderId:o.id,Quantity:String(i.units),$value:String(i.units*i.unitUSD)}},
-      relationships:{metric:{data:{type:"metric",id:"m3"}},attributions:{data:[attr]}}};
+      relationships:{metric:{data:{type:"metric",id:"m3"}},attributions:{data:kind?[attr]:[]}}};
   })),included);
 }
 
@@ -135,7 +152,7 @@ export async function seedEmailPlan(client,owner,day){
 
 // 13 December: replay both channels where a traffic-only offer contributes
 // to the Channel net. No purchase count is inferred from sold units.
-export function googleCostResponses(accountId,date){
+export function googleCostResponses(accountId,date,sampleDay="2026-12-13",full=false){
   const responses={}, mappings=new Map(),customer={id:accountId};
   const add=(family,row)=>(responses[family]??=[]).push(row);
   const item=(ref,role,family)=>{
@@ -146,29 +163,52 @@ export function googleCostResponses(accountId,date){
     return "shopify_US_"+p.productId+"_"+p.variantId;
   };
   const sum=(rows,key)=>String(rows.reduce((n,r)=>n+r[key],0));
-  for(const c of input.googleChannels.filter(c=>c.date==="2026-12-13"&&["1","2"].includes(c.campaignId))){
+  const campaigns=new Set();
+  for(const c of input.googleChannels.filter(c=>c.date===sampleDay&&(full||["1","2"].includes(c.campaignId)))){
+    const first=!campaigns.has(c.campaignId);
+    campaigns.add(c.campaignId);
     const pmax=c.type==="PERFORMANCE_MAX",prefix=pmax?"pmax":"shopping";
     const channel={id:c.channelId,name:c.channel};
     const campaign={id:c.campaignId,name:c.campaign,advertisingChannelType:c.type,
       shoppingSetting:{merchantId:"99",feedLabel:"US"},feedTypes:["MERCHANT_CENTER_FEED"]};
     const base={customer,campaign,...(pmax?{}:{adGroup:channel})};
     const segments={date,productMerchantId:"99",productFeedLabel:"US",productLanguage:"languageConstants/1000"};
-    const traffic=input.googleTraffic.filter(t=>t.date===c.date&&t.campaignId===c.campaignId);
-    const cart=input.googleCart.filter(r=>r.date===c.date&&r.campaignId===c.campaignId);
-    add("campaign_context",{customer,campaign});
+    const traffic=input.googleTraffic.filter(t=>t.date===c.date&&t.campaignId===c.campaignId&&t.channelId===c.channelId);
+    const cart=input.googleCart.filter(r=>r.date===c.date&&r.campaignId===c.campaignId&&(pmax||r.channelId===c.channelId));
+    if(!c.feed){delete campaign.shoppingSetting;campaign.feedTypes=[];}
+    if(first)add("campaign_context",{customer,campaign});
+    if(c.type==="SEARCH"){
+      const segments={date},source={...base,adGroupAd:{ad:{id:"9"+c.channelId,name:c.channel}}};
+      add("search_ad_channel_daily",{...source,segments,metrics:{impressions:"200",clicks:String(c.click),costMicros:String(c.costMicros)}});
+      add(GOOGLE_CATALOG_USAGE_FAMILY,{customer,campaign,segments:{date,adUsingProductData:c.feed},metrics:{impressions:"200"}});
+      const cart=input.googleCart.filter(r=>r.date===c.date&&r.campaignId===c.campaignId);
+      if(c.salesUSD>0)add("search_ad_conversion_action_daily",{...source,segments:{date,
+        conversionAction:"customers/"+accountId+"/conversionActions/1",conversionActionCategory:"PURCHASE"},
+        metrics:{conversions:"1",conversionsValue:String(c.salesUSD)}});
+      for(const r of cart){
+        const family="search_cart_data_product_sales_daily";
+        add(family,{...base,segments:{date,productMerchantId:"99",productFeedLabel:"US",productLanguage:"languageConstants/1000",
+          productSoldItemId:item(r.sold,"sold",family)},metrics:{unitsSold:String(r.units),revenueMicros:String(r.revenueMicros)}});
+      }
+      continue;
+    }
     add(pmax?"pmax_asset_group_channel_daily":"ad_group_channel_daily",{...base,...(pmax?{assetGroup:channel}:{}),
       segments:{date},metrics:{clicks:sum(traffic,"click"),costMicros:sum(traffic,"costMicros")}});
     for(const [index,t] of traffic.entries()){
       const family=prefix+"_product_daily",productItemId=item(t.offer,"performance",family);
       const metrics={clicks:String(t.click),costMicros:String(t.costMicros)};
-      add(family,{...base,segments:{...segments,productItemId},metrics});
+      // PMax reports offer traffic at campaign grain. Listing groups remain separate.
+      const offerTraffic=pmax?input.googleTraffic.filter(x=>x.date===c.date&&x.campaignId===c.campaignId&&x.offer===t.offer):[t];
+      if(t===offerTraffic[0])add(family,{...base,segments:{...segments,productItemId},metrics:{
+        clicks:sum(offerTraffic,"click"),costMicros:sum(offerTraffic,"costMicros")}});
       if(pmax){
-        const lead=cart.filter(r=>r.advertised===t.offer&&r.sold===t.offer);
+        const lead=offerTraffic.length>1?[]:cart.filter(r=>r.advertised===t.offer&&r.sold===t.offer);
         add("pmax_product_group_aggregate_daily",{...base,assetGroup:channel,segments:{date},
-          assetGroupListingGroupFilter:{id:String(401+index),type:"UNIT_INCLUDED",listingSource:"SHOPPING",caseValue:{productItemId:{value:productItemId}}},
+          assetGroupListingGroupFilter:{id:String(100*Number(c.channelId)+index+1),type:"UNIT_INCLUDED",listingSource:"SHOPPING",caseValue:{productItemId:{value:productItemId}}},
           metrics:{...metrics,leadUnitsSold:sum(lead,"units"),leadRevenueMicros:sum(lead,"revenueMicros")}});
       }
     }
+    if(pmax&&!first)continue;
     for(const r of cart){
       const family=prefix+"_cart_data_product_sales_daily",lead=r.advertised===r.sold;
       const unitsSold=String(r.units),revenueMicros=String(r.revenueMicros);

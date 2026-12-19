@@ -139,7 +139,7 @@ test("Google Shopping and PMax retain Purchase upstream and omit it in Conversio
     .map(({attributes}) => [attributes.channel, attributes.purchase_count]), []);
 });
 
-test("Klaviyo keeps native order counts without Purchase-only Unknown rows", () => {
+test("Klaviyo Conversions exports units without reintroducing purchase counts", () => {
   const campaign = {
     platform: "klaviyo", business_date: scope.businessDate, root_entity_id: "campaign-1", root_entity_name: "Launch",
     campaign_type: "campaign", channel_type: "campaign_message", channel_id: "launch", channel_resolution: "verified",
@@ -160,8 +160,10 @@ test("Klaviyo keeps native order counts without Purchase-only Unknown rows", () 
     ["launch", "silver", 3, undefined], ["launch", "gold", 1, undefined],
     ["zero", "Unknown", undefined, undefined], ["missing", "Unknown", undefined, undefined],
   ]);
-  assert.deepEqual(result.product.map(({attributes: a}) => [a.product, a.conversion_purchase_count]), [
-    ["silver", 2], ["gold", 1], ["Unknown", undefined], ["Unknown", undefined],
+  assert.ok([...result.product, ...result.channel].every(({attributes}) =>
+    !Object.hasOwn(attributes, "conversion_purchase_count")));
+  assert.deepEqual(result.product.map(({attributes: a}) => [a.product, a.quantity_ordered_count]), [
+    ["silver", 3], ["gold", 1], ["Unknown", undefined], ["Unknown", undefined],
   ]);
 });
 

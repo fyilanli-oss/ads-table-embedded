@@ -90,3 +90,81 @@ for(const day of ["2026-12-12","2026-12-18"])test("Klaviyo USD native clicks and
   assert.equal(sales.length,paged?2:24);
   for(const {row} of sales)assert.ok(row.product_context.shopify_sale_product?.product_title);
 });
+
+
+import {readFileSync} from "node:fs";
+for(const day of ["2026-12-12","2026-12-13","2026-12-14"])test("Google #525 native "+day,async()=>{
+  const dateWindow={start:day,end:day};
+  const queries={...buildGoogleReportingQueries({dateWindow,pmaxDatedSales:true,campaignFeedTypes:true}),
+    [GOOGLE_CATALOG_USAGE_FAMILY]:buildGoogleCatalogUsageQuery(dateWindow)};
+  const x=await datasetSourceBindingFixture("google_ads",{googleDailyReport:true,nativeCapture:{window:{from:day,to:day},read(owner){
+    const accountId=owner.accountId,responses=googleCostResponses(accountId,day,day,true).responses;
+    const page=family=>projectGoogleRawPage(parseGoogleRawJson(JSON.stringify({results:responses[family]
+      ??(family==="account_identity"?googleDatasetNativeRows(family,accountId):[])})),
+      {family,query:queries[family],ordinal:0,accountId,requestId:"synthetic"});
+    return [{dataset:"account_performance",pages:[...GOOGLE_REPORTING_QUERY_FAMILIES.slice(0,9),GOOGLE_CATALOG_USAGE_FAMILY].map(page)},
+      {dataset:"product_performance",pages:GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES.map(page)}];
+  }}});
+  const result=projectStoredGoogleDataset(await readStoredDatasetSources(x));
+  assert.deepEqual(result.holds,[]);
+  const sold=result.rows.filter(x=>x.table==="cpd_product_sales_facts").map(x=>x.row);
+  const expected=JSON.parse(readFileSync(new URL("./fixtures/Conversions-525-USD-01.json", import.meta.url))).googleCart.filter(c=>c.date===day);
+  assert.equal(sold.length,expected.length);
+  assert.equal(sold.reduce((n,r)=>n+Number(r.sales_value),0),expected.reduce((n,r)=>n+r.revenueMicros/1e6,0));
+  const groups=sold.filter(r=>r.campaign_type==="PERFORMANCE_MAX").map(r=>r.channel_id);
+  if(day.endsWith("14"))assert.deepEqual(groups,[null]);
+  else assert.ok(groups.length && groups.every(Boolean));
+});
+test("Klaviyo #525 capture 13-17 December including earlier sends",async()=>{
+ const sample=JSON.parse(readFileSync(new URL("./fixtures/Conversions-525-USD-01.json",import.meta.url)));
+ const history=new Map();
+ for (const n of [13,14,15,16,17]){
+  const day="2026-12-"+n;
+  const window={from:day,to:day},pages=[];
+  const x=await datasetSourceBindingFixture("klaviyo",{nativeCapture:{window,async read(owner){
+    const datasets=[];
+    const context={provider:"klaviyo",clientScopeKey:"a".repeat(64),connectionScopeKey:"b".repeat(64),
+      connectionEpoch:1,accountId:owner.accountId,organizationId:null,apiVersion:"2026-10-15"};
+    const transport=createQuotaManagedFetch({provider:"klaviyo",lane:"background",
+      resolveOperation:descriptor=>quotaRouteIdentity(context,descriptor).routeKey,
+      guard:{async execute({beforeDispatch,run}){
+        assert.equal(await beforeDispatch(),true);
+        const result=await run();
+        assert.equal(result.outcome,"success");
+        return {status:"returned",value:result.value};
+      }},
+      async fetchFn(url){
+        const response=klaviyoResponse(url,owner,day,day);
+        if(new URL(url).searchParams.get("filter")?.includes("'email'")){
+          const {data}=await response.clone().json();
+          pages.push(new Set(data.map(e=>JSON.stringify([e.attributes.event_properties.$message,e.attributes.event_properties.URL]))).size);
+        }
+        return response;
+      }});
+    await collectKlaviyoRawDatasets({accessToken:"SYNTHETIC",accountId:owner.accountId,source:{timezone:"UTC",currency:"USD"},
+      window,limits:{maxPages:10,maxRows:2000,maxBytes:1048576},signal:new AbortController().signal,
+      includeProductIntent:true,canReadIntentOpen:()=>true,canVerifyIntentCampaign:true,
+      loadHistoricalSends:async ids=>ids.filter(id=>history.has(id)).map(id=>[id,history.get(id)]),
+      now:()=>Date.parse("2026-12-19T12:00:00Z"),guard:async()=>{},transport,dailyReport:true,includeMobileClicks:true,linkClickScopes:["events:read","metrics:read"],
+      pacerFactory:()=>async()=>{},onDataset:async d=>{assert.equal(d.complete,true);datasets.push(d);
+        for(const p of d.pages)for(const {id,...entry} of p.interactionSends??[])history.set(id,entry);}});
+    return datasets;
+  }}});
+  const source=await readStoredDatasetSources(x);
+  const {rows,holds}=projectStoredKlaviyoDataset(source);
+  assert.deepEqual(holds,[]);
+  const identity=klaviyoIdentity(x.owner,day);
+  for(const bind of [bindKlaviyoClickShopifyProducts,bindKlaviyoSaleShopifyProducts])
+    await bind(source,rows,identity,()=>{},new AbortController().signal);
+  const clicks=rows.filter(({row})=>row.entity_type==="klaviyo_link_clicks").map(({row})=>row.metric_extensions.rows);
+  const sales=rows.filter(({table})=>table==="cpd_product_sales_facts");
+  assert.equal(sales.length,({13:12,14:0,15:1,16:0,17:1})[n]);
+  assert.equal(clicks.flat().reduce((a,c)=>a+Number(c.clicks),0),sample.links.filter(l=>l.clickDate===day).reduce((a,l)=>a+l.clicks,0));
+  if(n===13){
+    assert.equal(sales.filter(s=>s.row.native_sales_metrics?.klaviyo_open_sale).length,1);
+    assert.equal(sales.filter(s=>s.row.sales_role_evidence?.reason==="attribution_not_observed").length,1);
+    assert.equal(clicks.flat().filter(c=>!c.productId).length,1);
+  }
+  if(n===17)assert.equal(sales[0].row.native_sales_metrics.klaviyo_intent_send_date,"2026-12-14");
+ }
+});

@@ -1,5 +1,6 @@
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
+import {verifyConversionMatrix} from "./eo07a-conversions-525-matrix.mjs";
 import {randomBytes, randomUUID} from "node:crypto";
 import {sourceStoreFixture} from "../tests/fixtures/source-store-fixture.js";
 import {datasetStorageFixture} from "../tests/fixtures/dataset-storage-fixture.js";
@@ -161,6 +162,59 @@ async function prepareConversionRoles(client) {
   await client.query("set local role adstable_owner");
 }
 
+// Keep both providers in one workspace until every period read is complete.
+async function conversionMatrix(client,connection,environment){
+  const before=await conversionMemberships(client);
+  const acl=async()=> (await client.query(`select proacl::text as acl from pg_proc
+    where oid='evidence.read_klaviyo_click_history(jsonb,date,text,bigint)'::regprocedure`)).rows;
+  const original=await acl();
+  const results=[], periods={};
+  await client.query("savepoint matrix_525");
+  try {
+    await prepareConversionRoles(client);
+    await prepareGoogleTimingLocalRoles(client);
+    const google=await ownerFixture(client,"google_ads");
+    const fixture=(db,provider)=>provider==="google_ads"?google:ownerFixture(db,provider,google);
+    for(const [provider,days] of [["google_ads",[12,13,14]],["klaviyo",[12,13,14,15,16,17,18]]]){
+      const series={};
+      try {
+        for(const n of days) {
+          const conversions={date:"2026-12-"+n,series};
+          const options={ownerFixture:fixture,conversions};
+          const result=provider==="google_ads"?await googleDailyTimingProbe(client,options):
+            await klaviyoDailyTimingProbe(client,{...options,connection,environment,mode:"wall"});
+          if(result)results.push(result);
+          // Simulate ON COMMIT DROP at each daily boundary without committing
+          // the replay. Only a temporary package table can be removed here.
+          if(provider==="google_ads")await client.query("drop table if exists pg_temp.adstable_google_daily_report_stage");
+          if(provider==="klaviyo"&&n===17)results.push(await series.publish14());
+        }
+      } finally {
+        await series.quota?.database.close();
+      }
+    }
+    const ids=[google.workspaceId,google.installationId,google.generation];
+    for(const provider of ["google_ads","klaviyo"]){
+      const {rows:[row]}=await client.query(`select analytics.read_conversions_facts(
+        $1::uuid,$2::bigint,$3::bigint,'2026-12-12'::date,'2026-12-18'::date,$4::text) as facts`,[...ids,provider]);
+      assert.ok(Array.isArray(row.facts)&&row.facts.length>0);
+      periods[provider]=row.facts;
+    }
+    const {rows:[ledger]}=await client.query(`select count(*)::int as n,
+      count(distinct idempotency_key)::int as keys from operations.shopify_report_deliveries
+      where workspace_id=$1 and state='received' and response_status=202`,[google.workspaceId]);
+    assert.equal(ledger.keys,ledger.n);
+    assert.equal(ledger.n,results.reduce((a,r)=>a+r.received,0));
+  } finally {
+    await client.query("rollback to savepoint matrix_525");
+    await client.query("release savepoint matrix_525");
+    assert.deepEqual(await conversionMemberships(client),before);
+    assert.deepEqual(await acl(),original);
+    assert.equal((await client.query("select current_user as role")).rows[0].role,"adstable_owner");
+  }
+  verifyConversionMatrix(results,periods);
+}
+
 /** Real PostgreSQL, synthetic owner/native envelopes only, always rollback. */
 export async function datasetStorageProbe(client, connection, environment = process.env, {finalSynthetic=false} = {}) {
   assert.equal(environment.GITHUB_ACTIONS, "true"); assert.ok(environment.RUNNER_TEMP);
@@ -199,6 +253,7 @@ export async function datasetStorageProbe(client, connection, environment = proc
         }
         console.log("EO07A_CONVERSIONS_POSTGRES_PASS",JSON.stringify(proof));
       }
+      await conversionMatrix(client,connection,environment);
       for (const status of [202, 429]) {
         console.log("EO06E_SHOPIFY_QUEUE_PUBLICATION_PASS", JSON.stringify(await shopifyFirstPublicationProbe(client, status)));
       }

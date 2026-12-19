@@ -17,7 +17,7 @@ export const KLAVIYO_RAW_DATASETS=Object.freeze({configuration:"klaviyo_account"
 const fail=code=>{throw Error(code);};
 export const KLAVIYO_DAILY_INTENT_MAX_MS = 90_000;
 const boundary={mappingVerified:false,DatasetWritePerformed:false,authorizesActivation:false,catalogueIdentityVerified:false};
-function createKlaviyoClickHistory({database,cipher,owner,guard,businessDate,timeZone,maxBytes}) {
+export function createKlaviyoClickHistory({database,cipher,owner,guard,businessDate,timeZone,maxBytes}) {
  const sends=new Map();let cursor="0",bytes=0,exhausted=false;
  return async function findSends(ids){
   while(!exhausted&&ids.some(id=>!sends.has(id))){

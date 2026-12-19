@@ -7,9 +7,11 @@ import {readFileSync} from "node:fs";
 import {projectUsdSample} from "./fixtures/conversions-usd-projection.js";
 import {validateConversionsReportFields} from "../app/lib/reporting/shopify-initial-report-schema.server.js";
 
+import {checkScenarioResults} from "../tools/eo07a-conversions-525-matrix.mjs";
 const bytes=readFileSync(new URL("./fixtures/Conversions-525-USD-01.json",import.meta.url));
 assert.equal(createHash("sha256").update(bytes).digest("hex"),"cb01899e02fd87094f18a12bb8f91fa5f403f0b27a08e2239fbea3c6896986ae");
 const {google:g,klaviyo:k}=projectUsdSample(JSON.parse(bytes));
+checkScenarioResults(g,k,(id,check)=>test("local projection #525."+id,check));
 const byDay=(rows,day)=>rows.filter(r=>r.businessDate==="2026-12-"+day);
 function channel(view,day,id){
   const found=byDay(view.summary.channel,day).filter(r=>r.channelId===id);

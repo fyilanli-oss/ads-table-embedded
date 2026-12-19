@@ -255,7 +255,34 @@ Aşağıdaki kontroller **bekliyor**. Aynı AdsTable Development mağazasında e
 - **Currency sütunu seçeneği.** Döviz kodu metin boyutu, tutarlar sayısal metrik olarak gönderilir. Örnek **CPC | Currency** satırı **3,00 | TRY**. Bu seçenek bir ek olay alanı kullanır. Özellikle 15 alanlı Channel Contribution tanımında alan bütçesi kontrol edilir. [Shopify olay sınırları](https://shopify.dev/docs/apps/build/app-events/analytics/toml-configuration#limits)
 - **Bekleyen Development kabulü.** İlk seçim, iptal ve tekrar açılış kontrol edilir. İki gösterim seçeneği aynı sentetik tutarla denenir. Conversions ve Contributions Product ile Channel raporlarında dönüşmüş tutar, ara toplam ve kaydedip yeniden açınca görünen döviz doğrulanır. Mevcut USD kararı kabul tamamlanana kadar geçerlidir.
 
+#### EO-07-A · Product Intent, Contributions ve Comparison denetim girdileri · 19 Aralık 2026
+
+Her raporun sırası geldiğinde iki denetçi bulgularını birbirinden bağımsız olarak tamamlar. Ardından bulgular aşağıdaki maddelerle karşılaştırılır. Bu liste denetimin kapsamını sınırlamaz. Açık kutular geliştirme veya kabulün tamamlandığını göstermez. [#525](https://github.com/fyilanli-oss/ads-table-embedded/pull/525) yalnız Conversions takibidir.
+
+##### Product Intent
+
+- [ ] Son adımda **Purchase** korunur. Quantity Ordered satın alma sayısı yerine kullanılmaz. Klaviyo’da aynı gün, mesaj ve ürün için aynı sipariş bir kez sayılır.
+- [ ] **Click-to-Purchase Rate** bağlantısını kontrol et. Oran Purchase / Click olarak hesaplanır ve yüzde gösterilir. Click eksik veya sıfırsa oran `—` kalır.
+- [ ] Klaviyo Campaign ve Flow için Email, SMS ve WhatsApp’ı ayrı ayrı incele. Click, Add to Cart, Checkout, Purchase ve dört geçiş oranını ürün satırından rapora kadar kontrol et.
+- [ ] MMS’in Klaviyo tarafından SMS kapsamında raporlanıp raporlanmadığını doğrula. Ayrı bir MMS kırılımı varsayma.
+- [ ] **Unknown Product** satırı gösterilmez.
+
+##### Product Contributions
+
+- [ ] Sadeleştirilmiş **Contribution Roles** düzeninde Contribution From ve Contribution To yönlerini, **Related Product**, **Quantity Ordered (From)** ve **Quantity Ordered (To)** ile birlikte kontrol et.
+- [ ] Klaviyo Campaign ve Flow’da tanıtılan ürün bilinmediğinde **Indirect** kuralını koru. Satılan ürün biliniyorsa onu koru. Bilinmeyen ürünü Related Product olarak tahmin etme.
+- [ ] **Unknown Product** bağımsız bir ürün satırı olarak gösterilmez. Tanıtılan ürünün bilinmemesi ile satılan ürünün bilinmemesini ayrı değerlendir.
+
+##### Product Comparison
+
+- [ ] Kaynak **Conversions Dataset**. Her ürün tek satırda, **Meta**, **Google Ads** ve **Klaviyo** yan yana sütunlarda gösterilir.
+- [ ] Seçilebilir beş metrik **Quantity Ordered, Sales, Spend, CPC ve ROAS**. Click, CPC hesabında kullanılır. Purchase ve Click ayrı seçim olarak sunulmaz.
+- [ ] **Unknown Product** dahil edilir. Aynı satışı iki kez saymadan her sağlayıcının ilgili kapsamdaki Sales dip toplamını koru.
+- [ ] Platform ve ürün bazında ROAS için Sales ve Spend’in, CPC için Spend ve Click’in birlikte bulunduğu satırları kullan. İlgili toplamları böl. Spend’i eksik satışlar Sales içinde kalır, ROAS’ı yükseltmez. Hesaplanamayan değer `—`, doğrulanmış sıfır `0` olarak korunur.
+
 #### Product Comparison · Kaynak ve açık metrik kapsamı
+
+**Tarihsel inceleme.** Aşağıdaki yedi seçenekli öneri ve Purchase alan bütçesi önceki değerlendirmeyi kaydeder. Güncel denetimde yukarıdaki beş metrik esas alınır.
 
 - **Karar.** Shopify Analytics'teki Product Comparison kendi Product App Event tanımını kullanır ve mevcut Conversions Dataset'inden beslenir. Ürün başına bir satır gösterilir. Meta, Google Ads ve Klaviyo ayrı sütunlardır. Kullanıcının seçtiği metrik aynı üç sütunda gösterilir. Dataset'te platform boyut olarak kalır. İki dönem arasındaki değişim incelemesi Trends kapsamında değerlendirilir.
 - **İncelenecek metrikler.** Quantity Ordered, Sales, Spend, Click, ROAS, CPC ve Purchase. ROAS ile CPC, seçilen dönemde her platformun toplam Sales, Spend ve Click değerlerinden hesaplanır. Eksik veri `—` kalır. Doğrulanmış sıfır korunur. Purchase satın alma olayı, Quantity Ordered ürün birimi olarak gösterilir.

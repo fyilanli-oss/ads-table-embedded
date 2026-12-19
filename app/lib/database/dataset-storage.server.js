@@ -143,7 +143,7 @@ function validateRow(owner, table, row) {
   const googleTitle = Object.hasOwn(row.provenance ?? {}, "google_product_title");
   if (googleTitle) {
     const title = row.provenance.google_product_title;
-    if (row.platform !== "google_ads" || !(row.product_mapping_id || row.sold_product_mapping_id)
+    if (owner.provider !== "google_ads" || !(row.product_mapping_id || row.sold_product_mapping_id)
       || typeof title !== "string" || !title.trim() || Buffer.byteLength(title,"utf8") > 128
       || /[\u0000-\u001f]/u.test(title)) fail("GOOGLE_PRODUCT_TITLE_INVALID");
   }

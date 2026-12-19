@@ -483,7 +483,7 @@
       "app/lib/database/dataset-source-binding.server.js": "039c4387a49cf9e7571dbff1b3a970710392b13b0b30a3ac5c09bcbd932ef5a4",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "e9abd4d639c3d10082fd04f52afa8c93d828501dd1975ed23b7f11ba7fe58644",
+      "app/lib/database/dataset-storage.server.js": "037660389a174662a04bddd7466c1858f401a4f788ed8bf0c1b7dddf7ee2fce8",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "d7c1f56f27102d0214db04b847dbb48a4bfdff4f3f81fac1dffd7ac0908495b4",
@@ -918,7 +918,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "e9afd83ad74037a8c3b3e05424529e2de0547d818db163d748ce1b00c8adc6ed",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "2e5cefcc7f6c8512147d2e78cabf1ea771da3d71ebe703375b22b80fb57ef8d2",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1189,7 +1189,7 @@
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
       "tests/eo-07a-channel-intent.test.js": "25db1e9eac12c1f1d262a39e38f0871b373c254ec56c319b8b3b7cdd1f25c4d6",
       "tests/eo-07a-dataset-write-queue.test.js": "9b2254b7c8376edd239703917d215f89b306223ff1fb2c9d39735b5e987ee3d4",
-      "tests/eo-07a-google-daily-refresh.test.js": "c3c10a1d5f09b958e1c149dbb1a96a69addf6ed343b940d8e0251d12e75102a0",
+      "tests/eo-07a-google-daily-refresh.test.js": "ec26c18ad5e7a345516af0eb22f96e5794d86ac8a1f35051f6cd0b484d1e0774",
       "tests/eo-07a-klaviyo-click-send-day.test.js": "f688043d279d13dc524f50e6ca350e40a14cb67836f7e9f84faff8f6debde576",
       "tests/eo-07a-klaviyo-daily-refresh.test.js": "248d9345c709006fe8a3b35b6952997db57f0b9161a91f366778b7ececb00da6",
       "tests/eo-07a-klaviyo-product-purchases.test.js": "f2bcf31b018aa4c2cc0a70b7ae9a20f2171d8eafd344051cc3559aae3625cf88",
@@ -6705,6 +6705,7 @@
         "supabase/migrations/20261218160000_eo07a_google_conversion_parent.sql",
         "supabase/migrations/20261218170000_eo07a_google_conversion_titles.sql",
         "tests/dataset-reconciliation.test.js",
+        "tests/eo-07a-google-daily-refresh.test.js",
         "tests/eo-07a-klaviyo-daily-refresh.test.js",
         "tests/eo-07a-klaviyo-product-purchases.test.js",
         "tests/fixtures/dataset-source-binding-fixture.js",
@@ -6893,6 +6894,16 @@
           "scope": "Synthetic local Google fixture and Conversions tests only. No runtime, OAuth, schema, live calls, deployment or merge.",
           "verification": [
             "tests/google-conversion-parent.test.js with tests/fixtures/dataset-source-binding-fixture.js covers encrypted local source projection and simulated SQL and Shopify lookup to draft."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-19 Firat: Faz 5.1 Google urun adi kontrolu, koruma kayitlari ve yerel testler onaylandi."
+          },
+          "scope": "Validate Google product titles using the Dataset owner provider instead of the absent row platform. Preserve mapping and title guards. No OAuth, scope, SQL, live, deployment or merge changes.",
+          "verification": [
+            "tests/eo-07a-google-daily-refresh.test.js checks normal Shopping, PMax and both Search types from raw capture through Dataset closure and local Product and Channel delivery."
           ]
         }
       ]

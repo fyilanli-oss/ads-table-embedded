@@ -1302,7 +1302,7 @@
       "app/lib/database/dataset-source-binding.server.js": "039c4387a49cf9e7571dbff1b3a970710392b13b0b30a3ac5c09bcbd932ef5a4",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "e9abd4d639c3d10082fd04f52afa8c93d828501dd1975ed23b7f11ba7fe58644",
+      "app/lib/database/dataset-storage.server.js": "037660389a174662a04bddd7466c1858f401a4f788ed8bf0c1b7dddf7ee2fce8",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
       "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
       "app/lib/database/google-daily-product-mapping.server.js": "d7c1f56f27102d0214db04b847dbb48a4bfdff4f3f81fac1dffd7ac0908495b4",
@@ -7984,6 +7984,16 @@
           "scope": "Only adjust Google raw dataset permission test report expectations and record protection. No OAuth, scope, auth or provider changes.",
           "verification": [
             "Local normal Conversions tests. Google Shopping, PMax and Search on Google branch. Klaviyo Campaign and Flow on Klaviyo branch. Existing edge cases not executed."
+          ]
+        },
+        {
+          "owner_approval": {
+            "explicit": true,
+            "source": "2026-12-19 Firat: Faz 5.1 Google urun adi kontrolu, koruma kayitlari ve yerel testler onaylandi."
+          },
+          "scope": "Validate Google product titles using the Dataset owner provider instead of the absent row platform. Preserve mapping and title guards. No OAuth, scope, SQL, live, deployment or merge changes.",
+          "verification": [
+            "tests/eo-07a-google-daily-refresh.test.js checks normal Shopping, PMax and both Search types from raw capture through Dataset closure and local Product and Channel delivery."
           ]
         }
       ]

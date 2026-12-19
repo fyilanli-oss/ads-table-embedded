@@ -53,7 +53,7 @@ Fazın hedefi: Harcama ve satışların bütün hesaplamalarda matematiksel olar
 
 | Sıra | Yapılacak iş | Durum | Test sonucu |
 | --- | --- | --- | --- |
-| 5.1 | Google ve Klaviyo bütün normal kampanya senaryolarının ham kayıttan yerel gönderime kadar çalıştırılması | Açık | — |
+| 5.1 | Google ve Klaviyo bütün normal kampanya senaryolarının ham kayıttan yerel gönderime kadar çalıştırılması | Açık · Google Dataset yazımından önce durdu | 19.12.2026 · Yerel sentetik prova. Google dalında 13 testten 12’si geçti. Yeni birleşik Shopping, PMax ve iki Search türü testinde ham kayıt ve makbuz doğrulandı. DATASET_GOOGLE_PRODUCT_TITLE_INVALID · ürün adı kontrolü satır sözleşmesinde olmayan row.platform alanını okuyor. Dataset yazımı, kapanış ve yerel gönderim doğrulanmadı. Düzeltme ve tekrar test açık. Search için feed okuma tarihi ile satış günü ayrıca kontrol edilecek. Klaviyo dalında Campaign ve Flow dahil seçilen 11 test geçti. Canlı işlem yapılmadı. |
 | 5.2 | Product ve Channel bütün sütunlarının karşılaştırılması | Açık | — |
 | 5.3 | Yapılan değişikliklerin Intent ve Contribution üzerindeki etkilerinin kontrolü | Açık | — |
 | 5.4 | İki bağımsız denetçinin son incelemesi | Açık | — |

@@ -1,3 +1,5 @@
+import {labelConversions} from "./conversion-labels.server.js";
+import {readKlaviyoSaleShopifyProduct} from "../database/klaviyo-click-product-binding.server.js";
 import {klaviyoSendDayClickWeights} from "./klaviyo-conversion-clicks.server.js";
 import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
@@ -120,7 +122,7 @@ function divideKlaviyoSpend(amount, weights, total, scale = 2) {
   }));
 }
 
-function applyKlaviyoProductClicks(rows, anchor, spend, clicks, estimated) {
+function applyKlaviyoProductClicks(rows, anchor, spend, clicks, estimated, noRevenueLeft, noOrders) {
   if (!clicks) return {spend, click: null};
   const total = [...clicks.values()].reduce((sum, count) => sum + count, 0n);
   const scale = Math.max(2, spend?.split(".")[1]?.length ?? 0);
@@ -129,7 +131,10 @@ function applyKlaviyoProductClicks(rows, anchor, spend, clicks, estimated) {
   for (const [productId, count] of clicks) {
     if (productId === null) continue;
     const row = byProduct.get(productId) ?? {
-      ...channelIdentity(anchor), campaign: anchor.campaign, productId, sales: null, quantityOrdered: null, purchase: null,
+      ...channelIdentity(anchor), campaign: anchor.campaign, productId,
+      // Only a new click-only row can take the reconciled zero. Never overwrite
+      // an observed sale, or infer units from money (a product can be free).
+      sales: noRevenueLeft ? "0" : null, quantityOrdered: noOrders ? "0" : null, purchase: null,
     };
     if (!byProduct.has(productId)) rows.push(row);
     row.click = count.toString();
@@ -171,16 +176,36 @@ function allocateKlaviyoEstimates(deliveries) {
 }
 
 function projectKlaviyo(facts) {
-  const product = new Map(), channel = new Map(), deliveries = new Map(), productClicks = new Map(), mobileSpend = new Map();
+  const product = new Map(), channel = new Map(), deliveries = new Map(), clickSources = new Map(), mobileSpend = new Map();
   const readClickWeights = klaviyoSendDayClickWeights(facts);
+  const pending = new Map(), datedSales = new Map();
+  const verifiedParents = new Map();
+  function addSale(identity, campaign, values, proof) {
+    addReportRow(product, identity, campaign, values);
+    if (!proof) return;
+    const key = JSON.stringify(identity);
+    const previous = verifiedParents.get(key);
+    // Title changes must never split the same parent into multiple sales.
+    const title = proof.product_title ?? null;
+    verifiedParents.set(key, {
+      shopifyProductId: "gid://shopify/Product/" + proof.product_id,
+      shopifyProductTitle: previous && previous.shopifyProductTitle !== title ? null : title,
+    });
+  }
   for (const row of facts) {
     const identity = dimensions(row);
     if (row.table_name === "pd_facts") {
       addReportRow(channel, identity, row.root_entity_name, salesFrom(row));
       const medium = row.klaviyo_medium ?? (row.klaviyo_email_delivered != null ? "email" : null);
-      if (["email", "sms", "whatsapp"].includes(medium)) {
-        const key = JSON.stringify(identity);
-        productClicks.set(key, productClicks.has(key) ? null : readClickWeights(row));
+      // PD splits variations, but link clicks already cover the entire message.
+      // Keep one lookup per channel only if every row is complete and agrees on medium.
+      const key = JSON.stringify(identity);
+      const source = clickSources.get(key);
+      if (row.source_completeness !== "complete" || !["email", "sms", "whatsapp"].includes(medium)
+        || (source !== undefined && source?.medium !== medium)) {
+        clickSources.set(key, null);
+      } else if (source === undefined) {
+        clickSources.set(key, {medium, row});
       }
       if (medium === "sms" || medium === "whatsapp") {
         addReportRow(mobileSpend, identity, row.root_entity_name, {
@@ -194,19 +219,55 @@ function projectKlaviyo(facts) {
         deliveries.get(JSON.stringify(identity)).estimate = sourceDecimal(row.klaviyo_monthly_estimate);
       }
     } else if (row.table_name === "cpd_product_sales_facts") {
-      addReportRow(product, {...identity, productId: row.native_sold_product_id}, row.root_entity_name,
-        {quantityOrdered: row.source_completeness === "complete" ? sourceDecimal(row.quantity_ordered) : null,
+      const counts = row.intent_counts;
+      if (counts?.conversion_in_range === false || counts?.attribution_reason === "attribution_not_observed") continue;
+      const complete = row.source_completeness === "complete";
+      const opened = complete && row.channel_resolution === "unresolved" && row.native_sold_product_id
+        ? counts?.open_sale : null;
+      if (opened) Object.assign(identity, {
+        campaignType: "campaign", campaignId: opened.campaignId,
+        channelType: "campaign_message", channelId: opened.messageId,
+      });
+      const direct = complete && row.channel_resolution === "verified" && row.native_sold_product_id
+        ? sourceDecimal(counts?.purchase) : null;
+      if (opened || row.channel_resolution === "verified") identity.businessDate = counts?.send_date ?? row.business_date;
+      const key = JSON.stringify(identity);
+      const proof = complete ? readKlaviyoSaleShopifyProduct(row) : null;
+      // Preserve older native-only projections. Never treat a failed Shopify
+      // verification in a Dataset context as a confirmed link destination.
+      const productId = proof?.product_id ?? (row.product_context == null ? row.native_sold_product_id : null);
+      const entry = [{...identity, productId}, row.root_entity_name,
+        {quantityOrdered: complete ? sourceDecimal(row.quantity_ordered) : null,
           sales: salesFrom(row).sales,
-          intentPurchase: row.source_completeness === "complete" && row.channel_resolution === "verified" && row.native_sold_product_id
-            ? sourceDecimal(row.intent_counts?.purchase) : null});
+          conversionPurchase: opened ? counts.open_purchase ?? "0" : direct,
+          ...(direct !== null && identity.businessDate === row.business_date ? {intentPurchase: direct} : {})}, proof];
+      if (counts?.action_in_range !== undefined && !counts.send_date) {
+        // No cohort date. Never create a second channel from an unmatched order.
+        if (!pending.has(key)) pending.set(key, []);
+        pending.get(key).push(entry);
+      } else {
+        addSale(...entry);
+        addReportRow(datedSales, identity, row.root_entity_name, {sales: entry[2].sales});
+      }
     }
   }
+  for (const [key, entries] of pending) {
+    // Only break down existing message revenue. Never infer a different send day.
+    const native = channel.get(key);
+    if (!native || native.sales == null || entries.some(entry => entry[2].sales == null)
+      || (datedSales.has(key) && datedSales.get(key).sales == null)) continue;
+    const remainder = unallocatedSales(native.sales, datedSales.get(key)?.sales ?? null);
+    if (remainder === null || sumConversionMetrics(entries.map(entry => entry[2])).sales !== remainder) continue;
+    for (const entry of entries) addSale(...entry);
+    pending.delete(key);
+  }
+
 
   const productsByChannel = new Map();
-  for (const row of product.values()) {
+  for (const [productKey, row] of product) {
     const key = JSON.stringify(channelIdentity(row));
     if (!productsByChannel.has(key)) productsByChannel.set(key, []);
-    productsByChannel.get(key).push({...row, ...(row.productId === null ? {product: "Unknown"} : {}),
+    productsByChannel.get(key).push({...row, ...verifiedParents.get(productKey), ...(row.productId === null ? {product: "Unknown"} : {}),
       click: null, cpc: null, spend: null, roas: null, purchase: null});
   }
   const {assigned, unassigned} = allocateKlaviyoEstimates(deliveries);
@@ -218,12 +279,16 @@ function projectKlaviyo(facts) {
     const observed = sumConversionMetrics(rows).sales;
     const estimated = assigned.has(key);
     const spend = estimated ? assigned.get(key) : mobileReportSpend(mobileSpend.get(key)?.spend ?? null);
-    const clickWeights = productClicks.get(key);
-    const unassigned = applyKlaviyoProductClicks(rows, anchor, spend, clickWeights, estimated);
+    const source = clickSources.get(key);
+    const clickWeights = source ? readClickWeights(source.row) : null;
     const remainder = unallocatedSales(native?.sales, observed);
-    if (unassigned.spend !== null || unassigned.click !== null || native?.purchase != null
+    const noOrders = !rows.length && native?.purchase === "0" && native.sales === "0" && !pending.has(key);
+    const noRevenueLeft = noOrders || (!pending.has(key) && remainder === "0" && rows.length > 0 &&
+      rows.every(row => row.productId != null && row.sales != null && row.quantityOrdered != null));
+    const unassigned = applyKlaviyoProductClicks(rows, anchor, spend, clickWeights, estimated, noRevenueLeft, noOrders);
+    if (unassigned.spend !== null || unassigned.click !== null
       || (remainder !== null && (remainder !== "0" || rows.length === 0))) {
-      const unknown = {...unknownProduct(anchor), ...unassigned, purchase: native?.purchase ?? null, sales: remainder};
+      const unknown = {...unknownProduct(anchor), ...unassigned, sales: remainder};
       if (estimated && unknown.spend !== null) unknown.spendBasis = "estimated";
       unknown.cpc = reportCpc(unknown.click, unknown.spend);
       unknown.roas = reportRoas(unknown.sales, unknown.spend);
@@ -240,7 +305,7 @@ function projectKlaviyo(facts) {
     const merged = sumConversionMetrics(rows);
     productRows.push(...rows);
     const sameSalesScope = native?.sales != null && merged.sales === native.sales;
-    channels.push({...channelIdentity(anchor), campaign: anchor.campaign, ...merged,
+    channels.push({...channelIdentity(anchor), campaign: anchor.campaign, ...merged, purchase: native?.purchase ?? null,
       cpc: clickWeights ? reportCpc(merged.click, merged.spend) : null,
       roas: sameSalesScope ? reportRoas(merged.sales, merged.spend) : null,
       ...(estimated && spend !== null ? {spendBasis: "estimated"} : {})});
@@ -250,7 +315,7 @@ function projectKlaviyo(facts) {
     productRows.push(unknown);
     channels.push({...unknown});
   }
-  return {product: productRows, channel: channels};
+  return labelConversions("klaviyo", facts, {product: productRows, channel: channels});
 }
 
 export function projectOtherConversionFacts(provider, facts) {

@@ -58,7 +58,6 @@ const metricColumns = Object.freeze([
   {key: "click", label: "Click"},
   {key: "spend", label: "Spend"},
   {key: "cpc", label: "CPC"},
-  {key: "purchase", label: "Purchase"},
   {key: "quantityOrdered", label: "Quantity Ordered"},
   {key: "sales", label: "Sales"},
   {key: "salesAfterSpend", label: "Sales After Spend", emptyDisplay: "—"},
@@ -129,7 +128,7 @@ export function summarizeConversions(product, channel) {
       return {...row, quantityOrdered: metrics.quantityOrdered, salesAfterSpend, products};
     }
     const sameAmounts = metrics.sales === row.sales && metrics.spend === row.spend;
-    return {...row, ...metrics, purchase: isGoogleCatalogConversion(row) ? row.purchase ?? null : metrics.purchase,
+    return {...row, ...metrics, purchase: (row.platform === "klaviyo" || isGoogleCatalogConversion(row)) ? row.purchase ?? null : metrics.purchase,
       salesAfterSpend: sameAmounts ? salesAfterSpend : null,
       cpc: metrics.click === row.click && metrics.spend === row.spend ? row.cpc : null,
       roas: metrics.sales === row.sales && metrics.spend === row.spend ? row.roas : null,
@@ -161,7 +160,12 @@ export function summarizeConversions(product, channel) {
   const channelByCurrency = new Map(productCoverage.map(row => [row.currency, row]));
   const productTotals = totals(productRows).map(row => {
     const channelTotal = channelByCurrency.get(row.currency);
-    return {...row, cpc: channelTotal?.cpc ?? null, roas: channelTotal?.roas ?? null};
+    // Channel coverage can veto a ratio, but cannot supply a ratio for
+    // different Product inputs (e.g. Search sales without product costs).
+    const sameSpend = row.spend === channelTotal?.spend;
+    return {...row,
+      cpc: sameSpend && row.click === channelTotal?.click && channelTotal?.cpc != null ? row.cpc : null,
+      roas: sameSpend && row.sales === channelTotal?.sales && channelTotal?.roas != null ? row.roas : null};
   });
   return {
     product: productRows, channel: withProducts, totals: {product: productTotals, channel: aggregate},

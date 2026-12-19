@@ -4,6 +4,7 @@ import {isStoredDatasetSource} from "../database/dataset-source-reader.server.js
 import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
 import {sourceText, sourceDecimal, addSourceDecimals, positiveSourceDecimal, sourceScalar} from "../database/dataset-source-values.server.js";
 import {GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN, GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY, buildGooglePmaxProductPurchaseQuery, GOOGLE_CATALOG_USAGE_FAMILY, GOOGLE_DAILY_PRODUCT_INTENT_PLAN, GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES, buildGoogleProductIntentQueries, buildGoogleCatalogUsageQuery, classifyGoogleCartDataRole, buildGoogleReportingQueries, GOOGLE_REPORTING_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "./google-reporting.server.js";
+import {googleProductLanguageCode} from "./google-product-language.server.js";
 import {buildGooglePmaxSourceLinks} from "./google-pmax-source-links.server.js";
 import {klaviyoBusinessDayTimeframe} from "./klaviyo-reporting.server.js";
 
@@ -39,11 +40,12 @@ function fields(record) {
 export {fields as storedFieldMap};
 function googleRecords(dataset, families, day, account, allowCatalogUsage = false) {
   const window = {start: day, end: day};
-  const query = {...buildGoogleReportingQueries({dateWindow: window}), ...buildGoogleProductIntentQueries(window), [GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]: buildGooglePmaxProductPurchaseQuery(window), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(window)};
+  const query = {...buildGoogleReportingQueries({dateWindow: window, productLanguages: false}), ...buildGoogleProductIntentQueries(window, {productLanguages: false}), [GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]: buildGooglePmaxProductPurchaseQuery(window), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(window)};
   const found = new Set(), result = [];
-  const extendedQueries = {...buildGoogleReportingQueries({dateWindow: window, pmaxDatedSales: true, campaignFeedTypes: true})};
+  const extendedQueries = {...buildGoogleReportingQueries({dateWindow: window, pmaxDatedSales: true, campaignFeedTypes: true}), ...buildGoogleProductIntentQueries(window)};
   extendedQueries[GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY] = buildGooglePmaxProductPurchaseQuery(window, {includeIntent: true});
-  const versionedFamilies = new Set(["pmax_product_group_aggregate_daily", "campaign_context", GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]);
+  const versionedFamilies = new Set(["pmax_product_group_aggregate_daily", "campaign_context", GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY,
+    "shopping_product_daily", "shopping_cart_data_product_sales_daily", "search_cart_data_product_sales_daily", "shopping_product_intent_daily"]);
   const seenQueries = new Map();
   for (const page of dataset.pages) {
     if (!families.includes(page.family) && !(allowCatalogUsage && page.family === GOOGLE_CATALOG_USAGE_FAMILY)) fail("FAMILY_INVALID");
@@ -453,7 +455,7 @@ function googleSource(bundle, reviewedPmaxMembership) {
       r.provenance.sources = refs(sourcePages);
     }
     Object.assign(r, {root_entity_type: "campaign", root_entity_id: native.campaign_id, root_entity_name: get(f, "campaign.name", true),
-      campaign_type: get(f, "campaign.advertising_channel_type"), product_context: {merchant_id: native.merchant_id, feed_label: native.feed_label, language: native.language},
+      campaign_type: get(f, "campaign.advertising_channel_type"), product_context: {merchant_id: native.merchant_id, feed_label: native.feed_label, language: googleProductLanguageCode(native.language)},
       source_identity: {kind: "daily", namespace: performance ? "product_performance" : "product_sales", native}});
     if (native.ad_group_id && r.campaign_type === "SHOPPING") Object.assign(r, {channel_type: "ad_group", channel_id: native.ad_group_id, channel_resolution: "verified"});
     if (r.campaign_type === "SEARCH" && r.source_completeness === "complete") {

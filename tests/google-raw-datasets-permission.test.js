@@ -203,10 +203,9 @@ for (const pmaxPurchaseReady of [false,true]) test("normal Google capture reads 
   const draft = projectShopifyConversionsDraft(summary);
   assert.deepEqual(draft.product.map(({attributes}) =>
    [attributes.product,attributes.conversion_purchase_count,attributes.quantity_ordered_count]),
-  pmaxPurchaseReady ? [["product-1",2,2],["pmax-item",undefined,4],["pmax-item",1.5,undefined]]
-   : [["product-1",2,2],["pmax-item",1.5,4]]);
-  assert.deepEqual(draft.channel.filter(({attributes}) => Object.hasOwn(attributes,"purchase_count"))
-   .map(({attributes})=>[attributes.channel,attributes.purchase_count]),pmaxPurchaseReady?[["20",2],["40",1.5]]:[["20",2]]);
+  pmaxPurchaseReady ? [["product-1",undefined,2],["pmax-item",undefined,4],["pmax-item",undefined,undefined]]
+   : [["product-1",undefined,2],["pmax-item",undefined,4]]);
+  assert.ok(draft.channel.every(({attributes}) => !Object.hasOwn(attributes,"purchase_count")));
  });
 });
 

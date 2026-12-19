@@ -76,7 +76,7 @@ function validate(snapshot,owner,cipher,now,requireRuleEvidence=true){
  const checks=records.filter(x=>x.ref.target==="mapping"&&x.ref.role==="candidate_check");
  if(!natives.length||!checks.length)fail("NATIVE_EVIDENCE_REQUIRED");
  let accepted=null;
- const used=new Set();
+ const used=new Set(), titles=new Set();
  for(const native of natives){
   const expected=owner.provider==="google_ads"?"merchant_products":owner.provider==="meta"?"meta_catalog_products":"klaviyo_ordered_product_events";
   const schema=owner.provider==="google_ads"?"google-identity-allowlist-v1":owner.provider==="meta"?"meta-identity-allowlist-v1":"klaviyo-source-allowlist-v1";
@@ -89,11 +89,16 @@ function validate(snapshot,owner,cipher,now,requireRuleEvidence=true){
    const family=owner.provider==="google_ads"?"google":owner.provider;
    if(check.page.origin!==owner.provider||check.page.family!==family+"_candidate_checks"||check.page.schemaVersion!==family+"-candidate-check-v2"||check.page.captureLayer!=="collector_projection")fail("CHECK_SCHEMA_INVALID");
    const result=verifyProof(check.row.shopifyVerification,owner,proposed);if(accepted&&!same(accepted,result))fail("CONFLICTING_PROOFS");accepted=result;used.add(check.ref.id);
+   if(owner.provider==="google_ads" && Object.hasOwn(check.row,"productTitle")){
+    const title=check.row.productTitle;
+    if(typeof title!=="string"||!title.trim()||Buffer.byteLength(title,"utf8")>128||/[\u0000-\u001f]/u.test(title))fail("TITLE_INVALID");
+    titles.add(title);
+   }
   }
  }
  if(checks.some(x=>!used.has(x.ref.id)))fail("UNMATCHED_CHECK");
  if(m.state==="verified"&&!same(accepted,{productId:m.productId,variantId:m.variantId}))fail("ACCEPTED_ID_MISMATCH");
- return {accepted,expiresAt:Math.min(until,completed+age,Date.parse(m.retainUntil),Date.parse(r.retainUntil),...snapshot.references.map(x=>Date.parse(x.retainUntil)),...snapshot.pages.map(x=>Date.parse(x.retainUntil)))};
+ return {accepted,productTitle:titles.size===1?[...titles][0]:null,expiresAt:Math.min(until,completed+age,Date.parse(m.retainUntil),Date.parse(r.retainUntil),...snapshot.references.map(x=>Date.parse(x.retainUntil)),...snapshot.pages.map(x=>Date.parse(x.retainUntil)))};
 }
 // Pure observation validation for the separate explicit rule-review writer.
 // It grants no reviewed rule, mapping, namespace or activation capability.
@@ -102,9 +107,9 @@ export function validateRuleSourceObservation(snapshot,owner,cipher,now){
  return validate(snapshot,owner,cipher,now,false);
 }
 export function validateCurrentMappingEvidence(snapshot,owner,cipher,now){
- const {accepted}=validate(snapshot,owner,cipher,now);
+ const {accepted,productTitle}=validate(snapshot,owner,cipher,now);
  if(snapshot.mapping.state!=="verified")fail("NOT_VERIFIED");
- return {...accepted,mappingId:snapshot.mapping.id};
+ return {...accepted,mappingId:snapshot.mapping.id,...(productTitle?{productTitle}:{})};
 }
 export function createVerifiedMappingRepository({database,cipher,now=Date.now}={}){
  if(typeof database?.query!=="function"||typeof cipher?.open!=="function"||typeof now!=="function")fail("CONFIG_INVALID");

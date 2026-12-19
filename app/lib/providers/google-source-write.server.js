@@ -8,6 +8,8 @@ export function prepareGoogleIdentitySourceWrite({observation,attemptId,policy,c
   if(Object.keys(extra).length)throw Error("GOOGLE_SOURCE_WRITE_INPUT_INVALID");
   const capture=takeGoogleIdentitySourceCapture(observation),pages=[],records={references:[],rules:[],mappings:[],orders:[],lines:[],journeys:[],claims:[],links:[]};
   const mappings=new Map(),linkRefs=[];
+  const titles = new Map(capture.productChecks.filter(check => check.productTitle)
+    .map(check => [sourcePayloadHash([check.nativeId, check.context]), check.productTitle]));
   const verificationChecks = new Map(capture.productChecks.map(check => [sourcePayloadHash([check.nativeId, check.context]), bindShopifyProductVerification(check.verification, capture.owner)]));
   for(const [ordinal,p] of capture.pages.entries()){
     const key="p"+ordinal,payload={...p.payload,...p.phase?{phase:p.phase}:{}};
@@ -35,6 +37,8 @@ export function prepareGoogleIdentitySourceWrite({observation,attemptId,policy,c
   if(observation.product_identity_candidates){
     const rows=observation.product_identity_candidates.rows.map(row=>({nativeProductId:row.native_product_id,context:row.product_context,
       state:row.product_identity_verification.state,reason:row.product_identity_verification.reason,
+      ...(titles.has(sourcePayloadHash([row.native_product_id,row.product_context]))
+        ? {productTitle:titles.get(sourcePayloadHash([row.native_product_id,row.product_context]))} : {}),
       shopifyVerification:verificationChecks.get(sourcePayloadHash([row.native_product_id,row.product_context]))??null,
       candidate:row.product_identity_verification.candidate_index===null?null:observation.product_identity_candidates.candidates[row.product_identity_verification.candidate_index]}));
     const key="candidate-checks";

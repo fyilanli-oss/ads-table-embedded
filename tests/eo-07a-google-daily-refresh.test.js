@@ -1,3 +1,10 @@
+import {randomUUID} from "node:crypto";
+import {verifiedMappingFixture} from "./fixtures/verified-mapping-fixture.js";
+import {GOOGLE_DAILY_PRODUCT_MAPPING_SQL} from "../app/lib/database/dataset-rpc.server.js";
+import {buildGoogleReportingQueries,buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY} from "../app/lib/providers/google-reporting.server.js";
+import {createGoogleConversionsReportDelivery} from "../app/lib/reporting/shopify-google-conversions-delivery.server.js";
+import {projectGoogleConversionFacts} from "../app/lib/reporting/google-product-conversions.server.js";
+import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.server.js";
 import {enqueueDatasetWrite} from "../app/lib/refresh/dataset-write-queue.server.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -223,4 +230,163 @@ test("daily PMax verifies one product and one Asset Group across all four Intent
     assert.deepEqual(draft[grain].map(r=>[r.productId,r.channelId,r.click,r.addToCart,r.checkout,r.purchase,
       r.clickToCartRate,r.cartToCheckoutRate,r.checkoutToPurchaseRate]), [[item,group,"2","1","1","1","0.5","1","1"]]);
   }
+});
+
+test("Google normal daily Conversions deliver Shopping, PMax and both Search types after Dataset closure", async t => {
+  // The feed attachment is a point-in-time observation on the sales day.
+  t.mock.timers.enable({apis:["Date"], now:Date.parse("2026-11-01T15:00:00Z")});
+  const {x, steps, rows, datasetPoolFactory} = fixture();
+  const {accountId, window} = x.plan.target;
+  const date = window.from, dateWindow = {start:date,end:date};
+  const item = "shopify_US_123_456";
+  const queries = {...buildGoogleReportingQueries({dateWindow,pmaxDatedSales:true,campaignFeedTypes:true}),
+    [GOOGLE_CATALOG_USAGE_FAMILY]:buildGoogleCatalogUsageQuery(dateWindow)};
+  const customer = {id:accountId}, segments = {date};
+  const channel = (id,name,type,leaf,clicks,cost,units) => ({
+    row:{customer,campaign:{id,name,advertisingChannelType:type},segments,...leaf},
+    clicks:String(clicks),costMicros:String(cost*1000000),units:String(units),sales:String(units*10)});
+  const shopping = channel("10","Shopping","SHOPPING",{adGroup:{id:"20",name:"Shopping Group"}},5,10,2);
+  const pmax = channel("11","PMax","PERFORMANCE_MAX",{assetGroup:{id:"40",name:"PMax Group"}},10,15,3);
+  const searches = ["81","91"].map((id,i)=>channel(i?"90":"80",i?"Search Plain":"Search Feed","SEARCH",
+    {adGroup:{id,name:"Group "+id},adGroupAd:{ad:{id:i?"92":"82",name:"Ad "+id}}},i?3:2,i?6:4,i?2:1));
+  const shoppingSetting = {merchantId:"99",feedLabel:"US"};
+  const performance = c => ({...c.row,metrics:{impressions:"100",clicks:c.clicks,costMicros:c.costMicros}});
+  const action = c => ({...c.row,segments:{date,conversionAction:"customers/"+accountId+"/conversionActions/1",
+    conversionActionCategory:"PURCHASE"},metrics:{conversions:"1",conversionsValue:c.sales}});
+  const offer = (c,sale=false) => {
+    const search = c.row.campaign.advertisingChannelType === "SEARCH";
+    const revenueMicros = c.sales+"000000";
+    return {customer,campaign:c.row.campaign,...(c.row.adGroup ? {adGroup:c.row.adGroup} : {}),
+      segments:{date,productMerchantId:"99",productFeedLabel:"US",productLanguage:"languageConstants/1000",
+        ...(!search ? {productItemId:item} : {}),...(sale ? {productSoldItemId:item} : {})},
+      metrics:sale ? {unitsSold:c.units,revenueMicros,...(!search ? {leadUnitsSold:c.units,leadRevenueMicros:revenueMicros,
+        crossSellUnitsSold:"0",crossSellRevenueMicros:"0",allUnitsSold:c.units,allRevenueMicros:revenueMicros} : {})}
+        : performance(c).metrics};
+  };
+  const responses = {
+    campaign_context:[shopping,pmax,...searches].map(c=>({customer,campaign:{...c.row.campaign,
+      ...(c===searches[1]?{feedTypes:[]}:{shoppingSetting,feedTypes:["MERCHANT_CENTER_FEED"]})}})),
+    ad_group_channel_daily:[performance(shopping)],shopping_ad_group_conversion_action_daily:[action(shopping)],
+    shopping_product_daily:[offer(shopping)],shopping_cart_data_product_sales_daily:[offer(shopping,true)],
+    pmax_asset_group_channel_daily:[performance(pmax)],pmax_asset_group_conversion_action_daily:[action(pmax)],
+    pmax_product_daily:[offer(pmax)],pmax_cart_data_product_sales_daily:[offer(pmax,true)],
+    pmax_product_group_aggregate_daily:[{...performance(pmax),campaign:{...pmax.row.campaign,shoppingSetting},
+      assetGroupListingGroupFilter:{id:"401",type:"UNIT_INCLUDED",listingSource:"SHOPPING",caseValue:{productItemId:{value:item}}},
+      metrics:{...performance(pmax).metrics,leadUnitsSold:pmax.units,leadRevenueMicros:pmax.sales+"000000"}}],
+    search_ad_channel_daily:searches.map(performance),search_ad_conversion_action_daily:searches.map(action),
+    search_cart_data_product_sales_daily:searches.map(c=>offer(c,true)),
+    [GOOGLE_CATALOG_USAGE_FAMILY]:searches.map((c,i)=>({customer,campaign:c.row.campaign,
+      segments:{date,adUsingProductData:i===0},metrics:{impressions:"100"}})),
+  };
+  const read = new Set();
+  x.hooks.fetch = (url,init) => {
+    if(url.hostname!=="googleads.googleapis.com")return;
+    const family=Object.keys(queries).find(k=>queries[k]===JSON.parse(init.body).query);
+    if(Object.hasOwn(responses,family)){
+      read.add(family);
+      return Response.json({results:responses[family]});
+    }
+  };
+  const existing = x.hooks.dataset;
+  let mapping;
+  x.hooks.dataset = (sql,args) => {
+    if(sql===GOOGLE_DAILY_PRODUCT_LINKS_SQL){
+      const {owner,cipher,now}=x.datasetInputs();
+      mapping=verifiedMappingFixture("google_ads",{owner,cipher,now:now(),productTitle:"Lotus Bracelet"}).snapshot();
+      Object.assign(mapping.mapping,{state:"verified",productId:"gid://shopify/Product/123",variantId:"gid://shopify/ProductVariant/456"});
+      const keys=JSON.parse(args[3]);
+      assert.ok(keys.every(k=>k.nativeId===item && k.language==="en"));
+      return {rows:[{result:keys.map((_,index)=>({index,mappingId:"1",context:mapping.mapping.context}))}]};
+    }
+    if(sql===GOOGLE_DAILY_PRODUCT_MAPPING_SQL)return {rows:[{result:mapping}]};
+    return existing(sql,args);
+  };
+  const sent=[], snapshots=new Map(), claims=new Map();
+  let deliveryError, summary;
+  const result=await createGoogleDailyRefreshExecution({...x.options,datasetPoolFactory,async deliver({owner,receipt}){
+    try {
+      assert.deepEqual(steps,["stage","publish","readback","close","disconnect"]);
+      assert.equal(receipt.jobCompleted,true);
+      // Model the closed SQL read from staged rows. No independently seeded report facts.
+      const facts=rows.flatMap(({table,row:r})=>{
+        if(table==="pd_facts"){
+          // read_conversions_facts returns channel labels from native performance.
+          const search=r.campaign_type==="SEARCH";
+          const label={table_name:"channel_intent",business_date:r.business_date,campaign_type:r.campaign_type,
+            root_entity_id:r.root_entity_id,root_entity_name:r.root_entity_name,
+            channel_id:search?r.parent_entity_id:r.entity_id,channel_type:search?r.parent_entity_type:r.entity_type,
+            channel_name:search?r.parent_entity_name:r.entity_name,source_currency:r.source_currency,
+            source_timezone:r.source_timezone,source_completeness:r.source_completeness,
+            add_to_cart:r.add_to_cart,checkout:r.checkout,purchase:r.purchase};
+          if(!search)return [label];
+          return [label,{...r,table_name:table,channel_id:r.parent_entity_id,channel_type:r.parent_entity_type,
+            catalog_evidence:r.provenance.catalog_evidence,sales_quantity:r.purchase,sales_value:r.purchase_value}];
+        }
+        assert.equal(r.product_mapping_id ?? r.sold_product_mapping_id,"1");
+        return [{...r,table_name:table,verified_shopify_product_id:mapping.mapping.productId,
+          verified_shopify_product_title:r.provenance.google_product_title,ad_click:r.click,
+          pmax_spend_asset_group_id:r.provenance.pmax_spend_asset_group?.channelId,
+          pmax_click_asset_group_id:r.provenance.pmax_click_asset_group?.channelId}];
+      });
+      const {product,channel}=projectGoogleConversionFacts(facts);
+      summary=summarizeConversions(product,channel);
+      const database={async query(sql,args){
+        if(sql.includes("read_closed_shopify_conversions")){
+          assert.equal(args[9],receipt.digest);
+          return {rows:[{sourceBatchId:receipt.batchIds[0],facts}]};
+        }
+        if(sql.includes("store_shopify_report_snapshot")){
+          const snapshot=JSON.parse(args[0]); snapshots.set(snapshot.digest,snapshot);
+          return {rows:[{result:"stored"}]};
+        }
+        if(sql.includes("read_shopify_report_snapshot"))return {rows:[{result:snapshots.get(args[1])}]};
+        if(sql.includes("claim_shopify_report_delivery")){
+          claims.set(args[9],"dispatching");
+          return {rows:[{decision:"claimed",state:"dispatching",claimId:randomUUID()}]};
+        }
+        assert.match(sql,/record_shopify_report_delivery/);
+        assert.equal(args[6],202);
+        claims.set(args[3],args[5]);
+        return {rows:[{recorded:true}]};
+      }};
+      const deliver=createGoogleConversionsReportDelivery({database,cipher:x.datasetInputs().cipher,now:x.options.now,
+        resolveShopTimeZone:async()=>receipt.timeZone,async fetchFn(url,init){
+          assert.equal(url,"https://api.shopify.com/app/2026-10/events");
+          const body=JSON.parse(init.body);
+          assert.equal(claims.get(body.idempotency_key),"dispatching");
+          assert.equal(body.shop_id,owner.shopId);
+          assert.equal(body.timestamp,date+"T00:00:00.000Z");
+          sent.push(body);
+          return Response.json({success:true},{status:202});
+        }});
+      return await deliver({owner,receipt,deadlineAt:x.options.now()+10000,accessToken:"SYNTHETIC",stop(){}});
+    } catch(error){deliveryError=error;throw error;}
+  }}).run();
+  if(deliveryError)throw deliveryError;
+  assert.equal(result.status,"completed",JSON.stringify({result,steps,read:[...read]}));
+  assert.equal(result.delivery,"delivered");
+  assert.deepEqual(read,new Set(Object.keys(responses)));
+  assert.equal(snapshots.size,2);
+  assert.equal(claims.size,8);
+  assert.ok([...claims.values()].every(state=>state==="received"));
+  assert.equal(sent.length,8);
+  assert.deepEqual(Object.fromEntries(summary.channel.map(row=>[row.campaignId,row.catalogUsage])),
+    {"10":"catalog","11":"catalog","80":"catalog","90":"non_catalog"});
+  const expected = (campaign,channel,units,sales,clicks,spend) => ({
+    platform:"Google Ads",product:"Lotus Bracelet",campaign,channel,
+    quantity_ordered_count:units,sales_amount:sales,
+    ...(spend===undefined ? {} : {click_count:clicks,spend_amount:spend,sales_after_spend_amount:sales-spend}),
+  });
+  const forLevel = level => sent.filter(event=>event.event_handle==="adstable-1."+level+"_conversions_usd")
+    .map(event=>event.attributes).sort((a,b)=>a.campaign.localeCompare(b.campaign));
+  const max=expected("PMax","PMax Group",3,3000,10,1500);
+  const shop=expected("Shopping","Shopping Group",2,2000,5,1000);
+  assert.deepEqual(forLevel("product"),[max,expected("Search Feed","Group 81",1,1000),
+    expected("Search Plain","Group 91",2,2000),shop]);
+  assert.deepEqual(forLevel("channel"),[max,expected("Search Feed","Group 81",1,1000,2,400),
+    expected("Search Plain","Group 91",2,2000,3,600),shop]);
+  const totals = level => summary.totals[level].map(({currency,click,spend,quantityOrdered,sales,salesAfterSpend,cpc,roas})=>
+    [currency,click,spend,quantityOrdered,sales,salesAfterSpend,cpc,roas]);
+  assert.deepEqual(totals("product"),[["USD","15","25","8","80",null,null,null]]);
+  assert.deepEqual(totals("channel"),[["USD","20","35","8","80","45","1.75","2.285714"]]);
 });

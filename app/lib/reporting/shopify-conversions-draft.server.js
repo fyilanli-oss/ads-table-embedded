@@ -1,4 +1,4 @@
-import {sourceDecimal} from "../database/dataset-source-values.server.js";
+import {addSourceDecimals, sourceDecimal} from "../database/dataset-source-values.server.js";
 import {channelIdentity, reportCpc, reportRoas} from "./conversion-metrics.server.js";
 
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
@@ -52,7 +52,7 @@ function usdCents(value, field) {
   return Number(cents);
 }
 
-function reportRow(row, grain, {productNames, channelNames, includeRowKeys}, channelPurchase) {
+function reportRow(row, grain, {productNames, channelNames, includeRowKeys}) {
   if (row.currency !== "USD" || !Object.hasOwn(platformLabels, row.platform)) {
     throw new TypeError("SHOPIFY_CONVERSIONS_USD_SCOPE_REQUIRED");
   }
@@ -60,22 +60,18 @@ function reportRow(row, grain, {productNames, channelNames, includeRowKeys}, cha
     throw new TypeError("SHOPIFY_CONVERSIONS_DATE_INVALID");
   }
   const attributes = {
-    product: reportLabel(row.product ?? productNames.get(row.productId) ?? row.productId),
+    product: reportLabel(row.product ?? row.conversionProductName ?? (row.shopifyProductId ? productNames.get(row.shopifyProductId) : undefined)
+      ?? productNames.get(row.productId) ?? row.productId),
     platform: platformLabels[row.platform],
     campaign: reportLabel(row.campaign ?? row.campaignId),
-    channel: reportLabel(row.channelLabel ?? channelNames.get(row.channelId) ?? row.channelId),
+    channel: reportLabel(row.channelLabel ?? row.conversionChannelName ?? channelNames.get(row.channelId) ?? row.channelId),
   };
   const expectedCpc = reportCpc(row.click, row.spend);
   const expectedRoas = reportRoas(row.sales ?? null, row.spend ?? null);
-  const productPurchasePlatform = row.platform === "meta" || row.platform === "google_ads"
-    && (row.campaignType === "SHOPPING" || row.campaignType === "PERFORMANCE_MAX");
   const values = {
     click_count: reportNumber(row.click, "click"),
     spend_amount: usdCents(row.spend, "spend"),
     quantity_ordered_count: reportNumber(row.quantityOrdered, "quantity"),
-    purchase_count: reportNumber(channelPurchase, "purchase"),
-    conversion_purchase_count: grain === "product" && productPurchasePlatform && row.catalogUsage === "catalog" && row.productId != null
-      ? reportNumber(row.purchase, "conversion_purchase") : undefined,
     sales_amount: usdCents(row.sales, "sales"),
     sales_after_spend_amount: usdCents(row.salesAfterSpend, "sales_after_spend"),
   };
@@ -99,11 +95,61 @@ function reportRow(row, grain, {productNames, channelNames, includeRowKeys}, cha
   };
 }
 
+// Search has native Ad Group metrics. Never split them by product or multiply them.
+function searchChildren(row, control, labels) {
+  const known = row.products.filter(child => !Object.hasOwn(child, "merchantId")
+    && /^gid:\/\/shopify\/Product\/[1-9][0-9]*$/.test(child.productId));
+  const totals = control.attributes;
+  if (!known.length || totals.sales_amount == null || known.some(child => child.sales == null)) return [control];
+  // Compare exact sales, but round each product independently at both levels.
+  known.sort((a, b) => a.productId.localeCompare(b.productId));
+  const sum = known.reduce((total, child) => addSourceDecimals(total, child.sales), "0");
+  const expected = sourceDecimal(row.sales);
+  const balance = totals.sales_amount - usdCents(sum, "sales");
+  if (balance < 0) return [control];
+  const complete = known.length === row.products.length && sum === expected;
+  const items = known.map(child => reportRow({...child, channelLabel: totals.channel,
+    click: null, spend: null, salesAfterSpend: null}, "channel", labels));
+  if (complete && items.length === 1) {
+    // Preserve the existing single Channel event key, including for historical replays.
+    totals.product = items[0].attributes.product;
+    return [control];
+  }
+  const verified = new Set(known);
+  const remaining = row.products.filter(child => !verified.has(child));
+  if (complete) totals.product = "Channel only";
+  if (balance || remaining.length) totals.sales_amount = Number(balance);
+  else delete totals.sales_amount;
+  delete totals.quantity_ordered_count;
+  if (remaining.length && remaining.every(child => child.quantityOrdered != null)) {
+    totals.quantity_ordered_count = reportNumber(remaining.reduce((sum, child) =>
+      addSourceDecimals(sum, child.quantityOrdered), null), "quantity");
+  }
+  return [control, ...items];
+}
+
 function observedIntentCounts(row, fields) {
   return Object.fromEntries(Object.entries(fields).flatMap(([metric, attribute]) => {
     const count = reportNumber(row[metric], attribute);
     return count === undefined ? [] : [[metric, count]];
   }));
+}
+
+function takeProductCounts(row, productIntent) {
+  const members = (row.googleOffers ?? [row]).map(offer => {
+    const key = JSON.stringify(productIntentIdentity({...row, ...offer}));
+    const counts = productIntent.get(key);
+    productIntent.delete(key);
+    return counts;
+  });
+  if (members.length <= 1) return members[0];
+  const totals = {};
+  for (const metric of Object.keys(productIntentFields)) {
+    if (members.every(counts => counts?.[metric] != null)) {
+      totals[metric] = members.reduce((sum, counts) => addSourceDecimals(sum, String(counts[metric])), null);
+    }
+  }
+  return observedIntentCounts(totals, productIntentFields);
 }
 
 function intentEventAttributes(counts, fields) {
@@ -145,15 +191,12 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     productIntent.set(key, counts);
   }
   const product = summary.product.map(row => {
-    const key = JSON.stringify(productIntentIdentity(row));
     const event = reportRow(row, "product", labels);
     const klaviyoProduct = row.platform === "klaviyo" && row.productId != null;
     const counts = klaviyoProduct
       ? observedIntentCounts({purchase: row.intentPurchase === "0" ? null : row.intentPurchase}, productIntentFields)
-      : productIntent.get(key);
-    if (klaviyoProduct && counts.purchase !== undefined) event.attributes.conversion_purchase_count = counts.purchase;
+      : takeProductCounts(row, productIntent);
     if (includeIntent) Object.assign(event.attributes, intentEventAttributes(counts, productIntentFields));
-    productIntent.delete(key);
     return event;
   });
 
@@ -173,22 +216,17 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     const counts = channelIntent.get(key)?.counts;
     channelIntent.delete(key);
     const intentAttributes = intentEventAttributes(counts, channelIntentFields);
-    const klaviyo = row.platform === "klaviyo";
     const googleSearch = row.platform === "google_ads" && row.campaignType === "SEARCH";
-    const googleCatalog = row.platform === "google_ads" && ["SHOPPING", "PERFORMANCE_MAX"].includes(row.campaignType);
     if (row.products.length === 0 || googleSearch) {
-      const purchase = row.catalogUsage === "non_catalog" || klaviyo || googleSearch || googleCatalog ? row.purchase : null;
-      const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels, purchase);
+      const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels);
       Object.assign(event.attributes, intentAttributes);
-      return [event];
+      return googleSearch ? searchChildren(row, event, labels) : [event];
     }
-    // Write the Channel-level metrics on one stable existing event so Shopify sums them once.
-    const carrier = (counts || googleCatalog && row.purchase != null) && row.products.reduce((first, child) =>
+    // Only shared Intent metrics need a single stable Channel event.
+    const carrier = counts && row.products.reduce((first, child) =>
       String(child.productId) < String(first.productId) ? child : first);
-    const purchaseCarrier = klaviyo ? row.products.find(child => child.productId == null) : googleCatalog ? carrier : null;
     return row.products.map(child => {
-      const purchase = child === purchaseCarrier ? row.purchase : null;
-      const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels, purchase);
+      const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels);
       if (child === carrier) Object.assign(event.attributes, intentAttributes);
       return event;
     });

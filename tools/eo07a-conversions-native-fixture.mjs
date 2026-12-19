@@ -179,7 +179,10 @@ export function googleCostResponses(accountId,date,sampleDay="2026-12-13",full=f
     if(first)add("campaign_context",{customer,campaign});
     if(c.type==="SEARCH"){
       const segments={date},source={...base,adGroupAd:{ad:{id:"9"+c.channelId,name:c.channel}}};
-      add("search_ad_channel_daily",{...source,segments,metrics:{impressions:"200",clicks:String(c.click),costMicros:String(c.costMicros)}});
+      // This sample has only purchase conversions. Keep explicit zeros on the
+      // traffic row, never manufacture an all-zero segmented action row.
+      const totals=c.salesUSD==null?{}:{conversions:c.salesUSD===0?"0":"1",conversionsValue:String(c.salesUSD)};
+      add("search_ad_channel_daily",{...source,segments,metrics:{impressions:"200",clicks:String(c.click),costMicros:String(c.costMicros),...totals}});
       add(GOOGLE_CATALOG_USAGE_FAMILY,{customer,campaign,segments:{date,adUsingProductData:c.feed},metrics:{impressions:"200"}});
       const cart=input.googleCart.filter(r=>r.date===c.date&&r.campaignId===c.campaignId);
       if(c.salesUSD>0)add("search_ad_conversion_action_daily",{...source,segments:{date,

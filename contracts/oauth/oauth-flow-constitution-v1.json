@@ -1458,7 +1458,7 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "3a838a7e6107177bcb9cd33f969f2d2ca1568dbfc6cdea3ee291a45c90f8ee41",
+      "app/lib/providers/stored-dataset-projection.server.js": "4ae04972f8f2b03b86ad22b57e4612db79811e1f570bf10c7bf52fea751798d4",
       "app/lib/providers/stored-klaviyo-dataset.server.js": "ecd319268aec4e51dceede5eb2351e4664833c1f05de04f67bdf30b18c16d2d7",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
@@ -1898,7 +1898,7 @@
       "tools/eo06b-report-sales-compare-probe.mjs": "b2d9a9162bb383c6eddebc949bfb85e09f8e6af9fe585ac4d65b60b1f5e740d1",
       "tools/eo06e-compare-reread-proof.mjs": "b3b51866f6e12516173900be2d11ac0b297d3301e03772d1395d28f475911c5b",
       "tools/eo07a-conversions-525-matrix.mjs": "f360563f8b3af588beb1655ff87b136c79c2fb80d91be55c55b69527bce70a9c",
-      "tools/eo07a-conversions-native-fixture.mjs": "a1801898766b9278eb2046eb6d93567e2a0493d2adeee8942524aca734a5e485",
+      "tools/eo07a-conversions-native-fixture.mjs": "5208f9d2709bbe0dc47cc0ad003b9630b7460d9e5917ba6366a4e9ac4d905c44",
       "tools/eo07a-conversions-postgres-proof.mjs": "cb8b5033a738cafb00d037c5443c891b20a1aebf92d8fd0914a3969f3f4ab381",
       "tools/f01-database-replay.mjs": "b23e14a8236a2ea276b15b2a016996082a4078ef401d9ed92139f5055cd36a2a",
       "tools/f01-identity-oauth-rollout.mjs": "5894b9ae54363fcf31372ed0a1abf39d3c0e1dfea428190232a0420b0b11f787",
@@ -7967,7 +7967,8 @@
         "Local integration integrity: verify both protection contracts, syntax, migration ordering and source coverage. Provider regression tests pending owner review of TRY scenarios.",
         "node --test tests/eo07a-conversions-native.test.js tests/eo07a-conversions-usd.test.js (USD local capture and projection checks, simulated SQL).",
         "Staged F01 PostgreSQL plus synthetic HTTP receipts: pending separate owner approval to run.",
-        "PR 526 local USD matrix: 32 named arithmetic and delivery checks, native capture tests and two targeted governance regressions. Actual staged PostgreSQL checks pending separate owner authorization for CI."
+        "PR 526 local USD matrix: 32 named arithmetic and delivery checks, native capture tests and two targeted governance regressions. Actual staged PostgreSQL checks pending separate owner authorization for CI.",
+        "Google Search #525 day 13: normal native capture, explicit zero with no suppressed action manufactured, verified multipart capture with capture-window metadata, independent missing count and value checks, adjacent positive sales and unchanged 32-case USD expectations. PostgreSQL confirmation belongs to F01."
       ],
       "acceptance_required": [
         "required_CI",
@@ -8027,6 +8028,16 @@
           "explicit": true,
           "source": "Firat approved local 32-case coverage for PR 526, both governance expectation fixes, two audits, and separately the existing Klaviyo history reader and temporary function access for staged replay.",
           "scope": "Expose unchanged createKlaviyoClickHistory for reuse, grant only read_klaviyo_click_history to adstable_klaviyo_source_runner inside a loopback rollback scope when absent. Check restoration. No OAuth, scope, permanent grant, shared DB, external data, workflow launch, push or merge."
+        },
+        {
+          "date": "2026-12-19",
+          "explicit": true,
+          "source": "Firat approved Google raw record and Dataset correction for verified no-sale versus missing, local tests, two independent reviews, and restarting F01 on PR 526.",
+          "scope": "Preserve explicit Google Search zero totals in the native replay and verify complete daily traffic and action pages for zero sales value. No synthetic purchase or unit count. No query, OAuth, permission, live provider, shared database, deployment or merge changes.",
+          "changed_paths": [
+            "app/lib/providers/stored-dataset-projection.server.js",
+            "tools/eo07a-conversions-native-fixture.mjs"
+          ]
         }
       ]
     }

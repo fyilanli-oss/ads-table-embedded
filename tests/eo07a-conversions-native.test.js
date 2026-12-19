@@ -93,20 +93,47 @@ for(const day of ["2026-12-12","2026-12-18"])test("Klaviyo USD native clicks and
 
 
 import {readFileSync} from "node:fs";
-for(const day of ["2026-12-12","2026-12-13","2026-12-14"])test("Google #525 native "+day,async()=>{
+async function googleMatrixSource(day, {omittedTotal,googleStorageMaxBytes}={}){
   const dateWindow={start:day,end:day};
   const queries={...buildGoogleReportingQueries({dateWindow,pmaxDatedSales:true,campaignFeedTypes:true}),
     [GOOGLE_CATALOG_USAGE_FAMILY]:buildGoogleCatalogUsageQuery(dateWindow)};
-  const x=await datasetSourceBindingFixture("google_ads",{googleDailyReport:true,nativeCapture:{window:{from:day,to:day},read(owner){
+  const x=await datasetSourceBindingFixture("google_ads",{googleDailyReport:true,googleStorageMaxBytes,nativeCapture:{window:{from:day,to:day},read(owner){
     const accountId=owner.accountId,responses=googleCostResponses(accountId,day,day,true).responses;
-    const page=family=>projectGoogleRawPage(parseGoogleRawJson(JSON.stringify({results:responses[family]
-      ??(family==="account_identity"?googleDatasetNativeRows(family,accountId):[])})),
-      {family,query:queries[family],ordinal:0,accountId,requestId:"synthetic"});
-    return [{dataset:"account_performance",pages:[...GOOGLE_REPORTING_QUERY_FAMILIES.slice(0,9),GOOGLE_CATALOG_USAGE_FAMILY].map(page)},
-      {dataset:"product_performance",pages:GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES.map(page)}];
+    if(omittedTotal){
+      const traffic=responses.search_ad_channel_daily.find(r=>r.adGroup.id==="16");
+      delete traffic.metrics[omittedTotal];
+    }
+    const pages=family=>{
+      const rows=responses[family]??(family==="account_identity"?googleDatasetNativeRows(family,accountId):[]);
+      const size=googleStorageMaxBytes?2:Math.max(rows.length,1);
+      return Array.from({length:Math.max(1,Math.ceil(rows.length/size))},(_,ordinal)=>{
+        const end=(ordinal+1)*size;
+        const body={results:rows.slice(ordinal*size,end),nextPageToken:end<rows.length?String(end):undefined};
+        return projectGoogleRawPage(parseGoogleRawJson(JSON.stringify(body)),
+          {family,query:queries[family],ordinal,accountId,requestId:"synthetic"});
+      });
+    };
+    return [{dataset:"account_performance",pages:[...GOOGLE_REPORTING_QUERY_FAMILIES.slice(0,9),GOOGLE_CATALOG_USAGE_FAMILY].flatMap(pages)},
+      {dataset:"product_performance",pages:GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES.flatMap(pages)}];
   }}});
-  const result=projectStoredGoogleDataset(await readStoredDatasetSources(x));
+  return readStoredDatasetSources(x);
+}
+for(const day of ["2026-12-12","2026-12-13","2026-12-14"])test("Google #525 native "+day,async()=>{
+  const source=await googleMatrixSource(day);
+  const result=projectStoredGoogleDataset(source);
   assert.deepEqual(result.holds,[]);
+  if(day==="2026-12-13"){
+    const ads=result.rows.filter(x=>x.table==="pd_facts"&&x.row.campaign_type==="SEARCH").map(x=>x.row);
+    const ad=ads.find(r=>r.entity_id==="916");
+    const actions=source.datasets.find(d=>d.dataset==="account_performance").pages
+      .find(p=>p.family==="search_ad_conversion_action_daily");
+    assert.ok(!actions.payload.records.some(r=>r.fields.some(f=>f.field==="ad_group_ad.ad.id"&&f.value==="916")));
+    assert.deepEqual([ad.ad_click,ad.spend_value,ad.purchase_value,ad.purchase],["10","10","0",null]);
+    assert.equal(ad.observation_state.purchase_value,"present");
+    assert.ok(ad.provenance.sources.some(s=>s.page_id===actions.ref.page_id));
+    assert.equal(ads.find(r=>r.entity_id==="918").purchase_value,"80");
+    assert.equal(ads.find(r=>r.entity_id==="915").purchase_value,"60");
+  }
   const sold=result.rows.filter(x=>x.table==="cpd_product_sales_facts").map(x=>x.row);
   const expected=JSON.parse(readFileSync(new URL("./fixtures/Conversions-525-USD-01.json", import.meta.url))).googleCart.filter(c=>c.date===day);
   assert.equal(sold.length,expected.length);
@@ -114,6 +141,18 @@ for(const day of ["2026-12-12","2026-12-13","2026-12-14"])test("Google #525 nati
   const groups=sold.filter(r=>r.campaign_type==="PERFORMANCE_MAX").map(r=>r.channel_id);
   if(day.endsWith("14"))assert.deepEqual(groups,[null]);
   else assert.ok(groups.length && groups.every(Boolean));
+});
+test("Google #525 verified Search zero survives storage packaging without rewriting receipt status",async()=>{
+  const source=await googleMatrixSource("2026-12-13",{googleStorageMaxBytes:18000});
+  const account=source.datasets.find(d=>d.dataset==="account_performance");
+  assert.ok(account.packageReceipts?.length>1);
+  const ad=projectStoredGoogleDataset(source).rows.find(x=>x.table==="pd_facts"&&x.row.entity_id==="916").row;
+  assert.deepEqual([ad.source_completeness,ad.purchase_value,ad.purchase],["partial","0",null]);
+});
+for(const omitted of ["conversions","conversionsValue"])test("Google #525 Search missing "+omitted+" stays missing",async()=>{
+  const result=projectStoredGoogleDataset(await googleMatrixSource("2026-12-13",{omittedTotal:omitted}));
+  const ad=result.rows.find(x=>x.table==="pd_facts"&&x.row.entity_id==="916").row;
+  assert.deepEqual([ad.spend_value,ad.purchase_value,ad.observation_state.purchase_value],["10",null,"missing"]);
 });
 test("Klaviyo #525 capture 13-17 December including earlier sends",async()=>{
  const sample=JSON.parse(readFileSync(new URL("./fixtures/Conversions-525-USD-01.json",import.meta.url)));

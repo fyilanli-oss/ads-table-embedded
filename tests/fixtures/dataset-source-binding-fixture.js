@@ -226,7 +226,7 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {nati
     if(provider==="google_ads"&&(googleProducts>1||googleStorageMaxBytes<1048576)){
       const attemptId=randomUUID(),writes=prepareGoogleRawDatasetPackages({owner,attemptId,dataset:item.dataset,pages:item.pages,complete:true,
         cipher,policy:seed.input.policy,limits:{maxRows:1000,maxBytes:googleStorageMaxBytes},now:new Date().toISOString()});
-      const read={jobId,fence,window,operationId,dataset:item.dataset,...reportPlan,...writes.length>1?{packageCount:writes.length,pageCount:item.pages.length,
+      const read={jobId,fence,window:captureWindow,operationId,dataset:item.dataset,...reportPlan,...writes.length>1?{packageCount:writes.length,pageCount:item.pages.length,
         recordCount:item.pages.reduce((n,p)=>n+p.records.length,0),families:[...new Set(item.pages.map(p=>p.family))].sort()}: {}};
       // prepareSourceWrite already emitted canonical JSON. Hash those exact
       // bytes, as the source client does; don't feed ciphertext back through

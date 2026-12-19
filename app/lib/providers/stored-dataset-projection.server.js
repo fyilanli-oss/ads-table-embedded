@@ -317,6 +317,35 @@ function googleIntentByProduct(productRows) {
   return intent;
 }
 
+// A segmented all-zero PURCHASE row is normally suppressed by Google. Absence
+// alone is not evidence: require explicit zero totals on the same ad and day.
+function explicitZero(value) {
+  const token = sourceScalar(value);
+  return typeof token === "string" && /^-?0(?:\.0+)?(?:[eE][+-]?\d+)?$/.test(token);
+}
+function completeSearchPages(account, family) {
+  const pages = account.pages.filter(page => page.family === family);
+  const count = pages.reduce((n, page) => n + page.payload.records.length, 0);
+  return pages.length && pages.every(({payload}, i) => payload.ordinal === i
+    && payload.hasNextPage === (i < pages.length - 1)
+    && (payload.declaredTotal == null || payload.declaredTotal === String(count))) ? pages : null;
+}
+
+function recordVerifiedSearchZeros(account, groups) {
+  // The reader issues packageReceipts only after validating the whole group.
+  // Retain each package's original partial status for the storage constraint.
+  if (!completeSearchPages(account, "search_ad_channel_daily")) return;
+  const pages = completeSearchPages(account, "search_ad_conversion_action_daily");
+  if (!pages) return;
+  for (const {row, zeroTotals, actions} of groups.values()) {
+    if (!zeroTotals || actions.size) continue;
+    const sources = refs([...row.provenance.sources.map(ref => ({ref})), ...pages]);
+    if (sources.length > 32) continue; // Never truncate Dataset provenance.
+    row.provenance.sources = sources;
+    metric(row, "purchase_value", "0");
+  }
+}
+
 function googleSource(bundle, reviewedPmaxMembership) {
   const account = bundle.datasets.find(d => d.dataset === "account_performance"), products = bundle.datasets.find(d => d.dataset === "product_performance");
   if (!account || !products) fail("DATASET_MISSING");
@@ -369,6 +398,10 @@ function googleSource(bundle, reviewedPmaxMembership) {
       }
       metric(r, "impression", sourceDecimal(item.f["metrics.impressions"])); metric(r, "ad_click", sourceDecimal(item.f["metrics.clicks"]));
       metric(r, "spend_value", sourceDecimal(item.f["metrics.cost_micros"], {micros: true}));
+      g.zeroTotals = item.family === "search_ad_channel_daily" && item.f["segments.date"] === day
+        && (positiveSourceDecimal(r.impression) || positiveSourceDecimal(r.ad_click))
+        && explicitZero(item.f["metrics.conversions"])
+        && explicitZero(item.f["metrics.conversions_value"]);
     } else {
       const action = get(item.f, "segments.conversion_action"), category = get(item.f, "segments.conversion_action_category");
       const names = {ADD_TO_CART: ["add_to_cart", "add_to_cart_value"], BEGIN_CHECKOUT: ["checkout", "checkout_value"], PURCHASE: ["purchase", "purchase_value"]}[category];
@@ -380,6 +413,7 @@ function googleSource(bundle, reviewedPmaxMembership) {
       }
     }
   }
+  if (completeDataset(account)) recordVerifiedSearchZeros(account, groups);
   addGoogleNonCatalogEvidence(account, accountRows, groups, day);
   const searchFeeds = googleSearchCampaignFeeds(account, accountRows, day), searchGroupPages = new Map();
   const searchConflicts = new Set([...groups.values()].filter(({row}) => row.campaign_type === "SEARCH"

@@ -95,7 +95,7 @@ Product ve Channel için tüm sütunları, Search’te ürün harcaması yokken 
 - **09.00, hiç kayıt gelmedi.** İlk okumada yeni satış veya sıfır satırı üretilmemeli. Başarılı boş yanıtı başarısız istekten ayır. Daha önce gösterilen verinin durumunu ve iş emrinin tekrar çalışıp çalışamadığını kaydet.
 - **10.00, veri tamamlandı.** Her iki başlangıçta da aynı güne ait son sonuç 10 Click, 20 USD Spend, 2 USD CPC, 3 Quantity Ordered, 150 USD Sales, 130 USD Sales After Spend ve 7,5 ROAS olmalı. İlk durumda mevcut satır düzelmeli, ikinci durumda eksik satır oluşmalı. Tekrar işleme tıklama, gider, adet ve satışı çoğaltmamalı.
 
-Bir saat örnek gecikmedir. Saatlik refresh kararı alınmadı. Otomatik yeniden okuma ve geçmiş gün düzeltmesi [EO-07-A](https://github.com/fyilanli-oss/ads-table-embedded/blob/fbb983140ad4ce066936ac119518903d6e9a4683/docs/EO_06_V1_REPORT_READ_CONTRACT.md#geçmiş-gün-kayıtlarının-güncellenmesi) ile birlikte doğrulanacak. Bu senaryo uçtan uca çalıştırılmadı.
+Bir saat örnek gecikmedir. Saatlik refresh kararı alınmadı. Her iki senaryonun geliştirmesi ve uçtan uca kabulü [EO-07-A · Geçmiş Gün Kayıtlarının Güncellenmesi](https://github.com/fyilanli-oss/ads-table-embedded/blob/a413612590d260609d721a70ba899905a13cf3b1/docs/EO_06_V1_REPORT_READ_CONTRACT.md#geçmiş-gün-kayıtlarının-güncellenmesi) maddesine bağlandı. Günlük akış ilk yazımı seçiyor. Aynı günün düzeltmesi ve tekrarda tutarların korunması henüz doğrulanmadı.
 
 ## 2.5 kapsamında onaylanan Contributions tasarımı · 19 Aralık 2026
 

@@ -54,7 +54,7 @@ Fazın hedefi: Harcama ve satışların bütün hesaplamalarda matematiksel olar
 | Sıra | Yapılacak iş | Durum | Test sonucu |
 | --- | --- | --- | --- |
 | 5.1 | Google ve Klaviyo bütün normal kampanya senaryolarının ham kayıttan yerel gönderime kadar çalıştırılması | Yerel normal testler geçti · CI ayrı | 19.12.2026 · [Google #523](https://github.com/fyilanli-oss/ads-table-embedded/commit/3e2db114c4545e049161270b9fdeab090853b46c) 13/13. İlk DATASET_GOOGLE_PRODUCT_TITLE_INVALID hatası giderildi, sağlayıcı owner.provider üzerinden doğrulanıyor. Shopping, PMax, feed’li ve feedsiz Search aynı gün normal akışında ham kayıt → Dataset → kapanış → 4 Product ve 4 Channel, 8 yerel received. İki düzeyde 8 adet, 80 USD. Channel 20 tıklama, 35 USD harcama, 45 USD net. Search maliyeti Product’a dağıtılmadı. Geçmiş gün tekrarında feed’li Search belirsiz kaldı, satış korundu. [Klaviyo](https://github.com/fyilanli-oss/ads-table-embedded/commit/1f41e9b3439aeaf380335711e6f7b75380c7db0a) ayrı dalda Campaign ve Flow dahil 11/11. SQL, eşleme ve HTTP yerel simülasyon. İki bağımsız kod incelemesi tamamlandı. Canlı işlem, Shopify ekran kabulü ve merge yapılmadı. |
-| 5.2 | Product ve Channel bütün sütunlarının karşılaştırılması | Açık | — |
+| 5.2 | Product ve Channel bütün sütunlarının karşılaştırılması | Normal yerel karşılaştırma geçti · ekran ve gecikme açık | 19.12.2026 · 11 sütun, her düzeyde 4 Google ve 12 Klaviyo satırı. İki bağımsız statik inceleme. Ayrıntılar belgenin sonunda. 2.5 kimlikler, 4.6 toplamlar, iki Asset Group oranları ve gecikmeli güncelleme açık. |
 | 5.3 | Yapılan değişikliklerin Intent ve Contribution üzerindeki etkilerinin kontrolü | Açık | — |
 | 5.4 | İki bağımsız denetçinin son incelemesi | Açık | — |
 | 5.5 | #507 ile geçmiş bulguların karşılaştırılması | Açık | — |
@@ -120,3 +120,56 @@ Bir saat örnek gecikmedir. Saatlik refresh kararı alınmadı. Otomatik yeniden
 Product 12/15 (3 boş), Channel 15/15 (yer kalmadı). ID ve ad birlikte gruplanır. Contribution From satırında Product satılan üründür, Related Product katkı sağlayan üründür. Adet Quantity Ordered (From) alanına yazılır. Contribution To satırında Product katkı sağlayan üründür, Related Product satılan üründür. Adet Quantity Ordered (To) alanına yazılır. İki yönün adetleri satış toplamı olarak birbirine eklenmez.
 
 Bu karar tasarımı kapsar. Yeni olay tanımı veya yayın yapılmadı. 5.2’de ID gizleme, aynı adlı farklı kimlikler, ara toplamlar ve yeniden açılış kontrolü sürüyor.
+
+## 5.2 · Yerel Conversions sütun karşılaştırması · 19 Aralık 2026
+
+1 Kasım 2026 sentetik günü, USD. [Google](https://github.com/fyilanli-oss/ads-table-embedded/commit/3e2db114c4545e049161270b9fdeab090853b46c) ve [Klaviyo](https://github.com/fyilanli-oss/ads-table-embedded/commit/1f41e9b3439aeaf380335711e6f7b75380c7db0a) farklı dallarda ayrı çalıştı. Yerel gönderimden dört boyut ve beş ölçü okundu. CPC ve ROAS gönderilen değerlerden bağımsız hesaplanıp yerel sonuçlarla karşılaştırıldı. Shopify ekranı açılmadı. Klaviyo SMS varyasyonlu ve varyasyonsuz koşular aynı sonuçları verdi, aşağıda tek kez gösterildi. E-posta harcaması tahmini. Çizgi eksik değeri gösterir.
+
+### Product
+
+| Product | Platform | Campaign | Channel | Click | Spend | CPC | Quantity Ordered | Sales | Sales After Spend | ROAS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Lotus Bracelet | Google Ads | PMax | PMax Group | 10 | 15 | 1,5 | 3 | 30 | 15 | 2 |
+| Lotus Bracelet | Google Ads | Search Feed | Group 81 | — | — | — | 1 | 10 | — | — |
+| Lotus Bracelet | Google Ads | Search Plain | Group 91 | — | — | — | 2 | 20 | — | — |
+| Lotus Bracelet | Google Ads | Shopping | Shopping Group | 5 | 10 | 2 | 2 | 20 | 10 | 2 |
+| Lotus Bracelet | Klaviyo | Launch | Launch sms | 2 | 8 | 4 | 1 | 10 | 2 | 1,25 |
+| Silver Earring | Klaviyo | Launch | Launch sms | 1 | 4 | 4 | 1 | 10 | 6 | 2,5 |
+| Lotus Bracelet | Klaviyo | Launch | Launch whatsapp | 1 | 3 | 3 | 1 | 10 | 7 | 3,333333 |
+| Silver Earring | Klaviyo | Launch | Launch whatsapp | 2 | 6 | 3 | 1 | 10 | 4 | 1,666667 |
+| Lotus Bracelet | Klaviyo | Launch | Launch | 1 | 30 | 30 | 2 | 50 | 20 | 1,666667 |
+| Silver Earring | Klaviyo | Launch | Launch | 1 | 30 | 30 | 1 | 25 | -5 | 0,833333 |
+| Lotus Bracelet | Klaviyo | Welcome | Welcome sms | 1 | 2 | 2 | 1 | 10 | 8 | 5 |
+| Silver Earring | Klaviyo | Welcome | Welcome sms | 2 | 4 | 2 | 1 | 10 | 6 | 2,5 |
+| Lotus Bracelet | Klaviyo | Welcome | Welcome whatsapp | 2 | 2 | 1 | 1 | 10 | 8 | 5 |
+| Silver Earring | Klaviyo | Welcome | Welcome whatsapp | 1 | 1 | 1 | 1 | 10 | 9 | 10 |
+| Lotus Bracelet | Klaviyo | Welcome | Welcome | 1 | 20 | 20 | 1 | 25 | 5 | 1,25 |
+| Silver Earring | Klaviyo | Welcome | Welcome | 1 | 20 | 20 | 1 | 25 | 5 | 1,25 |
+
+### Channel · ürün alt satırları
+
+| Platform | Campaign | Channel | Product | Click | Spend | CPC | Quantity Ordered | Sales | Sales After Spend | ROAS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Google Ads | PMax | PMax Group | Lotus Bracelet | 10 | 15 | 1,5 | 3 | 30 | 15 | 2 |
+| Google Ads | Search Feed | Group 81 | Lotus Bracelet | 2 | 4 | 2 | 1 | 10 | 6 | 2,5 |
+| Google Ads | Search Plain | Group 91 | Lotus Bracelet | 3 | 6 | 2 | 2 | 20 | 14 | 3,333333 |
+| Google Ads | Shopping | Shopping Group | Lotus Bracelet | 5 | 10 | 2 | 2 | 20 | 10 | 2 |
+| Klaviyo | Launch | Launch sms | Lotus Bracelet | 2 | 8 | 4 | 1 | 10 | 2 | 1,25 |
+| Klaviyo | Launch | Launch sms | Silver Earring | 1 | 4 | 4 | 1 | 10 | 6 | 2,5 |
+| Klaviyo | Launch | Launch whatsapp | Lotus Bracelet | 1 | 3 | 3 | 1 | 10 | 7 | 3,333333 |
+| Klaviyo | Launch | Launch whatsapp | Silver Earring | 2 | 6 | 3 | 1 | 10 | 4 | 1,666667 |
+| Klaviyo | Launch | Launch | Lotus Bracelet | 1 | 30 | 30 | 2 | 50 | 20 | 1,666667 |
+| Klaviyo | Launch | Launch | Silver Earring | 1 | 30 | 30 | 1 | 25 | -5 | 0,833333 |
+| Klaviyo | Welcome | Welcome sms | Lotus Bracelet | 1 | 2 | 2 | 1 | 10 | 8 | 5 |
+| Klaviyo | Welcome | Welcome sms | Silver Earring | 2 | 4 | 2 | 1 | 10 | 6 | 2,5 |
+| Klaviyo | Welcome | Welcome whatsapp | Lotus Bracelet | 2 | 2 | 1 | 1 | 10 | 8 | 5 |
+| Klaviyo | Welcome | Welcome whatsapp | Silver Earring | 1 | 1 | 1 | 1 | 10 | 9 | 10 |
+| Klaviyo | Welcome | Welcome | Lotus Bracelet | 1 | 20 | 20 | 1 | 25 | 5 | 1,25 |
+| Klaviyo | Welcome | Welcome | Silver Earring | 1 | 20 | 20 | 1 | 25 | 5 | 1,25 |
+
+### Dip toplamlar ve açık kontroller
+
+- Google iki düzeyde 8 adet ve 80 USD satış. Channel 20 Click, 35 Spend, 1,75 CPC, 45 Sales After Spend ve 2,285714 ROAS. Product 15 Click ve 25 Spend yalnız Shopping ile PMax’i kapsıyor. İki Search satırının 30 USD satışı dahil olduğunda yerel net ve oranlar boş. ShopifyQL bu kapsam bilgisini almıyor. Eksikleri atlayarak toplarsa net 25, CPC 1,666667 ve ROAS 3,2 gösterebilir. Bunlar ekran sonucu değildir.
+- Klaviyo iki düzeyde 16 Click, 130 Spend, 8,125 CPC, 13 Quantity Ordered, 205 Sales, 75 Sales After Spend ve 1,576923 ROAS. Campaign ve Flow için altı Channel toplamı kontrol edildi.
+- Ayrı iki Asset Group testinde Search dahil 7 adet ve 70 USD korundu. PMax yerel Product CPC 0,617284 ve ROAS 16,200012. Channel’da grup belirsiz olduğundan oranlar boş. İki taslağa da 2 Click, 1,23 Spend ve 20 Sales gidiyor. Bu tutarlardan hesaplanan oranlar 0,615 ve 16,260163. Gerçek rapor ve grup toplamı açık.
+- Bir saat gecikme ve tekrar işleme uçtan uca doğrulanmadı. İlk gönderim yazıcısı revizyon 1 kabul ediyor. İncelenen geçmiş düzeltme işlevi iki eski TRY prova olayına bağlı. USD Conversions düzeltmesi EO-07-A kapsamında açık. 2.5 kimlik gizleme, aynı adlar ve yeniden açılış ile 4.6 Shopify ara toplamları da açık.

@@ -1252,7 +1252,7 @@ function syntheticResponse(endpoint,owner,day,changedEvents=0,shopifyMapping=fal
   });
 }
 
-async function prepareMatchedKlaviyoTransport(client,context,{fullAuthority,measureQuery=(sql,args)=>client.query(sql,args)}) {
+async function prepareMatchedKlaviyoTransport(client,context,{fullAuthority,conversions=false,measureQuery=(sql,args)=>client.query(sql,args)}) {
   await client.query("set local role postgres");
   if (!(await client.query("select to_regrole('adstable_klaviyo_source_runner') is not null as present")).rows[0].present) {
     const sql=readFileSync(new URL("./sql/eo05-klaviyo-source-role-install.sql",import.meta.url),"utf8");
@@ -1266,9 +1266,10 @@ async function prepareMatchedKlaviyoTransport(client,context,{fullAuthority,meas
   const policy=randomUUID();
   await client.query("insert into operations.api_quota_failure_domains(id,provider) values($1,'klaviyo')",[context.connectionScopeKey]);
   await client.query("insert into operations.api_quota_policies(id,provider,window_ms,max_units,interactive_reserve,dispatch_delay_ms,max_outstanding) values($1,'klaviyo',60000,1000,0,5000,1)",[policy]);
-  for (const family of ["account_discovery","metrics","campaign_values","flow_values","events"]) {
+  for (const route of ["account_discovery","metrics","campaign_values","flow_values","events",...(conversions?["clicks"]:[])]) {
+    const family=route==="clicks"?"events":route;
     const {routeKey}=quotaRouteIdentity(context,{provider:"klaviyo",family,accountId:null,organizationId:null,
-      version:context.apiVersion,includes:family==="events"?["attributions","metric"]:[]});
+      version:context.apiVersion,includes:route==="clicks"?["metric"]:family==="events"?["attributions","metric"]:[]});
     await client.query("insert into operations.api_quota_operations(operation_key,provider,enabled,route_required) values($1,'klaviyo',true,true)",[routeKey]);
     await client.query("insert into operations.api_quota_bindings values($1,$2,1)",[routeKey,policy]);
     await client.query("insert into operations.api_quota_failure_bindings values($1,$2)",[routeKey,context.connectionScopeKey]);
@@ -1490,7 +1491,10 @@ async function installHostedReportClocks(client) {
     end $clock$;`);
 }
 
-async function runKlaviyoDailyTimingProbe(client,{ownerFixture,mode="report",retentionVariant,combinedVerification=false,reduceReportRepeats=false,hosted=false,hostedDetail=false,reportWriteCleanup=false,phaseCandidate,reuseStagedCanonical=false,triggerPhaseDetail=false,reuseCanonicalRows=false,endToEnd=false,optimizeReadback=false,sharedDaySources=false,verifyDaySources=false,callBreakdown=false,repeat,revisionPermit=false,verifyRevisionPermit=false,matchedTransport,comparableReport=false,fourPhaseDiagnostics=false,singleReportClose=false,finalSynthetic=false,shopifyMapping=false,sharedRefresh,historicalProof=false}) {
+import {conversionsProof} from "./eo07a-conversions-postgres-proof.mjs";
+import {klaviyoIdentity,klaviyoResponse,seedEmailPlan} from "./eo07a-conversions-native-fixture.mjs";
+
+async function runKlaviyoDailyTimingProbe(client,{ownerFixture,conversions=false,mode="report",retentionVariant,combinedVerification=false,reduceReportRepeats=false,hosted=false,hostedDetail=false,reportWriteCleanup=false,phaseCandidate,reuseStagedCanonical=false,triggerPhaseDetail=false,reuseCanonicalRows=false,endToEnd=false,optimizeReadback=false,sharedDaySources=false,verifyDaySources=false,callBreakdown=false,repeat,revisionPermit=false,verifyRevisionPermit=false,matchedTransport,comparableReport=false,fourPhaseDiagnostics=false,singleReportClose=false,finalSynthetic=false,shopifyMapping=false,sharedRefresh,historicalProof=false}) {
   assert.ok(["report","wall","detailed","retention","retention-wall","retention-boundary"].includes(mode));
   const reportBoundary=mode==="retention-boundary";
   const retentionOnly=mode==="retention",retentionWall=mode==="retention-wall"||reportBoundary;
@@ -1498,7 +1502,8 @@ async function runKlaviyoDailyTimingProbe(client,{ownerFixture,mode="report",ret
   if(matchedTransport!==undefined) assert.ok(["quota","direct","authority"].includes(matchedTransport)&&!hosted&&!repeat&&endToEnd&&reportBoundary);
   if(comparableReport)assert.ok(matchedTransport==="quota"&&sharedDaySources&&reuseCanonicalRows);
   const fullAuthority=matchedTransport==="authority";
-  const dailyPurchaseOnly=Boolean(sharedRefresh)||historicalProof;
+  if(conversions)assert.ok(mode==="wall"&&!sharedRefresh&&!repeat&&!singleReportClose&&!historicalProof&&!hosted);
+  const dailyPurchaseOnly=Boolean(sharedRefresh)||historicalProof||conversions;
   if(fourPhaseDiagnostics)assert.ok(fullAuthority&&!comparableReport&&!callBreakdown);
   if(singleReportClose)assert.ok(fullAuthority&&!comparableReport&&!fourPhaseDiagnostics&&!callBreakdown&&!optimizeReadback);
   assert.ok(!shopifyMapping||finalSynthetic);
@@ -1508,14 +1513,16 @@ async function runKlaviyoDailyTimingProbe(client,{ownerFixture,mode="report",ret
   if(finalSynthetic)await installKlaviyoQuotaCandidate(client);
   let closeArgs;
   if(retentionOnly||retentionWall) assert.ok(["current","cached"].includes(retentionVariant));
-  if(!repeat&&!historicalProof) await installExactBulkWriter(client);
+  if(!repeat&&!historicalProof&&!conversions) await installExactBulkWriter(client);
   // The enclosing rehearsal savepoint restores the inherited timeout.
   await client.query("set local statement_timeout='60s'");
   const owner=await ownerFixture(client,"klaviyo"),now=Date.now;
-  const day=sharedRefresh?.day??repeat?.day??new Date(now()-86400000).toISOString().slice(0,10),window={from:day,to:day};
+  const day=sharedRefresh?.day??repeat?.day??(conversions==="pages"?"2026-12-18":conversions?"2026-12-12":new Date(now()-86400000).toISOString().slice(0,10)),window={from:day,to:day};
   const generation=sharedRefresh?.generation??randomUUID(),operationId=randomUUID(),hash=()=>randomBytes(32).toString("hex");
   const cipher=createSourceEvidenceCipher({keys:new Map([[1,randomBytes(32)]]),activeVersion:1,forbiddenKeys:[]});
   const mapping=shopifyMapping?await seedShopifyMappingTimingFixture(client,{owner,cipher,window}):null;
+  const proof=conversions?conversionsProof(client,{owner,cipher,now,day,scenario:conversions}):null;
+  if(conversions)await seedEmailPlan(client,owner,day);
   const policy=sourceStoreFixture().input.policy;
   // The second pass reuses exactly the SQL installed for its seed.
   let matchedQuota,createReadAuthority,authorityChecks=0,fourPhase;
@@ -1592,12 +1599,13 @@ async function runKlaviyoDailyTimingProbe(client,{ownerFixture,mode="report",ret
       end $clock$`);
   }
   await client.query("update integrations.provider_connections set connected_at=clock_timestamp()-interval '3 days' where id=$1",[owner.connectionId]);
+  if(conversions)await client.query("update integrations.provider_connections set connected_at=$2::date-interval '1 day' where id=$1",[owner.connectionId,day]);
   const context={provider:"klaviyo",clientScopeKey:hash(),connectionScopeKey:hash(),connectionEpoch:1,accountId:owner.accountId,organizationId:null,apiVersion:"2026-10-15"};
   await client.query(`insert into operations.refresh_quota_contexts
     (workspace_id,install_generation,provider,installation_id,connection_id,connection_version,account_id,client_scope_key,connection_scope_key,connection_epoch,api_version,enabled)
     values ($1,$2,'klaviyo',$3,$4,$5,$6,$7,$8,1,'2026-10-15',true)`,
   [owner.workspaceId,owner.generation,owner.installationId,owner.connectionId,owner.connectionVersion,owner.accountId,context.clientScopeKey,context.connectionScopeKey]);
-  if(matchedTransport==="quota"||fullAuthority) matchedQuota=await prepareMatchedKlaviyoTransport(client,context,{fullAuthority,
+  if(conversions||matchedTransport==="quota"||fullAuthority) matchedQuota=await prepareMatchedKlaviyoTransport(client,context,{fullAuthority,conversions,
     measureQuery:(sql,args)=>measureFourPhase(timingStep,sql,args,()=>client.query(sql,args)),
   });
   if(fullAuthority)createReadAuthority=await prepareKlaviyoReadAuthority(client,owner,matchedQuota.database,now);
@@ -1682,10 +1690,16 @@ async function runKlaviyoDailyTimingProbe(client,{ownerFixture,mode="report",ret
   }
   let store=createRefreshWorkRepository({query:(sql,args)=>timedQuery("queue",sql,args)});
   const quotaWorkStore=matchedQuota?createRefreshWorkRepository(matchedQuota.database):store;
-  const rawDatabase={query:(sql,args)=>measureFourPhase("rawStore",sql,args,()=>
+  const rawDatabase=conversions?matchedQuota.database:{query:(sql,args)=>measureFourPhase("rawStore",sql,args,()=>
     timedQuery(sql.includes("commit_klaviyo_dataset_source(")?"rawWrite":"rawReadback",sql,args))};
   const reportDatabase={
     async query(sql,args) {
+      if(conversions){
+        await client.query("set local role adstable_refresh_dataset_runner");
+        const result=await timedQuery("reportPublish",sql,args);
+        await client.query("set local role adstable_owner");
+        return result;
+      }
       if(historicalProof&&repeat&&!repeat.empty&&sql===KLAVIYO_DAILY_PUBLISH_SQL) {
         await client.query("savepoint klaviyo_missing_report_package");
         try {
@@ -1783,7 +1797,7 @@ async function runKlaviyoDailyTimingProbe(client,{ownerFixture,mode="report",ret
     let collectedAt,reportAt;
     phase="admission";
     const run=await runScheduled({store,generation,work:{
-      now,entitlementVerifier,
+      now,entitlementVerifier,deliverAfterDatasetClose:proof?.deliverAfterDatasetClose,
       buildWorkPlan:async candidate=>!(historicalProof&&repeat)&&candidate.workspaceId===owner.workspaceId&&candidate.provider==="klaviyo"
         ? {window,partitionId:"synthetic-daily-timing:"+day+(repeat?":reread":""),workClass:"deep_reconciliation",cost,limits}:null,
       ...(historicalProof&&repeat?{buildHistoricalWorkPlan:async (candidate,date)=>
@@ -1817,6 +1831,13 @@ async function runKlaviyoDailyTimingProbe(client,{ownerFixture,mode="report",ret
           }:async()=>assert.equal(await store.isClaimCurrent({claim}),true);
           const fixtureFetch=async endpoint=>{
             requests++;
+            if(conversions){
+              const reply=klaviyoResponse(endpoint,owner,day,day);
+              reply.headers.set("ratelimit-limit","1000");
+              reply.headers.set("ratelimit-remaining",String(1000-requests));
+              reply.headers.set("ratelimit-reset","60");
+              return reply;
+            }
             if (!detailed&&!endToEnd) return syntheticResponse(endpoint,owner,day,repeat?.changedEvents??0,false,repeat?.empty);
             const before=performance.now();
             try {
@@ -1836,6 +1857,7 @@ async function runKlaviyoDailyTimingProbe(client,{ownerFixture,mode="report",ret
           await collectKlaviyoRawDatasets({
             accessToken:current?.tokenSet.access_token??"synthetic-only",accountId:owner.accountId,source:{timezone:"UTC",currency:"USD"},
             window,limits:{...limits,maxPages:10,maxBytes:1048576},signal,now,guard,transport,dailyReport:dailyPurchaseOnly,
+            ...(conversions?{linkClickScopes:["events:read","metrics:read"],includeMobileClicks:true}:{}),
             ...!sharedRefresh?{pacerFactory:()=>async()=>{}}:{},
             async onDataset({dataset,pages,complete,coverage}) {
               timingStep="rawStore";
@@ -1843,7 +1865,7 @@ async function runKlaviyoDailyTimingProbe(client,{ownerFixture,mode="report",ret
               const begin=detailed||endToEnd?performance.now():0,attemptId=randomUUID(),stamp=new Date(now()).toISOString();
               const read={jobId:claim.id,fence:String(claim.fence),window,operationId,quotaContext,
                 observedAt:entitlementReceipt.observedAt,completedAt:stamp,deadlineAt:new Date(limits.deadlineAt).toISOString(),coverage};
-              if (dataset==="product_performance"&&!repeat?.empty) {
+              if (dataset==="product_performance"&&!repeat?.empty&&!conversions) {
                 const stored=await rawStore.storeKlaviyoRawProductPackages({database:rawDatabase,owner,attemptId,pages,read,cipher,
                   policy,limits:storageLimits,now:stamp,maxPackages:20,guard});
                 batches.push(...stored.map(({ordinal})=>({attemptId,ordinal})));
@@ -1865,7 +1887,7 @@ async function runKlaviyoDailyTimingProbe(client,{ownerFixture,mode="report",ret
           return {kind:"complete",payload:{batchCount:batches.length}};
         } catch(error) {failed??=error;throw error;}
       },
-      validatePage:({payload})=>({complete:repeat?.empty?payload.batchCount===3:payload.batchCount>3,rows:[]}),
+      validatePage:({payload})=>({complete:(conversions||repeat?.empty)?payload.batchCount===3:payload.batchCount>3,rows:[]}),
       async loadDatasetInputs({claim,deadlineAt,historicalReread}) {
         assert.equal(claim.id,claimId);
         if(historicalProof) assert.equal(historicalReread,repeat?true:undefined);
@@ -1885,12 +1907,14 @@ async function runKlaviyoDailyTimingProbe(client,{ownerFixture,mode="report",ret
             [`${reportTimeout}ms`]);
         }
         return {owner,batches,cipher,expectedRevision:repeat?1:0,database:reportDatabase,
+          ...(conversions?{klaviyoClickIdentity:klaviyoIdentity(owner,day)}:{}),
           ...(mapping?{bindSyntheticMappings:mapping.bindSyntheticMappings}:{})};
       },
     }});
     if (failed) throw failed;
     const ended=reportOnly||retentionOnly?null:performance.now();
     const reportCpu=endToEnd?process.cpuUsage(reportCpuStart):null;
+    if(proof)return await proof.verify(run);
     if(sharedRefresh)await sharedRefresh.afterClose(owner,run);
     if(optimizeReadback) {
       const {rows:[{count,matches}]}=await client.query(`with columns as (

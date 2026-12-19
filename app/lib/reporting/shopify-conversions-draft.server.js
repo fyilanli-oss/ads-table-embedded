@@ -1,5 +1,5 @@
 import {addSourceDecimals, sourceDecimal} from "../database/dataset-source-values.server.js";
-import {channelIdentity, reportCpc, reportRoas} from "./conversion-metrics.server.js";
+import {channelIdentity, reportCpc, reportRoas, reportSalesAfterSpend, sumConversionMetrics} from "./conversion-metrics.server.js";
 
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
 import {conversionsEventHandles} from "./shopify-initial-report-schema.server.js";
@@ -225,11 +225,26 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     // Only shared Intent metrics need a single stable Channel event.
     const carrier = counts && row.products.reduce((first, child) =>
       String(child.productId) < String(first.productId) ? child : first);
-    return row.products.map(child => {
+    const events = row.products.map(child => {
       const event = reportRow({...child, channelLabel: row.channelLabel ?? child.channelLabel}, "channel", labels);
       if (child === carrier) Object.assign(event.attributes, intentAttributes);
       return event;
     });
+    // Only reconcile a known Channel net. The unpaired sales and costs can
+    // belong to different products. Sum each side before rounding. Neither
+    // product receives an inferred value, or another product's rounding.
+    if (row.platform === "google_ads" && ["SHOPPING", "PERFORMANCE_MAX"].includes(row.campaignType)
+      && row.salesAfterSpend != null) {
+      const remainder = sumConversionMetrics(row.products.filter(child => child.salesAfterSpend == null));
+      const net = reportSalesAfterSpend(remainder.sales ?? "0", remainder.spend ?? "0");
+      if (usdCents(net, "sales_after_spend") !== 0) {
+        const adjustment = reportRow({...row, product: "Channel only", productId: null,
+          click: null, spend: null, sales: null, quantityOrdered: null, salesAfterSpend: net}, "channel", labels);
+        if (includeRowKeys) adjustment.rowKey = sourcePayloadHash([channelIdentity(row), "channel-only-net"]);
+        events.push(adjustment);
+      }
+    }
+    return events;
   });
   const result = {product, channel};
   if (productIntent.size) result.unmatchedProductIntent = Array.from(productIntent, ([key, counts]) => ({

@@ -39,7 +39,7 @@ export function reportRatio(numeratorValue, denominatorValue) {
 export const reportRoas = reportRatio;
 export const reportCpc = (click, spend) => reportRoas(spend ?? null, click ?? null);
 
-function reportSalesAfterSpend(sales, spend) {
+export function reportSalesAfterSpend(sales, spend) {
   if (sales == null || spend == null) return null;
   const [wholeSales, fractionSales = ""] = sales.split(".");
   const [wholeSpend, fractionSpend = ""] = spend.split(".");

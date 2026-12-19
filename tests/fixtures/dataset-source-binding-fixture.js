@@ -58,11 +58,11 @@ export function googleDatasetNativeRows(family,account,{nonempty=true,googlePurc
 
 /** All native responses/credentials/owners are synthetic. Real capture projection,
  * AEAD and decrypt paths are used; this fake DB is not SQL/native acceptance. */
-export async function datasetSourceBindingFixture(provider = "google_ads", {nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePmaxDatedGroups, googlePmaxPurchaseGroups, googleProductPurchase = "0", googleProductCarts = "2.5", googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, klaviyoEvents=null, klaviyoReportRows=null, klaviyoClickPages=[], shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleExtraRows, googleSearchCatalogUsage, googleSearchFeeds, googleSearchCartSale=false, googleSearchOrderCount, googleSearchSalesValue, googleProductLanguage, googleOfferId, googleProductLanguages=true, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
+export async function datasetSourceBindingFixture(provider = "google_ads", {nativeCapture, nonempty = true, missingMetric = false, mixedMetrics = false, eventOrderId = null, googlePurchase = "2.5", googleRevenueMicros, googleProducts=1, googleSalesProducts=googleProducts, googleSharedSoldProduct=false, googlePmaxChannel=false, googlePmaxMerchantId, googlePmaxDatedGroups, googlePmaxPurchaseGroups, googleProductPurchase = "0", googleProductCarts = "2.5", googlePageSize=25, googleStorageMaxBytes=1048576, googleDailyReport=false, googleProductIntent=false, googleCurrency="USD", klaviyoDailyPurchaseOnly=false, klaviyoEvents=null, klaviyoReportRows=null, klaviyoClickPages=[], shopifyMapping=false, metaPackedImpressions=null, metaProductQueryVersion, metaPurchaseReplay, metaAdConfiguration, googleExtraRows, googleSearchCatalogUsage, googleSearchFeeds, googleSearchCartSale=false, googleSearchOrderCount, googleSearchSalesValue, googleProductLanguage, googleOfferId, googleProductLanguages=true, owner: givenOwner = null, cipher: givenCipher = null, jobId = "synthetic-binding-job"} = {}) {
   const owner = givenOwner ? structuredClone(givenOwner) : datasetStorageFixture().owner;
   if (!givenOwner) {owner.installationId = "1"; owner.provider = provider; owner.accountId = provider === "meta" ? "act_123" : provider === "klaviyo" ? "account-1" : "123";}
   if (provider === "klaviyo") owner.selectionEpoch = null;
-  const captureWindow = metaPurchaseReplay ? {from: metaPurchaseReplay.day, to: metaPurchaseReplay.day} : window;
+  const captureWindow = nativeCapture?.window ?? (metaPurchaseReplay ? {from: metaPurchaseReplay.day, to: metaPurchaseReplay.day} : window);
   const operationId = randomUUID(), fence = "1", source = {workspaceId: owner.workspaceId, installGeneration: owner.generation,
     provider, accountId: owner.accountId, connectionId: owner.connectionId, connectionVersion: owner.connectionVersion, accountRowId: "1", selectionId: owner.selectionEpoch,
     eligibleFromMs: Date.parse("2026-10-31T00:00:00Z"), timezone: "UTC", currency: provider === "google_ads" ? googleCurrency : metaPurchaseReplay?.currency ?? "USD"};
@@ -70,7 +70,9 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
     : provider === "meta" ? {read: "metaDatasetRead", digest: "metaDatasetInputDigest", schema: "meta-raw-datasets-v1", sanitizer: "meta-query-fields-v1"}
       : {read: "klaviyoDatasetRead", digest: "klaviyoDatasetInputDigest", schema: "klaviyo-raw-datasets-v1", sanitizer: "klaviyo-native-fields-v1"};
   const native = [];
-  if (provider === "google_ads") {
+  if (nativeCapture) {
+    native.push(...await nativeCapture.read(owner));
+  } else if (provider === "google_ads") {
     if(!Number.isInteger(googlePageSize)||googlePageSize<1||googlePageSize>10000)throw Error("SYNTHETIC_GOOGLE_PAGE_SIZE_INVALID");
     const dateWindow = {start: day, end: day};
     const queries = {...buildGoogleReportingQueries({dateWindow, pmaxDatedSales: googlePmaxDatedGroups !== undefined, campaignFeedTypes: googleSearchFeeds !== undefined, productLanguages:googleProductLanguages}), ...buildGoogleProductIntentQueries(dateWindow,{productLanguages:googleProductLanguages}), [GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]: buildGooglePmaxProductPurchaseQuery(dateWindow), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(dateWindow)};
@@ -241,9 +243,9 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {none
       captureLayer: "native_response_projection", numericFidelity: "lossless_token", fieldCoverage: page.selectedFields ?? ["records"], schemaVersion: spec.schema, sanitizerVersion: spec.sanitizer, payload: page}));
     const records = Object.fromEntries(["references", "rules", "mappings", "orders", "lines", "journeys", "claims", "links"].map(k => [k, []]));
     const f = sourceStoreFixture({owner, cipher, attemptId, sourceState: item.partial ? "partial" : "complete", pages, records,
-      ...metaPackedImpressions!==null?{limits:{maxRows:1000,maxBytes:1048576}}:{}});
+      ...metaPackedImpressions!==null||nativeCapture?{limits:{maxRows:1000,maxBytes:1048576}}:{}});
     const write = f.prepare(), batchId = String(++nextId), read = {jobId, fence, window: captureWindow, operationId, dataset: item.dataset, ...reportPlan, ...(item.coverage ? {coverage: item.coverage} : {})};
-    const digest = metaPackedImpressions !== null ? createHash("sha256").update(JSON.stringify(write.body)).digest("hex") : sourcePayloadHash(write.body);
+    const digest = metaPackedImpressions !== null || nativeCapture ? createHash("sha256").update(JSON.stringify(write.body)).digest("hex") : sourcePayloadHash(write.body);
     const receipt = {status: "committed", batchId, commitId: randomUUID(), digest, sourceState: write.body.sourceState,
       manifest: {counts: {pages: pages.length}, [spec.read]: read, [spec.digest]: digest}};
     const storedPages = write.body.pages.map(p => ({...p, id: String(++nextId), available: true, expired: false, retentionPruned: false}));

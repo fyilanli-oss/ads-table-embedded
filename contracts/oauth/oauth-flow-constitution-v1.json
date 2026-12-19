@@ -1831,7 +1831,7 @@
       "tools/eo05-four-phase-diagnostics.mjs": "24acabcb3522760059189f769f33172ae598940d1a8dbc77aa46d951af3604d8",
       "tools/eo05-google-acceptance-probe.mjs": "f8580cc647e13e9db0411420e928e9e6f6e36f0c906acfe1f713a2a2274564b1",
       "tools/eo05-google-daily-packages-probe.mjs": "ce81c8bea0c04bc49f3f18274d509dca7c0b116037140427b841cdb2f71a8441",
-      "tools/eo05-google-daily-timing-probe.mjs": "848980972918ce2bdfc03077c6013e3a7520c09e8c927dfab6449a096dd7a119",
+      "tools/eo05-google-daily-timing-probe.mjs": "d2b30fb71e37f8fc9411ec2e62fb00156e1420d3cf09aaaadf2d805ef7215036",
       "tools/eo05-google-hosted-benchmark.mjs": "2724b75f248a74a447108afb0a35b804be8c13bee98f1da3ba43b8bd26fbd77e",
       "tools/eo05-google-identity-renewal-probe.mjs": "2f429c983600225ccdc9cadeede2611de9d48522dc575d5cb583b324b6f07fd1",
       "tools/eo05-google-mapping-flow-probe.mjs": "4cbdd4f19fb6db6ae199daa1ffcc5921ec885e467d45a1ec4abf2e6e14650d2d",
@@ -1842,7 +1842,7 @@
       "tools/eo05-google-source-role-probe.mjs": "fba96de648dd50a099dae4cdfd1e17807e5eb250cbc139d967a3f6e96b8ad19a",
       "tools/eo05-identity-authority-snapshot-probe.mjs": "0136e8dc5a5720b78d1cb4dca081f19e8b473812b6d66129b94f64fd5edf672c",
       "tools/eo05-identity-oauth-atomic-probe.mjs": "89758e82406dd15e94551bf22305ef9845dd6bf009127d119f1f7d618a9a20e5",
-      "tools/eo05-klaviyo-daily-timing-probe.mjs": "5c11bad4f5973bcb77d1fe450ef4c79aeb6ff2582dd34f6da27f32ebef5f2ad0",
+      "tools/eo05-klaviyo-daily-timing-probe.mjs": "d00d03521d9b9dc398dc38b7a4e5e828cf44d503df3b4a078772832a74790b75",
       "tools/eo05-klaviyo-hosted-benchmark.mjs": "1a21a53113d2a87cebc4426d3d8ef5f99b9e746a399ab088dc48381766e77dd9",
       "tools/eo05-klaviyo-raw-datasets-probe.mjs": "cf8616a40ef2052831eaa9a24e2e0ee988a7cb4541a6ca626523d4195d2c327c",
       "tools/eo05-klaviyo-source-capture-probe.mjs": "c9b9f604a72611fb0f39a8e6a178dadd72fcc6ee2f340a4396d0d6058bbaf5ab",
@@ -1871,7 +1871,7 @@
       "tools/eo05-shared-quota-probe.mjs": "653dc43e21f5c7f1a9fdd9b7dac4ceea3f96ef4ecce0916438cc27db3fd97290",
       "tools/eo05-shared-refresh-probe.mjs": "00ef6ebd38186d5803c1e2658391e5970b8114e70f968742b34aac86aa048448",
       "tools/eo05-shopify-installation-owner-probe.mjs": "83455ad97e85cae388aeb92b72ab314cc582384233c40fdeb0ed569997ca1668",
-      "tools/eo05-shopify-mapping-timing-fixture.mjs": "9203a8095ef6087082601ec697eeb31526be5d83f94310c29db2d39fddc8eaed",
+      "tools/eo05-shopify-mapping-timing-fixture.mjs": "c6ff88170be348dc765ae16355b0188373b947c7c3ae42af51e22bdf92836a48",
       "tools/eo05-shopify-order-admin-probe.mjs": "f32b9cc99f3aab0e78c81bd1c481c2478534666ff00a5cbf51cebe0ae4b0d608",
       "tools/eo05-shopify-order-entitlement-probe.mjs": "02b9291e443cad2e90b98837dde3ed6a39afcb4c3ca01b2ea227177b1ae91ef9",
       "tools/eo05-shopify-order-fair-dispatch-probe.mjs": "8d9235325cf6ac6b6050beb9824b49672b1ee4aaecabacf42470d29581f83cfa",
@@ -1886,7 +1886,7 @@
       "tools/eo05-source-rule-probe.mjs": "bdba143e69a0ac680687dfbfce815bf8c97c7fa2228179e22cc5d5d4626477ab",
       "tools/eo05-verified-mapping-probe.mjs": "875aadd0c47e64d66f5fef187b2a803cd9716ff04b0ac0871f17cc97f84f88eb",
       "tools/eo05b-dataset-server-probe.mjs": "d6177954ab377f697209d5753651f7403e82b1c1349e0425405187ce33c3b02c",
-      "tools/eo05b-dataset-storage-probe.mjs": "e928d1789ee05c3b51b50c04f8d27fe58d22eee25b643bc24df95d2afcbf85fc",
+      "tools/eo05b-dataset-storage-probe.mjs": "1be53c836d51512531006d835395f77a18a402a71f13536088f923d9fa0ff009",
       "tools/eo05b-demo-fixture.mjs": "c91cf0e2b82ae6bb4db46d4dfa4ffbc0e1415877075995a5bf5cbc1f30afdd73",
       "tools/eo05b-fx-reporting-currency-probe.mjs": "c5decd13fad2a1aebccacbdf6229bcfec590c429db8ab3380008c318c479a9d5",
       "tools/eo05b-report-retention-probe.mjs": "ed1015ae7b31557a03a575d4786125cdff3f4f7c63524485455a5dbdeda676a8",
@@ -1897,6 +1897,8 @@
       "tools/eo06a-google-conversions-probe.mjs": "318e906372bd518ecc69c26c48a4ff9bf73b95f4bfc3adc338395ce46dfa86db",
       "tools/eo06b-report-sales-compare-probe.mjs": "b2d9a9162bb383c6eddebc949bfb85e09f8e6af9fe585ac4d65b60b1f5e740d1",
       "tools/eo06e-compare-reread-proof.mjs": "b3b51866f6e12516173900be2d11ac0b297d3301e03772d1395d28f475911c5b",
+      "tools/eo07a-conversions-native-fixture.mjs": "770d28ed0e607f97e8d8102ed9d2f3d44d01875a567069eb02c2f1be98d01c10",
+      "tools/eo07a-conversions-postgres-proof.mjs": "092393fe34c410f4a36634bb47eda33de1dd44b32b3ee840bb796052642412f2",
       "tools/f01-database-replay.mjs": "b23e14a8236a2ea276b15b2a016996082a4078ef401d9ed92139f5055cd36a2a",
       "tools/f01-identity-oauth-rollout.mjs": "5894b9ae54363fcf31372ed0a1abf39d3c0e1dfea428190232a0420b0b11f787",
       "tools/f01-live-readiness-plan.mjs": "d4eb8e8ca9d80d6e99cea8c9cf475b388db46a756e2e7a631c5c245e8e7bb25b",
@@ -7961,7 +7963,9 @@
         }
       ],
       "tests": [
-        "Local integration integrity: verify both protection contracts, syntax, migration ordering and source coverage. Provider regression tests pending owner review of TRY scenarios."
+        "Local integration integrity: verify both protection contracts, syntax, migration ordering and source coverage. Provider regression tests pending owner review of TRY scenarios.",
+        "node --test tests/eo07a-conversions-native.test.js tests/eo07a-conversions-usd.test.js (USD local capture and projection checks, simulated SQL).",
+        "Staged F01 PostgreSQL plus synthetic HTTP receipts: pending separate owner approval to run."
       ],
       "acceptance_required": [
         "required_CI",
@@ -7993,7 +7997,27 @@
         "supabase/migrations/20261218160000_eo07a_google_conversion_parent.sql",
         "supabase/migrations/20261218170000_eo07a_google_conversion_titles.sql",
         "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql",
-        "tests/google-raw-datasets-permission.test.js"
+        "tests/google-raw-datasets-permission.test.js",
+        "tools/eo05-google-daily-timing-probe.mjs",
+        "tools/eo05-klaviyo-daily-timing-probe.mjs",
+        "tools/eo05-shopify-mapping-timing-fixture.mjs",
+        "tools/eo05b-dataset-storage-probe.mjs",
+        "tools/eo07a-conversions-native-fixture.mjs",
+        "tools/eo07a-conversions-postgres-proof.mjs"
+      ],
+      "owner_scope_amendments": [
+        {
+          "date": "2026-12-19",
+          "explicit": true,
+          "source": "Firat explicitly approved the local F01 proof, USD synthetic inputs, seven-dollar correction, tests and both protection records. Final review before F01.",
+          "scope": "Google Ads and Klaviyo Conversions only. Isolated PostgreSQL replay code, mock HTTP, channel-only cost adjustment. No OAuth, credentials, production configuration, remote DB, provider calls, push, F01 execution, deployment or merge."
+        },
+        {
+          "date": "2026-12-19",
+          "explicit": true,
+          "source": "Firat explicitly approved temporary SET role access to both runner roles for isolated F01 only and review before execution.",
+          "scope": "Staged loopback replay only, adstable_refresh_dataset_runner and adstable_shopify_conversions_runner to postgres if needed, no inheritance or admin grant. Restore via savepoint and compare memberships before reporting success. No live changes, F01 run or push."
+        }
       ]
     }
   ],

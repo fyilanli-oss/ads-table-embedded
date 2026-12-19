@@ -8,25 +8,28 @@ import {createSyntheticReportMapping} from "../tests/fixtures/refresh-shopify-ma
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
 import {registerReviewedGoogleReportProduct} from "../app/lib/database/google-report-product-registration.server.js";
 
-export async function seedShopifyMappingTimingFixture(client,{owner,cipher,window}) {
+export async function seedShopifyMappingTimingFixture(client,{owner,cipher,window,conversions=false,offer}) {
   assert.equal(client.connectionParameters.host,"127.0.0.1");
   assert.equal(Number(client.connectionParameters.port),54322);
   assert.ok(["google_ads","klaviyo","meta"].includes(owner.provider));
   const google=owner.provider==="google_ads";
   const meta=owner.provider==="meta";
-  const fixture=verifiedMappingFixture(owner.provider,{owner,cipher,...owner.provider==="klaviyo"?{context:{metric_id:"m3"}}:{}});
-  const ruleKey=`${fixture.rule.ruleKey}-${owner.provider}`;
+  const productId=offer?.productId??"123",variantId=offer?.variantId??"456";
+  const fixture=verifiedMappingFixture(owner.provider,{owner,cipher,googleOfferId:"shopify_US_"+productId+"_"+variantId,...owner.provider==="klaviyo"?{context:{metric_id:"m3"}}:{}});
+  const ruleKey=`${fixture.rule.ruleKey}-${owner.provider}`+(offer?"-"+variantId:"");
   const node=(type,id)=>({id:`gid://shopify/${type}/${id}`,legacyResourceId:id});
-  const product=node("Product","123");
+  const product=node("Product",productId);
+  if(conversions) product.title=offer?.title??"Lotus Bracelet";
   const verified=await verifyShopifyProductCandidate({
     shop:{authority:"shopify_admin_verified",shopId:owner.shopId,myshopifyDomain:owner.shopDomain},
     installation:{authority:"shopify_installation_verified",status:"active",workspaceId:owner.workspaceId,installGeneration:Number(owner.generation)},
-    productId:"123",variantId:"456",admin:{async graphql(){return Response.json({data:{
-      shop:{id:owner.shopId,myshopifyDomain:owner.shopDomain},product,productVariant:{...node("ProductVariant","456"),product},
+    productId,variantId,admin:{async graphql(){return Response.json({data:{
+      shop:{id:owner.shopId,myshopifyDomain:owner.shopDomain},product,productVariant:{...node("ProductVariant",variantId),product},
     }});}},
   });
   assert.equal(verified.state,"candidate_verified_in_shop");
   fixture.check.shopifyVerification=shopifyProductVerificationEvidence(verified);
+  if(conversions){assert.equal(verified.product_title,product.title);fixture.check.productTitle=verified.product_title;}
   const {mapping}=fixture.snapshot();
   const identity=JSON.parse(mapping.identityKey);
   const policy=sourceStoreFixture().input.policy;
@@ -91,8 +94,10 @@ export async function seedShopifyMappingTimingFixture(client,{owner,cipher,windo
     const source=await readStoredDatasetSources({database:client,cipher,owner,batches,
       limits:{maxRows:2000,maxPages:100,maxBytes:16777216,deadlineAt}});
     const pages=source.datasets.find(dataset=>dataset.dataset==="product_performance").pages;
-    const roles=[["performance","pmax_product_daily"],["sold","pmax_cart_data_product_sales_daily"]];
-    if(includeAdvertised)roles.push(["advertised","pmax_cart_data_product_sales_daily"]);
+    const roles=offer?[...offer.roles]:[["performance","pmax_product_daily"],["sold","pmax_cart_data_product_sales_daily"]];
+    if(!offer&&includeAdvertised)roles.push(["advertised","pmax_cart_data_product_sales_daily"]);
+    // One reviewed link per day, role and mapping. Shopping and Search
+    // use the same verified offer, merchant, language and feed as PMax.
     for(const [role,family] of roles) {
       const page=pages.find(item=>item.family===family);
       const receipt=await registerReviewedGoogleReportProduct({source,database:client,cipher,deadlineAt,

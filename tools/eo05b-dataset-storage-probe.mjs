@@ -126,6 +126,41 @@ async function shopifyFirstPublicationProbe(client, responseStatus) {
   }
 }
 
+// Only called inside the staged replay transaction. Compare all memberships,
+// including the grantor, so the rollback cannot leave a new grant behind.
+async function conversionMemberships(client) {
+  return (await client.query(`select roleid,member,grantor,admin_option,inherit_option,set_option
+    from pg_auth_members where roleid in ('adstable_refresh_dataset_runner'::regrole,
+      'adstable_shopify_conversions_runner'::regrole)
+    order by roleid,member,grantor`)).rows;
+}
+
+async function prepareConversionRoles(client) {
+  const {connectionParameters: target} = client;
+  assert.equal(target.host, "127.0.0.1");
+  assert.equal(Number(target.port), 54322);
+  assert.equal(target.database, "postgres");
+  const {rows:[session]} = await client.query("select session_user as login, current_user as active_role");
+  assert.deepEqual(session, {login:"postgres", active_role:"adstable_owner"});
+  await client.query("set local role postgres");
+  const accessSql = `select
+    pg_has_role(session_user,'adstable_shopify_conversions_runner','SET') as delivery,
+    pg_has_role(session_user,'adstable_refresh_dataset_runner','SET') as dataset`;
+  const {rows:[access]} = await client.query(accessSql);
+  if (!access.dataset) {
+    await client.query("grant adstable_refresh_dataset_runner to postgres with inherit false, set true, admin false");
+  }
+  if (!access.delivery) {
+    await client.query("grant adstable_shopify_conversions_runner to postgres with inherit false, set true, admin false");
+  }
+  assert.deepEqual((await client.query(accessSql)).rows[0], {delivery:true, dataset:true});
+  await client.query("set local role adstable_refresh_dataset_runner");
+  assert.equal((await client.query("select current_user as role")).rows[0].role, "adstable_refresh_dataset_runner");
+  await client.query("set local role adstable_shopify_conversions_runner");
+  assert.equal((await client.query("select current_user as role")).rows[0].role, "adstable_shopify_conversions_runner");
+  await client.query("set local role adstable_owner");
+}
+
 /** Real PostgreSQL, synthetic owner/native envelopes only, always rollback. */
 export async function datasetStorageProbe(client, connection, environment = process.env, {finalSynthetic=false} = {}) {
   assert.equal(environment.GITHUB_ACTIONS, "true"); assert.ok(environment.RUNNER_TEMP);
@@ -144,6 +179,26 @@ export async function datasetStorageProbe(client, connection, environment = proc
     }
     await client.query("set local role adstable_owner");
     if (finalSynthetic) {
+      for (const [provider,conversions] of [["google_ads","routes"],["google_ads","cost"],["klaviyo","routes"],["klaviyo","pages"]]) {
+        const before = await conversionMemberships(client);
+        let proof;
+        await client.query("savepoint conversions_postgres");
+        try {
+          await prepareConversionRoles(client);
+          const options={ownerFixture,conversions};
+          if(provider==="google_ads") await prepareGoogleTimingLocalRoles(client);
+          proof=provider==="google_ads"
+            ?await googleDailyTimingProbe(client,options)
+            :await klaviyoDailyTimingProbe(client,{...options,connection,environment,mode:"wall"});
+          assert.equal(proof.provider,provider);
+        } finally {
+          await client.query("rollback to savepoint conversions_postgres");
+          await client.query("release savepoint conversions_postgres");
+          assert.deepEqual(await conversionMemberships(client), before, "F01 Conversions grants were not restored");
+          assert.equal((await client.query("select current_user as role")).rows[0].role, "adstable_owner");
+        }
+        console.log("EO07A_CONVERSIONS_POSTGRES_PASS",JSON.stringify(proof));
+      }
       for (const status of [202, 429]) {
         console.log("EO06E_SHOPIFY_QUEUE_PUBLICATION_PASS", JSON.stringify(await shopifyFirstPublicationProbe(client, status)));
       }

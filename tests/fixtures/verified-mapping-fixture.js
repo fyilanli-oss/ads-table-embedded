@@ -8,7 +8,7 @@ export function verifiedMappingFixture(provider="google_ads", overrides={}){
  provider==="meta"?{catalog_id:"99",graph_version:"v26.0",identity_namespace:"catalog_product_id",product_feed_state:"observed",product_feed_id:"7"}:
  {metric_id:"metric1",integration:"Shopify",product_property:"ProductID",product_id_source_type:"string",variant:{state:"observed",sourceType:"string",value:"456"},legacy_variant:{state:"missing"}};
  const context={...baseContext,...overrides.context};
- const nativeId=provider==="google_ads"?"shopify_US_123_456":provider==="meta"?"900":"123";
+ const nativeId=provider==="google_ads"?(overrides.googleOfferId??"shopify_US_123_456"):provider==="meta"?"900":"123";
  const rule={id:"2",ruleKey:"synthetic-rule",version:"1",kind:"product_identity",context,parserVersion:"product-mapping-v1",retainUntil:until,
   basis:{version:"product-source-rule-v1",provider,format:provider==="klaviyo"?"klaviyo_shopify_ordered_product":"shopify_market_product_variant",...(provider==="klaviyo"?{}:{market:"US"})},
   applicability:{owner,from:new Date(now-60000).toISOString(),until,maxObservationAgeMs:600000}};

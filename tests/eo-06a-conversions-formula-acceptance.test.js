@@ -66,15 +66,14 @@ test("Product and Channel dip totals reconcile without summing displayed subtota
     ],
     klaviyoFlow: [{ click: 20, spend: flowProducts.lotus, purchase: 1, sales: 10_000 }],
     metaNonCatalog: [{ product: "Unknown", click: null, spend: null, purchase: null, sales: 399_900 }],
-    googleSearch: [{ product: "Unknown", click: null, spend: null, purchase: null, sales: 100_000 }],
   };
-  const expected = { click: 190, spend: 34_000, purchase: 10, sales: 604_400 };
+  const expected = { click: 190, spend: 34_000, purchase: 10, sales: 504_400 };
   const productRows = Object.values(channels).flat();
   const channelSubtotals = Object.values(channels).map(totals);
 
   assert.deepEqual(totals(productRows), expected);
   assert.deepEqual(totals(channelSubtotals), expected);
-  for (const [rows, sales] of [[channels.metaNonCatalog, 399_900], [channels.googleSearch, 100_000]]) {
+  for (const [rows, sales] of [[channels.metaNonCatalog, 399_900]]) {
     assert.equal(rows[0].product, "Unknown");
     assert.deepEqual(totals(rows), { click: null, spend: null, purchase: null, sales });
     assert.equal(ratio(rows, "spend", "click"), null);

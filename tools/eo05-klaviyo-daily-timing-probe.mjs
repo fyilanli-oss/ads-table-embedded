@@ -1920,9 +1920,9 @@ async function runKlaviyoDailyTimingProbe(client,{ownerFixture,conversions=false
           if(endToEnd) reportCpuStart=process.cpuUsage();
           durations.handoff=reportAt-collectedAt;
         }
-        if(shopifyMapping){
-          // Releasing the raw adapter savepoint leaves SET LOCAL active in
-          // this rollback transaction. The normal report connection has its own bound.
+        if(shopifyMapping || conversions){
+          // Both probes reuse the raw connection. RELEASE SAVEPOINT preserves
+          // its 5s SET LOCAL values, so restore the Dataset budget at handoff.
           const reportTimeout=Math.min(30000,deadlineAt-now());
           assert.ok(reportTimeout>0);
           await client.query("select pg_catalog.set_config('statement_timeout',$1,true),pg_catalog.set_config('lock_timeout',$1,true)",

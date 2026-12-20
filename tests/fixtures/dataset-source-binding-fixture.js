@@ -69,6 +69,7 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {nati
   const spec = provider === "google_ads" ? {read: "googleDatasetRead", digest: "googleDatasetInputDigest", schema: "google-raw-datasets-v2", sanitizer: "google-query-fields-v1"}
     : provider === "meta" ? {read: "metaDatasetRead", digest: "metaDatasetInputDigest", schema: "meta-raw-datasets-v1", sanitizer: "meta-query-fields-v1"}
       : {read: "klaviyoDatasetRead", digest: "klaviyoDatasetInputDigest", schema: "klaviyo-raw-datasets-v1", sanitizer: "klaviyo-native-fields-v1"};
+  const observation = nativeCapture?.observation ?? {};
   const native = [];
   if (nativeCapture) {
     native.push(...await nativeCapture.read(owner));
@@ -226,7 +227,7 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {nati
     if(provider==="google_ads"&&(googleProducts>1||googleStorageMaxBytes<1048576)){
       const attemptId=randomUUID(),writes=prepareGoogleRawDatasetPackages({owner,attemptId,dataset:item.dataset,pages:item.pages,complete:true,
         cipher,policy:seed.input.policy,limits:{maxRows:1000,maxBytes:googleStorageMaxBytes},now:new Date().toISOString()});
-      const read={jobId,fence,window:captureWindow,operationId,dataset:item.dataset,...reportPlan,...writes.length>1?{packageCount:writes.length,pageCount:item.pages.length,
+      const read={...observation,jobId,fence,window:captureWindow,operationId,dataset:item.dataset,...reportPlan,...writes.length>1?{packageCount:writes.length,pageCount:item.pages.length,
         recordCount:item.pages.reduce((n,p)=>n+p.records.length,0),families:[...new Set(item.pages.map(p=>p.family))].sort()}: {}};
       // prepareSourceWrite already emitted canonical JSON. Hash those exact
       // bytes, as the source client does; don't feed ciphertext back through
@@ -244,7 +245,7 @@ export async function datasetSourceBindingFixture(provider = "google_ads", {nati
     const records = Object.fromEntries(["references", "rules", "mappings", "orders", "lines", "journeys", "claims", "links"].map(k => [k, []]));
     const f = sourceStoreFixture({owner, cipher, attemptId, sourceState: item.partial ? "partial" : "complete", pages, records,
       ...metaPackedImpressions!==null||nativeCapture?{limits:{maxRows:1000,maxBytes:1048576}}:{}});
-    const write = f.prepare(), batchId = String(++nextId), read = {jobId, fence, window: captureWindow, operationId, dataset: item.dataset, ...reportPlan, ...(item.coverage ? {coverage: item.coverage} : {})};
+    const write = f.prepare(), batchId = String(++nextId), read = {...observation,jobId, fence, window: captureWindow, operationId, dataset: item.dataset, ...reportPlan, ...(item.coverage ? {coverage: item.coverage} : {})};
     const digest = metaPackedImpressions !== null || nativeCapture ? createHash("sha256").update(JSON.stringify(write.body)).digest("hex") : sourcePayloadHash(write.body);
     const receipt = {status: "committed", batchId, commitId: randomUUID(), digest, sourceState: write.body.sourceState,
       manifest: {counts: {pages: pages.length}, [spec.read]: read, [spec.digest]: digest}};

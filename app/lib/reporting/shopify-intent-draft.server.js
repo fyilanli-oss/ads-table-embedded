@@ -103,7 +103,7 @@ function joinKlaviyoProductIntent(products, facts) {
 }
 
 export function projectShopifyIntentDraft({googleIntent, klaviyoProducts, klaviyoFacts = []}) {
-  const googleProducts = googleIntent.product.rows.filter(row => row.productId != null);
+  const googleProducts = googleIntent.product.rows.filter(row => row.productId != null && row.campaignType !== "SEARCH");
   const channelProducts = new Map(), googleProductTotals = new Map();
 
   for (const row of googleProducts) {
@@ -120,7 +120,7 @@ export function projectShopifyIntentDraft({googleIntent, klaviyoProducts, klaviy
 
   const channel = [
     ...googleIntent.channel.rows.flatMap(row => {
-      if (row.campaignType === "SEARCH") return [reportRow(row, countFields(row))];
+      if (row.campaignType === "SEARCH") return [];
       const key = channelKey(row), total = googleProductTotals.get(key);
       // If the complete product sum cannot be reconciled, exposing part of that
       // metric on channel child rows would make Shopify show a partial subtotal.

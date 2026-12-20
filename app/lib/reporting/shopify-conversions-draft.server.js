@@ -1,5 +1,5 @@
 import {addSourceDecimals, sourceDecimal} from "../database/dataset-source-values.server.js";
-import {channelIdentity, reportCpc, reportRoas, reportSalesAfterSpend, sumConversionMetrics} from "./conversion-metrics.server.js";
+import {inReportScope, channelIdentity, reportCpc, reportRoas, reportSalesAfterSpend, sumConversionMetrics} from "./conversion-metrics.server.js";
 
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
 import {conversionsEventHandles} from "./shopify-initial-report-schema.server.js";
@@ -95,39 +95,6 @@ function reportRow(row, grain, {productNames, channelNames, includeRowKeys}) {
   };
 }
 
-// Search has native Ad Group metrics. Never split them by product or multiply them.
-function searchChildren(row, control, labels) {
-  const known = row.products.filter(child => !Object.hasOwn(child, "merchantId")
-    && /^gid:\/\/shopify\/Product\/[1-9][0-9]*$/.test(child.productId));
-  const totals = control.attributes;
-  if (!known.length || totals.sales_amount == null || known.some(child => child.sales == null)) return [control];
-  // Compare exact sales, but round each product independently at both levels.
-  known.sort((a, b) => a.productId.localeCompare(b.productId));
-  const sum = known.reduce((total, child) => addSourceDecimals(total, child.sales), "0");
-  const expected = sourceDecimal(row.sales);
-  const balance = totals.sales_amount - usdCents(sum, "sales");
-  if (balance < 0) return [control];
-  const complete = known.length === row.products.length && sum === expected;
-  const items = known.map(child => reportRow({...child, channelLabel: totals.channel,
-    click: null, spend: null, salesAfterSpend: null}, "channel", labels));
-  if (complete && items.length === 1) {
-    // Preserve the existing single Channel event key, including for historical replays.
-    totals.product = items[0].attributes.product;
-    return [control];
-  }
-  const verified = new Set(known);
-  const remaining = row.products.filter(child => !verified.has(child));
-  if (complete) totals.product = "Channel only";
-  if (balance || remaining.length) totals.sales_amount = Number(balance);
-  else delete totals.sales_amount;
-  delete totals.quantity_ordered_count;
-  if (remaining.length && remaining.every(child => child.quantityOrdered != null)) {
-    totals.quantity_ordered_count = reportNumber(remaining.reduce((sum, child) =>
-      addSourceDecimals(sum, child.quantityOrdered), null), "quantity");
-  }
-  return [control, ...items];
-}
-
 function observedIntentCounts(row, fields) {
   return Object.fromEntries(Object.entries(fields).flatMap(([metric, attribute]) => {
     const count = reportNumber(row[metric], attribute);
@@ -184,13 +151,14 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
     ...(summary.metaProductIntent?.sourceRows ?? summary.metaProductIntent?.rows ?? []), ...(summary.googleProductIntent?.rows ?? []),
   ] : [];
   for (const row of productIntentRows) {
+    if (!inReportScope(row)) continue;
     const counts = observedIntentCounts(row, productIntentFields);
     if (!Object.keys(counts).length) continue;
     const key = JSON.stringify(productIntentIdentity(row));
     if (productIntent.has(key)) throw new TypeError("SHOPIFY_PRODUCT_INTENT_DUPLICATE");
     productIntent.set(key, counts);
   }
-  const product = summary.product.map(row => {
+  const product = summary.product.filter(inReportScope).map(row => {
     const event = reportRow(row, "product", labels);
     const klaviyoProduct = row.platform === "klaviyo" && row.productId != null;
     const counts = klaviyoProduct
@@ -203,6 +171,7 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
   const channelIntent = new Map();
   for (const {rows} of Object.values(includeIntent ? summary.channelIntent ?? {} : {})) {
     for (const row of rows) {
+      if (!inReportScope(row)) continue;
       const counts = observedIntentCounts(row, channelIntentFields);
       if (!Object.keys(counts).length) continue;
       const key = JSON.stringify(channelIntentIdentity(row));
@@ -210,17 +179,16 @@ export function projectShopifyConversionsDraft(summary, {productNames = new Map(
       channelIntent.set(key, {scope: channelIdentity(row), counts});
     }
   }
-  const channel = summary.channel.flatMap(row => {
+  const channel = summary.channel.filter(inReportScope).flatMap(row => {
     if (!Array.isArray(row.products)) throw new TypeError("SHOPIFY_CONVERSIONS_CHANNEL_PRODUCTS_REQUIRED");
     const key = JSON.stringify(channelIntentIdentity(row));
     const counts = channelIntent.get(key)?.counts;
     channelIntent.delete(key);
     const intentAttributes = intentEventAttributes(counts, channelIntentFields);
-    const googleSearch = row.platform === "google_ads" && row.campaignType === "SEARCH";
-    if (row.products.length === 0 || googleSearch) {
+    if (row.products.length === 0) {
       const event = reportRow({...row, product: "Unknown", productId: null}, "channel", labels);
       Object.assign(event.attributes, intentAttributes);
-      return googleSearch ? searchChildren(row, event, labels) : [event];
+      return [event];
     }
     // Only shared Intent metrics need a single stable Channel event.
     const carrier = counts && row.products.reduce((first, child) =>

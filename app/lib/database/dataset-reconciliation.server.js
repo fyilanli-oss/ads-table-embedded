@@ -124,7 +124,8 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
   const scheduledMeta = scheduled && bound.provider === "meta";
   const projection = scheduledMeta
     ? projectStoredMetaDataset(source, {observeProductPurchases: true})
-    : projectors[bound.provider](source, googleOptions);
+    : projectors[bound.provider](source, googleDaily && dailyPackages
+      ? {...googleOptions, googleDailyPackages: true} : googleOptions);
   if (scheduledMeta && hasUnresolvedMetaSales(projection)) {
     projection.holds.push({reason: META_SALE_EVIDENCE_UNRESOLVED});
   }

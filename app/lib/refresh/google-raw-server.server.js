@@ -1,3 +1,4 @@
+import {prepareGoogleDailyProductIdentity} from "./google-daily-product-identity.server.js";
 import pg from "pg";
 import {createHash} from "node:crypto";
 import {readGoogleAcceptancePlan,GOOGLE_ACCEPTANCE_WORK_COST} from "./google-acceptance-server.server.js";
@@ -44,7 +45,7 @@ export function readGoogleRawCapturePlan(environment,now=Date.now()) {
 // Dedicated server process only. No route/request/session/verified-caller input,
 // OAuth execution, SDK global hook, role provisioning or owner-table SQL.
 export function createGoogleRawCaptureExecution({environment,operationId,signal,now=Date.now,fetchFn=globalThis.fetch,
- runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,collectCatalogUsage=false,dailyDatasetHandoff}={}) {
+ runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,collectCatalogUsage=false,productIdentity,dailyDatasetHandoff}={}) {
  const env={...environment},configuration=readGoogleRawCapturePlan(env,now()),p=configuration?.target;
  if(dailyDatasetHandoff!==undefined&&(configuration?.version!==2||typeof dailyDatasetHandoff!=="function"))fail();
  if(!p||p.operationId!==operationId||typeof collectCatalogUsage!=="boolean"||typeof now!=="function"||typeof fetchFn!=="function"
@@ -135,28 +136,38 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
    const currentIdentity=await readIdentity();
    if(!current()||deadline-now()<10000||!bound(currentIdentity)||!await work.loadBoundAuthority(context())
     ||await work.isEntitlementCurrent({...context(),receipt:entitlement.receipt})!==true)return stop("authority_check_failed_after_request");
-   await advance("response_received");
    if(dailyDatasetHandoff){
     const reports=["account_performance","product_performance"].map(name=>captured.datasets[name]);
     const merchant=captured.datasets.merchant_identity;
     if(captured.contentVerified!==true||reports.some(report=>report?.status!=="stored")
      ||merchant?.status!=="stored"&&merchant?.reason!=="merchant_link_absent")return stop("validation_failed_after_request");
-    // Merchant absence has its own observation. Only complete report envelopes
-    // are eligible for reconciliation under this original work claim.
     const batches=reports.flatMap(report=>(report.packageReceipts??[report]).map(({attemptId,ordinal})=>({attemptId,ordinal})));
-    await advance("ready_for_dataset");
-    const result=await dailyDatasetHandoff({
+    const input={
      owner:{workspaceId:p.workspaceId,installationId:currentIdentity.installationId,generation:p.installGeneration,shopId:p.shopId,
       shopDomain:p.shopDomain,provider:"google_ads",connectionId:p.connectionId,connectionVersion:String(currentIdentity.connectionVersion),
       credentialId:currentIdentity.credentialId,accountId:p.accountId,selectionEpoch:p.selectionId},
      batches,claim,window:p.window,signal:controller.signal,
      limits:{maxPages:300,maxRows:20000,maxBytes:16777216,deadlineAt:deadline},
-    });
+    };
+    let register;
+    if(merchant.status==="stored"){
+     try{
+      register=await prepareGoogleDailyProductIdentity({...input,merchant,merchantId:configuration.merchant.targetAccountId,
+       execution,tokenVault,environment:env,now,fetchFn,options:productIdentity,sourcePolicy:configuration.sourcePolicy});
+     }catch{return stop("validation_failed_after_request");}
+    }
+    await advance("response_received");
+    await advance("ready_for_dataset");
+    if(register){
+     try{await register();}catch{return stop("validation_failed_after_request");}
+    }
+    const result=await dailyDatasetHandoff(input);
     return Object.freeze({...captured,operationId:p.operationId,...boundary,
      status:result.closed?"completed":"awaiting_dataset",datasetStatus:result.status,
      ...(result.reason?{datasetReason:result.reason}:{}),DatasetWritePerformed:result.closed,
      jobPaused:false,reservationMayExist:!result.closed});
    }
+   await advance("response_received");
    if(!current()||await work.finishClaim({claim,outcome:"paused"})!==true)return stopped("closure_unconfirmed");paused=true;
    if(!current()||!bound(await readIdentity()))return stopped("authority_check_failed_after_request");
    return Object.freeze({...captured,operationId:p.operationId,jobPaused:true,reservationMayExist:false,...boundary});

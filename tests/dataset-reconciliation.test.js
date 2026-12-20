@@ -7,6 +7,7 @@ import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.serve
 import {reconcileStoredDatasetSources, canonicalDatasetEventTime, prepareDailyDatasetPackages, DATASET_RECONCILE_SQL, DATASET_RECONCILE_READ_SQL, SCHEDULED_DATASET_RECONCILE_SQL, SCHEDULED_DATASET_FINISH_SQL} from "../app/lib/database/dataset-reconciliation.server.js";
 import {projectMetaChannelIntent, readMetaProductIntent} from "../app/lib/reporting/meta-product-intent.server.js";
 import {projectGoogleConversionFacts} from "../app/lib/reporting/google-product-conversions.server.js";
+import {reportCatalogUsage} from "../app/lib/reporting/report-catalog-evidence.server.js";
 import {summarizeConversions} from "../app/lib/reporting/conversion-metrics.server.js";
 import {projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
@@ -404,7 +405,7 @@ test("Google Search classifies only explicit false covering the campaign day's c
   }
 });
 
-test("Search routes verified sold products independently of catalog evidence and preserves native Channel totals", async () => {
+test("Search preserves sales and Channel totals in Dataset only", async () => {
   const direct = [["MERCHANT_CENTER_FEED"]];
   for (const [label, feeds, state, sold, options] of [
     ["same-day attachment and product", direct, "catalog", true, {}],
@@ -432,16 +433,17 @@ test("Search routes verified sold products independently of catalog evidence and
     const grouped = projectGoogleConversionFacts(reportFacts);
     const summary = summarizeConversions(grouped.product, grouped.channel);
     const expectedPurchase = sourceOptions.googleSearchCartSale === false ? "1" : "3";
-    assert.deepEqual(summary.channel.map(row => [row.channelId,row.catalogUsage,row.purchase,row.sales,row.spend]),
-      [["81",state,expectedPurchase,"30","2"]], label);
-    assert.equal(summary.channel[0].quantityOrdered, sold ? "2" : null, label);
-    assert.deepEqual(summary.product.map(row => [row.productId,row.quantityOrdered,row.sales]),
-      sold ? [["search-sold","2","20"]] : [], label);
-    assert.equal(summary.channel[0].catalogLabel, state === "unknown" ? "Katalog belirsiz" : undefined, label);
+    const native=reportFacts.find(row=>row.campaign_type==="SEARCH"&&row.table_name==="pd_facts");
+    assert.deepEqual([native.channel_id,native.sales_quantity,native.sales_value,native.spend_value],
+      ["81",expectedPurchase,"30","2"],label);
+    assert.equal(reportCatalogUsage("google_ads",native.catalog_evidence,native.business_date),state,label);
+    assert.deepEqual(reportFacts.filter(r=>r.table_name==="cpd_product_sales_facts"&&r.campaign_type==="SEARCH")
+      .map(r=>[r.native_sold_product_id,r.sales_quantity,r.sales_value]), sold?[["search-sold","2","20"]]:[],label);
     const draft = projectShopifyConversionsDraft(summary);
-    assert.deepEqual(draft.channel.map(({attributes}) => [attributes.channel,attributes.purchase_count,attributes.sales_amount,attributes.quantity_ordered_count]),
-      [["81",undefined,3000,sold ? 2 : undefined]], label);
-    assert.equal(draft.product.length, sold ? 1 : 0, label);
+    for(const level of ["product","channel"]){
+      assert.deepEqual(summary[level],[],label);
+      assert.deepEqual(draft[level],[],label);
+    }
   }
 });
 

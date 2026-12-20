@@ -232,7 +232,7 @@ test("daily PMax verifies one product and one Asset Group across all four Intent
   }
 });
 
-test("Google normal daily Conversions deliver Shopping, PMax and both Search types after Dataset closure", async t => {
+test("Google normal daily Conversions collect both Search types and deliver only Shopping and PMax after Dataset closure", async t => {
   // The feed attachment is a point-in-time observation on the sales day.
   t.mock.timers.enable({apis:["Date"], now:Date.parse("2026-11-01T15:00:00Z")});
   const {x, steps, rows, datasetPoolFactory} = fixture();
@@ -328,6 +328,10 @@ test("Google normal daily Conversions deliver Shopping, PMax and both Search typ
           pmax_spend_asset_group_id:r.provenance.pmax_spend_asset_group?.channelId,
           pmax_click_asset_group_id:r.provenance.pmax_click_asset_group?.channelId}];
       });
+      assert.deepEqual(facts.filter(f=>f.campaign_type==="SEARCH"&&f.table_name==="pd_facts")
+        .map(f=>[f.root_entity_id,f.channel_id,f.sales_value]).sort(),[["80","81","10"],["90","91","20"]]);
+      assert.deepEqual(facts.filter(f=>f.campaign_type==="SEARCH"&&f.table_name==="cpd_product_sales_facts")
+        .map(f=>[f.root_entity_id,f.sales_quantity,f.sales_value]).sort(),[["80","1","10"],["90","2","20"]]);
       const {product,channel}=projectGoogleConversionFacts(facts);
       summary=summarizeConversions(product,channel);
       const database={async query(sql,args){
@@ -367,11 +371,11 @@ test("Google normal daily Conversions deliver Shopping, PMax and both Search typ
   assert.equal(result.delivery,"delivered");
   assert.deepEqual(read,new Set(Object.keys(responses)));
   assert.equal(snapshots.size,2);
-  assert.equal(claims.size,8);
+  assert.equal(claims.size,4);
   assert.ok([...claims.values()].every(state=>state==="received"));
-  assert.equal(sent.length,8);
+  assert.equal(sent.length,4);
   assert.deepEqual(Object.fromEntries(summary.channel.map(row=>[row.campaignId,row.catalogUsage])),
-    {"10":"catalog","11":"catalog","80":"catalog","90":"non_catalog"});
+    {"10":"catalog","11":"catalog"});
   const expected = (campaign,channel,units,sales,clicks,spend) => ({
     platform:"Google Ads",product:"Lotus Bracelet",campaign,channel,
     quantity_ordered_count:units,sales_amount:sales,
@@ -381,12 +385,9 @@ test("Google normal daily Conversions deliver Shopping, PMax and both Search typ
     .map(event=>event.attributes).sort((a,b)=>a.campaign.localeCompare(b.campaign));
   const max=expected("PMax","PMax Group",3,3000,10,1500);
   const shop=expected("Shopping","Shopping Group",2,2000,5,1000);
-  assert.deepEqual(forLevel("product"),[max,expected("Search Feed","Group 81",1,1000),
-    expected("Search Plain","Group 91",2,2000),shop]);
-  assert.deepEqual(forLevel("channel"),[max,expected("Search Feed","Group 81",1,1000,2,400),
-    expected("Search Plain","Group 91",2,2000,3,600),shop]);
+  for(const level of ["product","channel"]) assert.deepEqual(forLevel(level),[max,shop]);
   const totals = level => summary.totals[level].map(({currency,click,spend,quantityOrdered,sales,salesAfterSpend,cpc,roas})=>
     [currency,click,spend,quantityOrdered,sales,salesAfterSpend,cpc,roas]);
-  assert.deepEqual(totals("product"),[["USD","15","25","8","80",null,null,null]]);
-  assert.deepEqual(totals("channel"),[["USD","20","35","8","80","45","1.75","2.285714"]]);
+  assert.deepEqual(totals("product"),[["USD","15","25","5","50","25","1.666667","2"]]);
+  assert.deepEqual(totals("channel"),[["USD","15","25","5","50","25","1.666667","2"]]);
 });

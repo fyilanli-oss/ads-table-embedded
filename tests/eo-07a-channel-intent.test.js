@@ -191,7 +191,7 @@ test("encrypted Google Shopping and PMax Intent observations reach their product
   }
 });
 
-test("Google Channel Intent uses verified product sums, requires complete counts and preserves Search", () => {
+test("Google Channel Intent uses verified product sums, requires complete counts and excludes Search", () => {
   const product = (overrides = {}) => channel({
     table_name: "cpd_product_performance_facts", campaign_type: "SHOPPING", native_product_id: "one",
     channel_resolution: "verified", product_context: {merchant_id: "2", feed_label: "US"},
@@ -208,7 +208,6 @@ test("Google Channel Intent uses verified product sums, requires complete counts
   assert.deepEqual(result.channel.rows.map(fields), [
     ["SHOPPING","ad_group","6","4",null,"partial"],
     ["PERFORMANCE_MAX","asset_group","7","2","0","complete"],
-    ["SEARCH","ad_group",null,null,"4",undefined],
   ]);
   assert.equal(result.channel.rows[0].cartToCheckoutRate,"0.666667");
   assert.equal(result.channel.rows[0].checkoutToPurchaseRate,null);

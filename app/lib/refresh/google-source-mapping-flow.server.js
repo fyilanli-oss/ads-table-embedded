@@ -12,13 +12,19 @@ const instant=x=>typeof x==="string"&&Number.isFinite(Date.parse(x))&&new Date(x
 const policy=(p,t)=>p&&Object.keys(p).sort().join()==="until,version"&&typeof p.version==="string"&&p.version.length>0&&p.version.length<=128&&instant(p.until)&&Date.parse(p.until)>t;
 const receiptRef=r=>({batchId:r.batchId,commitId:r.commitId,digest:r.digest});
 
-// Inactive server-only single-target composition. The target is a trusted work
+// Inactive server-only reviewed multi-target composition. The target is a trusted work
 // plan identity and must occur in the genuine source write. No UI selector,
 // default reviewer, key provisioning, grant, job finish or Dataset write.
-export function createGoogleSourceMappingFlow({readerOptions,plan,reviewAuthority,now=Date.now}={}){
+export function createGoogleSourceMappingFlow({readerOptions,plan,additionalPlans=[],reviewAuthority,now=Date.now}={}){
  if(typeof now!=="function"||typeof reviewAuthority!=="function"||typeof readerOptions?.database?.query!=="function"
   ||typeof readerOptions?.sourceStorage?.cipher?.seal!=="function"||typeof readerOptions?.sourceStorage?.cipher?.open!=="function")fail("CONFIG_INVALID");
- plan=freeze(structuredClone(plan));const time=now();
+ if(!Array.isArray(additionalPlans)||additionalPlans.length>199)fail("PLAN_INVALID");
+ const plans=freeze(structuredClone([plan,...additionalPlans])),time=now();
+ plan=plans[0];
+ for(const item of plans){
+ const plan=item;
+ if(plan?.deadlineAt!==plans[0]?.deadlineAt||plan?.identity?.accountId!==plans[0]?.identity?.accountId
+   ||plan?.identity?.context?.merchant_id!==plans[0]?.identity?.context?.merchant_id)fail("PLAN_INVALID");
  if(!Number.isSafeInteger(time)||!plan||Object.keys(plan).sort().join()!=="deadlineAt,identity,mappingPolicy,rulePolicy,ruleProposal"
   ||!plan.identity||Object.keys(plan.identity).sort().join()!=="accountId,context,nativeId,provider"||plan.identity.provider!=="google_ads"
   ||plan.identity.accountId!==readerOptions.claim?.accountId||typeof plan.identity.nativeId!=="string"||!plan.identity.nativeId.length||plan.identity.nativeId.length>1024
@@ -26,6 +32,8 @@ export function createGoogleSourceMappingFlow({readerOptions,plan,reviewAuthorit
   ||Buffer.byteLength(canonicalSourceJson(plan.identity))>8192||!plan.ruleProposal
   ||!instant(plan.deadlineAt)||Date.parse(plan.deadlineAt)<=time||Date.parse(plan.deadlineAt)>time+600000
   ||!policy(plan.rulePolicy,time)||!policy(plan.mappingPolicy,time))fail("PLAN_INVALID");
+ }
+ if(new Set(plans.map(p=>canonicalSourceJson(p.identity))).size!==plans.length)fail("PLAN_INVALID");
  const database=readerOptions.database,cipher=readerOptions.sourceStorage.cipher,external=readerOptions.signal,abort=new AbortController();
  const sourceDeadline=readerOptions.executionDeadlineAt==null?plan.deadlineAt:new Date(Math.min(Date.parse(readerOptions.executionDeadlineAt),Date.parse(plan.deadlineAt))).toISOString();
  const reader=createRefreshGoogleCandidateReader({...readerOptions,signal:abort.signal,executionDeadlineAt:sourceDeadline});
@@ -49,6 +57,9 @@ export function createGoogleSourceMappingFlow({readerOptions,plan,reviewAuthorit
     check();const observation=await bounded(()=>reader.readEvidence()),captured=refreshGoogleSourceStorageContext(observation);
     if(!captured||captured.status!=="committed"||captured.owner.provider!=="google_ads"||observation.sourceStored!==true)fail("SOURCE_PROVENANCE_REQUIRED");
     owner=captured.owner;state.source={status:"committed",attemptId:captured.attemptId,...receiptRef(captured.receipt)};check();
+    let current;
+    for(const plan of plans){
+    state.rule=null;state.mapping=null;sourceMappingId=ruleId=acceptedMappingId=null;
     stage="selection";
     const selected=captured.targets.filter(x=>same(x.identity,plan.identity));
     if(selected.length!==1||selected[0].state!=="unresolved")fail("TARGET_NOT_UNRESOLVED");
@@ -62,8 +73,9 @@ export function createGoogleSourceMappingFlow({readerOptions,plan,reviewAuthorit
     const mappingWrite=mappings.prepare(mappingReview,{policy:plan.mappingPolicy,deadlineAt:plan.deadlineAt});
     const mappingReceipt=await bounded(()=>{state.mapping={status:"unconfirmed",operationId:mappingWrite.operationId};stage="mapping_write";return mappings.commit(mappingWrite);});acceptedMappingId=mappingReceipt.manifest.ids["mapping:accepted"];
     state.mapping={status:"committed",operationId:mappingWrite.operationId,...receiptRef(mappingReceipt)};check();
-    stage="current_read";const current=await bounded(()=>mappings.readCurrent({owner,identity:plan.identity}));check();
+    stage="current_read";current=await bounded(()=>mappings.readCurrent({owner,identity:plan.identity}));check();
     if(current.mappingId!==acceptedMappingId||current.ruleId!==ruleId||!same(current.owner,owner)||!same(current.context,plan.identity.context))fail("CURRENT_CHANGED");
+    }
     stage="complete";return snapshot("verified",null,{mappingId:current.mappingId,revision:current.revision,productId:current.productId,variantId:current.variantId});
    }catch(error){
     const failedSource=refreshGoogleSourceStorageContext(error)??refreshGoogleSourceStorageContext(reader);

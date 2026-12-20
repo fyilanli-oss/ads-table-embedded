@@ -126,12 +126,11 @@ export function projectGoogleIntent(facts, {resolvePmaxIntentGroup = false} = {}
     if (row.channelLabel != null) groups.get(JSON.stringify(identity)).channelLabel ??= row.channelLabel;
   }
   const channels = [...groups.values()].map(googleIntentOutput);
-  const search = nativeChannel.rows.filter(row => row.campaignType === "SEARCH");
   const status = list => list.length === 0 ? "no_data" : list.some(row => row.coverage === "partial") ? "partial" : "available";
   return {
     product: {status: status(productRows), rows: productRows},
     channel: {status: nativeChannel.status === "range_too_wide" ? "range_too_wide"
-      : unresolved.size ? "partial" : status([...channels, ...search]),
-      rows: [...channels, ...search]},
+      : unresolved.size ? "partial" : status(channels),
+      rows: channels},
   };
 }

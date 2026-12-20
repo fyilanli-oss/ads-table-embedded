@@ -56,32 +56,25 @@ function checkParents(facts) {
   const summary = summarizeConversions(product, channel);
   const measures = r => [r.click, r.spend, r.cpc, r.quantityOrdered, r.purchase, r.sales, r.salesAfterSpend, r.roas];
   const totals = ["15", "30", "2", "5", "3", "120", "90", "4"];
-  assert.equal(product.length, 3);
-  assert.equal(channel.length, 4);
-  for (const id of ["20", "40", "81", "82"]) {
+  assert.equal(product.length, 2);
+  assert.equal(channel.length, 2);
+  for (const id of ["20","40"]) {
     const group = summary.channel.find(r => r.channelId === id);
-    assert.deepEqual(measures(group), id === "82" ? ["15","30","2",null,"3","120","90","4"] : totals);
-    assert.equal(group.products.length, id === "82" ? 0 : 1);
-    if (id === "82") continue;
-    const [item] = group.products;
-    assert.equal(item.productId, parent);
-    assert.deepEqual(measures(item), id === "81" ? [null,null,null,"5",null,"120",null,null] : totals);
+    assert.deepEqual(measures(group),totals);
+    assert.equal(group.products.length,1);
+    assert.equal(group.products[0].productId,parent);
+    assert.deepEqual(measures(group.products[0]),totals);
   }
   const googleProductIntent = projectGoogleIntent(facts, {resolvePmaxIntentGroup: true}).product;
   const draft = projectShopifyConversionsDraft({...summary, googleProductIntent}, {includeRowKeys: true});
   assert.equal(draft.unmatchedProductIntent, undefined);
-  assert.equal(draft.product.length, 3);
-  assert.equal(draft.channel.length, 4);
-  assert.deepEqual(draft.product.map(r => r.attributes.channel).sort(), [names["20"],names["40"],names["81"]].sort());
-  assert.deepEqual(draft.channel.map(r => r.attributes.channel).sort(), Object.values(names).sort());
-  for (const {attributes:a} of draft.channel) {
-    assert.equal(a.product, a.channel === names["82"] ? "Unknown" : "Lotus Bracelet");
-    assert.equal(a.quantity_ordered_count, a.channel === names["82"] ? undefined : 5);
+  for (const level of ["product","channel"]) {
+    assert.equal(new Set(draft[level].map(r=>r.rowKey)).size,2);
+    assert.deepEqual(draft[level].map(r=>r.attributes.channel).sort(),[names["20"],names["40"]].sort());
   }
-  assert.equal(new Set(draft.product.map(r => r.rowKey)).size, 3);
   for (const {attributes: a} of draft.product) {
     assert.deepEqual([a.product, a.quantity_ordered_count, a.sales_amount], ["Lotus Bracelet", 5, 12000]);
-    if (a.channel !== names["81"]) assert.deepEqual([a.click_count, a.spend_amount, a.conversion_purchase_count,
+    assert.deepEqual([a.click_count, a.spend_amount, a.conversion_purchase_count,
       a.sales_after_spend_amount, a.purchase_count, a.add_to_cart_count, a.checkout_count], [15, 3000, undefined, 9000, 3, 8, 6]);
   }
   for (const {attributes: a} of draft.channel) {
@@ -94,29 +87,22 @@ test("Google verified variants roll up once per parent and Channel in Shopping, 
   checkParents(normalFacts());
 });
 
-test("Google verified Search parents keep distinct sales and one set of Channel metrics", () => {
-  const facts = normalFacts(true);
+test("Search-only Dataset retains both groups without events, charts or totals", () => {
+  const facts = normalFacts(true).filter(f => f.campaign_type==="SEARCH");
+  assert.equal(facts.filter(f=>f.table_name==="cpd_product_sales_facts").length,4);
   const {product, channel} = projectGoogleConversionFacts(facts);
   const summary = summarizeConversions(product, channel);
-  const draft = projectShopifyConversionsDraft(summary, {includeRowKeys:true});
-  assert.equal(new Set(draft.channel.map(event => event.rowKey)).size, 8);
-  for (const name of [names["81"], names["82"]]) {
-    const rows = grain => draft[grain].map(event => event.attributes).filter(row => row.channel === name);
-    const [control, ...children] = rows("channel");
-    assert.equal(control.product, "Channel only");
-    assert.deepEqual([control.click_count, control.spend_amount, control.purchase_count,
-      control.sales_after_spend_amount, control.sales_amount, control.quantity_ordered_count],
-      [15, 3000, undefined, 9000, undefined, undefined]);
-    assert.deepEqual(children, rows("product"));
-    assert.deepEqual(children.map(a => [a.product, a.quantity_ordered_count, a.sales_amount]).sort(),
-      [["Lotus Bracelet", 2, 3000], ["Silver Earring", 3, 9000]]);
-    const group = summary.channel.find(r => names[r.channelId] === name);
-    assert.deepEqual([group.quantityOrdered, group.sales, group.cpc, group.roas], ["5", "120", "2", "4"]);
+  const draft = projectShopifyConversionsDraft(summary,{includeRowKeys:true});
+  for (const level of ["product","channel"]) {
+    assert.deepEqual(summary[level],[]);
+    assert.deepEqual(summary.totals[level],[]);
+    assert.deepEqual(summary.charts[level].points,[]);
+    assert.deepEqual(draft[level],[]);
   }
 });
 
-test("Google verified Search parents round independently on both levels without shifting cents", () => {
-  for (const [amount, total, cents] of [["1.005", "2.01", 101], ["1.004", "2.008", 100]]) {
+test("Google rounds eligible parents without Search cents", () => {
+  for (const [amount, total] of [["1.005", "2.01"], ["1.004", "2.008"]]) {
     const facts = normalFacts(true, {amount, total, offerSpend:"1.234567"}, true);
     const {product, channel} = projectGoogleConversionFacts(facts);
     const draft = projectShopifyConversionsDraft(summarizeConversions(product, channel));
@@ -126,15 +112,7 @@ test("Google verified Search parents round independently on both levels without 
         assert.deepEqual(rows.map(a => a.spend_amount), [123,123]);
       }
     }
-    for (const name of [names["81"], names["82"]]) {
-      const byProduct = grain => draft[grain].map(event => event.attributes)
-        .filter(row => row.channel === name && row.sales_amount != null)
-        .map(row => [row.product, row.sales_amount]).sort();
-      const items = byProduct("channel");
-      assert.deepEqual(items.map(([name]) => name), ["Lotus Bracelet", "Silver Earring"]);
-      assert.deepEqual(items, byProduct("product"));
-      assert.deepEqual(items.map(([,value]) => value), [cents,cents]);
-    }
+    for (const level of ["product","channel"]) assert.ok(draft[level].every(e=>![names["81"],names["82"]].includes(e.attributes.channel)));
   }
 });
 
@@ -236,20 +214,18 @@ test("Google standard zero delivery metrics stay numeric while unavailable produ
   const projection = projectGoogleConversionFacts(facts);
   const summary = summarizeConversions(projection.product,projection.channel);
   const draft = projectShopifyConversionsDraft(summary,{includeIntent:false});
-  assert.equal(draft.product.length,3);
-  assert.equal(draft.channel.length,4);
+  assert.equal(draft.product.length,2);
+  assert.equal(draft.channel.length,2);
   for (const grain of ["product","channel"]) {
     for (const id of ["20","40","81","82"]) {
       const row = summary[grain].find(r => r.channelId === id);
       const event = draft[grain].find(e => e.attributes.channel === names[id]);
-      if (grain === "product" && id === "82") {
+      if (id === "81" || id === "82") {
         assert.equal(row,undefined);
         assert.equal(event,undefined);
         continue;
       }
-      const expected = id === "82" ? ["5","10","2",null,"0","-10","0"]
-        : id !== "81" ? ["0","0",null,null,null,null,null]
-        : grain === "product" ? [null,null,null,"2","30",null,null] : ["5","10","2","2","30","20","3"];
+      const expected = ["0","0",null,null,null,null,null];
       assert.deepEqual([row.click,row.spend,row.cpc,row.quantityOrdered,row.sales,row.salesAfterSpend,row.roas],expected,grain+id);
       const a = event.attributes;
       assert.deepEqual([a.platform,a.campaign,a.product],["Google Ads",row.campaign,id === "82" ? "Unknown" : "Lotus Bracelet"]);
@@ -275,51 +251,41 @@ test("Google standard Product Sales After Spend reconciles per product and day w
     const draft = projectShopifyConversionsDraft(summary,{includeIntent:false});
     const rows = draft.product.map(({attributes:a}) =>
       [a.channel,a.product,a.sales_amount,a.spend_amount,a.sales_after_spend_amount]);
-    const search = [[names["81"],"Lotus Bracelet",12000,undefined,undefined]];
-    assert.deepEqual(rows.sort(),expected.concat(includeSearch ? search : []).sort());
+    assert.deepEqual(rows.sort(),expected.sort());
     const ratios = r => [r.cpc,r.roas];
-    assert.deepEqual(summary.totals.product.map(ratios),[includeSearch ? [null,null] : ["2","4"]]);
+    assert.deepEqual(summary.totals.product.map(ratios),[["2","4"]]);
     assert.deepEqual(summary.totals.channel.map(ratios),[["2","4"]]);
     for (const r of summary.product) {
-      assert.deepEqual(ratios(r),r.campaignType === "SEARCH" ? [null,null]
-        : ["2",r.productId === parent ? "3" : "4.5"]);
+      assert.deepEqual(ratios(r),["2",r.productId === parent ? "3" : "4.5"]);
     }
     for (const {attributes:a,coverage} of draft.product) {
-      const covered = a.channel !== names["81"];
+      const covered = true;
       assert.deepEqual([coverage.cpc,coverage.roas],[covered,covered],a.channel);
     }
-    const net = includeSearch ? null : "180";
+    const net = "180";
     assert.deepEqual(summary.totals.product.map(r => r.salesAfterSpend),[net]);
     assert.deepEqual(summary.charts.product.points.map(p => [p.businessDate,p.salesAfterSpend]),[[day,net]]);
   }
 });
 
-test("Google standard Channel Sales After Spend counts each product and Search spend once per day", () => {
+test("Google standard Channel Sales After Spend counts each eligible product without Search spend per day", () => {
   for (const twoSearchProducts of [false,true]) {
     const price = twoSearchProducts ? {amount:"45",total:"90"} : null;
     const {product,channel} = projectGoogleConversionFacts(normalFacts(twoSearchProducts,price,true));
     const summary = summarizeConversions(product,channel);
     const draft = projectShopifyConversionsDraft(summary,{includeIntent:false});
-    assert.equal(summary.channel.length,4);
-    assert.equal(draft.channel.length,twoSearchProducts ? 10 : 6);
-    for (const id of ["20","40","81","82"]) {
-      const search = id === "81" || id === "82";
-      const sales = search && twoSearchProducts ? 90 : 120;
+    assert.equal(summary.channel.length,2);
+    assert.equal(draft.channel.length,4);
+    for(const id of ["20","40"]){
       const group = summary.channel.find(r => r.channelId === id);
       assert.deepEqual([group.click,group.spend,group.cpc,group.quantityOrdered,group.sales,group.salesAfterSpend,group.roas],
-        ["15","30","2",id === "82" && !twoSearchProducts ? null : "5",String(sales),String(sales-30),String(sales/30)]);
+        ["15","30","2","5","120","90","4"]);
       const rows = draft.channel.map(e => e.attributes).filter(a => a.channel === names[id]);
-      const money = rows.map(a => [a.product,a.sales_amount,a.spend_amount,a.sales_after_spend_amount]).sort();
-      const expected = !search
-        ? [["Lotus Bracelet",3000,1000,2000],["Silver Earring",9000,2000,7000]]
-        : twoSearchProducts
-          ? [["Channel only",undefined,3000,6000],["Lotus Bracelet",4500,undefined,undefined],
-            ["Silver Earring",4500,undefined,undefined]]
-          : [[id === "81" ? "Lotus Bracelet" : "Unknown",12000,3000,9000]];
-      assert.deepEqual(money,expected,id);
+      assert.deepEqual(rows.map(a => [a.product,a.sales_amount,a.spend_amount,a.sales_after_spend_amount]).sort(),
+        [["Lotus Bracelet",3000,1000,2000],["Silver Earring",9000,2000,7000]]);
     }
-    const daily = twoSearchProducts ? ["420","120","300"] : ["480","120","360"];
-    assert.deepEqual(summary.totals.channel.map(r => [r.cpc,r.roas]),[["2",twoSearchProducts ? "3.5" : "4"]]);
+    const daily = ["240","60","180"];
+    assert.deepEqual(summary.totals.channel.map(r => [r.cpc,r.roas]),[["2","4"]]);
     assert.deepEqual(summary.totals.channel.map(r => [r.sales,r.spend,r.salesAfterSpend]),[daily]);
     assert.deepEqual(summary.charts.channel.points.map(p => [p.businessDate,p.salesAfterSpend]),[[day,daily[2]]]);
   }
@@ -382,21 +348,19 @@ test("Google verified same offer in two PMax Asset Groups and both Search types 
   const byCampaign = (a,b) => a.campaignId.localeCompare(b.campaignId);
   assert.deepEqual(facts.filter(f => f.entity_type === "asset_group").map(f => f.entity_id).sort(),["40","41"]);
   assert.deepEqual(product.map(r => [r.productId,r.catalogUsage]).sort(),
-    [[parent,"catalog"],[parent,"catalog"],[parent,"non_catalog"]]);
+    [[parent,"catalog"]]);
   assert.deepEqual([...summary.product].sort(byCampaign).map(measures),[
-    ["2","1.234567","0.617284","2","20","18.765433","16.200012"],
-    [null,null,null,"2","20",null,null],[null,null,null,"3","30",null,null]]);
+    ["2","1.234567","0.617284","2","20","18.765433","16.200012"]]);
   assert.deepEqual([...summary.channel].sort(byCampaign).map(r => [r.channelId,...measures(r)]),[
-    [null,"2","1.234567",null,"2","20","18.765433",null],
-    ["81","1","2","2","2","20","18","10"],["91","3","3","1","3","30","27","10"]]);
+    [null,"2","1.234567",null,"2","20","18.765433",null]]);
   for (const grain of ["product","channel"]) {
-    assert.equal(draft[grain].length,3);
-    assert.equal(new Set(draft[grain].map(e => e.rowKey)).size,3);
+    assert.equal(draft[grain].length,1);
+    assert.equal(new Set(draft[grain].map(e => e.rowKey)).size,1);
     const events = draft[grain].map(e => e.attributes);
     assert.ok(events.every(e => e.product === "Lotus Bracelet"));
     const sum = key => events.reduce((n,e) => n + (e[key] ?? 0),0);
-    assert.deepEqual([sum("quantity_ordered_count"),sum("sales_amount")],[7,7000]);
-    assert.equal(sum("spend_amount"),grain === "product" ? 123 : 623);
+    assert.deepEqual([sum("quantity_ordered_count"),sum("sales_amount")],[2,2000]);
+    assert.equal(sum("spend_amount"),123);
   }
   for (const grain of ["product","channel"]) {
     const channel = grain === "channel";
@@ -404,8 +368,6 @@ test("Google verified same offer in two PMax Asset Groups and both Search types 
       a.quantity_ordered_count,a.sales_amount,a.sales_after_spend_amount]).sort();
     assert.deepEqual(amounts,[
       [channel ? "Asset Group belirsiz" : "Unknown",2,123,2,2000,1877],
-      channel ? ["81",1,200,2,2000,1800] : ["81",undefined,undefined,2,2000,undefined],
-      channel ? ["91",3,300,3,3000,2700] : ["91",undefined,undefined,3,3000,undefined],
     ].sort());
   }
 });

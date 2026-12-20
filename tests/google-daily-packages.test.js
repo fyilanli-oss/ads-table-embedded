@@ -151,10 +151,10 @@ test("full synthetic Google capture projects exactly 1000 facts and publishes fi
   {pd_facts:1,cpd_product_performance_facts:500,cpd_product_sales_facts:499});
  assert.ok(projection.rows.some(r=>r.row.native_product_id==="product-500"));
  assert.ok(!projection.rows.some(r=>r.row.native_sold_product_id==="product-500"));
- let receipt,transactions=0;const packages=[];
+ let receipt,transactions=0;const packages=[],stagedFacts=[];
  f.database.transaction=async run=>{transactions++;return run(f.database);};
  x.hooks.dataset=(sql,args)=>{
-  if(sql===STAGE){const w=JSON.parse(args[1]),c=JSON.parse(args[2]);const p={ordinal:args[4],rowCount:w.rows.length,digest:sourcePayloadHash({write:w,context:c})};packages.push(p);return {rows:[{result:{status:"staged",operationId:w.operationId,packageCount:args[5],...p}}]};}
+  if(sql===STAGE){const w=JSON.parse(args[1]),c=JSON.parse(args[2]);stagedFacts.push(...w.rows);const p={ordinal:args[4],rowCount:w.rows.length,digest:sourcePayloadHash({write:w,context:c})};packages.push(p);return {rows:[{result:{status:"staged",operationId:w.operationId,packageCount:args[5],...p}}]};}
   if(sql===PUBLISH){const c=JSON.parse(args[1]);receipt={version:"google-daily-receipt-v1",status:"consumed",comparison:"matched",consumerReceipt:true,checkpointAdvanced:true,
    operationId:args[3],rowCount:1000,revision:1,jobId:c.sourceContext.job_id,fence:c.sourceContext.fence,businessDate:c.businessDate,timeZone:c.timeZone,packages,batchIds:c.batchIds,digest:"a".repeat(64)};return {rows:[{result:receipt}]};}
   if(sql===INSPECT)return {rows:[{result:structuredClone(receipt)}]};
@@ -164,6 +164,8 @@ test("full synthetic Google capture projects exactly 1000 facts and publishes fi
   admittedScope:{jobId:source.scope.jobId,fence:source.scope.fence,from:source.scope.window.from,to:source.scope.window.to}});
  assert.equal(result.jobCompleted,true);assert.equal(result.rowsStored,1000);assert.equal(transactions,1);
  assert.deepEqual(packages.map(p=>p.rowCount),[200,200,200,200,200]);
+ assert.equal(stagedFacts.length,1000);
+ assert.ok(stagedFacts.every(({row})=>row.source_completeness==="complete"));
  for(const sql of [PUBLISH,INSPECT,FINISH])assert.equal(f.queries.filter(s=>s===sql).length,1);
 });
 

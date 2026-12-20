@@ -81,7 +81,7 @@ test("Channel Conversions omits Purchase for catalog and non-catalog ads", () =>
     const attrs = output.channel.map(event => event.attributes);
     assert.deepEqual(attrs.map(event => [event.channel, event.quantity_ordered_count, event.purchase_count]), [
       ["ad1", 2, undefined], ["ad1", 1, undefined],
-      ["non-catalog", undefined, undefined], ["verified-zero", undefined, undefined], ["missing-purchase", undefined, undefined],
+      ...(platform === "google_ads" ? [] : [["non-catalog", undefined, undefined], ["verified-zero", undefined, undefined], ["missing-purchase", undefined, undefined]]),
     ]);
     assert.ok(output.product.every(event => !Object.hasOwn(event.attributes, "purchase_count")));
   }
@@ -220,12 +220,18 @@ test("Shopify rounds USD at the existing Product and Channel event grain", () =>
       ...channelScope, spend: "2.469134", sales: "2.459134",
     })]);
     const output = projectShopifyConversionsDraft(summary);
+    if (campaignType === "SEARCH") {
+      for (const level of ["product","channel"]) {
+        assert.deepEqual(summary[level], []);
+        assert.deepEqual(output[level], []);
+      }
+      continue;
+    }
     const money = ({attributes: a}) => [a.spend_amount, a.sales_amount, a.sales_after_spend_amount];
     assert.deepEqual(summary.product.map(p => p.spend), ["1.234567", "1.234567"]);
     assert.equal(summary.channel[0].spend, "2.469134");
     assert.deepEqual(output.product.map(money), [[123, 123, -1], [123, 123, -1]]);
-    assert.deepEqual(output.channel.map(money), campaignType === "SEARCH"
-      ? [[247, 246, -1]] : [[123, 123, -1], [123, 123, -1]]);
+    assert.deepEqual(output.channel.map(money), [[123, 123, -1], [123, 123, -1]]);
   }
 });
 

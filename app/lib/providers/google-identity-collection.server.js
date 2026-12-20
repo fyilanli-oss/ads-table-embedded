@@ -24,7 +24,7 @@ function positiveInt64(value) {
 // relationship must match it before source collection. No caller loadCurrent override.
 async function collectGoogleIdentitySource({verified, database, tokenVault, merchantId, developerToken,
   fetchFn = fetch, now = () => new Date(), signal, maxPages = 100, maxRows = 10000,
-  maxLinkPages = 100, maxLinks = 10000, maxElapsedMs = 120000, sourceRules, withShopify,captureSource=false} = {}) {
+  maxLinkPages = 100, maxLinks = 10000, maxElapsedMs = 120000, sourceRules, dailyIdentities, withShopify,captureSource=false} = {}) {
   if (!positiveInt64(merchantId) || typeof developerToken !== "string" || !developerToken || developerToken.length > 256
     || /[\u0000-\u0020\u007f]/.test(developerToken) || typeof fetchFn !== "function" || typeof now !== "function"
     || ![maxPages, maxRows, maxLinkPages, maxLinks, maxElapsedMs].every(Number.isSafeInteger)
@@ -80,7 +80,16 @@ async function collectGoogleIdentitySource({verified, database, tokenVault, merc
           const body = await response.json(); check(); await recheck(); return body;
         }};
       }};
-      productCandidates = await verifyGoogleMerchantSourceCandidates({source, ownerScope: {
+      // Keep every Merchant page as evidence. Verify only missing daily offers.
+      let candidates=source;
+      if(dailyIdentities!==undefined){
+        const records=source.records.filter(record=>dailyIdentities.some(identity=>
+          identity.accountId===current.account.id && identity.nativeId===record.native_product_id
+          && Object.keys(record.product_context).every(k=>record.product_context[k]===identity.context[k])));
+        if(records.length!==dailyIdentities.length)fail("GOOGLE_IDENTITY_DAILY_CONTEXT_CHANGED");
+        candidates={...source,records};
+      }
+      productCandidates = await verifyGoogleMerchantSourceCandidates({source:candidates, ownerScope: {
         workspace_id: current.installation.workspaceId, installation_generation: current.installation.installGeneration,
         provider_connection_id: current.connectionId, platform: "google_ads", platform_account_id: current.account.id},
       context: {installation: current.installation, shop: current.shop, admin}, sourceRules: rules, signal, maxRows, ...(captureSource ? {onVerification: value => productChecks.push(value)} : {})});
@@ -99,7 +108,7 @@ async function collectGoogleIdentitySource({verified, database, tokenVault, merc
       authorizes_activation: false, persistable: false, mapping_write_performed: false, source_facts_changed: false,
       remaining: ["canonical_authority_scope_to_source_binding", "real_source_format_evidence_and_reviewed_rule_registration",
         ...(withShopify ? [] : ["Shopify_candidate_verification_composition"]), "quota_dispatch_and_prewrite_controls"]});
-    if(captureSource)sourceCaptures.set(result,freeze({productChecks, owner:{workspaceId:current.installation.workspaceId,
+    if(captureSource)sourceCaptures.set(result,freeze({productChecks, scopedCandidates:withShopify&&dailyIdentities!==undefined, owner:{workspaceId:current.installation.workspaceId,
       installationId:current.installation_id,generation:String(current.installation.installGeneration),shopId:current.shop.shopId,
       shopDomain:current.shop.myshopifyDomain,provider:"google_ads",connectionId:current.connectionId,connectionVersion:String(current.connectionVersion),
       accountId:current.account.id,selectionEpoch:current.reporting_selection_epoch,credentialId:current.credentialId},

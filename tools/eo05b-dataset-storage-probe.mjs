@@ -136,7 +136,7 @@ async function conversionMemberships(client) {
     order by roleid,member,grantor`)).rows;
 }
 
-async function prepareConversionRoles(client) {
+export async function prepareConversionRoles(client) {
   const {connectionParameters: target} = client;
   assert.equal(target.host, "127.0.0.1");
   assert.equal(Number(target.port), 54322);
@@ -175,7 +175,7 @@ async function conversionMatrix(client,connection,environment){
     await prepareGoogleTimingLocalRoles(client);
     const google=await ownerFixture(client,"google_ads");
     const fixture=(db,provider)=>provider==="google_ads"?google:ownerFixture(db,provider,google);
-    for(const [provider,days] of [["google_ads",[12,13,14]],["klaviyo",[12,13,14,15,16,17,18]]]){
+    for(const [provider,days] of [["google_ads",[12,13,14,15]],["klaviyo",[12,13,14,15,16,17,18]]]){
       const series={};
       try {
         for(const n of days) {

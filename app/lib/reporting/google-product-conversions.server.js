@@ -1,7 +1,6 @@
 import {labelConversions} from "./conversion-labels.server.js";
-import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
-import {addReportRow, channelIdentity, mergeSalesAndSpend, nonCatalogChannel, reportCpc, reportRoas} from "./conversion-metrics.server.js";
+import {addReportRow, channelIdentity, mergeSalesAndSpend, reportCpc, reportRoas} from "./conversion-metrics.server.js";
 import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection.server.js";
 
 const channelTypes = new Map([["PERFORMANCE_MAX", "asset_group"], ["SHOPPING", "ad_group"]]);
@@ -167,6 +166,13 @@ function projectShoppingAndPmax(rows, includeProductPurchase = false) {
     for (const [key, row] of sold) {
       if (!advertised.has(key)) row.googleOffers = [];
     }
+    // Absence of a sold line is different from a sale with an unreadable value.
+    // Keep each expense on its own verified parent, never on a cross-sold item.
+    for (const [key, row] of advertised) {
+      if (!sold.has(key) && row.channelId && !Object.hasOwn(row, "merchantId") && row.spend != null) {
+        row.googleCostOnly = true;
+      }
+    }
   }
   return {
     product: mergeSalesAndSpend(sold, advertised),
@@ -174,64 +180,15 @@ function projectShoppingAndPmax(rows, includeProductPurchase = false) {
   };
 }
 
-function googleChannelIdentity(row) {
-  return channelIdentity({
-    platform: "google_ads", businessDate: row.business_date, campaignType: row.campaign_type,
-    campaignId: row.root_entity_id, channelType: row.channel_type, channelId: row.channel_id,
-    currency: row.source_currency, sourceTimezone: row.source_timezone,
-  });
-}
 
-function searchProductSales(facts, catalogEvidence) {
-  const products = new Map();
-  for (const {table, row} of facts) {
-    if (table !== "cpd_product_sales_facts" || row.campaign_type !== "SEARCH" || row.source_completeness !== "complete"
-      || row.channel_type !== "ad_group" || row.channel_resolution !== "verified" || !row.channel_id || !row.native_sold_product_id) continue;
-    const channel = googleChannelIdentity(row);
-    if (!catalogEvidence.has(JSON.stringify(channel))) continue;
-    const {merchant_id: merchantId, feed_label: feedLabel, language, content_language: contentLanguage} = row.product_context;
-    const identity = {...channel, productId: row.native_sold_product_id, merchantId, feedLabel, language: language ?? contentLanguage ?? null, ...verifiedParent(row)};
-    addReportRow(products, identity, row.root_entity_name, {
-      quantityOrdered: sourceDecimal(row.quantity_ordered ?? row.sales_quantity), sales: sourceDecimal(row.sales_value),
-    });
-  }
-  return [...parentMetrics(products).values()].map(row => ({
-    ...row, catalogUsage: catalogEvidence.get(JSON.stringify(channelIdentity(row))),
-    purchase: null, spend: null, click: null, cpc: null, roas: null,
-  }));
-}
-
-/** Maps the private, shop-bound SQL read to the same output as the local replay. */
+/** Keep the Dataset intact. Exclude Search before grouping, labels and totals. */
 export function projectGoogleConversionFacts(facts) {
-  const productFacts = [];
-  const search = new Map(), catalogEvidence = new Map();
-  for (const {table_name: table, ...row} of facts) {
-    if (table !== "pd_facts") {
-      productFacts.push({table, row});
-      continue;
-    }
-    if (row.campaign_type !== "SEARCH") continue;
-    const identity = googleChannelIdentity(row);
-    const complete = row.source_completeness === "complete";
-    const key = JSON.stringify(identity);
-    const state = reportCatalogUsage("google_ads", complete ? row.catalog_evidence : null, row.business_date);
-    catalogEvidence.set(key, catalogEvidence.has(key) && catalogEvidence.get(key) !== state ? "unknown" : state);
-    addReportRow(search, identity, row.root_entity_name, {
-      sales: complete ? row.sales_value : null,
-      purchase: complete ? sourceDecimal(row.sales_quantity) : null,
-      click: complete ? sourceDecimal(row.ad_click) : null,
-      spend: complete ? sourceDecimal(row.spend_value) : null,
-    });
-  }
+  const reportFacts = facts.filter(row => row.campaign_type !== "SEARCH");
+  const productFacts = reportFacts.map(({table_name: table, ...row}) => ({table, row}));
   const {product, channel} = projectShoppingAndPmax(productFacts, true);
   const forReport = ({productPurchase = null, ...row}) => ({...row, catalogUsage: "catalog",
     quantityOrdered: row.purchase, purchase: productPurchase,
     cpc: Object.hasOwn(row, "cpc") ? row.cpc : reportCpc(row.click, row.spend),
     roas: Object.hasOwn(row, "roas") ? row.roas : reportRoas(row.sales, row.spend)});
-  const searchChannels = [...search].map(([key, row]) => {
-    const catalogUsage = catalogEvidence.get(key);
-    return {...nonCatalogChannel(row), catalogUsage, ...(catalogUsage === "unknown" ? {catalogLabel: "Katalog belirsiz"} : {})};
-  });
-  return labelConversions("google_ads", facts, {product: [...product.map(forReport), ...searchProductSales(productFacts, catalogEvidence)],
-    channel: [...channel.map(forReport), ...searchChannels]});
+  return labelConversions("google_ads", reportFacts, {product: product.map(forReport), channel: channel.map(forReport)});
 }

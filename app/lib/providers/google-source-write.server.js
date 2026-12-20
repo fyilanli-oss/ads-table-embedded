@@ -23,6 +23,7 @@ export function prepareGoogleIdentitySourceWrite({observation,attemptId,policy,c
       const context={merchant_id:capture.merchantId,feed_label:row.feedLabel,content_language:row.contentLanguage,data_source:row.dataSource,legacy_local:row.legacyLocal===true};
       const candidate=observation.product_identity_candidates?.rows.find(r=>r.native_product_id===row.offerId
         &&Object.keys(context).every(k=>r.product_context[k]===context[k]));
+      if(capture.scopedCandidates&&!candidate)continue;
       const state=candidate?.product_identity_verification.state==="conflicting"?"conflicting":"unresolved";
       const mapping="m"+records.mappings.length;
       records.mappings.push({key:mapping,rule:null,identity:{provider:"google_ads",accountId:capture.owner.accountId,nativeId:row.offerId,context},

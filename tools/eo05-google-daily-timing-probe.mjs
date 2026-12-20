@@ -214,6 +214,13 @@ async function installGoogleQuotaClaimReuse(client,combinedCandidate=false) {
  const tempOuter="pg_temp.eo05_quota_context_reuse";
  let base=replaceOnce(await definition(baseName+signature),`FUNCTION ${baseName}(`,`FUNCTION ${tempBase}(`);
  base=replaceOnce(base,"SECURITY DEFINER","SECURITY INVOKER");
+ const googleBase="operations.google_bound_quota_context";
+ const promoted=base.includes(googleBase);
+ if(promoted)base=replaceOnce(base,`  if p_provider='google_ads' and p_target='google_ads' then
+    return operations.google_bound_quota_context(p_workspace,p_generation,p_provider,p_account,p_job,p_fence,p_from,p_to,p_target,p_observed);
+  end if;
+`,"");
+ const referenceBase=base;
  base=replaceOnce(base,"declare authority jsonb;","declare common_claim boolean; authority jsonb;");
  base=replaceOnce(base,"  authority:=operations.load_refresh_bound_authority(p_workspace,p_generation,p_provider,p_account,p_job,p_fence,p_from,p_to);",
   `  if p_provider is distinct from 'google_ads' or p_target is distinct from 'google_ads' then return null; end if;
@@ -232,6 +239,16 @@ async function installGoogleQuotaClaimReuse(client,combinedCandidate=false) {
   return jsonb_build_object('provider',cfg.provider`);
  assert.equal(base.split(currentClaim).length,2);
  let outer=await definition("operations.load_refresh_quota_context"+signature);
+ const deployed="operations.load_refresh_quota_context";
+ if(promoted){
+  // Compare the installed path with a private copy of the old three-check
+  // base. Both use the same bound timezone and unmodified Merchant logic.
+  const installed=await definition(googleBase+signature);
+  assert.equal(installed.split(currentClaim).length,2);
+  assert.ok(!installed.includes("SECURITY DEFINER"));
+  if(combinedCandidate) return;
+  base=referenceBase;
+ }
  if(combinedCandidate){
   const originalCall=`base:=${baseName}(p_workspace,p_generation,p_provider,p_account,p_job,p_fence,p_from,p_to,p_target,p_observed);`;
   outer=replaceOnce(outer,originalCall,`if p_provider='google_ads' and p_target='google_ads' then
@@ -248,14 +265,14 @@ async function installGoogleQuotaClaimReuse(client,combinedCandidate=false) {
  await client.query(outer);
  const restricted=combinedCandidate?`${tempBase}${signature}`:`${tempBase}${signature}, ${tempOuter}${signature}`;
  await client.query(`revoke all on function ${restricted} from public,anon,authenticated,service_role`);
- return tempOuter;
+ return promoted?{original:tempOuter,candidate:deployed}:{original:deployed,candidate:tempOuter};
 }
 
 async function compareGoogleQuotaClaimReuse(client,{claim,window,entitlementReceipt}) {
  assert.equal(assertGoogleTimingTarget(client.connectionParameters),"local");
  await client.query("savepoint google_quota_comparison");
  try{
-  const tempOuter=await installGoogleQuotaClaimReuse(client);
+  const {original,candidate:tempOuter}=await installGoogleQuotaClaimReuse(client);
   const args=[claim.workspaceId,claim.installGeneration,"google_ads",claim.accountId,claim.id,String(claim.fence),
    window.from,window.to,"google_ads",entitlementReceipt.observedAt];
   const placeholders=quotaSignature.split(",").map((type,i)=>`$${i+1}::${type}`).join(",");
@@ -264,7 +281,6 @@ async function compareGoogleQuotaClaimReuse(client,{claim,window,entitlementRece
    const {rows:[{value}]}=await client.query(`select ${name}(${placeholders}) value`,parameters);
    return {value,ms:performance.now()-start};
   };
-  const original="operations.load_refresh_quota_context";
   const parity=async(parameters,allowed)=>{
    const reference=await read(original,parameters),candidate=await read(tempOuter,parameters);
    assert.deepEqual(candidate.value,reference.value);
@@ -662,7 +678,7 @@ export function summarizeGooglePublishTrace(notices) {
 }
 
 import {conversionsProof} from "./eo07a-conversions-postgres-proof.mjs";
-import {googleCostResponses,googleResponses} from "./eo07a-conversions-native-fixture.mjs";
+import {googleCostResponses,googleResponses,googleMerchantFixture} from "./eo07a-conversions-native-fixture.mjs";
 import {buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY} from "../app/lib/providers/google-reporting.server.js";
 
 export async function googleDailyTimingProbe(client,{ownerFixture,conversions=false,collectionDiagnostics=false,quotaClaimComparison=false,combinedCandidate=false,reportCandidate=false,reportBreakdown=false,publishTrace=false,factTriggerTrace=false,writerPreparationCandidate=false,comparableReport=false,packageReuseCandidate=false,fourPhaseDiagnostics=false,singleReportClose=false,finalSynthetic=false,shopifyMapping=false,sharedRefresh,shopifyPublicationProof}){
@@ -749,6 +765,13 @@ export async function googleDailyTimingProbe(client,{ownerFixture,conversions=fa
    }
    if(sql===GOOGLE_DAILY_FINISH_SQL&&ledger.phase==="receiptReadback")ledger.phaseAt("jobClose",connected);
    const mappingStarted=sql===GOOGLE_DAILY_PRODUCT_MAPPING_SQL?performance.now():null;
+   if(role==="adstable_google_report_link_runner"){
+    assert.equal(target,"local");
+    await client.query("set local role adstable_google_report_link_runner");
+    const result=await client.query(sql,args);
+    await client.query("set local role adstable_owner");
+    return result;
+   }
    const result=await roleQuery(role,sql,args);
    if(mappingStarted!==null){sharedMappingMeasurement.reads++;sharedMappingMeasurement.lookupMs+=performance.now()-mappingStarted;}
    if(sql===GOOGLE_DAILY_PUBLISH_SQL&&singleReportClose)reportPublished=true;
@@ -782,6 +805,8 @@ export async function googleDailyTimingProbe(client,{ownerFixture,conversions=fa
    ADSTABLE_GOOGLE_SOURCE_DB_TIMEOUT_MS:"5000",ADSTABLE_REFRESH_DATASET_DB_TIMEOUT_MS:"30000"};
   for(const [name,role]of [["ADSTABLE_GOOGLE_SOURCE_DATABASE_URL","adstable_google_source_runner"],["ADSTABLE_REFRESH_DATASET_DATABASE_URL","adstable_refresh_dataset_runner"]])
    environment[name]=`postgresql://${role}.podpwkrpmjiksskxhwsu:${"x".repeat(32)}@aws-1-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require`;
+  const catalog=conversions?.date?googleMerchantFixture(owner.accountId):null;
+  if(catalog)assert.equal(target,"local");
   let policyId=series?.policyId;
   if(!series?.owner){
   for(const {v}of(await client.query("select distinct key_version v from integrations.provider_credential_envelopes union select distinct key_version v from integrations.oauth_pkce_envelopes")).rows)
@@ -799,14 +824,28 @@ export async function googleDailyTimingProbe(client,{ownerFixture,conversions=fa
   await client.query(`insert into operations.refresh_quota_contexts(workspace_id,install_generation,provider,installation_id,connection_id,connection_version,account_id,client_scope_key,connection_scope_key,connection_epoch,api_version,enabled)
    values($1,$2,'google_ads',$3,$4,$5,$6,$7,$8,1,'v25',true)`,[owner.workspaceId,owner.generation,owner.installationId,owner.connectionId,owner.connectionVersion,owner.accountId,context.clientScopeKey,context.connectionScopeKey]);
   policyId=randomUUID();
-  const route=quotaRouteIdentity(context,{provider:"google_ads",family:"reporting_query",accountId:owner.accountId,organizationId:null,version:"v25",includes:[]});
+  const routes=[["reporting_query",owner.accountId,"v25"]];
+  if(catalog){
+   await (await import("./eo07a-google-merchant-identity-fixture.mjs")).setupAdminQuota(client,owner);
+   context.merchant=catalog.merchant;
+   const {targetAccountId,quotaAccountId,apiVersion,bindingEpoch}=catalog.merchant;
+   const bound=await client.query(`update operations.refresh_quota_contexts set merchant_enabled=true,
+    merchant_target_account_id=$3,merchant_quota_account_id=$4,merchant_api_version=$5,merchant_binding_epoch=$6,
+    merchant_credential_id=$7 where workspace_id=$1 and connection_id=$2 and provider='google_ads'`,
+    [owner.workspaceId,owner.connectionId,targetAccountId,quotaAccountId,apiVersion,bindingEpoch,owner.credentialId]);
+   assert.equal(bound.rowCount,1);
+   routes.push(["merchant_products",targetAccountId,apiVersion]);
+  }
   await client.query("insert into operations.api_quota_failure_domains(id,provider) values($1,'google_ads')",[context.connectionScopeKey]);
   await client.query("insert into operations.api_quota_policies(id,provider,window_ms,max_units,interactive_reserve,dispatch_delay_ms,max_outstanding) values($1,'google_ads',60000,1000,0,5000,1)",[policyId]);
+  for(const [family,accountId,version] of routes){
+  const route=quotaRouteIdentity(context,{provider:"google_ads",family,accountId,organizationId:null,version,includes:[]});
   await client.query("insert into operations.api_quota_operations(operation_key,provider,enabled,route_required) values($1,'google_ads',true,true)",[route.routeKey]);
   await client.query("insert into operations.api_quota_bindings values($1,$2,1)",[route.routeKey,policyId]);
   await client.query("insert into operations.api_quota_failure_bindings values($1,$2)",[route.routeKey,context.connectionScopeKey]);
   await client.query("insert into operations.api_quota_route_profiles values($1,$2,operations.shared_api_quota_fingerprint($1),true)",[route.routeKey,context.connectionScopeKey]);
   await client.query("insert into operations.api_quota_routes values($1,$1,true)",[route.routeKey]);
+  }
   if(series)Object.assign(series,{owner,environment,policyId,links:new Map()});
   }
   const cost={requests:40,dbWrites:10000,connections:6,rows:6000,bytes:8000000};
@@ -829,11 +868,12 @@ export async function googleDailyTimingProbe(client,{ownerFixture,conversions=fa
     if(series)series.links.set(offer.variantId,link);
     return link;
   }
+  let registerProducts,identityFailure;
   const extraMappings=[];
-  for(const offer of costSample?.mappings.slice(1)??[]){
+  for(const offer of catalog?[]:costSample?.mappings.slice(1)??[]){
     extraMappings.push({link:await resolveMapping(offer),offer});
   }
-  const mapping=shopifyMapping||shopifyPublicationProof||conversions?await resolveMapping(costSample?.mappings[0]):null;
+  const mapping=!catalog&&(shopifyMapping||shopifyPublicationProof||conversions)?await resolveMapping(costSample?.mappings[0]):null;
   if(shopifyPublicationProof)await client.query("update integrations.provider_accounts set currency_code='TRY' where connection_id=$1",[owner.connectionId]);
   const saveInitialShopifyReport=shopifyPublicationProof?.prepare({owner,cipher,now});
   if(sharedRefresh){sharedRefresh.setCoordinator(coordinator);store=await sharedRefresh.beforeWork({owner,cost,store});}
@@ -855,6 +895,11 @@ export async function googleDailyTimingProbe(client,{ownerFixture,conversions=fa
    buildWorkPlan:async candidate=>candidate.workspaceId===owner.workspaceId&&candidate.provider==="google_ads"?{window,partitionId:"synthetic-google-daily:"+day,workClass:"deep_reconciliation",cost,limits}:null,
    async readPage({claim,entitlementReceipt,signal}){
     claimId=claim.id;scope={claim,window,entitlementReceipt};
+    if(conversions?.verifyConcurrentStop){
+     assert.ok(catalog&&target==="local");
+     await conversions.verifyConcurrentStop([claim.workspaceId,claim.installGeneration,"google_ads",claim.accountId,
+      claim.id,String(claim.fence),window.from,window.to,"google_ads",entitlementReceipt.observedAt]);
+    }
     if(quotaClaimComparison){
      try{await compareGoogleQuotaClaimReuse(client,scope);}
      catch(error){
@@ -864,10 +909,20 @@ export async function googleDailyTimingProbe(client,{ownerFixture,conversions=fa
     }
     ledger.phaseAt("providerCollection");
     reader=createReader({verified,environment,tokenVault,execution:scope,configuration:{operationId,limits:{maxRows:2000,maxBytes:1048576,maxElapsedMs:60000,maxRequests:40,maxPages:10,maxLinkPages:1,maxLinks:100},
-     storageLimits:{maxRows:1000,maxBytes:2097152},sourcePolicy:sourceStoreFixture().input.policy,merchant:null},dailyReport,collectCatalogUsage:Boolean(conversions),signal,now,poolFactory:poolFactory("adstable_google_source_runner"),
-    fetchFn:async(url,init)=>{assert.equal(new URL(url).hostname,"googleads.googleapis.com");requests++;const query=JSON.parse(init.body).query;
+     storageLimits:{maxRows:1000,maxBytes:2097152},sourcePolicy:sourceStoreFixture().input.policy,merchant:catalog?.merchant??null},dailyReport,collectCatalogUsage:Boolean(conversions),signal,now,poolFactory:poolFactory("adstable_google_source_runner"),
+    fetchFn:async(url,init)=>{
+      requests++;
+      const endpoint=new URL(url);
+      if(catalog&&endpoint.hostname==="merchantapi.googleapis.com"){
+       assert.equal(endpoint.pathname,"/products/v1/accounts/99/products");
+       assert.equal(init.method,"GET");
+       return Response.json({products:catalog.products});
+      }
+      assert.equal(endpoint.hostname,"googleads.googleapis.com");
+      const query=JSON.parse(init.body).query;
       if(dailyReport)assert.notEqual(query,queries.cart_data_product_sales_daily);
-      if(query.includes("FROM product_link"))return Response.json({results:[]});const family=Object.keys(queries).find(f=>queries[f]===query);assert.ok(family);
+      if(query.includes("FROM product_link"))return Response.json({results:catalog?[{productLink:catalog.link}]:[]});
+      const family=Object.keys(queries).find(f=>queries[f]===query);assert.ok(family);
       if(conversions) return Response.json({results:responses[family]??(family==="account_identity"?googleDatasetNativeRows(family,owner.accountId):[])});
       const sample=shopifyPublicationProof
         ?{shopifyMapping:true,googleRevenueMicros:"100000000"}
@@ -884,20 +939,34 @@ export async function googleDailyTimingProbe(client,{ownerFixture,conversions=fa
       return Response.json({results});}});
     const capture=await reader.run();await reader.close();reader=null;
     if(failed)throw Object.assign(Error(failed.message),failed);
-    assert.equal(capture.status,"partial",JSON.stringify({capture,failed}));assert.equal(capture.contentVerified,true);
-    const matrixCounts=conversions?.date?({"12":[15,24],"13":[18,22],"14":[12,6]})[day.slice(-2)]:null;
+    assert.equal(capture.status,catalog?"stored":"partial",JSON.stringify({capture,failed}));assert.equal(capture.contentVerified,true);
+    if(catalog){
+     assert.equal(capture.receiptVerified,true);
+     assert.equal(capture.datasets.merchant_identity.status,"stored");
+     assert.equal(capture.datasets.merchant_identity.recordCount,catalog.products.length+2);
+     console.log("GOOGLE_MATRIX_MERCHANT_STORED",day,catalog.products.length);
+    }
+    const matrixCounts=conversions?.date?({"12":[15,24],"13":[18,22],"14":[12,6],"15":[9,2]})[day.slice(-2)]:null;
     assert.equal(capture.datasets.account_performance.recordCount,matrixCounts?matrixCounts[0]:costSample?5:conversions?15:3);
     assert.equal(capture.datasets.product_performance.recordCount,matrixCounts?matrixCounts[1]:costSample?17:conversions?7:shopifyPublicationProof?2:sharedRefresh?999+Number(intentEnabled):shopifyMapping?1497:1498);
     for(const kind of ["account_performance","product_performance"]){const d=capture.datasets[kind];for(const p of d.packageReceipts??[d])batches.push({attemptId:p.attemptId,ordinal:p.ordinal});}
+    if(catalog){
+     try{
+      registerProducts=await (await import("./eo07a-google-merchant-identity-fixture.mjs")).prepareDailyFixture(client,{
+       catalog,poolFactory,owner,batches,claim,window,signal,now,environment,execution:scope,tokenVault,merchant:capture.datasets.merchant_identity,
+       limits:{...limits,maxPages:300,maxRows:20000,maxBytes:16777216},sourcePolicy:sourceStoreFixture().input.policy});
+     }catch(error){identityFailure=error;throw error;}
+    }
     ledger.phaseAt("handoff");return {kind:"complete",payload:{batchCount:batches.length}};
    },validatePage:({payload})=>({complete:payload.batchCount>=2,rows:[]}),
    async loadDatasetInputs({deadlineAt}){ledger.phaseAt("reportPreparation");
+    try{await registerProducts?.();}catch(error){identityFailure=error;throw error;}
     for(const {link,offer} of extraMappings)await link.seedGoogleDailyReportLinks({batches,deadlineAt,day,dailyOffer:offer});
     if(dailyReport&&mapping)await mapping.seedGoogleDailyReportLinks({batches,deadlineAt,day,dailyOffer:costSample?.mappings[0],includeAdvertised:Boolean(shopifyPublicationProof||conversions)});
     return {owner,batches,cipher,expectedRevision:0,googleDailyPackages:true,
       ...(mapping&&!dailyReport?{bindSyntheticMappings:mapping.bindSyntheticMappings}:{})};}
   }});
-  const measured=ledger.stop();if(failed)throw Object.assign(Error(failed.message),failed);
+  const measured=ledger.stop();if(identityFailure)throw identityFailure;if(failed)throw Object.assign(Error(failed.message),failed);
   if(proof)return await proof.verify(run);
   if(shopifyPublicationProof)return shopifyPublicationProof.verify({owner,day,run,claimId});
   if(sharedRefresh)await sharedRefresh.afterClose(owner,run);

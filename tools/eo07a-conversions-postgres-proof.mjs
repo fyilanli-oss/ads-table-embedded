@@ -4,6 +4,30 @@ import {createGoogleConversionsReportDelivery,createKlaviyoConversionsReportDeli
   from "../app/lib/reporting/shopify-conversions-delivery.server.js";
 import {conversionsEventHandles} from "../app/lib/reporting/shopify-initial-report-schema.server.js";
 
+// Owner-only inspection after closure. The sender never sees these rows.
+export async function readSearchDataset(client,owner,day,batchIds) {
+  const scope=`f.workspace_id=$1 and f.installation_id=$2 and f.installation_generation=$3
+    and f.provider_connection_id=$4 and f.platform_account_id=$5 and f.platform='google_ads'
+    and f.business_date=$6 and f.source_batch_id=any($7::bigint[]) and f.campaign_type='SEARCH'`;
+  const {rows}=await client.query(`
+    with scoped as (
+    select 'pd_facts' as table_name,f.business_date::text,f.campaign_type,f.root_entity_id,
+      f.parent_entity_id as channel_id,f.source_completeness,f.provenance->'catalog_evidence' as catalog_evidence,
+      f.ad_click::text,f.spend_value::text,f.purchase_value::text as sales_value,f.purchase::text as purchase,
+      null::text as native_sold_product_id,null::text as sales_quantity
+    from analytics.pd_facts f where ${scope}
+    union all
+    select 'cpd_product_sales_facts',f.business_date::text,f.campaign_type,f.root_entity_id,
+      f.channel_id,f.source_completeness,f.provenance->'catalog_evidence',
+      null,null,f.sales_value::text,null,f.native_sold_product_id,f.sales_quantity::text
+    from analytics.cpd_product_sales_facts f where ${scope})
+    select scoped.*, (sum(sales_quantity::numeric) filter (where table_name='cpd_product_sales_facts')
+      over (partition by business_date,root_entity_id,channel_id))::text as channel_quantity_ordered
+    from scoped`,
+    [owner.workspaceId,owner.installationId,owner.generation,owner.connectionId,owner.accountId,day,batchIds]);
+  return rows;
+}
+
 // Caller owns a rollback-only transaction on the F01 replay database. Only the
 // outgoing HTTP boundary is replaced here. Claim, readback and recording use SQL.
 export function conversionsProof(client,{owner,cipher,now,day,scenario}) {
@@ -78,14 +102,20 @@ export function conversionsProof(client,{owner,cipher,now,day,scenario}) {
         assert.equal(events.product.length+events.channel.length,sent.length);
         const record={day,provider:owner.provider,workspace:owner.workspaceId,facts,events,
           job:run.work.claim.id,received:rows.length};
+        if(google)record.searchDataset=await readSearchDataset(client,owner,day,batchIds);
         if(!google&&day==="2026-12-13"){
           const stored=await client.query(`select sales_value::text as amount from analytics.cpd_product_sales_facts
             where workspace_id=$1 and provider_connection_id=$2 and business_date=$3
               and sales_role_evidence->>'reason'='attribution_not_observed'`,[owner.workspaceId,owner.connectionId,day]);
           record.organic=stored.rows.map(r=>Number(r.amount));
-          const variants=await client.query(`select distinct reporting_scope->'native_breakdowns'->>'variation_id' as variant
+          const variants=await client.query(`select reporting_scope->'native_breakdowns'->>'variation_id' as variant,
+              root_entity_type as kind,root_entity_id as parent,entity_id as message
             from analytics.pd_facts where workspace_id=$1 and provider_connection_id=$2 and business_date=$3
-              and reporting_scope->'native_breakdowns'->>'variation_id' is not null`,[owner.workspaceId,owner.connectionId,day]);
+              and platform='klaviyo' and installation_id=$4 and installation_generation=$5
+              and platform_account_id=$6 and source_batch_id=any($7::bigint[])
+              and reporting_scope->'native_breakdowns'->>'variation_id' is not null`,
+            [owner.workspaceId,owner.connectionId,day,owner.installationId,owner.generation,owner.accountId,batchIds]);
+          record.variantParents=variants.rows.map(r=>[r.variant,r.kind,r.parent,r.message]).sort();
           record.variants=variants.rows.map(r=>r.variant).sort();
         }
         record.pages=scenario.pages;
@@ -96,8 +126,8 @@ export function conversionsProof(client,{owner,cipher,now,day,scenario}) {
         verifyItems(items,level,owner.provider,scenario);
         const totals=columns
           .map(k=>items.filter(item=>Object.hasOwn(item,k)).reduce((a,item)=>a+item[k],0));
-        const expected = cost ? [113,7900,8,32500,level==="product"?25300:24600]
-          : google ? (level==="product"?[15,2500,8,8000,2500]:[20,3500,8,8000,4500])
+        const expected = cost ? [113,7900,8,32500,24600]
+          : google ? [15,2500,5,5000,2500]
           : pages ? [272,1000,2,9000,8000] : [285,4000,24,129000,125000];
         assert.deepEqual(totals,expected,owner.provider+" "+level);
       }
@@ -143,20 +173,14 @@ export function verifyItems(items,level,provider,scenario){
     const p=(product,...v)=>row("Jewelry PMax","Earrings",product,...v);
     const s=(product,...v)=>row("Jewelry Shopping","Earrings",product,...v);
     p("Silver Earring",50,1500,3,12000,10500);
-    p("Gold Earring",10,300);
+    p("Gold Earring",10,300,null,null,-300);
     s("Silver Earring",31,1100,4,16000,14900);
     s("Silver Earring",10,4600,1,4500,-100);
-    s("Gold Earring",12,400);
+    s("Gold Earring",12,400,null,null,-400);
     s("Silver Bracelet",0,0);
-    if(level==="channel"){
-      p("Channel only",null,null,null,null,-300);
-      s("Channel only",null,null,null,null,-400);
-    }
   }else if(google){
     row("Shopping","Shopping Group","Lotus Bracelet",5,1000,2,2000,1000);
     row("PMax","PMax Group","Lotus Bracelet",10,1500,3,3000,1500);
-    row("Search Feed","Group 81","Lotus Bracelet",...(level==="product"?[null,null,1,1000]:[2,400,1,1000,600]));
-    row("Search Plain","Group 91","Lotus Bracelet",...(level==="product"?[null,null,2,2000]:[3,600,2,2000,1400]));
   }else{
     const input=JSON.parse(readFileSync(new URL("../tests/fixtures/Conversions-525-USD-01.json",import.meta.url)));
     const date=scenario==="pages"?"2026-12-18":"2026-12-12";
@@ -180,4 +204,5 @@ export function verifyItems(items,level,provider,scenario){
   const key=a=>JSON.stringify([a.campaign,a.channel,a.product,...columns.map(k=>a[k])]);
   const compare=(a,b)=>key(a).localeCompare(key(b));
   assert.deepEqual(items.sort(compare),expected.sort(compare));
+  return expected;
 }

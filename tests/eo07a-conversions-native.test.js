@@ -1,7 +1,8 @@
+import {checkSearchDataset} from "../tools/eo07a-conversions-525-matrix.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {datasetSourceBindingFixture,googleDatasetNativeRows} from "./fixtures/dataset-source-binding-fixture.js";
-import {googleCostResponses,googleResponses,klaviyoIdentity,klaviyoResponse} from "../tools/eo07a-conversions-native-fixture.mjs";
+import {searchOnlyDay,googleCostResponses,googleResponses,klaviyoIdentity,klaviyoResponse} from "../tools/eo07a-conversions-native-fixture.mjs";
 import {readStoredDatasetSources} from "../app/lib/database/dataset-source-reader.server.js";
 import {projectStoredGoogleDataset} from "../app/lib/providers/stored-dataset-projection.server.js";
 import {projectStoredKlaviyoDataset} from "../app/lib/providers/stored-klaviyo-dataset.server.js";
@@ -97,7 +98,8 @@ async function googleMatrixSource(day, {omittedTotal,googleStorageMaxBytes}={}){
   const dateWindow={start:day,end:day};
   const queries={...buildGoogleReportingQueries({dateWindow,pmaxDatedSales:true,campaignFeedTypes:true}),
     [GOOGLE_CATALOG_USAGE_FAMILY]:buildGoogleCatalogUsageQuery(dateWindow)};
-  const x=await datasetSourceBindingFixture("google_ads",{googleDailyReport:true,googleStorageMaxBytes,nativeCapture:{window:{from:day,to:day},read(owner){
+  const x=await datasetSourceBindingFixture("google_ads",{googleDailyReport:true,googleStorageMaxBytes,nativeCapture:{window:{from:day,to:day},
+    observation:{observedAt:day+"T12:00:00Z",completedAt:day+"T12:00:01Z"},read(owner){
     const accountId=owner.accountId,responses=googleCostResponses(accountId,day,day,true).responses;
     if(omittedTotal){
       const traffic=responses.search_ad_channel_daily.find(r=>r.adGroup.id==="16");
@@ -118,10 +120,13 @@ async function googleMatrixSource(day, {omittedTotal,googleStorageMaxBytes}={}){
   }}});
   return readStoredDatasetSources(x);
 }
-for(const day of ["2026-12-12","2026-12-13","2026-12-14"])test("Google #525 native "+day,async()=>{
+for(const day of ["2026-12-12","2026-12-13","2026-12-14","2026-12-15"])test("Google #525 native "+day,async()=>{
   const source=await googleMatrixSource(day);
   const result=projectStoredGoogleDataset(source);
   assert.deepEqual(result.holds,[]);
+  const search=result.rows.filter(x=>x.row.campaign_type==="SEARCH");
+  checkSearchDataset(day,search.map(({table,row})=>({...row,table_name:table,catalog_evidence:row.provenance.catalog_evidence,
+    ...(table==="pd_facts"?{channel_id:row.parent_entity_id,sales_value:row.purchase_value}:{})})),{sameDay:true});
   if(day==="2026-12-13"){
     const ads=result.rows.filter(x=>x.table==="pd_facts"&&x.row.campaign_type==="SEARCH").map(x=>x.row);
     const ad=ads.find(r=>r.entity_id==="916");
@@ -135,12 +140,30 @@ for(const day of ["2026-12-12","2026-12-13","2026-12-14"])test("Google #525 nati
     assert.equal(ads.find(r=>r.entity_id==="915").purchase_value,"60");
   }
   const sold=result.rows.filter(x=>x.table==="cpd_product_sales_facts").map(x=>x.row);
-  const expected=JSON.parse(readFileSync(new URL("./fixtures/Conversions-525-USD-01.json", import.meta.url))).googleCart.filter(c=>c.date===day);
+  const expected=day.endsWith("15")?searchOnlyDay.googleCart:JSON.parse(readFileSync(new URL("./fixtures/Conversions-525-USD-01.json", import.meta.url))).googleCart.filter(c=>c.date===day);
   assert.equal(sold.length,expected.length);
   assert.equal(sold.reduce((n,r)=>n+Number(r.sales_value),0),expected.reduce((n,r)=>n+r.revenueMicros/1e6,0));
   const groups=sold.filter(r=>r.campaign_type==="PERFORMANCE_MAX").map(r=>r.channel_id);
-  if(day.endsWith("14"))assert.deepEqual(groups,[null]);
+  if(day.endsWith("15")){
+    assert.ok(result.rows.every(({row})=>row.campaign_type==="SEARCH"));
+    assert.deepEqual(sold.map(r=>r.channel_id).sort(),["81","91"]);
+    assert.equal(result.rows.filter(x=>x.table==="pd_facts").length,2);
+  }else if(day.endsWith("14"))assert.deepEqual(groups,[null]);
   else assert.ok(groups.length && groups.every(Boolean));
+});
+for(const day of ["2026-12-12","2026-12-13"])test("Google #525 daily package boundaries preserve all report facts "+day,async()=>{
+  const single=await googleMatrixSource(day);
+  const multi=await googleMatrixSource(day,{googleStorageMaxBytes:18000});
+  const expected=projectStoredGoogleDataset(single);
+  const actual=projectStoredGoogleDataset(multi,{googleDailyPackages:true});
+  assert.deepEqual(actual.holds,[]);
+  for(const dataset of multi.datasets){
+    assert.ok(dataset.packageReceipts?.length>1,dataset.dataset);
+    assert.equal(dataset.receipt.sourceState,"partial");
+  }
+  const facts=result=>result.rows.map(({table,row:{provenance,source_batch_id,...values}})=>({table,...values}));
+  assert.ok(expected.rows.length>0 && expected.rows.every(({row})=>row.source_completeness==="complete"));
+  assert.deepEqual(facts(actual),facts(expected));
 });
 test("Google #525 verified Search zero survives storage packaging without rewriting receipt status",async()=>{
   const source=await googleMatrixSource("2026-12-13",{googleStorageMaxBytes:18000});
@@ -150,9 +173,12 @@ test("Google #525 verified Search zero survives storage packaging without rewrit
   assert.deepEqual([ad.source_completeness,ad.purchase_value,ad.purchase],["partial","0",null]);
 });
 for(const omitted of ["conversions","conversionsValue"])test("Google #525 Search missing "+omitted+" stays missing",async()=>{
-  const result=projectStoredGoogleDataset(await googleMatrixSource("2026-12-13",{omittedTotal:omitted}));
-  const ad=result.rows.find(x=>x.table==="pd_facts"&&x.row.entity_id==="916").row;
-  assert.deepEqual([ad.spend_value,ad.purchase_value,ad.observation_state.purchase_value],["10",null,"missing"]);
+  for(const googleStorageMaxBytes of [undefined,18000]){
+    const source=await googleMatrixSource("2026-12-13",{omittedTotal:omitted,googleStorageMaxBytes});
+    const result=projectStoredGoogleDataset(source,{googleDailyPackages:true});
+    const ad=result.rows.find(x=>x.table==="pd_facts"&&x.row.entity_id==="916").row;
+    assert.deepEqual([ad.spend_value,ad.purchase_value,ad.observation_state.purchase_value],["10",null,"missing"]);
+  }
 });
 test("Klaviyo #525 capture 13-17 December including earlier sends",async()=>{
  const sample=JSON.parse(readFileSync(new URL("./fixtures/Conversions-525-USD-01.json",import.meta.url)));

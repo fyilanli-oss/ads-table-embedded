@@ -1521,6 +1521,61 @@
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false,
       "depends_on": "20261218150000_eo07a_klaviyo_conversion_attribution"
+    },
+    {
+      "version": "20261219184500",
+      "name": "eo07a_google_verified_daily_facts",
+      "file": "supabase/migrations/20261219184500_eo07a_google_verified_daily_facts.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "1e0ca175f6eb8dc09bbab8fb6be12d5cd54b4d1577c35cc5fbd660bf25df6b29",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261218180000_eo07a_klaviyo_click_titles"
+    },
+    {
+      "version": "20261220090000",
+      "name": "eo07a_google_search_report_scope",
+      "file": "supabase/migrations/20261220090000_eo07a_google_search_report_scope.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "1e1d2d0c7e1b99192bb0068828101ca1a25934c689d17e8dc32c2766a8f14511",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261219184500_eo07a_google_verified_daily_facts"
+    },
+    {
+      "version": "20261220110000",
+      "name": "eo07a_google_search_before_report_limit",
+      "file": "supabase/migrations/20261220110000_eo07a_google_search_before_report_limit.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "ad9bb92be080f79d41296f33207c8a63e063f84660db66b61f9822f4b2a2b0fc",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261220090000_eo07a_google_search_report_scope"
+    },
+    {
+      "version": "20261220120000",
+      "name": "eo07a_google_bound_refresh_checks",
+      "file": "supabase/migrations/20261220120000_eo07a_google_bound_refresh_checks.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "9fe8ad6371c2a7d1a475c03f9eda93fcb62c8538dea5df4ac1b7f7ef16b5bffb",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261220110000_eo07a_google_search_before_report_limit"
+    },
+    {
+      "version": "20261220130000",
+      "name": "eo07a_klaviyo_bound_refresh_checks",
+      "file": "supabase/migrations/20261220130000_eo07a_klaviyo_bound_refresh_checks.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "dac7b0a952c0d104a4f4a23e5318c096109a844fe087842099e566f47ec723bb",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261220120000_eo07a_google_bound_refresh_checks"
     }
   ],
   "scoped_live_apply_approvals": [

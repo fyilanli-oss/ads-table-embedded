@@ -28,18 +28,13 @@ export async function registerReviewedGoogleReportProduct({source, database, cip
   const owner=source.owner, [table,nativeField]=roleFields[target.role];
   const product=source.datasets.find(dataset=>dataset.dataset==="product_performance");
   const page=product?.pages.find(item=>item.ref.page_id===target.pageId);
-  const matches=projectStoredGoogleDataset(source).rows.filter(item=>item.table===table
+  const matches=projectStoredGoogleDataset(source,{googleDailyPackages:refreshClaim}).rows.filter(item=>item.table===table
     && item.row[nativeField]===target.identity.nativeId && item.row.provenance.sources.some(ref=>ref.page_id===target.pageId));
   const merchant=target.identity.context;
   if (!page || !merchant || !merchant.merchant_id || !merchant.feed_label || !merchant.content_language
     || !matches.length || matches.some(({row:{product_context:c}})=>c.merchant_id!==merchant.merchant_id
       || c.feed_label!==merchant.feed_label || c.language!==merchant.content_language)) fail("REPORT_EVIDENCE_REQUIRED");
-  const mappingDatabase = refreshClaim ? {async query(_sql, args) {
-    const result = await database.query(LOOKUP_GOOGLE_REFRESH_MAPPING_SQL, args);
-    if (result.rows?.length === 1 && result.rows[0].result?.status === "not_verified") throw Error("MAPPING_NOT_VERIFIED");
-    return result;
-  }} : database;
-  const repository=createVerifiedMappingRepository({database:mappingDatabase,cipher,now});
+  const repository=googleMappingReader({refreshClaim,database,cipher,now});
   let mapping;
   try {mapping=await repository.readCurrent({owner,identity:target.identity});}
   catch (error) {
@@ -74,4 +69,13 @@ export async function registerReviewedGoogleReportProduct({source, database, cip
       || receipt.businessDate!==body.businessDate || receipt.role!==body.role || receipt.decisionId!==body.decisionId) fail("RECEIPT_INVALID");
     return Object.freeze(receipt);
   } catch { fail("REGISTRATION_UNCONFIRMED"); }
+}
+
+export function googleMappingReader({refreshClaim,database,cipher,now}) {
+  const mappingDatabase = refreshClaim ? {async query(_sql, args) {
+    const result = await database.query(LOOKUP_GOOGLE_REFRESH_MAPPING_SQL, args);
+    if (result.rows?.length === 1 && result.rows[0].result?.status === "not_verified") throw Error("MAPPING_NOT_VERIFIED");
+    return result;
+  }} : database;
+  return createVerifiedMappingRepository({database:mappingDatabase,cipher,now});
 }

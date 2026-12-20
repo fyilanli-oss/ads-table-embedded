@@ -10,7 +10,7 @@ const fail=()=>{throw Error("GOOGLE_SOURCE_SERVER_CONFIGURATION_REQUIRED");};
 // Explicit trusted-server entry only. No route, scheduler, SDK global setter,
 // admission bypass, reviewer default, secret provisioning or role installation.
 export function createGoogleSourceServerExecution({environment,verified,tokenVault,sdkBridge,execution,configuration,
- reviewAuthority,signal,now=Date.now,poolFactory,fetchFn=globalThis.fetch}={}) {
+ additionalPlans,reviewAuthority,signal,now=Date.now,poolFactory,fetchFn=globalThis.fetch}={}) {
  if(typeof now!=="function"||typeof fetchFn!=="function"||typeof reviewAuthority!=="function"
   ||typeof tokenVault?.loadProviderTokenSet!=="function"||!isShopifyAdminIdentitySdkBridge(sdkBridge)||abstractFetch!==sdkBridge.fetch)fail();
  let config,scope,time;try{config=structuredClone(configuration);scope=structuredClone(execution);time=now();}catch{fail();}
@@ -26,12 +26,13 @@ export function createGoogleSourceServerExecution({environment,verified,tokenVau
  if(typeof developerToken!=="string"||!developerToken||developerToken.length>256||/[\u0000-\u0020\u007f]/.test(developerToken))fail();
  readGoogleSourceDatabaseConfig(env);
  const cipher=createConfiguredSourceEvidenceCipher(env),policy=readSourceStoragePolicy(config.sourcePolicy,time);
- const mainDatabase=createGoogleSourcePostgresClient({environment:env,poolFactory});
+ const mainDatabase=createGoogleSourcePostgresClient({environment:env,poolFactory,datasetMode:additionalPlans!==undefined});
  let inspectionDatabase=null,used=false,running=false,inspecting=false,closed=false;
  const database=Object.freeze({query:(sql,args)=>(inspectionDatabase??mainDatabase).query(sql,args)});
  let flow;
  try{
-  flow=createGoogleSourceMappingFlow({plan:config.plan,reviewAuthority,now,readerOptions:{verified,database,
+  flow=createGoogleSourceMappingFlow({plan:config.plan,additionalPlans,reviewAuthority,now,readerOptions:{verified,database,
+   ...(additionalPlans===undefined?{}:{dailyIdentities:[config.plan,...additionalPlans].map(p=>p.identity)}),
    tokenVault:Object.freeze({loadProviderTokenSet:tokenVault.loadProviderTokenSet.bind(tokenVault),
     ...typeof tokenVault.renewGoogleIdentityCredential==="function"?{renewGoogleIdentityCredential:tokenVault.renewGoogleIdentityCredential.bind(tokenVault)}:{}}),sdkBridge,environment:env,
    ...scope,workStore:createRefreshWorkRepository(database),quotaStore:createSharedQuotaRepository(database),
@@ -49,7 +50,7 @@ export function createGoogleSourceServerExecution({environment,verified,tokenVau
    try{
     // Fresh read-only transport is explicit after a stopped flow, including lost
     // write acknowledgement. It cannot retry writes or reset the run capability.
-    inspectionDatabase=createGoogleSourcePostgresClient({environment:env,poolFactory,inspectionOnly:true});
+    inspectionDatabase=createGoogleSourcePostgresClient({environment:env,poolFactory,inspectionOnly:true,datasetMode:additionalPlans!==undefined});
     return await flow.inspect(which);
    }finally{const inspected=inspectionDatabase;inspectionDatabase=null;inspecting=false;if(inspected)await inspected.close();}
   },

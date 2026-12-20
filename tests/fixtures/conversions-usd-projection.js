@@ -36,7 +36,7 @@ for(let at=0;at<Math.max(rows.length,1);at+=50) {
 let report={};
 for(let [key,view] of [['google',google(g)],['klaviyo',kl('klaviyo',k)]]){
 const summary=sum(view.product,view.channel),events=draft(summary,{includeRowKeys:true,...(key==='klaviyo'?{includeIntent:false}:{})})
-report[key]={summary,events,days:{}}
+report[key]={summary,events,days:{},facts:key==="google"?g:k}
 for(let date of new Set(view.channel.map(v=>v.businessDate))){
 let {totals}=sum(view.product.filter(v=>v.businessDate===date),view.channel.filter(v=>v.businessDate===date))
 report[key].days[date]=totals

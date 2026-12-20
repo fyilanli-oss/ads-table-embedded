@@ -152,7 +152,21 @@ export async function seedEmailPlan(client,owner,day){
 
 // 13 December: replay both channels where a traffic-only offer contributes
 // to the Channel net. No purchase count is inferred from sold units.
+// Independent Search-only control. Preserve the pinned three-day source unchanged.
+export const searchOnlyDay = {
+  googleChannels: [
+    {date:"2026-12-15",campaignId:"8",campaign:"Lotus Search Feed",type:"SEARCH",feed:true,channelId:"81",channel:"Search A",click:6,costMicros:4000000,salesUSD:20},
+    {date:"2026-12-15",campaignId:"9",campaign:"Lotus Search General",type:"SEARCH",feed:false,channelId:"91",channel:"Search B",click:4,costMicros:2000000,salesUSD:10},
+  ],
+  googleTraffic: [],
+  googleCart: [
+    {date:"2026-12-15",campaignId:"8",channelId:"81",sold:"L",units:2,revenueMicros:20000000},
+    {date:"2026-12-15",campaignId:"9",channelId:"91",sold:"L",units:1,revenueMicros:10000000},
+  ],
+};
+
 export function googleCostResponses(accountId,date,sampleDay="2026-12-13",full=false){
+  const scenario=sampleDay==="2026-12-15"?searchOnlyDay:input;
   const responses={}, mappings=new Map(),customer={id:accountId};
   const add=(family,row)=>(responses[family]??=[]).push(row);
   const item=(ref,role,family)=>{
@@ -164,7 +178,7 @@ export function googleCostResponses(accountId,date,sampleDay="2026-12-13",full=f
   };
   const sum=(rows,key)=>String(rows.reduce((n,r)=>n+r[key],0));
   const campaigns=new Set();
-  for(const c of input.googleChannels.filter(c=>c.date===sampleDay&&(full||["1","2"].includes(c.campaignId)))){
+  for(const c of scenario.googleChannels.filter(c=>c.date===sampleDay&&(full||["1","2"].includes(c.campaignId)))){
     const first=!campaigns.has(c.campaignId);
     campaigns.add(c.campaignId);
     const pmax=c.type==="PERFORMANCE_MAX",prefix=pmax?"pmax":"shopping";
@@ -173,8 +187,8 @@ export function googleCostResponses(accountId,date,sampleDay="2026-12-13",full=f
       shoppingSetting:{merchantId:"99",feedLabel:"US"},feedTypes:["MERCHANT_CENTER_FEED"]};
     const base={customer,campaign,...(pmax?{}:{adGroup:channel})};
     const segments={date,productMerchantId:"99",productFeedLabel:"US",productLanguage:"languageConstants/1000"};
-    const traffic=input.googleTraffic.filter(t=>t.date===c.date&&t.campaignId===c.campaignId&&t.channelId===c.channelId);
-    const cart=input.googleCart.filter(r=>r.date===c.date&&r.campaignId===c.campaignId&&(pmax||r.channelId===c.channelId));
+    const traffic=scenario.googleTraffic.filter(t=>t.date===c.date&&t.campaignId===c.campaignId&&t.channelId===c.channelId);
+    const cart=scenario.googleCart.filter(r=>r.date===c.date&&r.campaignId===c.campaignId&&(pmax||r.channelId===c.channelId));
     if(!c.feed){delete campaign.shoppingSetting;campaign.feedTypes=[];}
     if(first)add("campaign_context",{customer,campaign});
     if(c.type==="SEARCH"){
@@ -184,7 +198,7 @@ export function googleCostResponses(accountId,date,sampleDay="2026-12-13",full=f
       const totals=c.salesUSD==null?{}:{conversions:c.salesUSD===0?"0":"1",conversionsValue:String(c.salesUSD)};
       add("search_ad_channel_daily",{...source,segments,metrics:{impressions:"200",clicks:String(c.click),costMicros:String(c.costMicros),...totals}});
       add(GOOGLE_CATALOG_USAGE_FAMILY,{customer,campaign,segments:{date,adUsingProductData:c.feed},metrics:{impressions:"200"}});
-      const cart=input.googleCart.filter(r=>r.date===c.date&&r.campaignId===c.campaignId);
+      const cart=scenario.googleCart.filter(r=>r.date===c.date&&r.campaignId===c.campaignId);
       if(c.salesUSD>0)add("search_ad_conversion_action_daily",{...source,segments:{date,
         conversionAction:"customers/"+accountId+"/conversionActions/1",conversionActionCategory:"PURCHASE"},
         metrics:{conversions:"1",conversionsValue:String(c.salesUSD)}});
@@ -201,7 +215,7 @@ export function googleCostResponses(accountId,date,sampleDay="2026-12-13",full=f
       const family=prefix+"_product_daily",productItemId=item(t.offer,"performance",family);
       const metrics={clicks:String(t.click),costMicros:String(t.costMicros)};
       // PMax reports offer traffic at campaign grain. Listing groups remain separate.
-      const offerTraffic=pmax?input.googleTraffic.filter(x=>x.date===c.date&&x.campaignId===c.campaignId&&x.offer===t.offer):[t];
+      const offerTraffic=pmax?scenario.googleTraffic.filter(x=>x.date===c.date&&x.campaignId===c.campaignId&&x.offer===t.offer):[t];
       if(t===offerTraffic[0])add(family,{...base,segments:{...segments,productItemId},metrics:{
         clicks:sum(offerTraffic,"click"),costMicros:sum(offerTraffic,"costMicros")}});
       if(pmax){
@@ -222,4 +236,15 @@ export function googleCostResponses(accountId,date,sampleDay="2026-12-13",full=f
     }
   }
   return {responses,mappings:[...mappings.values()]};
+}
+
+export function googleMerchantFixture(accountId){
+  const merchant={targetAccountId:"99",quotaAccountId:"98",apiVersion:"products/v1",bindingEpoch:1};
+  const link={resourceName:`customers/${accountId}/productLinks/7`,productLinkId:"7",
+    type:"MERCHANT_CENTER",merchantCenter:{merchantCenterId:merchant.targetAccountId}};
+  const products=input.products.map(({productId,variantId})=>{
+    const offerId=`shopify_US_${productId}_${variantId}`;
+    return {offerId,name:"accounts/99/products/en~US~"+offerId,feedLabel:"US",contentLanguage:"en",dataSource:"accounts/99/dataSources/7"};
+  });
+  return {merchant,link,products};
 }

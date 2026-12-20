@@ -68,20 +68,19 @@ test("07-12, 24-27 Google cost-only products, cross sales and genuine zero",()=>
     const c=channel(g,13,id);
     const child=product(c,"1002");
     assert.equal(child.sales,null);
-    assert.equal(child.salesAfterSpend,null);
+    assert.equal(child.salesAfterSpend,String(-cost/100));
     const keys=new Set(projectShopifyConversionsDraft({product:[],channel:[c]},{includeRowKeys:true}).channel.map(e=>e.rowKey));
     const items=byDay(g.events.channel,13).filter(e=>keys.has(e.rowKey));
-    assert.equal(items.length,c.products.length+1);
+    assert.equal(items.length,c.products.length);
     assert.equal(sums(items)[4],net);
-    const extra=items.filter(e=>e.attributes.product==="Channel only");
-    assert.equal(extra.length,1);
-    assert.deepEqual(extra[0].attributes,{product:"Channel only",platform:"Google Ads",campaign:name,channel:"Earrings",
-      sales_after_spend_amount:-cost});
+    const [expense]=items.filter(e=>e.attributes.product==="Gold Earring");
+    assert.deepEqual(expense.attributes,{product:"Gold Earring",platform:"Google Ads",campaign:name,channel:"Earrings",
+      click_count:id==="11"?10:12,spend_amount:cost,sales_after_spend_amount:-cost});
   }
   assert.ok(g.events.product.every(e=>e.attributes.product!=="Channel only"));
   const c=channel(g,13,"13");
   metrics(product(c,"1001"),"31","11","4","160","149");
-  metrics(product(c,"1002"),"12","4",null,null,null);
+  metrics(product(c,"1002"),"12","4",null,null,"-4");
   metrics(product(c,"1005"),"10","46","1","45","-1");
   const zero=product(c,"1003");
   metrics(zero,"0","0",null,null,null);
@@ -91,13 +90,24 @@ test("07-12, 24-27 Google cost-only products, cross sales and genuine zero",()=>
   assert.equal(channel(g,12,"12").sales,"230");
 });
 test("11, 12, 14, 22, 23 Search and PMax with two groups",()=>{
-  metrics(channel(g,13,"16"),"10","10",null,"0","-10");
-  metrics(channel(g,13,"18"),"20","8",null,"80","72");
-  for(const id of ["16","18"])assert.equal(channel(g,13,id).products.length,0);
+  const ratios=row=>[row.cpc,row.roas];
+  const day=g.days["2026-12-14"];
+  assert.deepEqual(day.product.map(ratios),[["1.234567","8.100006"]]);
+  assert.deepEqual(day.channel.map(ratios),[[null,null]]);
+  assert.deepEqual(g.days["2026-12-13"].product.map(ratios),[["0.656489","4.767442"]]);
   metrics(channel(g,14,null),"2","2.469134","2","20","17.530866");
-  assert.deepEqual(sums(byDay(g.events.channel,14)),[10,747,7,7000,6253]);
-  assert.deepEqual(sums(byDay(g.events.channel,12).filter(e=>e.attributes.campaign==="Search Feed")),[70,2100,3,14000,11900]);
-  assert.equal(channel(g,13,"15").products.length,1);
+  assert.ok(g.facts.some(r=>r.campaign_type==="SEARCH"&&r.sales_value==="0"));
+  for(const level of ["product","channel"]){
+    assert.deepEqual(sums(byDay(g.events[level],14)),[2,247,2,2000,1753]);
+    assert.equal(g.events[level].length,17);
+    const expenses=byDay(g.events[level],13).filter(e=>e.attributes.product==="Gold Earring");
+    assert.deepEqual(expenses.map(({attributes:a})=>[a.campaign,a.spend_amount,a.sales_after_spend_amount]).sort(),
+      [["Jewelry PMax",300,-300],["Jewelry Shopping",400,-400]]);
+    for(const {attributes:a} of expenses){
+      assert.ok(!Object.hasOwn(a,"sales_amount") && !Object.hasOwn(a,"quantity_ordered_count"));
+    }
+    assert.ok(g.events[level].every(e=>!e.attributes.campaign.includes("Search")));
+  }
 });
 test("28-32 identity, daily charts, period totals, ratio coverage and USD event totals",()=>{
   assert.equal(product(channel(g,12,"11"),"1001").productId,product(channel(k,12,"msg0"),"1001").shopifyProductId);
@@ -109,11 +119,10 @@ test("28-32 identity, daily charts, period totals, ratio coverage and USD event 
       assert.ok(attributes.campaign && attributes.channel && attributes.product);
     }
     const total=view.summary.totals[level][0];
-    const expected=view===k?[726,12800,40,199500,186700]:level==="product"?[553,20847,40,169000,105853]:[723,27347,40,177000,149653];
+    const expected=view===k?[726,12800,40,199500,186700]:[553,20847,28,126000,105153];
     assert.deepEqual(sums(events),expected);
-    assert.deepEqual([total.cpc,total.roas],view===g?[null,null]:["0.176309","15.585938"]);
-    if(view===g&&level==="product")assert.equal(total.salesAfterSpend,null); // partial event sum
-    else assert.equal(Math.round(Number(total.salesAfterSpend)*100),expected[4]);
+    assert.deepEqual([total.cpc,total.roas],view===g?(level==="product"?["0.376979","6.04406"]:[null,null]):["0.176309","15.585938"]);
+    assert.equal(Math.round(Number(total.salesAfterSpend)*100),expected[4]);
     const points=view.summary.charts[level].points;
     assert.equal(points.length,Object.keys(view.days).length);
     for(const p of points)assert.equal(p.salesAfterSpend,view.days[p.businessDate][level][0].salesAfterSpend);
@@ -122,5 +131,26 @@ test("28-32 identity, daily charts, period totals, ratio coverage and USD event 
         if(row[key]!=null)assert.ok(Number(d)>0 && n!=null && Math.abs(Number(row[key])-Number(n)/Number(d))<0.000001);
       }
     }
+  }
+});
+
+test("Google single unsold Shopping offer keeps its spend in both daily ROAS totals", () => {
+  const sample = JSON.parse(bytes);
+  const date = "2026-12-12";
+  for (const key of ["googleChannels", "googleTraffic", "googleCart"])
+    sample[key] = sample[key].filter(row => row.date === date);
+  sample.googleCart = sample.googleCart.filter(row => !(row.channelId === "13" && row.sold === "B"));
+  const {summary} = projectUsdSample(sample).google;
+  assert.equal(summary.product.length, 8);
+  assert.ok(summary.product.every(row => row.channelId));
+  const unsold = summary.product.filter(row => row.sales == null);
+  assert.equal(unsold.length, 1);
+  const [row] = unsold;
+  assert.deepEqual([row.channelId, row.productId, row.click, row.spend, row.cpc, row.quantityOrdered,
+    row.salesAfterSpend, row.roas], ["13", "gid://shopify/Product/1002", "30", "12", "0.4", null, "-12", null]);
+  for (const level of ["product", "channel"]) {
+    const [total] = summary.totals[level];
+    assert.deepEqual([total.click, total.spend, total.quantityOrdered, total.sales, total.salesAfterSpend,
+      total.cpc, total.roas], ["420", "120", "15", "770", "650", "0.285714", "6.416667"]);
   }
 });

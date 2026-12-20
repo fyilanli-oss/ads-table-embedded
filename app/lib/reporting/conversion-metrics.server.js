@@ -39,7 +39,7 @@ export function reportRatio(numeratorValue, denominatorValue) {
 export const reportRoas = reportRatio;
 export const reportCpc = (click, spend) => reportRoas(spend ?? null, click ?? null);
 
-function reportSalesAfterSpend(sales, spend) {
+export function reportSalesAfterSpend(sales, spend) {
   if (sales == null || spend == null) return null;
   const [wholeSales, fractionSales = ""] = sales.split(".");
   const [wholeSpend, fractionSpend = ""] = spend.split(".");
@@ -58,7 +58,6 @@ const metricColumns = Object.freeze([
   {key: "click", label: "Click"},
   {key: "spend", label: "Spend"},
   {key: "cpc", label: "CPC"},
-  {key: "purchase", label: "Purchase"},
   {key: "quantityOrdered", label: "Quantity Ordered"},
   {key: "sales", label: "Sales"},
   {key: "salesAfterSpend", label: "Sales After Spend", emptyDisplay: "—"},
@@ -96,7 +95,8 @@ function groupRows(rows, keyOf) {
 }
 
 function summarizeSalesAfterSpend(rows, sales, spend) {
-  const salesAfterSpend = rows.every(row => row.salesAfterSpend != null)
+  const salesAfterSpend = rows.every(row => row.salesAfterSpend != null
+    || (row.googleCostOnly && row.spend === "0" && row.netExpenseCovered))
     ? reportSalesAfterSpend(sales, spend) : null;
   return {salesAfterSpend, ...(salesAfterSpend !== null && rows.some(row => row.spendBasis === "estimated")
     ? {salesAfterSpendEstimated: true} : {})};
@@ -115,21 +115,34 @@ function isGoogleCatalogConversion(row) {
   return row.platform === "google_ads" && (row.campaignType === "SHOPPING" || row.campaignType === "PERFORMANCE_MAX");
 }
 
+export function inReportScope(row) {
+  return row.platform !== "google_ads" || row.campaignType !== "SEARCH";
+}
+
 export function summarizeConversions(product, channel) {
-  const productRows = product.map(row => ({...row, salesAfterSpend: reportSalesAfterSpend(row.sales, row.spend)}));
+  const productRows = product.filter(inReportScope).map(row => ({...row, salesAfterSpend: reportSalesAfterSpend(row.sales, row.spend)}));
+  const reconciledExpenses = new Set();
   const productByChannel = groupRows(productRows, row => JSON.stringify(channelIdentity(row)));
-  const withProducts = channel.map(row => {
+  const withProducts = channel.filter(inReportScope).map(row => {
     const key = JSON.stringify(channelIdentity(row));
     const products = productByChannel.get(key) ?? [];
     const salesAfterSpend = row.coverage === "observed_products" ? null : reportSalesAfterSpend(row.sales, row.spend);
     if (!products.length) return {...row, salesAfterSpend, products};
     productByChannel.delete(key);
     const metrics = sumConversionMetrics(products);
-    if (row.platform === "google_ads" && row.campaignType === "SEARCH") {
-      return {...row, quantityOrdered: metrics.quantityOrdered, salesAfterSpend, products};
-    }
     const sameAmounts = metrics.sales === row.sales && metrics.spend === row.spend;
-    return {...row, ...metrics, purchase: isGoogleCatalogConversion(row) ? row.purchase ?? null : metrics.purchase,
+    // Only reconcile a closed, matching group with observed sales. Do not
+    // manufacture sales, quantities or ratios for offers with spend alone.
+    if (isGoogleCatalogConversion(row) && sameAmounts && salesAfterSpend != null
+      && products.every(p => p.spend != null && (p.sales != null || p.googleCostOnly))) {
+      for (const child of products) {
+        if (!child.googleCostOnly || child.sales != null) continue;
+        reconciledExpenses.add(child);
+        if (child.spend === "0") child.netExpenseCovered = true;
+        else child.salesAfterSpend = "-" + child.spend;
+      }
+    }
+    return {...row, ...metrics, purchase: (row.platform === "klaviyo" || isGoogleCatalogConversion(row)) ? row.purchase ?? null : metrics.purchase,
       salesAfterSpend: sameAmounts ? salesAfterSpend : null,
       cpc: metrics.click === row.click && metrics.spend === row.spend ? row.cpc : null,
       roas: metrics.sales === row.sales && metrics.spend === row.spend ? row.roas : null,
@@ -148,20 +161,29 @@ export function summarizeConversions(product, channel) {
       const result = sumConversionMetrics(group);
       const full = metric => group.every(row => row[metric] != null);
       const completeCpc = full("click") && full("spend") && group.every(row => row.cpc != null || row.click === "0");
-      const completeRoas = full("sales") && full("spend") && group.every(row => row.roas != null || row.spend === "0");
+      // A reconciled unsold offer contributes cost without a row-level ROAS.
+      const completeRoas = full("spend") && group.every(row => reconciledExpenses.has(row)
+        || (row.sales != null && (row.roas != null || row.spend === "0")));
       return {currency, ...result, ...summarizeSalesAfterSpend(group, result.sales, result.spend),
         cpc: completeCpc ? reportCpc(result.click, result.spend) : null,
         roas: completeRoas ? reportRoas(result.sales, result.spend) : null};
     });
   }
   const aggregate = totals(withProducts);
-  // Channel-only sales and spend must not change ratios over the Product scope.
-  const productCoverage = totals(withProducts.filter(row => row.catalogUsage !== "non_catalog"
-    && !(row.platform === "google_ads" && row.campaignType === "SEARCH")));
-  const channelByCurrency = new Map(productCoverage.map(row => [row.currency, row]));
+  // Google can prove an offer's spend and sales without assigning it to
+  // an Asset Group. Check its Product coverage at the same grain, keeping
+  // the existing Channel coverage checks for the other providers.
+  const productCoverage = totals([
+    ...productRows.filter(isGoogleCatalogConversion),
+    ...withProducts.filter(row => !isGoogleCatalogConversion(row) && row.catalogUsage !== "non_catalog"),
+  ]);
+  const coverageByCurrency = new Map(productCoverage.map(row => [row.currency, row]));
   const productTotals = totals(productRows).map(row => {
-    const channelTotal = channelByCurrency.get(row.currency);
-    return {...row, cpc: channelTotal?.cpc ?? null, roas: channelTotal?.roas ?? null};
+    const coverage = coverageByCurrency.get(row.currency);
+    const sameSpend = row.spend === coverage?.spend;
+    return {...row,
+      cpc: sameSpend && row.click === coverage?.click && coverage?.cpc != null ? row.cpc : null,
+      roas: sameSpend && row.sales === coverage?.sales && coverage?.roas != null ? row.roas : null};
   });
   return {
     product: productRows, channel: withProducts, totals: {product: productTotals, channel: aggregate},

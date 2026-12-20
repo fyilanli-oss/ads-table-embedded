@@ -52,8 +52,8 @@ export async function bindGoogleDailyProductMappings({database, ownerJson, conte
         const result = await database.query(GOOGLE_DAILY_PRODUCT_MAPPING_SQL, [...args, link.mappingId]);
         if (result.rows?.length !== 1 || !Object.hasOwn(result.rows[0], "result")) fail();
         const evidence = result.rows[0].result;
-        if (evidence !== null) validateCurrentMappingEvidence(evidence, owner, cipher, now());
-        evidenceByMapping.set(link.mappingId, evidence?.mapping ?? null);
+        const checked = evidence !== null ? validateCurrentMappingEvidence(evidence, owner, cipher, now()) : null;
+        evidenceByMapping.set(link.mappingId, checked ? {...evidence.mapping, productTitle:checked.productTitle} : null);
       }
       const evidence = evidenceByMapping.get(link.mappingId);
       if (evidence === null) continue;
@@ -69,6 +69,10 @@ export async function bindGoogleDailyProductMappings({database, ownerJson, conte
     const context = accepted[0].context;
     if (accepted.some(link => canonicalSourceJson(link.context) !== canonicalSourceJson(context))) continue;
     row.product_context = context;
-    for (const {mappingField, mappingId} of accepted) row[mappingField] = mappingId;
+    for (const {mappingField, mappingId} of accepted) {
+      row[mappingField] = mappingId;
+      const title = evidenceByMapping.get(mappingId)?.productTitle;
+      if (title && mappingField !== "advertised_product_mapping_id") row.provenance.google_product_title = title;
+    }
   }
 }

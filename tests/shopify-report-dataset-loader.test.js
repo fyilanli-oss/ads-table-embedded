@@ -559,3 +559,106 @@ test("receipt-bound catalogue-free Channel Sales replace product allocations in 
     await db.close();
   }
 });
+
+
+test("Search remains in the verified Dataset but produces no Contribution report rows", {
+  skip: pglitePath ? false : "Opt-in isolated replay uses external PGlite 0.3.14",
+}, async () => {
+  const {PGlite} = await import(pathToFileURL(resolve(pglitePath)).href);
+  const db = new PGlite();
+  try {
+    await seed(db, {catalog: true});
+    await db.exec("reset role");
+    await db.exec(readFileSync(new URL("../supabase/migrations/20261218120000_eo07a_google_search_contribution.sql", import.meta.url), "utf8"));
+    await db.exec("set role adstable_owner");
+    await db.exec(`
+      alter table analytics.cpd_product_sales_facts add column campaign_type text, add column product_context jsonb;
+      alter table analytics.cpd_product_performance_facts add column campaign_type text;
+      alter table analytics.pd_facts add column entity_name text;
+      update analytics.cpd_product_sales_facts set campaign_type='SEARCH',
+        advertised_product_mapping_id = null, native_advertised_product_id = null, sales_role='Assisted';
+      update analytics.cpd_product_performance_facts set campaign_type='SEARCH';
+      reset role;
+    `);
+    await db.exec(readFileSync(new URL("../supabase/migrations/20261220090000_eo07a_google_search_report_scope.sql", import.meta.url), "utf8"));
+    await db.exec("set role adstable_owner");
+    await db.query(`insert into analytics.pd_facts values
+      ($1,1,2,$2,'google_ads','1001','2026-11-23','America/New_York',102,'2029-11-24',
+      '1001','campaign','campaign-1','Campaign one','ad-1','ad','channel-1','ad_group','SEARCH',
+      'TRY',125.00,'complete',$3,'{"purchase_value":"supported"}','{"purchase_value":"present"}',$4)`,
+      [workspaceId, connectionId, JSON.stringify({conversion_scope:"normal",time_basis:"native_query_business_date"}),
+        JSON.stringify({catalog_evidence:{basis:"google_ad_product_data",businessDate:receipt.businessDate,usesProductCatalog:false}})]);
+    const extendedReceipt = {...receipt, rowCount: 3};
+    await db.query("update evidence.source_batches set manifest = $1 where id = 101", [JSON.stringify({googleDailyReceipt:extendedReceipt})]);
+    const load = createShopifyReportDatasetLoader({database: db, projectReport: projectShopifyReportDataset, now: () => baseTime});
+    const result = await load({...input, receipt: extendedReceipt});
+    assert.deepEqual(result.views.map(view=>view.rows),[[],[]]);
+    assert.equal((await db.query("select count(*)::int as n from analytics.cpd_product_sales_facts where campaign_type='SEARCH'")).rows[0].n,1);
+  } finally { await db.close(); }
+});
+
+// Isolated SQL boundary. Minimal tables and synthetic authority, actual reader and LIMIT.
+test("Search remains in Dataset without consuming the 20000-row report budget", {
+  skip: pglitePath ? false : "Opt-in isolated replay uses external PGlite 0.3.14",
+}, async () => {
+  const {PGlite} = await import(pathToFileURL(resolve(pglitePath)).href);
+  const db = new PGlite();
+  const migrationSource = name => readFileSync(new URL("../supabase/migrations/"+name,import.meta.url),"utf8");
+  try {
+    const id="11111111-1111-1111-1111-111111111111";
+    const sql=migrationSource("20261218150000_eo07a_klaviyo_conversion_attribution.sql");
+    const types = {
+      uuid: ["workspace_id","provider_connection_id"],
+      bigint: ["installation_id","installation_generation","source_batch_id"],
+      jsonb: ["native_sales_metrics","sales_role_evidence","provenance","source_identity","product_context","reporting_scope","metric_extensions"],
+      date: ["business_date"], timestamptz: ["retain_until"],
+    };
+    const columns = new Set(Array.from(sql.matchAll(/\bf\.(\w+)/g), m=>m[1]));
+    const fields = [...columns].map(name=>{
+      const type = Object.keys(types).find(key=>types[key].includes(name)) ?? "text";
+      return name+" "+type;
+    }).join(",");
+
+    const q=stmt=>db.exec(stmt);
+    await q("create role adstable_owner");
+    await q("begin");
+    try{
+      await q(`create schema analytics authorization adstable_owner;
+    create schema shopify authorization adstable_owner;
+    create schema app authorization adstable_owner;
+    create schema privacy authorization adstable_owner;
+    create schema integrations authorization adstable_owner;
+    create schema evidence authorization adstable_owner;
+    set local role adstable_owner;create table analytics.cpd_product_sales_facts(${fields});
+    create table analytics.cpd_product_performance_facts(like analytics.cpd_product_sales_facts);
+    create table analytics.pd_facts(like analytics.cpd_product_sales_facts);
+    create table shopify.installations as select '${id}'::uuid workspace_id,1 id,1 install_generation,'active'::text status;
+    create table app.workspaces as select '${id}'::uuid id,'active'::text status;
+    create table privacy.deletion_runs(workspace_id uuid, install_generation bigint,status text);
+    create function integrations.load_provider_account_authority(uuid,bigint,text) returns table(connection_id uuid,accounts jsonb,reporting_account_id text) language sql as $$ select '${id}'::uuid,'[{"id":"acct","kind":"advertiser","status":"active","reporting_eligible":true}]'::jsonb,'acct'::text $$;
+    create table evidence.source_batches as select 1 id,'{}'::jsonb manifest,'${id}'::uuid workspace_id,1 installation_id,1 installation_generation,'google_ads'::text primary_source,'{"accountId":"acct","connectionId":"${id}"}'::jsonb authority,'committed'::text storage_state,'consumed'::text handoff_state,'infinity'::timestamptz retain_until;
+    create table evidence.source_pages(id bigint,batch_id bigint,workspace_id uuid,installation_id bigint,installation_generation bigint,origin text,family text);
+    create table integrations.klaviyo_email_spend_periods(connection_id uuid,provider_account_id text,workspace_id uuid,install_generation bigint,source_currency text,effective_from date,estimated_30_day_email_spend numeric);
+    `);
+    const apply=async body=>q(body.trim().replace(/^begin;/,"").replace(/commit;$/,""));
+    await apply(sql);
+    await q(`insert into analytics.pd_facts (workspace_id,installation_id,installation_generation,source_batch_id,provider_connection_id,platform,platform_account_id,canonical_reporting_account_id,retain_until,business_date,reporting_scope,campaign_type,entity_type,entity_id,root_entity_id,parent_entity_id,parent_entity_type,ad_click,spend_value,source_completeness)
+    select '${id}',1,1,1,'${id}','google_ads','acct','acct','infinity','2026-12-12','{"conversion_scope":"normal","time_basis":"native_query_business_date"}','SEARCH','ad',i::text,((i-1)/100+1)::text,((i-1)/10+1)::text,'ad_group','10','2','complete' from generate_series(1,20000)i;
+    insert into analytics.pd_facts (workspace_id,installation_id,installation_generation,source_batch_id,provider_connection_id,platform,platform_account_id,canonical_reporting_account_id,retain_until,business_date,reporting_scope,campaign_type,root_entity_id,entity_id,entity_type,ad_click,spend_value,source_completeness)
+    select '${id}',1,1,1,'${id}','google_ads','acct','acct','infinity','2026-12-12','{"conversion_scope":"normal","time_basis":"native_query_business_date"}','SHOPPING','201','3000','ad_group','15','5','complete';
+    insert into analytics.cpd_product_performance_facts (workspace_id,installation_id,installation_generation,source_batch_id,provider_connection_id,platform,platform_account_id,canonical_reporting_account_id,retain_until,business_date,reporting_scope,campaign_type,root_entity_id,channel_id,channel_type,native_product_id,click,spend_value,source_completeness)
+    select '${id}',1,1,1,'${id}','google_ads','acct','acct','infinity','2026-12-12','{"conversion_scope":"normal","time_basis":"native_query_business_date"}','SHOPPING','201','3000','ad_group','product1','15','5','complete';`);
+    const query="select analytics.read_conversions_facts('"+id+"',1,1,'2026-12-12','2026-12-12','google_ads') as facts";
+    await q("savepoint before_search_filter");
+    await assert.rejects(db.query(query), {code:"54000",message:"GOOGLE_CONVERSIONS_TOO_MANY_FACTS"});
+    await q("rollback to savepoint before_search_filter");
+    await apply(migrationSource("20261220110000_eo07a_google_search_before_report_limit.sql"));
+    const result=(await db.query(query)).rows[0].facts;
+    assert.deepEqual(result.map(r=>[r.table_name,r.campaign_type,r.channel_id,r.ad_click??r.click,r.spend_value??null]),[
+      ["cpd_product_performance_facts","SHOPPING","3000","15","5"],
+      ["channel_intent","SHOPPING","3000","15",null],
+    ]);
+    assert.equal((await db.query("select count(*)::int as n from analytics.pd_facts where campaign_type='SEARCH'")).rows[0].n,20000);
+    }finally{await q("rollback")}
+  } finally { await db.close(); }
+});

@@ -38,14 +38,14 @@ export const GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES = Object.freeze([
   "shopping_product_intent_daily", "pmax_product_intent_daily",
 ]);
 
-export function buildGoogleProductIntentQueries(requestedWindow) {
+export function buildGoogleProductIntentQueries(requestedWindow, {productLanguages = true} = {}) {
   const window = dateWindow(requestedWindow);
   const fields = ["customer.id", "campaign.id", "campaign.advertising_channel_type", "segments.date",
     "segments.product_merchant_id", "segments.product_feed_label", "segments.product_item_id",
     "segments.conversion_action_category", "metrics.conversions"];
   const categories = "segments.conversion_action_category IN ('ADD_TO_CART', 'BEGIN_CHECKOUT', 'PURCHASE')";
   return {
-    shopping_product_intent_daily: datedQuery([...fields, "ad_group.id"], "shopping_performance_view",
+    shopping_product_intent_daily: datedQuery([...fields, "ad_group.id", ...(productLanguages ? ["segments.product_language"] : [])], "shopping_performance_view",
       "campaign.advertising_channel_type = 'SHOPPING' AND " + categories, window),
     pmax_product_intent_daily: datedQuery([...fields, "segments.product_language"], "shopping_performance_view",
       "campaign.advertising_channel_type = 'PERFORMANCE_MAX' AND campaign.shopping_setting.merchant_id IS NOT NULL AND " + categories, window),
@@ -142,7 +142,7 @@ export function buildGoogleCatalogUsageQuery(requestedWindow) {
     "segments.ad_using_product_data", "metrics.impressions"], "campaign", "campaign.advertising_channel_type = 'SEARCH'", dateWindow(requestedWindow));
 }
 
-export function buildGoogleReportingQueries({dateWindow: requestedWindow, pmaxDatedSales = false, campaignFeedTypes = false}) {
+export function buildGoogleReportingQueries({dateWindow: requestedWindow, pmaxDatedSales = false, campaignFeedTypes = false, productLanguages = true}) {
   const window = dateWindow(requestedWindow);
   const cartFields = [
     "customer.id", "campaign.id", "campaign.name", "campaign.advertising_channel_type",
@@ -249,17 +249,20 @@ export function buildGoogleReportingQueries({dateWindow: requestedWindow, pmaxDa
     ], "campaign", null, window),
     shopping_product_daily: datedQuery([
       ...productFields.slice(0, 4), "ad_group.id", "ad_group.name", ...productFields.slice(4),
+      ...(productLanguages ? ["segments.product_language"] : []),
     ], "shopping_performance_view", "campaign.advertising_channel_type = 'SHOPPING'", window),
     pmax_product_daily: datedQuery([...productFields, "segments.product_language"], "shopping_performance_view",
       "campaign.advertising_channel_type = 'PERFORMANCE_MAX'", window),
     cart_data_product_sales_daily: datedQuery(cartFields, "cart_data_sales_view", null, window),
     shopping_cart_data_product_sales_daily: datedQuery([
       ...cartFields.slice(0, 4), "ad_group.id", "ad_group.name", ...cartFields.slice(4),
+      ...(productLanguages ? ["segments.product_language"] : []),
     ], "cart_data_sales_view", "campaign.advertising_channel_type = 'SHOPPING'", window),
     search_cart_data_product_sales_daily: datedQuery([
       "customer.id", "campaign.id", "campaign.name", "campaign.advertising_channel_type",
       "ad_group.id", "ad_group.name", "segments.date", "segments.product_merchant_id",
       "segments.product_feed_label", "segments.product_sold_item_id", "segments.product_sold_title",
+      ...(productLanguages ? ["segments.product_language"] : []),
       "metrics.units_sold", "metrics.revenue_micros", "metrics.all_units_sold", "metrics.all_revenue_micros",
     ], "cart_data_sales_view", "campaign.advertising_channel_type = 'SEARCH'", window),
     pmax_cart_data_product_sales_daily: datedQuery([...cartFields, "segments.product_language"], "cart_data_sales_view",

@@ -4,7 +4,7 @@ export const KLAVIYO_CATALOG_QUERY = "#graphql\n" +
   "query AdsTableKlaviyoCatalog($after: String) {\n" +
   "  shop { id myshopifyDomain }\n" +
   "  products(first: 100, after: $after) {\n" +
-  "    nodes { id legacyResourceId onlineStoreUrl }\n" +
+  "    nodes { id legacyResourceId onlineStoreUrl title }\n" +
   "    pageInfo { hasNextPage endCursor }\n" +
   "  }\n" +
   "}";

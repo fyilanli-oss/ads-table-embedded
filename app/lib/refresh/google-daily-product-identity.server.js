@@ -1,58 +1,112 @@
 import {createGoogleReportLinkPostgresClient} from "../database/dataset-postgres.server.js";
-import {registerReviewedGoogleReportProduct} from "../database/google-report-product-registration.server.js";
+import {registerReviewedGoogleReportProduct,googleMappingReader} from "../database/google-report-product-registration.server.js";
 import {readStoredDatasetSources} from "../database/dataset-source-reader.server.js";
-import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
+import {canonicalSourceJson as key} from "../database/source-evidence-store.server.js";
+import {createConfiguredSourceEvidenceCipher} from "../database/source-evidence-config.server.js";
+import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection.server.js";
 import {createGoogleSourceServerExecution} from "./google-source-server.server.js";
 
-// Reviewed server work only. This runs before admitting the Dataset writer.
-// Lookup absence is distinct from a failed read or an unknown mapping write.
+const fail=code=>{throw Error("GOOGLE_DAILY_PRODUCT_IDENTITY_"+code);};
+
+function dailyTargets(source,merchantId){
+  const merchant=source.datasets.find(d=>d.dataset==="merchant_identity");
+  if(merchant?.receipt.sourceState!=="complete")fail("MERCHANT_REQUIRED");
+  const pages=merchant.pages,first=pages[0],last=pages.at(-1);
+  if(first?.family!=="google_merchant_link"||last?.family!=="google_merchant_link"
+    ||first.payload.phase!=="before"||last.payload.phase!=="after"
+    ||key(first.payload.records)!==key(last.payload.records)
+    ||first.payload.records.filter(r=>r.merchantCenter?.merchantCenterId===merchantId).length!==1)fail("LINK_REQUIRED");
+  const offers=new Map(),targets=new Map();
+  for(const page of pages.slice(1,-1)){
+    if(page.family!=="merchant_products")fail("PAGE_INVALID");
+    for(const record of page.payload.records){
+      const k=key([merchantId,record.feedLabel,record.contentLanguage,record.offerId]);
+      if(offers.has(k))fail("AMBIGUOUS_OFFER");
+      offers.set(k,record);
+    }
+  }
+  const products=source.datasets.find(d=>d.dataset==="product_performance");
+  for(const {row} of projectStoredGoogleDataset(source,{googleDailyPackages:true}).rows){
+    if(!["PERFORMANCE_MAX","SHOPPING"].includes(row.campaign_type))continue;
+    for(const [role,nativeId] of [["performance",row.native_product_id],["sold",row.native_sold_product_id],["advertised",row.native_advertised_product_id]]){
+      if(!nativeId)continue;
+      const {merchant_id,feed_label,language}=row.product_context;
+      const offer=offers.get(key([merchant_id,feed_label,language,nativeId]));
+      if(!offer)fail("OFFER_REQUIRED");
+      const context={merchant_id,feed_label,content_language:language,data_source:offer.dataSource,legacy_local:offer.legacyLocal===true};
+      const identity={provider:"google_ads",accountId:source.owner.accountId,nativeId,context};
+      const family=(row.campaign_type==="SHOPPING"?"shopping":"pmax")+(role==="performance"?"_product_daily":"_cart_data_product_sales_daily");
+      const page=products.pages.find(p=>p.family===family&&row.provenance.sources.some(s=>s.page_id===p.ref.page_id));
+      if(!page)fail("REPORT_PAGE_REQUIRED");
+      targets.set(key([role,identity]),{role,identity,pageId:page.ref.page_id,replacesMappingId:null});
+    }
+  }
+  if(targets.size>200)fail("TARGET_LIMIT");
+  return [...targets.values()];
+}
+
+// Native requests require request_intent. Only the returned registration step
+// may run at ready_for_dataset, under the same stored evidence and fence.
 export async function prepareGoogleDailyProductIdentity({
-  owner, batches, claim, window, limits, signal, cipher, now, environment, options,
-}) {
-  const {selectTargets, reviewReportLink, loadMappingWork, poolFactory} = options;
-  if (typeof selectTargets !== "function" || typeof reviewReportLink !== "function"
-    || typeof loadMappingWork !== "function") throw Error("GOOGLE_DAILY_PRODUCT_IDENTITY_CONFIGURATION_REQUIRED");
-  const stop = () => {
-    if (signal?.aborted || now() >= limits.deadlineAt) throw Error("GOOGLE_DAILY_PRODUCT_IDENTITY_STOPPED");
-  };
+  owner,batches,claim,window,limits,signal,now,environment,options,merchant,merchantId,
+  execution,tokenVault,fetchFn,sourcePolicy,
+}){
+  const stop=()=>{if(signal?.aborted||now()>=limits.deadlineAt)fail("STOPPED");};
+  const cipher=createConfiguredSourceEvidenceCipher(environment);
+  const connect=()=>createGoogleReportLinkPostgresClient({environment,deadlineAt:limits.deadlineAt,signal,now,poolFactory:options?.poolFactory});
   stop();
-  const database = createGoogleReportLinkPostgresClient({environment, deadlineAt: limits.deadlineAt, signal, now, poolFactory});
-  try {
-    const source = await readStoredDatasetSources({owner, batches, database, cipher, limits, signal, now});
-    if (source.scope.jobId !== claim.id || source.scope.fence !== String(claim.fence)
-      || source.scope.window.from !== window.from || source.scope.window.to !== window.to) {
-      throw Error("GOOGLE_DAILY_PRODUCT_IDENTITY_CLAIM_MISMATCH");
-    }
-    const targets = structuredClone(await selectTargets(source));
-    if (!Array.isArray(targets) || targets.length > 200
-      || targets.some(t => !t?.identity || t.replacesMappingId !== null)) throw Error("GOOGLE_DAILY_PRODUCT_IDENTITY_TARGET_INVALID");
-    const keys = new Set(targets.map(({role, identity: {nativeId, context}}) => canonicalSourceJson([
-      role, nativeId, context?.merchant_id ?? null, context?.feed_label ?? null, context?.content_language ?? null,
-    ])));
-    if (keys.size !== targets.length) throw Error("GOOGLE_DAILY_PRODUCT_IDENTITY_DUPLICATE_TARGET");
-    for (const target of targets) {
+  const database=connect();
+  let source,targets;
+  const missing=new Map();
+  try{
+    source=await readStoredDatasetSources({owner,batches:[...batches,{attemptId:merchant.attemptId,ordinal:merchant.ordinal}],database,cipher,limits,signal,now});
+    if(source.scope.jobId!==claim.id||source.scope.fence!==String(claim.fence)||key(execution.claim)!==key(claim)
+      ||source.scope.window.from!==window.from||source.scope.window.to!==window.to||key(execution.window)!==key(window))fail("CLAIM_MISMATCH");
+    targets=dailyTargets(source,merchantId);
+    if(!targets.length)return;
+    if(typeof options?.reviewReportLink!=="function")fail("REVIEW_REQUIRED");
+    const repository=googleMappingReader({refreshClaim:true,database,cipher,now});
+    for(const [k,identity] of new Map(targets.map(t=>[key(t.identity),t.identity]))){
       stop();
-      await registerReviewedGoogleReportProduct({
-        source, database, cipher, target, now, deadlineAt: limits.deadlineAt, signal,
-        reviewAuthority: reviewReportLink, refreshClaim: true,
-        async prepareVerifiedMapping(request) {
-          const work = await loadMappingWork(request);
-          stop();
-          const authority = work?.verified?.installationAuthority, shop = work?.verified?.identity?.shop;
-          const {claim: candidateClaim, window: candidateWindow} = work?.execution ?? {};
-          const plan = work?.configuration?.plan;
-          if (!plan || !candidateClaim || authority?.workspaceId !== owner.workspaceId
-            || String(authority.installGeneration) !== owner.generation || shop?.shopId !== owner.shopId
-            || shop?.myshopifyDomain !== owner.shopDomain || candidateClaim.workspaceId !== owner.workspaceId
-            || candidateClaim.installGeneration !== owner.generation || candidateClaim.accountId !== owner.accountId
-            || candidateClaim.provider !== "google_ads" || candidateWindow?.from !== window.from || candidateWindow?.to !== window.to
-            || canonicalSourceJson(plan.identity) !== canonicalSourceJson(request.identity)
-            || !(Date.parse(plan.deadlineAt) <= request.deadlineAt)) throw Error("GOOGLE_DAILY_PRODUCT_IDENTITY_WORK_SCOPE_INVALID");
-          const execution = createGoogleSourceServerExecution({...work, environment, now, signal});
-          try {return await execution.run();}
-          finally {await execution.close();}
-        },
-      });
+      try{await repository.readCurrent({owner,identity});}
+      catch(error){
+        if(error.message!=="MAPPING_NOT_VERIFIED")throw error;
+        missing.set(k,identity);
+      }
     }
-  } finally {await database.close();}
+  }finally{await database.close();}
+  if(missing.size){
+    const {verified,sdkBridge,sourceRules,reviewAuthority,sourcePoolFactory,planFor}=options;
+    const authority=verified?.installationAuthority,shop=verified?.identity?.shop;
+    if(authority?.workspaceId!==owner.workspaceId||String(authority.installGeneration)!==owner.generation
+      ||shop?.shopId!==owner.shopId||shop.myshopifyDomain!==owner.shopDomain||typeof planFor!=="function")fail("WORK_SCOPE_INVALID");
+    const plans=[];
+    for(const identity of missing.values()){
+      stop();
+      const {ruleProposal,rulePolicy,mappingPolicy}=await planFor(structuredClone({owner,identity}));
+      plans.push({identity,ruleProposal,rulePolicy,mappingPolicy,deadlineAt:new Date(limits.deadlineAt).toISOString()});
+    }
+    stop();
+    const [plan,...additionalPlans]=plans;
+    const run=createGoogleSourceServerExecution({environment,verified,sdkBridge,execution,tokenVault,
+      configuration:{merchantId,plan,sourceRules,sourcePolicy,limits:options.limits},additionalPlans,
+      reviewAuthority,signal,now,poolFactory:sourcePoolFactory,fetchFn});
+    try{
+      const result=await run.run();
+      if(result.status!=="verified")fail("VERIFICATION_"+result.stage+"_"+result.reason);
+    }finally{await run.close();}
+  }
+  let used=false;
+  return async()=>{
+    if(used)fail("REGISTRATION_USED");
+    used=true;stop();
+    const database=connect();
+    try{
+      for(const target of targets){
+        stop();
+        await registerReviewedGoogleReportProduct({source,database,cipher,target,now,deadlineAt:limits.deadlineAt,signal,
+          reviewAuthority:options.reviewReportLink,refreshClaim:true,prepareVerifiedMapping:()=>fail("MAPPING_CHANGED")});
+      }
+    }finally{await database.close();}
+  };
 }

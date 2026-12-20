@@ -29,6 +29,29 @@ function draft(google, klaviyo = []) {
   });
 }
 
+test("Google mixed Intent excludes both Search paths and keeps Shopping and PMax", () => {
+  const counts={add_to_cart:"4",checkout:"2",purchase:"1"};
+  const search=[true,false].map((feed,i)=>({...base,table_name:"channel_intent",campaign_type:"SEARCH",
+    root_entity_id:String(5+i),channel_type:"ad_group",channel_id:String(50+i),click:"10",...counts,
+    catalog_evidence:{basis:feed?"google_search_campaign_feed":"google_ad_product_data",businessDate:day,usesProductCatalog:feed}}));
+  const source=[googleProduct("SHOPPING","101",counts),googleProduct("PERFORMANCE_MAX","201",counts),...search];
+  const result=draft(source);
+  const intent=projectGoogleIntent(source,{resolvePmaxIntentGroup:true});
+  const direct=projectShopifyIntentDraft({googleIntent:{...intent,product:{...intent.product,
+    rows:[...intent.product.rows,...search.map((ad,i)=>({...intent.product.rows[i],campaignType:"SEARCH",
+      campaignId:ad.root_entity_id,channelId:ad.channel_id}))]}},klaviyoProducts:[]});
+  assert.deepEqual(direct,result);
+  for(const level of ["product","channel"]){
+    assert.deepEqual(result[level].map(r=>r.channelId),["11","22"]);
+    for(const r of result[level]){
+      assert.deepEqual(nativeFields(r),["10","4","2","1"]);
+      assert.deepEqual(ratios(r),["0.4","0.5","0.5"]);
+      assert.ok(["101","201"].includes(r.productId));
+    }
+    assert.deepEqual(draft(search)[level],[]);
+  }
+});
+
 test("Google Shopping and PMax Intent keep products with no sales or spend and sum product counts by channel", () => {
   const rows = [
     googleProduct("SHOPPING", "101", {add_to_cart: "5", checkout: "2", purchase: "0"}),
@@ -48,13 +71,12 @@ test("Google Shopping and PMax Intent keep products with no sales or spend and s
   assert.deepEqual(result.channel.map(row => [row.channelId, row.productId, nativeFields(row)]), [
     ["11", "101", ["10", "5", "2", "0"]], ["11", "102", ["10", "7", "4", "2"]],
     ["22", "201", ["10", "3.5", "1", "1"]], ["22", "202", ["10", "1.5", "1", "0"]],
-    ["33", null, ["30", "9", "3", "1"]],
   ]);
   assert.equal(result.channel.filter(row => row.channelId === "11").reduce((n, row) => n + Number(row.addToCart), 0), 12);
   assert.ok(result.product.every(row => row.sku === null && !Object.hasOwn(row, "sales") && !Object.hasOwn(row, "productViews")));
-  assert.equal(result.channel.at(-1).product, "Unknown");
-  assert.deepEqual(result.channel.map(row => row.clickToCartRate), ["0.5", "0.7", "0.35", "0.15", "0.3"]);
-  assert.deepEqual(result.channel.map(row => row.channel), ["Ad Group", "Ad Group", "Asset Group", "Asset Group", "Search Group"]);
+  assert.ok(result.channel.every(row => row.channelId !== "33"));
+  assert.deepEqual(result.channel.map(row => row.clickToCartRate), ["0.5", "0.7", "0.35", "0.15"]);
+  assert.deepEqual(result.channel.map(row => row.channel), ["Ad Group", "Ad Group", "Asset Group", "Asset Group"]);
 });
 
 test("incomplete or conflicting Google evidence cannot create misleading Channel totals", () => {

@@ -30,6 +30,9 @@ const hasCounts = counts => metrics.some(metric => counts[metric] !== null);
 function joinKlaviyoProductIntent(products, facts) {
   const productsByKey = new Map(products.filter(row => row.productId != null).map(row =>
     [productKey(row), {...row, click: null, purchase: row.intentPurchase ?? null}]));
+  // Dated and undated sales can share a product. Derive action counts independently
+  // of whether the native message total can be allocated in Conversions.
+  const actionPurchases = new Map();
   const fieldNames = {add_to_cart: "addToCart", checkout: "checkout"};
   for (const fact of facts) {
     if (fact.table_name !== klaviyoProductIntentFamily
@@ -46,6 +49,22 @@ function joinKlaviyoProductIntent(products, facts) {
       if (Object.hasOwn(existing, field)) throw Error("KLAVIYO_PRODUCT_INTENT_RESULT_DUPLICATE");
       existing[field] = aggregate.count;
       productsByKey.set(key, existing);
+    }
+  }
+  for (const fact of facts) {
+    // Conversions moves to the send day. Intent retains the original action day.
+    const counts = fact.intent_counts;
+    if (fact.table_name === "cpd_product_sales_facts" && counts?.action_in_range === true
+      && counts.purchase != null
+      && fact.channel_resolution === "verified" && fact.source_completeness === "complete" && fact.native_sold_product_id) {
+      const row = {platform:"klaviyo", businessDate:fact.business_date, currency:fact.source_currency, sourceTimezone:fact.source_timezone,
+        campaignType:fact.campaign_type, campaignId:fact.root_entity_id, channelType:fact.channel_type,
+        channelId:fact.channel_id, productId:fact.native_sold_product_id, campaign:fact.root_entity_name};
+      const key = productKey(row), joined = productsByKey.get(key) ?? row;
+      const purchase = addSourceDecimals(actionPurchases.get(key) ?? null, sourceDecimal(counts.purchase));
+      actionPurchases.set(key, purchase);
+      joined.purchase = purchase;
+      productsByKey.set(key,joined);
     }
   }
   for (const fact of facts) {
@@ -84,7 +103,7 @@ function joinKlaviyoProductIntent(products, facts) {
 }
 
 export function projectShopifyIntentDraft({googleIntent, klaviyoProducts, klaviyoFacts = []}) {
-  const googleProducts = googleIntent.product.rows.filter(row => row.productId != null);
+  const googleProducts = googleIntent.product.rows.filter(row => row.productId != null && row.campaignType !== "SEARCH");
   const channelProducts = new Map(), googleProductTotals = new Map();
 
   for (const row of googleProducts) {
@@ -101,7 +120,7 @@ export function projectShopifyIntentDraft({googleIntent, klaviyoProducts, klaviy
 
   const channel = [
     ...googleIntent.channel.rows.flatMap(row => {
-      if (row.campaignType === "SEARCH") return [reportRow(row, countFields(row))];
+      if (row.campaignType === "SEARCH") return [];
       const key = channelKey(row), total = googleProductTotals.get(key);
       // If the complete product sum cannot be reconciled, exposing part of that
       // metric on channel child rows would make Shopify show a partial subtotal.

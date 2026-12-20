@@ -20,6 +20,8 @@ export function reportEventCurrency(handle) {
 }
 
 export function validateConversionsReportFields(eventHandle, attributes) {
+  // Existing publication snapshots use this validator too. Accept historical
+  // Purchase values on replay, even though new Conversions drafts omit them.
   const purchaseField = eventHandle === conversionsEventHandles.product ? "conversion_purchase_count" : "purchase_count";
   const counts = ["click_count", "quantity_ordered_count", purchaseField];
   if (!isConversionsReportEvent(eventHandle) || Object.getPrototypeOf(attributes ?? {}) !== Object.prototype

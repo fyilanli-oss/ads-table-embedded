@@ -721,6 +721,21 @@ test("Google source: same offer in distinct language contexts remains distinct a
  const opened=write.body.pages.map(page=>h.options.cipher.open({owner:write.owner,attemptId:write.attemptId,ordinal:0,page}));
  assert.doesNotMatch(JSON.stringify(opened),/PRIVATE-EMAIL|PRIVATE-TITLE|productAttributes|email/);
 });
+test("Google source: verified parent title survives the encrypted candidate check", async () => {
+  const h = await sourceFixture(candidateFixture, f => {
+    f.shopHooks.graphql = (query, {variables}) => {
+      assert.match(query, /\btitle\b/);
+      const product = {id:variables.productId, legacyResourceId:variables.productId.split("/").at(-1), title:"Lotus Bracelet"};
+      return response({data:{shop:{id:"gid://shopify/Shop/12",myshopifyDomain:"test.myshopify.com"},
+        product,productVariant:{id:variables.variantId,legacyResourceId:variables.variantId.split("/").at(-1),product}}});
+    };
+  });
+  const w = h.prepare().write;
+  const page = w.body.pages.find(p => p.family === "google_candidate_checks");
+  const check = h.options.cipher.open({owner:w.owner,attemptId:w.attemptId,ordinal:0,page}).records[0];
+  assert.equal(check.productTitle, "Lotus Bracelet");
+  assert.equal(h.f.shopCalls.length, 1);
+});
 test("Google source: successful candidate check remains evidence and does not accept a verified rule or mapping",async()=>{
  const h=await sourceFixture(candidateFixture),w=h.prepare().write;assert.equal(w.body.rules.length,0);assert.equal(w.body.mappings[0].state,"unresolved");
  assert.equal(w.body.mappings[0].productId,null);assert.ok(w.body.pages.some(p=>p.family==="google_candidate_checks"));

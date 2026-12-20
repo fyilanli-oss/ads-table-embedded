@@ -4,6 +4,7 @@ import {isStoredDatasetSource} from "../database/dataset-source-reader.server.js
 import {canonicalSourceJson} from "../database/source-evidence-store.server.js";
 import {sourceText, sourceDecimal, addSourceDecimals, positiveSourceDecimal, sourceScalar} from "../database/dataset-source-values.server.js";
 import {GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN, GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY, buildGooglePmaxProductPurchaseQuery, GOOGLE_CATALOG_USAGE_FAMILY, GOOGLE_DAILY_PRODUCT_INTENT_PLAN, GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES, buildGoogleProductIntentQueries, buildGoogleCatalogUsageQuery, classifyGoogleCartDataRole, buildGoogleReportingQueries, GOOGLE_REPORTING_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "./google-reporting.server.js";
+import {googleProductLanguageCode} from "./google-product-language.server.js";
 import {buildGooglePmaxSourceLinks} from "./google-pmax-source-links.server.js";
 import {klaviyoBusinessDayTimeframe} from "./klaviyo-reporting.server.js";
 
@@ -39,11 +40,12 @@ function fields(record) {
 export {fields as storedFieldMap};
 function googleRecords(dataset, families, day, account, allowCatalogUsage = false) {
   const window = {start: day, end: day};
-  const query = {...buildGoogleReportingQueries({dateWindow: window}), ...buildGoogleProductIntentQueries(window), [GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]: buildGooglePmaxProductPurchaseQuery(window), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(window)};
+  const query = {...buildGoogleReportingQueries({dateWindow: window, productLanguages: false}), ...buildGoogleProductIntentQueries(window, {productLanguages: false}), [GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]: buildGooglePmaxProductPurchaseQuery(window), [GOOGLE_CATALOG_USAGE_FAMILY]: buildGoogleCatalogUsageQuery(window)};
   const found = new Set(), result = [];
-  const extendedQueries = {...buildGoogleReportingQueries({dateWindow: window, pmaxDatedSales: true, campaignFeedTypes: true})};
+  const extendedQueries = {...buildGoogleReportingQueries({dateWindow: window, pmaxDatedSales: true, campaignFeedTypes: true}), ...buildGoogleProductIntentQueries(window)};
   extendedQueries[GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY] = buildGooglePmaxProductPurchaseQuery(window, {includeIntent: true});
-  const versionedFamilies = new Set(["pmax_product_group_aggregate_daily", "campaign_context", GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]);
+  const versionedFamilies = new Set(["pmax_product_group_aggregate_daily", "campaign_context", GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY,
+    "shopping_product_daily", "shopping_cart_data_product_sales_daily", "search_cart_data_product_sales_daily", "shopping_product_intent_daily"]);
   const seenQueries = new Map();
   for (const page of dataset.pages) {
     if (!families.includes(page.family) && !(allowCatalogUsage && page.family === GOOGLE_CATALOG_USAGE_FAMILY)) fail("FAMILY_INVALID");
@@ -105,7 +107,6 @@ function advertisedPmaxKey({f}) {
 
 function reviewedPmaxProductLinks(bundle, account, accountRows, productRows, review) {
   if (!review?.owner || canonicalSourceJson(review.owner) !== canonicalSourceJson(bundle.owner)) return new Map();
-  if (account.receipt.sourceState !== "complete") return new Map();
   const sales = productRows.filter(item => item.family === "pmax_cart_data_product_sales_daily");
   const pd = accountRows.filter(item => item.family === "pmax_asset_group_channel_daily");
   const performance = productRows.filter(item => item.family === "pmax_product_daily");
@@ -240,7 +241,7 @@ function datedPmaxPerformanceLinks(productRows, day, metric, conversion = null) 
 
 function addGoogleNonCatalogEvidence(account, accountRows, groups, day) {
   const pages = account.pages.filter(page => page.family === GOOGLE_CATALOG_USAGE_FAMILY);
-  if (!pages.length || account.receipt.sourceState !== "complete"
+  if (!pages.length
     || pages.some((page, index) => page.payload.ordinal !== index || page.payload.hasNextPage !== (index < pages.length - 1))) return;
   const byCampaign = new Map();
   for (const item of accountRows.filter(item => item.family === GOOGLE_CATALOG_USAGE_FAMILY)) {
@@ -272,7 +273,6 @@ function addGoogleNonCatalogEvidence(account, accountRows, groups, day) {
 // reporting day cannot establish that the feed was attached on that day.
 function googleSearchCampaignFeeds(account, accountRows, day) {
   const links = new Map();
-  if (account.receipt.sourceState !== "complete") return links;
   const {start, end} = klaviyoBusinessDayTimeframe({businessDate: day, timeZone: account.source.timezone});
   const observed = Date.parse(account.read.observedAt), completed = Date.parse(account.read.completedAt);
   if (!(observed >= Date.parse(start) && completed >= observed && completed < Date.parse(end) + 1000)) return links;
@@ -315,7 +315,36 @@ function googleIntentByProduct(productRows) {
   return intent;
 }
 
-function googleSource(bundle, reviewedPmaxMembership) {
+// A segmented all-zero PURCHASE row is normally suppressed by Google. Absence
+// alone is not evidence: require explicit zero totals on the same ad and day.
+function explicitZero(value) {
+  const token = sourceScalar(value);
+  return typeof token === "string" && /^-?0(?:\.0+)?(?:[eE][+-]?\d+)?$/.test(token);
+}
+function completeSearchPages(account, family) {
+  const pages = account.pages.filter(page => page.family === family);
+  const count = pages.reduce((n, page) => n + page.payload.records.length, 0);
+  return pages.length && pages.every(({payload}, i) => payload.ordinal === i
+    && payload.hasNextPage === (i < pages.length - 1)
+    && (payload.declaredTotal == null || payload.declaredTotal === String(count))) ? pages : null;
+}
+
+function recordVerifiedSearchZeros(account, groups) {
+  // The reader issues packageReceipts only after validating the whole group.
+  // Retain each package's original partial status for the storage constraint.
+  if (!completeSearchPages(account, "search_ad_channel_daily")) return;
+  const pages = completeSearchPages(account, "search_ad_conversion_action_daily");
+  if (!pages) return;
+  for (const {row, zeroTotals, actions} of groups.values()) {
+    if (!zeroTotals || actions.size) continue;
+    const sources = refs([...row.provenance.sources.map(ref => ({ref})), ...pages]);
+    if (sources.length > 32) continue; // Never truncate Dataset provenance.
+    row.provenance.sources = sources;
+    metric(row, "purchase_value", "0");
+  }
+}
+
+function googleSource(bundle, reviewedPmaxMembership, googleDailyPackages) {
   const account = bundle.datasets.find(d => d.dataset === "account_performance"), products = bundle.datasets.find(d => d.dataset === "product_performance");
   if (!account || !products) fail("DATASET_MISSING");
   const day = bundle.scope.window.from, accountRows = googleRecords(account, GOOGLE_REPORTING_QUERY_FAMILIES.slice(0, 9), day, bundle.owner.accountId, true);
@@ -330,6 +359,12 @@ function googleSource(bundle, reviewedPmaxMembership) {
   const productRows = googleRecords(products, productFamilies, day, bundle.owner.accountId);
   // The reader validates all pages of multipart groups before returning a bundle.
   const completeDataset = dataset => dataset.receipt.sourceState === "complete" || Boolean(dataset.packageReceipts);
+  // Only the daily writer verifies the entire group again in PostgreSQL.
+  // Physical receipts stay partial, including when a logical day is complete.
+  const verifiedDay = googleDailyPackages === true && [account, products].every(completeDataset)
+    && [account, products].some(dataset => dataset.packageReceipts);
+  const accountComplete = verifiedDay || account.receipt.sourceState === "complete";
+  const productsComplete = verifiedDay || products.receipt.sourceState === "complete";
   const productIntent = intentEnabled && [account, products].every(completeDataset)
     ? googleIntentByProduct(productRows) : new Map();
   const identity = accountRows.filter(r => r.family === "account_identity");
@@ -344,6 +379,7 @@ function googleSource(bundle, reviewedPmaxMembership) {
     let g = groups.get(key);
     if (!g) {
       const row = baseStoredFact(bundle, account, "pd_facts", [item.page, contextPage]);
+      if (verifiedDay) row.source_completeness = "complete";
       Object.assign(row, {entity_type: native.entity_type, entity_id: native.entity_id,
         entity_name: get(item.f, native.entity_type === "ad_group" ? "ad_group.name" : native.entity_type === "asset_group" ? "asset_group.name" : "ad_group_ad.ad.name", true),
         root_entity_type: "campaign", root_entity_id: native.campaign_id, root_entity_name: get(item.f, "campaign.name", true),
@@ -367,6 +403,10 @@ function googleSource(bundle, reviewedPmaxMembership) {
       }
       metric(r, "impression", sourceDecimal(item.f["metrics.impressions"])); metric(r, "ad_click", sourceDecimal(item.f["metrics.clicks"]));
       metric(r, "spend_value", sourceDecimal(item.f["metrics.cost_micros"], {micros: true}));
+      g.zeroTotals = item.family === "search_ad_channel_daily" && item.f["segments.date"] === day
+        && (positiveSourceDecimal(r.impression) || positiveSourceDecimal(r.ad_click))
+        && explicitZero(item.f["metrics.conversions"])
+        && explicitZero(item.f["metrics.conversions_value"]);
     } else {
       const action = get(item.f, "segments.conversion_action"), category = get(item.f, "segments.conversion_action_category");
       const names = {ADD_TO_CART: ["add_to_cart", "add_to_cart_value"], BEGIN_CHECKOUT: ["checkout", "checkout_value"], PURCHASE: ["purchase", "purchase_value"]}[category];
@@ -378,8 +418,10 @@ function googleSource(bundle, reviewedPmaxMembership) {
       }
     }
   }
-  addGoogleNonCatalogEvidence(account, accountRows, groups, day);
-  const searchFeeds = googleSearchCampaignFeeds(account, accountRows, day), searchGroupPages = new Map();
+  if (completeDataset(account)) recordVerifiedSearchZeros(account, groups);
+  if (accountComplete) addGoogleNonCatalogEvidence(account, accountRows, groups, day);
+  const searchFeeds = accountComplete ? googleSearchCampaignFeeds(account, accountRows, day) : new Map();
+  const searchGroupPages = new Map();
   const searchConflicts = new Set([...groups.values()].filter(({row}) => row.campaign_type === "SEARCH"
     && row.provenance.catalog_evidence?.usesProductCatalog === false && searchFeeds.has(row.root_entity_id))
     .map(({row}) => row.root_entity_id));
@@ -395,7 +437,7 @@ function googleSource(bundle, reviewedPmaxMembership) {
     }
     output.push({table: "pd_facts", row});
   }
-  const pmaxLinks = products.receipt.sourceState === "complete"
+  const pmaxLinks = productsComplete && accountComplete
     ? reviewedPmaxProductLinks(bundle, account, accountRows, productRows, reviewedPmaxMembership) : new Map();
   const datedLinks = [account, products].every(completeDataset) ? datedPmaxSaleLinks(productRows, day) : new Map();
   const spendLinks = [account, products].every(completeDataset) ? datedPmaxPerformanceLinks(productRows, day, "metrics.cost_micros") : new Map();
@@ -426,10 +468,8 @@ function googleSource(bundle, reviewedPmaxMembership) {
     // A multipart row belongs to the physical package containing its page,
     // not necessarily the first receipt of the assembled product dataset.
     r.source_batch_id=item.page.ref.batch_id;
-    if (account.receipt.sourceState === "partial") r.source_completeness = "partial";
+    r.source_completeness = productsComplete && accountComplete ? "complete" : "partial";
     if (!pmaxLink) {
-      // Purchase links already require the complete logical package. Spend
-      // retains its existing physical completeness rule.
       const spend = r.source_completeness === "complete" ? spendLinks.get(item) : null;
       const click = r.source_completeness === "complete" ? clickLinks.get(item) : null;
       const purchase = intentPurchaseLinks.get(item);
@@ -453,7 +493,7 @@ function googleSource(bundle, reviewedPmaxMembership) {
       r.provenance.sources = refs(sourcePages);
     }
     Object.assign(r, {root_entity_type: "campaign", root_entity_id: native.campaign_id, root_entity_name: get(f, "campaign.name", true),
-      campaign_type: get(f, "campaign.advertising_channel_type"), product_context: {merchant_id: native.merchant_id, feed_label: native.feed_label, language: native.language},
+      campaign_type: get(f, "campaign.advertising_channel_type"), product_context: {merchant_id: native.merchant_id, feed_label: native.feed_label, language: googleProductLanguageCode(native.language)},
       source_identity: {kind: "daily", namespace: performance ? "product_performance" : "product_sales", native}});
     if (native.ad_group_id && r.campaign_type === "SHOPPING") Object.assign(r, {channel_type: "ad_group", channel_id: native.ad_group_id, channel_resolution: "verified"});
     if (r.campaign_type === "SEARCH" && r.source_completeness === "complete") {
@@ -522,7 +562,7 @@ export function finalizeStoredProjection(bundle, result) {
 }
 // Reviewed membership here is for isolated replay. The storage and scheduler
 // entry points supply only an authenticated source bundle.
-export function projectStoredGoogleDataset(bundle, {reviewedPmaxMembership} = {}) {
+export function projectStoredGoogleDataset(bundle, {reviewedPmaxMembership, googleDailyPackages = false} = {}) {
   validateStoredProjectionScope(bundle); if (bundle.owner.provider !== "google_ads") fail("PROVIDER_MISMATCH");
-  return finalizeStoredProjection(bundle, googleSource(bundle, reviewedPmaxMembership));
+  return finalizeStoredProjection(bundle, googleSource(bundle, reviewedPmaxMembership, googleDailyPackages));
 }

@@ -226,7 +226,7 @@ function createMetaIdentityReader({verified,database,tokenVault,adId,adSetId,cam
 // quotaAccountId/default Ads ID. Existing SQL needs its separately reviewed inventory read.
 export function createRefreshGoogleIdentityReader(options) {return createGoogleIdentityReader(options);}
 export function createRefreshGoogleCandidateReader(options) {return createGoogleIdentityReader(options,true);}
-function createGoogleIdentityReader({verified,database,tokenVault,merchantId,developerToken,signal,sdkBridge,sourceRules,environment,
+function createGoogleIdentityReader({verified,database,tokenVault,merchantId,developerToken,signal,sdkBridge,sourceRules,environment,dailyIdentities,
   readNow=()=>new Date(),maxElapsedMs,maxPages,maxRows,maxLinkPages,maxLinks,sourceStorage=null,executionDeadlineAt=null,...quotaOptions} = {},candidates=false) {
   const background=isGoogleBackgroundOwner(verified);
   const claim=structuredClone(quotaOptions.claim),window=structuredClone(quotaOptions.window);
@@ -255,7 +255,7 @@ function createGoogleIdentityReader({verified,database,tokenVault,merchantId,dev
   const admin=candidates?createFencedAdminClient({verified:caller,sdkBridge,signal,...quotaOptions},false,null,{binding,readExecution:execution}):null;
   if(admin)caller.context.admin=admin;
   const options={verified:caller,database,tokenVault,merchantId,developerToken,fetchFn:transport,signal,now:readNow,
-    maxElapsedMs,maxPages,maxRows,maxLinkPages,maxLinks,...candidates?{sourceRules:rules}:{},captureSource:storage!==null};
+    maxElapsedMs,maxPages,maxRows,maxLinkPages,maxLinks,...candidates?{sourceRules:rules,dailyIdentities:structuredClone(dailyIdentities)}:{},captureSource:storage!==null};
   const collect=candidates?collectGoogleVerifiedProductCandidateEvidence:collectGoogleMerchantIdentityEvidence;
   let used=false;
   const reader=Object.freeze({async readEvidence(...args){

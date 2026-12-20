@@ -132,11 +132,23 @@ async function shopifyFirstPublicationProbe(client, responseStatus) {
 async function conversionMemberships(client) {
   return (await client.query(`select roleid,member,grantor,admin_option,inherit_option,set_option
     from pg_auth_members where roleid in ('adstable_refresh_dataset_runner'::regrole,
-      'adstable_shopify_conversions_runner'::regrole)
+      'adstable_shopify_conversions_runner'::regrole,'adstable_google_report_link_runner'::regrole)
     order by roleid,member,grantor`)).rows;
 }
 
-export async function prepareConversionRoles(client) {
+// Run only inside the rollback-only replay. PostgreSQL 17 gives a
+// non-superuser role creator ADMIN but not necessarily SET membership.
+async function prepareGoogleProductLinkRole(client) {
+  const accessSql = "select pg_has_role(session_user,'adstable_google_report_link_runner','SET') as can_link";
+  if (!(await client.query(accessSql)).rows[0].can_link) {
+    await client.query("grant adstable_google_report_link_runner to session_user with inherit false, set true, admin false");
+  }
+  assert.equal((await client.query(accessSql)).rows[0].can_link,true,"Google report link role is unavailable");
+  await client.query("set local role adstable_google_report_link_runner");
+  assert.equal((await client.query("select current_user as role")).rows[0].role,"adstable_google_report_link_runner");
+}
+
+export async function prepareConversionRoles(client,{googleProductLinks=false}={}) {
   const {connectionParameters: target} = client;
   assert.equal(target.host, "127.0.0.1");
   assert.equal(Number(target.port), 54322);
@@ -155,6 +167,7 @@ export async function prepareConversionRoles(client) {
     await client.query("grant adstable_shopify_conversions_runner to postgres with inherit false, set true, admin false");
   }
   assert.deepEqual((await client.query(accessSql)).rows[0], {delivery:true, dataset:true});
+  if (googleProductLinks) await prepareGoogleProductLinkRole(client);
   await client.query("set local role adstable_refresh_dataset_runner");
   assert.equal((await client.query("select current_user as role")).rows[0].role, "adstable_refresh_dataset_runner");
   await client.query("set local role adstable_shopify_conversions_runner");
@@ -171,7 +184,7 @@ async function conversionMatrix(client,connection,environment){
   const results=[], periods={};
   await client.query("savepoint matrix_525");
   try {
-    await prepareConversionRoles(client);
+    await prepareConversionRoles(client,{googleProductLinks:true});
     await prepareGoogleTimingLocalRoles(client);
     const google=await ownerFixture(client,"google_ads");
     const fixture=(db,provider)=>provider==="google_ads"?google:ownerFixture(db,provider,google);

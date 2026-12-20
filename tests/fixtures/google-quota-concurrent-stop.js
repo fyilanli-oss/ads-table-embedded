@@ -183,7 +183,7 @@ export async function rehearseGoogleQuotaStop(reader,writer){
     await reader.query(sql.replace(/^begin;/," ").replace(/commit;$/," "));
    }
    await reader.query("set local role adstable_owner");
-   await prepareConversionRoles(reader);
+   await prepareConversionRoles(reader,{googleProductLinks:true});
    await prepareGoogleTimingLocalRoles(reader);
    const shopId="gid://shopify/Shop/"+BigInt("0x"+randomBytes(6).toString("hex"));
    const shopDomain="dataset-"+randomBytes(6).toString("hex")+".myshopify.com";

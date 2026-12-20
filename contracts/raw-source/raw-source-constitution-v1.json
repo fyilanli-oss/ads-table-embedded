@@ -918,7 +918,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "dd56e98c4a8536c8850e8110be703d031eab5f9458b7f0850e9118b0aa658f58",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "02482f6c17b398897874564be2dfef0d51aeb9101c510ac9705046444610d048",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1079,7 +1079,7 @@
       "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql": "633bd0f7a53c149caa6ae3f4c9bb5c226dc1c0dd3f96b6de002c3f1ffc7021eb",
       "supabase/migrations/20261219184500_eo07a_google_verified_daily_facts.sql": "c67824dfb646737aaf118aab6ac711477ff3648c01c02408f18bf4ee46d62277",
       "tests/a6-docs-01-text-integrity.test.js": "7fc1daa89371488ea5c1a74ed9eae65b0de5d6b4bfa08887dc5a62ffc3357d24",
-      "tests/a6-docs-01-turkish-standardization.test.js": "d42604f2600cf7390db18840415bd650c905aa07d004e6ab723b7a30796545e0",
+      "tests/a6-docs-01-turkish-standardization.test.js": "2e6ff608b14d40c8ca4ac2c925490efd5c77b31101d500d85cea70bc87dd1b3e",
       "tests/a6-eo-07-funnel-visualization-reference.test.js": "9b049ced97ee895f82c44338b3c13389d4d4c99dbf998402a9963e009d496c0b",
       "tests/a6-eo-07-three-surface-ui-product-freeze.test.js": "07b4e29380c0d7dcc3e456e6b8b934d8f68778f93f2f4b53276381479c427945",
       "tests/a6-eo-cross-cutting-safety-capacity.test.js": "f2482db931736d2ab6aa1c15f06de4da79a2d23cb096cb41659caa16a89686b7",
@@ -1425,7 +1425,7 @@
       "tools/eo05-source-rule-probe.mjs": "bdba143e69a0ac680687dfbfce815bf8c97c7fa2228179e22cc5d5d4626477ab",
       "tools/eo05-verified-mapping-probe.mjs": "875aadd0c47e64d66f5fef187b2a803cd9716ff04b0ac0871f17cc97f84f88eb",
       "tools/eo05b-dataset-server-probe.mjs": "d6177954ab377f697209d5753651f7403e82b1c1349e0425405187ce33c3b02c",
-      "tools/eo05b-dataset-storage-probe.mjs": "458bedba0f4f37d63bd4bb5e0e2eedca3f308176cf00bdd40af08fd90784ff5e",
+      "tools/eo05b-dataset-storage-probe.mjs": "e4e69a2ef6be2e4a0c61b6e7530377dac4bc8d2ce6502cf88c5520a21518b4a6",
       "tools/eo05b-demo-fixture.mjs": "c91cf0e2b82ae6bb4db46d4dfa4ffbc0e1415877075995a5bf5cbc1f30afdd73",
       "tools/eo05b-fx-reporting-currency-probe.mjs": "c5decd13fad2a1aebccacbdf6229bcfec590c429db8ab3380008c318c479a9d5",
       "tools/eo05b-report-retention-probe.mjs": "ed1015ae7b31557a03a575d4786125cdff3f4f7c63524485455a5dbdeda676a8",
@@ -1463,7 +1463,7 @@
       "supabase/migrations/20261220090000_eo07a_google_search_report_scope.sql": "3cc9a6491c8f315c05dbf33b7fb230be7f6a3b40db1f90b56d1ff6ddd69da7c1",
       "supabase/migrations/20261220110000_eo07a_google_search_before_report_limit.sql": "99351525959107bc3b7eeccdca888e53c42d609ea89868760e3f5a7c6cd1e65c",
       "supabase/migrations/20261220120000_eo07a_google_bound_refresh_checks.sql": "863a9af4ae77594203c4179ec140a0d3d138e18ecb9c2d3ac9558cdf3d4d0005",
-      "tests/fixtures/google-quota-concurrent-stop.js": "3cfd97115c9a680dc2092634cbe5df25bbfcefaa97b93bb62f0f19ddb52d2002",
+      "tests/fixtures/google-quota-concurrent-stop.js": "5695ea8c5cc64758bdd4487174f0d2703b9f2ef0656d2fe4780620a62aa1b9e8",
       "tools/eo07a-google-merchant-identity-fixture.mjs": "2068e0d4a53acf8dab4d81a44f8939717f660fc3c85805431a0be14bedaafdd5",
       "app/lib/database/development-conversions-postgres.server.js": "8efb2171fc91d182a33f3aa767dcfcb51343a7e35037ac03e22916d164cb34a7",
       "app/lib/refresh/development-conversions-start.server.js": "65409b19ac3d7074ca78d3261035669a5ee274c505c949f187f8362b6e55a685",
@@ -6773,7 +6773,9 @@
         "Staged F01 PostgreSQL plus synthetic HTTP receipts: pending separate owner approval to run.",
         "PR 526 local USD matrix: 32 named arithmetic and delivery checks, native capture tests and two targeted governance regressions. Actual staged PostgreSQL checks pending separate owner authorization for CI.",
         "Google Search #525 day 13: normal native capture, explicit zero with no suppressed action manufactured, verified multipart capture with capture-window metadata, independent missing count and value checks, adjacent positive sales and unchanged 32-case USD expectations. PostgreSQL confirmation belongs to F01.",
-        "Google #525 daily package regression for Dec 12-13, verified Search zero versus absent metrics, scheduled staging and local PostgreSQL rollback readback with Product and Channel draft parity."
+        "Google #525 daily package regression for Dec 12-13, verified Search zero versus absent metrics, scheduled staging and local PostgreSQL rollback readback with Product and Channel draft parity.",
+        "PostgreSQL 17.11 isolated rollback: non-superuser denied SET on adstable_google_report_link_runner (42501) after seven Merchant rows. With temporary SET, four parent products and 16 synthetic delivery receipts verified on 2026-12-12. Role memberships match after rollback.",
+        "node --test tests/a6-docs-01-turkish-standardization.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
       ],
       "acceptance_required": [
         "required_CI",
@@ -6834,6 +6836,7 @@
         "supabase/migrations/20261220110000_eo07a_google_search_before_report_limit.sql",
         "supabase/migrations/20261220120000_eo07a_google_bound_refresh_checks.sql",
         "supabase/migrations/20261220130000_eo07a_klaviyo_bound_refresh_checks.sql",
+        "tests/a6-docs-01-turkish-standardization.test.js",
         "tests/dataset-reconciliation.test.js",
         "tests/eo-06a-conversions-formula-acceptance.test.js",
         "tests/eo-06a-google-product-conversions.test.js",
@@ -7155,6 +7158,33 @@
             "contracts/oauth/oauth-flow-constitution-v1.json",
             "tools/eo07a-conversions-525-matrix.mjs",
             "tools/eo07a-conversions-postgres-proof.mjs"
+          ]
+        },
+        {
+          "date": "2026-12-20",
+          "explicit": true,
+          "source": "Firat approved local verification and rollback-only Google report link role setup for the isolated F01 rehearsal.",
+          "scope": "Only local rollback fixtures using Google Merchant product links check SET and temporarily grant it to the guarded session when unavailable. Compare memberships after rollback. No runtime, permanent permissions, migration, shared DB, hosted F01, push, merge or deployment.",
+          "references": [
+            "docs/plans/EO_07_A_CONVERSIONS_525_SEARCH_2026_12_20.md"
+          ],
+          "changed_paths": [
+            "contracts/oauth/oauth-flow-constitution-v1.json",
+            "tests/fixtures/google-quota-concurrent-stop.js",
+            "tools/eo05b-dataset-storage-probe.mjs"
+          ]
+        },
+        {
+          "date": "2026-12-20",
+          "explicit": true,
+          "source": "Fırat approved the DOCS-01 inventory entry, count and both protection records.",
+          "scope": "Register the Search plan in laterDocuments and change the current document count from 89 to 90. Keep the 63-document baseline unchanged. Local only.",
+          "references": [
+            "docs/plans/EO_07_A_CONVERSIONS_525_SEARCH_2026_12_20.md"
+          ],
+          "changed_paths": [
+            "contracts/oauth/oauth-flow-constitution-v1.json",
+            "tests/a6-docs-01-turkish-standardization.test.js"
           ]
         }
       ]

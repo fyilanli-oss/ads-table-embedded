@@ -1,0 +1,221 @@
+{"rows":[{"id":"D01-03","owner":"Google","applies":["Google"],"why":"Devam belirteci Google hesap listesinin eksik kalabildiğini gösterir.","stage":"Google keşfinde devam belirteci"}
+,{"id":"D01-04","owner":"Google","applies":["Google"],"why":"Google akışında discoverGoogleAdsAccounts için incelenen sınır “Benzersiz hesap”.","stage":"Google hesap keşfi"}
+,{"id":"O01-05","owner":"Google","applies":["Google"],"why":"Google kök hesaplarının eksikliği ve izinli dışlamalar keşif profiline bağlıdır.","stage":"Google keşif profili"}
+,{"id":"O02-02","owner":"Meta","applies":["Meta"],"why":"Meta akışında discoverMetaAdAccounts için incelenen sınır “İstenen sonuç sayısı”.","stage":"Meta hesap sayfası"}
+,{"id":"O02-05","owner":"Meta","applies":["Meta"],"why":"Meta akışında discoverMetaAdAccounts için incelenen sınır “Devam belirteci üst sınırı”.","stage":"Meta hesap sayfası"}
+,{"id":"O05-03","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Bağlantı kanıtı yaşı aynı yordamla denetleniyor.","stage":"Bağlantı kanıtı"}
+,{"id":"O05-04","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Bağlantı kanıtı yaşı aynı yordamla denetleniyor.","stage":"Bağlantı kanıtı"}
+,{"id":"O05-06","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Yetki kapsamlarının güncelliği ortak ön kontrolde değerlendiriliyor.","stage":"Kapsam ön kontrolü"}
+,{"id":"O05-08","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"İşlem zamanları ortak OAuth şemasında tanımlı.","stage":"OAuth SQL zamanları"}
+,{"id":"O05-09","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"İşlem zamanları ortak OAuth şemasında tanımlı.","stage":"OAuth SQL zamanları"}
+,{"id":"O06-01","owner":"Google","applies":["Google"],"why":"Google akışında disconnect için incelenen sınır “İptal kanıtının ömrü”.","stage":"Google iptal kanıtı"}
+,{"id":"O06-02","owner":"Meta","applies":["Meta"],"why":"Meta akışında disconnect için incelenen sınır “İptal kanıtının ömrü”.","stage":"Meta iptal kanıtı"}
+,{"id":"O06-03","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında disconnect için incelenen sınır “İptal kanıtının ömrü”.","stage":"Klaviyo iptal kanıtı"}
+,{"id":"O06-04","owner":"Ortak","applies":["Google","Meta"],"why":"İstemci dönüş işareti Google ve Meta akışlarını ilgilendiriyor.","stage":"Settings dönüşü"}
+,{"id":"O07-01","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Ayarlar formunda izin bağlamı ortak alandır.","stage":"İzin bağlamı"}
+,{"id":"O07-02","owner":"Ortak","applies":["Google","Meta"],"why":"Çoklu hesap seçimi Google ve Meta formlarında ele alınır.","stage":"Seçili hesap dizisi"}
+,{"id":"O07-04","owner":"Google","applies":["Google"],"why":"Google akışında Settings için incelenen sınır “Google kod üstü”.","stage":"Google sonuç kodu"}
+,{"id":"O07-06","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında Settings için incelenen sınır “Klaviyo kod üstü”.","stage":"Klaviyo sonuç kodu"}
+,{"id":"O07-07","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Bağlantı kartları aynı Settings yerleşimini kullanıyor.","stage":"Settings görünümü"}
+,{"id":"R01-05","owner":"Google","applies":["Google"],"why":"Google akışında readGooglePrivateRequest için incelenen sınır “Yerel anahtar üstü”.","stage":"Google özel giriş anahtarı"}
+,{"id":"R01-13","owner":"Google","applies":["Google"],"why":"Google akışında readGooglePrivateRequest için incelenen sınır “Gövde bekleme”.","stage":"Google ham iş zaman çizgisi"}
+,{"id":"R02-01","owner":"Google","applies":["Google"],"why":"Google akışında config için incelenen sınır “Google çalışma süresi”.","stage":"Google ham iş zaman çizgisi"}
+,{"id":"R03-01","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleRawCaptureExecution için incelenen sınır “Google kaynak zaman aşımı”.","stage":"Google ham iş zaman çizgisi"}
+,{"id":"R03-02","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleRawCaptureExecution için incelenen sınır “Google koordinatör zaman aşımı”.","stage":"Google ham iş zaman çizgisi"}
+,{"id":"R03-03","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleRawCaptureExecution için incelenen sınır “Üst iş süresi”.","stage":"Google ham iş zaman çizgisi"}
+,{"id":"R03-06","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleRawCaptureExecution.execute için incelenen sınır “Başlangıç kalan”.","stage":"Google ham iş zaman çizgisi"}
+,{"id":"R03-07","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleRawCaptureExecution.execute için incelenen sınır “İstek süresi”.","stage":"Google ham iş zaman çizgisi"}
+,{"id":"R03-08","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleRawCaptureExecution.execute için incelenen sınır “Sonlandırma rezervi”.","stage":"Google ham iş zaman çizgisi"}
+,{"id":"R03-09","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleRawCaptureExecution.execute için incelenen sınır “İkinci kalan”.","stage":"Google ham iş zaman çizgisi"}
+,{"id":"R03-10","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleRawCaptureExecution.execute için incelenen sınır “İşlem sonrası kalan 135”.","stage":"Google ham iş zaman çizgisi"}
+,{"id":"R03-11","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleRawCaptureExecution.execute için incelenen sınır “İşlem sonrası kalan 137”.","stage":"Google ham iş zaman çizgisi"}
+,{"id":"R01-22","owner":"Meta","applies":["Meta"],"why":"Meta akışında readMetaPrivateRequest için incelenen sınır “Yerel anahtar üstü”.","stage":"Meta özel giriş anahtarı"}
+,{"id":"R01-30","owner":"Meta","applies":["Meta"],"why":"Meta akışında readMetaPrivateRequest için incelenen sınır “Gövde bekleme”.","stage":"Meta ham iş zaman çizgisi"}
+,{"id":"R02-03","owner":"Meta","applies":["Meta"],"why":"Meta akışında config için incelenen sınır “Meta çalışma süresi”.","stage":"Meta ham iş zaman çizgisi"}
+,{"id":"R03-12","owner":"Meta","applies":["Meta"],"why":"Meta akışında createMetaRawCaptureExecution için incelenen sınır “Meta kaynak zaman aşımı”.","stage":"Meta ham iş zaman çizgisi"}
+,{"id":"R03-13","owner":"Meta","applies":["Meta"],"why":"Meta akışında createMetaRawCaptureExecution için incelenen sınır “Meta koordinatör zaman aşımı”.","stage":"Meta ham iş zaman çizgisi"}
+,{"id":"R03-14","owner":"Meta","applies":["Meta"],"why":"Meta akışında createMetaRawCaptureExecution için incelenen sınır “Üst iş süresi”.","stage":"Meta ham iş zaman çizgisi"}
+,{"id":"R03-17","owner":"Meta","applies":["Meta"],"why":"Meta akışında createMetaRawCaptureExecution.execute için incelenen sınır “Başlangıç kalan”.","stage":"Meta ham iş zaman çizgisi"}
+,{"id":"R03-18","owner":"Meta","applies":["Meta"],"why":"Meta akışında createMetaRawCaptureExecution.execute için incelenen sınır “İstek süresi”.","stage":"Meta ham iş zaman çizgisi"}
+,{"id":"R03-19","owner":"Meta","applies":["Meta"],"why":"Meta akışında createMetaRawCaptureExecution.execute için incelenen sınır “Sonlandırma rezervi”.","stage":"Meta ham iş zaman çizgisi"}
+,{"id":"R03-20","owner":"Meta","applies":["Meta"],"why":"Meta akışında createMetaRawCaptureExecution.execute için incelenen sınır “İkinci kalan”.","stage":"Meta ham iş zaman çizgisi"}
+,{"id":"R03-21","owner":"Meta","applies":["Meta"],"why":"Meta akışında createMetaRawCaptureExecution.execute için incelenen sınır “İşlem sonrası kalan 114”.","stage":"Meta ham iş zaman çizgisi"}
+,{"id":"R01-39","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoPrivateRequest için incelenen sınır “Yerel anahtar üstü”.","stage":"Klaviyo özel giriş anahtarı"}
+,{"id":"R01-47","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoPrivateRequest için incelenen sınır “Gövde bekleme”.","stage":"Klaviyo ham iş zaman çizgisi"}
+,{"id":"R02-05","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında config için incelenen sınır “Klaviyo çalışma süresi”.","stage":"Klaviyo ham iş zaman çizgisi"}
+,{"id":"R04-01","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawCaptureExecution için incelenen sınır “Klaviyo kaynak zaman aşımı”.","stage":"Klaviyo ham iş zaman çizgisi"}
+,{"id":"R04-02","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawCaptureExecution için incelenen sınır “Klaviyo koordinatör zaman aşımı”.","stage":"Klaviyo ham iş zaman çizgisi"}
+,{"id":"R04-03","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawCaptureExecution için incelenen sınır “Üst iş süresi”.","stage":"Klaviyo ham iş zaman çizgisi"}
+,{"id":"R04-06","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawCaptureExecution.execute için incelenen sınır “Başlangıç kalan”.","stage":"Klaviyo ham iş zaman çizgisi"}
+,{"id":"R04-07","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawCaptureExecution.execute için incelenen sınır “İstek süresi”.","stage":"Klaviyo ham iş zaman çizgisi"}
+,{"id":"R04-08","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawCaptureExecution.execute için incelenen sınır “Sonlandırma rezervi”.","stage":"Klaviyo ham iş zaman çizgisi"}
+,{"id":"R04-09","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawCaptureExecution.execute için incelenen sınır “İkinci kalan”.","stage":"Klaviyo ham iş zaman çizgisi"}
+,{"id":"R04-10","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawCaptureExecution.execute için incelenen sınır “İşlem sonrası kalan 115”.","stage":"Klaviyo ham iş zaman çizgisi"}
+
+,{"id":"R02-07","owner":"Google","applies":["Google"],"why":"Google akışında config için incelenen sınır “Merchant çalışması”.","stage":"Merchant iç rotası"}
+,{"id":"R02-08","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Müşteri kaynağı gizlilik işçisi ortak. Siparişle bağlı kaynaklar talep kapsamına göre incelenir.","stage":"Gizlilik işçisi"}
+,{"id":"R05-06","owner":"Google","applies":["Google"],"why":"Google akışında readGoogleRawDatasetPlan için incelenen sınır “İstek altı”.","stage":"Google okuma ve kaynak paketleri"}
+,{"id":"R05-09","owner":"Google","applies":["Google"],"why":"Google planındaki kayıt ile paket sayfası farklı birimlerdir.","stage":"Google okuma sözleşmesi"}
+,{"id":"R05-15","owner":"Google","applies":["Google"],"why":"Google akışında readGoogleRawDatasetPlan için incelenen sınır “Saklama kayıt üstü”.","stage":"Google okuma ve kaynak paketleri"}
+,{"id":"R05-17","owner":"Google","applies":["Google"],"why":"Google akışında readGoogleRawDatasetPlan için incelenen sınır “Saklama bayt üstü”.","stage":"Google okuma ve kaynak paketleri"}
+,{"id":"R06-03","owner":"Meta","applies":["Meta"],"why":"Meta akışında readMetaRawDatasetPlan için incelenen sınır “Plan kalan üstü”.","stage":"Meta okuma ve kaynak paketleri"}
+,{"id":"R06-04","owner":"Meta","applies":["Meta"],"why":"Meta akışında readMetaRawDatasetPlan için incelenen sınır “Zaman bütçesi altı”.","stage":"Meta okuma ve kaynak paketleri"}
+,{"id":"R06-15","owner":"Meta","applies":["Meta"],"why":"Meta akışında readMetaRawDatasetPlan için incelenen sınır “Saklama kayıt üstü”.","stage":"Meta okuma ve kaynak paketleri"}
+,{"id":"R06-17","owner":"Meta","applies":["Meta"],"why":"Meta akışında readMetaRawDatasetPlan için incelenen sınır “Saklama bayt üstü”.","stage":"Meta okuma ve kaynak paketleri"}
+,{"id":"R07-03","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoRawDatasetPlan için incelenen sınır “Plan kalan üstü”.","stage":"Klaviyo okuma ve kaynak paketleri"}
+,{"id":"R07-04","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoRawDatasetPlan için incelenen sınır “Zaman bütçesi altı”.","stage":"Klaviyo okuma ve kaynak paketleri"}
+,{"id":"R07-05","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo günlük iş ve dış okuyucu süreleri ayrı katmanlardadır.","stage":"Klaviyo süre açıklaması"}
+,{"id":"R07-06","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoRawDatasetPlan için incelenen sınır “İstek altı”.","stage":"Klaviyo okuma ve kaynak paketleri"}
+,{"id":"R07-07","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoRawDatasetPlan için incelenen sınır “İstek üstü”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R07-08","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoRawDatasetPlan için incelenen sınır “Sayfa üstü”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R07-09","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoRawDatasetPlan için incelenen sınır “Satır üstü”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R07-10","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoRawDatasetPlan için incelenen sınır “Yanıt üstü”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R07-15","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoRawDatasetPlan için incelenen sınır “Saklama kayıt üstü”.","stage":"Klaviyo okuma ve kaynak paketleri"}
+,{"id":"R07-17","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoRawDatasetPlan için incelenen sınır “Saklama bayt üstü”.","stage":"Klaviyo okuma ve kaynak paketleri"}
+,{"id":"R05-27","owner":"Google","applies":["Google"],"why":"Google akışında readGoogleRawDatasetPlan için incelenen sınır “Bağlantı kapasitesi üstü”.","stage":"Google Merchant ve token"}
+,{"id":"R05-28","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleRawDatasetReader.run için incelenen sınır “Geçerlilik payı”.","stage":"Google Merchant ve token"}
+,{"id":"D03-04","owner":"Meta","applies":["Meta"],"why":"Meta katalog taramasının tamlığı ana rapordan ayrı izlenmeli.","stage":"Meta katalog tamlığı"}
+,{"id":"R07-25","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawDatasetReader.run için incelenen sınır “Gerçek süre”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R07-27","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawDatasetReader.run için incelenen sınır “Ek geçerlilik”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R08-01","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawPacer için incelenen sınır “campaign aralığı”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R08-02","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawPacer için incelenen sınır “flow aralığı”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R08-03","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawPacer için incelenen sınır “accounts aralığı”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R08-04","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawPacer için incelenen sınır “metrics aralığı”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R08-05","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawPacer için incelenen sınır “events aralığı”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R08-11","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoRawDatasetReader.run için incelenen sınır “Açılış tavanı”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R09-04","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoClickEvents için incelenen sınır “Cursor üstü”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"R09-06","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoClickEvents için incelenen sınır “Yetki metni üstü”.","stage":"Klaviyo günlük çağrıları"}
+,{"id":"D04-01","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoEmailClickAggregate için incelenen sınır “İstenen sayfa boyu”.","stage":"Bağımsız toplulaştırma okuyucusu"}
+,{"id":"D04-04","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoEmailClickAggregate için incelenen sınır “Cursor üstü”.","stage":"Bağımsız toplulaştırma okuyucusu"}
+,{"id":"D04-06","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoEmailClickAggregate için incelenen sınır “Yetki metni üstü”.","stage":"Bağımsız toplulaştırma okuyucusu"}
+,{"id":"D04-09","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında readKlaviyoEmailClickAggregate için incelenen sınır “Tek çağrı süresi”.","stage":"Bağımsız toplulaştırma okuyucusu"}
+,{"id":"D04-10","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo toplu yanıtının boyutu metne dönüştürülmeden denetlenmeli.","stage":"Klaviyo yanıt akışı"}
+,{"id":"D05-05","owner":"Google","applies":["Google"],"why":"Google akışında dailyTargets için incelenen sınır “Hedef üstü”.","stage":"Google günlük hedefler"}
+,{"id":"D05-09","owner":"Google","applies":["Google"],"why":"Google hedefleri aynı kaynak ve modun projeksiyonunu yineler.","stage":"Google ürün projeksiyonu"}
+,{"id":"G01-05","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleSourceMappingFlow için incelenen sınır “Native ID üstü”.","stage":"Google günlük hedefler"}
+,{"id":"G01-06","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleSourceMappingFlow için incelenen sınır “Kimlik boyu”.","stage":"Google günlük hedefler"}
+,{"id":"G01-08","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleSourceMappingFlow için incelenen sınır “Plan deadline üstü”.","stage":"Google günlük hedefler"}
+,{"id":"G01-10","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleSourceServerExecution için incelenen sınır “Bayt üstü”.","stage":"Eksik Google kimliğinin kaynak okuması"}
+,{"id":"G01-12","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleSourceServerExecution için incelenen sınır “Okuma üstü”.","stage":"Eksik Google kimliğinin kaynak okuması"}
+,{"id":"G01-14","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleSourceServerExecution için incelenen sınır “Satır üstü”.","stage":"Eksik Google kimliğinin kaynak okuması"}
+,{"id":"G01-16","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleSourceServerExecution için incelenen sınır “Sayfa üstü”.","stage":"Eksik Google kimliğinin kaynak okuması"}
+,{"id":"G01-18","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleSourceServerExecution için incelenen sınır “Bağlantı üstü”.","stage":"Eksik Google kimliğinin kaynak okuması"}
+,{"id":"G01-20","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleSourceServerExecution için incelenen sınır “Bağlantı sayfası üstü”.","stage":"Eksik Google kimliğinin kaynak okuması"}
+,{"id":"G03-03","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Günlük paket oluşturucusu ortak. Her kaynak ayrı örnek gerektirir.","stage":"Dataset paket hazırlığı"}
+,{"id":"G03-04","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Günlük paket oluşturucusu ortak. Her kaynak ayrı örnek gerektirir.","stage":"Dataset paket hazırlığı"}
+,{"id":"G03-08","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Günlük paket oluşturucusu ortak. Her kaynak ayrı örnek gerektirir.","stage":"Dataset paket hazırlığı"}
+
+,{"id":"G03-12","owner":"Google","applies":["Google"],"why":"Google akışında reconcileStoredDatasetSources için incelenen sınır “Google daily paket tavanı”.","stage":"Google günlük paket tavanı"}
+,{"id":"G03-13","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında reconcileStoredDatasetSources için incelenen sınır “Klaviyo daily paket tavanı”.","stage":"Klaviyo günlük paket tavanı"}
+,{"id":"G05-04","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında prepareKlaviyoRawDatasetPackages için incelenen sınır “Paket üstü”.","stage":"Klaviyo çoklu kaynak yazıcısı"}
+,{"id":"G05-10","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında storeKlaviyoRawProductPackages için incelenen sınır “Çoklu üstü”.","stage":"Klaviyo çoklu kaynak yazıcısı"}
+,{"id":"G05-11","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında storeKlaviyoSourcePackage için incelenen sınır “Geri okuma üstü”.","stage":"Klaviyo çoklu kaynak yazıcısı"}
+,{"id":"G06-01","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Kanonik zarf ölçüsü kaynak içeriğinden bağımsız, örnekler kaynak türüne göre ayrılır.","stage":"Kanonik kaynak zarfı"}
+,{"id":"G06-02","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Kanonik zarf ölçüsü kaynak içeriğinden bağımsız, örnekler kaynak türüne göre ayrılır.","stage":"Kanonik kaynak zarfı"}
+,{"id":"G06-03","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Kanonik zarf ölçüsü kaynak içeriğinden bağımsız, örnekler kaynak türüne göre ayrılır.","stage":"Kanonik kaynak zarfı"}
+,{"id":"G06-04","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Kanonik zarf ölçüsü kaynak içeriğinden bağımsız, örnekler kaynak türüne göre ayrılır.","stage":"Kanonik kaynak zarfı"}
+,{"id":"G06-05","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Kanonik zarf ölçüsü kaynak içeriğinden bağımsız, örnekler kaynak türüne göre ayrılır.","stage":"Kanonik kaynak zarfı"}
+,{"id":"G06-07","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Kanonik zarf ölçüsü kaynak içeriğinden bağımsız, örnekler kaynak türüne göre ayrılır.","stage":"Kanonik kaynak zarfı"}
+,{"id":"G06-08","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Kanonik zarf ölçüsü kaynak içeriğinden bağımsız, örnekler kaynak türüne göre ayrılır.","stage":"Kanonik kaynak zarfı"}
+,{"id":"G07-01","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sayaç ortak gizlilik anlık görüntüsüne ait. Yalnız taleple bağlantılı kaynaklar ele alınır.","stage":"Gizlilik kapsamı"}
+,{"id":"G07-02","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sayaç ortak gizlilik anlık görüntüsüne ait. Yalnız taleple bağlantılı kaynaklar ele alınır.","stage":"Gizlilik kapsamı"}
+,{"id":"G07-03","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sayaç ortak gizlilik anlık görüntüsüne ait. Yalnız taleple bağlantılı kaynaklar ele alınır.","stage":"Gizlilik kapsamı"}
+,{"id":"G07-04","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sayaç ortak gizlilik anlık görüntüsüne ait. Yalnız taleple bağlantılı kaynaklar ele alınır.","stage":"Gizlilik kapsamı"}
+,{"id":"G07-05","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sayaç ortak gizlilik anlık görüntüsüne ait. Yalnız taleple bağlantılı kaynaklar ele alınır.","stage":"Gizlilik kapsamı"}
+,{"id":"G07-06","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sayaç ortak gizlilik anlık görüntüsüne ait. Yalnız taleple bağlantılı kaynaklar ele alınır.","stage":"Gizlilik kapsamı"}
+,{"id":"G07-07","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sayaç ortak gizlilik anlık görüntüsüne ait. Yalnız taleple bağlantılı kaynaklar ele alınır.","stage":"Gizlilik kapsamı"}
+,{"id":"G07-08","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sayaç ortak gizlilik anlık görüntüsüne ait. Yalnız taleple bağlantılı kaynaklar ele alınır.","stage":"Gizlilik kapsamı"}
+,{"id":"G07-09","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sayaç ortak gizlilik anlık görüntüsüne ait. Yalnız taleple bağlantılı kaynaklar ele alınır.","stage":"Gizlilik kapsamı"}
+,{"id":"G07-10","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sayaç ortak gizlilik anlık görüntüsüne ait. Yalnız taleple bağlantılı kaynaklar ele alınır.","stage":"Gizlilik kapsamı"}
+,{"id":"G08-02","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Saklama politikası uygulaması kaynaklar arasında paylaşılır.","stage":"Saklama politikası uygulaması"}
+,{"id":"G08-04","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Dataset temizliği sağlayıcılar üstü bakım işidir.","stage":"Dataset temizliği"}
+,{"id":"G09-02","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Ham veri temizliği ortak saklama sürecidir.","stage":"Ham kaynak temizliği"}
+,{"id":"G08-11","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Dataset temizliği sağlayıcılar üstü bakım işidir.","stage":"Dataset temizliği"}
+,{"id":"G10-03","owner":"Google","applies":["Google"],"why":"Google akışında deriveMaturityPolicy için incelenen sınır “Google üst”.","stage":"Google kesinleşme girdileri"}
+,{"id":"G10-07","owner":"Meta","applies":["Meta"],"why":"Meta akışında deriveMaturityPolicy için incelenen sınır “Meta üst”.","stage":"Meta kesinleşme girdileri"}
+,{"id":"G10-24","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Genel kesinleşme hesabı Google ve Meta dışında çağıran denetimi de gerektirir.","stage":"Kesinleşme ufku"}
+,{"id":"K02-10","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında quotaResponseFeedback için incelenen sınır “Reset üstü”.","stage":"Klaviyo kota geri bildirimi"}
+,{"id":"K03-01","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Kimlik okuyucuları ortak zaman yardımcısını kullanabilir. Çağıran listesi doğrulanmalı.","stage":"Kimlik okuma yardımcısı"}
+,{"id":"K03-03","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Kimlik okuyucuları ortak zaman yardımcısını kullanabilir. Çağıran listesi doğrulanmalı.","stage":"Kimlik okuma yardımcısı"}
+,{"id":"K04-01","owner":"Google","applies":["Google"],"why":"Google akışında readCompleteFamily için incelenen sınır “Aile sayfaları”.","stage":"Google rapor kanıtı"}
+,{"id":"K04-02","owner":"Google","applies":["Google"],"why":"Google akışında readCompleteFamily için incelenen sınır “Aile satırları”.","stage":"Google rapor kanıtı"}
+,{"id":"K04-03","owner":"Meta","applies":["Meta"],"why":"Meta akışında collectPages için incelenen sınır “Aile sayfaları”.","stage":"Meta rapor kanıtı"}
+,{"id":"K04-04","owner":"Meta","applies":["Meta"],"why":"Meta akışında collectPages için incelenen sınır “Aile satırları”.","stage":"Meta rapor kanıtı"}
+,{"id":"K04-08","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında createKlaviyoReportingAuthorityRuntime.readPdEvidenceSnapshot için incelenen sınır “PD satır”.","stage":"Klaviyo PD rapor kanıtı"}
+,{"id":"K05-02","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderReadExecution için incelenen sınır “maxElapsedMs üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-04","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderReadExecution için incelenen sınır “maxRequests üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-06","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderReadExecution için incelenen sınır “maxRows üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-08","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderReadExecution için incelenen sınır “maxBytes üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-10","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderReadExecution için incelenen sınır “pageSize üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-12","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createIndependentShopifyOrderReader için incelenen sınır “maxElapsedMs üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-14","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createIndependentShopifyOrderReader için incelenen sınır “maxRequests üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-16","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createIndependentShopifyOrderReader için incelenen sınır “maxRows üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-18","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createIndependentShopifyOrderReader için incelenen sınır “maxBytes üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-20","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createIndependentShopifyOrderReader için incelenen sınır “pageSize üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-22","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderBackgroundDispatcher için incelenen sınır “maxElapsedMs üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-24","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderBackgroundDispatcher için incelenen sınır “maxRequests üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-26","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderBackgroundDispatcher için incelenen sınır “maxRows üstü”.","stage":"Shopify sipariş zinciri"}
+
+,{"id":"K05-28","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderBackgroundDispatcher için incelenen sınır “maxBytes üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-30","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderBackgroundDispatcher için incelenen sınır “pageSize üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-32","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında policySnapshot için incelenen sınır “maxRanges üstü”.","stage":"Sipariş aralık planı"}
+,{"id":"K05-36","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createIndependentShopifyOrderReader için incelenen sınır “timeoutMs üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-38","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderBackgroundDispatcher için incelenen sınır “maxJobs üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-40","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderBackgroundDispatcher için incelenen sınır “maxCandidates üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-42","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderBackgroundDispatcher için incelenen sınır “maxElapsedMs üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-44","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderBackgroundDispatcher için incelenen sınır “jobTimeoutMs üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-46","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderBackgroundDispatcher için incelenen sınır “requestTimeoutMs üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K05-48","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında createShopifyOrderBackgroundDispatcher için incelenen sınır “finishReserveMs üstü”.","stage":"Shopify sipariş zinciri"}
+,{"id":"K06-03","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında wrap için incelenen sınır “Varsayılan”.","stage":"SDK köprüsü varsayılanı"}
+,{"id":"K07-01","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında prepareShopifyReportPublicationSnapshot için incelenen sınır “Sayfa boyu”.","stage":"Yayın kanıtı hazırlığı"}
+,{"id":"K07-02","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında projection için incelenen sınır “Snapshot üstü”.","stage":"Yayın kanıtı hazırlığı"}
+,{"id":"K07-03","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında reportAttributes için incelenen sınır “Event üstü”.","stage":"Olay oluşturma"}
+,{"id":"K07-05","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında prepareShopifyReportEvent için incelenen sınır “publicationKey üstü”.","stage":"Olay oluşturma"}
+,{"id":"K07-07","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında prepareShopifyReportEvent için incelenen sınır “rowKey üstü”.","stage":"Olay oluşturma"}
+,{"id":"K07-11","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında sendShopifyReportEvent için incelenen sınır “hedef reddi”.","stage":"Shopify teslim sonucu"}
+,{"id":"K07-12","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında sendShopifyReportEvent için incelenen sınır “gövde boyu reddi”.","stage":"Shopify teslim sonucu"}
+,{"id":"K07-13","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında sendShopifyReportEvent için incelenen sınır “içerik reddi”.","stage":"Shopify teslim sonucu"}
+,{"id":"K08-01","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Karşılaştırma takvimi ortak, bu görünümün maliyeti ayrı ölçülür.","stage":"summary karşılaştırması"}
+,{"id":"K08-02","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Karşılaştırma takvimi ortak, bu görünümün maliyeti ayrı ölçülür.","stage":"table karşılaştırması"}
+,{"id":"K08-03","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Karşılaştırma takvimi ortak, bu görünümün maliyeti ayrı ölçülür.","stage":"daily karşılaştırması"}
+,{"id":"K09-02","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Çalışma zamanı bağlantı havuzu ortak altyapıdır.","stage":"Runtime bağlantısı"}
+,{"id":"K09-03","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Çalışma zamanı bağlantı havuzu ortak altyapıdır.","stage":"Runtime bağlantısı"}
+,{"id":"K09-04","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Çalışma zamanı bağlantı havuzu ortak altyapıdır.","stage":"Runtime bağlantısı"}
+,{"id":"K09-05","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Development dönüşüm havuzu sipariş ve kanal raporlarıyla birlikte ele alınabilir.","stage":"Development dönüşüm bağlantısı"}
+,{"id":"K09-06","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Development dönüşüm havuzu sipariş ve kanal raporlarıyla birlikte ele alınabilir.","stage":"Development dönüşüm bağlantısı"}
+,{"id":"K09-07","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Development dönüşüm havuzu sipariş ve kanal raporlarıyla birlikte ele alınabilir.","stage":"Development dönüşüm bağlantısı"}
+,{"id":"K09-08","owner":"Google","applies":["Google"],"why":"Google akışında createGoogleServerRuntime için incelenen sınır “query_timeout”.","stage":"Google sunucu bağlantısı"}
+,{"id":"K11-01","owner":"Ortak","applies":[],"why":"Gözlemci test bağlantısı sağlayıcıdan bağımsızdır.","stage":"Gözlemci test DB bağlantısı"}
+,{"id":"K11-02","owner":"Ortak","applies":[],"why":"Gözlemci test bağlantısı sağlayıcıdan bağımsızdır.","stage":"Gözlemci test DB bağlantısı"}
+,{"id":"K11-03","owner":"Ortak","applies":[],"why":"Gözlemci test bağlantısı sağlayıcıdan bağımsızdır.","stage":"Gözlemci test DB bağlantısı"}
+,{"id":"K10-01","owner":"Ortak","applies":[],"why":"Depo yönetimi CI süresi sağlayıcıya bağlı değil.","stage":"repository-governance tarihsel süreleri"}
+,{"id":"K10-02","owner":"Ortak","applies":[],"why":"Veritabanı bütünlüğü CI süresi tüm şemayı ilgilendiriyor.","stage":"database-integrity tarihsel süreleri"}
+,{"id":"K10-03","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında jobs → timeout-minutes için incelenen sınır “shopify-app-deploy iş süresi”.","stage":"shopify-app-deploy tarihsel süreleri"}
+,{"id":"K11-04","owner":"Ortak","applies":[],"why":"Kuyruk gözlemci çevrimi bağımsız bir araçtır.","stage":"Gözlemci çevrimi"}
+,{"id":"K11-05","owner":"Ortak","applies":[],"why":"Gözlemci kayıt ömrü aracın genel ayarıdır.","stage":"Gözlemci kayıt ömrü"}
+,{"id":"K11-06","owner":"Ortak","applies":[],"why":"Kuyruk gözlemci çevrimi bağımsız bir araçtır.","stage":"Gözlemci çevrimi"}
+,{"id":"Q01-03","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"İç cron girişinde tek sunucu anahtarı denetlenir.","stage":"Cron giriş anahtarı"}
+,{"id":"Q02-01","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Planlanan uyanma ortak kuyruk içindir.","stage":"Cron sıklığı"}
+,{"id":"Q03-04","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Kuyruk veritabanı bağlantıları tek havuz düzeyinde değerlendirilir.","stage":"Kuyruk DB bağlantısı"}
+,{"id":"Q03-05","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Kuyruk veritabanı bağlantıları tek havuz düzeyinde değerlendirilir.","stage":"Kuyruk DB bağlantısı"}
+,{"id":"Q03-06","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Kuyruk veritabanı bağlantıları tek havuz düzeyinde değerlendirilir.","stage":"Kuyruk DB bağlantısı"}
+,{"id":"Q05-02","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Yazım sırası ve bekleme ortak Dataset kuyruğunu ilgilendirir.","stage":"Dataset yazma kuyruğu"}
+,{"id":"Q05-03","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Yazım sırası ve bekleme ortak Dataset kuyruğunu ilgilendirir.","stage":"Dataset yazma kuyruğu"}
+,{"id":"Q07-05","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Gizlilik giriş anahtarı tüm talep kapsamları için ortaktır.","stage":"Gizlilik giriş anahtarı"}
+,{"id":"Q07-13","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Müşteri kaynağı gizlilik işçisi ortak. Siparişle bağlı kaynaklar talep kapsamına göre incelenir.","stage":"Gizlilik işçisi"}
+,{"id":"Q07-21","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Müşteri kaynağı gizlilik işçisi ortak. Siparişle bağlı kaynaklar talep kapsamına göre incelenir.","stage":"Gizlilik işçisi"}
+,{"id":"Q08-02","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sipariş dönüşümleri ile kanal verilerinin ortak SQL okuması. Klaviyo ek dizilerinden ayrı.","stage":"Dönüşüm SQL raporu"}
+,{"id":"Q08-04","owner":"Ortak","applies":["Google","Klaviyo","Meta","Shopify"],"why":"Sipariş dönüşümleri ile kanal verilerinin ortak SQL okuması. Klaviyo ek dizilerinden ayrı.","stage":"Dönüşüm SQL raporu"}
+,{"id":"Q09-02","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında analytics.read_conversions_facts için incelenen sınır “klaviyo_clicks dış dizi üstü”.","stage":"Klaviyo dönüşüm taşması"}
+,{"id":"Q09-03","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında analytics.read_conversions_facts için incelenen sınır “klaviyo_clicks iç dizi toplamı”.","stage":"Klaviyo dönüşüm taşması"}
+,{"id":"Q09-05","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında analytics.read_conversions_facts için incelenen sınır “klaviyo_product_intent dış dizi üstü”.","stage":"Klaviyo dönüşüm taşması"}
+
+,{"id":"Q09-06","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında analytics.read_conversions_facts için incelenen sınır “klaviyo_product_intent iç dizi toplamı”.","stage":"Klaviyo dönüşüm taşması"}
+,{"id":"Q09-08","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında analytics.read_conversions_facts için incelenen sınır “klaviyo_intent_clicks dış dizi üstü”.","stage":"Klaviyo dönüşüm taşması"}
+,{"id":"Q09-09","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında analytics.read_conversions_facts için incelenen sınır “klaviyo_intent_clicks iç dizi toplamı”.","stage":"Klaviyo dönüşüm taşması"}
+,{"id":"Q09-11","owner":"Klaviyo","applies":["Klaviyo"],"why":"Klaviyo akışında analytics.read_conversions_facts için incelenen sınır “klaviyo_open_purchases dış dizi üstü”.","stage":"Klaviyo dönüşüm taşması"}
+,{"id":"Q10-02","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında appEventsSubmit için incelenen sınır “İstek tavanı”.","stage":"Önceki teslim süreleri"}
+,{"id":"Q11-02","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında operations.shopify_order_queue_control için incelenen sınır “max_pending_total üstü”.","stage":"Sipariş bekleyen aralıklar"}
+,{"id":"Q11-05","owner":"Shopify","applies":["Shopify"],"why":"Shopify akışında operations.shopify_order_queue_control için incelenen sınır “max_pending_per_installation üstü”.","stage":"Sipariş bekleyen aralıklar"}
+,{"id":"Q12-03","owner":"Ortak","applies":["Google","Klaviyo","Meta"],"why":"Yeniden okuma süresi kaynak ve rapor bazında karşılaştırılır. Kural ortaktır.","stage":"Yeniden okuma zamanı"}
+]}

@@ -1,0 +1,3639 @@
+{
+  "D01-03": {
+    "line": 110,
+    "match": 1,
+    "excerpt": "queriedRootCount += 1;",
+    "hash": "a518be0effe6",
+    "date": "2026-10-11",
+    "title": "A6-EO-04-C: rebuild Google OAuth on canonical connection state (#67)",
+    "rangeCommits": [
+      "a518be0effe6",
+      "778589aa50d7",
+      "21b3ed9cd927",
+      "807408603484"
+    ]
+  },
+  "D01-04": {
+    "line": 7,
+    "match": 1,
+    "excerpt": "const MAX_DISCOVERED_ACCOUNTS = 1000;",
+    "hash": "a518be0effe6",
+    "date": "2026-10-11",
+    "title": "A6-EO-04-C: rebuild Google OAuth on canonical connection state (#67)",
+    "rangeCommits": [
+      "a518be0effe6"
+    ]
+  },
+  "O01-05": {
+    "line": 85,
+    "match": 1,
+    "excerpt": "stopOnFirstError = false,",
+    "hash": "807408603484",
+    "date": "2026-10-27",
+    "title": "EO-05 step 7: bind Google identity credential expiry and renewal (#192)",
+    "rangeCommits": [
+      "807408603484",
+      "a518be0effe6"
+    ]
+  },
+  "O02-01": {
+    "line": 10,
+    "match": 1,
+    "excerpt": "const MAX_ACCOUNT_PAGES = 20;",
+    "hash": "23911ffd565f",
+    "date": "2026-10-13",
+    "title": "A6-EO-04-B: add canonical Meta OAuth account selection (#68)",
+    "rangeCommits": [
+      "23911ffd565f"
+    ]
+  },
+  "O02-02": {
+    "line": 312,
+    "match": 1,
+    "excerpt": "url.searchParams.set(\"limit\", \"100\");",
+    "hash": "23911ffd565f",
+    "date": "2026-10-13",
+    "title": "A6-EO-04-B: add canonical Meta OAuth account selection (#68)",
+    "rangeCommits": [
+      "23911ffd565f"
+    ]
+  },
+  "O02-03": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "const MAX_ACCOUNTS = 1000;",
+    "hash": "23911ffd565f",
+    "date": "2026-10-13",
+    "title": "A6-EO-04-B: add canonical Meta OAuth account selection (#68)",
+    "rangeCommits": [
+      "23911ffd565f"
+    ]
+  },
+  "O02-05": {
+    "line": 344,
+    "match": 1,
+    "excerpt": "if (typeof cursor !== \"string\" || cursor.length < 1 || cursor.length > 4096 || seenCursors.has(cursor)) {",
+    "hash": "23911ffd565f",
+    "date": "2026-10-13",
+    "title": "A6-EO-04-B: add canonical Meta OAuth account selection (#68)",
+    "rangeCommits": [
+      "23911ffd565f"
+    ]
+  },
+  "O03-02": {
+    "line": 33,
+    "match": 1,
+    "excerpt": "const MAX_SELECTION = 3;",
+    "hash": "a518be0effe6",
+    "date": "2026-10-11",
+    "title": "A6-EO-04-C: rebuild Google OAuth on canonical connection state (#67)",
+    "rangeCommits": [
+      "a518be0effe6"
+    ]
+  },
+  "O06-01": {
+    "line": 516,
+    "match": 0,
+    "excerpt": "expiresAt: new Date(now().valueOf() + 60_000).toISOString(),",
+    "hash": "a518be0effe6",
+    "date": "2026-10-11",
+    "title": "A6-EO-04-C: rebuild Google OAuth on canonical connection state (#67)",
+    "rangeCommits": [
+      "a518be0effe6"
+    ]
+  },
+  "O03-04": {
+    "line": 33,
+    "match": 1,
+    "excerpt": "const MAX_SELECTION = 3;",
+    "hash": "23911ffd565f",
+    "date": "2026-10-13",
+    "title": "A6-EO-04-B: add canonical Meta OAuth account selection (#68)",
+    "rangeCommits": [
+      "23911ffd565f"
+    ]
+  },
+  "O06-02": {
+    "line": 441,
+    "match": 0,
+    "excerpt": "expiresAt: new Date(now().valueOf() + 60_000).toISOString(),",
+    "hash": "23911ffd565f",
+    "date": "2026-10-13",
+    "title": "A6-EO-04-B: add canonical Meta OAuth account selection (#68)",
+    "rangeCommits": [
+      "23911ffd565f"
+    ]
+  },
+  "O04-02": {
+    "line": 1335,
+    "match": 1,
+    "excerpt": "max={99999999.99}",
+    "hash": "24f878d4bc6b",
+    "date": "2026-12-12",
+    "title": "Move AdsTable navigation to Shopify title bar and lay out cards (#487)",
+    "rangeCommits": [
+      "24f878d4bc6b"
+    ]
+  },
+  "O04-03": {
+    "line": 1464,
+    "match": 1,
+    "excerpt": "max={99999999.99}",
+    "hash": "24f878d4bc6b",
+    "date": "2026-12-12",
+    "title": "Move AdsTable navigation to Shopify title bar and lay out cards (#487)",
+    "rangeCommits": [
+      "24f878d4bc6b"
+    ]
+  },
+  "O04-04": {
+    "line": 1527,
+    "match": 1,
+    "excerpt": "max={99999999.99}",
+    "hash": "1ac9c8d9a1c2",
+    "date": "2026-10-13",
+    "title": "EO-04-D: build Klaviyo OAuth and estimated-spend flow (#70)",
+    "rangeCommits": [
+      "1ac9c8d9a1c2"
+    ]
+  },
+  "O07-01": {
+    "line": 480,
+    "match": 1,
+    "excerpt": "if (encoded !== null && (typeof encoded !== \"string\" || encoded.length > 512)) throw new Error(\"PERMISSION_SETTINGS_SCOPE_BINDING_INVALID\");",
+    "hash": "94442309f907",
+    "date": "2026-10-31",
+    "title": "fix(shopify): request optional scopes in Settings through App Bridge",
+    "rangeCommits": [
+      "94442309f907"
+    ]
+  },
+  "O07-02": {
+    "line": 494,
+    "match": 1,
+    "excerpt": "if (encoded.length > 1024) throw new Error(\"PERMISSION_SETTINGS_ACCOUNTS_INVALID\");",
+    "hash": "1e84b0001184",
+    "date": "2026-10-31",
+    "title": "fix(eo05): align approved Settings UI and correct Klaviyo setup feedback",
+    "rangeCommits": [
+      "1e84b0001184"
+    ]
+  },
+  "O07-04": {
+    "line": 925,
+    "match": 1,
+    "excerpt": "typeof result?.code === \"string\" && /^[A-Z0-9_]{1,100}$/.test(result.code)",
+    "hash": "f01cc4d5bab6",
+    "date": "2026-10-16",
+    "title": "Add bounded Google live evidence trigger",
+    "rangeCommits": [
+      "f01cc4d5bab6"
+    ]
+  },
+  "O07-06": {
+    "line": 953,
+    "match": 1,
+    "excerpt": "typeof result?.code === \"string\" && /^KLAVIYO_[A-Z0-9_]{1,100}$/.test(result.code)",
+    "hash": "c3faddff9762",
+    "date": "2026-10-18",
+    "title": "EO-04: close provider adapters with truthful deferred evidence (#97)",
+    "rangeCommits": [
+      "c3faddff9762"
+    ]
+  },
+  "O07-07": {
+    "line": 1048,
+    "match": 0,
+    "excerpt": "<s-grid gap=\"base\" alignItems=\"start\" gridTemplateColumns=\"@container (inline-size > 720px) 1fr 1fr, 1fr\">",
+    "hash": "27ad45607e22",
+    "date": "2026-12-12",
+    "title": "Fix responsive columns for Reports and Settings cards (#488)",
+    "rangeCommits": [
+      "27ad45607e22"
+    ]
+  },
+  "O07-08": {
+    "line": 1106,
+    "match": 0,
+    "excerpt": ": \"Run Meta product test (2026-10-01)\"}",
+    "hash": "24f878d4bc6b",
+    "date": "2026-12-12",
+    "title": "Move AdsTable navigation to Shopify title bar and lay out cards (#487)",
+    "rangeCommits": [
+      "24f878d4bc6b"
+    ]
+  },
+  "O05-01": {
+    "line": 9,
+    "match": 0,
+    "excerpt": "const MAX_EVIDENCE_AGE_MS = 10 * 60 * 1000;",
+    "hash": "c341669d964d",
+    "date": "2026-10-09",
+    "title": "feat: validate EO-03-C provider account authority",
+    "rangeCommits": [
+      "c341669d964d"
+    ]
+  },
+  "O05-02": {
+    "line": 9,
+    "match": 0,
+    "excerpt": "const MAX_EVIDENCE_AGE_MS = 10 * 60 * 1000;",
+    "hash": "c341669d964d",
+    "date": "2026-10-09",
+    "title": "feat: validate EO-03-C provider account authority",
+    "rangeCommits": [
+      "c341669d964d"
+    ]
+  },
+  "O05-03": {
+    "line": 12,
+    "match": 0,
+    "excerpt": "const MAX_EVIDENCE_AGE_MS = 10 * 60 * 1000;",
+    "hash": "3abcac35c31d",
+    "date": "2026-10-09",
+    "title": "feat: implement EO-03-D provider connection lifecycle (#55)",
+    "rangeCommits": [
+      "3abcac35c31d"
+    ]
+  },
+  "O05-04": {
+    "line": 12,
+    "match": 0,
+    "excerpt": "const MAX_EVIDENCE_AGE_MS = 10 * 60 * 1000;",
+    "hash": "3abcac35c31d",
+    "date": "2026-10-09",
+    "title": "feat: implement EO-03-D provider connection lifecycle (#55)",
+    "rangeCommits": [
+      "3abcac35c31d"
+    ]
+  },
+  "O05-06": {
+    "line": 16,
+    "match": 0,
+    "excerpt": "const MAX_AGE_MS = 10 * 60 * 1000;",
+    "hash": "ee28856c1260",
+    "date": "2026-10-27",
+    "title": "EO-05 adım 7 izin kapsamı ön kontrolü (#190)",
+    "rangeCommits": [
+      "ee28856c1260"
+    ]
+  },
+  "O05-08": {
+    "line": 34,
+    "match": 1,
+    "excerpt": "check (expires_at = created_at + interval '10 minutes'),",
+    "hash": "7a376b1db384",
+    "date": "2026-10-09",
+    "title": "EO-03-A: implement generation-bound OAuth transaction boundary (#40)",
+    "rangeCommits": [
+      "7a376b1db384"
+    ]
+  },
+  "O05-09": {
+    "line": 111,
+    "match": 1,
+    "excerpt": "or p_created_at > statement_timestamp() + interval '1 minute' then",
+    "hash": "7a376b1db384",
+    "date": "2026-10-09",
+    "title": "EO-03-A: implement generation-bound OAuth transaction boundary (#40)",
+    "rangeCommits": [
+      "7a376b1db384"
+    ]
+  },
+  "O06-03": {
+    "line": 546,
+    "match": 0,
+    "excerpt": "expiresAt: new Date(new Date(verifiedAt).valueOf() + 60_000).toISOString(),",
+    "hash": "1ac9c8d9a1c2",
+    "date": "2026-10-13",
+    "title": "EO-04-D: build Klaviyo OAuth and estimated-spend flow (#70)",
+    "rangeCommits": [
+      "1ac9c8d9a1c2"
+    ]
+  },
+  "O06-04": {
+    "line": 155,
+    "match": 2,
+    "excerpt": "try { sessionStorage.setItem(\"adstable-permission-return\", JSON.stringify({feature, owner: requestOwner, until: Date.now() + 600000})); } catch { /* Resume remains available if storage is disabled. */ }",
+    "hash": "329f78955af1",
+    "date": "2026-11-01",
+    "title": "Unify Google and Meta Settings setup transitions",
+    "rangeCommits": [
+      "329f78955af1"
+    ]
+  },
+  "R01-04": {
+    "line": 10,
+    "match": 1,
+    "excerpt": "if(typeof secret!==\"string\"||!/^[A-Za-z0-9_-]{32,256}$/.test(secret)||typeof auth!==\"string\"||!/^Bearer [A-Za-z0-9_-]{32,256}$/.test(auth)||auth.length!==secret.length+7",
+    "hash": "5f3232cf1dac",
+    "date": "2026-11-04",
+    "title": "feat(step15): bind Merchant discovery to private browser-free server entry (#323)",
+    "rangeCommits": [
+      "5f3232cf1dac"
+    ]
+  },
+  "R01-05": {
+    "line": 10,
+    "match": 1,
+    "excerpt": "if(typeof secret!==\"string\"||!/^[A-Za-z0-9_-]{32,256}$/.test(secret)||typeof auth!==\"string\"||!/^Bearer [A-Za-z0-9_-]{32,256}$/.test(auth)||auth.length!==secret.length+7",
+    "hash": "5f3232cf1dac",
+    "date": "2026-11-04",
+    "title": "feat(step15): bind Merchant discovery to private browser-free server entry (#323)",
+    "rangeCommits": [
+      "5f3232cf1dac"
+    ]
+  },
+  "R01-13": {
+    "line": 20,
+    "match": 1,
+    "excerpt": "const cancel=()=>{void reader.cancel().catch(()=>{});},timer=setTimeout(()=>{expired=true;cancel();},5000);",
+    "hash": "5f3232cf1dac",
+    "date": "2026-11-04",
+    "title": "feat(step15): bind Merchant discovery to private browser-free server entry (#323)",
+    "rangeCommits": [
+      "5f3232cf1dac"
+    ]
+  },
+  "R01-14": {
+    "line": 22,
+    "match": 1,
+    "excerpt": "try{for(;;){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>1024){cancel();throw Error();}chunks.push(part.value);}",
+    "hash": "5f3232cf1dac",
+    "date": "2026-11-04",
+    "title": "feat(step15): bind Merchant discovery to private browser-free server entry (#323)",
+    "rangeCommits": [
+      "5f3232cf1dac"
+    ]
+  },
+  "R02-01": {
+    "line": 6,
+    "match": 1,
+    "excerpt": "export const config={maxDuration:120,regions:[\"fra1\"]};",
+    "hash": "4066af9aab36",
+    "date": "2026-11-04",
+    "title": "fix(step15): colocate private Google raw reader and expose deadlines (#325)",
+    "rangeCommits": [
+      "4066af9aab36"
+    ]
+  },
+  "R02-02": {
+    "line": 6,
+    "match": 1,
+    "excerpt": "export const config={maxDuration:120,regions:[\"fra1\"]};",
+    "hash": "4066af9aab36",
+    "date": "2026-11-04",
+    "title": "fix(step15): colocate private Google raw reader and expose deadlines (#325)",
+    "rangeCommits": [
+      "4066af9aab36"
+    ]
+  },
+  "R03-01": {
+    "line": 55,
+    "match": 1,
+    "excerpt": "if(Number(env.ADSTABLE_GOOGLE_SOURCE_DB_TIMEOUT_MS)>5000||Number(env.ADSTABLE_GOOGLE_ACCEPTANCE_COORDINATOR_DB_TIMEOUT_MS)>5000)fail();",
+    "hash": "837aa90abc2c",
+    "date": "2026-11-04",
+    "title": "feat(step15): capture Google raw source in one headless server job",
+    "rangeCommits": [
+      "837aa90abc2c"
+    ]
+  },
+  "R03-02": {
+    "line": 55,
+    "match": 1,
+    "excerpt": "if(Number(env.ADSTABLE_GOOGLE_SOURCE_DB_TIMEOUT_MS)>5000||Number(env.ADSTABLE_GOOGLE_ACCEPTANCE_COORDINATOR_DB_TIMEOUT_MS)>5000)fail();",
+    "hash": "837aa90abc2c",
+    "date": "2026-11-04",
+    "title": "feat(step15): capture Google raw source in one headless server job",
+    "rangeCommits": [
+      "837aa90abc2c"
+    ]
+  },
+  "R03-03": {
+    "line": 70,
+    "match": 0,
+    "excerpt": "const start=now(),deadline=Math.min(start+90000,Date.parse(p.expiresAt)),timer=setTimeout(forward,Math.max(1,deadline-start));",
+    "hash": "837aa90abc2c",
+    "date": "2026-11-04",
+    "title": "feat(step15): capture Google raw source in one headless server job",
+    "rangeCommits": [
+      "837aa90abc2c"
+    ]
+  },
+  "R03-06": {
+    "line": 108,
+    "match": 0,
+    "excerpt": "if(!current()||deadline-now()<80000)return stopped(\"stopped_before_call\");",
+    "hash": "837aa90abc2c",
+    "date": "2026-11-04",
+    "title": "feat(step15): capture Google raw source in one headless server job",
+    "rangeCommits": [
+      "837aa90abc2c"
+    ]
+  },
+  "R03-07": {
+    "line": 116,
+    "match": 0,
+    "excerpt": "limits:{requestTimeoutMs:10000,finishReserveMs:10000,deadlineAt:deadline}});",
+    "hash": "837aa90abc2c",
+    "date": "2026-11-04",
+    "title": "feat(step15): capture Google raw source in one headless server job",
+    "rangeCommits": [
+      "837aa90abc2c"
+    ]
+  },
+  "R03-08": {
+    "line": 116,
+    "match": 0,
+    "excerpt": "limits:{requestTimeoutMs:10000,finishReserveMs:10000,deadlineAt:deadline}});",
+    "hash": "837aa90abc2c",
+    "date": "2026-11-04",
+    "title": "feat(step15): capture Google raw source in one headless server job",
+    "rangeCommits": [
+      "837aa90abc2c"
+    ]
+  },
+  "R03-09": {
+    "line": 123,
+    "match": 0,
+    "excerpt": "if(!current()||deadline-now()<70000||!bound(await readIdentity())||!current())return stop(\"authority_required\");",
+    "hash": "837aa90abc2c",
+    "date": "2026-11-04",
+    "title": "feat(step15): capture Google raw source in one headless server job",
+    "rangeCommits": [
+      "837aa90abc2c"
+    ]
+  },
+  "R03-10": {
+    "line": 135,
+    "match": 0,
+    "excerpt": "if(!current()||deadline-now()<10000)return stop(\"authority_check_failed_after_request\");",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "R03-11": {
+    "line": 137,
+    "match": 0,
+    "excerpt": "if(!current()||deadline-now()<10000||!bound(currentIdentity)||!await work.loadBoundAuthority(context())",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "G02-01": {
+    "line": 150,
+    "match": 1,
+    "excerpt": "limits:{maxPages:300,maxRows:20000,maxBytes:16777216,deadlineAt:deadline},",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "G02-02": {
+    "line": 150,
+    "match": 1,
+    "excerpt": "limits:{maxPages:300,maxRows:20000,maxBytes:16777216,deadlineAt:deadline},",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "G02-03": {
+    "line": 150,
+    "match": 1,
+    "excerpt": "limits:{maxPages:300,maxRows:20000,maxBytes:16777216,deadlineAt:deadline},",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "R01-21": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "if(typeof secret!==\"string\"||!/^[A-Za-z0-9_-]{32,256}$/.test(secret)||typeof auth!==\"string\"||!/^Bearer [A-Za-z0-9_-]{32,256}$/.test(auth)||auth.length!==secret.length+7",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R01-22": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "if(typeof secret!==\"string\"||!/^[A-Za-z0-9_-]{32,256}$/.test(secret)||typeof auth!==\"string\"||!/^Bearer [A-Za-z0-9_-]{32,256}$/.test(auth)||auth.length!==secret.length+7",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R01-30": {
+    "line": 21,
+    "match": 1,
+    "excerpt": "const cancel=()=>{void reader.cancel().catch(()=>{});},timer=setTimeout(()=>{expired=true;cancel();},5000);",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R01-31": {
+    "line": 23,
+    "match": 1,
+    "excerpt": "try{for(;;){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>1024){cancel();throw Error();}chunks.push(part.value);}",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R02-03": {
+    "line": 6,
+    "match": 1,
+    "excerpt": "export const config={maxDuration:120,regions:[\"fra1\"]};",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R02-04": {
+    "line": 6,
+    "match": 1,
+    "excerpt": "export const config={maxDuration:120,regions:[\"fra1\"]};",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R03-12": {
+    "line": 41,
+    "match": 1,
+    "excerpt": "if(Number(env.ADSTABLE_META_SOURCE_DB_TIMEOUT_MS)>5000||Number(env.ADSTABLE_GOOGLE_ACCEPTANCE_COORDINATOR_DB_TIMEOUT_MS)>5000)fail();",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R03-13": {
+    "line": 41,
+    "match": 1,
+    "excerpt": "if(Number(env.ADSTABLE_META_SOURCE_DB_TIMEOUT_MS)>5000||Number(env.ADSTABLE_GOOGLE_ACCEPTANCE_COORDINATOR_DB_TIMEOUT_MS)>5000)fail();",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R03-14": {
+    "line": 56,
+    "match": 0,
+    "excerpt": "const start=now(),deadline=Math.min(start+90000,Date.parse(p.expiresAt)),timer=setTimeout(forward,Math.max(1,deadline-start));",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R03-17": {
+    "line": 94,
+    "match": 0,
+    "excerpt": "if(!current()||deadline-now()<80000)return stopped(\"stopped_before_call\");",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R03-18": {
+    "line": 102,
+    "match": 0,
+    "excerpt": "limits:{requestTimeoutMs:10000,finishReserveMs:10000,deadlineAt:deadline}});",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R03-19": {
+    "line": 102,
+    "match": 0,
+    "excerpt": "limits:{requestTimeoutMs:10000,finishReserveMs:10000,deadlineAt:deadline}});",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R03-20": {
+    "line": 107,
+    "match": 0,
+    "excerpt": "if(!current()||deadline-now()<70000||!bound(await readIdentity())||!current())return stop(\"authority_required\");",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R03-21": {
+    "line": 114,
+    "match": 0,
+    "excerpt": "if(!current()||deadline-now()<10000||!bound(await readIdentity())||!await work.loadBoundAuthority(context())",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R01-38": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "if(typeof secret!==\"string\"||!/^[A-Za-z0-9_-]{32,256}$/.test(secret)||typeof auth!==\"string\"||!/^Bearer [A-Za-z0-9_-]{32,256}$/.test(auth)||auth.length!==secret.length+7",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R01-39": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "if(typeof secret!==\"string\"||!/^[A-Za-z0-9_-]{32,256}$/.test(secret)||typeof auth!==\"string\"||!/^Bearer [A-Za-z0-9_-]{32,256}$/.test(auth)||auth.length!==secret.length+7",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R01-47": {
+    "line": 21,
+    "match": 1,
+    "excerpt": "const cancel=()=>{void reader.cancel().catch(()=>{});},timer=setTimeout(()=>{expired=true;cancel();},5000);",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R01-48": {
+    "line": 23,
+    "match": 1,
+    "excerpt": "try{for(;;){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>1024){cancel();throw Error();}chunks.push(part.value);}",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R02-05": {
+    "line": 6,
+    "match": 1,
+    "excerpt": "export const config={maxDuration:180,regions:[\"fra1\"]};",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R02-06": {
+    "line": 6,
+    "match": 1,
+    "excerpt": "export const config={maxDuration:180,regions:[\"fra1\"]};",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R04-01": {
+    "line": 42,
+    "match": 1,
+    "excerpt": "if(Number(env.ADSTABLE_KLAVIYO_SOURCE_DB_TIMEOUT_MS)>5000||Number(env.ADSTABLE_GOOGLE_ACCEPTANCE_COORDINATOR_DB_TIMEOUT_MS)>5000)fail();",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R04-02": {
+    "line": 42,
+    "match": 1,
+    "excerpt": "if(Number(env.ADSTABLE_KLAVIYO_SOURCE_DB_TIMEOUT_MS)>5000||Number(env.ADSTABLE_GOOGLE_ACCEPTANCE_COORDINATOR_DB_TIMEOUT_MS)>5000)fail();",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R04-03": {
+    "line": 57,
+    "match": 0,
+    "excerpt": "const start=now(),deadline=Math.min(start+150000,Date.parse(p.expiresAt)),timer=setTimeout(forward,Math.max(1,deadline-start));",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R04-06": {
+    "line": 95,
+    "match": 0,
+    "excerpt": "if(!current()||deadline-now()<140000)return stopped(\"stopped_before_call\");",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R04-07": {
+    "line": 103,
+    "match": 0,
+    "excerpt": "limits:{requestTimeoutMs:10000,finishReserveMs:10000,deadlineAt:deadline}});",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R04-08": {
+    "line": 103,
+    "match": 0,
+    "excerpt": "limits:{requestTimeoutMs:10000,finishReserveMs:10000,deadlineAt:deadline}});",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R04-09": {
+    "line": 108,
+    "match": 0,
+    "excerpt": "if(!current()||deadline-now()<130000||!bound(await readIdentity())||!current())return stop(\"authority_required\");",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R04-10": {
+    "line": 115,
+    "match": 0,
+    "excerpt": "if(!current()||deadline-now()<10000)return stop(\"authority_check_failed_after_request\");",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "G02-04": {
+    "line": 135,
+    "match": 1,
+    "excerpt": "limits:{maxPages:300,maxRows:20000,maxBytes:16777216,deadlineAt:deadline},",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "G02-05": {
+    "line": 135,
+    "match": 1,
+    "excerpt": "limits:{maxPages:300,maxRows:20000,maxBytes:16777216,deadlineAt:deadline},",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "G02-06": {
+    "line": 135,
+    "match": 1,
+    "excerpt": "limits:{maxPages:300,maxRows:20000,maxBytes:16777216,deadlineAt:deadline},",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "R02-07": {
+    "line": 3,
+    "match": 1,
+    "excerpt": "export const config={maxDuration:60};",
+    "hash": "5f3232cf1dac",
+    "date": "2026-11-04",
+    "title": "feat(step15): bind Merchant discovery to private browser-free server entry (#323)",
+    "rangeCommits": [
+      "5f3232cf1dac"
+    ]
+  },
+  "R02-08": {
+    "line": 3,
+    "match": 1,
+    "excerpt": "export const config={maxDuration:60,regions:[\"fra1\"]};",
+    "hash": "1ad741115763",
+    "date": "2026-11-05",
+    "title": "feat: private customer privacy queue entry and prepared least-privilege role (#333)",
+    "rangeCommits": [
+      "1ad741115763"
+    ]
+  },
+  "R05-03": {
+    "line": 15,
+    "match": 1,
+    "excerpt": "||typeof t.expiresAt!==\"string\"||!Number.isFinite(Date.parse(t.expiresAt))||Date.parse(t.expiresAt)<=now||Date.parse(t.expiresAt)>now+900000)fail();",
+    "hash": "b97360dd48d5",
+    "date": "2026-11-04",
+    "title": "feat(step15): Google üç ham veri setini doğrulanmış zarflarda sakla (#324)",
+    "rangeCommits": [
+      "b97360dd48d5"
+    ]
+  },
+  "R05-04": {
+    "line": 17,
+    "match": 0,
+    "excerpt": "||Object.values(l).some(v=>!Number.isSafeInteger(v)||v<1)||l.maxBytes>1048576||l.maxElapsedMs<40000||l.maxElapsedMs>60000",
+    "hash": "b97360dd48d5",
+    "date": "2026-11-04",
+    "title": "feat(step15): Google üç ham veri setini doğrulanmış zarflarda sakla (#324)",
+    "rangeCommits": [
+      "b97360dd48d5"
+    ]
+  },
+  "R05-05": {
+    "line": 17,
+    "match": 0,
+    "excerpt": "||Object.values(l).some(v=>!Number.isSafeInteger(v)||v<1)||l.maxBytes>1048576||l.maxElapsedMs<40000||l.maxElapsedMs>60000",
+    "hash": "b97360dd48d5",
+    "date": "2026-11-04",
+    "title": "feat(step15): Google üç ham veri setini doğrulanmış zarflarda sakla (#324)",
+    "rangeCommits": [
+      "b97360dd48d5"
+    ]
+  },
+  "R05-06": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<18||l.maxRequests>80||l.maxPages>10||l.maxLinkPages!==1||l.maxLinks>1000||l.maxRows>2000",
+    "hash": "4056421c325c",
+    "date": "2026-11-21",
+    "title": "Add bounded Google daily publication and exact 1,000-row validation (#379)",
+    "rangeCommits": [
+      "4056421c325c"
+    ]
+  },
+  "R05-07": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<18||l.maxRequests>80||l.maxPages>10||l.maxLinkPages!==1||l.maxLinks>1000||l.maxRows>2000",
+    "hash": "4056421c325c",
+    "date": "2026-11-21",
+    "title": "Add bounded Google daily publication and exact 1,000-row validation (#379)",
+    "rangeCommits": [
+      "4056421c325c"
+    ]
+  },
+  "R05-08": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<18||l.maxRequests>80||l.maxPages>10||l.maxLinkPages!==1||l.maxLinks>1000||l.maxRows>2000",
+    "hash": "4056421c325c",
+    "date": "2026-11-21",
+    "title": "Add bounded Google daily publication and exact 1,000-row validation (#379)",
+    "rangeCommits": [
+      "4056421c325c"
+    ]
+  },
+  "R05-09": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<18||l.maxRequests>80||l.maxPages>10||l.maxLinkPages!==1||l.maxLinks>1000||l.maxRows>2000",
+    "hash": "4056421c325c",
+    "date": "2026-11-21",
+    "title": "Add bounded Google daily publication and exact 1,000-row validation (#379)",
+    "rangeCommits": [
+      "4056421c325c"
+    ]
+  },
+  "R05-10": {
+    "line": 17,
+    "match": 1,
+    "excerpt": "||Object.values(l).some(v=>!Number.isSafeInteger(v)||v<1)||l.maxBytes>1048576||l.maxElapsedMs<40000||l.maxElapsedMs>60000",
+    "hash": "b97360dd48d5",
+    "date": "2026-11-04",
+    "title": "feat(step15): Google üç ham veri setini doğrulanmış zarflarda sakla (#324)",
+    "rangeCommits": [
+      "b97360dd48d5"
+    ]
+  },
+  "R05-15": {
+    "line": 20,
+    "match": 1,
+    "excerpt": "||!Number.isSafeInteger(s.maxRows)||s.maxRows<1||s.maxRows>1000)fail();",
+    "hash": "b97360dd48d5",
+    "date": "2026-11-04",
+    "title": "feat(step15): Google üç ham veri setini doğrulanmış zarflarda sakla (#324)",
+    "rangeCommits": [
+      "b97360dd48d5"
+    ]
+  },
+  "R05-17": {
+    "line": 19,
+    "match": 1,
+    "excerpt": "||!exact(s,[\"maxBytes\",\"maxRows\"])||!Number.isSafeInteger(s.maxBytes)||s.maxBytes<1||s.maxBytes>2097152",
+    "hash": "4056421c325c",
+    "date": "2026-11-21",
+    "title": "Add bounded Google daily publication and exact 1,000-row validation (#379)",
+    "rangeCommits": [
+      "4056421c325c"
+    ]
+  },
+  "R05-27": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<18||l.maxRequests>80||l.maxPages>10||l.maxLinkPages!==1||l.maxLinks>1000||l.maxRows>2000",
+    "hash": "4056421c325c",
+    "date": "2026-11-21",
+    "title": "Add bounded Google daily publication and exact 1,000-row validation (#379)",
+    "rangeCommits": [
+      "b97360dd48d5",
+      "4056421c325c"
+    ]
+  },
+  "R06-03": {
+    "line": 15,
+    "match": 1,
+    "excerpt": "||typeof t.expiresAt!==\"string\"||!Number.isFinite(Date.parse(t.expiresAt))||Date.parse(t.expiresAt)<=now||Date.parse(t.expiresAt)>now+900000)fail();",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R06-04": {
+    "line": 17,
+    "match": 0,
+    "excerpt": "||Object.values(l).some(v=>!Number.isSafeInteger(v)||v<1)||l.maxBytes>1048576||l.maxElapsedMs<40000||l.maxElapsedMs>60000",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R06-05": {
+    "line": 17,
+    "match": 0,
+    "excerpt": "||Object.values(l).some(v=>!Number.isSafeInteger(v)||v<1)||l.maxBytes>1048576||l.maxElapsedMs<40000||l.maxElapsedMs>60000",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R06-07": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<3||l.maxRequests>21||l.maxPages>10||l.maxRows>1000",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R06-08": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<3||l.maxRequests>21||l.maxPages>10||l.maxRows>1000",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R06-09": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<3||l.maxRequests>21||l.maxPages>10||l.maxRows>1000",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R06-10": {
+    "line": 17,
+    "match": 1,
+    "excerpt": "||Object.values(l).some(v=>!Number.isSafeInteger(v)||v<1)||l.maxBytes>1048576||l.maxElapsedMs<40000||l.maxElapsedMs>60000",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R06-15": {
+    "line": 20,
+    "match": 1,
+    "excerpt": "||!Number.isSafeInteger(s.maxRows)||s.maxRows<1||s.maxRows>1000)fail();",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R06-17": {
+    "line": 19,
+    "match": 1,
+    "excerpt": "||!exact(s,[\"maxBytes\",\"maxRows\"])||!Number.isSafeInteger(s.maxBytes)||s.maxBytes<1||s.maxBytes>1048576",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "3e860b3edec6"
+    ]
+  },
+  "R07-03": {
+    "line": 15,
+    "match": 1,
+    "excerpt": "||typeof t.expiresAt!==\"string\"||!Number.isFinite(Date.parse(t.expiresAt))||Date.parse(t.expiresAt)<=now||Date.parse(t.expiresAt)>now+900000)fail();",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R07-04": {
+    "line": 17,
+    "match": 0,
+    "excerpt": "||Object.values(l).some(v=>!Number.isSafeInteger(v)||v<1)||l.maxBytes>1048576||l.maxElapsedMs<90000||l.maxElapsedMs>120000",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R07-05": {
+    "line": 17,
+    "match": 0,
+    "excerpt": "||Object.values(l).some(v=>!Number.isSafeInteger(v)||v<1)||l.maxBytes>1048576||l.maxElapsedMs<90000||l.maxElapsedMs>120000",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R07-06": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<11||l.maxRequests>21||l.maxPages>10||l.maxRows>2000",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735"
+    ]
+  },
+  "R07-07": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<11||l.maxRequests>21||l.maxPages>10||l.maxRows>2000",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735"
+    ]
+  },
+  "R07-08": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<11||l.maxRequests>21||l.maxPages>10||l.maxRows>2000",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735"
+    ]
+  },
+  "R07-09": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "||l.maxRequests<11||l.maxRequests>21||l.maxPages>10||l.maxRows>2000",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735"
+    ]
+  },
+  "R07-10": {
+    "line": 17,
+    "match": 1,
+    "excerpt": "||Object.values(l).some(v=>!Number.isSafeInteger(v)||v<1)||l.maxBytes>1048576||l.maxElapsedMs<90000||l.maxElapsedMs>120000",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R07-15": {
+    "line": 20,
+    "match": 1,
+    "excerpt": "||!Number.isSafeInteger(s.maxRows)||s.maxRows<1||s.maxRows>1000)fail();",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R07-17": {
+    "line": 19,
+    "match": 1,
+    "excerpt": "||!exact(s,[\"maxBytes\",\"maxRows\"])||!Number.isSafeInteger(s.maxBytes)||s.maxBytes<1||s.maxBytes>1048576",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "585c9b020864"
+    ]
+  },
+  "R05-28": {
+    "line": 60,
+    "match": 1,
+    "excerpt": "minimumValidityMs:l.maxElapsedMs+20000});check();",
+    "hash": "b97360dd48d5",
+    "date": "2026-11-04",
+    "title": "feat(step15): Google üç ham veri setini doğrulanmış zarflarda sakla (#324)",
+    "rangeCommits": [
+      "b97360dd48d5"
+    ]
+  },
+  "D03-04": {
+    "line": 92,
+    "match": 4,
+    "excerpt": "const receipt=await storeMetaRawDataset({database,owner,attemptId:randomUUID(),dataset,pages,complete:true,cipher,policy:c.sourcePolicy,limits:c.storageLimits,now:new Date(now()).toISOString(),onCommitted:()=>{writeKnown=true;},",
+    "hash": "3e860b3edec6",
+    "date": "2026-11-04",
+    "title": "feat: persist Meta raw reports in verified encrypted envelopes (#327)",
+    "rangeCommits": [
+      "775c3394f663",
+      "3e860b3edec6"
+    ]
+  },
+  "R07-25": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "export const KLAVIYO_DAILY_INTENT_MAX_MS = 90_000;",
+    "hash": "f2937f7f8ac3",
+    "date": "2026-12-11",
+    "title": "EO-07-A: Integrate Product and Channel Intent (#477)",
+    "rangeCommits": [
+      "f2937f7f8ac3"
+    ]
+  },
+  "R07-27": {
+    "line": 91,
+    "match": 1,
+    "excerpt": "if(Date.parse(current.tokenSet.expires_at)<=now()+maxElapsedMs+60000)fail(\"credential_refresh_required\");",
+    "hash": "f2937f7f8ac3",
+    "date": "2026-12-11",
+    "title": "EO-07-A: Integrate Product and Channel Intent (#477)",
+    "rangeCommits": [
+      "f2937f7f8ac3"
+    ]
+  },
+  "R08-11": {
+    "line": 108,
+    "match": 1,
+    "excerpt": "canReadIntentOpen:openReadsEnabled?reserved=>requests+reserved<Math.min(20,l.maxRequests):undefined,canVerifyIntentCampaign,",
+    "hash": "57d9d1404090",
+    "date": "2026-12-17",
+    "title": "EO-07-A · Google ve Klaviyo Product ve Channel Intent taslaklarını bağla (#521)",
+    "rangeCommits": [
+      "57d9d1404090"
+    ]
+  },
+  "R08-01": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "const last=new Map();return async kind=>{const spacing={campaign:31000,flow:31000,accounts:4100,metrics:410,events:20}[kind];if(!spacing)return;",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "f2937f7f8ac3",
+      "585c9b020864"
+    ]
+  },
+  "R08-02": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "const last=new Map();return async kind=>{const spacing={campaign:31000,flow:31000,accounts:4100,metrics:410,events:20}[kind];if(!spacing)return;",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "f2937f7f8ac3",
+      "585c9b020864"
+    ]
+  },
+  "R08-03": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "const last=new Map();return async kind=>{const spacing={campaign:31000,flow:31000,accounts:4100,metrics:410,events:20}[kind];if(!spacing)return;",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "f2937f7f8ac3",
+      "585c9b020864"
+    ]
+  },
+  "R08-04": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "const last=new Map();return async kind=>{const spacing={campaign:31000,flow:31000,accounts:4100,metrics:410,events:20}[kind];if(!spacing)return;",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "f2937f7f8ac3",
+      "585c9b020864"
+    ]
+  },
+  "R08-05": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "const last=new Map();return async kind=>{const spacing={campaign:31000,flow:31000,accounts:4100,metrics:410,events:20}[kind];if(!spacing)return;",
+    "hash": "585c9b020864",
+    "date": "2026-11-04",
+    "title": "feat: prepare Klaviyo encrypted raw dataset capture (#329)",
+    "rangeCommits": [
+      "f2937f7f8ac3",
+      "585c9b020864"
+    ]
+  },
+  "R09-01": {
+    "line": 80,
+    "match": 1,
+    "excerpt": "url.searchParams.set(\"page[size]\", \"200\");",
+    "hash": "7f7735d685b7",
+    "date": "2026-12-14",
+    "title": "EO-07-A · Separate Klaviyo click day and message send day (#503)",
+    "rangeCommits": [
+      "7f7735d685b7",
+      "3d6372162a87",
+      "57d9d1404090"
+    ]
+  },
+  "R09-04": {
+    "line": 50,
+    "match": 1,
+    "excerpt": "|| url.username || url.password || url.hash || values.length !== 1 || !cursor || cursor.length > 4096",
+    "hash": "7f7735d685b7",
+    "date": "2026-12-14",
+    "title": "EO-07-A · Separate Klaviyo click day and message send day (#503)",
+    "rangeCommits": [
+      "7f7735d685b7",
+      "3d6372162a87",
+      "57d9d1404090"
+    ]
+  },
+  "R09-06": {
+    "line": 60,
+    "match": 1,
+    "excerpt": "|| typeof accessToken !== \"string\" || !accessToken || accessToken.length > 16384 || /\\s/.test(accessToken)) fail(\"AUTHORITY_REQUIRED\");",
+    "hash": "7f7735d685b7",
+    "date": "2026-12-14",
+    "title": "EO-07-A · Separate Klaviyo click day and message send day (#503)",
+    "rangeCommits": [
+      "7f7735d685b7",
+      "3d6372162a87",
+      "57d9d1404090"
+    ]
+  },
+  "D04-01": {
+    "line": 5,
+    "match": 1,
+    "excerpt": "const pageSize = 500;",
+    "hash": "963520622cfe",
+    "date": "2026-12-14",
+    "title": "Read Klaviyo email click continuation pages (#501)",
+    "rangeCommits": [
+      "963520622cfe"
+    ]
+  },
+  "D04-04": {
+    "line": 106,
+    "match": 1,
+    "excerpt": "&& Boolean(cursor) && cursor.length <= 4096 && cursor === cursor.trim();",
+    "hash": "963520622cfe",
+    "date": "2026-12-14",
+    "title": "Read Klaviyo email click continuation pages (#501)",
+    "rangeCommits": [
+      "963520622cfe"
+    ]
+  },
+  "D04-06": {
+    "line": 117,
+    "match": 1,
+    "excerpt": "|| typeof accessToken !== \"string\" || !accessToken || accessToken.length > 16384 || /\\s/.test(accessToken)) {",
+    "hash": "963520622cfe",
+    "date": "2026-12-14",
+    "title": "Read Klaviyo email click continuation pages (#501)",
+    "rangeCommits": [
+      "963520622cfe"
+    ]
+  },
+  "D04-09": {
+    "line": 157,
+    "match": 1,
+    "excerpt": "signal: AbortSignal.timeout(10_000),",
+    "hash": "963520622cfe",
+    "date": "2026-12-14",
+    "title": "Read Klaviyo email click continuation pages (#501)",
+    "rangeCommits": [
+      "963520622cfe"
+    ]
+  },
+  "D04-10": {
+    "line": 7,
+    "match": 1,
+    "excerpt": "const maxBytes = 2_000_000;",
+    "hash": "963520622cfe",
+    "date": "2026-12-14",
+    "title": "Read Klaviyo email click continuation pages (#501)",
+    "rangeCommits": [
+      "963520622cfe"
+    ]
+  },
+  "D05-05": {
+    "line": 49,
+    "match": 1,
+    "excerpt": "if(targets.size>200)fail(\"TARGET_LIMIT\");",
+    "hash": "b4640300def6",
+    "date": "2026-12-20",
+    "title": "EO-07-A: reconcile Google and Klaviyo Conversions and verify 32 F01 scenarios",
+    "rangeCommits": [
+      "b4640300def6"
+    ]
+  },
+  "D05-09": {
+    "line": 31,
+    "match": 0,
+    "excerpt": "const matches=projectStoredGoogleDataset(source,{googleDailyPackages:refreshClaim}).rows.filter(item=>item.table===table",
+    "hash": "b4640300def6",
+    "date": "2026-12-20",
+    "title": "EO-07-A: reconcile Google and Klaviyo Conversions and verify 32 F01 scenarios",
+    "rangeCommits": [
+      "1a20e0fcff13",
+      "b4640300def6"
+    ]
+  },
+  "G01-02": {
+    "line": 21,
+    "match": 1,
+    "excerpt": "if(!Array.isArray(additionalPlans)||additionalPlans.length>199)fail(\"PLAN_INVALID\");",
+    "hash": "b4640300def6",
+    "date": "2026-12-20",
+    "title": "EO-07-A: reconcile Google and Klaviyo Conversions and verify 32 F01 scenarios",
+    "rangeCommits": [
+      "b4640300def6",
+      "0cb359e420cd"
+    ]
+  },
+  "G01-05": {
+    "line": 30,
+    "match": 1,
+    "excerpt": "||plan.identity.accountId!==readerOptions.claim?.accountId||typeof plan.identity.nativeId!==\"string\"||!plan.identity.nativeId.length||plan.identity.nativeId.length>1024",
+    "hash": "0cb359e420cd",
+    "date": "2026-11-03",
+    "title": "Compose controlled Google source rule and verified mapping flow (#307)",
+    "rangeCommits": [
+      "b4640300def6",
+      "0cb359e420cd"
+    ]
+  },
+  "G01-06": {
+    "line": 32,
+    "match": 1,
+    "excerpt": "||Buffer.byteLength(canonicalSourceJson(plan.identity))>8192||!plan.ruleProposal",
+    "hash": "0cb359e420cd",
+    "date": "2026-11-03",
+    "title": "Compose controlled Google source rule and verified mapping flow (#307)",
+    "rangeCommits": [
+      "b4640300def6",
+      "0cb359e420cd"
+    ]
+  },
+  "G01-08": {
+    "line": 33,
+    "match": 1,
+    "excerpt": "||!instant(plan.deadlineAt)||Date.parse(plan.deadlineAt)<=time||Date.parse(plan.deadlineAt)>time+600000",
+    "hash": "0cb359e420cd",
+    "date": "2026-11-03",
+    "title": "Compose controlled Google source rule and verified mapping flow (#307)",
+    "rangeCommits": [
+      "b4640300def6",
+      "0cb359e420cd"
+    ]
+  },
+  "G01-10": {
+    "line": 23,
+    "match": 1,
+    "excerpt": "||config.limits.maxBytes>16777216||config.limits.maxElapsedMs>120000",
+    "hash": "10b7e9b94560",
+    "date": "2026-11-03",
+    "title": "15: Google kaynak akışına dar sunucu bağlantısı (#309)",
+    "rangeCommits": [
+      "10b7e9b94560"
+    ]
+  },
+  "G01-12": {
+    "line": 23,
+    "match": 1,
+    "excerpt": "||config.limits.maxBytes>16777216||config.limits.maxElapsedMs>120000",
+    "hash": "10b7e9b94560",
+    "date": "2026-11-03",
+    "title": "15: Google kaynak akışına dar sunucu bağlantısı (#309)",
+    "rangeCommits": [
+      "10b7e9b94560"
+    ]
+  },
+  "G01-14": {
+    "line": 24,
+    "match": 1,
+    "excerpt": "||[\"maxRows\",\"maxPages\",\"maxLinks\",\"maxLinkPages\"].some(k=>config.limits[k]>1000))fail();",
+    "hash": "10b7e9b94560",
+    "date": "2026-11-03",
+    "title": "15: Google kaynak akışına dar sunucu bağlantısı (#309)",
+    "rangeCommits": [
+      "10b7e9b94560"
+    ]
+  },
+  "G01-16": {
+    "line": 24,
+    "match": 1,
+    "excerpt": "||[\"maxRows\",\"maxPages\",\"maxLinks\",\"maxLinkPages\"].some(k=>config.limits[k]>1000))fail();",
+    "hash": "10b7e9b94560",
+    "date": "2026-11-03",
+    "title": "15: Google kaynak akışına dar sunucu bağlantısı (#309)",
+    "rangeCommits": [
+      "10b7e9b94560"
+    ]
+  },
+  "G01-18": {
+    "line": 24,
+    "match": 1,
+    "excerpt": "||[\"maxRows\",\"maxPages\",\"maxLinks\",\"maxLinkPages\"].some(k=>config.limits[k]>1000))fail();",
+    "hash": "10b7e9b94560",
+    "date": "2026-11-03",
+    "title": "15: Google kaynak akışına dar sunucu bağlantısı (#309)",
+    "rangeCommits": [
+      "10b7e9b94560"
+    ]
+  },
+  "G01-20": {
+    "line": 24,
+    "match": 1,
+    "excerpt": "||[\"maxRows\",\"maxPages\",\"maxLinks\",\"maxLinkPages\"].some(k=>config.limits[k]>1000))fail();",
+    "hash": "10b7e9b94560",
+    "date": "2026-11-03",
+    "title": "15: Google kaynak akışına dar sunucu bağlantısı (#309)",
+    "rangeCommits": [
+      "10b7e9b94560"
+    ]
+  },
+  "G03-03": {
+    "line": 62,
+    "match": 1,
+    "excerpt": "if (!Number.isSafeInteger(maxPackages) || maxPackages<1 || maxPackages>20) fail(\"PACKAGE_LIMIT\");",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735",
+      "68a53b12ba7c"
+    ]
+  },
+  "G03-04": {
+    "line": 66,
+    "match": 1,
+    "excerpt": "if (Buffer.byteLength(canonicalSourceJson({write,context}))>1048576) fail(\"BYTE_LIMIT\");",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735",
+      "68a53b12ba7c"
+    ]
+  },
+  "G03-08": {
+    "line": 79,
+    "match": 0,
+    "excerpt": "size=Math.floor(size/2);",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735",
+      "68a53b12ba7c"
+    ]
+  },
+  "G03-12": {
+    "line": 183,
+    "match": 1,
+    "excerpt": "now:new Date(now()).toISOString(),context,maxPackages:20});",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735"
+    ]
+  },
+  "G03-13": {
+    "line": 183,
+    "match": 1,
+    "excerpt": "now:new Date(now()).toISOString(),context,maxPackages:20});",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735"
+    ]
+  },
+  "G03-14": {
+    "line": 194,
+    "match": 1,
+    "excerpt": "now:new Date(now()).toISOString(),context,maxPackages:metaPackaged?5:1});",
+    "hash": "68a53b12ba7c",
+    "date": "2026-11-25",
+    "title": "EO-06-D · Meta paketli ilk ve ikinci günlük yayın (#402)",
+    "rangeCommits": [
+      "68a53b12ba7c"
+    ]
+  },
+  "G03-20": {
+    "line": 281,
+    "match": 1,
+    "excerpt": "if (bound.provider === \"shopify\" || !uuid.test(operationId) || !Array.isArray(rows) || rows.length < 1 || rows.length > 200",
+    "hash": "efbb5a8e604f",
+    "date": "2026-11-08",
+    "title": "feat(eo05b): private Dataset storage tables and transactional writer (#346)",
+    "rangeCommits": [
+      "efbb5a8e604f"
+    ]
+  },
+  "G03-22": {
+    "line": 513,
+    "match": 1,
+    "excerpt": "or jsonb_typeof(p->'rows') is distinct from 'array' or jsonb_array_length(p->'rows') not between 1 and 200",
+    "hash": "4056421c325c",
+    "date": "2026-11-21",
+    "title": "Add bounded Google daily publication and exact 1,000-row validation (#379)",
+    "rangeCommits": [
+      "4056421c325c"
+    ]
+  },
+  "G05-04": {
+    "line": 20,
+    "match": 1,
+    "excerpt": "!Number.isInteger(maxPackages) || maxPackages < 1 || maxPackages > 100) throw Error(\"KLAVIYO_SOURCE_PACKAGE_INVALID\");",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735"
+    ]
+  },
+  "G05-10": {
+    "line": 59,
+    "match": 1,
+    "excerpt": "if (typeof guard !== \"function\" || !Number.isInteger(maxPackages) || maxPackages<2 || maxPackages>20) {",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735"
+    ]
+  },
+  "G05-11": {
+    "line": 92,
+    "match": 1,
+    "excerpt": "const stored=await repository.readPages({owner,attemptId,ordinal,after:cursor,limit:Math.min(100,write.body.pages.length-seen)});",
+    "hash": "25671ba67735",
+    "date": "2026-11-17",
+    "title": "Measure 1,000 synthetic Klaviyo product events from queue to job closure (#377)",
+    "rangeCommits": [
+      "25671ba67735"
+    ]
+  },
+  "G06-01": {
+    "line": 14,
+    "match": 1,
+    "excerpt": "const text = (v, max = 512) => typeof v === \"string\" && v.length > 0 && v.length <= max && !/[\\u0000-\\u001f]/.test(v);",
+    "hash": "3cdef4ddcbd4",
+    "date": "2026-11-02",
+    "title": "Prepare owner-only Step15 source evidence storage and isolated failure tests",
+    "rangeCommits": [
+      "3cdef4ddcbd4"
+    ]
+  },
+  "G06-02": {
+    "line": 26,
+    "match": 1,
+    "excerpt": "const take = s => {characters += s.length; if (characters > 16777216) fail(\"JSON_BOUNDS\"); return s;};",
+    "hash": "0fe8e2f59f44",
+    "date": "2026-11-02",
+    "title": "Bound source preparation and scope evidence dependency reads",
+    "rangeCommits": [
+      "0fe8e2f59f44"
+    ]
+  },
+  "G06-03": {
+    "line": 28,
+    "match": 1,
+    "excerpt": "if (++nodes > 100000 || depth > 32) fail(\"JSON_BOUNDS\");",
+    "hash": "3cdef4ddcbd4",
+    "date": "2026-11-02",
+    "title": "Prepare owner-only Step15 source evidence storage and isolated failure tests",
+    "rangeCommits": [
+      "3cdef4ddcbd4"
+    ]
+  },
+  "G06-04": {
+    "line": 28,
+    "match": 1,
+    "excerpt": "if (++nodes > 100000 || depth > 32) fail(\"JSON_BOUNDS\");",
+    "hash": "3cdef4ddcbd4",
+    "date": "2026-11-02",
+    "title": "Prepare owner-only Step15 source evidence storage and isolated failure tests",
+    "rangeCommits": [
+      "3cdef4ddcbd4"
+    ]
+  },
+  "G06-05": {
+    "line": 31,
+    "match": 1,
+    "excerpt": "if (v.length > (encrypted ? 16777216 : 65536) || v.includes(\"\\0\")) fail(\"JSON_BOUNDS\");",
+    "hash": "4056421c325c",
+    "date": "2026-11-21",
+    "title": "Add bounded Google daily publication and exact 1,000-row validation (#379)",
+    "rangeCommits": [
+      "4056421c325c"
+    ]
+  },
+  "G06-06": {
+    "line": 31,
+    "match": 1,
+    "excerpt": "if (v.length > (encrypted ? 16777216 : 65536) || v.includes(\"\\0\")) fail(\"JSON_BOUNDS\");",
+    "hash": "4056421c325c",
+    "date": "2026-11-21",
+    "title": "Add bounded Google daily publication and exact 1,000-row validation (#379)",
+    "rangeCommits": [
+      "4056421c325c"
+    ]
+  },
+  "G06-07": {
+    "line": 43,
+    "match": 1,
+    "excerpt": "if (k.length > 512) fail(\"JSON_BOUNDS\");",
+    "hash": "0fe8e2f59f44",
+    "date": "2026-11-02",
+    "title": "Bound source preparation and scope evidence dependency reads",
+    "rangeCommits": [
+      "0fe8e2f59f44"
+    ]
+  },
+  "G06-08": {
+    "line": 89,
+    "match": 1,
+    "excerpt": "if (bytes.length > 8388608) {bytes.fill(0); fail(\"JSON_BOUNDS\");}",
+    "hash": "0fe8e2f59f44",
+    "date": "2026-11-02",
+    "title": "Bound source preparation and scope evidence dependency reads",
+    "rangeCommits": [
+      "0fe8e2f59f44"
+    ]
+  },
+  "G06-11": {
+    "line": 77,
+    "match": 1,
+    "excerpt": "if (!(keys instanceof Map) || !Number.isInteger(activeVersion) || activeVersion < 1 || activeVersion > 32767",
+    "hash": "3cdef4ddcbd4",
+    "date": "2026-11-02",
+    "title": "Prepare owner-only Step15 source evidence storage and isolated failure tests",
+    "rangeCommits": [
+      "3cdef4ddcbd4"
+    ]
+  },
+  "G06-13": {
+    "line": 81,
+    "match": 1,
+    "excerpt": "if (!Number.isInteger(version) || version < 1 || version > 32767 || !Buffer.isBuffer(key) || key.length !== 32) fail(\"KEYRING_INVALID\");",
+    "hash": "3cdef4ddcbd4",
+    "date": "2026-11-02",
+    "title": "Prepare owner-only Step15 source evidence storage and isolated failure tests",
+    "rangeCommits": [
+      "3cdef4ddcbd4"
+    ]
+  },
+  "G07-01": {
+    "line": 10,
+    "match": 2,
+    "excerpt": "||snapshot.scope.orders.length>1000||snapshot.scope.orders.some(x=>orderId(x)!==x)||!snapshot.digest?.match(/^[a-f0-9]{64}$/))fail(\"SNAPSHOT_INVALID\");",
+    "hash": "e4421a0dae31",
+    "date": "2026-11-02",
+    "title": "15: Müşteri taleplerini kaynak kayıtlarına güvenle bağla (#301)",
+    "rangeCommits": [
+      "e4421a0dae31"
+    ]
+  },
+  "G07-02": {
+    "line": 10,
+    "match": 2,
+    "excerpt": "||snapshot.scope.orders.length>1000||snapshot.scope.orders.some(x=>orderId(x)!==x)||!snapshot.digest?.match(/^[a-f0-9]{64}$/))fail(\"SNAPSHOT_INVALID\");",
+    "hash": "e4421a0dae31",
+    "date": "2026-11-02",
+    "title": "15: Müşteri taleplerini kaynak kayıtlarına güvenle bağla (#301)",
+    "rangeCommits": [
+      "e4421a0dae31"
+    ]
+  },
+  "G07-03": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "for(const [k,n]of [['pages',1000],['references',5000],['links',10000],['orders',5000],['lines',5000],['journeys',5000],['claims',5000],['batches',1000]])if(!Array.isArray(snapshot[k])||snapshot[k].length>n)fail(\"SNAPSHOT_BOUNDS\");",
+    "hash": "e4421a0dae31",
+    "date": "2026-11-02",
+    "title": "15: Müşteri taleplerini kaynak kayıtlarına güvenle bağla (#301)",
+    "rangeCommits": [
+      "e4421a0dae31"
+    ]
+  },
+  "G07-04": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "for(const [k,n]of [['pages',1000],['references',5000],['links',10000],['orders',5000],['lines',5000],['journeys',5000],['claims',5000],['batches',1000]])if(!Array.isArray(snapshot[k])||snapshot[k].length>n)fail(\"SNAPSHOT_BOUNDS\");",
+    "hash": "e4421a0dae31",
+    "date": "2026-11-02",
+    "title": "15: Müşteri taleplerini kaynak kayıtlarına güvenle bağla (#301)",
+    "rangeCommits": [
+      "e4421a0dae31"
+    ]
+  },
+  "G07-05": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "for(const [k,n]of [['pages',1000],['references',5000],['links',10000],['orders',5000],['lines',5000],['journeys',5000],['claims',5000],['batches',1000]])if(!Array.isArray(snapshot[k])||snapshot[k].length>n)fail(\"SNAPSHOT_BOUNDS\");",
+    "hash": "e4421a0dae31",
+    "date": "2026-11-02",
+    "title": "15: Müşteri taleplerini kaynak kayıtlarına güvenle bağla (#301)",
+    "rangeCommits": [
+      "e4421a0dae31"
+    ]
+  },
+  "G07-06": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "for(const [k,n]of [['pages',1000],['references',5000],['links',10000],['orders',5000],['lines',5000],['journeys',5000],['claims',5000],['batches',1000]])if(!Array.isArray(snapshot[k])||snapshot[k].length>n)fail(\"SNAPSHOT_BOUNDS\");",
+    "hash": "e4421a0dae31",
+    "date": "2026-11-02",
+    "title": "15: Müşteri taleplerini kaynak kayıtlarına güvenle bağla (#301)",
+    "rangeCommits": [
+      "e4421a0dae31"
+    ]
+  },
+  "G07-07": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "for(const [k,n]of [['pages',1000],['references',5000],['links',10000],['orders',5000],['lines',5000],['journeys',5000],['claims',5000],['batches',1000]])if(!Array.isArray(snapshot[k])||snapshot[k].length>n)fail(\"SNAPSHOT_BOUNDS\");",
+    "hash": "e4421a0dae31",
+    "date": "2026-11-02",
+    "title": "15: Müşteri taleplerini kaynak kayıtlarına güvenle bağla (#301)",
+    "rangeCommits": [
+      "e4421a0dae31"
+    ]
+  },
+  "G07-08": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "for(const [k,n]of [['pages',1000],['references',5000],['links',10000],['orders',5000],['lines',5000],['journeys',5000],['claims',5000],['batches',1000]])if(!Array.isArray(snapshot[k])||snapshot[k].length>n)fail(\"SNAPSHOT_BOUNDS\");",
+    "hash": "e4421a0dae31",
+    "date": "2026-11-02",
+    "title": "15: Müşteri taleplerini kaynak kayıtlarına güvenle bağla (#301)",
+    "rangeCommits": [
+      "e4421a0dae31"
+    ]
+  },
+  "G07-09": {
+    "line": 10,
+    "match": 2,
+    "excerpt": "||snapshot.scope.orders.length>1000||snapshot.scope.orders.some(x=>orderId(x)!==x)||!snapshot.digest?.match(/^[a-f0-9]{64}$/))fail(\"SNAPSHOT_INVALID\");",
+    "hash": "e4421a0dae31",
+    "date": "2026-11-02",
+    "title": "15: Müşteri taleplerini kaynak kayıtlarına güvenle bağla (#301)",
+    "rangeCommits": [
+      "e4421a0dae31"
+    ]
+  },
+  "G07-10": {
+    "line": 12,
+    "match": 1,
+    "excerpt": "if(snapshot.pages.reduce((n,p)=>n+p.plainBytes,0)>16777216)fail(\"SNAPSHOT_BOUNDS\");",
+    "hash": "e4421a0dae31",
+    "date": "2026-11-02",
+    "title": "15: Müşteri taleplerini kaynak kayıtlarına güvenle bağla (#301)",
+    "rangeCommits": [
+      "e4421a0dae31"
+    ]
+  },
+  "G08-02": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "or p_deadline is null or not isfinite(p_deadline) or p_deadline<=clock_timestamp() or p_deadline>clock_timestamp()+interval '10 minutes'",
+    "hash": "b331461da9b2",
+    "date": "2026-11-05",
+    "title": "feat: prepare source retention policy and mandatory erasure separation (#330)",
+    "rangeCommits": [
+      "b331461da9b2"
+    ]
+  },
+  "G08-07": {
+    "line": 57,
+    "match": 2,
+    "excerpt": "new_until:=greatest(old_until,recorded+case when row_data->>'retention_class'='metadata' then interval '8760 hours' else interval '2160 hours' end);",
+    "hash": "b331461da9b2",
+    "date": "2026-11-05",
+    "title": "feat: prepare source retention policy and mandatory erasure separation (#330)",
+    "rangeCommits": [
+      "b331461da9b2"
+    ]
+  },
+  "G08-04": {
+    "line": 285,
+    "match": 1,
+    "excerpt": "or d is null or not isfinite(d) or d<=clock_timestamp() or d>clock_timestamp()+interval '10 minutes'",
+    "hash": "3327c0265d6e",
+    "date": "2026-11-08",
+    "title": "Keep reports and required source proof together for three years (#349)",
+    "rangeCommits": [
+      "3327c0265d6e"
+    ]
+  },
+  "G08-11": {
+    "line": 283,
+    "match": 1,
+    "excerpt": "if w is null or i is null or g is null or op is null or a is null or a<0 or n is null or n not between 1 and 200",
+    "hash": "3327c0265d6e",
+    "date": "2026-11-08",
+    "title": "Keep reports and required source proof together for three years (#349)",
+    "rangeCommits": [
+      "3327c0265d6e"
+    ]
+  },
+  "G09-02": {
+    "line": 100,
+    "match": 1,
+    "excerpt": "or p_deadline is null or not isfinite(p_deadline) or p_deadline<=clock_timestamp() or p_deadline>clock_timestamp()+interval '10 minutes'",
+    "hash": "fedcf8003f81",
+    "date": "2026-11-02",
+    "title": "15: Kaynak kayıtlarını bağımlılıkları koruyarak temizle (#302)",
+    "rangeCommits": [
+      "fedcf8003f81"
+    ]
+  },
+  "G09-04": {
+    "line": 99,
+    "match": 1,
+    "excerpt": "if p_workspace is null or p_installation is null or p_generation is null or p_operation is null or p_after is null or p_after<0 or p_limit is null or p_limit not between 1 and 1000",
+    "hash": "fedcf8003f81",
+    "date": "2026-11-02",
+    "title": "15: Kaynak kayıtlarını bağımlılıkları koruyarak temizle (#302)",
+    "rangeCommits": [
+      "fedcf8003f81"
+    ]
+  },
+  "G09-07": {
+    "line": 59,
+    "match": 1,
+    "excerpt": "if cardinality(batches)=0 or cardinality(batches)>1000 or exists(select 1 from unnest(batches) x where not exists(select 1 from evidence.source_batches b",
+    "hash": "fedcf8003f81",
+    "date": "2026-11-02",
+    "title": "15: Kaynak kayıtlarını bağımlılıkları koruyarak temizle (#302)",
+    "rangeCommits": [
+      "fedcf8003f81"
+    ]
+  },
+  "G09-08": {
+    "line": 128,
+    "match": 1,
+    "excerpt": "if (select count(distinct x) from unnest(touched||batch_ids) x)>1000 then held:=held+1;continue;end if;",
+    "hash": "fedcf8003f81",
+    "date": "2026-11-02",
+    "title": "15: Kaynak kayıtlarını bağımlılıkları koruyarak temizle (#302)",
+    "rangeCommits": [
+      "fedcf8003f81"
+    ]
+  },
+  "G09-09": {
+    "line": 133,
+    "match": 1,
+    "excerpt": "if removed_links+link_count>1000 then held:=held+1;continue;end if;",
+    "hash": "fedcf8003f81",
+    "date": "2026-11-02",
+    "title": "15: Kaynak kayıtlarını bağımlılıkları koruyarak temizle (#302)",
+    "rangeCommits": [
+      "fedcf8003f81"
+    ]
+  },
+  "G10-03": {
+    "line": 27,
+    "match": 1,
+    "excerpt": "&& native.before.length <= 20000 && canonicalSourceJson(native.before) === canonicalSourceJson(native.after)) {",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "G10-07": {
+    "line": 39,
+    "match": 1,
+    "excerpt": "} else if (provider === \"meta\" && native?.complete === true && Array.isArray(native.settings) && native.settings.length > 0 && native.settings.length <= 20000) {",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "G10-12": {
+    "line": 34,
+    "match": 1,
+    "excerpt": "|| !windowDays(action.click_days, 90) || !windowDays(action.view_days, 30)) valid = false;",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "G10-14": {
+    "line": 34,
+    "match": 1,
+    "excerpt": "|| !windowDays(action.click_days, 90) || !windowDays(action.view_days, 30)) valid = false;",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "G10-15": {
+    "line": 47,
+    "match": 1,
+    "excerpt": "if (!/^(?:1|7|28)d_(?:click|view)$|^1d_ev$/.test(label)) valid = false;",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "G10-16": {
+    "line": 47,
+    "match": 1,
+    "excerpt": "if (!/^(?:1|7|28)d_(?:click|view)$|^1d_ev$/.test(label)) valid = false;",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "G10-17": {
+    "line": 47,
+    "match": 1,
+    "excerpt": "if (!/^(?:1|7|28)d_(?:click|view)$|^1d_ev$/.test(label)) valid = false;",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "G10-18": {
+    "line": 47,
+    "match": 1,
+    "excerpt": "if (!/^(?:1|7|28)d_(?:click|view)$|^1d_ev$/.test(label)) valid = false;",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "G10-19": {
+    "line": 47,
+    "match": 1,
+    "excerpt": "if (!/^(?:1|7|28)d_(?:click|view)$|^1d_ev$/.test(label)) valid = false;",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "G10-20": {
+    "line": 47,
+    "match": 1,
+    "excerpt": "if (!/^(?:1|7|28)d_(?:click|view)$|^1d_ev$/.test(label)) valid = false;",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "G10-21": {
+    "line": 47,
+    "match": 1,
+    "excerpt": "if (!/^(?:1|7|28)d_(?:click|view)$|^1d_ev$/.test(label)) valid = false;",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "G10-24": {
+    "line": 61,
+    "match": 1,
+    "excerpt": "if (!Number.isInteger(horizonDays) || horizonDays < 0 || horizonDays > 365) fail(\"HORIZON_INVALID\");",
+    "hash": "fef748f3b40a",
+    "date": "2026-11-10",
+    "title": "EO-05-C: kanıta bağlı olgunluk ve kalıcı kesinleşme kaydı (#354)",
+    "rangeCommits": [
+      "fef748f3b40a"
+    ]
+  },
+  "K02-10": {
+    "line": 14,
+    "match": 1,
+    "excerpt": "if(limit===null||limit<1||remaining===null||remaining>limit||resetSeconds===null||resetSeconds>60) return empty(\"invalid\");",
+    "hash": "5af4254e3ace",
+    "date": "2026-10-20",
+    "title": "feat(refresh): persist sanitized Klaviyo quota response feedback",
+    "rangeCommits": [
+      "5af4254e3ace"
+    ]
+  },
+  "K02-20": {
+    "line": 40,
+    "match": 1,
+    "excerpt": "or (p_feedback->>'resetSeconds')::numeric>60 or p_feedback->>'retryAfterSeconds' is not null then raise exception 'API_QUOTA_FEEDBACK_INVALID'; end if;",
+    "hash": "5af4254e3ace",
+    "date": "2026-10-20",
+    "title": "feat(refresh): persist sanitized Klaviyo quota response feedback",
+    "rangeCommits": [
+      "5af4254e3ace"
+    ]
+  },
+  "K03-01": {
+    "line": 8,
+    "match": 1,
+    "excerpt": "export async function runIdentityReadDeadline({signal, timeoutMs = 120000, run} = {}) {",
+    "hash": "47b898144daf",
+    "date": "2026-10-27",
+    "title": "EO-05 step 12: bound identity collections with total deadline and cancellation (#214)",
+    "rangeCommits": [
+      "47b898144daf"
+    ]
+  },
+  "K03-03": {
+    "line": 9,
+    "match": 1,
+    "excerpt": "if (typeof run !== \"function\" || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 600000",
+    "hash": "47b898144daf",
+    "date": "2026-10-27",
+    "title": "EO-05 step 12: bound identity collections with total deadline and cancellation (#214)",
+    "rangeCommits": [
+      "47b898144daf"
+    ]
+  },
+  "K04-01": {
+    "line": 15,
+    "match": 1,
+    "excerpt": "const MAX_PAGES_PER_FAMILY = 20;",
+    "hash": "f01cc4d5bab6",
+    "date": "2026-10-16",
+    "title": "Add bounded Google live evidence trigger",
+    "rangeCommits": [
+      "f01cc4d5bab6"
+    ]
+  },
+  "K04-02": {
+    "line": 16,
+    "match": 1,
+    "excerpt": "const MAX_ROWS_PER_FAMILY = 50_000;",
+    "hash": "f01cc4d5bab6",
+    "date": "2026-10-16",
+    "title": "Add bounded Google live evidence trigger",
+    "rangeCommits": [
+      "f01cc4d5bab6"
+    ]
+  },
+  "K04-03": {
+    "line": 16,
+    "match": 1,
+    "excerpt": "const MAX_PAGES_PER_FACT_FAMILY = 20;",
+    "hash": "a63c4dce66cc",
+    "date": "2026-10-17",
+    "title": "Meta App Role acceptance readiness (#88)",
+    "rangeCommits": [
+      "a63c4dce66cc",
+      "b883992dbd87"
+    ]
+  },
+  "K04-04": {
+    "line": 17,
+    "match": 1,
+    "excerpt": "const MAX_ROWS_PER_FACT_FAMILY = 20_000;",
+    "hash": "a63c4dce66cc",
+    "date": "2026-10-17",
+    "title": "Meta App Role acceptance readiness (#88)",
+    "rangeCommits": [
+      "a63c4dce66cc",
+      "b883992dbd87"
+    ]
+  },
+  "K04-05": {
+    "line": 34,
+    "match": 1,
+    "excerpt": "const MAX_PAGES_PER_FAMILY = 100;",
+    "hash": "73af26ed3a5c",
+    "date": "2026-10-17",
+    "title": "feat(klaviyo): add reporting authority coordinator (#94)",
+    "rangeCommits": [
+      "73af26ed3a5c",
+      "5663b3d4ce01",
+      "03b6e3b558e0"
+    ]
+  },
+  "K04-06": {
+    "line": 35,
+    "match": 1,
+    "excerpt": "const MAX_ROWS_PER_FAMILY = 100_000;",
+    "hash": "73af26ed3a5c",
+    "date": "2026-10-17",
+    "title": "feat(klaviyo): add reporting authority coordinator (#94)",
+    "rangeCommits": [
+      "73af26ed3a5c",
+      "5663b3d4ce01",
+      "03b6e3b558e0"
+    ]
+  },
+  "K04-08": {
+    "line": 355,
+    "match": 1,
+    "excerpt": "|| limits.maxPages > MAX_PAGES_PER_FAMILY || limits.maxRows > 20_000)) fail(\"KLAVIYO_PD_READ_INPUT_INVALID\", \"Klaviyo PD limits are invalid\");",
+    "hash": "5663b3d4ce01",
+    "date": "2026-10-30",
+    "title": "EO-05: wire Klaviyo PD reports to Message composition (#268)",
+    "rangeCommits": [
+      "5663b3d4ce01",
+      "92f4a9b32beb",
+      "03b6e3b558e0"
+    ]
+  },
+  "K05-02": {
+    "line": 36,
+    "match": 1,
+    "excerpt": "const maxima={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "a3e8db49a82a",
+    "date": "2026-10-28",
+    "title": "feat(shopify): collect fenced order evidence with total read bounds (#227)",
+    "rangeCommits": [
+      "a3e8db49a82a"
+    ]
+  },
+  "K05-04": {
+    "line": 36,
+    "match": 1,
+    "excerpt": "const maxima={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "a3e8db49a82a",
+    "date": "2026-10-28",
+    "title": "feat(shopify): collect fenced order evidence with total read bounds (#227)",
+    "rangeCommits": [
+      "a3e8db49a82a"
+    ]
+  },
+  "K05-06": {
+    "line": 36,
+    "match": 1,
+    "excerpt": "const maxima={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "a3e8db49a82a",
+    "date": "2026-10-28",
+    "title": "feat(shopify): collect fenced order evidence with total read bounds (#227)",
+    "rangeCommits": [
+      "a3e8db49a82a"
+    ]
+  },
+  "K05-08": {
+    "line": 36,
+    "match": 1,
+    "excerpt": "const maxima={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "a3e8db49a82a",
+    "date": "2026-10-28",
+    "title": "feat(shopify): collect fenced order evidence with total read bounds (#227)",
+    "rangeCommits": [
+      "a3e8db49a82a"
+    ]
+  },
+  "K05-10": {
+    "line": 36,
+    "match": 1,
+    "excerpt": "const maxima={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "a3e8db49a82a",
+    "date": "2026-10-28",
+    "title": "feat(shopify): collect fenced order evidence with total read bounds (#227)",
+    "rangeCommits": [
+      "a3e8db49a82a"
+    ]
+  },
+  "K05-12": {
+    "line": 20,
+    "match": 2,
+    "excerpt": "const maxima={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "e87cd80c4816",
+    "date": "2026-10-28",
+    "title": "EO-05: bind independent Admin order collection to fresh work receipt (#251)",
+    "rangeCommits": [
+      "e87cd80c4816"
+    ]
+  },
+  "K05-14": {
+    "line": 20,
+    "match": 1,
+    "excerpt": "const maxima={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "e87cd80c4816",
+    "date": "2026-10-28",
+    "title": "EO-05: bind independent Admin order collection to fresh work receipt (#251)",
+    "rangeCommits": [
+      "e87cd80c4816"
+    ]
+  },
+  "K05-16": {
+    "line": 20,
+    "match": 1,
+    "excerpt": "const maxima={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "e87cd80c4816",
+    "date": "2026-10-28",
+    "title": "EO-05: bind independent Admin order collection to fresh work receipt (#251)",
+    "rangeCommits": [
+      "e87cd80c4816"
+    ]
+  },
+  "K05-18": {
+    "line": 20,
+    "match": 1,
+    "excerpt": "const maxima={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "e87cd80c4816",
+    "date": "2026-10-28",
+    "title": "EO-05: bind independent Admin order collection to fresh work receipt (#251)",
+    "rangeCommits": [
+      "e87cd80c4816"
+    ]
+  },
+  "K05-20": {
+    "line": 20,
+    "match": 1,
+    "excerpt": "const maxima={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "e87cd80c4816",
+    "date": "2026-10-28",
+    "title": "EO-05: bind independent Admin order collection to fresh work receipt (#251)",
+    "rangeCommits": [
+      "e87cd80c4816"
+    ]
+  },
+  "K05-36": {
+    "line": 24,
+    "match": 1,
+    "excerpt": "||!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>600000||timeoutMs>caps.maxElapsedMs",
+    "hash": "e87cd80c4816",
+    "date": "2026-10-28",
+    "title": "EO-05: bind independent Admin order collection to fresh work receipt (#251)",
+    "rangeCommits": [
+      "e87cd80c4816"
+    ]
+  },
+  "K05-22": {
+    "line": 37,
+    "match": 1,
+    "excerpt": "const cm={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "63282f8cf77a",
+    "date": "2026-10-29",
+    "title": "EO-05: compose fair Shopify Order dispatch with encrypted offline sessions (#252)",
+    "rangeCommits": [
+      "63282f8cf77a"
+    ]
+  },
+  "K05-24": {
+    "line": 37,
+    "match": 1,
+    "excerpt": "const cm={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "63282f8cf77a",
+    "date": "2026-10-29",
+    "title": "EO-05: compose fair Shopify Order dispatch with encrypted offline sessions (#252)",
+    "rangeCommits": [
+      "63282f8cf77a"
+    ]
+  },
+  "K05-26": {
+    "line": 37,
+    "match": 1,
+    "excerpt": "const cm={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "63282f8cf77a",
+    "date": "2026-10-29",
+    "title": "EO-05: compose fair Shopify Order dispatch with encrypted offline sessions (#252)",
+    "rangeCommits": [
+      "63282f8cf77a"
+    ]
+  },
+  "K05-28": {
+    "line": 37,
+    "match": 1,
+    "excerpt": "const cm={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "63282f8cf77a",
+    "date": "2026-10-29",
+    "title": "EO-05: compose fair Shopify Order dispatch with encrypted offline sessions (#252)",
+    "rangeCommits": [
+      "63282f8cf77a"
+    ]
+  },
+  "K05-30": {
+    "line": 37,
+    "match": 1,
+    "excerpt": "const cm={maxElapsedMs:600000,maxRequests:10000,maxRows:1000000,maxBytes:134217728,pageSize:100};",
+    "hash": "63282f8cf77a",
+    "date": "2026-10-29",
+    "title": "EO-05: compose fair Shopify Order dispatch with encrypted offline sessions (#252)",
+    "rangeCommits": [
+      "63282f8cf77a"
+    ]
+  },
+  "K05-38": {
+    "line": 33,
+    "match": 1,
+    "excerpt": "const maxima={maxJobs:100,maxCandidates:100,maxElapsedMs:600000,jobTimeoutMs:600000,requestTimeoutMs:600000,finishReserveMs:600000};",
+    "hash": "63282f8cf77a",
+    "date": "2026-10-29",
+    "title": "EO-05: compose fair Shopify Order dispatch with encrypted offline sessions (#252)",
+    "rangeCommits": [
+      "63282f8cf77a"
+    ]
+  },
+  "K05-40": {
+    "line": 33,
+    "match": 1,
+    "excerpt": "const maxima={maxJobs:100,maxCandidates:100,maxElapsedMs:600000,jobTimeoutMs:600000,requestTimeoutMs:600000,finishReserveMs:600000};",
+    "hash": "63282f8cf77a",
+    "date": "2026-10-29",
+    "title": "EO-05: compose fair Shopify Order dispatch with encrypted offline sessions (#252)",
+    "rangeCommits": [
+      "63282f8cf77a"
+    ]
+  },
+  "K05-42": {
+    "line": 33,
+    "match": 1,
+    "excerpt": "const maxima={maxJobs:100,maxCandidates:100,maxElapsedMs:600000,jobTimeoutMs:600000,requestTimeoutMs:600000,finishReserveMs:600000};",
+    "hash": "63282f8cf77a",
+    "date": "2026-10-29",
+    "title": "EO-05: compose fair Shopify Order dispatch with encrypted offline sessions (#252)",
+    "rangeCommits": [
+      "63282f8cf77a"
+    ]
+  },
+  "K05-44": {
+    "line": 33,
+    "match": 1,
+    "excerpt": "const maxima={maxJobs:100,maxCandidates:100,maxElapsedMs:600000,jobTimeoutMs:600000,requestTimeoutMs:600000,finishReserveMs:600000};",
+    "hash": "63282f8cf77a",
+    "date": "2026-10-29",
+    "title": "EO-05: compose fair Shopify Order dispatch with encrypted offline sessions (#252)",
+    "rangeCommits": [
+      "63282f8cf77a"
+    ]
+  },
+  "K05-46": {
+    "line": 33,
+    "match": 1,
+    "excerpt": "const maxima={maxJobs:100,maxCandidates:100,maxElapsedMs:600000,jobTimeoutMs:600000,requestTimeoutMs:600000,finishReserveMs:600000};",
+    "hash": "63282f8cf77a",
+    "date": "2026-10-29",
+    "title": "EO-05: compose fair Shopify Order dispatch with encrypted offline sessions (#252)",
+    "rangeCommits": [
+      "63282f8cf77a"
+    ]
+  },
+  "K05-48": {
+    "line": 33,
+    "match": 1,
+    "excerpt": "const maxima={maxJobs:100,maxCandidates:100,maxElapsedMs:600000,jobTimeoutMs:600000,requestTimeoutMs:600000,finishReserveMs:600000};",
+    "hash": "63282f8cf77a",
+    "date": "2026-10-29",
+    "title": "EO-05: compose fair Shopify Order dispatch with encrypted offline sessions (#252)",
+    "rangeCommits": [
+      "63282f8cf77a"
+    ]
+  },
+  "K05-32": {
+    "line": 31,
+    "match": 1,
+    "excerpt": "||!Number.isSafeInteger(p.maxRanges)||p.maxRanges<1||p.maxRanges>1000",
+    "hash": "fab49fca164a",
+    "date": "2026-10-28",
+    "title": "EO-05: propose independent Shopify order ranges with safe interruption boundaries (#247)",
+    "rangeCommits": [
+      "fab49fca164a"
+    ]
+  },
+  "K05-34": {
+    "line": 32,
+    "match": 1,
+    "excerpt": "||!Number.isSafeInteger(p.pageSize)||p.pageSize<1||p.pageSize>100||typeof p.includeOrderHistory!==\"boolean\")fail(\"POLICY_REQUIRED\");",
+    "hash": "fab49fca164a",
+    "date": "2026-10-28",
+    "title": "EO-05: propose independent Shopify order ranges with safe interruption boundaries (#247)",
+    "rangeCommits": [
+      "fab49fca164a"
+    ]
+  },
+  "K06-03": {
+    "line": 40,
+    "match": 1,
+    "excerpt": "function wrap({admin,transport,signal,timeoutMs=120000,...extra}={},classify=shopifyAdminIdentityFamily) {",
+    "hash": "e2b48e20c285",
+    "date": "2026-10-28",
+    "title": "feat(refresh): bind Shopify order reads to fenced SDK quota clients (#226)",
+    "rangeCommits": [
+      "e2b48e20c285"
+    ]
+  },
+  "K07-01": {
+    "line": 5,
+    "match": 1,
+    "excerpt": "const rowsPerPage = 1000;",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197",
+      "eeef3133e418"
+    ]
+  },
+  "K07-02": {
+    "line": 65,
+    "match": 1,
+    "excerpt": "|| (value !== null && (typeof value !== \"string\" || Buffer.byteLength(value, \"utf8\") > 128)))",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K07-03": {
+    "line": 35,
+    "match": 1,
+    "excerpt": "if (text ? typeof value !== \"string\" || Buffer.byteLength(value, \"utf8\") > 128 : !Number.isSafeInteger(value)) {",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K07-05": {
+    "line": 49,
+    "match": 1,
+    "excerpt": "|| [publicationKey, rowKey].some(key => typeof key !== \"string\" || key.trim() === \"\" || key.length > 512)) {",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K07-07": {
+    "line": 49,
+    "match": 1,
+    "excerpt": "|| [publicationKey, rowKey].some(key => typeof key !== \"string\" || key.trim() === \"\" || key.length > 512)) {",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K07-08": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "const refusedStatuses = new Set([400, 401, 403, 404, 413, 422, 429]);",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K07-09": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "const refusedStatuses = new Set([400, 401, 403, 404, 413, 422, 429]);",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K07-10": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "const refusedStatuses = new Set([400, 401, 403, 404, 413, 422, 429]);",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K07-11": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "const refusedStatuses = new Set([400, 401, 403, 404, 413, 422, 429]);",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K07-12": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "const refusedStatuses = new Set([400, 401, 403, 404, 413, 422, 429]);",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K07-13": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "const refusedStatuses = new Set([400, 401, 403, 404, 413, 422, 429]);",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K07-14": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "const refusedStatuses = new Set([400, 401, 403, 404, 413, 422, 429]);",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K07-15": {
+    "line": 86,
+    "match": 1,
+    "excerpt": "if (status === 202 && (await response.json())?.success === true) {",
+    "hash": "39926025d197",
+    "date": "2026-12-01",
+    "title": "EO-06-E · Shopify ilk yayınını kuyruktan kapanışa birleştir (#435)",
+    "rangeCommits": [
+      "39926025d197"
+    ]
+  },
+  "K08-01": {
+    "line": 3,
+    "match": 1,
+    "excerpt": "const VIEW_LIMITS = new Map([[\"summary\", 90], [\"table\", 90], [\"daily\", 31]]);",
+    "hash": "ad90b23a8c33",
+    "date": "2026-11-25",
+    "title": "EO-06-B Compare takvim hesaplaması (#390)",
+    "rangeCommits": [
+      "ad90b23a8c33"
+    ]
+  },
+  "K08-02": {
+    "line": 3,
+    "match": 1,
+    "excerpt": "const VIEW_LIMITS = new Map([[\"summary\", 90], [\"table\", 90], [\"daily\", 31]]);",
+    "hash": "ad90b23a8c33",
+    "date": "2026-11-25",
+    "title": "EO-06-B Compare takvim hesaplaması (#390)",
+    "rangeCommits": [
+      "ad90b23a8c33"
+    ]
+  },
+  "K08-03": {
+    "line": 3,
+    "match": 1,
+    "excerpt": "const VIEW_LIMITS = new Map([[\"summary\", 90], [\"table\", 90], [\"daily\", 31]]);",
+    "hash": "ad90b23a8c33",
+    "date": "2026-11-25",
+    "title": "EO-06-B Compare takvim hesaplaması (#390)",
+    "rangeCommits": [
+      "ad90b23a8c33"
+    ]
+  },
+  "K09-01": {
+    "line": 43,
+    "match": 1,
+    "excerpt": "url.port !== \"6543\" ||",
+    "hash": "402d53a4c5ba",
+    "date": "2026-10-08",
+    "title": "EO-02-C: add verified runtime persistence adapter",
+    "rangeCommits": [
+      "402d53a4c5ba"
+    ]
+  },
+  "K09-02": {
+    "line": 75,
+    "match": 1,
+    "excerpt": "max: 1,",
+    "hash": "402d53a4c5ba",
+    "date": "2026-10-08",
+    "title": "EO-02-C: add verified runtime persistence adapter",
+    "rangeCommits": [
+      "402d53a4c5ba"
+    ]
+  },
+  "K09-03": {
+    "line": 76,
+    "match": 1,
+    "excerpt": "idleTimeoutMillis: 10_000,",
+    "hash": "402d53a4c5ba",
+    "date": "2026-10-08",
+    "title": "EO-02-C: add verified runtime persistence adapter",
+    "rangeCommits": [
+      "402d53a4c5ba"
+    ]
+  },
+  "K09-04": {
+    "line": 77,
+    "match": 1,
+    "excerpt": "connectionTimeoutMillis: 5_000,",
+    "hash": "402d53a4c5ba",
+    "date": "2026-10-08",
+    "title": "EO-02-C: add verified runtime persistence adapter",
+    "rangeCommits": [
+      "402d53a4c5ba"
+    ]
+  },
+  "K09-05": {
+    "line": 28,
+    "match": 1,
+    "excerpt": "max: 1, connectionTimeoutMillis: 5_000, query_timeout: 5_000, allowExitOnIdle: true,",
+    "hash": "b4640300def6",
+    "date": "2026-12-20",
+    "title": "EO-07-A: reconcile Google and Klaviyo Conversions and verify 32 F01 scenarios",
+    "rangeCommits": [
+      "b4640300def6"
+    ]
+  },
+  "K09-06": {
+    "line": 28,
+    "match": 1,
+    "excerpt": "max: 1, connectionTimeoutMillis: 5_000, query_timeout: 5_000, allowExitOnIdle: true,",
+    "hash": "b4640300def6",
+    "date": "2026-12-20",
+    "title": "EO-07-A: reconcile Google and Klaviyo Conversions and verify 32 F01 scenarios",
+    "rangeCommits": [
+      "b4640300def6"
+    ]
+  },
+  "K09-07": {
+    "line": 28,
+    "match": 1,
+    "excerpt": "max: 1, connectionTimeoutMillis: 5_000, query_timeout: 5_000, allowExitOnIdle: true,",
+    "hash": "b4640300def6",
+    "date": "2026-12-20",
+    "title": "EO-07-A: reconcile Google and Klaviyo Conversions and verify 32 F01 scenarios",
+    "rangeCommits": [
+      "b4640300def6"
+    ]
+  },
+  "K09-08": {
+    "line": 8,
+    "match": 1,
+    "excerpt": "const pool=poolFactory({...options,query_timeout:5000});let stopped=false,busy=false;",
+    "hash": "5f3232cf1dac",
+    "date": "2026-11-04",
+    "title": "feat(step15): bind Merchant discovery to private browser-free server entry (#323)",
+    "rangeCommits": [
+      "5f3232cf1dac"
+    ]
+  },
+  "K11-01": {
+    "line": 152,
+    "match": 1,
+    "excerpt": "max: 1, connectionTimeoutMillis: 2_000, query_timeout: 2_000,",
+    "hash": "a36dfdaed423",
+    "date": "2026-11-11",
+    "title": "Prepare isolated queue observer and Gmail delivery canary (#358)",
+    "rangeCommits": [
+      "f05c38717812",
+      "a36dfdaed423"
+    ]
+  },
+  "K11-02": {
+    "line": 152,
+    "match": 1,
+    "excerpt": "max: 1, connectionTimeoutMillis: 2_000, query_timeout: 2_000,",
+    "hash": "a36dfdaed423",
+    "date": "2026-11-11",
+    "title": "Prepare isolated queue observer and Gmail delivery canary (#358)",
+    "rangeCommits": [
+      "f05c38717812",
+      "a36dfdaed423"
+    ]
+  },
+  "K11-03": {
+    "line": 152,
+    "match": 1,
+    "excerpt": "max: 1, connectionTimeoutMillis: 2_000, query_timeout: 2_000,",
+    "hash": "a36dfdaed423",
+    "date": "2026-11-11",
+    "title": "Prepare isolated queue observer and Gmail delivery canary (#358)",
+    "rangeCommits": [
+      "f05c38717812",
+      "a36dfdaed423"
+    ]
+  },
+  "K11-04": {
+    "line": 9,
+    "match": 1,
+    "excerpt": "const timeoutMs = 5_000;",
+    "hash": "a36dfdaed423",
+    "date": "2026-11-11",
+    "title": "Prepare isolated queue observer and Gmail delivery canary (#358)",
+    "rangeCommits": [
+      "a36dfdaed423",
+      "f05c38717812"
+    ]
+  },
+  "K11-05": {
+    "line": 10,
+    "match": 1,
+    "excerpt": "const retentionMs = 86_400_000;",
+    "hash": "a36dfdaed423",
+    "date": "2026-11-11",
+    "title": "Prepare isolated queue observer and Gmail delivery canary (#358)",
+    "rangeCommits": [
+      "a36dfdaed423",
+      "f05c38717812"
+    ]
+  },
+  "K11-06": {
+    "line": 111,
+    "match": 0,
+    "excerpt": "if (now() + 7 * timeoutMs >= stopAt) return {status: \"canary_expired\"};",
+    "hash": "a36dfdaed423",
+    "date": "2026-11-11",
+    "title": "Prepare isolated queue observer and Gmail delivery canary (#358)",
+    "rangeCommits": [
+      "a36dfdaed423",
+      "f05c38717812"
+    ]
+  },
+  "K10-01": {
+    "line": 18,
+    "match": 1,
+    "excerpt": "timeout-minutes: 10",
+    "hash": "111e7dec66c8",
+    "date": "2026-10-06",
+    "title": "EO-01-B: pin official Shopify stack and negative CI (#2)",
+    "rangeCommits": [
+      "111e7dec66c8"
+    ]
+  },
+  "K10-02": {
+    "line": 171,
+    "match": 1,
+    "excerpt": "timeout-minutes: 45",
+    "hash": "4056421c325c",
+    "date": "2026-11-21",
+    "title": "Add bounded Google daily publication and exact 1,000-row validation (#379)",
+    "rangeCommits": [
+      "4056421c325c"
+    ]
+  },
+  "K10-03": {
+    "line": 23,
+    "match": 1,
+    "excerpt": "timeout-minutes: 15",
+    "hash": "8e6f07f45057",
+    "date": "2026-10-08",
+    "title": "CI: add guarded Shopify app configuration deploy",
+    "rangeCommits": [
+      "8e6f07f45057"
+    ]
+  },
+  "Q01-02": {
+    "line": 16,
+    "match": 1,
+    "excerpt": "if(typeof secret!==\"string\"||!/^[A-Za-z0-9_-]{32,256}$/.test(secret)||typeof auth!==\"string\"",
+    "hash": "848d00cf1fa5",
+    "date": "2026-10-20",
+    "title": "feat(refresh): prepare authenticated queue-only cron entry",
+    "rangeCommits": [
+      "848d00cf1fa5"
+    ]
+  },
+  "Q01-03": {
+    "line": 16,
+    "match": 1,
+    "excerpt": "if(typeof secret!==\"string\"||!/^[A-Za-z0-9_-]{32,256}$/.test(secret)||typeof auth!==\"string\"",
+    "hash": "848d00cf1fa5",
+    "date": "2026-10-20",
+    "title": "feat(refresh): prepare authenticated queue-only cron entry",
+    "rangeCommits": [
+      "848d00cf1fa5"
+    ]
+  },
+  "Q02-01": {
+    "line": 17,
+    "match": 0,
+    "excerpt": "\"schedule_intent\": \"Gelecekte açık canlı onayla dakikada bir (* * * * *); bu PR cron kaydı veya vercel.json oluşturmaz.\",",
+    "hash": "848d00cf1fa5",
+    "date": "2026-10-20",
+    "title": "feat(refresh): prepare authenticated queue-only cron entry",
+    "rangeCommits": [
+      "848d00cf1fa5"
+    ]
+  },
+  "Q02-03": {
+    "line": 10,
+    "match": 0,
+    "excerpt": "\"late_delivery\": \"a delayed duplicate in a later minute is indistinguishable from a new wakeup; native queue coalescing and existing fenced admission still apply; not exactly-once cron delivery\",",
+    "hash": "ce12e86ffeb9",
+    "date": "2026-10-20",
+    "title": "feat(refresh): deduplicate scheduled native queue checks",
+    "rangeCommits": [
+      "ce12e86ffeb9"
+    ]
+  },
+  "Q02-04": {
+    "line": 57,
+    "match": 1,
+    "excerpt": "return {status: nowMs - reference > 120_000 ? \"critical\" : \"within_window\", elapsedMs: nowMs - reference};",
+    "hash": "79bcbcd6ee66",
+    "date": "2026-10-20",
+    "title": "EO05A: tam iş sırası kontrolü ve saatlik bekleyen ihtiyaç kaydı (#147)",
+    "rangeCommits": [
+      "79bcbcd6ee66"
+    ]
+  },
+  "Q03-01": {
+    "line": 17,
+    "match": 1,
+    "excerpt": "|| url.port!==\"6543\"||url.pathname!==\"/postgres\"||url.hash",
+    "hash": "848d00cf1fa5",
+    "date": "2026-10-20",
+    "title": "feat(refresh): prepare authenticated queue-only cron entry",
+    "rangeCommits": [
+      "848d00cf1fa5"
+    ]
+  },
+  "Q03-04": {
+    "line": 19,
+    "match": 1,
+    "excerpt": "|| typeof timeout!==\"string\"||!/^\\d{1,5}$/.test(timeout)||Number(timeout)<1||Number(timeout)>30000) throw invalid();",
+    "hash": "848d00cf1fa5",
+    "date": "2026-10-20",
+    "title": "feat(refresh): prepare authenticated queue-only cron entry",
+    "rangeCommits": [
+      "848d00cf1fa5"
+    ]
+  },
+  "Q03-05": {
+    "line": 28,
+    "match": 2,
+    "excerpt": "const pool=poolFactory({connectionString:config.connectionString,ssl:config.ssl,max:1,",
+    "hash": "848d00cf1fa5",
+    "date": "2026-10-20",
+    "title": "feat(refresh): prepare authenticated queue-only cron entry",
+    "rangeCommits": [
+      "848d00cf1fa5"
+    ]
+  },
+  "Q03-06": {
+    "line": 29,
+    "match": 1,
+    "excerpt": "connectionTimeoutMillis:config.timeoutMs,idleTimeoutMillis:10000,allowExitOnIdle:true,application_name:\"adstable-refresh-queue\"});",
+    "hash": "848d00cf1fa5",
+    "date": "2026-10-20",
+    "title": "feat(refresh): prepare authenticated queue-only cron entry",
+    "rangeCommits": [
+      "848d00cf1fa5"
+    ]
+  },
+  "Q04-03": {
+    "line": 95,
+    "match": 0,
+    "excerpt": "requireValue(Array.isArray(candidates) && candidates.length <= bounds.maxCandidates);",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-04": {
+    "line": 99,
+    "match": 0,
+    "excerpt": "requireValue(Array.isArray(state.claims) && state.claims.length <= bounds.maxClaims);",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-05": {
+    "line": 101,
+    "match": 0,
+    "excerpt": "requireValue(Array.isArray(externalClaims)&&externalClaims.length<=bounds.maxClaims);",
+    "hash": "40da3e394be9",
+    "date": "2026-10-28",
+    "title": "EO-05: share worker capacity with independent Shopify order reservations (#249)",
+    "rangeCommits": [
+      "40da3e394be9"
+    ]
+  },
+  "Q04-06": {
+    "line": 102,
+    "match": 0,
+    "excerpt": "requireValue(Array.isArray(state.lastServed) && state.lastServed.length <= bounds.maxWorkspaces);",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-07": {
+    "line": 104,
+    "match": 0,
+    "excerpt": "requireValue(state.holds === undefined || (Array.isArray(state.holds) && state.holds.length <= bounds.maxCandidates + bounds.maxClaims));",
+    "hash": "31a244155e53",
+    "date": "2026-10-20",
+    "title": "feat(refresh): persist blocked and interrupted work without automatic retry (#144)",
+    "rangeCommits": [
+      "31a244155e53"
+    ]
+  },
+  "Q04-08": {
+    "line": 126,
+    "match": 0,
+    "excerpt": "requireValue(new Set([...turns.keys(), ...candidates.map(job => job.workspaceId)]).size <= bounds.maxWorkspaces);",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-09": {
+    "line": 178,
+    "match": 0,
+    "excerpt": "else if (admitted.length >= (preflight ? 1 : bounds.maxAdmissions) || nextState.claims.length+externalClaims.length >= bounds.maxClaims) reason = \"dispatch_limit\";",
+    "hash": "40da3e394be9",
+    "date": "2026-10-28",
+    "title": "EO-05: share worker capacity with independent Shopify order reservations (#249)",
+    "rangeCommits": [
+      "40da3e394be9"
+    ]
+  },
+  "Q04-10": {
+    "line": 178,
+    "match": 0,
+    "excerpt": "else if (admitted.length >= (preflight ? 1 : bounds.maxAdmissions) || nextState.claims.length+externalClaims.length >= bounds.maxClaims) reason = \"dispatch_limit\";",
+    "hash": "40da3e394be9",
+    "date": "2026-10-28",
+    "title": "EO-05: share worker capacity with independent Shopify order reservations (#249)",
+    "rangeCommits": [
+      "40da3e394be9"
+    ]
+  },
+  "Q04-23": {
+    "line": 178,
+    "match": 0,
+    "excerpt": "else if (admitted.length >= (preflight ? 1 : bounds.maxAdmissions) || nextState.claims.length+externalClaims.length >= bounds.maxClaims) reason = \"dispatch_limit\";",
+    "hash": "40da3e394be9",
+    "date": "2026-10-28",
+    "title": "EO-05: share worker capacity with independent Shopify order reservations (#249)",
+    "rangeCommits": [
+      "40da3e394be9"
+    ]
+  },
+  "Q04-27": {
+    "line": 58,
+    "match": 0,
+    "excerpt": "requireValue(budget.interactiveReserve[resource] <= budget.global[resource]);",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-28": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-29": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-30": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-31": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-32": {
+    "line": 58,
+    "match": 0,
+    "excerpt": "requireValue(budget.interactiveReserve[resource] <= budget.global[resource]);",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-33": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-34": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-35": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-36": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-37": {
+    "line": 58,
+    "match": 0,
+    "excerpt": "requireValue(budget.interactiveReserve[resource] <= budget.global[resource]);",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-38": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-39": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-40": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-41": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-42": {
+    "line": 58,
+    "match": 0,
+    "excerpt": "requireValue(budget.interactiveReserve[resource] <= budget.global[resource]);",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-43": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-44": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-45": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-46": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-47": {
+    "line": 58,
+    "match": 0,
+    "excerpt": "requireValue(budget.interactiveReserve[resource] <= budget.global[resource]);",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-48": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-49": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-50": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q04-51": {
+    "line": 182,
+    "match": 0,
+    "excerpt": "if (!reason && scopes(job).some(scope => RESOURCES.some(resource => job.cost[resource] > limits.get(scope)[resource] - (used.get(scope)?.[resource] ?? 0)))) reason = \"budget_full\";",
+    "hash": "c348925c302a",
+    "date": "2026-10-20",
+    "title": "feat(refresh): add isolated fair admission policy and synthetic race tests (#141)",
+    "rangeCommits": [
+      "c348925c302a"
+    ]
+  },
+  "Q05-01": {
+    "line": 17,
+    "match": 0,
+    "excerpt": "let active = false;",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "Q05-02": {
+    "line": 15,
+    "match": 0,
+    "excerpt": "const waiting = new Map();",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "Q05-03": {
+    "line": 21,
+    "match": 0,
+    "excerpt": "const [key, job] = waiting.entries().next().value;",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "Q07-04": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "if(typeof secret!==\"string\"||!/^[A-Za-z0-9_-]{32,256}$/.test(secret)||typeof auth!==\"string\"||!/^Bearer [A-Za-z0-9_-]{32,256}$/.test(auth)||auth.length!==secret.length+7",
+    "hash": "1ad741115763",
+    "date": "2026-11-05",
+    "title": "feat: private customer privacy queue entry and prepared least-privilege role (#333)",
+    "rangeCommits": [
+      "1ad741115763"
+    ]
+  },
+  "Q07-05": {
+    "line": 11,
+    "match": 1,
+    "excerpt": "if(typeof secret!==\"string\"||!/^[A-Za-z0-9_-]{32,256}$/.test(secret)||typeof auth!==\"string\"||!/^Bearer [A-Za-z0-9_-]{32,256}$/.test(auth)||auth.length!==secret.length+7",
+    "hash": "1ad741115763",
+    "date": "2026-11-05",
+    "title": "feat: private customer privacy queue entry and prepared least-privilege role (#333)",
+    "rangeCommits": [
+      "1ad741115763"
+    ]
+  },
+  "Q07-13": {
+    "line": 21,
+    "match": 1,
+    "excerpt": "const cancel=()=>{void reader.cancel().catch(()=>{});},timer=setTimeout(()=>{expired=true;cancel();},5000);",
+    "hash": "1ad741115763",
+    "date": "2026-11-05",
+    "title": "feat: private customer privacy queue entry and prepared least-privilege role (#333)",
+    "rangeCommits": [
+      "1ad741115763"
+    ]
+  },
+  "Q07-14": {
+    "line": 23,
+    "match": 1,
+    "excerpt": "try{for(;;){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>1024){cancel();throw Error();}chunks.push(part.value);}",
+    "hash": "1ad741115763",
+    "date": "2026-11-05",
+    "title": "feat: private customer privacy queue entry and prepared least-privilege role (#333)",
+    "rangeCommits": [
+      "1ad741115763"
+    ]
+  },
+  "Q07-21": {
+    "line": 32,
+    "match": 1,
+    "excerpt": "||Date.parse(input.deadlineAt)>now()+45000))return stop(400,\"request_contract_invalid\");",
+    "hash": "1ad741115763",
+    "date": "2026-11-05",
+    "title": "feat: private customer privacy queue entry and prepared least-privilege role (#333)",
+    "rangeCommits": [
+      "1ad741115763"
+    ]
+  },
+  "Q08-02": {
+    "line": 269,
+    "match": 1,
+    "excerpt": "if jsonb_array_length(facts) > 20000 then",
+    "hash": "7065374c05a0",
+    "date": "2026-12-19",
+    "title": "Integrate Google and Klaviyo Conversions locally on current main",
+    "rangeCommits": [
+      "7065374c05a0"
+    ]
+  },
+  "Q08-04": {
+    "line": 272,
+    "match": 1,
+    "excerpt": "if jsonb_array_length(channel_intent) > 20000 then",
+    "hash": "7065374c05a0",
+    "date": "2026-12-19",
+    "title": "Integrate Google and Klaviyo Conversions locally on current main",
+    "rangeCommits": [
+      "7065374c05a0"
+    ]
+  },
+  "Q09-02": {
+    "line": 275,
+    "match": 2,
+    "excerpt": "if jsonb_array_length(klaviyo_clicks) > 20000 or (",
+    "hash": "7065374c05a0",
+    "date": "2026-12-19",
+    "title": "Integrate Google and Klaviyo Conversions locally on current main",
+    "rangeCommits": [
+      "7065374c05a0"
+    ]
+  },
+  "Q09-03": {
+    "line": 275,
+    "match": 2,
+    "excerpt": "if jsonb_array_length(klaviyo_clicks) > 20000 or (",
+    "hash": "7065374c05a0",
+    "date": "2026-12-19",
+    "title": "Integrate Google and Klaviyo Conversions locally on current main",
+    "rangeCommits": [
+      "7065374c05a0"
+    ]
+  },
+  "Q09-05": {
+    "line": 280,
+    "match": 2,
+    "excerpt": "if jsonb_array_length(klaviyo_product_intent) > 20000 or (",
+    "hash": "7065374c05a0",
+    "date": "2026-12-19",
+    "title": "Integrate Google and Klaviyo Conversions locally on current main",
+    "rangeCommits": [
+      "7065374c05a0"
+    ]
+  },
+  "Q09-06": {
+    "line": 280,
+    "match": 2,
+    "excerpt": "if jsonb_array_length(klaviyo_product_intent) > 20000 or (",
+    "hash": "7065374c05a0",
+    "date": "2026-12-19",
+    "title": "Integrate Google and Klaviyo Conversions locally on current main",
+    "rangeCommits": [
+      "7065374c05a0"
+    ]
+  },
+  "Q09-08": {
+    "line": 285,
+    "match": 2,
+    "excerpt": "if jsonb_array_length(klaviyo_intent_clicks) > 20000 or (",
+    "hash": "7065374c05a0",
+    "date": "2026-12-19",
+    "title": "Integrate Google and Klaviyo Conversions locally on current main",
+    "rangeCommits": [
+      "7065374c05a0"
+    ]
+  },
+  "Q09-09": {
+    "line": 285,
+    "match": 2,
+    "excerpt": "if jsonb_array_length(klaviyo_intent_clicks) > 20000 or (",
+    "hash": "7065374c05a0",
+    "date": "2026-12-19",
+    "title": "Integrate Google and Klaviyo Conversions locally on current main",
+    "rangeCommits": [
+      "7065374c05a0"
+    ]
+  },
+  "Q09-11": {
+    "line": 290,
+    "match": 1,
+    "excerpt": "if jsonb_array_length(klaviyo_open_purchases) > 20000 then",
+    "hash": "7065374c05a0",
+    "date": "2026-12-19",
+    "title": "Integrate Google and Klaviyo Conversions locally on current main",
+    "rangeCommits": [
+      "7065374c05a0"
+    ]
+  },
+  "Q10-02": {
+    "line": 36,
+    "match": 1,
+    "excerpt": "signal: AbortSignal.timeout(Math.min(remaining, 15_000)),",
+    "hash": "f38e2fb25b0c",
+    "date": "2026-12-16",
+    "title": "EO-07-A · Connect Google and Klaviyo refresh to Dataset and Shopify delivery (#517)",
+    "rangeCommits": [
+      "f38e2fb25b0c"
+    ]
+  },
+  "Q11-02": {
+    "line": 12,
+    "match": 1,
+    "excerpt": "max_pending_total integer check(max_pending_total between 1 and 1000000),",
+    "hash": "d32a4c8b7209",
+    "date": "2026-10-28",
+    "title": "EO-05: admit independent Shopify order ranges to a private pending queue (#248)",
+    "rangeCommits": [
+      "d32a4c8b7209"
+    ]
+  },
+  "Q11-03": {
+    "line": 140,
+    "match": 0,
+    "excerpt": "if (select count(*) from (select 1 from operations.shopify_order_pending_ranges where status='queued' limit c.max_pending_total) q)>=c.max_pending_total",
+    "hash": "d32a4c8b7209",
+    "date": "2026-10-28",
+    "title": "EO-05: admit independent Shopify order ranges to a private pending queue (#248)",
+    "rangeCommits": [
+      "d32a4c8b7209"
+    ]
+  },
+  "Q11-05": {
+    "line": 13,
+    "match": 1,
+    "excerpt": "max_pending_per_installation integer check(max_pending_per_installation between 1 and 1000000),",
+    "hash": "d32a4c8b7209",
+    "date": "2026-10-28",
+    "title": "EO-05: admit independent Shopify order ranges to a private pending queue (#248)",
+    "rangeCommits": [
+      "d32a4c8b7209"
+    ]
+  },
+  "Q11-06": {
+    "line": 141,
+    "match": 0,
+    "excerpt": "or (select count(*) from (select 1 from operations.shopify_order_pending_ranges where status='queued' and installation_id=i.id limit c.max_pending_per_installation) q)>=c.max_pending_per_installation",
+    "hash": "d32a4c8b7209",
+    "date": "2026-10-28",
+    "title": "EO-05: admit independent Shopify order ranges to a private pending queue (#248)",
+    "rangeCommits": [
+      "d32a4c8b7209"
+    ]
+  },
+  "Q12-03": {
+    "line": 68,
+    "match": 1,
+    "excerpt": "anchor,j,f,receipt->>'digest',((finished at time zone tz)+interval '7 days') at time zone tz)",
+    "hash": "c85815964c5a",
+    "date": "2026-11-25",
+    "title": "Bind seven-day report rereads to verified close and private queue (#401)",
+    "rangeCommits": [
+      "c85815964c5a"
+    ]
+  }
+}

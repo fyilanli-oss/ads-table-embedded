@@ -1,10 +1,10 @@
 # AdsTable — Bağımsız Teknik Denetim ve İyileştirme Planı
 
-22 Aralık 2026 · Taslak · İlk denetim kaydı
+22 Aralık 2026 · Taslak · İlk iki denetim kaydedildi
 
 [216 kaydın sağlayıcı dağılımını aç](01-sinirlar/11-216-Kayit.csv) · [Müdahalelerle ölçümlerin ilişkisini oku](01-sinirlar/10-Degerlendirme.md) · [Ölçüm planını aç](01-sinirlar/09-199-Olcum-Plani.csv)
 
-Bu dosya dört bağımsız teknik incelemeyi bir araya getirir. İlk incelemenin kararları öneri aşamasında. Bu paketle ölçüm, uygulama değişikliği veya canlı kabul yapılmadı.
+Bu dosya dört bağımsız teknik incelemeyi bir araya getirir. İlk iki incelemenin kararları öneri aşamasında. Bu paketle ölçüm, uygulama değişikliği veya canlı kabul yapılmadı.
 
 **İncelenen sürüm** `codex/eo07a-product-funnel` dalında `8c20cbab7b20f9c4295b2bce9202b38de6983b15` ve o tarihteki yerel değişiklikler. Bu belgelerin eklendiği `main` tabanı `39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6`. Bulguların kaynak satırları incelenen çalışma kopyasına aittir. Yerel kod değişiklikleri bu pakete dahil edilmedi. Uygulama öncesi ilgili bulgu hedef sürümde tekrar kontrol edilmeli.
 
@@ -39,7 +39,19 @@ Her kayıt bir kez sayılır. Ortak ölçümlerin hangi sağlayıcılarla ele al
 
 ## 2. Ham kayıt → Dataset
 
-Bağımsız teknik inceleme bekliyor. Kaynak okuması, ürün eşlemesi, aktarım ve geri okuma bulguları bu bölümde izlenecek.
+İkinci denetçi önce bağımsız raporunu tamamladı. Ardından ilk incelemenin 216 kaydını karşılaştırdı ve iş sırasını önerdi. İlk rapordaki eşleşme alanları bu nedenle boş. Bağlantılar 13 ve 14 numaralı belgelerde yer alıyor.
+
+| Adım | İnceleme | Kayıtlar |
+| --- | --- | --- |
+| 12 · Bağımsız inceleme | [16 bulgu ve kod önerileri](02-ham-kayit-dataset/12-Bagimsiz.md) | [Bulgu dizini](02-ham-kayit-dataset/12-Bulgular.json) |
+| 13 · İlk denetimle karşılaştırma | [Karşılaştırma](02-ham-kayit-dataset/13-Karsilastirma.md) · [Birleşik okuma görünümü](02-ham-kayit-dataset/13-Denetim.html) | [216 kayıt](02-ham-kayit-dataset/13-216-Kontrol.csv) · [Eşleşmeler](02-ham-kayit-dataset/13-Eslesmeler.json) |
+| 14 · İkinci denetçinin önerisi | [İş sırası ve kabul koşulları](02-ham-kayit-dataset/14-Is-Plani.md) | [Adımlar ve bağımlılıklar](02-ham-kayit-dataset/14-Is-Plani.json) |
+
+**Kapsam.** 16 değerlendirme için 1 koruma, 6 uygulama adayı, 3 ölçüm, 3 ürün veya kapsam kararı ve 3 ek doğrulama önerildi. Bu sınıflandırma iş planına aittir. İlk teknik rapordaki karar etiketleri korunmuştur.
+
+**Eşleşmeler.** İlk denetimden 20 kayıt, ikinci denetimden 8 bulguyla ilişkili. 23 bağlantının 11’i bağımlılık, 11’i ortak ölçüm. Aynı sorunu işaret eden tek çift Meta katalog taramasıyla ilgili `D03-04` ve `12-M02`. İlk listenin 216 kaydı değişmedi.
+
+İnceleme statik olarak yürütüldü. Örnekler gözlenmiş mağaza sonuçları değildir. İş sırası dört inceleme sonunda yeniden değerlendirilecek.
 
 ## 3. Dataset ve veritabanı
 

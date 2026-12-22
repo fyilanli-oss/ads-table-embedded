@@ -1,0 +1,132 @@
+{
+  "rows": [
+    {
+      "id": "12-K01",
+      "title": "Atıf eksikliği kalıcı kapsam bilgisinden düşüyor",
+      "decision": "Düzelt",
+      "source": "app/lib/refresh/klaviyo-raw-collection.server.js:82–106,168–178,205–207 collectKlaviyoRawDatasets → app/lib/refresh/klaviyo-raw-datasets.server.js:107–120 createKlaviyoRawDatasetReader → app/lib/refresh/klaviyo-raw-server.server.js:121–138 execute",
+      "provider": "Klaviyo Campaign ve Flow, açılış/etkileşim",
+      "summary": "Doğrulanmış aktarım açığı. Kampanya doğrulanamadığında eksiklik dönüş nesnesinde kalıyor. Devir, stored ve bağlantı saatine bakıyor. Zarfı doğrulamak atfı tamamlamıyor."
+    },
+    {
+      "id": "12-K02",
+      "title": "İlk devirde 200 satır sınırı düzeltmeden farklı",
+      "decision": "Yeniden tasarla",
+      "source": "app/lib/refresh/klaviyo-raw-datasets.server.js:108–118 createKlaviyoRawDatasetReader → app/lib/refresh/klaviyo-raw-server.server.js:130–135 execute → app/lib/database/dataset-reconciliation.server.js:132–147,181–195 reconcileStoredDatasetSources",
+      "provider": "Klaviyo Campaign ve Flow, tüm ortamlar",
+      "summary": "Doğrulanmış kapasite sınırı. Uygulama her veri kümesine tek ordinal 0 geçiriyor. Çoklu paket yazıcısı araçlarda var. İlk tek-zarflı gün 201 satırda hata verirken expectedRevision > 0 paketlemeyi seçiyor. Bu açık duruş, sessiz kayıp yok."
+    },
+    {
+      "id": "12-K03",
+      "title": "Çok parçalı satışın mantıksal tamlığı kimlik adımına ulaşmıyor",
+      "decision": "Yeniden tasarla",
+      "source": "app/lib/database/klaviyo-dataset-source-store.server.js:58–65 storeKlaviyoRawProductPackages → app/lib/database/dataset-source-reader.server.js:110–130 readStoredDatasetSources → app/lib/providers/stored-klaviyo-dataset.server.js:34–53,203–224 projectStoredKlaviyoDataset → app/lib/database/klaviyo-click-product-binding.server.js:80–86 bindKlaviyoSaleShopifyProducts",
+      "provider": "Klaviyo Campaign ve Flow, Ordered Product",
+      "summary": "Doğrulanmış koşullu ayrım, uygulama girişinde etkinliği sınırlı. Parçalar partial oluşturuluyor. Okuyucu tüm olayları ve sayıları denetliyor. baseStoredFact fiziksel durumu kopyalıyor. Yalnız batch değiştiğinden tamlık arayan sipariş sayımı, açılış ve Shopify doğrulaması atlanıyor."
+    },
+    {
+      "id": "12-K04",
+      "title": "Gün sonu saniyesinin kesirleri olay penceresinde dışarıda",
+      "decision": "Düzelt",
+      "source": "app/lib/providers/klaviyo-reporting.server.js:138–147,340–349 klaviyoBusinessDayTimeframe ve buildKlaviyoOrderedProductEventsRequest → app/lib/refresh/klaviyo-raw-collection.server.js:164–168,181–184 collectKlaviyoRawDatasets → app/lib/providers/stored-klaviyo-dataset.server.js:190–194 projectStoredKlaviyoDataset",
+      "provider": "Klaviyo Campaign ve Flow, sipariş ve niyet",
+      "summary": "Doğrulanmış aralık farkı, sağlayıcı zaman hassasiyetine bağlı risk. Üst sınır 23:59:59. Tıklama okuyucusu ise sonraki gece yarısını hariç tutuyor (providers/klaviyo-click-events:69–75). Kesirli olaylar sorgu dışı veya tarih kontrolünde ret. Sağlayıcının bu kesirde olay ürettiği doğrulanmadı."
+    },
+    {
+      "id": "12-K05",
+      "title": "Mesaj varyasyonu ve ortam satış satırında korunmuyor",
+      "decision": "Yeniden tasarla",
+      "source": "app/lib/providers/klaviyo-attribution-resolution.server.js:195–209 resolveEvent → app/lib/providers/stored-klaviyo-dataset.server.js:148–154,199–216 projectStoredKlaviyoDataset",
+      "provider": "Klaviyo Flow varyasyonları ve Campaign mesajları",
+      "summary": "Doğrulanmış ayrıntı farkı, mevcut mesaj düzeyinde hata kanıtı yok. Çözücü medium, variation_id, variation_name döndürüyor. PD kırılımında ortam ve varyasyon ID var. CPD yalnız mesaj ve üst kimliği alıyor. Tek ortam PD’den bulunabilir. Birden çok varyasyon arasında kesin seçim için ham attribution gerekir."
+    },
+    {
+      "id": "12-K06",
+      "title": "Mobil maliyet hesap para birimine bağlı olarak dışarıda kalıyor",
+      "decision": "Yeniden tasarla",
+      "source": "app/lib/providers/klaviyo-source-capture.server.js:101–105 projection → app/lib/providers/stored-klaviyo-dataset.server.js:164–176 projectStoredKlaviyoDataset",
+      "provider": "Klaviyo Campaign ve Flow, SMS ve WhatsApp",
+      "summary": "Bilinçli koruma, eksik işlev. Kod text_message_spend alanını USD sayıyor. Diğer hesaplarda unknown bırakıyor. Tutar ham sayfadan geri alınabilir. Haricî para birimi davranışını doğrulamadım."
+    },
+    {
+      "id": "12-G01",
+      "title": "Merchant kimliği olmayan PMax için Channel ölçümleri sorgu dışında",
+      "decision": "Yeniden tasarla",
+      "source": "app/lib/providers/google-reporting.server.js:180–191,214–249 buildGoogleReportingQueries → app/lib/providers/stored-dataset-projection.server.js:381–386 googleSource",
+      "provider": "Google Ads PMax, Merchant ID yok",
+      "summary": "Doğrulanmış sorgu kapsamı, ürün kararı gerekli. Hem Asset Group tabanı hem eylem kırılımı aynı filtrede. Kampanya bağlamı ve genel conversion_action_daily auxiliary. Aile tamlığı bu kapsam boşluğunu saptayamaz."
+    },
+    {
+      "id": "12-G02",
+      "title": "Eksik eylem değeri tam görünen kısmi toplam üretebilir",
+      "decision": "Düzelt",
+      "source": "app/lib/providers/google-raw-projection.server.js:33–42 projectGoogleRawPage → app/lib/providers/stored-dataset-projection.server.js:13–15,418–426 googleSource → app/lib/database/dataset-source-values.server.js:36–43 addSourceDecimals",
+      "provider": "Google Ads Shopping, Search, PMax",
+      "summary": "Doğrulanmış hesap kuralı, eksik alan gelişine bağlı risk. Olmayan alan seçkiden çıkar, sourceDecimal null döndürür. Toplama başlangıcıyla eksik terim aynı muameleyi alır. metric kalan değeri present işaretler."
+    },
+    {
+      "id": "12-G03",
+      "title": "Ürün niyeti tek performans satırına bağlanamazsa sessizce çıkıyor",
+      "decision": "Düzelt",
+      "source": "app/lib/providers/google-reporting.server.js:42–51,157–168 buildGoogleProductIntentQueries ve buildGoogleReportingQueries → app/lib/providers/stored-dataset-projection.server.js:300–324,474–478,521–527 googleIntentByProduct ve googleSource",
+      "provider": "Google Ads Shopping ve PMax",
+      "summary": "Doğrulanmış koşullu projeksiyon kaybı. Niyet daha az boyut içeriyor. Performanstaki kategori veya özel alan farklılığı ikinci satır yaratabilir. Eşleşme yoksa veya çoğulsa silinen grup için holds oluşmuyor. Ham sayfalarda tutulur."
+    },
+    {
+      "id": "12-G04",
+      "title": "Satış başlığı farkı tekilleştirme sırasında görünmüyor",
+      "decision": "Ölç",
+      "source": "app/lib/providers/google-reporting.server.js:147–154,256–269 buildGoogleReportingQueries → app/lib/providers/stored-dataset-projection.server.js:86–92,467–469,531–547,561–570 googleProductIdentity ve finalizeStoredProjection",
+      "provider": "Google Ads Shopping, Search ve PMax satış ürünü",
+      "summary": "Olası risk, sağlayıcının böyle ayrı satırlar verdiği kanıtlanmadı. segments.product_sold_title hamda var, satış kırılımı boş. Başlık dışındaki alanları aynı satırlar tekilleşir. Farklı tutarda çakışma oluşur. Shopify adı bu kaynağın tarihsel eşdeğeri değildir."
+    },
+    {
+      "id": "12-G05",
+      "title": "Eşleme başına tekil okuma ve tekrar eden Asset Group taramaları",
+      "decision": "Ölç",
+      "source": "app/lib/database/google-daily-product-mapping.server.js:32–65 bindGoogleDailyProductMappings → app/lib/providers/stored-dataset-projection.server.js:199–246,449–459 datedPmaxPerformanceLinks ve googleSource",
+      "provider": "Google Ads Merchant, Shopping, Search ve PMax",
+      "summary": "Doğrulanmış işlem yapısı, süre ölçülmedi. 250’lik bağlantı sorgularından sonra farklı her mapping için ayrı sıralı kanıt sorgusu var. Aynı ID önbellekte. PMax ürün dizisi farklı ölçüler için ikişer geçişle yeniden okunuyor."
+    },
+    {
+      "id": "12-M01",
+      "title": "Kataloglu satışın doğrulama yolu günlük yazıcıda bağlı değil",
+      "decision": "Yeniden tasarla",
+      "source": "app/lib/providers/stored-meta-dataset.server.js:58–110,181–185,205–214 purchaseSales ve projectStoredMetaDataset → app/lib/database/dataset-reconciliation.server.js:30–44,124–131,146–149 reconcileStoredDatasetSources",
+      "provider": "Meta kataloglu reklam, satın alma",
+      "summary": "Doğrulanmış güvenli bekleme. Satış ekleme için saleEvidence gerekir. Günlük çağrı yalnız gözlem açıyor. Pozitif çözülemeyen satış bütün günü bekletir. Dört converted alanı görünürse ayrıca anlam beklemesi var."
+    },
+    {
+      "id": "12-M02",
+      "title": "Reklam yapılandırma taramasının nerede durduğu saklanmıyor",
+      "decision": "Düzelt",
+      "source": "app/lib/refresh/meta-raw-datasets.server.js:70–96 createMetaRawDatasetReader → app/lib/providers/stored-meta-dataset.server.js:193–202 projectStoredMetaDataset",
+      "provider": "Meta katalogsuz ve katalog durumu belirsiz reklam",
+      "summary": "Doğrulanmış kapsam ayrımı. Ek okuma bütçede kesiliyor. Hesap performansı complete kalabiliyor. Yapılandırması kanıtlanmayan reklam katalogsuz ilan edilmiyor. Ancak sorgulanmadı ile sorgulandı ve yeterli kanıt yok ayrımı kayboluyor."
+    },
+    {
+      "id": "12-S01",
+      "title": "Doğrulanan Shopify ürün adı her sağlayıcıda aynı biçimde korunmuyor",
+      "decision": "Sadeleştir",
+      "source": "app/lib/shopify/product-identity-verification.server.js:98–128 verifyShopifyProductCandidate → app/lib/database/meta-intent-product-binding.server.js:78–89 bindMetaIntentShopifyProducts → app/lib/database/klaviyo-click-product-binding.server.js:101–119 bindKlaviyoSaleShopifyProducts → app/lib/database/google-daily-product-mapping.server.js:70–76 bindGoogleDailyProductMappings",
+      "provider": "Shopify ana ürün ve varyant, Meta, Klaviyo, Google Ads",
+      "summary": "Doğrulanmış alan farkı, nihai etiket kaybı kanıtlanmadı. Shopify doğrulayıcısı üst ürün ile varyantı bağlar. 128 UTF-8 bayt üstü veya uyuşmayan başlık elenir. Meta intent nesnesinde SKU var, başlık yok. Klaviyo satış ve Google satılan ürün başlığı koşullu. Yeniden sorgulanan güncel ad geçmiş adı kanıtlamaz."
+    },
+    {
+      "id": "12-K07",
+      "title": "Aynı mesajın toplamı ve varyasyonları iki yolda farklı kabul ediliyor",
+      "decision": "Sadeleştir",
+      "source": "app/lib/providers/klaviyo-pd-composition.server.js:90–98 composeKlaviyoPdMessage → app/lib/providers/stored-klaviyo-dataset.server.js:145–164 projectStoredKlaviyoDataset → app/lib/database/dataset-storage.server.js:91–100 datasetNativeKey",
+      "provider": "Klaviyo Campaign ve Flow, mesaj varyasyonu",
+      "summary": "Koşullu risk, sağlayıcıda gözlenmedi. Bağımsız birleştirici karma düzeyi reddediyor. Dataset mesaj anahtarına variation_id ekliyor, null ve dolu varyasyon farklı anahtarlar. Bu ayrı işlevler birbirini çağırmıyor."
+    },
+    {
+      "id": "12-C01",
+      "title": "Kaynak makbuzu ile gerçek tüketimi ayıran kontroller",
+      "decision": "Koru",
+      "source": "app/lib/database/dataset-source-reader.server.js:31–88,133–140 readStoredDatasetSources → app/lib/database/dataset-reconciliation.server.js:202–225,262–272 reconcileStoredDatasetSources ve commitScheduledKlaviyoDailyReport",
+      "provider": "Ortak, bütün kampanyalar",
+      "summary": "Doğrulanmış koruma. Kaynağı yazarken okumak ile devir için yeniden sahiplik, bütünlük ve gün denetlemek farklı kararları korur. Kayıp yazım cevabı otomatik okumayı ve tekrarı tetiklemez. Sonuçta revision ve consumerReceipt ayrı denetlenir."
+    }
+  ]
+}

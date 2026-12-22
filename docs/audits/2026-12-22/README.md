@@ -1,10 +1,10 @@
 # AdsTable — Bağımsız Teknik Denetim ve İyileştirme Planı
 
-22 Aralık 2026 · Taslak · İlk iki denetim kaydedildi
+22 Aralık 2026 · Taslak · İlk üç denetim kaydedildi
 
 [216 kaydın sağlayıcı dağılımını aç](01-sinirlar/11-216-Kayit.csv) · [Müdahalelerle ölçümlerin ilişkisini oku](01-sinirlar/10-Degerlendirme.md) · [Ölçüm planını aç](01-sinirlar/09-199-Olcum-Plani.csv)
 
-Bu dosya dört bağımsız teknik incelemeyi bir araya getirir. İlk iki incelemenin kararları öneri aşamasında. Bu paketle ölçüm, uygulama değişikliği veya canlı kabul yapılmadı.
+Bu dosya dört bağımsız teknik incelemeyi bir araya getirir. İlk üç incelemenin kararları öneri aşamasında. Bu paketle ölçüm, uygulama değişikliği veya canlı kabul yapılmadı.
 
 **İncelenen sürüm** `codex/eo07a-product-funnel` dalında `8c20cbab7b20f9c4295b2bce9202b38de6983b15` ve o tarihteki yerel değişiklikler. Bu belgelerin eklendiği `main` tabanı `39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6`. Bulguların kaynak satırları incelenen çalışma kopyasına aittir. Yerel kod değişiklikleri bu pakete dahil edilmedi. Uygulama öncesi ilgili bulgu hedef sürümde tekrar kontrol edilmeli.
 
@@ -55,7 +55,37 @@ Her kayıt bir kez sayılır. Ortak ölçümlerin hangi sağlayıcılarla ele al
 
 ## 3. Dataset ve veritabanı
 
-Bağımsız teknik inceleme bekliyor. Veri bütünlüğü, veritabanı işlemleri ve performans bulguları burada izlenecek.
+Üçüncü denetçi 156 migration dosyasını ve 155 tipli uygulama çağrısını inceledi. Bağımsız raporunu tamamladıktan sonra önceki iki denetimin 232 kaydını karşılaştırdı. PostgreSQL üzerinde test veya performans ölçümü yapılmadı.
+
+| Adım | İnceleme | Kayıtlar |
+| --- | --- | --- |
+| 15 · Bağımsız inceleme | [13 bulgu ve öneriler](03-dataset-veritabani/15-Bagimsiz.md) · [Dosya ve çağrı dizini](03-dataset-veritabani/15-Dizin.md) | [Bulgu dizini](03-dataset-veritabani/15-Bulgular.json) |
+| 16 · Önceki iki denetim | [Karşılaştırma](03-dataset-veritabani/16-Karsilastirma.md) | [232 kaydın eşleşmeleri](03-dataset-veritabani/16-Eslesmeler.json) |
+| 17 · Üçüncü denetçinin önerisi | [İş sırası ve kabul koşulları](03-dataset-veritabani/17-Is-Plani.md) | [Bağımlılıklar ve işlem notları](03-dataset-veritabani/17-Is-Plani.json) |
+
+İlk denetimden 24, ikinci denetimden 6 kayıtla toplam 33 bağlantı kuruldu. 7 bağlantı aynı sorunu, 9 bağlantı bağımlılığı, 17 bağlantı ortak ölçümü gösteriyor. İlk denetimdeki yedi Q09 kaydı 15-13 kapsamında birlikte ele alınacak.
+
+### Önerilen uygulama sırası
+
+15 ile başlayan kimlikler bulgu numarasıdır. İlk güvenlik önceliği 15-01, ortak hazırlıkla paralel yürüyebilir. Aynı mağazada makbuz ve rapor satırlarının aynı hesaba ait olduğu doğrulanmadan 15-02 için yetki genişletilmemeli.
+
+| Sıra | Bulgu | İş | Teknik önkoşul |
+| ---: | --- | --- | --- |
+| 1 | 15-11 | Veri durumlarının hangi birleşimlerine izin verildiğini belirle | — |
+| 2 | 15-12 | Kopyalanmış SQL okuyucularının ortak kurallarını karşılaştır | — |
+| 3 | 15-06 | Mağazalar arası kilit beklemesini ölç | — |
+| 4 | 15-09 | Temizlikte atlanan kayıtların tekrar taranmasını incele | — |
+| 5 | 15-01 | Funnel makbuzuyla satırların hesap ve bağlantı kimliklerini eşleştir | — |
+| 6 | 15-04 | Klaviyo geçmiş erişimini farklı kurulum sıralarında doğrula | — |
+| 7 | 15-05 | Geçmiş aramasında yerini yeni sürüme bırakan paketleri ayır | — |
+| 8 | 15-03 | Aynı gün değişen Email maliyetinin geçerli kaydını seç | — |
+| 9 | 15-13 | Klaviyo sorgularında sınır aşımıyla boş sonucu ayır | — |
+| 10 | 15-07 | Geçmiş aramalarında sayfa başına sorgu maliyetini azalt | 15-04, 15-05 |
+| 11 | 15-08 | Tıklama ve kaynak başına yinelenen sorguları ölç | 15-11, 15-13 |
+| 12 | 15-10 | İlk gönderim ve geçmiş gün düzeltmelerinin sürüm kurallarını ayır | — |
+| 13 | 15-02 | Funnel gönderim yetkisini ayrı onayla ele al | 15-01 |
+
+Önkoşullar yalnız bu denetimin teknik bağımlılıklarını gösterir. Düzeltme ve yetki değişiklikleri ayrıca değerlendirilecek.
 
 ## 4. Dataset → Shopify Analizler
 

@@ -1,0 +1,290 @@
+{
+  "rows": [
+    {
+      "id": "15-11",
+      "phase": "Ortak hazırlık",
+      "action": "Destek, gözlem ve değer matrisini sağlayıcı örnekleriyle yaz. Google’da ilk uygula. Eski satır envanteri ve geçişi ayrı tasarla. Ürün sahibi kesirli sayım ve bilinmeyen durumlarını netleştirmeli.",
+      "dependsOn": [],
+      "done": "Desteklenen mevcut gözlemde gerçek sıfır ve null ayrılmalı. Onaylı kesirli satış aynı kalmalı. Tanımsız durum çifti reddedilmeli.",
+      "links": [
+        {
+          "id": "12-G02",
+          "relation": "Bağımlılık",
+          "plan": "SQL durum denetimi öncesinde eksik terim present olarak toplanmışsa tablo bunu ayıramaz. Projeksiyonun durum kararı gerekir."
+        }
+      ]
+    },
+    {
+      "id": "15-12",
+      "phase": "Ortak hazırlık",
+      "action": "Sürüm ve ortak görünürlük matrisi çıkar. Tam DDL ve dar okuyucu arayüzü tasarla. Toplu refactor bağımsız değerlendirme beklesin. Funnel ile Conversions için farklı tarih ve kaynak kapsamını ürün sahibi teyit etmeli.",
+      "dependsOn": [],
+      "done": "Boş ve yükseltilen kurulumda iki okuyucunun son tanımı, ACL ve ortak silme filtreleri karşılaştırılmalı. Raporlara özgü tarih kuralları ayrı korunmalı.",
+      "links": []
+    },
+    {
+      "id": "15-06",
+      "phase": "Ortak ölçüm",
+      "action": "Kilit, FIFO, bağlantı ve paket ölçümünü bir kez tanımla. Mevcut kilidi koru. Yeni kapsam ancak yalıtılmış yarış ve silme kanıtından sonra değerlendirilsin. Kilit değişimi için ayrı mimari ve sahip onayı gerekir.",
+      "dependsOn": [],
+      "done": "Aynı gün iki işten yalnız doğru fence ilerlemeli. Farklı mağaza kilit beklemesi, p95, timeouts ve deadlock kaydı karşılaştırılmalı.",
+      "links": [
+        {
+          "id": "R03-02",
+          "relation": "Ortak ölçüm",
+          "plan": "Google koordinatör aşama güncellemesinde görülen bekleme ile yayın kilidini aynı gözlemde karşılaştır. Engelleyen satırı doğrulamadan neden atama."
+        },
+        {
+          "id": "R03-13",
+          "relation": "Ortak ölçüm",
+          "plan": "Meta koordinatör aşama güncellemesinde görülen bekleme ile yayın kilidini aynı gözlemde karşılaştır. Engelleyen satırı doğrulamadan neden atama."
+        },
+        {
+          "id": "R04-02",
+          "relation": "Ortak ölçüm",
+          "plan": "Klaviyo koordinatör aşama güncellemesinde görülen bekleme ile yayın kilidini aynı gözlemde karşılaştır. Engelleyen satırı doğrulamadan neden atama."
+        },
+        {
+          "id": "G03-12",
+          "relation": "Ortak ölçüm",
+          "plan": "Günlük paket doluluğu ile son makbuz süresini eşleştirirken yayın kilidini bekleme ve tutma sürelerini ayır."
+        },
+        {
+          "id": "G03-13",
+          "relation": "Ortak ölçüm",
+          "plan": "Günlük paket doluluğu ile son makbuz süresini eşleştirirken yayın kilidini bekleme ve tutma sürelerini ayır."
+        },
+        {
+          "id": "Q03-04",
+          "relation": "Ortak ölçüm",
+          "plan": "Kuyruk kontrolünde aynı anda yayın varsa 30 saniyelik bütçede gerçek blocker ve kilit beklemesini ayrıca kaydet."
+        },
+        {
+          "id": "Q05-02",
+          "relation": "Ortak ölçüm",
+          "plan": "Yazıcı giriş ve çıkışını DB kilit süresiyle eşleştir. Kuyruk büyümesi tek başına singleton etkisini göstermez."
+        },
+        {
+          "id": "Q05-03",
+          "relation": "Ortak ölçüm",
+          "plan": "Kısa işte kaçan deadline için önceki işin SQL kilit beklemesini FIFO süresinden ayır."
+        },
+        {
+          "id": "12-C01",
+          "relation": "Bağımlılık",
+          "plan": "Kilit kapsamı değişirse eski fence, kayıp yanıt ve tek tüketim kuralları aynı kalmalı."
+        }
+      ]
+    },
+    {
+      "id": "15-09",
+      "phase": "Ortak saklama",
+      "action": "Tarama turu, kilitle atlanan ve bağımlılığı bekleyen kayıtların takibini tasarla. Sadece ölçümle başla. Bakım imleci ve silme yetkisi ayrı onaylanmalı.",
+      "dependsOn": [],
+      "done": "Kilit bırakıldıktan ve bağımlılık sona erdikten sonraki turda eski kayıt bulunmalı. Önceki makbuz aynı işlemde değişmemeli.",
+      "links": [
+        {
+          "id": "G08-04",
+          "relation": "Ortak ölçüm",
+          "plan": "Aynı temizlik işleminde 10 dakikalık ufuk, kilit ve ikinci turda kalan uygun kayıtlar ölçülmeli."
+        },
+        {
+          "id": "G08-11",
+          "relation": "Ortak ölçüm",
+          "plan": "200 adayda held ile kilit yüzünden taramaya girmeyeni ayrı say. İkinci turu da ölç."
+        }
+      ]
+    },
+    {
+      "id": "15-01",
+      "phase": "Google → Klaviyo · ortak hesap koruması",
+      "action": "Google ile başla, Klaviyo tek aktif hesap dalını aynı tasarıma ekle. Makbuz ve güncel bağlantı, hesap, nesil, gün, kaynak kümesini aynı statement içinde doğrula. Uyumsuzlukta boş yayın da üretme. Hesap geçişinde eski makbuzun kapalı kalması için ürün ve yetki kararı gerekir.",
+      "dependsOn": [],
+      "done": "A ve B aynı tarihte farklı ürünlere sahipken seçim değişikliğinden sonra A ile hiçbir snapshot üretilmemeli. Güncel B yalnız B’yi okumalı.",
+      "links": [
+        {
+          "id": "12-C01",
+          "relation": "Bağımlılık",
+          "plan": "Funnel hesabını doğrulamak için consumerReceipt ve gün kanıtı korunmalı. Kaynak makbuzu tek başına yeterli değil."
+        }
+      ]
+    },
+    {
+      "id": "15-04",
+      "phase": "Klaviyo · kurulum",
+      "action": "Geçmiş yeteneğinin açık ve kapalı kurulum matrisini oluştur. Rol önce veya sonra kurulduğunda aynı izin profili bekle. Kendiliğinden grant verme. Geçmiş erişimi isteniyorsa isimli rol ve imza için ayrıca onay alınmalı.",
+      "dependsOn": [],
+      "done": "Önce rol ve önce migration kurulumlarını karşılaştır. Aynı özellik kümesinde click_history_enabled eşit olmalı.",
+      "links": []
+    },
+    {
+      "id": "15-05",
+      "phase": "Klaviyo · geçmiş",
+      "action": "Düzeltilmiş ve geçersiz kanıtları ele. Pending ham paket ile raporun son geçerli sürümünü ayrı politika altında değerlendir. Pending kullanımının hangi durumda geçerli olduğu karara bağlanmalı.",
+      "dependsOn": [],
+      "done": "İlk gönderim ve doğrulanmış yeniden okumada son sürümü izle. Önceki sürümden kaldırılmış kimlik yeniden eşleşmemeli.",
+      "links": [
+        {
+          "id": "12-C01",
+          "relation": "Bağımlılık",
+          "plan": "Ham tamlık ve tüketilmiş gün ayrı durumlar. Tarihsel aramada pending kabulünü bu ayrıma göre tanımla."
+        }
+      ]
+    },
+    {
+      "id": "15-03",
+      "phase": "Klaviyo · maliyet",
+      "action": "Dönem sırasını ve düzeltme sürümünü tek seçiciye bağla. Teslimli ve yalnız tıklamalı Email yollarını birlikte karşılaştır. Son dönem mi yayın anı mı esas alınacak belirlenmeli. SMS, MMS ve WhatsApp maliyeti bu işe dahil edilmemeli.",
+      "dependsOn": [],
+      "done": "Aynı gün farklı tahminlerde hem PD hem click-only sorgusu aynı son dönemi döndürmeli. Önceki gün ve gerçek sıfır korunmalı.",
+      "links": []
+    },
+    {
+      "id": "15-13",
+      "phase": "Klaviyo · kapsam",
+      "action": "Yedi Q09 koşulunu tek işte çöz. Her ailede aşım türü, kullanılabilirlik ve kaynak eksikliği ayrı kalsın. Kopya okuyucuyu ayrıca değerlendir. Eksik küme için rapor gösterimi ve yayın duruşu kararı dördüncü incelemeye taşınmalı.",
+      "dependsOn": [],
+      "done": "20.000 ve 20.001 satır ile gerçekten boş sonuçları ayrı karşılaştır. Büyük sonuçta kapsam işareti korunmalı ve tam yayın yapılmamalı.",
+      "links": [
+        {
+          "id": "Q08-02",
+          "relation": "Ortak ölçüm",
+          "plan": "Ana fact 54000 ile kesildiyse o okumada Klaviyo taşma durumu gözlenmemiştir. İki nedeni aynı çağrıda ayır."
+        },
+        {
+          "id": "Q08-04",
+          "relation": "Ortak ölçüm",
+          "plan": "Kanal niyeti taşma işareti ile Klaviyo aile durumunu aynı sorguda ayrı sayaçlarla gözle."
+        },
+        {
+          "id": "Q09-02",
+          "relation": "Aynı sorun",
+          "plan": "Q09 ortak taşma işinde ayrı kabul koşulu olarak koru. tıklama dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-03",
+          "relation": "Aynı sorun",
+          "plan": "Q09 ortak taşma işinde ayrı kabul koşulu olarak koru. tıklama iç satır toplamı 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-05",
+          "relation": "Aynı sorun",
+          "plan": "Q09 ortak taşma işinde ayrı kabul koşulu olarak koru. ürün niyeti dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-06",
+          "relation": "Aynı sorun",
+          "plan": "Q09 ortak taşma işinde ayrı kabul koşulu olarak koru. ürün niyeti iç satır toplamı 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-08",
+          "relation": "Aynı sorun",
+          "plan": "Q09 ortak taşma işinde ayrı kabul koşulu olarak koru. niyet tıklamaları dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-09",
+          "relation": "Aynı sorun",
+          "plan": "Q09 ortak taşma işinde ayrı kabul koşulu olarak koru. niyet tıklamaları iç satır toplamı 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-11",
+          "relation": "Aynı sorun",
+          "plan": "Q09 ortak taşma işinde ayrı kabul koşulu olarak koru. açılış satışları dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "12-K01",
+          "relation": "Bağımlılık",
+          "plan": "Açılış satışında Q09-11 taşmasını kaynak atfı eksikliğinden ayırmak için iki aşamanın kapsamı korunmalı."
+        }
+      ]
+    },
+    {
+      "id": "15-07",
+      "phase": "Klaviyo · geçmiş maliyeti",
+      "action": "Yalnız geçerli geçmişte tur ve bayt ölç. Küçük eşleşmede gereksiz okuma ile büyük geçmişte RPC maliyetini karşılaştır. Ölçüm desteklerse sınırlı çoklu sayfa için izin istenmeli.",
+      "dependsOn": [
+        "15-04",
+        "15-05"
+      ],
+      "done": "İlk, son ve bulunmayan mesajlarda çağrı adedi, byte, zaman, aynı atıf ve limitte kısmi duruşu karşılaştır.",
+      "links": [
+        {
+          "id": "R04-01",
+          "relation": "Ortak ölçüm",
+          "plan": "Kaynak DB süresini geçmiş sayfa RPC adedi ve baytla eşleştir. Bağlantı açma süresini ayrı izle."
+        },
+        {
+          "id": "R04-03",
+          "relation": "Ortak ölçüm",
+          "plan": "İç işin 150 saniye ve expiresAt bütçesinde geçmiş aramasının payını ayrıca kaydet."
+        },
+        {
+          "id": "R07-25",
+          "relation": "Ortak ölçüm",
+          "plan": "Günlük 90 saniye içinde geçmiş sayfa sorgusuna ayrılan süreyi HTTP beklemesinden ayır."
+        }
+      ]
+    },
+    {
+      "id": "15-08",
+      "phase": "Klaviyo → Meta · ortak SQL ölçümü",
+      "action": "Tıklama mesaj aramasını ve ortak validator okumalarını ayrı ölç. Meta adımında yalnız ortak doğrulayıcı etkisini kontrol et. Ortak kodu ikinci kez değiştirme. Yeni indeks veya toplu doğrulama ancak aynı kapsam ve plan kazancı gösterilirse önerilmeli.",
+      "dependsOn": [
+        "15-11",
+        "15-13"
+      ],
+      "done": "Aynı mesajın çok tıklaması ve farklı mesaj dağılımında satır, toplam, buffers, loops ve geçici disk karşılaştır.",
+      "links": [
+        {
+          "id": "K09-07",
+          "relation": "Ortak ölçüm",
+          "plan": "Development Conversions okumasında sorgu süresinin mesaj aramasına düşen kısmını plan ve çağrı süresiyle ilişkilendir."
+        },
+        {
+          "id": "12-K05",
+          "relation": "Bağımlılık",
+          "plan": "Toplu mesaj aramasında varyasyon ve medium ayrımı korunmalı. Satışta bulunmayan varyasyon, mesajdan tekil kabul edilmemeli."
+        },
+        {
+          "id": "12-K07",
+          "relation": "Bağımlılık",
+          "plan": "Tekrarlı PD okumalarını azaltırken mesaj toplamı ve varyasyonları aynı gözlem gibi toplamamak için mevcut ayrım korunmalı."
+        }
+      ]
+    },
+    {
+      "id": "15-10",
+      "phase": "Shopify · sürüm",
+      "action": "Google, Klaviyo ve uygulanabilen Meta düzeltme makbuzlarını ilk yayın, düzeltme ve desteklenmeyen sürüm olarak sınıflandır. İlk gönderim kapısını koru. Üçüncü ve sonraki sürümün teslim politikası ile mükerrerlik kararı ürün sahibine ait.",
+      "dependsOn": [],
+      "done": "İlk sürüm ve ardışık düzeltmelerde snapshot geçmişini, son Dataset toplamını ve beklenen yayın yokluğunu ayrı karşılaştır.",
+      "links": [
+        {
+          "id": "Q12-03",
+          "relation": "Ortak ölçüm",
+          "plan": "Yedinci gün ve sonrası düzeltmelerde Dataset revision ve Shopify okuma uygunluğunu aynı önceki makbuzla karşılaştır."
+        },
+        {
+          "id": "12-K02",
+          "relation": "Bağımlılık",
+          "plan": "İlk gün ve düzeltme eşdeğerliğinde günlük makbuz revision değeri sonraki okuyucunun kabul alanını belirler."
+        },
+        {
+          "id": "12-C01",
+          "relation": "Bağımlılık",
+          "plan": "Düzeltme önceki kesin tüketim makbuzuna bağlanmalı. Belirsiz yazma yeni revizyon sayılmaz."
+        }
+      ]
+    },
+    {
+      "id": "15-02",
+      "phase": "Shopify · Funnel teslim yetkisi",
+      "action": "Yalnız 15-01 kapsamı kanıtlandıktan sonra dar okuyucu ve izinli handle listesi için yetki tasarımını değerlendir. Genel okuyucuya doğrudan EXECUTE veya tablo SELECT verme. İlk yayınla sınırla. Rol, fonksiyon, ortam ve teslim için ayrı onay gerekir. 15-01 kapanmazsa yetki değişimi yok.",
+      "dependsOn": [
+        "15-01"
+      ],
+      "done": "Rol başına USAGE ve EXECUTE matrisi ile hem okuma hem snapshot çağrılarını kontrol et. İzin dışı handle reddedilmeli.",
+      "links": []
+    }
+  ]
+}

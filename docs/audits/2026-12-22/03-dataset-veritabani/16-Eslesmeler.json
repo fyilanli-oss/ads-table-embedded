@@ -1,0 +1,1127 @@
+{
+  "rows": [
+    {
+      "id": "D01-03",
+      "links": []
+    },
+    {
+      "id": "D01-04",
+      "links": []
+    },
+    {
+      "id": "O01-05",
+      "links": []
+    },
+    {
+      "id": "O02-02",
+      "links": []
+    },
+    {
+      "id": "O02-05",
+      "links": []
+    },
+    {
+      "id": "O05-03",
+      "links": []
+    },
+    {
+      "id": "O05-04",
+      "links": []
+    },
+    {
+      "id": "O05-06",
+      "links": []
+    },
+    {
+      "id": "O05-08",
+      "links": []
+    },
+    {
+      "id": "O05-09",
+      "links": []
+    },
+    {
+      "id": "O06-01",
+      "links": []
+    },
+    {
+      "id": "O06-02",
+      "links": []
+    },
+    {
+      "id": "O06-03",
+      "links": []
+    },
+    {
+      "id": "O06-04",
+      "links": []
+    },
+    {
+      "id": "O07-01",
+      "links": []
+    },
+    {
+      "id": "O07-02",
+      "links": []
+    },
+    {
+      "id": "O07-04",
+      "links": []
+    },
+    {
+      "id": "O07-06",
+      "links": []
+    },
+    {
+      "id": "O07-07",
+      "links": []
+    },
+    {
+      "id": "R01-05",
+      "links": []
+    },
+    {
+      "id": "R01-13",
+      "links": []
+    },
+    {
+      "id": "R02-01",
+      "links": []
+    },
+    {
+      "id": "R03-01",
+      "links": []
+    },
+    {
+      "id": "R03-02",
+      "links": [
+        {
+          "finding": "15-06",
+          "relation": "Ortak ölçüm",
+          "why": "Google koordinatör aşama güncellemesinde görülen bekleme ile yayın kilidini aynı gözlemde karşılaştır. Engelleyen satırı doğrulamadan neden atama."
+        }
+      ]
+    },
+    {
+      "id": "R03-03",
+      "links": []
+    },
+    {
+      "id": "R03-06",
+      "links": []
+    },
+    {
+      "id": "R03-07",
+      "links": []
+    },
+    {
+      "id": "R03-08",
+      "links": []
+    },
+    {
+      "id": "R03-09",
+      "links": []
+    },
+    {
+      "id": "R03-10",
+      "links": []
+    },
+    {
+      "id": "R03-11",
+      "links": []
+    },
+    {
+      "id": "R01-22",
+      "links": []
+    },
+    {
+      "id": "R01-30",
+      "links": []
+    },
+    {
+      "id": "R02-03",
+      "links": []
+    },
+    {
+      "id": "R03-12",
+      "links": []
+    },
+    {
+      "id": "R03-13",
+      "links": [
+        {
+          "finding": "15-06",
+          "relation": "Ortak ölçüm",
+          "why": "Meta koordinatör aşama güncellemesinde görülen bekleme ile yayın kilidini aynı gözlemde karşılaştır. Engelleyen satırı doğrulamadan neden atama."
+        }
+      ]
+    },
+    {
+      "id": "R03-14",
+      "links": []
+    },
+    {
+      "id": "R03-17",
+      "links": []
+    },
+    {
+      "id": "R03-18",
+      "links": []
+    },
+    {
+      "id": "R03-19",
+      "links": []
+    },
+    {
+      "id": "R03-20",
+      "links": []
+    },
+    {
+      "id": "R03-21",
+      "links": []
+    },
+    {
+      "id": "R01-39",
+      "links": []
+    },
+    {
+      "id": "R01-47",
+      "links": []
+    },
+    {
+      "id": "R02-05",
+      "links": []
+    },
+    {
+      "id": "R04-01",
+      "links": [
+        {
+          "finding": "15-07",
+          "relation": "Ortak ölçüm",
+          "why": "Kaynak DB süresini geçmiş sayfa RPC adedi ve baytla eşleştir. Bağlantı açma süresini ayrı izle."
+        }
+      ]
+    },
+    {
+      "id": "R04-02",
+      "links": [
+        {
+          "finding": "15-06",
+          "relation": "Ortak ölçüm",
+          "why": "Klaviyo koordinatör aşama güncellemesinde görülen bekleme ile yayın kilidini aynı gözlemde karşılaştır. Engelleyen satırı doğrulamadan neden atama."
+        }
+      ]
+    },
+    {
+      "id": "R04-03",
+      "links": [
+        {
+          "finding": "15-07",
+          "relation": "Ortak ölçüm",
+          "why": "İç işin 150 saniye ve expiresAt bütçesinde geçmiş aramasının payını ayrıca kaydet."
+        }
+      ]
+    },
+    {
+      "id": "R04-06",
+      "links": []
+    },
+    {
+      "id": "R04-07",
+      "links": []
+    },
+    {
+      "id": "R04-08",
+      "links": []
+    },
+    {
+      "id": "R04-09",
+      "links": []
+    },
+    {
+      "id": "R04-10",
+      "links": []
+    },
+    {
+      "id": "R02-07",
+      "links": []
+    },
+    {
+      "id": "R02-08",
+      "links": []
+    },
+    {
+      "id": "R05-06",
+      "links": []
+    },
+    {
+      "id": "R05-09",
+      "links": []
+    },
+    {
+      "id": "R05-15",
+      "links": []
+    },
+    {
+      "id": "R05-17",
+      "links": []
+    },
+    {
+      "id": "R06-03",
+      "links": []
+    },
+    {
+      "id": "R06-04",
+      "links": []
+    },
+    {
+      "id": "R06-15",
+      "links": []
+    },
+    {
+      "id": "R06-17",
+      "links": []
+    },
+    {
+      "id": "R07-03",
+      "links": []
+    },
+    {
+      "id": "R07-04",
+      "links": []
+    },
+    {
+      "id": "R07-05",
+      "links": []
+    },
+    {
+      "id": "R07-06",
+      "links": []
+    },
+    {
+      "id": "R07-07",
+      "links": []
+    },
+    {
+      "id": "R07-08",
+      "links": []
+    },
+    {
+      "id": "R07-09",
+      "links": []
+    },
+    {
+      "id": "R07-10",
+      "links": []
+    },
+    {
+      "id": "R07-15",
+      "links": []
+    },
+    {
+      "id": "R07-17",
+      "links": []
+    },
+    {
+      "id": "R05-27",
+      "links": []
+    },
+    {
+      "id": "R05-28",
+      "links": []
+    },
+    {
+      "id": "D03-04",
+      "links": []
+    },
+    {
+      "id": "R07-25",
+      "links": [
+        {
+          "finding": "15-07",
+          "relation": "Ortak ölçüm",
+          "why": "Günlük 90 saniye içinde geçmiş sayfa sorgusuna ayrılan süreyi HTTP beklemesinden ayır."
+        }
+      ]
+    },
+    {
+      "id": "R07-27",
+      "links": []
+    },
+    {
+      "id": "R08-01",
+      "links": []
+    },
+    {
+      "id": "R08-02",
+      "links": []
+    },
+    {
+      "id": "R08-03",
+      "links": []
+    },
+    {
+      "id": "R08-04",
+      "links": []
+    },
+    {
+      "id": "R08-05",
+      "links": []
+    },
+    {
+      "id": "R08-11",
+      "links": []
+    },
+    {
+      "id": "R09-04",
+      "links": []
+    },
+    {
+      "id": "R09-06",
+      "links": []
+    },
+    {
+      "id": "D04-01",
+      "links": []
+    },
+    {
+      "id": "D04-04",
+      "links": []
+    },
+    {
+      "id": "D04-06",
+      "links": []
+    },
+    {
+      "id": "D04-09",
+      "links": []
+    },
+    {
+      "id": "D04-10",
+      "links": []
+    },
+    {
+      "id": "D05-05",
+      "links": []
+    },
+    {
+      "id": "D05-09",
+      "links": []
+    },
+    {
+      "id": "G01-05",
+      "links": []
+    },
+    {
+      "id": "G01-06",
+      "links": []
+    },
+    {
+      "id": "G01-08",
+      "links": []
+    },
+    {
+      "id": "G01-10",
+      "links": []
+    },
+    {
+      "id": "G01-12",
+      "links": []
+    },
+    {
+      "id": "G01-14",
+      "links": []
+    },
+    {
+      "id": "G01-16",
+      "links": []
+    },
+    {
+      "id": "G01-18",
+      "links": []
+    },
+    {
+      "id": "G01-20",
+      "links": []
+    },
+    {
+      "id": "G03-03",
+      "links": []
+    },
+    {
+      "id": "G03-04",
+      "links": []
+    },
+    {
+      "id": "G03-08",
+      "links": []
+    },
+    {
+      "id": "G03-12",
+      "links": [
+        {
+          "finding": "15-06",
+          "relation": "Ortak ölçüm",
+          "why": "Günlük paket doluluğu ile son makbuz süresini eşleştirirken yayın kilidini bekleme ve tutma sürelerini ayır."
+        }
+      ]
+    },
+    {
+      "id": "G03-13",
+      "links": [
+        {
+          "finding": "15-06",
+          "relation": "Ortak ölçüm",
+          "why": "Günlük paket doluluğu ile son makbuz süresini eşleştirirken yayın kilidini bekleme ve tutma sürelerini ayır."
+        }
+      ]
+    },
+    {
+      "id": "G05-04",
+      "links": []
+    },
+    {
+      "id": "G05-10",
+      "links": []
+    },
+    {
+      "id": "G05-11",
+      "links": []
+    },
+    {
+      "id": "G06-01",
+      "links": []
+    },
+    {
+      "id": "G06-02",
+      "links": []
+    },
+    {
+      "id": "G06-03",
+      "links": []
+    },
+    {
+      "id": "G06-04",
+      "links": []
+    },
+    {
+      "id": "G06-05",
+      "links": []
+    },
+    {
+      "id": "G06-07",
+      "links": []
+    },
+    {
+      "id": "G06-08",
+      "links": []
+    },
+    {
+      "id": "G07-01",
+      "links": []
+    },
+    {
+      "id": "G07-02",
+      "links": []
+    },
+    {
+      "id": "G07-03",
+      "links": []
+    },
+    {
+      "id": "G07-04",
+      "links": []
+    },
+    {
+      "id": "G07-05",
+      "links": []
+    },
+    {
+      "id": "G07-06",
+      "links": []
+    },
+    {
+      "id": "G07-07",
+      "links": []
+    },
+    {
+      "id": "G07-08",
+      "links": []
+    },
+    {
+      "id": "G07-09",
+      "links": []
+    },
+    {
+      "id": "G07-10",
+      "links": []
+    },
+    {
+      "id": "G08-02",
+      "links": []
+    },
+    {
+      "id": "G08-04",
+      "links": [
+        {
+          "finding": "15-09",
+          "relation": "Ortak ölçüm",
+          "why": "Aynı temizlik işleminde 10 dakikalık ufuk, kilit ve ikinci turda kalan uygun kayıtlar ölçülmeli."
+        }
+      ]
+    },
+    {
+      "id": "G09-02",
+      "links": []
+    },
+    {
+      "id": "G08-11",
+      "links": [
+        {
+          "finding": "15-09",
+          "relation": "Ortak ölçüm",
+          "why": "200 adayda held ile kilit yüzünden taramaya girmeyeni ayrı say. İkinci turu da ölç."
+        }
+      ]
+    },
+    {
+      "id": "G10-03",
+      "links": []
+    },
+    {
+      "id": "G10-07",
+      "links": []
+    },
+    {
+      "id": "G10-24",
+      "links": []
+    },
+    {
+      "id": "K02-10",
+      "links": []
+    },
+    {
+      "id": "K03-01",
+      "links": []
+    },
+    {
+      "id": "K03-03",
+      "links": []
+    },
+    {
+      "id": "K04-01",
+      "links": []
+    },
+    {
+      "id": "K04-02",
+      "links": []
+    },
+    {
+      "id": "K04-03",
+      "links": []
+    },
+    {
+      "id": "K04-04",
+      "links": []
+    },
+    {
+      "id": "K04-08",
+      "links": []
+    },
+    {
+      "id": "K05-02",
+      "links": []
+    },
+    {
+      "id": "K05-04",
+      "links": []
+    },
+    {
+      "id": "K05-06",
+      "links": []
+    },
+    {
+      "id": "K05-08",
+      "links": []
+    },
+    {
+      "id": "K05-10",
+      "links": []
+    },
+    {
+      "id": "K05-12",
+      "links": []
+    },
+    {
+      "id": "K05-14",
+      "links": []
+    },
+    {
+      "id": "K05-16",
+      "links": []
+    },
+    {
+      "id": "K05-18",
+      "links": []
+    },
+    {
+      "id": "K05-20",
+      "links": []
+    },
+    {
+      "id": "K05-22",
+      "links": []
+    },
+    {
+      "id": "K05-24",
+      "links": []
+    },
+    {
+      "id": "K05-26",
+      "links": []
+    },
+    {
+      "id": "K05-28",
+      "links": []
+    },
+    {
+      "id": "K05-30",
+      "links": []
+    },
+    {
+      "id": "K05-32",
+      "links": []
+    },
+    {
+      "id": "K05-36",
+      "links": []
+    },
+    {
+      "id": "K05-38",
+      "links": []
+    },
+    {
+      "id": "K05-40",
+      "links": []
+    },
+    {
+      "id": "K05-42",
+      "links": []
+    },
+    {
+      "id": "K05-44",
+      "links": []
+    },
+    {
+      "id": "K05-46",
+      "links": []
+    },
+    {
+      "id": "K05-48",
+      "links": []
+    },
+    {
+      "id": "K06-03",
+      "links": []
+    },
+    {
+      "id": "K07-01",
+      "links": []
+    },
+    {
+      "id": "K07-02",
+      "links": []
+    },
+    {
+      "id": "K07-03",
+      "links": []
+    },
+    {
+      "id": "K07-05",
+      "links": []
+    },
+    {
+      "id": "K07-07",
+      "links": []
+    },
+    {
+      "id": "K07-11",
+      "links": []
+    },
+    {
+      "id": "K07-12",
+      "links": []
+    },
+    {
+      "id": "K07-13",
+      "links": []
+    },
+    {
+      "id": "K08-01",
+      "links": []
+    },
+    {
+      "id": "K08-02",
+      "links": []
+    },
+    {
+      "id": "K08-03",
+      "links": []
+    },
+    {
+      "id": "K09-02",
+      "links": []
+    },
+    {
+      "id": "K09-03",
+      "links": []
+    },
+    {
+      "id": "K09-04",
+      "links": []
+    },
+    {
+      "id": "K09-05",
+      "links": []
+    },
+    {
+      "id": "K09-06",
+      "links": []
+    },
+    {
+      "id": "K09-07",
+      "links": [
+        {
+          "finding": "15-08",
+          "relation": "Ortak ölçüm",
+          "why": "Development Conversions okumasında sorgu süresinin mesaj aramasına düşen kısmını plan ve çağrı süresiyle ilişkilendir."
+        }
+      ]
+    },
+    {
+      "id": "K09-08",
+      "links": []
+    },
+    {
+      "id": "K11-01",
+      "links": []
+    },
+    {
+      "id": "K11-02",
+      "links": []
+    },
+    {
+      "id": "K11-03",
+      "links": []
+    },
+    {
+      "id": "K10-01",
+      "links": []
+    },
+    {
+      "id": "K10-02",
+      "links": []
+    },
+    {
+      "id": "K10-03",
+      "links": []
+    },
+    {
+      "id": "K11-04",
+      "links": []
+    },
+    {
+      "id": "K11-05",
+      "links": []
+    },
+    {
+      "id": "K11-06",
+      "links": []
+    },
+    {
+      "id": "Q01-03",
+      "links": []
+    },
+    {
+      "id": "Q02-01",
+      "links": []
+    },
+    {
+      "id": "Q03-04",
+      "links": [
+        {
+          "finding": "15-06",
+          "relation": "Ortak ölçüm",
+          "why": "Kuyruk kontrolünde aynı anda yayın varsa 30 saniyelik bütçede gerçek blocker ve kilit beklemesini ayrıca kaydet."
+        }
+      ]
+    },
+    {
+      "id": "Q03-05",
+      "links": []
+    },
+    {
+      "id": "Q03-06",
+      "links": []
+    },
+    {
+      "id": "Q05-02",
+      "links": [
+        {
+          "finding": "15-06",
+          "relation": "Ortak ölçüm",
+          "why": "Yazıcı giriş ve çıkışını DB kilit süresiyle eşleştir. Kuyruk büyümesi tek başına singleton etkisini göstermez."
+        }
+      ]
+    },
+    {
+      "id": "Q05-03",
+      "links": [
+        {
+          "finding": "15-06",
+          "relation": "Ortak ölçüm",
+          "why": "Kısa işte kaçan deadline için önceki işin SQL kilit beklemesini FIFO süresinden ayır."
+        }
+      ]
+    },
+    {
+      "id": "Q07-05",
+      "links": []
+    },
+    {
+      "id": "Q07-13",
+      "links": []
+    },
+    {
+      "id": "Q07-21",
+      "links": []
+    },
+    {
+      "id": "Q08-02",
+      "links": [
+        {
+          "finding": "15-13",
+          "relation": "Ortak ölçüm",
+          "why": "Ana fact 54000 ile kesildiyse o okumada Klaviyo taşma durumu gözlenmemiştir. İki nedeni aynı çağrıda ayır."
+        }
+      ]
+    },
+    {
+      "id": "Q08-04",
+      "links": [
+        {
+          "finding": "15-13",
+          "relation": "Ortak ölçüm",
+          "why": "Kanal niyeti taşma işareti ile Klaviyo aile durumunu aynı sorguda ayrı sayaçlarla gözle."
+        }
+      ]
+    },
+    {
+      "id": "Q09-02",
+      "links": [
+        {
+          "finding": "15-13",
+          "relation": "Aynı sorun",
+          "why": "tıklama dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        }
+      ]
+    },
+    {
+      "id": "Q09-03",
+      "links": [
+        {
+          "finding": "15-13",
+          "relation": "Aynı sorun",
+          "why": "tıklama iç satır toplamı 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        }
+      ]
+    },
+    {
+      "id": "Q09-05",
+      "links": [
+        {
+          "finding": "15-13",
+          "relation": "Aynı sorun",
+          "why": "ürün niyeti dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        }
+      ]
+    },
+    {
+      "id": "Q09-06",
+      "links": [
+        {
+          "finding": "15-13",
+          "relation": "Aynı sorun",
+          "why": "ürün niyeti iç satır toplamı 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        }
+      ]
+    },
+    {
+      "id": "Q09-08",
+      "links": [
+        {
+          "finding": "15-13",
+          "relation": "Aynı sorun",
+          "why": "niyet tıklamaları dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        }
+      ]
+    },
+    {
+      "id": "Q09-09",
+      "links": [
+        {
+          "finding": "15-13",
+          "relation": "Aynı sorun",
+          "why": "niyet tıklamaları iç satır toplamı 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        }
+      ]
+    },
+    {
+      "id": "Q09-11",
+      "links": [
+        {
+          "finding": "15-13",
+          "relation": "Aynı sorun",
+          "why": "açılış satışları dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        }
+      ]
+    },
+    {
+      "id": "Q10-02",
+      "links": []
+    },
+    {
+      "id": "Q11-02",
+      "links": []
+    },
+    {
+      "id": "Q11-05",
+      "links": []
+    },
+    {
+      "id": "Q12-03",
+      "links": [
+        {
+          "finding": "15-10",
+          "relation": "Ortak ölçüm",
+          "why": "Yedinci gün ve sonrası düzeltmelerde Dataset revision ve Shopify okuma uygunluğunu aynı önceki makbuzla karşılaştır."
+        }
+      ]
+    },
+    {
+      "id": "12-K01",
+      "links": [
+        {
+          "finding": "15-13",
+          "relation": "Bağımlılık",
+          "why": "Açılış satışında Q09-11 taşmasını kaynak atfı eksikliğinden ayırmak için iki aşamanın kapsamı korunmalı."
+        }
+      ]
+    },
+    {
+      "id": "12-K02",
+      "links": [
+        {
+          "finding": "15-10",
+          "relation": "Bağımlılık",
+          "why": "İlk gün ve düzeltme eşdeğerliğinde günlük makbuz revision değeri sonraki okuyucunun kabul alanını belirler."
+        }
+      ]
+    },
+    {
+      "id": "12-K03",
+      "links": []
+    },
+    {
+      "id": "12-K04",
+      "links": []
+    },
+    {
+      "id": "12-K05",
+      "links": [
+        {
+          "finding": "15-08",
+          "relation": "Bağımlılık",
+          "why": "Toplu mesaj aramasında varyasyon ve medium ayrımı korunmalı. Satışta bulunmayan varyasyon, mesajdan tekil kabul edilmemeli."
+        }
+      ]
+    },
+    {
+      "id": "12-K06",
+      "links": []
+    },
+    {
+      "id": "12-G01",
+      "links": []
+    },
+    {
+      "id": "12-G02",
+      "links": [
+        {
+          "finding": "15-11",
+          "relation": "Bağımlılık",
+          "why": "SQL durum denetimi öncesinde eksik terim present olarak toplanmışsa tablo bunu ayıramaz. Projeksiyonun durum kararı gerekir."
+        }
+      ]
+    },
+    {
+      "id": "12-G03",
+      "links": []
+    },
+    {
+      "id": "12-G04",
+      "links": []
+    },
+    {
+      "id": "12-G05",
+      "links": []
+    },
+    {
+      "id": "12-M01",
+      "links": []
+    },
+    {
+      "id": "12-M02",
+      "links": []
+    },
+    {
+      "id": "12-S01",
+      "links": []
+    },
+    {
+      "id": "12-K07",
+      "links": [
+        {
+          "finding": "15-08",
+          "relation": "Bağımlılık",
+          "why": "Tekrarlı PD okumalarını azaltırken mesaj toplamı ve varyasyonları aynı gözlem gibi toplamamak için mevcut ayrım korunmalı."
+        }
+      ]
+    },
+    {
+      "id": "12-C01",
+      "links": [
+        {
+          "finding": "15-01",
+          "relation": "Bağımlılık",
+          "why": "Funnel hesabını doğrulamak için consumerReceipt ve gün kanıtı korunmalı. Kaynak makbuzu tek başına yeterli değil."
+        },
+        {
+          "finding": "15-05",
+          "relation": "Bağımlılık",
+          "why": "Ham tamlık ve tüketilmiş gün ayrı durumlar. Tarihsel aramada pending kabulünü bu ayrıma göre tanımla."
+        },
+        {
+          "finding": "15-06",
+          "relation": "Bağımlılık",
+          "why": "Kilit kapsamı değişirse eski fence, kayıp yanıt ve tek tüketim kuralları aynı kalmalı."
+        },
+        {
+          "finding": "15-10",
+          "relation": "Bağımlılık",
+          "why": "Düzeltme önceki kesin tüketim makbuzuna bağlanmalı. Belirsiz yazma yeni revizyon sayılmaz."
+        }
+      ]
+    }
+  ]
+}

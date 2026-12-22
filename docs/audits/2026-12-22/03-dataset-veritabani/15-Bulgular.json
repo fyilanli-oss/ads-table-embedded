@@ -1,0 +1,108 @@
+{
+  "rows": [
+    {
+      "id": "15-01",
+      "title": "Funnel makbuzu ile satırların hesabı ayrı çözülüyor",
+      "decision": "Yüksek risk · DB ve uygulamayı yeniden tasarla",
+      "source": "app/lib/reporting/shopify-product-funnel-delivery.server.js:12–20,64–79 readFunnel ve loadReport • supabase/migrations/20261220140000_eo07a_product_funnel.sql:10–16 read_product_funnel_facts • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:47–69 • supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql:40–50",
+      "provider": "Google Ads, Klaviyo",
+      "summary": "Makbuzdaki accountId yalnız M146:203–204 çıktısıyla karşılaştırılıyor. Kopya okuyucu güncel Reporting Account ve connection seçiyor. Arada seçim değişirse aynı mağazadaki A makbuzuyla B’nin Product ve Channel olayları hazırlanabilir. Bağlantı ve hesap beklenen değerleri ikinci çağrıya geçmiyor. Canlı olay kanıtı yok."
+    },
+    {
+      "id": "15-02",
+      "title": "Funnel yayın sorgusuna hazır dar rol yok",
+      "decision": "Doğrulanan kurulum farkı · DB erişimini yeniden tasarla",
+      "source": "app/lib/reporting/shopify-product-funnel-delivery.server.js:12–20,57–70 createProductFunnelPublication • supabase/migrations/20261220090000_eo07a_google_search_report_scope.sql:7–11,208–209 read_shopify_report_dataset • supabase/migrations/20261220140000_eo07a_product_funnel.sql:54–55 • supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql:55–57,113–119",
+      "provider": "Google Ads, Klaviyo, Shopify",
+      "summary": "Runtime Funnel okuyucusunu çalıştırabilir. Aynı sorgunun ilk fonksiyonuna EXECUTE yetkisi kaldırılmıştır. Conversions rolü yalnız kendi kapalı fonksiyonlarına erişir. Enjekte edilen özel bağlantının yetkisi bilinmiyor. Normal dar rollerle hazırlık tamamlanamaz."
+    },
+    {
+      "id": "15-03",
+      "title": "Aynı gün Klaviyo e-posta maliyeti tekil sıralanmıyor",
+      "decision": "Doğrulanan SQL belirsizliği · DB düzelt",
+      "source": "supabase/migrations/20261013195248_eo04d_klaviyo_same_day_spend_updates.sql:7–14,229,284 klaviyo_email_spend_periods • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:15–22 • supabase/migrations/20261220140000_eo07a_product_funnel.sql:10–16",
+      "provider": "Klaviyo",
+      "summary": "Günlük unique kaldırılmış. Campaign veya Flow için sabah tahmini akşam güncellendiğinde eski ve yeni kayıt eşit sırada. Teslimli ve yalnız tıklamalı Email için farklı maliyet seçilebilir. Product dağılımı, Channel CPC ve ROAS etkilenebilir."
+    },
+    {
+      "id": "15-04",
+      "title": "Klaviyo geçmiş erişimi kurulum sırasına bağlı",
+      "decision": "Doğrulanan kurulum farkı · DB düzelt",
+      "source": "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql:139–169 evidence.read_klaviyo_click_history • tools/sql/eo05-klaviyo-source-role-install.sql:6 • app/lib/database/klaviyo-source-postgres.server.js:55–57 • app/lib/refresh/klaviyo-raw-datasets.server.js:105–107",
+      "provider": "Klaviyo",
+      "summary": "Tüm migration’lar bittikten sonra rol oluşturulursa koşullu grant atlanmış olur. tools/sql kurulumlarında tekrar bulunmuyor. Önceki gün gönderilen Campaign veya Flow tıklamasında geçmiş yükleyici kurulmaz. Gerçek kapsam kaybı doğrulanmadı."
+    },
+    {
+      "id": "15-05",
+      "title": "Geçmiş gönderi araması düzeltilmiş eski partiyi dışlamıyor",
+      "decision": "Yüksek risk · DB ve uygulamayı düzelt",
+      "source": "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql:144–160 read_klaviyo_click_history • supabase/migrations/20261117183725_eo05_klaviyo_report_package_staging.sql:645–653 publish_klaviyo_staged_report_day • app/lib/refresh/klaviyo-raw-datasets.server.js:20–51 createKlaviyoClickHistory",
+      "provider": "Klaviyo",
+      "summary": "Yeni sürümde bir etkileşim kaldırılmışsa arama eski tam pakete kadar ilerleyebilir. datasetSupersededBy ve datasetReconciliationMismatch süzgeçleri M141:61–63 raporunda var, geçmiş sorgusunda yok. Eski mesaj atfı geri gelebilir. Ham pending girdinin meşru kullanımını ayrıca belirlemek gerekir."
+    },
+    {
+      "id": "15-06",
+      "title": "Tek kontrol satırı mağazaları sıraya sokuyor",
+      "decision": "Ölçülecek darboğaz · DB yeniden tasarla",
+      "source": "supabase/migrations/20261020092429_eo05a_refresh_work_tracking.sql:20–21,63 refresh_control • supabase/migrations/20261119112554_eo05_google_daily_packages.sql:674 publish_google_staged_report_day • supabase/migrations/20261125153035_eo06d_google_daily_report_replacement.sql:351 correct_google_staged_report_day • supabase/migrations/20261117183725_eo05_klaviyo_report_package_staging.sql:562 publish_klaviyo_staged_report_day • supabase/migrations/20261125180106_eo06d_meta_packaged_report_reconciliation.sql:430 commit_scheduled_meta_packaged_report",
+      "provider": "Ortak",
+      "summary": "Büyük bir mağaza yayın doğrulaması sürerken başka mağaza da aynı satırı bekler. Aynı gün yarışını daraltır fakat ilgisiz hesapları da etkiler. Kilit bekleme ve deadline riski var. Deadlock görülmüş sayılmaz."
+    },
+    {
+      "id": "15-07",
+      "title": "Geçmiş araması her sayfada ayrı RPC yapıyor",
+      "decision": "Doğrulanmış sorgu örüntüsü · uygulama ve DB sadeleştir",
+      "source": "app/lib/refresh/klaviyo-raw-datasets.server.js:20–51 findSends • supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql:145–160 read_klaviyo_click_history • supabase/migrations/20261102083049_eo05b_source_evidence_foundation.sql:20–21",
+      "provider": "Klaviyo",
+      "summary": "Bellekteki Map yeniden kullanılıyor. Yine de eski mesajı bulana kadar sayfa başına sorgu, guard ve şifre çözme var. Yeni Flow tıklamasında yakın sayfalar yeterli, seyrek eski gönderide ağ ve egress artar."
+    },
+    {
+      "id": "15-08",
+      "title": "Tıklama başına mesaj araması ve satır başına kanıt sorguları",
+      "decision": "Ölçülecek darboğaz · DB sadeleştir",
+      "source": "supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:24–35 read_conversions_facts • supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql:272–286 validate_dataset_fact • supabase/migrations/20261108085004_eo05b_dataset_storage.sql:141–144",
+      "provider": "Klaviyo, ortak",
+      "summary": "Bir mesajın çok sayıda tıklaması aynı PD kümesinde alt sorgu çalıştırabilir. Yazma tarafında her kaynak için assert ve durum, saklama okumaları tekrarlanıyor. Fiziksel tarama sayısı plandan çıkarılmalı."
+    },
+    {
+      "id": "15-09",
+      "title": "Temizlik imleci kilitli veya bekletilen kayıtları geçebilir",
+      "decision": "İşletim riski · uygulama ve DB iyileştir",
+      "source": "supabase/migrations/20261108133633_eo05b_synchronized_report_retention.sql:278–324 cleanup_dataset_retention • supabase/migrations/20261108085004_eo05b_dataset_storage.sql:143,240,345",
+      "provider": "Ortak",
+      "summary": "Düşük id kilitliyken daha yüksek id son taranan olur. Bağımlılığı olan kayıt da held olarak geçilir. Sürekli son imleçten devam eden bakım aynı kayıtları görmeyebilir. bounded_scan_only makbuzu tam silme kanıtı değildir."
+    },
+    {
+      "id": "15-10",
+      "title": "Sürüm kapsamları eşit değil",
+      "decision": "Doğrulanan kapsam farkı · uygulama ve DB sözleşmesini ayır",
+      "source": "supabase/migrations/20261125153035_eo06d_google_daily_report_replacement.sql:354–355,405–419 correct_google_staged_report_day • supabase/migrations/20261220090000_eo07a_google_search_report_scope.sql:25–28,48 read_shopify_report_dataset • app/lib/reporting/shopify-initial-report-snapshot-writer.server.js:22–26 saveInitialShopifyReport",
+      "provider": "Google Ads, Klaviyo, Meta, Shopify",
+      "summary": "Google writer daha yüksek revision üretebilir. Genel Shopify okuyucusu 1 ve 2 ile sınırlı. İlk yayın yazıcısı yalnız 1 kabul eder. İkinci düzeltmede Dataset güncel olsa bile aynı yol kullanılamaz. İlk yayın için bu bilinçli sınır olabilir."
+    },
+    {
+      "id": "15-11",
+      "title": "Destek ve gözlem durumlarının bazı birleşimleri açık",
+      "decision": "Doğrulanan DB kısıt boşluğu · DB ve uygulamayı güçlendir",
+      "source": "supabase/migrations/20261108085004_eo05b_dataset_storage.sql:108–113,219–224,323–325 • supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql:444–473 validate_dataset_fact",
+      "provider": "Ortak",
+      "summary": "Örneğin destek unknown, gözlem present ve değer NULL birleşimi bu kontrollerden geçer. numeric sonlu ve negatif olmayan kesirli impression kabul eder. Tüm yazma yollarının bu girdileri ürettiği gösterilmedi."
+    },
+    {
+      "id": "15-12",
+      "title": "Okuyucu kopyası ve metin yamaları zamanla ayrışıyor",
+      "decision": "Teknik borç · DB sadeleştir",
+      "source": "supabase/migrations/20261220140000_eo07a_product_funnel.sql:6–16,44–55 read_product_funnel_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–50 ve supabase/migrations/20261222200000_eo07a_google_conversion_advertised_id.sql:10–26 read_conversions_facts • supabase/migrations/20261220130000_eo07a_klaviyo_bound_refresh_checks.sql:38–74",
+      "provider": "Ortak",
+      "summary": "Funnel M150 sürümünde dondurulmuştur. Sonraki Email günü ve reklamı yapılan teklif değişiklikleri otomatik taşınmaz. Bu kasıtlı ayrımın dışında ortak güvenlik düzeltmesi de unutulabilir. Şablon değişirse migration durabilir."
+    },
+    {
+      "id": "15-13",
+      "title": "Klaviyo sınır aşımı boş kümeyle aynı gösteriliyor",
+      "decision": "Doğrulanan durum kaybı · DB ve uygulamayı düzelt",
+      "source": "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:262–293 read_conversions_facts • supabase/migrations/20261220140000_eo07a_product_funnel.sql:10–16 read_product_funnel_facts • app/lib/reporting/klaviyo-conversion-clicks.server.js:60–66",
+      "provider": "Klaviyo",
+      "summary": "20.000 üstü tıklamalar, ürün intent, intent tıklamaları ve açılış satın almaları boş kümeye dönüşür. Ana veri hata, Channel intent ise özel işaret verir. Yoğun kampanyada eksik kapsamın nedeni kaybolur. Gerçek sıfır raporlandığı kanıtlanmadı."
+    }
+  ]
+}

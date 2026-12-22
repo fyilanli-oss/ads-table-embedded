@@ -1,0 +1,672 @@
+{
+  "rows": [
+    {
+      "id": "18-29",
+      "phase": "0 · Ortak güvenlik",
+      "action": "Conversion korumasını sabitle. 15-01 çözülmeden Funnel yetkisi açma. Ardından 15-02 için dar rol matrisi iste.",
+      "dependsOn": [],
+      "done": "A makbuzu ve seçili B için sıfır snapshot, güncel B yalnız B. Yanlış mağaza, nesil, sağlayıcı ve handle reddedilir. Yetkisiz rol okuyamaz.",
+      "links": [
+        {
+          "id": "12-C01",
+          "relation": "Bağımlılık",
+          "plan": "Kaynak makbuzu, tüketim ve güncel sahiplik kanıtlarını ayrı doğrula."
+        },
+        {
+          "id": "15-01",
+          "relation": "Bağımlılık",
+          "plan": "Conversion hesap kontrolünü Funnel’a genelleme. Önce beklenen hesap ve bağlantıyı tek okumada bağla."
+        },
+        {
+          "id": "15-02",
+          "relation": "Bağımlılık",
+          "plan": "Conversion yetkisinin Funnel’a geçmediğini olumlu ve olumsuz rol matrisiyle göster."
+        }
+      ]
+    },
+    {
+      "id": "18-28",
+      "phase": "0 · Ortak güvenlik",
+      "action": "Teslim anahtarını ve tekrar duruşunu koru. Makbuz ve HTTP durumlarını ayır.",
+      "dependsOn": [
+        "18-29"
+      ],
+      "done": "Kayıp cevap, kayıt kaybı ve 24 saat sonrasında otomatik ikinci yazım yok. Teyitli satır atlanır.",
+      "links": [
+        {
+          "id": "K07-05",
+          "relation": "Ortak ölçüm",
+          "plan": "Tekilleştirmede kullanılan publicationKey uzunluğunu iç ve iletilen anahtardan ayrı ölç."
+        },
+        {
+          "id": "K07-07",
+          "relation": "Ortak ölçüm",
+          "plan": "Satır boyutları değiştiğinde rowKey uzunluğu ve tekilliğini aynı denemede izle."
+        },
+        {
+          "id": "12-C01",
+          "relation": "Bağımlılık",
+          "plan": "Önceki yazımın belirsizliği teslimi başlatamaz. HTTP ve DB alındılarını ayır."
+        }
+      ]
+    },
+    {
+      "id": "18-24",
+      "phase": "0 · Ortak sözleşme",
+      "action": "Ölçü, alan, hassasiyet, metin ve sürüm tablosu çıkar. Eski okuyucu uyumluluğunu koru.",
+      "dependsOn": [],
+      "done": "128/129 ve çok baytlı metinlerde birim açık. Eski snapshot okunur. Yeni ölçünün okuyucu, hesap, satır, doğrulama, bildirim, sorgu ve regresyon etkisi belli.",
+      "links": [
+        {
+          "id": "K07-02",
+          "relation": "Aynı sorun",
+          "plan": "Snapshot byte kontrolünün geçerli Unicode başlıkları elemesi aynı şema uyumsuzluğu."
+        },
+        {
+          "id": "K07-03",
+          "relation": "Aynı sorun",
+          "plan": "Olay metninde karakter ve bayt ayrımını aynı örnekle çöz. Kırpma yapma."
+        },
+        {
+          "id": "12-S01",
+          "relation": "Ortak ölçüm",
+          "plan": "Başlık doğrulama ile olay metnini aynı çok baytlı örneklerde ölç."
+        },
+        {
+          "id": "15-12",
+          "relation": "Bağımlılık",
+          "plan": "Ortak şema değişiminde dondurulan Funnel ve güncel Conversion okuyucularını ayrı sürümle."
+        }
+      ]
+    },
+    {
+      "id": "18-08",
+      "phase": "0 · Ortak sözleşme",
+      "action": "Tüm katkı satırlarını kaynak sürümü ve tüketim makbuzuyla özel olarak ilişkilendir.",
+      "dependsOn": [
+        "18-29"
+      ],
+      "done": "Geç satış dahil çift yönlü iz tam. Geçersiz, silinen ve başka hesaptaki kaynaklar kullanılmaz.",
+      "links": [
+        {
+          "id": "12-C01",
+          "relation": "Bağımlılık",
+          "plan": "Her türetilmiş satırı kaynak ve tüketici makbuzuna ayrı bağla."
+        },
+        {
+          "id": "15-01",
+          "relation": "Bağımlılık",
+          "plan": "Olay soyu için doğru hesapla okunan gerçek satırları kaydetmek gerekir."
+        },
+        {
+          "id": "15-05",
+          "relation": "Bağımlılık",
+          "plan": "Satır soyunda superseded kayıt kaynak olarak geri gelmemeli."
+        },
+        {
+          "id": "15-09",
+          "relation": "Bağımlılık",
+          "plan": "Yeni soy kayıtları silme bağımlılıklarına eklenirse kilitli kayıtların yeniden ziyaretini kanıtla."
+        }
+      ]
+    },
+    {
+      "id": "18-19",
+      "phase": "0 · Ortak sözleşme",
+      "action": "Provayı USD ile sınırla. Otomatik kur dönüşümü veya diğer para birimlerine açılım yapma.",
+      "dependsOn": [],
+      "done": "USD kabul, USD dışı ve karışık günde açık destek dışı sonuç. Yanlış sıfır yok.",
+      "links": [
+        {
+          "id": "12-K06",
+          "relation": "Bağımlılık",
+          "plan": "USD prova dışındaki bilinmeyen maliyeti sıfıra çevirmeden koru."
+        }
+      ]
+    },
+    {
+      "id": "18-05",
+      "phase": "0 · Ortak sözleşme",
+      "action": "Her ölçü için gözlem, tahmin, kapsam ve taşma durumunu taşı. Toplam oranını yalnız uygun kapsamda üret.",
+      "dependsOn": [
+        "18-24"
+      ],
+      "done": "Sıfır, eksik, unknown, kısmi, eski, destek dışı ve tahmin ayrılır. Ağırlık eksikliğinde güvenilmez oran gösterilmez.",
+      "links": [
+        {
+          "id": "12-K01",
+          "relation": "Bağımlılık",
+          "plan": "Eksik atıf kaydı günlük kapsamın tam sayılmasını engellemeli."
+        },
+        {
+          "id": "12-G02",
+          "relation": "Bağımlılık",
+          "plan": "Kaynakta kısmi toplam present olmuşsa sonradan kapsam etiketiyle kurtarılamaz."
+        },
+        {
+          "id": "15-11",
+          "relation": "Bağımlılık",
+          "plan": "Kapsam üretmeden önce destek, gözlem ve değer durumlarını doğrula."
+        },
+        {
+          "id": "15-13",
+          "relation": "Bağımlılık",
+          "plan": "Açık taşma durumu uygulamada complete olarak yutulmamalı."
+        }
+      ]
+    },
+    {
+      "id": "18-26",
+      "phase": "1 · Google",
+      "action": "PMax ve Shopping ana ürün kanıtını, direkt ve çapraz satışı koru. Search Dataset’te kalır.",
+      "dependsOn": [
+        "18-08"
+      ],
+      "done": "Varyantlar doğrulanmış ana üründe bir kez. A gideri A’da, B satışı B’de. Birden çok yerleşim belirsiz. İki Search tipinden hedef rapora satır yok.",
+      "links": [
+        {
+          "id": "12-G04",
+          "relation": "Ortak ölçüm",
+          "plan": "Başlık farkı ile gerçek ürün kimliğini aynı varyant örnekleminde karşılaştır."
+        }
+      ]
+    },
+    {
+      "id": "18-12",
+      "phase": "1 · Google",
+      "action": "Eski ve yeni Contribution yollarının rapor dışı Search kuralını birleştir.",
+      "dependsOn": [
+        "18-26"
+      ],
+      "done": "Ürünlü ve ürünsüz Search Dataset’te mevcut, üç rapor ve iki düzeyde yok. Aralık sınırını tüketmez.",
+      "links": []
+    },
+    {
+      "id": "18-03",
+      "phase": "1 · Google",
+      "action": "Conversion’da adlardan bağımsız kararlı grup kimlikleri tanımla. Klaviyo ve Meta ile tekrarla.",
+      "dependsOn": [
+        "18-24",
+        "18-26"
+      ],
+      "done": "Aynı isimde iki ürün, kampanya ve kanal ayrı kalır. 3+5=8. Ad değişiminde tek tarihsel kimlik izlenir.",
+      "links": [
+        {
+          "id": "12-S01",
+          "relation": "Bağımlılık",
+          "plan": "Başlık kaybında aynı adı taşıyan ürünlerin kararlı kimlikleri korunmalı."
+        }
+      ]
+    },
+    {
+      "id": "18-06",
+      "phase": "1 · Google",
+      "action": "Belirsiz PMax kanalını kanıtlı kimlikten ayır. Geçersiz null yerine onaylı Unknown gösterimi veya açık bekleme kullan.",
+      "dependsOn": [
+        "18-05",
+        "18-26"
+      ],
+      "done": "Belirsiz 2 adet başka asset group’a gitmez. Günün kalan kapsamının durumu görünür.",
+      "links": [
+        {
+          "id": "12-G03",
+          "relation": "Bağımlılık",
+          "plan": "Düşen niyet grubu ve var olan fakat kanalı belirsiz satırı ayrı uzlaştır."
+        }
+      ]
+    },
+    {
+      "id": "18-11",
+      "phase": "1 · Google",
+      "action": "Funnel Purchase oranların girdisi, Units Sold ek bilgidir. Google doğrudan lead miktarını ayrı taşı.",
+      "dependsOn": [
+        "18-06"
+      ],
+      "done": "Direkt ve çapraz satış, farklı varyant ve eksik lead örneğinde Purchase ve Units Sold karışmaz. Adet oran payı olmaz.",
+      "links": [
+        {
+          "id": "12-G01",
+          "relation": "Bağımlılık",
+          "plan": "Merchant kanıtı olmayan PMax için ürün adedi kapsamı üretilemez. Yokluğu açık tut."
+        },
+        {
+          "id": "12-G03",
+          "relation": "Bağımlılık",
+          "plan": "Eşleşmeyen niyetin düşmesi adet birleştirme tabanını eksiltir."
+        }
+      ]
+    },
+    {
+      "id": "18-04",
+      "phase": "1 · Google",
+      "action": "Para hesaplarını kaynak hassasiyetinde tut. Gösterilen neti aynı kapsamda gösterilen satış ve giderden üret. Yuvarlama farkını ayrı kaydet, ürünlere dağıtma.",
+      "dependsOn": [
+        "18-05",
+        "18-19"
+      ],
+      "done": "1.004 ve 0.005 için 100−1=99 cent. Negatif net, iki satır ve dip toplamında fark ya sıfır ya ayrı, açık ve izlenebilir. Hiçbir ürüne bakiye aktarılmaz.",
+      "links": []
+    },
+    {
+      "id": "18-02",
+      "phase": "2 · Klaviyo",
+      "action": "15-13 ve Q09 ailesini bir kez ele al. Dış dizi ve iç satır taşmasını iki okuyucuda ayrı döndür.",
+      "dependsOn": [
+        "18-05",
+        "18-24"
+      ],
+      "done": "19.999/20.000/20.001 sınırlarında gerçek boş ile taşma ayrılır. complete yalnız tam kapsamda. Ana 54000 ve intent işareti korunur.",
+      "links": [
+        {
+          "id": "Q08-02",
+          "relation": "Ortak ölçüm",
+          "plan": "Ana fact 54000 duruşunu yardımcı satır kaybına karşı aynı eşik çevresinde kontrol et."
+        },
+        {
+          "id": "Q08-04",
+          "relation": "Ortak ölçüm",
+          "plan": "Channel intent taşma işaretini yardımcı kümelerin boş dizi sonucuyla karşılaştır."
+        },
+        {
+          "id": "Q09-02",
+          "relation": "Aynı sorun",
+          "plan": "tıklama dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-03",
+          "relation": "Aynı sorun",
+          "plan": "tıklama iç satır toplamı 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-05",
+          "relation": "Aynı sorun",
+          "plan": "ürün niyeti dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-06",
+          "relation": "Aynı sorun",
+          "plan": "ürün niyeti iç satır toplamı 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-08",
+          "relation": "Aynı sorun",
+          "plan": "niyet tıklamaları dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-09",
+          "relation": "Aynı sorun",
+          "plan": "niyet tıklamaları iç satır toplamı 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "Q09-11",
+          "relation": "Aynı sorun",
+          "plan": "açılış satışları dış dizisi 20.000 sınırını aşınca [] ile gerçek boş küme ayırt edilemiyor."
+        },
+        {
+          "id": "15-12",
+          "relation": "Bağımlılık",
+          "plan": "Taşma çözümü dondurulmuş kopyada da uygulanmalı."
+        },
+        {
+          "id": "15-13",
+          "relation": "Aynı sorun",
+          "plan": "Aynı dört Klaviyo ailesinde aynı boş dizi kaybı. Tek SQL çözümü ve iki tüketici kabulü."
+        }
+      ]
+    },
+    {
+      "id": "18-16",
+      "phase": "2 · Klaviyo",
+      "action": "Campaign ve Flow için Email, SMS, MMS, WhatsApp, Push ve diğer ortam kanıtını ayır. Mesaj ve varyasyon tekilliğini kontrol et.",
+      "dependsOn": [
+        "18-03",
+        "18-08"
+      ],
+      "done": "Her hizmette doğru mesaj ya da açık destek dışı sonuç. MMS’in SMS kabulü yalnız gerçek eşleme kanıtıyla. Tek ağırlık bir kez kullanılır.",
+      "links": [
+        {
+          "id": "12-K05",
+          "relation": "Bağımlılık",
+          "plan": "Mesajın ortam ve varyasyon kimliği servis sınıflamasını belirler."
+        },
+        {
+          "id": "12-K07",
+          "relation": "Bağımlılık",
+          "plan": "Üst mesaj ve varyasyonun birlikte sayılmasını servis ağırlıklarından önce dışla."
+        },
+        {
+          "id": "15-04",
+          "relation": "Bağımlılık",
+          "plan": "Eski mesaja bağlanan servis yolunun geçmiş erişimi kurulum sırasından bağımsız kanıtlanmalı."
+        }
+      ]
+    },
+    {
+      "id": "18-09",
+      "phase": "2 · Klaviyo",
+      "action": "Purchase hesabını oranlar için ürün-sipariş düzeyinde tanımla. Benzersiz kanal siparişi iddiası ekleme.",
+      "dependsOn": [
+        "18-02",
+        "18-16"
+      ],
+      "done": "A×2 B×1 içeren tek siparişte ürün Purchase toplamı 2, ek adet 3. Kanal oranının kapsamı açık. Açılma ve doğrudan atıf mükerrer değil.",
+      "links": [
+        {
+          "id": "12-K03",
+          "relation": "Bağımlılık",
+          "plan": "Mantıksal tamlık yoksa sipariş tekilliği doğrulanamaz."
+        },
+        {
+          "id": "15-11",
+          "relation": "Bağımlılık",
+          "plan": "Gerçek sıfır, eksik sayaç ve kesirli değer anlamını oran hesabından önce bağla."
+        }
+      ]
+    },
+    {
+      "id": "18-10",
+      "phase": "2 · Klaviyo",
+      "action": "Yalnız adet kanıtı olan tam ve atıflı satırları anahtar birleşimine al. Eksik aksiyon uydurma.",
+      "dependsOn": [
+        "18-09"
+      ],
+      "done": "Tıklamasız iki adet görünür, Purchase bilinmiyorsa boş kalır. Eylem günü ve gönderim günü korunur.",
+      "links": [
+        {
+          "id": "12-K01",
+          "relation": "Bağımlılık",
+          "plan": "Atfı olmayan satır ile atfı sağlam yalnız adedi olan satırı ayır."
+        },
+        {
+          "id": "12-K03",
+          "relation": "Bağımlılık",
+          "plan": "Eksik paket nedeniyle düşen satışları miktar birleştirmesiyle geri üretme."
+        }
+      ]
+    },
+    {
+      "id": "18-17",
+      "phase": "2 · Klaviyo",
+      "action": "15-03 ile geçerli tahmini tekilleştir. Email tıklama günü ağırlığını açıkla. Günlük yuvarlama farkını ayrı izle.",
+      "dependsOn": [
+        "18-02",
+        "18-04",
+        "18-16"
+      ],
+      "done": "10 USD için 30×0.33 ile 10 arasındaki fark görünür. Tahmin değişimi, sıfır ağırlık ve boş gün ayrı. Ürünlere ek fark yok.",
+      "links": [
+        {
+          "id": "15-03",
+          "relation": "Bağımlılık",
+          "plan": "Günlük tahmini dağıtmadan önce aynı gün geçerli tek sürümü belirle."
+        }
+      ]
+    },
+    {
+      "id": "18-18",
+      "phase": "2 · Klaviyo",
+      "action": "Mobil USD harcamasını gönderim günüyle eşleştir. Kaynak hassasiyetini son gösterime dek tut.",
+      "dependsOn": [
+        "18-02",
+        "18-04",
+        "18-16"
+      ],
+      "done": "İki 0.004 tutarının dönem farkı izlenir. SMS ve WhatsApp gecikmiş tıklamaları tekil. Tahmin ve gerçek maliyet karışmaz.",
+      "links": [
+        {
+          "id": "12-K06",
+          "relation": "Bağımlılık",
+          "plan": "Mobil tutarın para kanıtı kesinleşmeden kuruş mutabakatı geçmez."
+        }
+      ]
+    },
+    {
+      "id": "18-15",
+      "phase": "3 · Meta",
+      "action": "D03-04 ve 12-M02 kapsamını kullan. 12-M01 satış kanıtını bekle. Reklam bakiyesini ürünlere dağıtma.",
+      "dependsOn": [
+        "18-05",
+        "18-08",
+        "18-19"
+      ],
+      "done": "100 reklam ve 80 ürün için 20 ayrı bakiye. Katalogsuz, belirsiz ve kataloglu kapsam ayrılır. Kanıtsız pozitif satış yayımlanmaz.",
+      "links": [
+        {
+          "id": "D03-04",
+          "relation": "Bağımlılık",
+          "plan": "Katalog taraması eksikse reklam farkı sınıflandırılamaz. 12-M02 ile bir kez tamlık kaydet."
+        },
+        {
+          "id": "12-M01",
+          "relation": "Bağımlılık",
+          "plan": "Pozitif katalog satışının kanıtı çözülmeden reklamla satış mutabakatı kapanmaz."
+        },
+        {
+          "id": "12-M02",
+          "relation": "Bağımlılık",
+          "plan": "Eksik yapılandırma taraması ile gerçek katalogsuz reklamı ayır."
+        }
+      ]
+    },
+    {
+      "id": "18-27",
+      "phase": "4 · Shopify",
+      "action": "Contribution From ve To ölçülerini ayrı koru. Gerçek sipariş toplamına ikisini birden ekleme.",
+      "dependsOn": [
+        "18-12"
+      ],
+      "done": "A→B 2 ve B→A 3 için From 5, To 5, gerçek miktar 5.",
+      "links": []
+    },
+    {
+      "id": "18-14",
+      "phase": "4 · Shopify",
+      "action": "Hedefi çözülemeyen karşı bacağın Channel farkını ayrı mutabakat kaydında tut.",
+      "dependsOn": [
+        "18-27"
+      ],
+      "done": "Product To = Channel To + gerekçeli dışlama. Direkt, tek hedef ve birden fazla hedef ayrı incelenir.",
+      "links": []
+    },
+    {
+      "id": "18-13",
+      "phase": "4 · Shopify",
+      "action": "Kimlikli Contribution taslağını eski SKU ve satış şemasından ayrı sürümle. Onaylı olay ve sorgu eşlemesi hazırla.",
+      "dependsOn": [
+        "18-14",
+        "18-24"
+      ],
+      "done": "Product 12 ve Channel 15 alan. 16. alan gönderilmez. İki düzeyde boyut, tür, para ve ölçü eşleşir.",
+      "links": []
+    },
+    {
+      "id": "18-20",
+      "phase": "4 · Shopify",
+      "action": "Kısmi teslimi görünüm, sıra ve neden bazında kaydet. 404, 413 ve 422 kesinliğini bağımsız kanıtla.",
+      "dependsOn": [
+        "18-28"
+      ],
+      "done": "İkinci görünümde kesintide ilk görünüm alındıları korunur. Ret ile belirsizlik ayrılır ve otomatik tekrar yapılmaz.",
+      "links": [
+        {
+          "id": "K07-11",
+          "relation": "Bağımlılık",
+          "plan": "404 sonucunun kesinlik sınıfını koruyarak toplu duruşa aktar."
+        },
+        {
+          "id": "K07-12",
+          "relation": "Bağımlılık",
+          "plan": "413 sonucunun kesinlik sınıfını koruyarak toplu duruşa aktar."
+        },
+        {
+          "id": "K07-13",
+          "relation": "Bağımlılık",
+          "plan": "422 sonucunun kesinlik sınıfını koruyarak toplu duruşa aktar."
+        },
+        {
+          "id": "Q10-02",
+          "relation": "Ortak ölçüm",
+          "plan": "Yanıt kesintisinin hangi sırada kısmi teslim ürettiğini kaydet."
+        }
+      ]
+    },
+    {
+      "id": "18-07",
+      "phase": "4 · Shopify",
+      "action": "15-10 ile aynı sürüm tablosunu kullan. Güncel handle için teyitli önceki görünümden fark tasarla. Belirsiz düzeltmeyi beklet.",
+      "dependsOn": [
+        "18-08",
+        "18-20",
+        "18-24"
+      ],
+      "done": "100→110, sonraki değişim, ad değişimi ve silmede tek nihai değer veya açık bekleme. Eski probe kullanılmaz.",
+      "links": [
+        {
+          "id": "Q12-03",
+          "relation": "Ortak ölçüm",
+          "plan": "Yedinci gün ve sonrasındaki farkları revizyon ve rapor bazında ölç."
+        },
+        {
+          "id": "15-05",
+          "relation": "Bağımlılık",
+          "plan": "Düzeltme girdisinden geçersiz eski paketleri dışla."
+        },
+        {
+          "id": "15-10",
+          "relation": "Bağımlılık",
+          "plan": "Okunabilir revizyon aralığını ve olay farkı uygulamasını ayrı doğrula."
+        }
+      ]
+    },
+    {
+      "id": "18-22",
+      "phase": "4 · Shopify",
+      "action": "Sorguları aynı tarih aralığında tüm boyutlar, filtreler ve sıralama için hazırla. Conversion Purchase ekleme. Funnel oranlarını toplam sayaçlardan hesapla.",
+      "dependsOn": [
+        "18-03",
+        "18-04",
+        "18-05",
+        "18-11",
+        "18-13"
+      ],
+      "done": "CPC 10/4=2.5. ROAS satış/gider. Dört Funnel oranı boyut kaldırıldığında yeniden hesaplanır. Sıfır payda boş, Units Sold ek bilgi. Ekran kanıtı 18-21’de.",
+      "links": []
+    },
+    {
+      "id": "18-01",
+      "phase": "4 · Shopify",
+      "action": "Yetkili işi kapalı makbuza bağlama tasarımını her uygun sağlayıcı ve rapor için ayrı yap. 15-02 olmadan Funnel açma.",
+      "dependsOn": [
+        "18-29",
+        "18-20",
+        "18-07",
+        "18-22"
+      ],
+      "done": "İzole çağrı izinde beklenen satır ve handle sayısı doğru. Uygun olmayan sağlayıcıda sıfır istek. Gerçek gönderim ayrıca onaylı.",
+      "links": [
+        {
+          "id": "15-02",
+          "relation": "Bağımlılık",
+          "plan": "Funnel işinden önce 15-01 kanıtı ve ayrı dar rol kabulü gerekir."
+        }
+      ]
+    },
+    {
+      "id": "18-23",
+      "phase": "4 · Shopify",
+      "action": "1000 mağaza için okuma, sayfalama, bellek, kilit, kuyruk ve tek olay maliyetini ayrı ölçmeyi planla.",
+      "dependsOn": [
+        "18-01"
+      ],
+      "done": "Aynı hacimde p50/95/99, adalet, gecikme, hata ve kesilme kaydı mevcut. Ortak ölçüm eşikleri değerlendirilmeden kapasite iddiası yok.",
+      "links": [
+        {
+          "id": "K07-01",
+          "relation": "Ortak ölçüm",
+          "plan": "1000 satırlık şifreli sayfanın bellek ve süresini aynı yükte kaydet."
+        },
+        {
+          "id": "K09-05",
+          "relation": "Ortak ölçüm",
+          "plan": "Development havuz bekleme p99 ölçümünü seri teslim süresinden ayır."
+        },
+        {
+          "id": "K09-06",
+          "relation": "Ortak ölçüm",
+          "plan": "Development bağlantı kurulma ve başlama hatalarını aynı kapasite örnekleminde ayır."
+        },
+        {
+          "id": "K09-07",
+          "relation": "Ortak ölçüm",
+          "plan": "Development sorgu zaman aşımında kilit, yürütme ve ağ payını ayır."
+        },
+        {
+          "id": "Q08-02",
+          "relation": "Ortak ölçüm",
+          "plan": "20.001. uygun satıra ulaşan günlerde SQL süresini hacimle ilişkilendir."
+        },
+        {
+          "id": "Q10-02",
+          "relation": "Ortak ölçüm",
+          "plan": "15 saniyelik gönderim sınırı ve kalan süre kesintilerini p99 yanında ayır."
+        },
+        {
+          "id": "12-G05",
+          "relation": "Ortak ölçüm",
+          "plan": "Eşleme maliyetlerini teslim maliyetinden ayrı aynı gün hacminde ölç."
+        },
+        {
+          "id": "15-06",
+          "relation": "Ortak ölçüm",
+          "plan": "Mağazalar arası ortak kilit beklemesini teslim süresinden ayır."
+        },
+        {
+          "id": "15-07",
+          "relation": "Ortak ölçüm",
+          "plan": "Geçmiş RPC sayısı ve ağ hacmini seyrek gönderim gününde ölç."
+        },
+        {
+          "id": "15-08",
+          "relation": "Ortak ölçüm",
+          "plan": "Tıklama sayısı başına alt sorgu ve gerçek tarama maliyetini ayır."
+        }
+      ]
+    },
+    {
+      "id": "18-21",
+      "phase": "5 · Ekran",
+      "action": "İzinli Development tesliminde HTTP alındısı ile Analizler görünürlüğünü ayrı uzlaştır.",
+      "dependsOn": [
+        "18-01"
+      ],
+      "done": "İki düzeyde yayımlanmış şema, gerçek sorgu, görünür değer ve ekran kontrolü. 730 gün sonrası boyut sınırı açık.",
+      "links": []
+    },
+    {
+      "id": "18-25",
+      "phase": "5 · Kabul",
+      "action": "Aşama kanıtlarını aynı kaynak satırı üzerinden birleştir. Desteklenmeyen veya görülmeyen hücreleri açık bırak.",
+      "dependsOn": [
+        "18-21",
+        "18-23",
+        "18-10",
+        "18-17",
+        "18-18",
+        "18-15"
+      ],
+      "done": "Her sağlayıcı, tür, seviye ve sütunda beklenen ile görülen veya gerekçeli yokluk, ara ve dip toplam, ayrı owner görsel kabulü.",
+      "links": [
+        {
+          "id": "12-K02",
+          "relation": "Bağımlılık",
+          "plan": "İlk gün 201 satırda duran yolu teslim kanıtında tamamlandı sayma."
+        },
+        {
+          "id": "12-K04",
+          "relation": "Ortak ölçüm",
+          "plan": "Gece yarısı sınırını kaynak, Dataset ve rapor zamanlarıyla ayrı gözle."
+        }
+      ]
+    }
+  ]
+}

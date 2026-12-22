@@ -1,10 +1,10 @@
 # AdsTable — Bağımsız Teknik Denetim ve İyileştirme Planı
 
-22 Aralık 2026 · Taslak · İlk üç denetim kaydedildi
+22 Aralık 2026 · Taslak · Dört teknik denetim kaydedildi
 
 [216 kaydın sağlayıcı dağılımını aç](01-sinirlar/11-216-Kayit.csv) · [Müdahalelerle ölçümlerin ilişkisini oku](01-sinirlar/10-Degerlendirme.md) · [Ölçüm planını aç](01-sinirlar/09-199-Olcum-Plani.csv)
 
-Bu dosya dört bağımsız teknik incelemeyi bir araya getirir. İlk üç incelemenin kararları öneri aşamasında. Bu paketle ölçüm, uygulama değişikliği veya canlı kabul yapılmadı.
+Bu dosya dört bağımsız teknik incelemeyi bir araya getirir. Dört incelemenin kararları öneri aşamasında. Bu paketle ölçüm, uygulama değişikliği veya canlı kabul yapılmadı.
 
 **İncelenen sürüm** `codex/eo07a-product-funnel` dalında `8c20cbab7b20f9c4295b2bce9202b38de6983b15` ve o tarihteki yerel değişiklikler. Bu belgelerin eklendiği `main` tabanı `39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6`. Bulguların kaynak satırları incelenen çalışma kopyasına aittir. Yerel kod değişiklikleri bu pakete dahil edilmedi. Uygulama öncesi ilgili bulgu hedef sürümde tekrar kontrol edilmeli.
 
@@ -89,7 +89,17 @@ Her kayıt bir kez sayılır. Ortak ölçümlerin hangi sağlayıcılarla ele al
 
 ## 4. Dataset → Shopify Analizler
 
-Bağımsız teknik inceleme bekliyor. Rapor hazırlama, gönderim, teslim sonucu ve görünür rapor arasındaki tutarlılık burada izlenecek.
+Dördüncü denetçi bağımsız raporunu sabitledikten sonra önceki 245 kaydı karşılaştırdı. Yerel dosya yolları incelenen çalışma kopyasının köküne göre kısaltıldı. Statik inceleme gerçek Shopify teslimini veya ekranda kabulü doğrulamaz.
+
+| Adım | İnceleme | Kayıtlar |
+| --- | --- | --- |
+| 18 · Bağımsız inceleme | [29 değerlendirme](04-shopify-analizler/18-Bagimsiz.md) · [Dizin](04-shopify-analizler/18-Dizin.md) | [Bulgular](04-shopify-analizler/18-Bulgular.json) |
+| 19 · Önceki üç denetim | [Karşılaştırma](04-shopify-analizler/19-Karsilastirma.md) | [245 kaydın eşleşmeleri](04-shopify-analizler/19-Eslesmeler.json) |
+| 20 · Dördüncü denetçinin önerisi | [İş sırası ve kabul koşulları](04-shopify-analizler/20-Is-Plani.md) | [Bağımlılıklar ve işlem notları](04-shopify-analizler/20-Is-Plani.json) |
+
+29 değerlendirmenin 5’i kod hatası, 11’i mimari risk, 3’ü ürün kararı, 4’ü ek doğrulama, 1’i ölçüm, 1’i platform kısıtı ve 4’ü korunacak davranış. Önceki 52 kayıtla 67 bağlantı kuruldu. Bunların 10’u aynı sorun, 38’i bağımlılık, 19’u ortak ölçüm.
+
+18-29’daki hesap kontrolü Conversion için korunacak. Funnel için 15-01 çözülmeden 15-02 yetkisi açılmamalı. 18-02 ile 15-13 aynı sınır aşımını iki katmanda izliyor. Bu öneriler uygulama onayı içermez.
 
 ## Birleşik iyileştirme planı
 

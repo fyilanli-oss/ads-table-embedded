@@ -1,0 +1,52 @@
+# AdsTable — Teknik Denetim V2
+
+22 Aralık 2026 · Denetim öncesi sürüm kaydı · D01–D08 henüz başlamadı.
+
+[Ortak çalışma talimatı](ORTAK-TALIMAT.md) sekiz denetçinin tamamı için geçerlidir. [Sürüm kaydı](SURUM.json) bağımsız incelemelerde aynı kaynakların kullanılmasını sağlar. Bu hazırlık hiçbir bulguyu kapatmaz.
+
+## Tüm denetçilerin kullanacağı sürüm
+
+1. Ürün için esas alınacak GitHub `main` sürümü `39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6`. Yerel `main` geride olduğu için kullanılmaz.
+2. Ayrı incelenecek geliştirme sürümü `codex/eo07a-product-funnel` dalının `8c20cbab7b20f9c4295b2bce9202b38de6983b15` kaydı ve üzerine aşağıdaki altı dosyanın sabitlenmiş içerikleridir. GitHub’daki 538 dalın geçmişinde bulunmayan 22 yerel commit bu dalın geçmişinde yer alıyor. Bu sürümün tamamı yalnızca yerelde mevcut.
+3. Her denetçi kendi alanında ilgili açık taslakları da aşağıdaki sabit SHA’lardan karşılaştırır. Bulguda davranışın hangi sürümde görüldüğünü belirtir. Dallar birleştirilmedi. Bir değişikliğin başka dalda bulunması ile ana uygulamada çalışması ayrı değerlendirilir.
+
+Denetçi başlamadan önce commit ve ağaç kimliklerini, yerel eklerin SHA-256 değerlerini doğrular. Yerel kopyaya erişemiyorsa bildirir. Hareketli dal ucunu veya eksik bir kopyayı onun yerine kullanmaz. Ortak sürüm değişirse etkilenen denetimlerin yeniden değerlendirilmesi için önce kapsam kararı alınır.
+
+## Yerel geliştirme kopyası
+
+Kaynak arşivi ve altı dosyanın birebir kopyası çalışma klasörlerinin dışında, yerel `V2-inventory/frozen-8c20cbab7b20f9c4295b2bce9202b38de6983b15/` dizininde tutulur. `source.zip` açıldıktan sonra `overlay/` içeriği aynı göreli yollarla uygulanır. Özgün çalışma klasörü değiştirilmez. GitHub kaydı bu dosyaların kimliğini doğrular, dosya içeriklerini taşımaz.
+
+- Değişmiş · `app/lib/reporting/google-product-conversions.server.js`
+- Değişmiş · `contracts/a6-tech-01-f01-migration-lineage-v1.json`
+- Değişmiş · `contracts/oauth/oauth-flow-constitution-v1.json`
+- Değişmiş · `contracts/raw-source/raw-source-constitution-v1.json`
+- Yeni · `supabase/migrations/20261222200000_eo07a_google_conversion_advertised_id.sql`
+- Yeni · `tests/google-conversion-cross-sale.test.js`
+
+## Açık 15 taslak
+
+| PR | Başlık | Sabit commit |
+|---|---|---|
+| [#526](https://github.com/fyilanli-oss/ads-table-embedded/pull/526) | EO-07-A · Google ve Klaviyo Conversions · F01 PostgreSQL provası ve Channel toplamları | `02ccdc475a56` |
+| [#525](https://github.com/fyilanli-oss/ads-table-embedded/pull/525) | EO-07-A · Conversions geliştirme ve kabul takibi · 5 faz | `622a4ded936d` |
+| [#524](https://github.com/fyilanli-oss/ads-table-embedded/pull/524) | EO-07-A · Bağımsız çift denetimi çalışma kurallarına ekle | `91e27722bc06` |
+| [#523](https://github.com/fyilanli-oss/ads-table-embedded/pull/523) | EO-07-A · Google ürün dili eşlemesi ve Search Contribution | `3e2db114c454` |
+| [#520](https://github.com/fyilanli-oss/ads-table-embedded/pull/520) | EO-07-A · Development Conversions başlatma komutunu bağla | `67bc56d12576` |
+| [#512](https://github.com/fyilanli-oss/ads-table-embedded/pull/512) | EO-05 · 26 adımlık kabul tablosunu güncelle | `4897e1ad1993` |
+| [#498](https://github.com/fyilanli-oss/ads-table-embedded/pull/498) | EO-07-A · Shopify Development Conversions Purchase provası | `42284c01e4d3` |
+| [#497](https://github.com/fyilanli-oss/ads-table-embedded/pull/497) | EO-07-A · AdsTable Development Conversions Purchase sürüm taslağı | `92e8f42f2aef` |
+| [#493](https://github.com/fyilanli-oss/ads-table-embedded/pull/493) | EO-07-A · Shopify rapor kabulü ve ürün erişimi ön koşulu | `a413612590d2` |
+| [#491](https://github.com/fyilanli-oss/ads-table-embedded/pull/491) | EO-07-A · Product Intent raporu ve Page Add bağlantısı | `306c48c575d9` |
+| [#454](https://github.com/fyilanli-oss/ads-table-embedded/pull/454) | EO-06-A Meta kampanya hedefini Channel Dataset’e taşı | `1c6dc36013c1` |
+| [#378](https://github.com/fyilanli-oss/ads-table-embedded/pull/378) | Use set-based writes for staged Klaviyo report packages | `e591f130a19d` |
+| [#368](https://github.com/fyilanli-oss/ads-table-embedded/pull/368) | Verify Klaviyo daily source evidence once per locked write | `a7d6f14b5291` |
+| [#279](https://github.com/fyilanli-oss/ads-table-embedded/pull/279) | docs: OAuth ve Settings için ürün sahibinin sadeleştirme notları | `5709630c07ad` |
+| [#264](https://github.com/fyilanli-oss/ads-table-embedded/pull/264) | EO-05: onaylı temizlik — OAuth katalog seçim adımı kaldırıldı | `a103b25ec885` |
+
+## Taramanın kapsamı
+
+- 95 çalışma klasörü tarandı. 89'u temizdi. Dört eski taslakta izlenen dosyalar silinmiş görünüyor. Bir klasörde yalnızca takip dışı sohbet ekleri vardı. Altıncı klasör yukarıdaki geliştirme kopyasıdır. Eski klasörlerde değişiklik yapılmadı. Kişisel eklerin adları ve içerikleri kayda alınmadı.
+- Stash sayısı sıfırdı. Yerel #493 dalı uzak sürümden iki commit gerideydi. İncelemede uzak sürüm esas alınır.
+- Sürüm kaydında `mainInventory` ve `candidateInventory` migration dosyalarını, GitHub iş akışlarını ve temel proje yapılandırmalarını Git nesne kimlikleriyle gösterir. Canlı veritabanında uygulanmış migration durumunu göstermez.
+- `items` her dalın ortak atasıyla farkını kaydeder. `inMain` ve `inCandidate` aynı yoldaki birebir eşleşmeleri sayar. `other` iki sürümde de birebir karşılığı olmayan yolları listeler. Dosya farkı tek başına işlev eksikliği kanıtlamaz.
+- Envanter bu taslak açılmadan önce alındı. Eski denetim raporları bağımsız inceleme tamamlanana kadar denetçilere verilmez. Güncel satış senaryosu bu çalışmada denetlenmez.

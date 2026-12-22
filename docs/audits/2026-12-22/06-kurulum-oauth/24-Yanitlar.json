@@ -1,0 +1,436 @@
+{
+  "rows": [
+    {
+      "id": 1,
+      "question": "Kullanıcı AdsTable’ı ilk kez kurduğunda hangi işlemler hangi sırayla gerçekleşiyor?",
+      "answer": "İlk doğrulanmış admin yüklemesinde SDK oturumu, mağaza kimliği, workspace ve kurulum kaydı, ardından fiyatlandırma hakkı uzlaştırılır. Settings ayrı yetki çözümlemesi yapar.",
+      "source": "app/routes/_admin.tsx:17–23 loader, app/lib/shopify/entitlement-runtime.server.js:22–30 reconcile • app/lib/shopify/shopify-route-authority.server.js:14–37 resolveShopifyRouteAuthority, app/lib/shopify/installation-authority.server.js:60–73 bootstrapWorkspaceInstallation • app/lib/shopify/admin-identity.server.js:5–32 idTokenShopDomain ve readVerifiedShopifyAdminIdentity",
+      "status": "Kısmi",
+      "needed": "App Store kurulumu, süresi dolan oturum ve ilk yönlendirme gözlemi."
+    },
+    {
+      "id": 2,
+      "question": "Kurulumun başarılı görünmesine rağmen veritabanında eksik kayıt kalabilir mi?",
+      "answer": "Evet. Kurulum kaydı ile hak uzlaştırması ardışık çağrılardır. İkincisi kesilirse ilk kayıt tek başına tam hazırlık göstermez.",
+      "source": "app/routes/_admin.tsx:17–23 loader, app/lib/shopify/entitlement-runtime.server.js:22–30 reconcile • app/lib/shopify/shopify-route-authority.server.js:14–37 resolveShopifyRouteAuthority, app/lib/shopify/installation-authority.server.js:60–73 bootstrapWorkspaceInstallation",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 3,
+      "question": "Kullanıcı sağlayıcı bağlantısını yarıda bırakırsa sistem hangi durumda kalıyor?",
+      "answer": "Onay öncesinde bekleyen işlem süreyle sınırlıdır. Kod değişimi ve aşamalandırma sonrası hesap, rapor seçimi veya maliyet beklenebilir. Pencereyi kapatmak geri alma garantisi sağlamaz.",
+      "source": "supabase/migrations/20261009091622_eo03a_oauth_transaction_boundary.sql:34 süre kısıtı, 79–147 create_oauth_transaction, 190 claim_oauth_transaction • app/lib/oauth/google-oauth-runtime.server.js:220–251 inspect, 278–358 callback, 365–451 seçim • app/lib/oauth/meta-oauth-runtime.server.js:172–190 inspect, 231–307 callback, 314–380 seçim • app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 4,
+      "question": "Kullanıcı aynı sağlayıcıya iki kez bağlanırsa mükerrer kayıt oluşabilir mi?",
+      "answer": "Aynı işlem claim ile, hesap kaydı sürüm ve kimlik denetimiyle korunur. İki ayrı başlatma farklı işlem geçmişi oluşturabilir.",
+      "source": "supabase/migrations/20261009091622_eo03a_oauth_transaction_boundary.sql:34 süre kısıtı, 79–147 create_oauth_transaction, 190 claim_oauth_transaction • app/lib/oauth/provider-account-authority.server.js:178–228 selectedAccounts, 246–284 kayıt, 316 hedef kontrolü • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend",
+      "status": "Kısmi",
+      "needed": "Eşzamanlı iki sekmede aktif bağlantı tekilliği ve tüm benzersiz indeksler."
+    },
+    {
+      "id": 5,
+      "question": "Aynı Shopify mağazasına farklı personeller bağlandığında hesap seçimleri birbirini etkileyebilir mi?",
+      "answer": "Evet. Seçim workspace, kurulum nesli ve sağlayıcı kapsamındadır. Yetkili ikinci kişinin seçimi mağaza genelini etkiler. Sürüm denetimi eski kaydı sınırlayabilir.",
+      "source": "app/lib/shopify/shopify-route-authority.server.js:14–37 resolveShopifyRouteAuthority, app/lib/shopify/installation-authority.server.js:60–73 bootstrapWorkspaceInstallation • app/routes/_admin.settings.tsx:416–431 loader, 1074–1075 Connect orders • app/lib/oauth/provider-account-authority.server.js:178–228 selectedAccounts, 246–284 kayıt, 316 hedef kontrolü",
+      "status": "Kısmi",
+      "needed": "Sahip ve personel rollerinin fiilî işlem yetkisi."
+    },
+    {
+      "id": 6,
+      "question": "Connect Products izni bulunmadan sağlayıcı Connected durumuna geçebilir mi?",
+      "answer": "Evet, en azından ürün erişimi kaybedildiğinde sağlayıcı Connected görünümü ayrı hesaplanır. Orders düğmesi ürün erişimine bağlıdır.",
+      "source": "app/routes/_admin.settings.tsx:416–431 loader, 1074–1075 Connect orders • app/lib/oauth/google-oauth-runtime.server.js:220–251 inspect, 278–358 callback, 365–451 seçim • app/lib/oauth/meta-oauth-runtime.server.js:172–190 inspect, 231–307 callback, 314–380 seçim • app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete",
+      "status": "Kısmi",
+      "needed": "İlk bağlantı için tüm yayın profillerinde başlangıç kapısı."
+    },
+    {
+      "id": 7,
+      "question": "Connect Orders izninin güncel ürün yapımızda hangi işlemler için gerçekten gerekli olduğu koddan anlaşılabiliyor mu?",
+      "answer": "Orders yetkisi sipariş toplama ve arka plan sipariş okuması için kullanılıyor. Sağlayıcı hesabı seçimi ayrı akıyor. Ek olarak read_all_orders için tarihsel okuma ve uygulama onayı ayrı kontrol olarak tanımlı.",
+      "source": "app/routes/_admin.settings.tsx:416–431 loader, 1074–1075 Connect orders • app/lib/refresh/shopify-order-admin-reader.server.js:52–61 begin_shopify_order_read ve dispatch_shopify_order_read • app/lib/oauth/identity-permission-preflight.server.js:81–89 identityPermissionRequirements",
+      "status": "Kısmi",
+      "needed": "Her raporun hangi sütunlarının sipariş verisi gerektirdiği."
+    },
+    {
+      "id": 8,
+      "question": "Connected görünen ancak veri çekemeyen hesap oluşabilir mi?",
+      "answer": "Evet. Yerel bağlı hesap okuması kapsam doğrulaması ve ilk gerçek rapor okumasından farklı bir aşamadır. 24-04 ve 24-07.",
+      "source": "app/lib/oauth/google-oauth-runtime.server.js:220–251 inspect, 278–358 callback, 365–451 seçim • app/lib/oauth/meta-oauth-runtime.server.js:172–190 inspect, 231–307 callback, 314–380 seçim • app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete • app/lib/providers/klaviyo-reporting-authority.server.js:59–72 connectedAccount",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 9,
+      "question": "Her sağlayıcıdan gerçekten ihtiyaç duyduğumuz izinleri mi talep ediyoruz?",
+      "answer": "Google adwords ve Meta ads_read raporlama içindir. Kimlik profilinde Google content ve Meta katalog bağımlılıkları eklenebilir. Klaviyo hesap, kampanya, akış, olay ve metrik okuma ister.",
+      "source": "app/lib/oauth/oauth-permission-profile.server.js:1–8,70–84 oauthPermissionScopes • app/lib/providers/klaviyo-api.server.js:8–14 KLAVIYO_OAUTH_SCOPES, 70–83 scopesOf, 156–194 normalizedTokenSet • app/lib/oauth/identity-permission-preflight.server.js:58–99 identityPermissionRequirements",
+      "status": "Kısmi",
+      "needed": "Üretimde etkin profil, sağlayıcı incelemesi ve kullanıcı grant listesi."
+    },
+    {
+      "id": 10,
+      "question": "Gereksiz veya kullanılmayan izinler bulunuyor mu?",
+      "answer": "Klaviyo hesap kapsamı keşifte, diğer dört kapsam rapor yetkisinde kullanılır. Meta bağımlılıkları sırf doğrudan çağrı görülmediği için gereksiz sayılamaz.",
+      "source": "app/lib/oauth/oauth-permission-profile.server.js:1–8,70–84 oauthPermissionScopes • app/lib/providers/klaviyo-api.server.js:8–14 KLAVIYO_OAUTH_SCOPES, 70–83 scopesOf, 156–194 normalizedTokenSet • app/lib/providers/klaviyo-reporting-authority.server.js:59–72 connectedAccount",
+      "status": "Kısmi",
+      "needed": "Google ve Meta için her etkin isteğin en dar izin kümesi."
+    },
+    {
+      "id": 11,
+      "question": "Reporting Account seçimi bütün veri akışlarında aynı şekilde kullanılıyor mu?",
+      "answer": "Reklam sağlayıcıları seçilmiş reklamverene, Klaviyo tek seçilmiş hesaba bağlanır. SQL maliyet sorgusu seçili hesap ve bağlantıyı filtreler.",
+      "source": "app/lib/oauth/provider-account-authority.server.js:178–228 selectedAccounts, 246–284 kayıt, 316 hedef kontrolü • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts • app/lib/providers/stored-klaviyo-dataset.server.js:109–118,166–173 projectStoredKlaviyoDataset",
+      "status": "Kısmi",
+      "needed": "Tüm Funnel ve Contribution yollarındaki anahtar eşitliği."
+    },
+    {
+      "id": 12,
+      "question": "Kullanıcı Reporting Account değiştirdiğinde önceki hesabın verileri yeni hesapla karışabilir mi?",
+      "answer": "İncelenen maliyet sorgularında workspace, nesil, bağlantı ve hesap filtreleri karışmayı önler. Doğrudan karışma bulgusu yok.",
+      "source": "app/lib/oauth/provider-account-authority.server.js:178–228 selectedAccounts, 246–284 kayıt, 316 hedef kontrolü • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts",
+      "status": "Kısmi",
+      "needed": "Eski hesapla önceden teslim edilen Shopify günlerinin yeniden kullanım politikası."
+    },
+    {
+      "id": 13,
+      "question": "Hesap değişikliği sırasında devam eden refresh işlemi nasıl davranıyor?",
+      "answer": "Çalışan iş izin ve claim güncelliğini okuma ve Dataset yazımı öncesinde tekrar kontrol eder. Güncellik kaybolursa ilerleme durabilir.",
+      "source": "app/lib/refresh/chunk-worker.server.js:67–90,126 runRefreshChunk • app/lib/refresh/preflight-bridge.server.js:10–104 dispatchRefreshPreflight",
+      "status": "Kısmi",
+      "needed": "Hesap değişikliğinin her işte claim geçersizleştirmesi ve gönderilmiş çağrının sonucu."
+    },
+    {
+      "id": 14,
+      "question": "Kullanıcı sağlayıcı tarafında erişimini kaldırırsa AdsTable bunu hangi aşamada fark ediyor?",
+      "answer": "Talep sırasında Google 401 yenilemeyi, Klaviyo geçersiz yenileme yeniden yetkilendirmeyi tetikleyebilir. Meta süre kontrolü de yapar. Dış iptal anında tespit garantisi yok.",
+      "source": "app/lib/oauth/google-oauth-runtime.server.js:99–175 discoverWithCredential, 485–498 disconnect • app/lib/oauth/klaviyo-oauth-runtime.server.js:100–174 refreshBeforeProviderRequest, 177–206 prepareCredential • app/lib/oauth/meta-oauth-runtime.server.js:172–190 inspect, 231–307 callback, 314–380 seçim",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 15,
+      "question": "Token yenileme başarısız olduğunda bağlantı durumu ve kullanıcı bilgilendirmesi doğru çalışıyor mu?",
+      "answer": "Klaviyo belirli yenileme reddinde yeniden izin durumunu işaretler. Google yenileme hatalarının tamamının aynı kullanıcı uyarısına bağlandığı kanıtlanmadı.",
+      "source": "app/lib/oauth/klaviyo-oauth-runtime.server.js:100–174 refreshBeforeProviderRequest, 177–206 prepareCredential • app/lib/oauth/google-oauth-runtime.server.js:99–175 discoverWithCredential, 485–498 disconnect • app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete",
+      "status": "Kısmi",
+      "needed": "Hata kodu, kayıt ve Settings görünümü karşılaştırması."
+    },
+    {
+      "id": 16,
+      "question": "Bir sağlayıcıdaki bağlantı hatası diğer sağlayıcıların çalışmasını engelleyebilir mi?",
+      "answer": "Settings sağlayıcıları paralel okur. Ortak yetki çözümlemesi başarısız olursa tüm görünüm etkilenebilir. Preflight ortak işlem olarak hata döndürebilir.",
+      "source": "app/routes/_admin.settings.tsx:416–431 loader, 1074–1075 Connect orders • app/lib/refresh/preflight-bridge.server.js:10–104 dispatchRefreshPreflight",
+      "status": "Kısmi",
+      "needed": "Tek sağlayıcı başarısızken diğerlerinin kuyruk ilerlemesi."
+    },
+    {
+      "id": 17,
+      "question": "OAuth sırasında alınan ancak veritabanına yazılmayan gerekli bilgiler var mı?",
+      "answer": "Şifreli token, hesap, döviz, saat dilimi ve seçim kayıtları görülüyor. Kesin kayıp bir OAuth alanı saptanmadı.",
+      "source": "app/lib/oauth/token-envelope.server.js:17 algoritma, 54 aad, 70 readProviderTokenKeyring • app/lib/oauth/google-oauth-runtime.server.js:220–251 inspect, 278–358 callback, 365–451 seçim • app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend",
+      "status": "Kısmi",
+      "needed": "Her sağlayıcının alınan alanları ile kalıcı kayıtlarının bire bir karşılaştırması."
+    },
+    {
+      "id": 18,
+      "question": "Veritabanına yazılan ancak hiçbir işlemde kullanılmayan bilgiler var mı?",
+      "answer": "Hesap, zaman ve durum kayıtlarının saklandığı görülüyor. Hiç tüketilmeyen bir alan kanıtlanamadı.",
+      "source": "supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend • app/lib/providers/klaviyo-api.server.js:8–14 KLAVIYO_OAUTH_SCOPES, 70–83 scopesOf, 156–194 normalizedTokenSet",
+      "status": "Kısmi",
+      "needed": "Tüm okurlar, saklama ve denetim gereksinimleri envanteri."
+    },
+    {
+      "id": 19,
+      "question": "Aynı bağlantı bilgisi birden fazla tabloda gereksiz yere saklanıyor mu?",
+      "answer": "Bağlantı ve hesap kimliklerinin dönem satırında tekrarı raporun sahiplik filtresini destekliyor. Bu tekrar için gereksizlik kanıtı yok.",
+      "source": "supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts",
+      "status": "Kısmi",
+      "needed": "Diğer tabloların bağımlılık ve indeks maliyeti."
+    },
+    {
+      "id": 20,
+      "question": "Bağlantı kaydı ile reklam hesabı kaydı birbirinden kopabilir mi?",
+      "answer": "Klaviyo tamamlama tek fonksiyonda hesap, dönem ve durumu yazar. Connected olup hesap okunamıyorsa inspect tutarsızlık hatası verir.",
+      "source": "app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend • app/lib/oauth/provider-account-authority.server.js:178–228 selectedAccounts, 246–284 kayıt, 316 hedef kontrolü",
+      "status": "Kısmi",
+      "needed": "Diğer sağlayıcılarda kısmi kalıcılık ve eski kayıt kontrolleri."
+    },
+    {
+      "id": 21,
+      "question": "Bağlantı başarılı olurken veritabanı yazımı başarısız olursa sistem nasıl toparlanıyor?",
+      "answer": "Callback hata dalları yeni credential temizliği ve işlem sonlandırma içeriyor. Veritabanı cevabı kaybolursa sonucun kesinleşmesi için yeniden okuma gerekir.",
+      "source": "app/lib/oauth/google-oauth-runtime.server.js:220–251 inspect, 278–358 callback, 365–451 seçim • app/lib/oauth/meta-oauth-runtime.server.js:172–190 inspect, 231–307 callback, 314–380 seçim • app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete",
+      "status": "Kısmi",
+      "needed": "Her yazım sınırında bağlantı kopması ve telafi davranışı."
+    },
+    {
+      "id": 22,
+      "question": "Eski bağlantıya ait kayıtlar yeni bağlantı tarafından yanlışlıkla kullanılabilir mi?",
+      "answer": "Yeni nesil ve hesap anahtarları eski maliyeti sınırlar. Uninstall çalışma alanını askıya alır, oturumları siler. Aktif yeniden kurulum için eski shop/redact olayı ayrılır.",
+      "source": "app/lib/shopify/shopify-route-authority.server.js:14–37 resolveShopifyRouteAuthority, app/lib/shopify/installation-authority.server.js:60–73 bootstrapWorkspaceInstallation • app/routes/webhooks.shopify.tsx:13–14 claimVerifiedWebhook, supabase/migrations/20261008140818_eo02d_privacy_lifecycle.sql:306–338 uninstall/redact dalları • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts",
+      "status": "Kısmi",
+      "needed": "Gecikmiş webhook, aynı hesapla yeniden kurulum ve eski işlerin iptali."
+    },
+    {
+      "id": 23,
+      "question": "Veritabanı yapısı, OAuth işlemlerinin gerektirdiği bütün fonksiyonları ve yetkileri içeriyor mu?",
+      "answer": "İşlem oluşturma, claim ve Klaviyo tamamlama için tanımlar var. Tamamlama execute yetkisini açıkça düzenliyor.",
+      "source": "supabase/migrations/20261009091622_eo03a_oauth_transaction_boundary.sql:34 süre kısıtı, 79–147 create_oauth_transaction, 190 claim_oauth_transaction • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend • tests/eo-04d-klaviyo-spend-ledger.test.js:100–139 aynı gün kayıt testleri, tests/eo-05a-refresh-queue-cron-entry.test.js:20–29 cron yetki testleri",
+      "status": "Kısmi",
+      "needed": "Tüm etkin rollerin fonksiyon imzaları, RLS ve sahiplik matrisi."
+    },
+    {
+      "id": 24,
+      "question": "Yeni bir veritabanı kurulumunda OAuth süreci mevcut migration’larla eksiksiz hazırlanabiliyor mu?",
+      "answer": "Migration dosyalarının bulunması temiz kurulum garantisi vermiyor.",
+      "source": "supabase/migrations/20261009091622_eo03a_oauth_transaction_boundary.sql:34 süre kısıtı, 79–147 create_oauth_transaction, 190 claim_oauth_transaction • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend",
+      "status": "Kısmi",
+      "needed": "İzinli boş veritabanında sıralı kurulum ve runtime rolüyle işlev kanıtı."
+    },
+    {
+      "id": 25,
+      "question": "Kullanıcının girdiği Estimated Spend hangi aşamada, hangi tabloya ve hangi hesap kimliğiyle yazılıyor?",
+      "answer": "Save and connect sırasında yeniden keşfedilen hesapla integrations.klaviyo_email_spend_periods tablosuna connection_id, account_id, provider_account_id, workspace_id ve install_generation ile yazılır.",
+      "source": "app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 26,
+      "question": "Girilen tutarın yalnızca Email plan maliyeti olduğunu kullanıcıya doğru anlatıyor muyuz?",
+      "answer": "Etiket açıkça 30 günlük Email maliyeti diyor. Görülen ilk alanda SMS, MMS ve WhatsApp ücretlerini hariç tutma açıklaması yok. Plan toplamını girme riski kalıyor.",
+      "source": "app/routes/_admin.settings.tsx:1315–1339 ilk maliyet modalı, 1452–1462 güncelleme",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 27,
+      "question": "Kullanıcının girdiği maliyetin dövizi nasıl belirleniyor?",
+      "answer": "Döviz seçilen hesabın güncel currency alanından gelir. Form son ek olarak gösterir. Veritabanı source_currency alanına yazar.",
+      "source": "app/routes/_admin.settings.tsx:1315–1339 ilk maliyet modalı, 1452–1462 güncelleme • app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 28,
+      "question": "Estimated Spend’in Dataset’e ulaşması için arada hangi işlemler gerçekleşiyor?",
+      "answer": "Tahmin ayrı deftere yazılır. İncelenen Conversions yolunda kaynak Dataset satırına baştan eklenmez. Okuma işlevi geçerli dönemi bağlar, proje işlemi günlük payı hesaplar.",
+      "source": "supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend • app/lib/providers/stored-klaviyo-dataset.server.js:109–118,166–173 projectStoredKlaviyoDataset • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts • app/lib/reporting/meta-klaviyo-conversions.server.js:163–188 allocateKlaviyoEstimates, 231–235 ve 302–325 projectKlaviyo",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 29,
+      "question": "Veritabanına doğru yazılan bir tutar Dataset’e yanlış veya eksik ulaşabilir mi?",
+      "answer": "Evet. Tarih eşitliği, uyumsuz döviz veya günlük grupta tek bir geçerli tahmin bulunamaması dağıtımı etkileyebilir.",
+      "source": "supabase/migrations/20261013195248_eo04d_klaviyo_same_day_spend_updates.sql:8–13 indeks, 108–129 append_klaviyo_spend_period, 133–199 correct_klaviyo_spend_period, 284 load_klaviyo_spend_configuration • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts • app/lib/reporting/meta-klaviyo-conversions.server.js:163–188 allocateKlaviyoEstimates, 231–235 ve 302–325 projectKlaviyo",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 30,
+      "question": "Estimated Spend aynı gün içerisinde iki kez değiştirilirse hangi tutar kullanılıyor?",
+      "answer": "Settings etkin tarih, oluşturulma zamanı ve kimliğe göre en son kaydı alır. Rapor yalnız etkin tarihe sıraladığı için aynı gün sonucu garanti edilmez.",
+      "source": "supabase/migrations/20261013195248_eo04d_klaviyo_same_day_spend_updates.sql:8–13 indeks, 108–129 append_klaviyo_spend_period, 133–199 correct_klaviyo_spend_period, 284 load_klaviyo_spend_configuration • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 31,
+      "question": "Kullanıcı ay ortasında maliyetini değiştirirse önceki günler etkileniyor mu?",
+      "answer": "Yeni dönem hesap saat diliminde doğrulama gününden itibaren geçerlidir. Eski dönem kimliğini düzelten işlem geçmiş günlerin yeniden hesaplanmasını değiştirebilir.",
+      "source": "supabase/migrations/20261013195248_eo04d_klaviyo_same_day_spend_updates.sql:8–13 indeks, 108–129 append_klaviyo_spend_period, 133–199 correct_klaviyo_spend_period, 284 load_klaviyo_spend_configuration • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 32,
+      "question": "Reporting Account değiştirildiğinde eski hesabın maliyeti yeni hesaba taşınabilir mi?",
+      "answer": "Farklı hesap için otomatik taşıma bu sorgularda engellenir. Hem seçili bağlantı hem sağlayıcı hesap kimliği eşleşmelidir.",
+      "source": "supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 33,
+      "question": "Disconnect ve Reconnect sonrasında Estimated Spend nasıl davranıyor?",
+      "answer": "Disconnect önce uzak iptal ardından yerel geçiş ister. Yeniden tamamlama yeni dönem ekler. Aynı gün geçmişi saklanabilir.",
+      "source": "app/lib/oauth/meta-oauth-runtime.server.js:411–423 disconnect, app/lib/oauth/klaviyo-oauth-runtime.server.js:516–527 disconnect • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend • supabase/migrations/20261013195248_eo04d_klaviyo_same_day_spend_updates.sql:8–13 indeks, 108–129 append_klaviyo_spend_period, 133–199 correct_klaviyo_spend_period, 284 load_klaviyo_spend_configuration",
+      "status": "Kısmi",
+      "needed": "İptal sonrası eski satırların tüm saklama, silme ve geri görüntüleme kuralları."
+    },
+    {
+      "id": 34,
+      "question": "Email maliyetiyle SMS, MMS, WhatsApp ve diğer ücretli servis maliyetleri mükerrer hesaplanabilir mi?",
+      "answer": "Email tahmini ve mobil değer ayrı dallardadır. Kullanıcı mobil dahil toplamı girerse ekonomik olarak çift sayım mümkündür. Kodda aynı tutarın zorunlu iki kez eklenmesi görülmedi.",
+      "source": "app/lib/providers/stored-klaviyo-dataset.server.js:109–118,166–173 projectStoredKlaviyoDataset • app/routes/_admin.settings.tsx:1315–1339 ilk maliyet modalı, 1452–1462 güncelleme • app/lib/reporting/meta-klaviyo-conversions.server.js:163–188 allocateKlaviyoEstimates, 231–235 ve 302–325 projectKlaviyo",
+      "status": "Kısmi",
+      "needed": "SMS, MMS ve WhatsApp ücretlerinin gerçek sağlayıcı kapsamı."
+    },
+    {
+      "id": 35,
+      "question": "Estimated Spend girilmeden Klaviyo bağlantısı tamamlanabilir mi?",
+      "answer": "Normal tamamlama yolunda hayır. Tutar normalleştirilir ve SQL null değerini reddeder. Açık sıfır geçerlidir. Değer 0 ile 99999999.99 arasında en çok iki ondalık basamakla kabul edilir.",
+      "source": "app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend • app/lib/oauth/klaviyo-oauth-runtime.server.js:23–32 normalizeKlaviyoEstimatedSpend, supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:39–41",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 36,
+      "question": "Kullanıcının girdiği maliyeti Shopify raporunda ürünlere dağıtılmış son değerine kadar geriye doğru izleyebiliyor muyuz?",
+      "answer": "Tam iz yok. Günlük tahmin 30’a bölünür, tıklama ağırlıklarıyla dağıtılır. Taslak tahmin bilgisini taşır. Kaynak dönem kimliği ve sürümü taşınmıyor. 24-06.",
+      "source": "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts • app/lib/reporting/meta-klaviyo-conversions.server.js:163–188 allocateKlaviyoEstimates, 231–235 ve 302–325 projectKlaviyo • app/lib/reporting/shopify-conversions-draft.server.js:55–93 reportRow",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 37,
+      "question": "Bağlantısı tamamlanan sağlayıcı hangi koşullarda günlük refresh’e dahil ediliyor?",
+      "answer": "Güncel nesil, yapılandırılmış envanter, iş planı, kapasite, geçerli yetki ve claim gerekir. Bulunan cron yalnız kontrol yapar. Envanterde eligible olan hesabın connectionOpen olması gerekir. eligibleFromMs, connectionVersion ve nesil saklanır.",
+      "source": "app/lib/refresh/queue-cron-entry.server.js:25–50 handleQueueCronRequest, app/lib/refresh/scheduled-queue-check.server.js:8–38 runScheduledRefreshCheck • app/lib/refresh/preflight-bridge.server.js:10–104 dispatchRefreshPreflight • app/lib/refresh/chunk-worker.server.js:67–90,126 runRefreshChunk • app/lib/refresh/queue-check.server.js:11–34 prepareRefreshInventory",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 38,
+      "question": "Bunun için manuel işlem gerektiren bir nokta var mı?",
+      "answer": "Depo içinde otomatik sağlayıcı yürütmesini tamamlayan üretim bağı bulunamadı. Development için sınırlı giriş var. Mağaza kullanıcısı bunu Settings ile açamaz.",
+      "source": "app/lib/refresh/queue-cron-entry.server.js:25–50 handleQueueCronRequest, app/lib/refresh/scheduled-queue-check.server.js:8–38 runScheduledRefreshCheck • app/lib/refresh/development-conversions-start.server.js:27–46 runDevelopmentConversions",
+      "status": "Kısmi",
+      "needed": "Haricî zamanlayıcı ve işçi envanteri."
+    },
+    {
+      "id": 39,
+      "question": "Yeni bağlantının ilk veri çekim tarihi nasıl belirleniyor?",
+      "answer": "Başlangıç günü work planındaki from ve to ile gelir. Geçmiş okuma ayrıca tarih alabilir. İlk bağlantıya otomatik sabit tarih atanması bu girişte yok.",
+      "source": "app/lib/refresh/preflight-bridge.server.js:10–104 dispatchRefreshPreflight",
+      "status": "Kısmi",
+      "needed": "Üretim plan oluşturucusu, hesap yerel günü ve ilk kapalı gün kuralı."
+    },
+    {
+      "id": 40,
+      "question": "Refresh çalışırken kullanıcı bağlantıyı keserse ne oluyor?",
+      "answer": "Sağlayıcı iptali yerel disconnect isteğinden önce yapılır. İş sonraki güncellik denetiminde durabilir. Önceden gönderilmiş isteğin geri alındığı varsayılamaz.",
+      "source": "app/lib/oauth/google-oauth-runtime.server.js:99–175 discoverWithCredential, 485–498 disconnect • app/lib/oauth/meta-oauth-runtime.server.js:411–423 disconnect, app/lib/oauth/klaviyo-oauth-runtime.server.js:516–527 disconnect • app/lib/refresh/chunk-worker.server.js:67–90,126 runRefreshChunk • app/lib/refresh/preflight-bridge.server.js:10–104 dispatchRefreshPreflight",
+      "status": "Kısmi",
+      "needed": "Uzak iptal sonrası yerel yazım kaybı ve teslim sırasındaki yarış."
+    },
+    {
+      "id": 41,
+      "question": "Refresh çalışırken kullanıcı Estimated Spend değiştirirse hangi maliyet kullanılıyor?",
+      "answer": "Tahmin rapor sorgusunun gördüğü döneme göre seçilir. İş başlangıcındaki sürüme sabitleme bu yolda görünmüyor. Eşit tarihte 24-02 geçerlidir.",
+      "source": "supabase/migrations/20261013195248_eo04d_klaviyo_same_day_spend_updates.sql:8–13 indeks, 108–129 append_klaviyo_spend_period, 133–199 correct_klaviyo_spend_period, 284 load_klaviyo_spend_configuration • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts • app/lib/reporting/meta-klaviyo-conversions.server.js:163–188 allocateKlaviyoEstimates, 231–235 ve 302–325 projectKlaviyo",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 42,
+      "question": "Bağlantı sırasında belirlenen hesap dövizi ve saat dilimi bütün raporlara doğru ulaşıyor mu?",
+      "answer": "Kaynak hesap zaman dilimi ve dövizi doğrulanır. USD dışı mobil değer unknown olabilir ve Shopify taslağı USD ister.",
+      "source": "app/lib/providers/stored-klaviyo-dataset.server.js:109–118,166–173 projectStoredKlaviyoDataset • app/lib/reporting/shopify-conversions-draft.server.js:55–93 reportRow • app/lib/reporting/meta-klaviyo-conversions.server.js:163–188 allocateKlaviyoEstimates, 231–235 ve 302–325 projectKlaviyo",
+      "status": "Kısmi",
+      "needed": "Her raporun kur ve gün sınırı dönüşümü."
+    },
+    {
+      "id": 43,
+      "question": "İlk veri çekiminden Shopify gönderimine kadar bağlantı bilgilerinin doğruluğu korunuyor mu?",
+      "answer": "Claim ve kapanış makbuzu denetlenir. Teslim ayrı sonuçtur. Dataset tamamlanması Shopify kabulünü garanti etmez.",
+      "source": "app/lib/refresh/preflight-bridge.server.js:10–104 dispatchRefreshPreflight • app/lib/refresh/daily-refresh.server.js:9–55 createDailyRefreshExecution, app/lib/refresh/closed-dataset-delivery.server.js:4–9 deliverClosedDataset • app/lib/reporting/shopify-conversions-draft.server.js:55–93 reportRow",
+      "status": "Kısmi",
+      "needed": "İlk sağlayıcı verisinden Analizler satırına üretim eşleştirmesi."
+    },
+    {
+      "id": 44,
+      "question": "OAuth sürecindeki bir eksiklik Conversion, Funnel ve Contribution raporlarını farklı şekillerde etkileyebilir mi?",
+      "answer": "Hesap erişimi kaybı ortak kaynak verisini etkiler. Kimlik eksikliği ürün eşlemesini, maliyet eksikliği harcama ve ROAS hesaplarını etkileyebilir.",
+      "source": "app/lib/oauth/identity-permission-preflight.server.js:58–99 identityPermissionRequirements • app/lib/reporting/meta-klaviyo-conversions.server.js:163–188 allocateKlaviyoEstimates, 231–235 ve 302–325 projectKlaviyo • app/lib/reporting/shopify-conversions-draft.server.js:55–93 reportRow • app/lib/refresh/shopify-order-admin-reader.server.js:52–61 begin_shopify_order_read ve dispatch_shopify_order_read",
+      "status": "Kısmi",
+      "needed": "Funnel ve Contribution bağımlılıkları ve yayınlanmış nihai sütunlar."
+    },
+    {
+      "id": 45,
+      "question": "Üç sağlayıcı için gereksiz yere ayrı geliştirilmiş ortak işlemler var mı?",
+      "answer": "Kod değişimi sonrası saklama, keşif, geçici kayıt, sonlandırma ve hata temizliği üç runtime içinde yineleniyor. Ortak yaşam döngüsü yardımcıları düşünülebilir.",
+      "source": "app/lib/oauth/google-oauth-runtime.server.js:220–251 inspect, 278–358 callback, 365–451 seçim • app/lib/oauth/meta-oauth-runtime.server.js:172–190 inspect, 231–307 callback, 314–380 seçim • app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 46,
+      "question": "Sağlayıcıya özgü kalması gereken ancak ortaklaştırılmış işlemler var mı?",
+      "answer": "Ortak hesap doğrulaması hesap türlerini ayırıyor. Hatalı ortaklaştırma kanıtlanmadı. Scope doğrulaması, yenileme, MCC ve maliyet kuralları ayrı tutulmalı.",
+      "source": "app/lib/oauth/provider-account-authority.server.js:178–228 selectedAccounts, 246–284 kayıt, 316 hedef kontrolü • app/lib/oauth/oauth-permission-profile.server.js:1–8,70–84 oauthPermissionScopes • app/lib/providers/klaviyo-api.server.js:8–14 KLAVIYO_OAUTH_SCOPES, 70–83 scopesOf, 156–194 normalizedTokenSet • app/lib/providers/klaviyo-reporting-authority.server.js:59–72 connectedAccount",
+      "status": "Kısmi",
+      "needed": "Tüm profil ve adaptör hata sözleşmeleri."
+    },
+    {
+      "id": 47,
+      "question": "Token, hesap ve bağlantı doğrulamaları gereksiz yere tekrar ediliyor mu?",
+      "answer": "Admin ve Settings bağımsız kimlik ve kurulum kontrolü yapar. Hesap seçiminde yeniden keşif eskimeyi önler. Aynı istek içindeki salt okumalar ölçülebilir.",
+      "source": "app/routes/_admin.tsx:17–23 loader, app/lib/shopify/entitlement-runtime.server.js:22–30 reconcile • app/lib/shopify/shopify-route-authority.server.js:14–37 resolveShopifyRouteAuthority, app/lib/shopify/installation-authority.server.js:60–73 bootstrapWorkspaceInstallation • app/routes/_admin.settings.tsx:416–431 loader, 1074–1075 Connect orders • app/lib/oauth/google-oauth-runtime.server.js:220–251 inspect, 278–358 callback, 365–451 seçim",
+      "status": "Kısmi",
+      "needed": "Gerçek istek sayısı ve gecikme ölçümü."
+    },
+    {
+      "id": 48,
+      "question": "OAuth sırasında hangi limit, kota ve zaman aşımı kontrolleri bulunuyor?",
+      "answer": "OAuth işlem süresi on dakika. Google keşfi 1000 hesapla sınırlı. Klaviyo token kapsam listesinde 100 girdi ve kapsam başına 200 karakter sınırı var.",
+      "source": "supabase/migrations/20261009091622_eo03a_oauth_transaction_boundary.sql:34 süre kısıtı, 79–147 create_oauth_transaction, 190 claim_oauth_transaction • app/lib/providers/google-account-discovery.server.js:7–19 sorgu, 80–143 discoverGoogleAdsAccounts • app/lib/providers/klaviyo-api.server.js:8–14 KLAVIYO_OAUTH_SCOPES, 70–83 scopesOf, 156–194 normalizedTokenSet",
+      "status": "Kısmi",
+      "needed": "Her uzak çağrının toplam süresi, sayfalama ve kota tepkileri."
+    },
+    {
+      "id": 49,
+      "question": "Bu kontrollerin hangileri sağlayıcının zorunluluğu, hangileri bizim tercihimiz?",
+      "answer": "On dakika, 1000 hesap ve kapsam uzunlukları uygulama sınırlarıdır. Klaviyo PKCE ve token değişimi sağlayıcı protokolünde tanımlıdır.",
+      "source": "supabase/migrations/20261009091622_eo03a_oauth_transaction_boundary.sql:34 süre kısıtı, 79–147 create_oauth_transaction, 190 claim_oauth_transaction • app/lib/providers/google-account-discovery.server.js:7–19 sorgu, 80–143 discoverGoogleAdsAccounts • app/lib/providers/klaviyo-api.server.js:8–14 KLAVIYO_OAUTH_SCOPES, 70–83 scopesOf, 156–194 normalizedTokenSet",
+      "status": "Kısmi",
+      "needed": "Her API sürümünün kesin kota ve süre koşulları."
+    },
+    {
+      "id": 50,
+      "question": "Eski geliştirmelerden kalmış ve artık kullanılmayan kod yolları var mı?",
+      "answer": "Birleşik seçim, temel raporlama ve Development yolları ayrı duruyor. Yalnız bu ayrım kullanılmayan kod kanıtı sağlamaz.",
+      "source": "app/lib/oauth/combined-setup-accounts.server.js:32–65 snapshot ve project • app/lib/oauth/google-oauth-runtime.server.js:220–251 inspect, 278–358 callback, 365–451 seçim • app/lib/refresh/development-conversions-start.server.js:27–46 runDevelopmentConversions",
+      "status": "Kısmi",
+      "needed": "Yayın bayrakları ile erişilebilir çağrı grafiği."
+    },
+    {
+      "id": 51,
+      "question": "Mevcut OAuth anayasası ile gerçek kod arasında uyuşmazlık bulunuyor mu?",
+      "answer": "Ayrı hesap, maliyet ve ürün önkoşullu Orders davranışları incelenen bölümlerde uyumlu. Connected durumunun erişim güncelliği bakımından sınırı var. Kesin anayasa ihlali saptanmadı. Klaviyo Continue için afterhide dinleyicisi seçimi doğruluyor. İptalde ilerleme yok.",
+      "source": "app/routes/_admin.settings.tsx:416–431 loader, 1074–1075 Connect orders • app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete • app/routes/_admin.settings.tsx:1315–1339 ilk maliyet modalı, 1452–1462 güncelleme • app/routes/_admin.settings.tsx:850–864 afterHide",
+      "status": "Kısmi",
+      "needed": "Tüm modal afterhide, lock, unknown ve geçişlerin yürütme kanıtı."
+    },
+    {
+      "id": 52,
+      "question": "Mevcut OAuth kuralları teknik borcun giderilmesini zorlaştırıyor mu? Hangi kurallar korunmalı, hangileri yeniden değerlendirilmeli?",
+      "answer": "Ön onay ve değişiklik kaydı koordinasyon gerektirir. Bunlar, tek kullanımlık işlem ve hesap bağlama korunmalı. Aynı kararın farklı belgelerde tekrarını tek kaynaktan üretme değerlendirilebilir.",
+      "source": "supabase/migrations/20261009091622_eo03a_oauth_transaction_boundary.sql:34 süre kısıtı, 79–147 create_oauth_transaction, 190 claim_oauth_transaction • app/lib/oauth/oauth-permission-profile.server.js:1–8,70–84 oauthPermissionScopes • app/lib/oauth/provider-account-authority.server.js:178–228 selectedAccounts, 246–284 kayıt, 316 hedef kontrolü",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 53,
+      "question": "Mevcut testler gerçek kullanıcı bağlantı sürecinin hangi bölümlerini kapsamıyor?",
+      "answer": "İncelenen testler defter ve cron sınırlarını kapsıyor. Gerçek mağaza kurulumu, canlı kabul ve Analizler sonucunu tek başlarına kanıtlamıyor.",
+      "source": "tests/eo-04d-klaviyo-spend-ledger.test.js:100–139 aynı gün kayıt testleri, tests/eo-05a-refresh-queue-cron-entry.test.js:20–29 cron yetki testleri • app/lib/refresh/queue-cron-entry.server.js:25–50 handleQueueCronRequest, app/lib/refresh/scheduled-queue-check.server.js:8–38 runScheduledRefreshCheck • app/lib/refresh/daily-refresh.server.js:9–55 createDailyRefreshExecution, app/lib/refresh/closed-dataset-delivery.server.js:4–9 deliverClosedDataset",
+      "status": "Kısmi",
+      "needed": "Tüm testlerin uçtan uca çalıştırma ve gözlem kayıtları."
+    },
+    {
+      "id": 54,
+      "question": "Bugün bu yapıyı devralsaydın hangi kodları korur, hangilerini sadeleştirir, hangilerini yeniden tasarlardın?",
+      "answer": "Şifreli kasa, sahiplik ve sürüm denetimini korurdum. Callback hata kapanışını sadeleştirirdim. Önce iş yürütme ve tek maliyet seçicisini, sonra erişim güncelliğini tasarlardım.",
+      "source": "app/lib/oauth/token-envelope.server.js:17 algoritma, 54 aad, 70 readProviderTokenKeyring • app/lib/oauth/provider-account-authority.server.js:178–228 selectedAccounts, 246–284 kayıt, 316 hedef kontrolü • app/lib/oauth/google-oauth-runtime.server.js:220–251 inspect, 278–358 callback, 365–451 seçim • app/lib/refresh/queue-cron-entry.server.js:25–50 handleQueueCronRequest, app/lib/refresh/scheduled-queue-check.server.js:8–38 runScheduledRefreshCheck • supabase/migrations/20261013195248_eo04d_klaviyo_same_day_spend_updates.sql:8–13 indeks, 108–129 append_klaviyo_spend_period, 133–199 correct_klaviyo_spend_period, 284 load_klaviyo_spend_configuration • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts",
+      "status": "Tam",
+      "needed": ""
+    }
+  ]
+}

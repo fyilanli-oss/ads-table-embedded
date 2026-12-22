@@ -1,10 +1,22 @@
-# AdsTable — Bağımsız Teknik Denetim ve İyileştirme Planı
+# AdsTable — Teknik Denetim V1 (Arşiv)
 
-22 Aralık 2026 · Taslak · Dört teknik denetim kaydedildi
+22 Aralık 2026 · [PR #528](https://github.com/fyilanli-oss/ads-table-embedded/pull/528)
 
-[216 kaydın sağlayıcı dağılımını aç](01-sinirlar/11-216-Kayit.csv) · [Müdahalelerle ölçümlerin ilişkisini oku](01-sinirlar/10-Degerlendirme.md) · [Ölçüm planını aç](01-sinirlar/09-199-Olcum-Plani.csv)
+**Tarihsel kayıt.** V1, inceleme tarihinde bilinenleri ve o günkü önerileri saklar. Kapsam eksikleri nedeniyle bu arşivden nihai geliştirme kararı, çalışma sırası veya ürün kabulü çıkarılmamalı. Altıncı denetçi üç kısmi tekrar ve iki ek inceleme önerdi. Bu tekrarlar yürütülmedi. Birleşik iş planı hazırlanmadı.
 
-Bu dosya dört bağımsız teknik incelemeyi bir araya getirir. Dört incelemenin kararları öneri aşamasında. Bu paketle ölçüm, uygulama değişikliği veya canlı kabul yapılmadı.
+| Denetim | Açıklamalı okuma | Teknik kayıt |
+| --- | --- | --- |
+| Ön inceleme | [Genel değerlendirme](00-on-inceleme/AdsTable-Teknik-Denetim-2026-12-22.md) · [HTML](00-on-inceleme/AdsTable-Teknik-Denetim-2026-12-22.html) | [İlk dört görüş](00-on-inceleme/) |
+| 1 · Sınırlar | [17 öneri](01-sinirlar/Ornekler.md) | [216 kayıt](01-sinirlar/11-216-Kayit.csv) |
+| 2 · Ham kayıt | [16 örnek](02-ham-kayit-dataset/Ornekler.md) | [Rapor](02-ham-kayit-dataset/12-Bagimsiz.md) |
+| 3 · Veritabanı | [13 örnek](03-dataset-veritabani/Ornekler.md) | [Rapor](03-dataset-veritabani/15-Bagimsiz.md) |
+| 4 · Shopify Analizler | [29 örnek](04-shopify-analizler/Ornekler.md) | [Rapor](04-shopify-analizler/18-Bagimsiz.md) |
+| 5 · İş takibi | [85 kayıt ve beş eşleşme](05-is-takibi/Ornekler.md) | [Rapor](05-is-takibi/21-Bagimsiz.md) |
+| 6 · Kurulum ve OAuth | [7 örnek](06-kurulum-oauth/Ornekler.md) · [64 soru, aranabilir HTML](06-kurulum-oauth/OAuth-64-Soru.html) | [Rapor](06-kurulum-oauth/24-Bagimsiz.md) |
+
+[İlk dört incelemenin soru kontrolü](Ozel-Sorular-Kontrol.md) · [Tüm dosyalar ve SHA-256 değerleri](ENVANTER.md)
+
+HTML belgelerini etkileşimli kullanmak için indirin. Ön incelemenin kod bağlantıları arşiv dalındaki dosyalara yönelir. İncelenen yerel sürümle satır farkları olabilir. Teknik kayıtlardaki satır numaraları inceleme tarihine aittir.
 
 **İncelenen sürüm** `codex/eo07a-product-funnel` dalında `8c20cbab7b20f9c4295b2bce9202b38de6983b15` ve o tarihteki yerel değişiklikler. Bu belgelerin eklendiği `main` tabanı `39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6`. Bulguların kaynak satırları incelenen çalışma kopyasına aittir. Yerel kod değişiklikleri bu pakete dahil edilmedi. Uygulama öncesi ilgili bulgu hedef sürümde tekrar kontrol edilmeli.
 
@@ -101,6 +113,18 @@ Dördüncü denetçi bağımsız raporunu sabitledikten sonra önceki 245 kaydı
 
 18-29’daki hesap kontrolü Conversion için korunacak. Funnel için 15-01 çözülmeden 15-02 yetkisi açılmamalı. 18-02 ile 15-13 aynı sınır aşımını iki katmanda izliyor. Bu öneriler uygulama onayı içermez.
 
-## Birleşik iyileştirme planı
+## 5. GitHub iş takibi
 
-Dört değerlendirme ayrı ayrı incelendikten sonra aynı soruna ait bulgular, özgün kimlikleri korunarak bir araya getirilecek. Ortak bağımlılıklar ve sağlayıcı sırası bu aşamada kesinleştirilecek. Bir ölçüm önerisi tek başına hata veya değişiklik onayı anlamına gelmez.
+[Bağımsız inceleme](05-is-takibi/21-Bagimsiz.md) · [85 takip kaydı](05-is-takibi/21-Kayitlar.json) · [Karşılaştırma](05-is-takibi/22-Karsilastirma.md) · [Eşleşmeler](05-is-takibi/22-Eslesmeler.json) · [Devir önerileri](05-is-takibi/23-Is-Plani.md) · [İşlem kayıtları](05-is-takibi/23-Is-Plani.json)
+
+İnceleme ana dalı ve seçili GitHub kayıtlarını kapsadı. Ortak test senaryosu kapsam dışıydı. Kapatılan PR metinleri seçilerek okundu. 274 teknik kimlikten 133’ü 33 takip kaydıyla ilişkilendirildi. 143 bağlantıdan 5’i aynı iş, 45’i bağımlılık, 93’ü ortak doğrulama. Devir ve iptal önerileri uygulanmadı.
+
+## 6. Kurulum, OAuth ve sağlayıcı bağlantıları
+
+| Aşama | Belgeler |
+| --- | --- |
+| 24 · Bağımsız inceleme | [Görev](06-kurulum-oauth/24-Gorev.md) · [Rapor](06-kurulum-oauth/24-Bagimsiz.md) · [7 bulgu](06-kurulum-oauth/24-Bulgular.json) · [1–54](06-kurulum-oauth/24-Yanitlar.json) |
+| 25 · Önceki incelemelere etkisi | [Görev](06-kurulum-oauth/25-Gorev.md) · [Karşılaştırma](06-kurulum-oauth/25-Karsilastirma.md) · [Eşleşmeler](06-kurulum-oauth/25-Eslesmeler.json) · [55–64](06-kurulum-oauth/25-Yanitlar.json) |
+| 26 · Bağımsız öneri | [İş sırası ve kısmi yanıtların koşulları](06-kurulum-oauth/26-Is-Plani.md) |
+
+Karşılaştırmada ilk denetimin 790 kaydı dahil 933 farklı kimlik değerlendirildi. 63 kimlikle 68 bağlantı kuruldu. 64 sorunun 27’si tam, 37’si kısmi yanıtlandı. Yanıt durumu uygulamanın çalıştığını göstermez. Birinci, üçüncü ve dördüncü incelemeler için kısmi tekrar, ikinci ve beşinci için ek inceleme önerildi. Pilot, canlı ortam ve ekran kabulü yapılmadı.

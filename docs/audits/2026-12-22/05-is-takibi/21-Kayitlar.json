@@ -1,0 +1,626 @@
+{
+  "main": "39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6",
+  "rows": [
+    {
+      "id": "EO05-01",
+      "title": "İlk hata kuralı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L9",
+      "decision": "Koru",
+      "why": "Gerçek yetki, kota veya sağlayıcı hatasında ikinci çağrı ve başarısız kaynaktan yayın oluşmadığını doğrula.",
+      "checkpoint_as_recorded": "EO-05 canlı kabulü"
+    },
+    {
+      "id": "EO05-02",
+      "title": "Kayıtların uzlaştırılması",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L10",
+      "decision": "Tamamlanmış",
+      "why": "#254 ile uzlaştırma kayıtlı. İlgili açıklar diğer satırlarda kalır.",
+      "checkpoint_as_recorded": "EO-05"
+    },
+    {
+      "id": "EO05-03",
+      "title": "Ortak kapsam kontrolü",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L11",
+      "decision": "Koru",
+      "why": "Gerçek kaynak metaverisini ve seçili hesap kapsamını Dataset’e kadar doğrula.",
+      "checkpoint_as_recorded": "EO-05 canlı kabulü · EO-08-B eşliği"
+    },
+    {
+      "id": "EO05-04",
+      "title": "Google performans",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L12",
+      "decision": "Koru",
+      "why": "Gerçek hesabın yaprak seviyesi, dönüşüm kapsamı ve toplamlarını kaynak raporla karşılaştır.",
+      "checkpoint_as_recorded": "EO-05 canlı kabulü · EO-08-B eşliği"
+    },
+    {
+      "id": "EO05-05",
+      "title": "Klaviyo mesaj verisi",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L13",
+      "decision": "Koru",
+      "why": "Shopify metrikleri bulunan gerçek hesapta mesaj, Campaign/Flow ve ürün olayının ilişkisini ve metrik tamlığını doğrula.",
+      "checkpoint_as_recorded": "EO-05 canlı kabulü · EO-08-B eşliği"
+    },
+    {
+      "id": "EO05-06",
+      "title": "Ortak kayıt köprüsü",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L14",
+      "decision": "Koru",
+      "why": "Kaynak ile Dataset arasında kimlik, gün ve para birimi izini gerçek kayıtta göster.",
+      "checkpoint_as_recorded": "EO-05 canlı kabulü · EO-08-B eşliği"
+    },
+    {
+      "id": "EO05-07",
+      "title": "İzin ve yetki",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L15",
+      "decision": "Koru",
+      "why": "İlgili mağaza ve uygulama izinlerinin geri okumasını, gerekli kaynak erişimini ve mevcut ayar akışını doğrula.",
+      "checkpoint_as_recorded": "EO-05 kaynak erişimi · EO-07-A Settings kabulü"
+    },
+    {
+      "id": "EO05-08",
+      "title": "Google ürün kimliği",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L16",
+      "decision": "Revize et",
+      "why": "Gerçek rapor ürün kodu, Merchant kaydı ve aynı mağazanın Shopify Product ID’sini bağla. Eski EO-07-C atfını EO-07-F ile düzelt.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü · EO-07-C ürün kanıtı"
+    },
+    {
+      "id": "EO05-09",
+      "title": "Meta ürün kimliği",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L17",
+      "decision": "Revize et",
+      "why": "Aynı gerçek mağazada Insights ürün kimliği, katalog kimliği ve Shopify Product ID bağını doğrula. Eski EO-07-C atfını EO-07-F ile düzelt.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü · EO-07-C ürün kanıtı"
+    },
+    {
+      "id": "EO05-10",
+      "title": "Klaviyo ürün kimliği",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L18",
+      "decision": "Revize et",
+      "why": "Gerçek Ordered Product olayının Shopify Product ID bağını, varsa Message ve Order bağlantısını doğrula. Eski EO-07-C atfını EO-07-F ile düzelt.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü · EO-07-C ürün kanıtı"
+    },
+    {
+      "id": "EO05-11",
+      "title": "Kaynak kuralları",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L19",
+      "decision": "Koru",
+      "why": "08–10’daki bağlarda gerçek kural sürümünü ve mağaza/hesap yetkisini doğrula.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü"
+    },
+    {
+      "id": "EO05-12",
+      "title": "Okuma ve kota",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L20",
+      "decision": "Birleştir",
+      "why": "Gerçek çağrıda kota, sayfa tamlığı, zaman sınırı ve güvenli durma kanıtı. Ortak başlatma bağlantısını #507 altında izle, gerçek kabul burada kalsın.",
+      "checkpoint_as_recorded": "EO-05 canlı kabulü · Çoklu hat ve kapasite kararı EO-08 sonrasında"
+    },
+    {
+      "id": "EO05-13",
+      "title": "Yazım öncesi kontroller",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L21",
+      "decision": "Koru",
+      "why": "Gerçek Order/LineItem, tekrar, eksik kaynak ve doğrulanabilir sağlayıcı iddiası sonuçlarını kaydet. Kesin Overlap 24’te izlenir.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü · EO-08-B eşliği"
+    },
+    {
+      "id": "EO05-14",
+      "title": "Kalıcılık öncesi değerlendirme",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L22",
+      "decision": "Tamamlanmış",
+      "why": "Değerlendirme tamam. Kalan yükümlülükler 15 ve 23’te.",
+      "checkpoint_as_recorded": "EO-05"
+    },
+    {
+      "id": "EO05-15",
+      "title": "Kalıcı ham kanıt",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L23",
+      "decision": "Koru",
+      "why": "Geliştirme kapsamı kapalı. Kaynağa özgü gerçek kabul, yedekten geri yükleme sonrası silmeler ve veri içeren müşteri talebinde güvenli teslim makbuzu ayrı açık.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü · EO-07-A teslim · EO-08-C geri yükleme · EO-08-D teslim kabulü"
+    },
+    {
+      "id": "EO05-16",
+      "title": "Shopping/PMax satış rolü",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L24",
+      "decision": "Revize et",
+      "why": "Gerçek dolu raporda reklamı yapılan ve satılan ürün bağlarıyla doğrudan ve çapraz satış rolleri. Eski EO-07-C atfını EO-07-F ile düzelt.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü · EO-07-C ürün kanıtı"
+    },
+    {
+      "id": "EO05-17",
+      "title": "Search satış rolü",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L25",
+      "decision": "Revize et",
+      "why": "Gerçek Search satırında satılan ürünü ve desteklenen rolü doğrula. Reklam ürünü kanıtı eksikse alan açık kalır. Eski EO-07-C atfını EO-07-F ile düzelt.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü · EO-07-C ürün kanıtı"
+    },
+    {
+      "id": "EO05-18",
+      "title": "Meta satış ilişkisi",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L26",
+      "decision": "Revize et",
+      "why": "Gerçek ürün kırılımı, katalog/Shopify bağı ve satış rolü. 100 üstü ürün kapsamı ayrıca açık.  Eski EO-07-C atfını EO-07-F ile düzelt.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü · EO-07-C ürün kanıtı"
+    },
+    {
+      "id": "EO05-19",
+      "title": "Klaviyo satış rolleri",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L27",
+      "decision": "Revize et",
+      "why": "Gerçek rapor ve olay geldiğinde kabul edilen rolleri ve eksik bağ davranışını doğrula. Eski EO-07-C atfını EO-07-F ile düzelt.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü · EO-07-C ürün kanıtı"
+    },
+    {
+      "id": "EO05-20",
+      "title": "Satış rolü yazım kontrolü",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L28",
+      "decision": "Koru",
+      "why": "Gerçek sağlayıcı kaydında satış rolü ve kaynak eşliği.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü · EO-06-E rapor kabulü"
+    },
+    {
+      "id": "EO05-21",
+      "title": "PMax ürün ve Asset Group",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L29",
+      "decision": "Revize et",
+      "why": "Aynı kampanya ve dönem için gerçek, tam ve tekil ürün → Asset Group kanıtı. Eksik/çelişkili bağda Channel belirsiz kalır. Eski EO-07-C atfını EO-07-F ile düzelt.",
+      "checkpoint_as_recorded": "EO-05 kaynak kabulü · EO-07-C ürün kanıtı"
+    },
+    {
+      "id": "EO05-22",
+      "title": "Tarihsel PMax Channel",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L30",
+      "decision": "Koru",
+      "why": "Tarihsel ürün boyutları, tam gün geçerliliği ve native kesin Channel kabulü açık. Gözlem tarihi süreklilik kanıtı sayılmaz.",
+      "checkpoint_as_recorded": "EO-05 tarihsel PMax kabulü"
+    },
+    {
+      "id": "EO05-23",
+      "title": "Dataset, kur ve makbuz",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L31",
+      "decision": "Birleştir",
+      "why": "Gerçek mağazada kalıcı yazım, kaynak/kur izi, geri okuma, geç düzeltme ve Shopify sipariş düzeltme kapsamı açık. Ortak başlatma bağlantısını #507 altında izle, gerçek kabul burada kalsın.",
+      "checkpoint_as_recorded": "EO-05-B/C/D · EO-08-B eşliği"
+    },
+    {
+      "id": "EO05-24",
+      "title": "Shopify satış temeli, toplamlar ve Overlap",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L32",
+      "decision": "Karar gerekli",
+      "why": "Kesin Overlap için hedef paket kararı yok. Satış temeli için gerçek sipariş ve toplam eşliği. Kesin Overlap için aynı doğrulanmış Shopify Order ID’ye bağlanan okunabilir sağlayıcı iddiaları. 30 Ekim’deki sıra kararı korunur.",
+      "checkpoint_as_recorded": "Satış temeli EO-05-B ve EO-08-B eşliği · Formül kararı EO-06-A · Overlap ertelendi, hedef paket teyit bekliyor"
+    },
+    {
+      "id": "EO05-25",
+      "title": "Klaviyo Spend",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L33",
+      "decision": "Revize et",
+      "why": "Erteleme ifadesi #506, #511 ve #522 ile eskidi. Dağıtım teslimlerini ve Development kanıtını gerçek kabulle ayrı izle.",
+      "checkpoint_as_recorded": "EO-06-A V1 kapsam kararı · Sonraki paket teyit bekliyor"
+    },
+    {
+      "id": "EO05-26",
+      "title": "Bütünleşik kabul",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L34",
+      "decision": "Birleştir",
+      "why": "Canlı mağaza ve sağlayıcı ile kaynak → Dataset → API → UI eşliği açık. Ortak başlatma bağlantısını #507 altında izle, gerçek kabul burada kalsın.",
+      "checkpoint_as_recorded": "EO-05 canlı kabulü · EO-06-E · EO-08-B/D"
+    },
+    {
+      "id": "#526",
+      "title": "EO-07-A · Google ve Klaviyo Conversions · F01 PostgreSQL provası ve Channel toplamları",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/526",
+      "decision": "Birleştir",
+      "why": "#525 faz 5.3 için iki dalı birleştiren prova. #523 ile ortak değişiklikleri tek teslimde say. Ortak DB ve ekran kabulü açık."
+    },
+    {
+      "id": "#525",
+      "title": "EO-07-A · Conversions geliştirme ve kabul takibi · 5 faz",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/525",
+      "decision": "Birleştir",
+      "why": "Beş fazı #507 altında alt kayıt olarak tut. Faz sonuçlarını ana kabul durumundan ayır."
+    },
+    {
+      "id": "#523",
+      "title": "EO-07-A · Google ürün dili eşlemesi ve Search Contribution",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/523",
+      "decision": "Revize et",
+      "why": "#526 ile ortak Google kapsamı ve bağımsız Search Contribution kısmını ayır. Kapsam eşliği gösterilmeden dalı kapatma."
+    },
+    {
+      "id": "#520",
+      "title": "EO-07-A · Development Conversions başlatma komutunu bağla",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/520",
+      "decision": "Revize et",
+      "why": "#519 ana dalda. #507 güncel main ile eşitleme ve Development sonucunu hâlâ açık gösteriyor."
+    },
+    {
+      "id": "#512",
+      "title": "EO-05 · 26 adımlık kabul tablosunu güncelle",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/512",
+      "decision": "Koru",
+      "why": "26 adım güncellemesi taslakta. 02, 14, 15, 21 ve 25 ile EO-07-F yönlendirmeleri ana belgede uzlaştırılmalı."
+    },
+    {
+      "id": "#498",
+      "title": "EO-07-A · Shopify Development Conversions Purchase provası",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/498",
+      "decision": "Karar gerekli",
+      "why": "Tek seferlik prova için gerçekleşme kanıtı ve sürüm ilişkisi doğrulanmadan tekrar ya da kapanış kararı verme."
+    },
+    {
+      "id": "#497",
+      "title": "EO-07-A · AdsTable Development Conversions Purchase sürüm taslağı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/497",
+      "decision": "Karar gerekli",
+      "why": "Yayımlanmamış sürüm hazırlığı ile #498 gönderimi ayrı. Geçici iş akışının kalıcı teslim gereksinimini netleştir."
+    },
+    {
+      "id": "#493",
+      "title": "EO-07-A · Shopify rapor kabulü ve ürün erişimi ön koşulu",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/493",
+      "decision": "Birleştir",
+      "why": "Rapor adı, kategori, önek ve geçmiş düzeltme kabulünü mevcut EO-07-A satırlarına bağla. Erişim kararı ayrı onay kapsamında kalsın."
+    },
+    {
+      "id": "#491",
+      "title": "EO-07-A · Product Intent raporu ve Page Add bağlantısı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/491",
+      "decision": "Koru",
+      "why": "#477 ve #521 veri kapsamı içeriyor. Rapor sorgusu ve Page Add bağlantısı için ayrı kabul gerekiyor."
+    },
+    {
+      "id": "#454",
+      "title": "EO-06-A Meta kampanya hedefini Channel Dataset’e taşı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/454",
+      "decision": "Karar gerekli",
+      "why": "Meta öncelik beklemesinde. Güncel kapsamda bağımsız hedef alanına ihtiyaç ve teslim durumu teyit edilmeli."
+    },
+    {
+      "id": "#378",
+      "title": "Use set-based writes for staged Klaviyo report packages",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/378",
+      "decision": "Karar gerekli",
+      "why": "Eski performans taslağı. #379 ve #387 ile teslim eşliği doğrulanmadı."
+    },
+    {
+      "id": "#368",
+      "title": "Verify Klaviyo daily source evidence once per locked write",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/368",
+      "decision": "Karar gerekli",
+      "why": "Eski doğrulama taslağı. #378 ile bağımlılık ve ana dala taşınan kapsam doğrulanmadı."
+    },
+    {
+      "id": "#279",
+      "title": "docs: OAuth ve Settings için ürün sahibinin sadeleştirme notları",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/279",
+      "decision": "Koru",
+      "why": "Korumalı kayıt. Yalnız açık taslak envanteri, içerik ve teknik karar kapsam dışı."
+    },
+    {
+      "id": "#264",
+      "title": "EO-05: onaylı temizlik — OAuth katalog seçim adımı kaldırıldı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/264",
+      "decision": "Koru",
+      "why": "Korumalı kayıt. Yalnız açık taslak envanteri, kabul ve merge çıkarımı yapılmadı."
+    },
+    {
+      "id": "#507",
+      "title": "Öncelik ve eşzamanlı geliştirme",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/issues/507",
+      "decision": "Koru",
+      "why": "Üç raporun uçtan uca kabulü blokaj. Google Conversions kabulü Meta’dan önce. İki geliştirme PR sınırı ve F01 sırasında main sabitleme kuralı korunmalı."
+    },
+    {
+      "id": "507-WIP",
+      "title": "Etkin geliştirme listesi",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/issues/507",
+      "decision": "Revize et",
+      "why": "16 Aralık kuralında isimleri verilen #517 ve #518 birleşti. #520, #523 ve #526 açık taslak. Hangilerinin aktif olduğunu ve bekleyenleri belirt. Sayı tek başına ihlal kanıtı değil."
+    },
+    {
+      "id": "507-G",
+      "title": "Google kabulü",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/issues/507",
+      "decision": "Koru",
+      "why": "#509 ve #513–515 teslimleri kayıtlı. Ortak ortama uygulanma, Search kapsamı ve Development rapor kabulü ayrı açık."
+    },
+    {
+      "id": "507-K",
+      "title": "Klaviyo kabulü",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/issues/507",
+      "decision": "Revize et",
+      "why": "#505–506, #511, #518 ve #522 ile önceki çalışma ilerledi. 18 Aralık kaydındaki formül ve atıf duruşunu yeni sonuçla uzlaştır."
+    },
+    {
+      "id": "507-M",
+      "title": "Meta bekleme kararı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/issues/507",
+      "decision": "Koru",
+      "why": "#494 dar teslim. Ürün kimliği ve atıf kabulü için Google önceliği korunmalı."
+    },
+    {
+      "id": "507-I",
+      "title": "Intent teslimi",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/issues/507",
+      "decision": "Revize et",
+      "why": "#521 taslak ifadesi eskidi. Google ve Klaviyo taslak üretimi main’de. Günlük gönderim ve hesapların kabulü açık."
+    },
+    {
+      "id": "507-I2",
+      "title": "Google Intent ölçüm kapsamı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/issues/507#issuecomment-7872635530",
+      "decision": "Koru",
+      "why": "İkincil ölçümde eksik ve birden fazla kaynakta mükerrer sayım riskleri kapanışta izleniyor."
+    },
+    {
+      "id": "507-C",
+      "title": "Contribution",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/issues/507",
+      "decision": "Koru",
+      "why": "Google yerleşim belirsizliği, Klaviyo atıfsız sipariş ayrımı ve ortak teslim 18 Aralık durumunda açık."
+    },
+    {
+      "id": "507-D",
+      "title": "Bağımsız toplama ve teslim",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L245",
+      "decision": "Birleştir",
+      "why": "#517 ve #519 kısmi teslimlerini #507 üzerinde göster. Zamanlayıcı, sağlayıcı bağımsızlığı ve uçtan uca yük kabulü tek yerde izlenmeli."
+    },
+    {
+      "id": "507-Z",
+      "title": "Eksik ve sıfır görünümü",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/issues/507#issuecomment-7746781632",
+      "decision": "Birleştir",
+      "why": "#499 kapalı prova. EO-07-A görünüm kararı ertelenmiş. Ana tablo 252 ve #465 ile tek kabul kaydı tut."
+    },
+    {
+      "id": "EO05",
+      "title": "Ana paket durumu",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/contracts/a6-eo-implementation-master-v1.json#L2224",
+      "decision": "Koru",
+      "why": "Çalışma sürüyor. #379 sentetik teslimi gerçek kabul yükümlülüklerini kapatmıyor."
+    },
+    {
+      "id": "EO05-A",
+      "title": "Zamanlama",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L110",
+      "decision": "Birleştir",
+      "why": "Başlatma #507, canlı zamanlama ve kapanış rezervi EO-05 kabulünde izlenmeli."
+    },
+    {
+      "id": "EO05-B",
+      "title": "Dataset ve kur",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L111",
+      "decision": "Birleştir",
+      "why": "23 ile kaynak geçmişi ve dönüşüm eşliği ortak. Gerçek kabul sonucuna bağla."
+    },
+    {
+      "id": "EO05-C",
+      "title": "Olgunluk ve kesinleşme",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L112",
+      "decision": "Koru",
+      "why": "Geç düzeltme için 23 ve rapor güncelliği için EO-06-D ile kabul bağı korunmalı."
+    },
+    {
+      "id": "EO05-D",
+      "title": "İlk yükleme ve uzlaştırma",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L113",
+      "decision": "Koru",
+      "why": "Canlı tekrar ve düzeltme kanıtını sentetik kapanıştan ayrı tut."
+    },
+    {
+      "id": "EO05-E",
+      "title": "Operasyonel izleme",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L114",
+      "decision": "Koru",
+      "why": "Gecikme, hata ve alarm kanıtı için nihai paket kabulü doğrulanmadı."
+    },
+    {
+      "id": "EO05-L",
+      "title": "Eski kapasite takvimi",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/EXECUTION_PLAN.md#L146",
+      "decision": "İptal adayı",
+      "why": "156. satırdaki önceki takvimden güncel iş üretme. 22 Kasım kararı EO-08 sonrasına bırakıyor."
+    },
+    {
+      "id": "EO06",
+      "title": "Ana paket durumu",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/contracts/a6-eo-implementation-master-v1.json#L2396",
+      "decision": "Revize et",
+      "why": "Not started alanı #390–408 ile çelişiyor. Teslim ve ana kabul durumunu ayır."
+    },
+    {
+      "id": "EO06-A",
+      "title": "Formül kapsamı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L221",
+      "decision": "Karar gerekli",
+      "why": "#389 birleşmeden kapandı. V1 ertelemesi ile sonradan teslim edilen belirli formüllerin sınırını güncelle."
+    },
+    {
+      "id": "EO06-BC",
+      "title": "Compare V1 yolu",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L218",
+      "decision": "Karar gerekli",
+      "why": "#409 birleşmedi. Ayrı görsel yüzeyler kapsamdan çıktığı için ortak V1 okumasının hangi tüketiciye gerektiği karara bağlı."
+    },
+    {
+      "id": "EO06-D",
+      "title": "Güncellik",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L219",
+      "decision": "Karar gerekli",
+      "why": "Son doğrulanan günün API’de gerekip gerekmediği kararı açık."
+    },
+    {
+      "id": "EO06-E",
+      "title": "İzole kabul",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/EXECUTION_PLAN.md#L140",
+      "decision": "Tamamlanmış",
+      "why": "Yalnız kayıtlı 33 test ve iki PostgreSQL provası. Gerçek mağaza ve tüm paket kapanışı kapsam dışı."
+    },
+    {
+      "id": "EO06-E2",
+      "title": "Gerçek kanıt toplama",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/EXECUTION_PLAN.md#L84",
+      "decision": "Koru",
+      "why": "Toplama EO-06-E’de. Nihai gerçek sağlayıcı ve cihaz kabulü EO-07-F’de."
+    },
+    {
+      "id": "EO07",
+      "title": "Ana paket durumu",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/contracts/a6-eo-implementation-master-v1.json#L2454",
+      "decision": "Revize et",
+      "why": "Not started durumu #485–488 ve #517–522 teslimleriyle uyuşmuyor. Kabul açık."
+    },
+    {
+      "id": "EO07-A",
+      "title": "Gezinme ön koşulu",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/EXECUTION_PLAN.md#L100",
+      "decision": "Revize et",
+      "why": "81. satır ve ana tablo 242 eski önek ön koşulunu taşıyor. 12 Aralık kararı öneki rapor kabulüne ayırdı. Görsel kabul açık."
+    },
+    {
+      "id": "EO07-A2",
+      "title": "Geçmiş düzeltme",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L246",
+      "decision": "Koru",
+      "why": "İlk gönderimin görünürlük kanıtı açık. Development sonucu otomatik düzeltme kabulü sağlamıyor."
+    },
+    {
+      "id": "EO07-A3",
+      "title": "Haftalık izleme",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L247",
+      "decision": "Yeniden aç",
+      "why": "Son kayıt 1 Aralık. Sonraki haftaların sonucu belgede yok. Takip kaydını yeniden aç, kontrol yapılmadığı varsayılmasın."
+    },
+    {
+      "id": "EO07-A4",
+      "title": "Rapor görünümü",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/EXECUTION_PLAN.md#L77",
+      "decision": "Birleştir",
+      "why": "Önek, döviz ve ara toplam sorularını #493 ile ilişkilendir."
+    },
+    {
+      "id": "EO07-A5",
+      "title": "Comparison",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/EXECUTION_PLAN.md#L89",
+      "decision": "Koru",
+      "why": "#471 ve #484 prova, #472 ve #476 dar teslim. Satır 89–92 kapsamı ve tek sayım kabulü açık."
+    },
+    {
+      "id": "EO07-A6",
+      "title": "Gizlilik teslim kabulü",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/EXECUTION_PLAN.md#L82",
+      "decision": "Birleştir",
+      "why": "15’te kalan teslim koşulunu aynı kanıta bağla. Teknik inceleme yapılmadı."
+    },
+    {
+      "id": "EO07-A7",
+      "title": "Klaviyo Development kanıtı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/EXECUTION_PLAN.md#L68",
+      "decision": "Koru",
+      "why": "Özel çekim kanıtı ile #511 maliyet provasını aynı kabul sayma."
+    },
+    {
+      "id": "EO07-A8",
+      "title": "Eski uygulama yüzeyleri",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L257",
+      "decision": "İptal adayı",
+      "why": "Kapsamdan çıkarılan yüzeyleri aktif iş olarak izlemeyi bırak. Tarihsel karar korunur."
+    },
+    {
+      "id": "EO07-F",
+      "title": "Gerçek kabul",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/contracts/a6-eo-implementation-master-v1.json#L2470",
+      "decision": "Koru",
+      "why": "Gerçek sağlayıcı, Shopify raporu, masaüstü, mobil, erişilebilirlik ve ürün sahibi kabulü toplu olarak doğrulanmadı."
+    },
+    {
+      "id": "EO08-A",
+      "title": "Review hazırlığı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/EXECUTION_PLAN.md#L128",
+      "decision": "Koru",
+      "why": "EO-07-F sonrası koşullu hazırlık. Gönderim ayrı karar."
+    },
+    {
+      "id": "EO08-B",
+      "title": "Eşlik",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L263",
+      "decision": "Koru",
+      "why": "03–06, 13, 23–24 ve 26’nın kanıtlarını ilgili aşamada tekrar kullan."
+    },
+    {
+      "id": "EO08-C",
+      "title": "Geri alma",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L267",
+      "decision": "Koru",
+      "why": "15’in geri yükleme kanıtı ve hata provası sonraki aşamanın koşulu."
+    },
+    {
+      "id": "EO08-D",
+      "title": "Hazır olma kararı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L268",
+      "decision": "Karar gerekli",
+      "why": "A hazırlığı ile D hazır olma kararı arasındaki yetki ve kanıt farkını koru."
+    },
+    {
+      "id": "#508",
+      "title": "Öncelik kuralı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/508",
+      "decision": "Birleştir",
+      "why": "Bağımsız PR birleşmedi. Kural #507 içinde yaşıyor."
+    },
+    {
+      "id": "#510",
+      "title": "Google hazırlık paketi",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/510",
+      "decision": "İptal adayı",
+      "why": "#507 eski paketi tarihsel kanıt sayıyor. Eski sıra güncel uygulama talimatı olarak kullanılmamalı."
+    },
+    {
+      "id": "#500",
+      "title": "Klaviyo maliyet dağıtımı",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/500",
+      "decision": "Birleştir",
+      "why": "#506 ve #511 ile kapsam örtüşüyor. Ayrı geliştirme açmadan önce farkın kanıtı gerekli."
+    },
+    {
+      "id": "#409",
+      "title": "Ortak Compare okuması",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/409",
+      "decision": "Yeniden aç",
+      "why": "PR kapalı, uygulama kabulü plan satırı 140’ta açık. Önce tüketici kararını yeniden aç. Eski PR için otomatik yeniden açma önerisi yok."
+    },
+    {
+      "id": "#484",
+      "title": "Comparison prova devri",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/493#issuecomment-7746782034",
+      "decision": "Birleştir",
+      "why": "Gönderim sonucu #493 yorumunda korunmuş. Rapor görünümünü bağımsız doğrula."
+    },
+    {
+      "id": "#499",
+      "title": "Gösterim provası devri",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/pull/499",
+      "decision": "Birleştir",
+      "why": "#507 yorumundaki erteleme ve EO-07-A 252 ile tek kayıt."
+    },
+    {
+      "id": "#179",
+      "title": "Eski kayıt uzlaştırması",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L10",
+      "decision": "Tamamlanmış",
+      "why": "#254 ile uzlaştırma belgelendi. Yeniden görev açma."
+    },
+    {
+      "id": "#379",
+      "title": "Sentetik günlük teslim",
+      "source": "https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/EXECUTION_PLAN.md#L154",
+      "decision": "Tamamlanmış",
+      "why": "Birleşme ve dar sentetik kabul kayıtlı. Gerçek kabul 26’da açık."
+    }
+  ]
+}

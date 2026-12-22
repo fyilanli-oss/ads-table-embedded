@@ -1,0 +1,463 @@
+# Dört teknik denetimin bağımsız proje kayıtlarıyla karşılaştırması
+
+274 teknik kimlikten 133’ü 33 proje kaydına bağlandı. 141 kimlik için yeterince somut bir bağ bulunmadı. 143 bağlantı içinde **5 aynı iş**, **45 bağımlılık** ve **93 ortak doğrulama** var. 52 proje kaydının bu dört denetimde karşılığı yok. Bu sayı açıkların giderildiğini göstermez.
+
+| Kaynak | Kimlik | Bağlı | Boş | Aynı iş | Bağımlılık | Ortak doğrulama |
+|---|---:|---:|---:|---:|---:|---:|
+| 11 ve 08–09 | 216 | 87 | 129 | 0 | 13 | 75 |
+| 12 ve 13–14 | 16 | 14 | 2 | 0 | 12 | 4 |
+| 15 ve 16–17 | 13 | 8 | 5 | 0 | 7 | 1 |
+| 18 ve 19–20 | 29 | 24 | 5 | 5 | 13 | 13 |
+
+**Güncel ürün sahibi kararı** bağımsız Comparison raporunu durduruyor. Conversion’dan türetme sonraya kaldı. [#409](https://github.com/fyilanli-oss/ads-table-embedded/pull/409) içindeki ortak Compare V1 tüketicisinin aynı ihtiyaç olduğunu gösteren kanıt yok. [Ana tablo 218](https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L218) ve [Execution Plan 140](https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/EXECUTION_PLAN.md#L140) eski ihtiyacın kaynaklarıdır. Buradan yeni iş veya otomatik PR çıkmaz. [#497](https://github.com/fyilanli-oss/ads-table-embedded/pull/497) ve [#498](https://github.com/fyilanli-oss/ads-table-embedded/pull/498) açık kalır. Bu güncel yönlendirme 21’in tarihsel değerlendirmesinden ayrı tutuldu.
+
+## Eşleştirme sınırı
+
+Aynı iş ortak teslim veya kabul koşulu demektir. Bağımlılık bir sonucun diğerine girdi olmasıdır. Ortak doğrulamada aynı kanıt iki farklı soruyu yanıtlar. Bu son iki tür, kayıtları kapatmak veya birleştirmek için yeterli değildir. 21’deki 16 idari devir ile teknik örtüşmeler farklı sayımlardır. 08’deki 216 ilgili karar ve 09’daki 199 ölçüm, önceki eşleşme ve planlarla birlikte okundu. Eski bağlantılar otomatik devralınmadı. Kod ve canlı sonuçlar tekrar incelenmedi.
+
+- 13–14’teki D03-04 ve 12-M02, Meta kapsam kanıtının farklı yönlerine değiniyor. 12-M01 günlük ürün bağı koşulu ayrıca korunuyor.
+- 16–17’de 15-13 altında toplanan Q09 koşulları ve 19–20’deki 18-02 aynı taşma riskini izliyor. Ürün tarafında tıklama maliyeti, Intent teslimi ve görünüm için kanıtlar farklı.
+- 15-01 kapsam denetimi ve 18-29’daki mevcut Conversion koruması birbirinin yerine geçmiyor. 15-02’nin rol önerisi için mevcut 85 kayıtta aynı yetki talebi saptanmadı.
+- 15-10 sürüm kapsamı, 18-07 fark teslimi ve 18-21 görünürlük kanıtı ayrı kalır. Q12-03 düzeltme yaşını ölçer. Haftalık belge takibinin yapıldığını kanıtlamaz.
+- K08 süre pencereleri ve durdurulan Comparison arasında doğrudan bağ kurulmadı. #409’a da yalnız ad benzerliğiyle eşleştirme yapılmadı.
+
+## Aynı işi gösteren beş kayıt
+
+- **18-01 → [507-D](https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L245)** Zamanlayıcıdan kapanmış Dataset ve ayrı Shopify teslimine ulaşan otomatik zincir aynı açık teslim koşulu.
+- **18-07 → [EO07-A2](https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/A6_EO_IMPLEMENTATION_MASTER_TABLE.md#L246)** Güncel olaylara geç düzeltmenin bağlanması aynı otomatik fark teslimidir. İlk görünüm koşulu da sürer.
+- **18-17 → [EO05-25](https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L33)** Günlük e-posta tahmininin aylık tutara dağıtım ve yuvarlama kuralı 25’in formül kararı içindedir.
+- **18-25 → [EO05-26](https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L34)** Aynı kaynağı tüm aşamalarda izleyerek nihai ekranla eşlemek 26’nın bütünleşik kabul ölçütüdür.
+- **18-29 → [EO05-03](https://github.com/fyilanli-oss/ads-table-embedded/blob/39fc8e3920bd8761a2b8dc2f615c2a7c1de464a6/docs/plans/EO_05_06_REVISED_PLAN_2026_10_27.md#L11)** Seçili hesap ve mağaza kapsamının geçerli makbuz ve okunan satırlarla uyuşması 03’ün aynı kontrolüdür.
+
+## Teknik kimliklere göre karşılaştırma
+
+Boş satır, bu 85 kayıtta somut karşılık bulunmadığını gösterir. Gerekçeler ve iki yönlü kimlikler [eşleşme dosyasında](22-Eslesmeler.json) ve [takip önerisinde](23-Is-Plani.json) yer alır.
+
+### İlk denetim
+
+- **D01-03** Google keşfinde devam belirteci · Bağ yok
+- **D01-04** Google hesap keşfi · Bağ yok
+- **O01-05** Google keşif profili · Bağ yok
+- **O02-02** Meta hesap sayfası · Bağ yok
+- **O02-05** Meta hesap sayfası · Bağ yok
+- **O05-03** Bağlantı kanıtı · Bağ yok
+- **O05-04** Bağlantı kanıtı · Bağ yok
+- **O05-06** Kapsam ön kontrolü · Bağ yok
+- **O05-08** OAuth SQL zamanları · Bağ yok
+- **O05-09** OAuth SQL zamanları · Bağ yok
+- **O06-01** Google iptal kanıtı · Bağ yok
+- **O06-02** Meta iptal kanıtı · Bağ yok
+- **O06-03** Klaviyo iptal kanıtı · Bağ yok
+- **O06-04** Settings dönüşü · Bağ yok
+- **O07-01** İzin bağlamı · Bağ yok
+- **O07-02** Seçili hesap dizisi · Bağ yok
+- **O07-04** Google sonuç kodu · Bağ yok
+- **O07-06** Klaviyo sonuç kodu · Bağ yok
+- **O07-07** Settings görünümü
+  - EO07-F · Ortak doğrulama · Settings kartındaki odak sırası ve dar ekran taşması gerçek mobil ve erişilebilirlik kabulünde gözlenebilir. Bu tek kontrol tüm ekran kabulünü sağlamaz.
+- **R01-05** Google özel giriş anahtarı · Bağ yok
+- **R01-13** Google ham iş zaman çizgisi · Bağ yok
+- **R02-01** Google ham iş zaman çizgisi · Bağ yok
+- **R03-01** Google ham iş zaman çizgisi · Bağ yok
+- **R03-02** Google ham iş zaman çizgisi · Bağ yok
+- **R03-03** Google ham iş zaman çizgisi
+  - EO05-12 · Ortak doğrulama · Google günlük işinde okuma ile kapanışın zaman bütçesine sığması 12’nin süre kanıtını besler. Ölçüm başlığı “Google iç yürütme süresi (sn), erken plan bitişleri ve kapanış payı”.
+- **R03-06** Google ham iş zaman çizgisi
+  - EO05-12 · Ortak doğrulama · Google için hazırlık sonrası yeterli zaman kalmadığında başlangıcın durması 12’deki güvenli duruşun bir parçası. “Google ilk denetimde kalan sn, stopped_before_call adedi”.
+- **R03-07** Google ham iş zaman çizgisi
+  - EO05-12 · Ortak doğrulama · Google çağrısının kesilme süresi, günlük işin tamamından ayrı zaman sınırı kanıtı verir. “Google kısıtlı çağrı süresi (sn), timeout ve sonucu bilinmeyen çağrı sayısı”.
+- **R03-08** Google ham iş zaman çizgisi
+  - EO05-A · Ortak doğrulama · Google işinin kapanış rezervi EO-05-A’da tutulan canlı zamanlama kanıtına girer. “Google bitiş rezervi kullanımı (ms), tamamlanamayan makbuz adedi”.
+- **R03-09** Google ham iş zaman çizgisi · Bağ yok
+- **R03-10** Google ham iş zaman çizgisi
+  - EO05-A · Ortak doğrulama · Google son yanıtı ile kapanış arasında kalan payı canlı rezerv kanıtıyla birlikte değerlendir. “Google son yanıt kontrolündeki süre (sn) ve teyitsiz yazım sayısı”.
+- **R03-11** Google ham iş zaman çizgisi · Bağ yok
+- **R01-22** Meta özel giriş anahtarı · Bağ yok
+- **R01-30** Meta ham iş zaman çizgisi · Bağ yok
+- **R02-03** Meta ham iş zaman çizgisi · Bağ yok
+- **R03-12** Meta ham iş zaman çizgisi · Bağ yok
+- **R03-13** Meta ham iş zaman çizgisi · Bağ yok
+- **R03-14** Meta ham iş zaman çizgisi
+  - EO05-12 · Ortak doğrulama · Meta günlük işinde okuma ile kapanışın zaman bütçesine sığması 12’nin süre kanıtını besler. Ölçüm başlığı “Meta iç yürütme süresi (sn), erken plan bitişleri ve kapanış payı”.
+- **R03-17** Meta ham iş zaman çizgisi
+  - EO05-12 · Ortak doğrulama · Meta için hazırlık sonrası yeterli zaman kalmadığında başlangıcın durması 12’deki güvenli duruşun bir parçası. “Meta ilk denetimde kalan sn, stopped_before_call adedi”.
+- **R03-18** Meta ham iş zaman çizgisi
+  - EO05-12 · Ortak doğrulama · Meta çağrısının kesilme süresi, günlük işin tamamından ayrı zaman sınırı kanıtı verir. “Meta kısıtlı çağrı süresi (sn), timeout ve sonucu bilinmeyen çağrı sayısı”.
+- **R03-19** Meta ham iş zaman çizgisi
+  - EO05-A · Ortak doğrulama · Meta işinin kapanış rezervi EO-05-A’da tutulan canlı zamanlama kanıtına girer. “Meta bitiş rezervi kullanımı (ms), tamamlanamayan makbuz adedi”.
+- **R03-20** Meta ham iş zaman çizgisi · Bağ yok
+- **R03-21** Meta ham iş zaman çizgisi
+  - EO05-A · Ortak doğrulama · Meta son yanıtı ile kapanış arasında kalan payı canlı rezerv kanıtıyla birlikte değerlendir. “Meta son yanıt kontrolündeki süre (sn) ve teyitsiz yazım sayısı”.
+- **R01-39** Klaviyo özel giriş anahtarı · Bağ yok
+- **R01-47** Klaviyo ham iş zaman çizgisi · Bağ yok
+- **R02-05** Klaviyo ham iş zaman çizgisi · Bağ yok
+- **R04-01** Klaviyo ham iş zaman çizgisi · Bağ yok
+- **R04-02** Klaviyo ham iş zaman çizgisi · Bağ yok
+- **R04-03** Klaviyo ham iş zaman çizgisi
+  - EO05-12 · Ortak doğrulama · Klaviyo günlük işinde okuma ile kapanışın zaman bütçesine sığması 12’nin süre kanıtını besler. Ölçüm başlığı “Klaviyo iç yürütme süresi (sn), erken plan bitişleri ve kapanış payı”.
+- **R04-06** Klaviyo ham iş zaman çizgisi
+  - EO05-12 · Ortak doğrulama · Klaviyo için hazırlık sonrası yeterli zaman kalmadığında başlangıcın durması 12’deki güvenli duruşun bir parçası. “Klaviyo ilk denetimde kalan sn, stopped_before_call adedi”.
+- **R04-07** Klaviyo ham iş zaman çizgisi
+  - EO05-12 · Ortak doğrulama · Klaviyo çağrısının kesilme süresi, günlük işin tamamından ayrı zaman sınırı kanıtı verir. “Klaviyo kısıtlı çağrı süresi (sn), timeout ve sonucu bilinmeyen çağrı sayısı”.
+- **R04-08** Klaviyo ham iş zaman çizgisi
+  - EO05-A · Ortak doğrulama · Klaviyo işinin kapanış rezervi EO-05-A’da tutulan canlı zamanlama kanıtına girer. “Klaviyo bitiş rezervi kullanımı (ms), tamamlanamayan makbuz adedi”.
+- **R04-09** Klaviyo ham iş zaman çizgisi · Bağ yok
+- **R04-10** Klaviyo ham iş zaman çizgisi
+  - EO05-A · Ortak doğrulama · Klaviyo son yanıtı ile kapanış arasında kalan payı canlı rezerv kanıtıyla birlikte değerlendir. “Klaviyo son yanıt kontrolündeki süre (sn) ve teyitsiz yazım sayısı”.
+- **R02-07** Merchant iç rotası · Bağ yok
+- **R02-08** Gizlilik işçisi · Bağ yok
+- **R05-06** Google okuma ve kaynak paketleri
+  - EO05-12 · Ortak doğrulama · Google zorunlu çağrı aileleri günlük kota hesabının paydasıdır. Merchant bulunan ve bulunmayan işler ayrılır.
+- **R05-09** Google okuma sözleşmesi · Bağ yok
+- **R05-15** Google okuma ve kaynak paketleri · Bağ yok
+- **R05-17** Google okuma ve kaynak paketleri · Bağ yok
+- **R06-03** Meta okuma ve kaynak paketleri · Bağ yok
+- **R06-04** Meta okuma ve kaynak paketleri
+  - EO05-12 · Ortak doğrulama · Meta tam okuma süresinin alt süre barajında durması zaman sınırı kabulünün parçası.
+- **R06-15** Meta okuma ve kaynak paketleri · Bağ yok
+- **R06-17** Meta okuma ve kaynak paketleri · Bağ yok
+- **R07-03** Klaviyo okuma ve kaynak paketleri
+  - EO07-A7 · Ortak doğrulama · Development çekimi geçerli plan istiyor. Planın ilk kullanım yaşı eski planın yeniden kullanılmadığını gösterebilir.
+- **R07-04** Klaviyo okuma ve kaynak paketleri
+  - EO05-12 · Ortak doğrulama · Klaviyo tam okuması için asgari sürenin yetmediği günler güvenli duruş kanıtına girer.
+- **R07-05** Klaviyo süre açıklaması · Bağ yok
+- **R07-06** Klaviyo okuma ve kaynak paketleri
+  - EO07-A7 · Ortak doğrulama · Development isteğine ayrılan bütçe ile fiilen okunan aileleri karşılaştır. “Klaviyo seçeneğine göre zorunlu HTTP adedi”. Genel limit ve bu çalışmanın bütçesi farklı olabilir.
+- **R07-07** Klaviyo günlük çağrıları
+  - EO07-A7 · Ortak doğrulama · Development isteğine ayrılan bütçe ile fiilen okunan aileleri karşılaştır. “Toplam HTTP adedi, 21 üstünde kalan iş ve boş hak sayısı”. Genel limit ve bu çalışmanın bütçesi farklı olabilir.
+- **R07-08** Klaviyo günlük çağrıları
+  - EO05-12 · Ortak doğrulama · Klaviyo devamı kalan sayfanın tam kabul edilmemesi için aşım ve tamlık aynı kayıtta sınanır. “Aile başına sayfa, onuncu sayfada devam oranı (%)”.
+- **R07-09** Klaviyo günlük çağrıları
+  - EO05-12 · Ortak doğrulama · Klaviyo devamı kalan sayfanın tam kabul edilmemesi için aşım ve tamlık aynı kayıtta sınanır. “Toplam kayıt, included ve projeksiyon sayısı”.
+- **R07-10** Klaviyo günlük çağrıları
+  - EO05-12 · Ortak doğrulama · Klaviyo devamı kalan sayfanın tam kabul edilmemesi için aşım ve tamlık aynı kayıtta sınanır. “Yanıt akış toplamı ve aile payları (bayt)”.
+- **R07-15** Klaviyo okuma ve kaynak paketleri · Bağ yok
+- **R07-17** Klaviyo okuma ve kaynak paketleri · Bağ yok
+- **R05-27** Google Merchant ve token
+  - EO05-08 · Bağımlılık · Merchant bağlantı listesinin eksik kalması ürün kimliği eşliğine temel olacak adayların kapsamını sınırlar.
+- **R05-28** Google Merchant ve token · Bağ yok
+- **D03-04** Meta katalog tamlığı
+  - EO05-18 · Bağımlılık · Meta ana raporun tamamlanması katalog taramasının da tamamlandığını ispatlamaz. Ürün kapsamı için ikinci kanıt gerekir.
+- **R07-25** Klaviyo günlük çağrıları
+  - EO05-A · Ortak doğrulama · Klaviyo zorunlu beklemelerinden sonra kapanış payı günlük rezerv ile aynı zaman çizgisinde izlenir.
+- **R07-27** Klaviyo günlük çağrıları · Bağ yok
+- **R08-01** Klaviyo günlük çağrıları
+  - EO05-12 · Ortak doğrulama · Klaviyo kota kabulünde çağrı ailesine özgü aralık ve ret kanıtı gerekir. “campaign gerçek başlangıç aralığı ve bekleme (ms), 429 sayısı”.
+- **R08-02** Klaviyo günlük çağrıları
+  - EO05-12 · Ortak doğrulama · Klaviyo kota kabulünde çağrı ailesine özgü aralık ve ret kanıtı gerekir. “flow gerçek başlangıç aralığı ve bekleme (ms), 429 sayısı”.
+- **R08-03** Klaviyo günlük çağrıları
+  - EO05-12 · Ortak doğrulama · Klaviyo kota kabulünde çağrı ailesine özgü aralık ve ret kanıtı gerekir. “accounts gerçek başlangıç aralığı ve bekleme (ms), 429 sayısı”.
+- **R08-04** Klaviyo günlük çağrıları
+  - EO05-12 · Ortak doğrulama · Klaviyo kota kabulünde çağrı ailesine özgü aralık ve ret kanıtı gerekir. “metrics gerçek başlangıç aralığı ve bekleme (ms), 429 sayısı”.
+- **R08-05** Klaviyo günlük çağrıları
+  - EO05-12 · Ortak doğrulama · Klaviyo kota kabulünde çağrı ailesine özgü aralık ve ret kanıtı gerekir. “events gerçek başlangıç aralığı ve bekleme (ms), 429 sayısı”.
+- **R08-11** Klaviyo günlük çağrıları
+  - EO07-A7 · Ortak doğrulama · Development isteğine ayrılan bütçe ile fiilen okunan aileleri karşılaştır. “Açılış için yapılan ve bütçe nedeniyle atlanan okuma adedi”. Genel limit ve bu çalışmanın bütçesi farklı olabilir.
+- **R09-04** Klaviyo günlük çağrıları
+  - EO05-12 · Ortak doğrulama · Events devam URL’si yüzünden kesilen okuma 12’deki sayfa tamlığına doğrudan örnektir.
+- **R09-06** Klaviyo günlük çağrıları · Bağ yok
+- **D04-01** Bağımsız toplulaştırma okuyucusu · Bağ yok
+- **D04-04** Bağımsız toplulaştırma okuyucusu · Bağ yok
+- **D04-06** Bağımsız toplulaştırma okuyucusu · Bağ yok
+- **D04-09** Bağımsız toplulaştırma okuyucusu · Bağ yok
+- **D04-10** Klaviyo yanıt akışı · Bağ yok
+- **D05-05** Google günlük hedefler
+  - EO05-08 · Ortak doğrulama · Google eşlemesi sırasında reddedilen geçerli kimlikleri ayırmak ürün eşliği kontrolündeki kaybı açıklar. “Rol×kimlik çifti, ayrı eksik kimlik, onay adedi ve süre (ms)”.
+- **D05-09** Google ürün projeksiyonu · Bağ yok
+- **G01-05** Google günlük hedefler
+  - EO05-08 · Ortak doğrulama · Google eşlemesi sırasında reddedilen geçerli kimlikleri ayırmak ürün eşliği kontrolündeki kaybı açıklar. “Teklif kimliği UTF-16 uzunluğu ve biçim reddi adedi”.
+- **G01-06** Google günlük hedefler
+  - EO05-08 · Ortak doğrulama · Google eşlemesi sırasında reddedilen geçerli kimlikleri ayırmak ürün eşliği kontrolündeki kaybı açıklar. “Kanonik kimlik UTF-8 boyutu (bayt)”.
+- **G01-08** Google günlük hedefler · Bağ yok
+- **G01-10** Eksik Google kimliğinin kaynak okuması · Bağ yok
+- **G01-12** Eksik Google kimliğinin kaynak okuması · Bağ yok
+- **G01-14** Eksik Google kimliğinin kaynak okuması · Bağ yok
+- **G01-16** Eksik Google kimliğinin kaynak okuması
+  - EO05-12 · Ortak doğrulama · Google ürün ilişkisi taramasındaki sayfalama barajı nedeniyle yarım kalan kapsam tamlık kabulüne girer. “Ürün sayfası ve devam adedi”.
+- **G01-18** Eksik Google kimliğinin kaynak okuması · Bağ yok
+- **G01-20** Eksik Google kimliğinin kaynak okuması
+  - EO05-12 · Ortak doğrulama · Google ürün ilişkisi taramasındaki sayfalama barajı nedeniyle yarım kalan kapsam tamlık kabulüne girer. “Bağlantı sayfası ve devam adedi”.
+- **G03-03** Dataset paket hazırlığı · Bağ yok
+- **G03-04** Dataset paket hazırlığı · Bağ yok
+- **G03-08** Dataset paket hazırlığı · Bağ yok
+- **G03-12** Google günlük paket tavanı · Bağ yok
+- **G03-13** Klaviyo günlük paket tavanı · Bağ yok
+- **G05-04** Klaviyo çoklu kaynak yazıcısı · Bağ yok
+- **G05-10** Klaviyo çoklu kaynak yazıcısı · Bağ yok
+- **G05-11** Klaviyo çoklu kaynak yazıcısı · Bağ yok
+- **G06-01** Kanonik kaynak zarfı · Bağ yok
+- **G06-02** Kanonik kaynak zarfı · Bağ yok
+- **G06-03** Kanonik kaynak zarfı · Bağ yok
+- **G06-04** Kanonik kaynak zarfı · Bağ yok
+- **G06-05** Kanonik kaynak zarfı · Bağ yok
+- **G06-07** Kanonik kaynak zarfı · Bağ yok
+- **G06-08** Kanonik kaynak zarfı · Bağ yok
+- **G07-01** Gizlilik kapsamı · Bağ yok
+- **G07-02** Gizlilik kapsamı · Bağ yok
+- **G07-03** Gizlilik kapsamı · Bağ yok
+- **G07-04** Gizlilik kapsamı · Bağ yok
+- **G07-05** Gizlilik kapsamı · Bağ yok
+- **G07-06** Gizlilik kapsamı · Bağ yok
+- **G07-07** Gizlilik kapsamı · Bağ yok
+- **G07-08** Gizlilik kapsamı · Bağ yok
+- **G07-09** Gizlilik kapsamı · Bağ yok
+- **G07-10** Gizlilik kapsamı · Bağ yok
+- **G08-02** Saklama politikası uygulaması · Bağ yok
+- **G08-04** Dataset temizliği · Bağ yok
+- **G09-02** Ham kaynak temizliği · Bağ yok
+- **G08-11** Dataset temizliği · Bağ yok
+- **G10-03** Google kesinleşme girdileri
+  - EO05-C · Bağımlılık · Kesinleşme penceresi elde edilemiyorsa düzeltmenin sona erdiği sonucuna varılamaz. “Google dönüşüm aksiyonu adedi ve yalnız kapasite nedeniyle unknown oranı (%)”.
+- **G10-07** Meta kesinleşme girdileri
+  - EO05-C · Bağımlılık · Kesinleşme penceresi elde edilemiyorsa düzeltmenin sona erdiği sonucuna varılamaz. “Meta ilan ayarı adedi ve yalnız kapasite nedeniyle unknown oranı (%)”.
+- **G10-24** Kesinleşme ufku
+  - EO05-C · Bağımlılık · Kesinleşme penceresi elde edilemiyorsa düzeltmenin sona erdiği sonucuna varılamaz. “İzinli en uzun ufuk ve gerçek hesaplanan ufuk (takvim günü)”.
+- **K02-10** Klaviyo kota geri bildirimi
+  - EO05-12 · Ortak doğrulama · Klaviyo kota geri bildirimi geçersiz olduğunda durma davranışı 12’deki kota kanıtını tamamlar.
+- **K03-01** Kimlik okuma yardımcısı · Bağ yok
+- **K03-03** Kimlik okuma yardımcısı · Bağ yok
+- **K04-01** Google rapor kanıtı
+  - EO05-12 · Ortak doğrulama · Google rapor kanıtında son sayfadaki devam değeri kapsamın tüketilmediğini gösterebilir. “Google aile başına sayfa, son sayfada devam sayısı”.
+- **K04-02** Google rapor kanıtı
+  - EO05-04 · Ortak doğrulama · Google rapor satırı taşması halinde kaynak toplamıyla eşlik ileri sürülemez. Rapor kapsamını aynı örnekte kaydet.
+- **K04-03** Meta rapor kanıtı
+  - EO05-12 · Ortak doğrulama · Meta rapor kanıtında son sayfadaki devam değeri kapsamın tüketilmediğini gösterebilir. “Meta aile başına sayfa, son sayfada devam sayısı”.
+- **K04-04** Meta rapor kanıtı · Bağ yok
+- **K04-08** Klaviyo PD rapor kanıtı
+  - EO05-05 · Ortak doğrulama · Klaviyo PD satır sınırına ulaşılması mesaj ve metrik tamlığı iddiasının sınırını gösterir.
+- **K05-02** Shopify sipariş zinciri
+  - EO05-12 · Ortak doğrulama · 12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Sipariş koleksiyonu geçen süre (ms)”.
+- **K05-04** Shopify sipariş zinciri
+  - EO05-12 · Ortak doğrulama · 12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Sipariş koleksiyonu toplam HTTP (adet)”.
+- **K05-06** Shopify sipariş zinciri · Bağ yok
+- **K05-08** Shopify sipariş zinciri · Bağ yok
+- **K05-10** Shopify sipariş zinciri
+  - EO05-12 · Ortak doğrulama · 12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Sipariş koleksiyonu sayfa doluluğu (öğe ve %)”.
+- **K05-12** Shopify sipariş zinciri
+  - EO05-12 · Ortak doğrulama · 12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Bağımsız Admin okuyucu geçen süre (ms)”.
+- **K05-14** Shopify sipariş zinciri
+  - EO05-12 · Ortak doğrulama · 12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Bağımsız Admin okuyucu toplam HTTP (adet)”.
+- **K05-16** Shopify sipariş zinciri · Bağ yok
+- **K05-18** Shopify sipariş zinciri · Bağ yok
+- **K05-20** Shopify sipariş zinciri
+  - EO05-12 · Ortak doğrulama · 12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Bağımsız Admin okuyucu sayfa doluluğu (öğe ve %)”.
+- **K05-22** Shopify sipariş zinciri
+  - EO05-12 · Ortak doğrulama · 12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Dispatcher koleksiyon kontrolü geçen süre (ms)”.
+- **K05-24** Shopify sipariş zinciri
+  - EO05-12 · Ortak doğrulama · 12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Dispatcher koleksiyon kontrolü toplam HTTP (adet)”.
+- **K05-26** Shopify sipariş zinciri · Bağ yok
+- **K05-28** Shopify sipariş zinciri · Bağ yok
+- **K05-30** Shopify sipariş zinciri
+  - EO05-12 · Ortak doğrulama · 12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Dispatcher koleksiyon kontrolü sayfa doluluğu (öğe ve %)”.
+- **K05-32** Sipariş aralık planı
+  - EO05-D · Ortak doğrulama · İlk yükleme ve uzlaştırma için bekleyen sipariş aralıklarının tamamını hesaba kat. “Mağaza başına doğal tarih aralığı adedi ve plan maliyeti (ms)”.
+- **K05-36** Shopify sipariş zinciri
+  - EO05-12 · Ortak doğrulama · 12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Admin okuyucunun tek çağrı süresi ve kalan koleksiyon hakkı (ms)”.
+- **K05-38** Shopify sipariş zinciri · Bağ yok
+- **K05-40** Shopify sipariş zinciri · Bağ yok
+- **K05-42** Shopify sipariş zinciri · Bağ yok
+- **K05-44** Shopify sipariş zinciri · Bağ yok
+- **K05-46** Shopify sipariş zinciri
+  - EO05-12 · Ortak doğrulama · 12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “İstek üstü, jobTimeout ve rezerv toplamı (ms)”.
+- **K05-48** Shopify sipariş zinciri · Bağ yok
+- **K06-03** SDK köprüsü varsayılanı · Bağ yok
+- **K07-01** Yayın kanıtı hazırlığı · Bağ yok
+- **K07-02** Yayın kanıtı hazırlığı · Bağ yok
+- **K07-03** Olay oluşturma · Bağ yok
+- **K07-05** Olay oluşturma · Bağ yok
+- **K07-07** Olay oluşturma · Bağ yok
+- **K07-11** Shopify teslim sonucu
+  - 507-D · Ortak doğrulama · Shopify tesliminde 404 sonucunun kesinliği ayrı kanıt ister. Belirsiz teslimin yeniden gönderilmemesi ortak kabul sınırıdır.
+- **K07-12** Shopify teslim sonucu
+  - 507-D · Ortak doğrulama · Shopify tesliminde 413 sonucunun kesinliği ayrı kanıt ister. Belirsiz teslimin yeniden gönderilmemesi ortak kabul sınırıdır.
+- **K07-13** Shopify teslim sonucu
+  - 507-D · Ortak doğrulama · Shopify tesliminde 422 sonucunun kesinliği ayrı kanıt ister. Belirsiz teslimin yeniden gönderilmemesi ortak kabul sınırıdır.
+- **K08-01** summary karşılaştırması · Bağ yok
+- **K08-02** table karşılaştırması · Bağ yok
+- **K08-03** daily karşılaştırması · Bağ yok
+- **K09-02** Runtime bağlantısı · Bağ yok
+- **K09-03** Runtime bağlantısı · Bağ yok
+- **K09-04** Runtime bağlantısı · Bağ yok
+- **K09-05** Development dönüşüm bağlantısı
+  - #520 · Ortak doğrulama · Development Conversions çalıştırmasında aynı bağlantı evresi gözlenebilir. “Development dönüşüm aktif bağlantı, sırada iş ve havuz beklemesi (ms)”. Bu ölçüm komutun birleştiğini kanıtlamaz.
+- **K09-06** Development dönüşüm bağlantısı
+  - #520 · Ortak doğrulama · Development Conversions çalıştırmasında aynı bağlantı evresi gözlenebilir. “Development dönüşüm bağlantı açma süresi (ms), kesilme adedi”. Bu ölçüm komutun birleştiğini kanıtlamaz.
+- **K09-07** Development dönüşüm bağlantısı
+  - #520 · Ortak doğrulama · Development Conversions çalıştırmasında aynı bağlantı evresi gözlenebilir. “Development dönüşüm sorgu süresi (ms), kesilme adedi”. Bu ölçüm komutun birleştiğini kanıtlamaz.
+- **K09-08** Google sunucu bağlantısı · Bağ yok
+- **K11-01** Gözlemci test DB bağlantısı · Bağ yok
+- **K11-02** Gözlemci test DB bağlantısı · Bağ yok
+- **K11-03** Gözlemci test DB bağlantısı · Bağ yok
+- **K10-01** repository-governance tarihsel süreleri · Bağ yok
+- **K10-02** database-integrity tarihsel süreleri · Bağ yok
+- **K10-03** shopify-app-deploy tarihsel süreleri · Bağ yok
+- **K11-04** Gözlemci çevrimi
+  - EO05-E · Ortak doğrulama · Gözlemcinin iş gecikmesini ve kapanışı doğru kaydedebilmesi kendi çalışma sınırlarına bağlı. “Adım başına gecikme (ms), 5 sn aşım sayısı”.
+- **K11-05** Gözlemci kayıt ömrü
+  - EO05-E · Ortak doğrulama · Gözlemcinin iş gecikmesini ve kapanışı doğru kaydedebilmesi kendi çalışma sınırlarına bağlı. “Olaydan ilk ve son gerekli incelemeye kadar saat, kayıp iz adedi”.
+- **K11-06** Gözlemci çevrimi
+  - EO05-E · Ortak doğrulama · Gözlemcinin iş gecikmesini ve kapanışı doğru kaydedebilmesi kendi çalışma sınırlarına bağlı. “Kalan zorunlu adım adedi, kapanış süresi (ms), atlanan kontrol sayısı”.
+- **Q01-03** Cron giriş anahtarı · Bağ yok
+- **Q02-01** Cron sıklığı
+  - EO05-A · Ortak doğrulama · Kuyruğu kontrol etme sıklığı ile sağlayıcı işinin başlama gecikmesini ayır. Dakikalık kontrol günlük işin çalıştığını kanıtlamaz.
+- **Q03-04** Kuyruk DB bağlantısı
+  - 507-D · Ortak doğrulama · Kuyruk çevriminin bekleme süresini başlatma ve bağımsız toplama gecikmesinden ayrı ölç. “Kuyruk bağlantı, kilit ve ifade süreleri (ms), çevrim toplamı”.
+- **Q03-05** Kuyruk DB bağlantısı
+  - 507-D · Ortak doğrulama · Kuyruk çevriminin bekleme süresini başlatma ve bağımsız toplama gecikmesinden ayrı ölç. “Kuyruk DB aktif bağlantı, sırada iş ve havuz beklemesi (ms)”.
+- **Q03-06** Kuyruk DB bağlantısı
+  - 507-D · Ortak doğrulama · Kuyruk çevriminin bekleme süresini başlatma ve bağımsız toplama gecikmesinden ayrı ölç. “Kuyruk DB bağlantı boşta süresi (ms), yeniden bağlantı adedi”.
+- **Q05-02** Dataset yazma kuyruğu
+  - 507-D · Ortak doğrulama · Kontrollü Dataset yazım sırasının bağımsız işleri zaman aşımına sürükleyip sürüklemediğini aynı kabulde göster. “Bekleyen tepe iş adedi, süreç belleği (bayt), süre dolan iş oranı (%)”.
+- **Q05-03** Dataset yazma kuyruğu
+  - 507-D · Ortak doğrulama · Kontrollü Dataset yazım sırasının bağımsız işleri zaman aşımına sürükleyip sürüklemediğini aynı kabulde göster. “FIFO bekleme süresi (ms), kalan iş ömrü ve mağaza bazında tamamlanma oranı (%)”.
+- **Q07-05** Gizlilik giriş anahtarı · Bağ yok
+- **Q07-13** Gizlilik işçisi · Bağ yok
+- **Q07-21** Gizlilik işçisi · Bağ yok
+- **Q08-02** Dönüşüm SQL raporu · Bağ yok
+- **Q08-04** Dönüşüm SQL raporu
+  - 507-I · Ortak doğrulama · Channel Intent satır üstü aşıldığında raporun eksik dönmesini normal teslimden ayır.
+- **Q09-02** Klaviyo dönüşüm taşması
+  - EO05-25 · Bağımlılık · Klaviyo tıklama ağırlığı maliyet dağıtımını belirler. Dizi aşımını tıklama yok diye yorumlamak dağıtımın kabulünü bozar.
+- **Q09-03** Klaviyo dönüşüm taşması
+  - EO05-25 · Bağımlılık · Klaviyo tıklama ağırlığı maliyet dağıtımını belirler. Dizi aşımını tıklama yok diye yorumlamak dağıtımın kabulünü bozar.
+- **Q09-05** Klaviyo dönüşüm taşması
+  - 507-I · Bağımlılık · Klaviyo Intent günlük kabulünde boş sonuç ile taşma ayrımı gerekir. Product Intent için paket sayısı ayrı izlenir.
+- **Q09-06** Klaviyo dönüşüm taşması
+  - 507-I · Bağımlılık · Klaviyo Intent günlük kabulünde boş sonuç ile taşma ayrımı gerekir. Product Intent için paket içi satır toplamı ayrı izlenir.
+- **Q09-08** Klaviyo dönüşüm taşması
+  - 507-I · Bağımlılık · Klaviyo Intent günlük kabulünde boş sonuç ile taşma ayrımı gerekir. Intent tıklamaları için paket sayısı ayrı izlenir.
+- **Q09-09** Klaviyo dönüşüm taşması
+  - 507-I · Bağımlılık · Klaviyo Intent günlük kabulünde boş sonuç ile taşma ayrımı gerekir. Intent tıklamaları için paket içi satır toplamı ayrı izlenir.
+- **Q09-11** Klaviyo dönüşüm taşması
+  - 507-K · Bağımlılık · Açılış üzerinden gelen siparişler sınır aşımında boş görünüyorsa Klaviyo atıf kaybı doğru değerlendirilemez.
+- **Q10-02** Önceki teslim süreleri
+  - 507-D · Ortak doğrulama · HTTP alındısı gecikmesi günlük teslim işinin süre kanıtıdır. Ekran görünürlüğünü ispatlamaz.
+- **Q11-02** Sipariş bekleyen aralıklar
+  - EO05-D · Ortak doğrulama · İlk yükleme ve uzlaştırma için bekleyen sipariş aralıklarının tamamını hesaba kat. “Toplam bekleyen aralık, kabul reddi adedi ve sayım maliyeti (ms)”.
+- **Q11-05** Sipariş bekleyen aralıklar
+  - EO05-D · Ortak doğrulama · İlk yükleme ve uzlaştırma için bekleyen sipariş aralıklarının tamamını hesaba kat. “En yoğun kurulumda bekleyen aralık adedi ve toplam içindeki pay (%)”.
+- **Q12-03** Yeniden okuma zamanı
+  - EO05-C · Ortak doğrulama · Yedinci gün ve sonrasında görülen değişimlerin yaşı olgunluk ve kesinleşme kararının ortak kanıtıdır.
+  - EO07-A2 · Bağımlılık · Sağlayıcıdaki düzeltmenin yaşı farkın aday gününü belirler. Shopify’da ilk yayının görüldüğü ayrıca kanıtlanmalı.
+
+### İkinci denetim
+
+- **12-K01** Atıf eksikliği kalıcı kapsam bilgisinden düşüyor
+  - 507-K · Bağımlılık · Atıf kanıtındaki eksiklik kaybolursa Klaviyo formül ve atıf düzeltmesinin doğruluğu gösterilemez.
+  - EO05-05 · Ortak doğrulama · Mesaj ve sipariş bağı eksik kaldığında metrik tamlığı ile atıf kapsamı aynı örnekte görülebilir.
+- **12-K02** İlk devirde 200 satır sınırı düzeltmeden farklı
+  - EO05-D · Bağımlılık · İlk yükleme ile yeniden işleme farklı paket sınırına takılıyorsa uzlaştırma eşliği kurulamaz.
+- **12-K03** Çok parçalı satışın mantıksal tamlığı kimlik adımına ulaşmıyor
+  - EO05-10 · Bağımlılık · Çok parçalı siparişte tüm parçaların doğrulanması ürün ve mesaj bağının kimlik aşamasına taşınması için gerekli.
+- **12-K04** Gün sonu saniyesinin kesirleri olay penceresinde dışarıda
+  - EO05-05 · Ortak doğrulama · Gün sonu sınırında kaybolan olaylar mesaj ve ürün olaylarının tamlığıyla birlikte değerlendirilebilir.
+- **12-K05** Mesaj varyasyonu ve ortam satış satırında korunmuyor
+  - EO05-05 · Bağımlılık · Mesaj varyasyonu ve ortamı kaybolduğunda Campaign ve Flow ilişkisinin hangi ölçüyü desteklediği gösterilemez.
+- **12-K06** Mobil maliyet hesap para birimine bağlı olarak dışarıda kalıyor
+  - EO05-25 · Bağımlılık · Mobil harcamanın desteklenen para birimlerindeki kapsamı kararlaştırılmadan dağıtım kabulü verilemez.
+- **12-G01** Merchant kimliği olmayan PMax için Channel ölçümleri sorgu dışında
+  - EO05-04 · Bağımlılık · Merchant kimliği olmayan PMax kapsamı kaynak toplamları ile Channel toplamı karşılaştırmasının paydasını etkiler.
+- **12-G02** Eksik eylem değeri tam görünen kısmi toplam üretebilir
+  - 507-I · Bağımlılık · Eksik eylem terimi tam toplam gibi görünürse Intent hesapları güvenilir biçimde doğrulanamaz.
+- **12-G03** Ürün niyeti tek performans satırına bağlanamazsa sessizce çıkıyor
+  - 507-I · Bağımlılık · Tekil performans bağı olmayan ürünün kaybı Intent satırlarının tamlığına engeldir.
+- **12-G04** Satış başlığı farkı tekilleştirme sırasında görünmüyor · Bağ yok
+- **12-G05** Eşleme başına tekil okuma ve tekrar eden Asset Group taramaları · Bağ yok
+- **12-M01** Kataloglu satışın doğrulama yolu günlük yazıcıda bağlı değil
+  - EO05-18 · Bağımlılık · Kataloglu Meta satışının günlük yolda kanıtlanması ürün bağı ve satış rolü için ön koşul.
+  - 507-M · Bağımlılık · Meta bekleme gerekçesindeki ürün doğrulamasını etkiler. Google önceliğini değiştirmez.
+- **12-M02** Reklam yapılandırma taramasının nerede durduğu saklanmıyor
+  - EO05-09 · Bağımlılık · Reklam taramasının nerede durduğu bilinmeden katalog ürünü ile aynı mağaza ürünü arasındaki kapsam doğrulanamaz.
+- **12-S01** Doğrulanan Shopify ürün adı her sağlayıcıda aynı biçimde korunmuyor
+  - EO07-F · Ortak doğrulama · Gerçek rapor kabulünde aynı ana ürünün adı sağlayıcıdan ekrana kadar karşılaştırılabilir. Ad eşitliği kimlik kanıtı sayılmaz.
+- **12-K07** Aynı mesajın toplamı ve varyasyonları iki yolda farklı kabul ediliyor
+  - EO05-05 · Ortak doğrulama · Mesaj toplamı ile varyasyonlar birlikte geldiğinde mükerrerlik ve metrik tamlığı aynı kayıtta kontrol edilir.
+- **12-C01** Kaynak makbuzu ile gerçek tüketimi ayıran kontroller
+  - EO05-23 · Bağımlılık · Kaynak, tüketim ve düzeltme makbuzları ayrılmadan geç düzeltmenin hangi kalıcı yazıma ait olduğu bilinemez.
+
+### Üçüncü denetim
+
+- **15-01** Funnel makbuzu ile satırların hesabı ayrı çözülüyor
+  - EO05-03 · Bağımlılık · Güncel hesabın makbuz ve okunan satırlarda aynı olduğunun gösterilmesi mağaza ve hesap kapsamını doğrular.
+- **15-02** Funnel yayın sorgusuna hazır dar rol yok · Bağ yok
+- **15-03** Aynı gün Klaviyo e-posta maliyeti tekil sıralanmıyor
+  - EO05-25 · Bağımlılık · Aynı gün birden fazla tahmin varsa geçerli tutar tekilleşmeden e-posta maliyeti dağıtılamaz.
+- **15-04** Klaviyo geçmiş erişimi kurulum sırasına bağlı
+  - 507-K · Bağımlılık · Kurulum sırasına bağlı erişim farkı geçmiş gönderi verisiyle yapılan Klaviyo düzeltmesinin tekrarlanmasını etkiler.
+- **15-05** Geçmiş gönderi araması düzeltilmiş eski partiyi dışlamıyor
+  - 507-K · Bağımlılık · Eski düzeltilmiş gönderinin yeniden bulunması atıf kabulündeki yanlış eşleşmeyi gizleyebilir.
+- **15-06** Tek kontrol satırı mağazaları sıraya sokuyor
+  - 507-D · Ortak doğrulama · Mağazalar arası kilit beklemesi kontrollü yazım kuyruğuyla aynı sürede ölçülebilir. Kilit ve FIFO ayrı nedenlerdir.
+- **15-07** Geçmiş araması her sayfada ayrı RPC yapıyor · Bağ yok
+- **15-08** Tıklama başına mesaj araması ve satır başına kanıt sorguları · Bağ yok
+- **15-09** Temizlik imleci kilitli veya bekletilen kayıtları geçebilir · Bağ yok
+- **15-10** Sürüm kapsamları eşit değil
+  - EO07-A2 · Bağımlılık · Sağlayıcının sonraki sürümünü okuyamayan teslim yolu geç farkın özgün yayınla uzlaştırılmasını engeller.
+- **15-11** Destek ve gözlem durumlarının bazı birleşimleri açık
+  - 507-Z · Bağımlılık · Eksik gözlem ile doğrulanmış sıfırın kaynaktaki anlamı sabit olmadan ekranda ayrım doğrulanamaz.
+- **15-12** Okuyucu kopyası ve metin yamaları zamanla ayrışıyor · Bağ yok
+- **15-13** Klaviyo sınır aşımı boş kümeyle aynı gösteriliyor
+  - 507-I · Bağımlılık · Klaviyo Product Intent ve tıklama ailelerinde taşma boş kümeye dönüşürse günlük sonuç tam kabul edilemez.
+
+### Dördüncü denetim
+
+- **18-01** Tek otomatik zincir yok
+  - 507-D · Aynı iş · Zamanlayıcıdan kapanmış Dataset ve ayrı Shopify teslimine ulaşan otomatik zincir aynı açık teslim koşulu.
+  - #520 · Ortak doğrulama · Tek seferlik komutun varlığı otomatik çalışmayı ispatlamaz. Komut ve otomatik yol ortak başlatma ve teslim kanıtına ihtiyaç duyar.
+- **18-02** Taşma gerçek boş sonuç gibi taşınıyor
+  - 507-Z · Bağımlılık · Taşma sonucu boş görünen ölçü gerçek sıfır veya gözlemsiz gün sayılamaz. Görünüm kabulünün ayrı girdisidir.
+- **18-03** Aynı adlı kayıtlar ayırt edilemiyor
+  - EO07-F · Ortak doğrulama · Benzer adlı ayrı grupların ekranda tek satıra düşmesi gerçek rapor satır eşliğinde gözlenebilir.
+- **18-04** Net tutar ve para toplamları ayrışabilir · Bağ yok
+- **18-05** Eksik kapsam ve tahmin etiketi kaybolur
+  - 507-Z · Bağımlılık · Kapsam ve tahmin etiketi kaybolunca boş ölçü ile doğrulanmış toplam ayrımı korunamaz.
+- **18-06** Çözülemeyen kanal tüm görünümü durdurabilir
+  - EO05-21 · Bağımlılık · Tekil yerleşim kanıtı yokken PMax kanalının belirsiz kalması ve görünümün korunması aynı eksik bağa dayanır.
+- **18-07** Geç düzeltme güncel olaylara bağlı değil
+  - EO07-A2 · Aynı iş · Güncel olaylara geç düzeltmenin bağlanması aynı otomatik fark teslimidir. İlk görünüm koşulu da sürer.
+- **18-08** Makbuz ve gerçek katkı satırları farklı ayrıntıda
+  - EO05-23 · Bağımlılık · Tek makbuzun hangi satırları kapsadığını göstermek kaynak izi ve geri okuma kabulünün ön koşuludur.
+- **18-09** Purchase ürün başına sipariş sayısıdır · Bağ yok
+- **18-10** Yalnız adet kanıtı olan satır eklenmez · Bağ yok
+- **18-11** Lead Units ile tüm satılan adetler farklı · Bağ yok
+- **18-12** Eski yolda Search için ayrı davranış var
+  - 507-C · Bağımlılık · Google Search Contribution kapsamının eski ve yeni yolda farklı uygulanması aynı açık Channel kararını etkiler.
+  - #523 · Bağımlılık · #523 Search kapsamının taslak ve gönderim politikasıyla uyumu doğrulanmadan ortak sonuç varsayılamaz.
+- **18-13** Yeni kimlikli taslak ile eski gönderim ayrışıyor
+  - 507-C · Bağımlılık · Kimlikli Contribution taslağı ile göndericinin alan farkı ortak teslimi engeller.
+- **18-14** Karşı bacak her zaman iki seviyede oluşmuyor
+  - 507-C · Bağımlılık · Yerleşimi çözülemeyen karşı bacağın Channel yansıması açık Contribution koşuluna bağlıdır.
+- **18-15** Yerel katalog kırılımı reklam farkını taşımaz
+  - 507-M · Bağımlılık · Katalog kapsamı ve eşleşmeyen reklam farkı Meta verisinin kabulü için ayrılmalı. Yeni çalışma sırası oluşturmaz.
+- **18-16** MMS ve Push kapsamı kanıtlanmıyor
+  - EO05-05 · Ortak doğrulama · Mesaj ortamları ile varyasyonların tekilliği Campaign ve Flow tamlığının ortak kanıtıdır.
+- **18-17** Günlük tahmin ile aylık tutar farkı
+  - EO05-25 · Aynı iş · Günlük e-posta tahmininin aylık tutara dağıtım ve yuvarlama kuralı 25’in formül kararı içindedir.
+- **18-18** Mobil maliyet erken yuvarlanır
+  - EO05-25 · Bağımlılık · Mobil maliyet dağıtılmadan yuvarlanıyorsa desteklenen maliyet toplamı korunmayabilir.
+- **18-19** Yalnız USD kabul ediliyor
+  - EO05-23 · Ortak doğrulama · Kaynak ve rapor para birimini kabul ederken USD sınırını kaydet. Diğer para birimlerinde başarı çıkarılamaz.
+- **18-20** Kısmi teslim toplu belirsizliğe döner
+  - 507-D · Bağımlılık · Product tesliminden sonra Channel kesildiğinde ayrı sonuçlar bilinmeden teslim işinin kapanışı doğrulanamaz.
+- **18-21** 202 görünürlük teyidi sağlamaz
+  - EO07-A2 · Bağımlılık · HTTP kabulü özgün yayının Analytics görünümünü ispatlamaz. Geç fark için o görünümün kanıtı gerekir.
+  - EO07-A3 · Ortak doğrulama · Resmî destek takibi ile alınan yanıtın hangi görünürlük kanıtını sağlayabildiği birlikte değerlendirilebilir.
+  - EO07-F · Ortak doğrulama · Gerçek Shopify ekran kabulünde alındı ile görünen satırlar ayrı sonuçlar olarak uzlaştırılır.
+- **18-22** ShopifyQL toplam davranışı açık
+  - 507-Z · Ortak doğrulama · Karma gruplardaki eksik ölçü ve toplamlar aynı Shopify sorgu sonucunda doğrulanabilir.
+  - EO07-A4 · Ortak doğrulama · Filtre ve gruplama sonrası oran ve ara toplam davranışının görünüm kanıtı ortaktır.
+- **18-23** Seri ağ ve veri tabanı yükü
+  - 507-D · Ortak doğrulama · Tek olay ağ süresi ve seri yazım beklemesi mevcut yük kabulünü açıklar. Ölçek genişletme kararı vermez.
+- **18-24** Şema değişikliği dağınık · Bağ yok
+- **18-25** Yerel test uçtan uca kabul sağlamaz
+  - EO05-26 · Aynı iş · Aynı kaynağı tüm aşamalarda izleyerek nihai ekranla eşlemek 26’nın bütünleşik kabul ölçütüdür.
+  - #507 · Ortak doğrulama · Yerel sonuç, gönderim ve ekran kabulünü ayıran #507 kuralı aynı aşama kanıtlarını kullanır.
+- **18-26** Doğrulanmış ana ürün ve Search sınırı
+  - EO05-16 · Ortak doğrulama · Doğrudan ve çapraz rolü ana ürün bağı ile kontrol et. Giderin reklam ürününde kalması ayrı gözlemdir.
+  - EO05-17 · Ortak doğrulama · Search satırının Dataset’te kalması ile rapora alınması ayrı sonuçtur. Rol kanıtında iki aşamayı ayır.
+- **18-27** Karşı bacak ayrı ölçüdür
+  - EO05-20 · Ortak doğrulama · Katkı yönlerinin gerçek tutarı iki kez büyütmemesi kaynak toplamı ile satış rolü eşliğinde gösterilebilir.
+- **18-28** Belirsiz cevapta kör tekrar yok
+  - 507-D · Bağımlılık · Sonucu belirsiz teslimin yeniden gönderilmemesi için günlük gönderim işi önceki teslim anahtarını tanımalıdır.
+- **18-29** Hesap ve mağaza ayrımı
+  - EO05-03 · Aynı iş · Seçili hesap ve mağaza kapsamının geçerli makbuz ve okunan satırlarla uyuşması 03’ün aynı kontrolüdür.

@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "id": 55,
+      "question": "Önceki beş denetçinin OAuth kapsamı dışında bırakması hangi teknik boşlukları oluşturmuş?",
+      "answer": "İlk denetim OAuth sınırlarının bir bölümünü zaten içeriyor. Açık kalan bağlar yönetici derinliğinden gerçek seçime, hesap kapsamından rapor okumasına, harcama sürümünden teslim makbuzuna ve kuyruktan ilk güne uzanıyor. Beşinci inceleme iki korumalı PR’ı içerik düzeyinde değerlendirmedi.",
+      "source": "06 D01-02, O01-06, Q01-19 • 12-K06 • 15-03 • 18-01/05 • 21-Bagimsiz.md:15,36–37 • app/lib/providers/klaviyo-reporting-authority.server.js:59–72 connectedAccount • app/lib/providers/google-account-discovery.server.js:7–19 sorgu, 80–143 discoverGoogleAdsAccounts • app/lib/refresh/queue-cron-entry.server.js:25–50 handleQueueCronRequest, app/lib/refresh/scheduled-queue-check.server.js:8–38 runScheduledRefreshCheck • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 56,
+      "question": "Önceki denetimlerde doğru olduğu varsayılan ancak OAuth incelemesi sonucunda yanlış olduğu görülen kabuller var mı?",
+      "answer": "Önceki raporların temel varsayımının yanlışlandığı gösterilmedi. İkinci seviye ve queue_only sınırları bilinçli yazılmıştı. Bunlardan bütün hesapların listelendiği veya ilk günün çekildiği sonucu çıkarılamaz. 15-03 ve 12-K06 bağımsız olarak doğrulandı.",
+      "source": "06 D01-02 ve Q01-08/16/19 • 15-03 • 12-K06 • app/lib/providers/google-account-discovery.server.js:7–19 sorgu, 80–143 discoverGoogleAdsAccounts • app/lib/refresh/queue-cron-entry.server.js:25–50 handleQueueCronRequest, app/lib/refresh/scheduled-queue-check.server.js:8–38 runScheduledRefreshCheck • supabase/migrations/20261013195248_eo04d_klaviyo_same_day_spend_updates.sql:8–13 indeks, 108–129 append_klaviyo_spend_period, 133–199 correct_klaviyo_spend_period, 284 load_klaviyo_spend_configuration • app/lib/providers/stored-klaviyo-dataset.server.js:109–118,166–173 projectStoredKlaviyoDataset",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 57,
+      "question": "Daha önce koru kararı verilen kodlardan yeniden değerlendirilmesi gerekenler hangileri?",
+      "answer": "D01-02 kapsam kararı, Q01-08/16/19 ile Q02-02 etkinleştirme bağı, O05-01–04 ile erişim güncelliği yeniden ele alınmalı. Kuralın koruyucu etkisini sürdür. 18-29 yerel hesap denetimini Funnel için yeterli sayma.",
+      "source": "06-Sinirlar-Tek-Tek.json ilgili keep alanları • 15-01 • 18-29 • app/lib/providers/google-account-discovery.server.js:7–19 sorgu, 80–143 discoverGoogleAdsAccounts • app/lib/refresh/queue-cron-entry.server.js:25–50 handleQueueCronRequest, app/lib/refresh/scheduled-queue-check.server.js:8–38 runScheduledRefreshCheck • app/lib/oauth/google-oauth-runtime.server.js:220–251 inspect, 278–358 callback, 365–451 seçim",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 58,
+      "question": "Daha önce hata olarak tanımlanan bir sorunun asıl kaynağı OAuth veya kurulum süreci olabilir mi?",
+      "answer": "İlk veri yokluğunda kısmi grant veya iptal olasıdır. Yetki geçse dahi 24-01 ayrı engel. 12-K06 ve 15-03 için gösterilen nedenler projeksiyon ve sıralamadır. OAuth hatasına aktarılamazlar.",
+      "source": "24-01/04/07 • app/lib/providers/klaviyo-api.server.js:8–14 KLAVIYO_OAUTH_SCOPES, 70–83 scopesOf, 156–194 normalizedTokenSet • app/lib/providers/klaviyo-reporting-authority.server.js:59–72 connectedAccount • app/lib/refresh/queue-cron-entry.server.js:25–50 handleQueueCronRequest, app/lib/refresh/scheduled-queue-check.server.js:8–38 runScheduledRefreshCheck • app/lib/providers/stored-klaviyo-dataset.server.js:109–118,166–173 projectStoredKlaviyoDataset • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts",
+      "status": "Kısmi",
+      "needed": "Gerçek eksik gün için aynı sürümün izin, çalışma, veri ve teslim kanıtı."
+    },
+    {
+      "id": 59,
+      "question": "İlk beş denetimde hiç kimsenin incelemediği ortak bir kod alanı var mı?",
+      "answer": "Önceki beş belgede tamamlama anındaki accounts:read kontrolü ile raporun dört ek kapsamı ve Connected görünümünün birlikte sınandığı kayıt bulamadım. Bu, daha önce kimsenin kodu okumadığını ispatlamaz.",
+      "source": "06 O04-01 • EO05-07 • app/lib/providers/klaviyo-api.server.js:8–14 KLAVIYO_OAUTH_SCOPES, 70–83 scopesOf, 156–194 normalizedTokenSet • app/lib/providers/klaviyo-reporting-authority.server.js:59–72 connectedAccount • app/lib/oauth/klaviyo-oauth-runtime.server.js:309–340 inspect, 365–411 callback, 420–433 spend.complete",
+      "status": "Kısmi",
+      "needed": "Önceki denetçilerin kayıt dışı inceleme kapsamı bilinemez."
+    },
+    {
+      "id": 60,
+      "question": "Önceki denetimlerin özel sorularından hangileri bu yeni inceleme sonucunda cevaplanabiliyor?",
+      "answer": "İkinci denetim S3 güçlendi. Üçüncü S30 için aynı gün seçiminin belirsizliği, S32 ve dördüncü S11 için harcama sürümünün izlenememesi gösterildi. Dördüncü S20 için otomatik zincir yeterli değil. Genel soruların tüm alt yolları kapanmadı.",
+      "source": "Ozel-Sorular-Kontrol.md bölümler 2–4 • supabase/migrations/20261013195248_eo04d_klaviyo_same_day_spend_updates.sql:8–13 indeks, 108–129 append_klaviyo_spend_period, 133–199 correct_klaviyo_spend_period, 284 load_klaviyo_spend_configuration • supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql:91–100 read_conversions_facts • supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql:8–22 read_conversions_facts • app/lib/reporting/meta-klaviyo-conversions.server.js:163–188 allocateKlaviyoEstimates, 231–235 ve 302–325 projectKlaviyo • app/lib/reporting/shopify-conversions-draft.server.js:55–93 reportRow • app/lib/refresh/queue-cron-entry.server.js:25–50 handleQueueCronRequest, app/lib/refresh/scheduled-queue-check.server.js:8–38 runScheduledRefreshCheck",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 61,
+      "question": "Yeni bulgular önceki denetçilerin önerdiği geliştirme sırasını değiştiriyor mu?",
+      "answer": "Evet. İlk günlük işi ve hesap yetki bağını doğrulama, toplu kapasite kabulünden önce gelmeli. 15-03 maliyet seçimi, dağıtım ve geçmiş düzeltme kabulünden önce çözülmeli. İlk işçi yayına açılmadan 15-01 sınanmalı.",
+      "source": "10-Degerlendirme.md • 17-Is-Plani.md 15-01/03 • 20-Is-Plani.md 18-01 • 23-Is-Plani.md 507-D • 24-01/02",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 62,
+      "question": "Önceki denetimlerden hangileri tamamen veya kısmen tekrarlanmalı?",
+      "answer": "Birinci, üçüncü ve dördüncü için kısmi tekrar, ikinci ve beşinci için ek inceleme öneriyorum. Tam tekrar gerektiren bir temel varsayım kaybı yok. Tekrar yürütülmedi.",
+      "source": "25-Karsilastirma.md karar tablosu ve müdahale kayıtları • 25-Eslesmeler.json",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 63,
+      "question": "Altı denetimin tamamından sonra hâlâ teknik kapsam dışında kalan bir alan bulunuyor mu?",
+      "answer": "Evet. Gerçek personel rolleri, ilk kurulumun temiz veritabanındaki izinleri, sağlayıcı kaynaklı iptal, teslim yarışı, gizlilik işlerinin sonuçları ve Shopify Analizler’in toplamları açık.",
+      "source": "24 S1/5/15/23/24/40/43/53 • app/lib/shopify/shopify-route-authority.server.js:14–37 resolveShopifyRouteAuthority, app/lib/shopify/installation-authority.server.js:60–73 bootstrapWorkspaceInstallation • app/routes/webhooks.shopify.tsx:13–14 claimVerifiedWebhook, supabase/migrations/20261008140818_eo02d_privacy_lifecycle.sql:306–338 uninstall/redact dalları • app/lib/privacy/customer-source-worker.server.js:45 executeDeletionRun, 61–72 safeObservation • app/lib/refresh/daily-refresh.server.js:9–55 createDailyRefreshExecution, app/lib/refresh/closed-dataset-delivery.server.js:4–9 deliverClosedDataset",
+      "status": "Tam",
+      "needed": ""
+    },
+    {
+      "id": 64,
+      "question": "Başka bir bağımsız uzmanlık denetimine ihtiyaç var mı? Varsa neden?",
+      "answer": "Evet. Dar kapsamlı bağımsız veritabanı yetkisi ve yaşam döngüsü incelemesi gerekli. Etkin rol, RLS, fonksiyon sahibi, nesil değişimi ve gecikmiş silme birlikte değerlendirilmeli. Rapor mutabakatı ayrıca ürün ve maliyet uzmanlığı ister. Bunlar mevcut denetimlerin topluca tekrarı değildir.",
+      "source": "15-01/02 • 24 S22–24/36/42 • app/routes/webhooks.shopify.tsx:13–14 claimVerifiedWebhook, supabase/migrations/20261008140818_eo02d_privacy_lifecycle.sql:306–338 uninstall/redact dalları • supabase/migrations/20261013203128_eo04d_klaviyo_reconnect_timestamp_order.sql:71–169 complete_klaviyo_setup_with_spend • app/lib/privacy/customer-source-worker.server.js:45 executeDeletionRun, 61–72 safeObservation • app/lib/reporting/shopify-conversions-draft.server.js:55–93 reportRow",
+      "status": "Tam",
+      "needed": ""
+    }
+  ]
+}

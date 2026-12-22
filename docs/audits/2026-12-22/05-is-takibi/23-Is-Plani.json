@@ -1,0 +1,1204 @@
+{
+  "rows": [
+    {
+      "id": "EO05-01",
+      "action": "İlk hata kuralının gerçek kabulünü açık tut.",
+      "ownerRecord": "EO05-01",
+      "done": "İkinci çağrı ve başarısız kaynaktan yayın olmadığı yetkili sonuçta gösterilmiş.",
+      "links": []
+    },
+    {
+      "id": "EO05-02",
+      "action": "Eski #179 uzlaştırmasını tarihsel tamamlanmış kabul et.",
+      "ownerRecord": "EO05-02 / #254",
+      "done": "Yalnız kod uzlaştırmasının kaydı korunmuş, gerçek açıklar kendi adımlarında.",
+      "links": []
+    },
+    {
+      "id": "EO05-03",
+      "action": "Kapsam ve seçili hesap eşliğini gerçek kabulde izle.",
+      "ownerRecord": "EO05-03",
+      "done": "Kaynak, hesap, mağaza ve Dataset aynı kapsamla doğrulanmış.",
+      "links": [
+        {
+          "id": "15-01",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-29",
+          "relation": "Aynı iş"
+        }
+      ]
+    },
+    {
+      "id": "EO05-04",
+      "action": "Google performans eşliğini ayrı tut.",
+      "ownerRecord": "EO05-04 / EO-05 canlı kabulü ve EO-08-B eşliği",
+      "done": "Gerçek Search, Shopping ve PMax kırılımları ile toplamların kapsamı kayıtlı.",
+      "links": [
+        {
+          "id": "K04-02",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "12-G01",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "EO05-05",
+      "action": "Mesaj kapsamı ve tamlığı için tek kabul sonucu iste.",
+      "ownerRecord": "EO05-05 / EO-05 canlı kabulü ve EO-08-B eşliği",
+      "done": "Campaign ve Flow ilişkileri, eksikler ve metrik tamlığı ayrı görülebiliyor.",
+      "links": [
+        {
+          "id": "K04-08",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "12-K01",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "12-K04",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "12-K05",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "12-K07",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "18-16",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO05-06",
+      "action": "Ortak kayıt izini açık tut.",
+      "ownerRecord": "EO05-06",
+      "done": "Kimlik, gün ve para birimi kaynak ile Dataset arasında izlenebiliyor.",
+      "links": []
+    },
+    {
+      "id": "EO05-07",
+      "action": "Korumalı ön koşulu yalnız envanterde tut.",
+      "ownerRecord": "EO05-07 / EO-07-A",
+      "done": "İlgili yetki ve kabul kararı kendi onaylı kaydına bağlı.",
+      "links": []
+    },
+    {
+      "id": "EO05-08",
+      "action": "Google ürün eşliği. Eski EO-07-C atfını EO-07-F’ye yönlendirmeyi öner. Kaynak kabulü EO-05’te kalır.",
+      "ownerRecord": "EO05-08 → EO-07-F",
+      "done": "Gerçek rapor kodu, Merchant ve mağaza ürün bağı kanıtlı.",
+      "links": [
+        {
+          "id": "R05-27",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "D05-05",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "G01-05",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "G01-06",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO05-09",
+      "action": "Meta ürün eşliği. Eski EO-07-C atfını EO-07-F’ye yönlendirmeyi öner. Kaynak kabulü EO-05’te kalır.",
+      "ownerRecord": "EO05-09 → EO-07-F",
+      "done": "Aynı mağazada Insights, katalog ve Shopify bağı kanıtlı.",
+      "links": [
+        {
+          "id": "12-M02",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "EO05-10",
+      "action": "Klaviyo ürün eşliği. Eski EO-07-C atfını EO-07-F’ye yönlendirmeyi öner. Kaynak kabulü EO-05’te kalır.",
+      "ownerRecord": "EO05-10 → EO-07-F",
+      "done": "Gerçek olay, ürün ve varsa mesaj ve sipariş bağları gösterilmiş.",
+      "links": [
+        {
+          "id": "12-K03",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "EO05-11",
+      "action": "08–10 için kural kapsamını tek noktada izle.",
+      "ownerRecord": "EO05-11",
+      "done": "Her ürün bağının hangi sürüm ve mağaza kapsamına dayandığı kayıtlı.",
+      "links": []
+    },
+    {
+      "id": "EO05-12",
+      "action": "12’den yalnız zamanlayıcı başlatma bağlantısını 507-D’ye devret. 12’de kota, sayfalama, süre, güvenli duruş ve eski okuma kanıtları kalsın.",
+      "ownerRecord": "EO05-12 / yalnız başlatma için #507 · 507-D",
+      "done": "507-D başlangıç sonucu ile 12’nin gerçek okuma kabulü ayrı kaynaklara bağlı.",
+      "links": [
+        {
+          "id": "R03-03",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R03-06",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R03-07",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R03-14",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R03-17",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R03-18",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R04-03",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R04-06",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R04-07",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R05-06",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R06-04",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R07-04",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R07-08",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R07-09",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R07-10",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R08-01",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R08-02",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R08-03",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R08-04",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R08-05",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R09-04",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "G01-16",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "G01-20",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K02-10",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K04-01",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K04-03",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K05-02",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K05-04",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K05-10",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K05-12",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K05-14",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K05-20",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K05-22",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K05-24",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K05-30",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K05-36",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K05-46",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO05-13",
+      "action": "Sipariş ve tekrar kanıtını 24’teki Overlap kararından ayır.",
+      "ownerRecord": "EO05-13",
+      "done": "Gerçek sipariş ve kalemler, tekrar ve eksik kaynak sonuçları kayıtlı.",
+      "links": []
+    },
+    {
+      "id": "EO05-14",
+      "action": "Sadece kalıcılık öncesi değerlendirmeyi tarihsel tamamlanmış say.",
+      "ownerRecord": "EO05-14 → 15 ve 23",
+      "done": "Değerlendirme ve onay kaydı korunmuş. 15 ve 23 devraldığı koşulları ayrı gösteriyor.",
+      "links": []
+    },
+    {
+      "id": "EO05-15",
+      "action": "Geliştirme teslimini gerçek kabulden ayır.",
+      "ownerRecord": "EO05-15 / EO-07-A / EO-08-C,D",
+      "done": "Kaynak kabulü, dolu talep teslimi ve geri yükleme sonrası yükümlülükler ayrı kanıtlı.",
+      "links": []
+    },
+    {
+      "id": "EO05-16",
+      "action": "Shopping ve PMax rol eşliği. Eski EO-07-C atfını EO-07-F’ye yönlendirmeyi öner. Kaynak kabulü EO-05’te kalır.",
+      "ownerRecord": "EO05-16 → EO-07-F",
+      "done": "Gerçek raporda reklam ürünü ile satılan ürünün rol ayrımı doğrulanmış.",
+      "links": [
+        {
+          "id": "18-26",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO05-17",
+      "action": "Search rol eşliği. Eski EO-07-C atfını EO-07-F’ye yönlendirmeyi öner. Kaynak kabulü EO-05’te kalır.",
+      "ownerRecord": "EO05-17 → EO-07-F",
+      "done": "Desteklenen rolün kanıtı kayıtlı. Kanıtsız reklam ürünü açık kalıyor.",
+      "links": [
+        {
+          "id": "18-26",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO05-18",
+      "action": "Meta ürün ilişkisinin kapsamı. Eski EO-07-C atfını EO-07-F’ye yönlendirmeyi öner. Kaynak kabulü EO-05’te kalır.",
+      "ownerRecord": "EO05-18 → EO-07-F",
+      "done": "Katalog ve Shopify bağı, satış rolü ve 100 üzeri kapsam ayrı belgelenmiş.",
+      "links": [
+        {
+          "id": "D03-04",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "12-M01",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "EO05-19",
+      "action": "Klaviyo kabul edilmiş roller. Eski EO-07-C atfını EO-07-F’ye yönlendirmeyi öner. Kaynak kabulü EO-05’te kalır.",
+      "ownerRecord": "EO05-19 → EO-07-F",
+      "done": "Campaign ve Flow rolleri ve eksik bağın davranışı doğrulanmış.",
+      "links": []
+    },
+    {
+      "id": "EO05-20",
+      "action": "Kaynak eşliğini izole kabulden ayır.",
+      "ownerRecord": "EO05-20 / EO-06-E",
+      "done": "Gerçek sağlayıcı ile satış rolü ve tutarlar karşılaştırılmış.",
+      "links": [
+        {
+          "id": "18-27",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO05-21",
+      "action": "PMax yerleşim kanıtı. Eski EO-07-C atfını EO-07-F’ye yönlendirmeyi öner. Kaynak kabulü EO-05’te kalır.",
+      "ownerRecord": "EO05-21 → EO-07-F",
+      "done": "Aynı dönem ve kampanyada eksiksiz tekil bağ ya da açık belirsizlik kayıtlı.",
+      "links": [
+        {
+          "id": "18-06",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "EO05-22",
+      "action": "Tarihsel Channel kapsamını 21. adımdan ayır.",
+      "ownerRecord": "EO05-22",
+      "done": "Geçmiş ürün boyutları ve tam gün geçerliliği ayrı belgelenmiş.",
+      "links": []
+    },
+    {
+      "id": "EO05-23",
+      "action": "23’ten yalnız başlatma bağı 507-D’ye gitsin. 23’te sentetik yazım ve makbuz geçmişi, gerçek kur, geri okuma ve geç düzeltme kalsın.",
+      "ownerRecord": "EO05-23 / yalnız başlatma için #507 · 507-D",
+      "done": "Bağlantı sonucu ile gerçek yazım ve düzeltme kanıtları ayrı izleniyor.",
+      "links": [
+        {
+          "id": "12-C01",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-08",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-19",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO05-24",
+      "action": "Satış temeli kabulünü koru. Kesin Overlap hedefini ürün sahibinin kararına bırak.",
+      "ownerRecord": "EO05-24 / EO-06-A",
+      "done": "Sipariş toplamı kanıtı ve açık hedef veya erteleme kararı ayrı kayıtlı.",
+      "links": []
+    },
+    {
+      "id": "EO05-25",
+      "action": "#506, #511 ve #522 ile V1 ertelemesinin geçerlilik alanını güncelleme önerisi sun.",
+      "ownerRecord": "EO05-25 / #512",
+      "done": "Formül, mobil kapsam ve Development kanıtı ayrı. Gerçek kabulün sonucu işaretli.",
+      "links": [
+        {
+          "id": "Q09-02",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "Q09-03",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "12-K06",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "15-03",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-17",
+          "relation": "Aynı iş"
+        },
+        {
+          "id": "18-18",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "EO05-26",
+      "action": "26’dan yalnız ortak başlatma işini 507-D’ye bağla. Sentetik kuyruk ve Compare kanıtları ile gerçek uçtan uca eşlik 26’da kalsın.",
+      "ownerRecord": "EO05-26 / yalnız başlatma için #507 · 507-D",
+      "done": "26’nın kabulü kaynak, Dataset, API ve görünüm sonucuyla ayrı belgelenmiş.",
+      "links": [
+        {
+          "id": "18-25",
+          "relation": "Aynı iş"
+        }
+      ]
+    },
+    {
+      "id": "#526",
+      "action": "#526 ortak prova sonucunu Faz 5.3’e bağla. #526’da dal, F01 ve hariç ortamlar, #523’te bağımsız Search farkı kalsın.",
+      "ownerRecord": "#525 / Faz 5.3",
+      "done": "İki dalın ortak kısmı bir defa sayılıyor. F01 sonucu ortak ortam kabulünden ayrı.",
+      "links": []
+    },
+    {
+      "id": "#525",
+      "action": "#525’in faz durumlarını #507’ye özet olarak devret. Sıra, geçmiş ölçüm ve aşama kanıtı #525’te kalsın.",
+      "ownerRecord": "#507 / Conversions",
+      "done": "Her fazın tek güncel sonucu ve kanıt bağlantısı var. Ana kabul ayrıca açık.",
+      "links": []
+    },
+    {
+      "id": "#523",
+      "action": "Ortak Google kapsamını #526’dan ayır, Search Contribution kararını #507’ye referansla.",
+      "ownerRecord": "#523 / #525",
+      "done": "Dal farkı, özgün Search kararı ve ortak prova sonucu ayrı kayıtlı.",
+      "links": [
+        {
+          "id": "18-12",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "#520",
+      "action": "Komutun durumunu #519 yetki tesliminden ayır.",
+      "ownerRecord": "#520 / #507",
+      "done": "Güncel sürüm ilişkisi, Development başlatma ve gerçek gönderim ayrı sonuçlar.",
+      "links": [
+        {
+          "id": "K09-05",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K09-06",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K09-07",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "18-01",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "#512",
+      "action": "02, 14, 15, 21, 25 ve hatalı yönlendirmeleri tek belgeye öner. Taslağı yürürlükte sayma.",
+      "ownerRecord": "#512 → EO-05 tablosu",
+      "done": "Tek tablo aşama, kayıt ve kabul yönünü gösteriyor. Geçmiş sürüm korunmuş.",
+      "links": []
+    },
+    {
+      "id": "#498",
+      "action": "Ürün sahibi kararıyla açık kalsın. Tek seferlik gönderim kaydını #497’den ayır.",
+      "ownerRecord": "#498",
+      "done": "Bekleme durumu ve varsa mevcut sonuç korunmuş. Tekrar veya kapanış önerilmemiş.",
+      "links": []
+    },
+    {
+      "id": "#497",
+      "action": "Ürün sahibi kararıyla açık kalsın. Yayımlanmamış sürüm kaydını koru.",
+      "ownerRecord": "#497",
+      "done": "Sürüm ile gönderim ayrı. Yayın, merge veya kapatma sonucu varsayılmamış.",
+      "links": []
+    },
+    {
+      "id": "#493",
+      "action": "#493’ün ad, kategori ve önek maddelerini görünüm kaydına, geçmiş farkını EO07-A2’ye devret. Eski Development delilleri, yorumlar ve bağımsız erişim kararı #493’te kalsın.",
+      "ownerRecord": "EO-07-A / rapor görünümü ve geçmiş düzeltme",
+      "done": "Dört maddenin ayrı kabul adresi var. Erişim kararı korunuyor.",
+      "links": []
+    },
+    {
+      "id": "#491",
+      "action": "Sorgu ve Page Add kabulünü veri üretiminden ayır.",
+      "ownerRecord": "#491 / EO-07-A",
+      "done": "Kayıtlı sorgu ve giriş bağlantısı için ayrı ürün kabulü var.",
+      "links": []
+    },
+    {
+      "id": "#454",
+      "action": "Meta beklemesini koru, eski hedef alanı gereksinimini ayrı karar olarak tut.",
+      "ownerRecord": "#454 / 507-M",
+      "done": "#454’ün özgün kapsamı ile varsa güncel teslim arasında belgeli karar var.",
+      "links": []
+    },
+    {
+      "id": "#378",
+      "action": "#379 ve #387 ile performans kapsamının eşliğini kanıtsız varsayma.",
+      "ownerRecord": "#378",
+      "done": "Taslakta kalan özgün fark ya da tamamen karşılandığına ilişkin kanıt kayıtlı.",
+      "links": []
+    },
+    {
+      "id": "#368",
+      "action": "#378 bağımlılığını ayrı kararda tut.",
+      "ownerRecord": "#368",
+      "done": "Doğrulama kapsamının hangi teslimde yer aldığı veya neden beklediği belli.",
+      "links": []
+    },
+    {
+      "id": "#279",
+      "action": "Korumalı taslağı envanterde tut.",
+      "ownerRecord": "#279",
+      "done": "İçerik veya kapanış hakkında sonuç üretilmemiş.",
+      "links": []
+    },
+    {
+      "id": "#264",
+      "action": "Korumalı taslağı envanterde tut.",
+      "ownerRecord": "#264",
+      "done": "Ayrı kabul ve merge sınırları korunmuş.",
+      "links": []
+    },
+    {
+      "id": "#507",
+      "action": "Önceliği, Google öncelikli sırayı ve F01 kuralını koru.",
+      "ownerRecord": "#507",
+      "done": "Üç raporun aşama kanıtları ayrı ve açık noktalar görünür.",
+      "links": [
+        {
+          "id": "18-25",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "507-WIP",
+      "action": "#517 ve #518 tarihsel teslimlerini ayır. #520, #523, #526 için etkinlik ile taslak durumunu ayır.",
+      "ownerRecord": "#507 / etkin PR’lar",
+      "done": "En fazla iki etkin geliştirme açıkça adlandırılmış. Bekleyenler ayrı.",
+      "links": []
+    },
+    {
+      "id": "507-G",
+      "action": "#509, #513–515 ile kalan Development koşullarını ayır.",
+      "ownerRecord": "#507 / Google",
+      "done": "Ortak ortam, Search kapsamı ve rapor görünümü ayrı sonuçlu.",
+      "links": []
+    },
+    {
+      "id": "507-K",
+      "action": "#505–506, #511, #518, #522 teslimlerini son açık atıf kaydıyla uzlaştır.",
+      "ownerRecord": "#507 / Klaviyo",
+      "done": "Hangi formül ve atıf kabulünün beklediği açıkça belli.",
+      "links": [
+        {
+          "id": "Q09-11",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "12-K01",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "15-04",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "15-05",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "507-M",
+      "action": "Google onayına kadar bekleme kararını koru.",
+      "ownerRecord": "#507 / Meta",
+      "done": "#494’ün sınırı ve kalan kimlik, atıf kabulü açıkça ayrılmış.",
+      "links": [
+        {
+          "id": "12-M01",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-15",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "507-I",
+      "action": "#521’i taslak üretiminin ana dala alınması olarak işaretleme önerisi sun.",
+      "ownerRecord": "#507 / Intent",
+      "done": "Üretim, günlük teslim ve rapor görünümü ayrı sonuçlar.",
+      "links": [
+        {
+          "id": "Q08-04",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "Q09-05",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "Q09-06",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "Q09-08",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "Q09-09",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "12-G02",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "12-G03",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "15-13",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "507-I2",
+      "action": "Google ölçüm kaynağı yorumunu Intent kabulünde tut.",
+      "ownerRecord": "#507 / 7872635530",
+      "done": "İkincil ölçüm eksikliği ve çifte sayım riski ayrı karara bağlanmış.",
+      "links": []
+    },
+    {
+      "id": "507-C",
+      "action": "Search, Klaviyo atıfsız sipariş ve ortak teslim açıklarını ayrı tut.",
+      "ownerRecord": "#507 / Contribution",
+      "done": "Her sağlayıcı kararı ile ortak görünüm kanıtı kendi satırında.",
+      "links": [
+        {
+          "id": "18-12",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-13",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-14",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "507-D",
+      "action": "507-D’nin güncel ortak başlatma ve teslim durumunu #507’de birleştir. Ana tablo 245’te yerel kilit ve süre provaları, #517 ve #519’da teslim geçmişi kalsın.",
+      "ownerRecord": "#507 / zamanlayıcı bağlantısı",
+      "done": "Bağımsız toplama, yazım sırası ve ayrı teslimin her biri tek sonuçla izleniyor.",
+      "links": [
+        {
+          "id": "K07-11",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K07-12",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K07-13",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "Q03-04",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "Q03-05",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "Q03-06",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "Q05-02",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "Q05-03",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "Q10-02",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "15-06",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "18-01",
+          "relation": "Aynı iş"
+        },
+        {
+          "id": "18-20",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-23",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "18-28",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "507-Z",
+      "action": "507-Z görünüm kararını 252’ye bağla. #507’de erteleme gerekçesi ve #499 yorumuna bağlantı kalsın.",
+      "ownerRecord": "EO-07-A / ana tablo 252",
+      "done": "Eksik ölçü, gerçek sıfır ve karma toplam için tek güncel kabul kaydı var.",
+      "links": [
+        {
+          "id": "15-11",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-02",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-05",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-22",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO05",
+      "action": "Ana kabulü açık tut.",
+      "ownerRecord": "Ana sözleşme EO-05",
+      "done": "26 adımın gerçek kabulü ve varsa ertelemeler kayıtlı.",
+      "links": []
+    },
+    {
+      "id": "EO05-A",
+      "action": "EO05-A’daki sağlayıcı başlatma bağlantısı 507-D’ye gitsin. Günlük çalışma geçmişi, canlı zamanlama ve kapanış rezervi EO-05-A’da kalsın.",
+      "ownerRecord": "#507 / 507-D",
+      "done": "Kuyruk kontrolü, sağlayıcı başlangıcı ve kapanış rezervi birbirinden ayrılıyor.",
+      "links": [
+        {
+          "id": "R03-08",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R03-10",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R03-19",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R03-21",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R04-08",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R04-10",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R07-25",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "Q02-01",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO05-B",
+      "action": "EO05-B’nin kur ve kaynak eşliği kabulünü 23’e devret. Veri modeli ve yazıcı teslimi EO-05-B’de kalsın.",
+      "ownerRecord": "EO05-23",
+      "done": "Tek gerçek yazım ve kur kanıtı iki yerden referanslanmış.",
+      "links": []
+    },
+    {
+      "id": "EO05-C",
+      "action": "Olgunluk ve kesinleşmeyi rapor görünümünden ayır.",
+      "ownerRecord": "EO-05-C",
+      "done": "Düzeltme yaşı ve kesinleşme kararı kaynak kanıtına bağlı.",
+      "links": [
+        {
+          "id": "G10-03",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "G10-07",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "G10-24",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "Q12-03",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO05-D",
+      "action": "İlk yükleme ile yeniden işleme eşliğini açık tut.",
+      "ownerRecord": "EO-05-D",
+      "done": "Gerçek uzlaştırma ve düzeltme sonucu ayrı kayıtlı.",
+      "links": [
+        {
+          "id": "K05-32",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "Q11-02",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "Q11-05",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "12-K02",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "EO05-E",
+      "action": "Gecikme ve alarm kabulünü izleme kaydında tut.",
+      "ownerRecord": "EO-05-E",
+      "done": "İş durumu, gecikme ve hata bildirimi için sonuçlar belli.",
+      "links": [
+        {
+          "id": "K11-04",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K11-05",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "K11-06",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO05-L",
+      "action": "Yalnız eski EO-07 sonu kapasite takvimini aktif listeden çıkarma adayı say. 22 Kasım kararı geçerli.",
+      "ownerRecord": "Execution Plan 146, 156",
+      "done": "Eski tarihçe kalmış, kapasite ve çoklu hat uygulaması EO-08 sonrasından öne çekilmemiş.",
+      "links": []
+    },
+    {
+      "id": "EO06",
+      "action": "Başlamadı ifadesini #390–408 geçmişiyle uzlaştırmayı öner.",
+      "ownerRecord": "Ana sözleşme EO-06",
+      "done": "Başlangıç, kısmi teslimler ve kabul ayrı.",
+      "links": []
+    },
+    {
+      "id": "EO06-A",
+      "action": "#389’un birleşmediğini koru. Genel erteleme ile sonradan teslim edilen formüllerin sınırını karar olarak tut.",
+      "ownerRecord": "EO-06-A / ana tablo 221",
+      "done": "Her formül için güncel kapsam ve eski erteleme ilişkisi belli.",
+      "links": []
+    },
+    {
+      "id": "EO06-BC",
+      "action": "Ortak V1 okumasının tüketicisini tek kararda izle. Durdurulan Comparison ile özdeşlik varsayma.",
+      "ownerRecord": "Ana tablo 218 / #409",
+      "done": "Mevcut tüketici veya ihtiyaç kalmadığı kararı kaynakla kayıtlı. Yeni uygulama başlatılmamış.",
+      "links": []
+    },
+    {
+      "id": "EO06-D",
+      "action": "Son doğrulanan günün API gereksinimini ayrı ürün kararı olarak tut.",
+      "ownerRecord": "Ana tablo 219",
+      "done": "Gereksinim ve varsa dayandığı makbuz koşulu açıkça tanımlı.",
+      "links": []
+    },
+    {
+      "id": "EO06-E",
+      "action": "Yalnız izole 33 test ve iki PostgreSQL provasının geçmiş sonucunu koru.",
+      "ownerRecord": "Execution Plan 140",
+      "done": "İzole sonuç gerçek mağaza veya ana paket kapanışı olarak sayılmıyor.",
+      "links": []
+    },
+    {
+      "id": "EO06-E2",
+      "action": "Gerçek kanıt toplama ile EO-07-F kabulünü ayır.",
+      "ownerRecord": "EO-06-E",
+      "done": "Toplanan kanıtın kapsamı ve açık kalan gerçek kontroller ayrı.",
+      "links": []
+    },
+    {
+      "id": "EO07",
+      "action": "Başlamadı ifadesini #485–488 ve #517–522 geçmişiyle uzlaştırmayı öner.",
+      "ownerRecord": "Ana sözleşme EO-07",
+      "done": "Ana dala alınan işler ve bekleyen görsel kabul ayrı.",
+      "links": []
+    },
+    {
+      "id": "EO07-A",
+      "action": "81 ve ana tablo 242’deki eski ön koşulu 12 Aralık kararıyla uzlaştırmayı öner.",
+      "ownerRecord": "Execution Plan 100",
+      "done": "Gezinme kararı, önek sorusu ve görsel kabul bağımsız izleniyor.",
+      "links": []
+    },
+    {
+      "id": "EO07-A2",
+      "action": "Geç farkın otomatik tesliminde özgün yayın görünürlüğü koşulunu koru.",
+      "ownerRecord": "EO-07-A / ana tablo 246",
+      "done": "Özgün yayınla fark aynı mağaza, rapor ve güne bağlanmış. HTTP alındısı tek başına yeterli sayılmamış.",
+      "links": [
+        {
+          "id": "Q12-03",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "15-10",
+          "relation": "Bağımlılık"
+        },
+        {
+          "id": "18-07",
+          "relation": "Aynı iş"
+        },
+        {
+          "id": "18-21",
+          "relation": "Bağımlılık"
+        }
+      ]
+    },
+    {
+      "id": "EO07-A3",
+      "action": "Yalnız haftalık belge takip durumunu yeniden değerlendirmeye al. 1 Aralık sonrası kayıt yokluğu çalışma yapılmadığını göstermez.",
+      "ownerRecord": "EO-07-A / ana tablo 247",
+      "done": "Son belgelenen tarih, destek sonucu veya doğrulanamayan aralık görünür. Otomasyon ve dış işlem başlatılmamış.",
+      "links": [
+        {
+          "id": "18-21",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO07-A4",
+      "action": "EO07-A4’ün önek, döviz ve ara toplam sorularını 253’te topla. Plan 77’de özet ve #493’te rapor adı ile kategori geçmişi kalsın.",
+      "ownerRecord": "EO-07-A / ana tablo 253",
+      "done": "Her sorunun tek güncel sonucu ve önceki kanıta bağlantısı var.",
+      "links": [
+        {
+          "id": "18-22",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO07-A5",
+      "action": "Yeni bağımsız Comparison raporu durduruldu. Conversion’dan türetme sonraya kaldı. Plan 89–92’den etkin iş üretme.",
+      "ownerRecord": "Ürün sahibi kararı / Comparison beklemede",
+      "done": "#471, #472, #476, #484 geçmişi korunmuş. Yeni rapor ve türetme mevcut sıraya alınmamış.",
+      "links": []
+    },
+    {
+      "id": "EO07-A6",
+      "action": "EO07-A6’daki dolu talep teslim kabulünü 15’in teslim alt kaydına bağla. 82’de kapsam özeti, 15’te önceki geliştirme kapanışı ve EO-08’de geri yükleme ile son kabul kalsın.",
+      "ownerRecord": "EO05-15 / EO-07-A teslim kapısı",
+      "done": "Teslim için tek kanıt kaydı ve ayrı geri yükleme koşulu var.",
+      "links": []
+    },
+    {
+      "id": "EO07-A7",
+      "action": "Özel Development çekimi sonucunu #511 maliyet provasından ayrı tut.",
+      "ownerRecord": "Execution Plan 68",
+      "done": "Geçerli plan ve yetkili sonuç veya açık bekleme görünür. Çalıştırma yapılmıyor.",
+      "links": [
+        {
+          "id": "R07-03",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R07-06",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R07-07",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "R08-11",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO07-A8",
+      "action": "Yalnız kapsamdan çıkarılmış yüzeylerin etkin görev kopyaları iptal adayı. Tarihsel tasarım ve geçerli yüzeyler korunur.",
+      "ownerRecord": "Ana tablo 257",
+      "done": "Eski tasarım aktif teslim gibi görünmüyor. Mevcut giriş ve rapor erişimi korunmuş.",
+      "links": []
+    },
+    {
+      "id": "EO07-F",
+      "action": "Gerçek sağlayıcı, rapor ve görsel kabulü tek üst kayıtta izle.",
+      "ownerRecord": "EO-07-F",
+      "done": "Masaüstü, mobil, erişilebilirlik ve ürün sahibi kabulü ayrı belgelenmiş.",
+      "links": [
+        {
+          "id": "O07-07",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "12-S01",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "18-03",
+          "relation": "Ortak doğrulama"
+        },
+        {
+          "id": "18-21",
+          "relation": "Ortak doğrulama"
+        }
+      ]
+    },
+    {
+      "id": "EO08-A",
+      "action": "EO-07-F sonrası koşullu hazırlık olarak koru.",
+      "ownerRecord": "EO-08-A",
+      "done": "Hazırlık ve gönderim yetkisi ayrı kayıtlı.",
+      "links": []
+    },
+    {
+      "id": "EO08-B",
+      "action": "Mevcut 03–06, 13, 23–24 ve 26 kanıtlarını aşama referansı olarak tut.",
+      "ownerRecord": "EO-08-B",
+      "done": "Eşlik sonuçları ilgili adımlara bağlı. Mevcut sıraya çekilmemiş.",
+      "links": []
+    },
+    {
+      "id": "EO08-C",
+      "action": "Geri alma ve geri yükleme kapsamını gelecek kapıda tut.",
+      "ownerRecord": "EO-08-C",
+      "done": "15’in geri yükleme koşulu ile hata provası ayrı belgelenmiş.",
+      "links": []
+    },
+    {
+      "id": "EO08-D",
+      "action": "Hazır olma kararını hazırlıktan ayrı tut.",
+      "ownerRecord": "EO-08-D",
+      "done": "Ürün sahibi kararı ve kanıt durumu ayrı kaydedilmiş.",
+      "links": []
+    },
+    {
+      "id": "#508",
+      "action": "#508’in Google önceliği ve aşama kuralı #507’de izlensin. #508’de birleşmeden kapanış ve kararın ilk metni kalsın.",
+      "ownerRecord": "#507 / bağlayıcı sıra",
+      "done": "Tek yürürlükte öncelik kaydı var. PR birleşmiş sayılmıyor.",
+      "links": []
+    },
+    {
+      "id": "#510",
+      "action": "Yalnız #510’daki eski uygulama sırasını güncel talimat olarak kullanmayı iptal adayı say. İzole hazırlığı koru.",
+      "ownerRecord": "#507 / Google hazırlık geçmişi",
+      "done": "Kapanmış PR ve eski prova tarihsel. Yeni migration veya çalıştırma emri üretilmemiş.",
+      "links": []
+    },
+    {
+      "id": "#500",
+      "action": "#500 maliyet dağıtımı takibini 25’e devret. #507’de kalan atıf kabulü, #500’de yerel dağıtım ve Unknown örneği, #506 ve #511’de sonraki teslimler kalsın.",
+      "ownerRecord": "EO05-25 / #507 Klaviyo",
+      "done": "Kapsam farkı varsa açık belirtilmiş. #500 bağımsız birleşme sayılmıyor.",
+      "links": []
+    },
+    {
+      "id": "#409",
+      "action": "Yalnız ortak Compare V1 tüketici kararını yeniden değerlendir. #409 kapalı kalsın. Comparison durdurma kararı bu ihtiyacı kendiliğinden çözmez. 21’deki Yeniden aç önerisi yalnız karar takibini kapsar.",
+      "ownerRecord": "EO-06-B/C / ana tablo 218",
+      "done": "Tüketici ya da gerekçeli ihtiyaç yok kararı belgelenmiş. Yeni görev veya PR açılmamış.",
+      "links": []
+    },
+    {
+      "id": "#484",
+      "action": "#484 teslim sonucunu #493 yorumunda tarihsel referans olarak birleştir. #484’te eski sorgu, dönem ve yanıt kalsın. Yeni Comparison işi türetme.",
+      "ownerRecord": "#493 / 7746782034",
+      "done": "Alındı kanıtı korunmuş, görünürlük ve yeni geliştirme varsayılmamış.",
+      "links": []
+    },
+    {
+      "id": "#499",
+      "action": "#499 eksik değer kararını 252’ye bağla. #499’da tek sütun prova geçmişi, #507’de erteleme yorumu kalsın.",
+      "ownerRecord": "EO-07-A / ana tablo 252",
+      "done": "Prova bağımsız ürün teslimi sayılmadan aynı görünüm kaydına bağlı.",
+      "links": []
+    },
+    {
+      "id": "#179",
+      "action": "#179 için yalnız dosya uzlaştırmasını tarihsel tamamlanmış say.",
+      "ownerRecord": "EO05-02 / #254",
+      "done": "02 ile aynı sonuç bir kez sayılmış. Diğer gerçek ortam açıkları korunmuş.",
+      "links": []
+    },
+    {
+      "id": "#379",
+      "action": "#379 birleşmesi ve sentetik kuyruk teslimini tarihsel tamamlanmış say.",
+      "ownerRecord": "Execution Plan 154 / EO05-26",
+      "done": "Gerçek zamanlama, kapanış rezervi ve canlı mağaza kabulü açık kalıyor.",
+      "links": []
+    }
+  ]
+}

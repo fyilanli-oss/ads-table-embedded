@@ -1,0 +1,1948 @@
+{
+  "rows": [
+    {
+      "id": "D01-03",
+      "links": []
+    },
+    {
+      "id": "D01-04",
+      "links": []
+    },
+    {
+      "id": "O01-05",
+      "links": []
+    },
+    {
+      "id": "O02-02",
+      "links": []
+    },
+    {
+      "id": "O02-05",
+      "links": []
+    },
+    {
+      "id": "O05-03",
+      "links": []
+    },
+    {
+      "id": "O05-04",
+      "links": []
+    },
+    {
+      "id": "O05-06",
+      "links": []
+    },
+    {
+      "id": "O05-08",
+      "links": []
+    },
+    {
+      "id": "O05-09",
+      "links": []
+    },
+    {
+      "id": "O06-01",
+      "links": []
+    },
+    {
+      "id": "O06-02",
+      "links": []
+    },
+    {
+      "id": "O06-03",
+      "links": []
+    },
+    {
+      "id": "O06-04",
+      "links": []
+    },
+    {
+      "id": "O07-01",
+      "links": []
+    },
+    {
+      "id": "O07-02",
+      "links": []
+    },
+    {
+      "id": "O07-04",
+      "links": []
+    },
+    {
+      "id": "O07-06",
+      "links": []
+    },
+    {
+      "id": "O07-07",
+      "links": [
+        {
+          "finding": "EO07-F",
+          "relation": "Ortak doğrulama",
+          "why": "Settings kartındaki odak sırası ve dar ekran taşması gerçek mobil ve erişilebilirlik kabulünde gözlenebilir. Bu tek kontrol tüm ekran kabulünü sağlamaz."
+        }
+      ]
+    },
+    {
+      "id": "R01-05",
+      "links": []
+    },
+    {
+      "id": "R01-13",
+      "links": []
+    },
+    {
+      "id": "R02-01",
+      "links": []
+    },
+    {
+      "id": "R03-01",
+      "links": []
+    },
+    {
+      "id": "R03-02",
+      "links": []
+    },
+    {
+      "id": "R03-03",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Google günlük işinde okuma ile kapanışın zaman bütçesine sığması 12’nin süre kanıtını besler. Ölçüm başlığı “Google iç yürütme süresi (sn), erken plan bitişleri ve kapanış payı”."
+        }
+      ]
+    },
+    {
+      "id": "R03-06",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Google için hazırlık sonrası yeterli zaman kalmadığında başlangıcın durması 12’deki güvenli duruşun bir parçası. “Google ilk denetimde kalan sn, stopped_before_call adedi”."
+        }
+      ]
+    },
+    {
+      "id": "R03-07",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Google çağrısının kesilme süresi, günlük işin tamamından ayrı zaman sınırı kanıtı verir. “Google kısıtlı çağrı süresi (sn), timeout ve sonucu bilinmeyen çağrı sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R03-08",
+      "links": [
+        {
+          "finding": "EO05-A",
+          "relation": "Ortak doğrulama",
+          "why": "Google işinin kapanış rezervi EO-05-A’da tutulan canlı zamanlama kanıtına girer. “Google bitiş rezervi kullanımı (ms), tamamlanamayan makbuz adedi”."
+        }
+      ]
+    },
+    {
+      "id": "R03-09",
+      "links": []
+    },
+    {
+      "id": "R03-10",
+      "links": [
+        {
+          "finding": "EO05-A",
+          "relation": "Ortak doğrulama",
+          "why": "Google son yanıtı ile kapanış arasında kalan payı canlı rezerv kanıtıyla birlikte değerlendir. “Google son yanıt kontrolündeki süre (sn) ve teyitsiz yazım sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R03-11",
+      "links": []
+    },
+    {
+      "id": "R01-22",
+      "links": []
+    },
+    {
+      "id": "R01-30",
+      "links": []
+    },
+    {
+      "id": "R02-03",
+      "links": []
+    },
+    {
+      "id": "R03-12",
+      "links": []
+    },
+    {
+      "id": "R03-13",
+      "links": []
+    },
+    {
+      "id": "R03-14",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Meta günlük işinde okuma ile kapanışın zaman bütçesine sığması 12’nin süre kanıtını besler. Ölçüm başlığı “Meta iç yürütme süresi (sn), erken plan bitişleri ve kapanış payı”."
+        }
+      ]
+    },
+    {
+      "id": "R03-17",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Meta için hazırlık sonrası yeterli zaman kalmadığında başlangıcın durması 12’deki güvenli duruşun bir parçası. “Meta ilk denetimde kalan sn, stopped_before_call adedi”."
+        }
+      ]
+    },
+    {
+      "id": "R03-18",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Meta çağrısının kesilme süresi, günlük işin tamamından ayrı zaman sınırı kanıtı verir. “Meta kısıtlı çağrı süresi (sn), timeout ve sonucu bilinmeyen çağrı sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R03-19",
+      "links": [
+        {
+          "finding": "EO05-A",
+          "relation": "Ortak doğrulama",
+          "why": "Meta işinin kapanış rezervi EO-05-A’da tutulan canlı zamanlama kanıtına girer. “Meta bitiş rezervi kullanımı (ms), tamamlanamayan makbuz adedi”."
+        }
+      ]
+    },
+    {
+      "id": "R03-20",
+      "links": []
+    },
+    {
+      "id": "R03-21",
+      "links": [
+        {
+          "finding": "EO05-A",
+          "relation": "Ortak doğrulama",
+          "why": "Meta son yanıtı ile kapanış arasında kalan payı canlı rezerv kanıtıyla birlikte değerlendir. “Meta son yanıt kontrolündeki süre (sn) ve teyitsiz yazım sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R01-39",
+      "links": []
+    },
+    {
+      "id": "R01-47",
+      "links": []
+    },
+    {
+      "id": "R02-05",
+      "links": []
+    },
+    {
+      "id": "R04-01",
+      "links": []
+    },
+    {
+      "id": "R04-02",
+      "links": []
+    },
+    {
+      "id": "R04-03",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo günlük işinde okuma ile kapanışın zaman bütçesine sığması 12’nin süre kanıtını besler. Ölçüm başlığı “Klaviyo iç yürütme süresi (sn), erken plan bitişleri ve kapanış payı”."
+        }
+      ]
+    },
+    {
+      "id": "R04-06",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo için hazırlık sonrası yeterli zaman kalmadığında başlangıcın durması 12’deki güvenli duruşun bir parçası. “Klaviyo ilk denetimde kalan sn, stopped_before_call adedi”."
+        }
+      ]
+    },
+    {
+      "id": "R04-07",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo çağrısının kesilme süresi, günlük işin tamamından ayrı zaman sınırı kanıtı verir. “Klaviyo kısıtlı çağrı süresi (sn), timeout ve sonucu bilinmeyen çağrı sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R04-08",
+      "links": [
+        {
+          "finding": "EO05-A",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo işinin kapanış rezervi EO-05-A’da tutulan canlı zamanlama kanıtına girer. “Klaviyo bitiş rezervi kullanımı (ms), tamamlanamayan makbuz adedi”."
+        }
+      ]
+    },
+    {
+      "id": "R04-09",
+      "links": []
+    },
+    {
+      "id": "R04-10",
+      "links": [
+        {
+          "finding": "EO05-A",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo son yanıtı ile kapanış arasında kalan payı canlı rezerv kanıtıyla birlikte değerlendir. “Klaviyo son yanıt kontrolündeki süre (sn) ve teyitsiz yazım sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R02-07",
+      "links": []
+    },
+    {
+      "id": "R02-08",
+      "links": []
+    },
+    {
+      "id": "R05-06",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Google zorunlu çağrı aileleri günlük kota hesabının paydasıdır. Merchant bulunan ve bulunmayan işler ayrılır."
+        }
+      ]
+    },
+    {
+      "id": "R05-09",
+      "links": []
+    },
+    {
+      "id": "R05-15",
+      "links": []
+    },
+    {
+      "id": "R05-17",
+      "links": []
+    },
+    {
+      "id": "R06-03",
+      "links": []
+    },
+    {
+      "id": "R06-04",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Meta tam okuma süresinin alt süre barajında durması zaman sınırı kabulünün parçası."
+        }
+      ]
+    },
+    {
+      "id": "R06-15",
+      "links": []
+    },
+    {
+      "id": "R06-17",
+      "links": []
+    },
+    {
+      "id": "R07-03",
+      "links": [
+        {
+          "finding": "EO07-A7",
+          "relation": "Ortak doğrulama",
+          "why": "Development çekimi geçerli plan istiyor. Planın ilk kullanım yaşı eski planın yeniden kullanılmadığını gösterebilir."
+        }
+      ]
+    },
+    {
+      "id": "R07-04",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo tam okuması için asgari sürenin yetmediği günler güvenli duruş kanıtına girer."
+        }
+      ]
+    },
+    {
+      "id": "R07-05",
+      "links": []
+    },
+    {
+      "id": "R07-06",
+      "links": [
+        {
+          "finding": "EO07-A7",
+          "relation": "Ortak doğrulama",
+          "why": "Development isteğine ayrılan bütçe ile fiilen okunan aileleri karşılaştır. “Klaviyo seçeneğine göre zorunlu HTTP adedi”. Genel limit ve bu çalışmanın bütçesi farklı olabilir."
+        }
+      ]
+    },
+    {
+      "id": "R07-07",
+      "links": [
+        {
+          "finding": "EO07-A7",
+          "relation": "Ortak doğrulama",
+          "why": "Development isteğine ayrılan bütçe ile fiilen okunan aileleri karşılaştır. “Toplam HTTP adedi, 21 üstünde kalan iş ve boş hak sayısı”. Genel limit ve bu çalışmanın bütçesi farklı olabilir."
+        }
+      ]
+    },
+    {
+      "id": "R07-08",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo devamı kalan sayfanın tam kabul edilmemesi için aşım ve tamlık aynı kayıtta sınanır. “Aile başına sayfa, onuncu sayfada devam oranı (%)”."
+        }
+      ]
+    },
+    {
+      "id": "R07-09",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo devamı kalan sayfanın tam kabul edilmemesi için aşım ve tamlık aynı kayıtta sınanır. “Toplam kayıt, included ve projeksiyon sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R07-10",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo devamı kalan sayfanın tam kabul edilmemesi için aşım ve tamlık aynı kayıtta sınanır. “Yanıt akış toplamı ve aile payları (bayt)”."
+        }
+      ]
+    },
+    {
+      "id": "R07-15",
+      "links": []
+    },
+    {
+      "id": "R07-17",
+      "links": []
+    },
+    {
+      "id": "R05-27",
+      "links": [
+        {
+          "finding": "EO05-08",
+          "relation": "Bağımlılık",
+          "why": "Merchant bağlantı listesinin eksik kalması ürün kimliği eşliğine temel olacak adayların kapsamını sınırlar."
+        }
+      ]
+    },
+    {
+      "id": "R05-28",
+      "links": []
+    },
+    {
+      "id": "D03-04",
+      "links": [
+        {
+          "finding": "EO05-18",
+          "relation": "Bağımlılık",
+          "why": "Meta ana raporun tamamlanması katalog taramasının da tamamlandığını ispatlamaz. Ürün kapsamı için ikinci kanıt gerekir."
+        }
+      ]
+    },
+    {
+      "id": "R07-25",
+      "links": [
+        {
+          "finding": "EO05-A",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo zorunlu beklemelerinden sonra kapanış payı günlük rezerv ile aynı zaman çizgisinde izlenir."
+        }
+      ]
+    },
+    {
+      "id": "R07-27",
+      "links": []
+    },
+    {
+      "id": "R08-01",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo kota kabulünde çağrı ailesine özgü aralık ve ret kanıtı gerekir. “campaign gerçek başlangıç aralığı ve bekleme (ms), 429 sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R08-02",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo kota kabulünde çağrı ailesine özgü aralık ve ret kanıtı gerekir. “flow gerçek başlangıç aralığı ve bekleme (ms), 429 sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R08-03",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo kota kabulünde çağrı ailesine özgü aralık ve ret kanıtı gerekir. “accounts gerçek başlangıç aralığı ve bekleme (ms), 429 sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R08-04",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo kota kabulünde çağrı ailesine özgü aralık ve ret kanıtı gerekir. “metrics gerçek başlangıç aralığı ve bekleme (ms), 429 sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R08-05",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo kota kabulünde çağrı ailesine özgü aralık ve ret kanıtı gerekir. “events gerçek başlangıç aralığı ve bekleme (ms), 429 sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "R08-11",
+      "links": [
+        {
+          "finding": "EO07-A7",
+          "relation": "Ortak doğrulama",
+          "why": "Development isteğine ayrılan bütçe ile fiilen okunan aileleri karşılaştır. “Açılış için yapılan ve bütçe nedeniyle atlanan okuma adedi”. Genel limit ve bu çalışmanın bütçesi farklı olabilir."
+        }
+      ]
+    },
+    {
+      "id": "R09-04",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Events devam URL’si yüzünden kesilen okuma 12’deki sayfa tamlığına doğrudan örnektir."
+        }
+      ]
+    },
+    {
+      "id": "R09-06",
+      "links": []
+    },
+    {
+      "id": "D04-01",
+      "links": []
+    },
+    {
+      "id": "D04-04",
+      "links": []
+    },
+    {
+      "id": "D04-06",
+      "links": []
+    },
+    {
+      "id": "D04-09",
+      "links": []
+    },
+    {
+      "id": "D04-10",
+      "links": []
+    },
+    {
+      "id": "D05-05",
+      "links": [
+        {
+          "finding": "EO05-08",
+          "relation": "Ortak doğrulama",
+          "why": "Google eşlemesi sırasında reddedilen geçerli kimlikleri ayırmak ürün eşliği kontrolündeki kaybı açıklar. “Rol×kimlik çifti, ayrı eksik kimlik, onay adedi ve süre (ms)”."
+        }
+      ]
+    },
+    {
+      "id": "D05-09",
+      "links": []
+    },
+    {
+      "id": "G01-05",
+      "links": [
+        {
+          "finding": "EO05-08",
+          "relation": "Ortak doğrulama",
+          "why": "Google eşlemesi sırasında reddedilen geçerli kimlikleri ayırmak ürün eşliği kontrolündeki kaybı açıklar. “Teklif kimliği UTF-16 uzunluğu ve biçim reddi adedi”."
+        }
+      ]
+    },
+    {
+      "id": "G01-06",
+      "links": [
+        {
+          "finding": "EO05-08",
+          "relation": "Ortak doğrulama",
+          "why": "Google eşlemesi sırasında reddedilen geçerli kimlikleri ayırmak ürün eşliği kontrolündeki kaybı açıklar. “Kanonik kimlik UTF-8 boyutu (bayt)”."
+        }
+      ]
+    },
+    {
+      "id": "G01-08",
+      "links": []
+    },
+    {
+      "id": "G01-10",
+      "links": []
+    },
+    {
+      "id": "G01-12",
+      "links": []
+    },
+    {
+      "id": "G01-14",
+      "links": []
+    },
+    {
+      "id": "G01-16",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Google ürün ilişkisi taramasındaki sayfalama barajı nedeniyle yarım kalan kapsam tamlık kabulüne girer. “Ürün sayfası ve devam adedi”."
+        }
+      ]
+    },
+    {
+      "id": "G01-18",
+      "links": []
+    },
+    {
+      "id": "G01-20",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Google ürün ilişkisi taramasındaki sayfalama barajı nedeniyle yarım kalan kapsam tamlık kabulüne girer. “Bağlantı sayfası ve devam adedi”."
+        }
+      ]
+    },
+    {
+      "id": "G03-03",
+      "links": []
+    },
+    {
+      "id": "G03-04",
+      "links": []
+    },
+    {
+      "id": "G03-08",
+      "links": []
+    },
+    {
+      "id": "G03-12",
+      "links": []
+    },
+    {
+      "id": "G03-13",
+      "links": []
+    },
+    {
+      "id": "G05-04",
+      "links": []
+    },
+    {
+      "id": "G05-10",
+      "links": []
+    },
+    {
+      "id": "G05-11",
+      "links": []
+    },
+    {
+      "id": "G06-01",
+      "links": []
+    },
+    {
+      "id": "G06-02",
+      "links": []
+    },
+    {
+      "id": "G06-03",
+      "links": []
+    },
+    {
+      "id": "G06-04",
+      "links": []
+    },
+    {
+      "id": "G06-05",
+      "links": []
+    },
+    {
+      "id": "G06-07",
+      "links": []
+    },
+    {
+      "id": "G06-08",
+      "links": []
+    },
+    {
+      "id": "G07-01",
+      "links": []
+    },
+    {
+      "id": "G07-02",
+      "links": []
+    },
+    {
+      "id": "G07-03",
+      "links": []
+    },
+    {
+      "id": "G07-04",
+      "links": []
+    },
+    {
+      "id": "G07-05",
+      "links": []
+    },
+    {
+      "id": "G07-06",
+      "links": []
+    },
+    {
+      "id": "G07-07",
+      "links": []
+    },
+    {
+      "id": "G07-08",
+      "links": []
+    },
+    {
+      "id": "G07-09",
+      "links": []
+    },
+    {
+      "id": "G07-10",
+      "links": []
+    },
+    {
+      "id": "G08-02",
+      "links": []
+    },
+    {
+      "id": "G08-04",
+      "links": []
+    },
+    {
+      "id": "G09-02",
+      "links": []
+    },
+    {
+      "id": "G08-11",
+      "links": []
+    },
+    {
+      "id": "G10-03",
+      "links": [
+        {
+          "finding": "EO05-C",
+          "relation": "Bağımlılık",
+          "why": "Kesinleşme penceresi elde edilemiyorsa düzeltmenin sona erdiği sonucuna varılamaz. “Google dönüşüm aksiyonu adedi ve yalnız kapasite nedeniyle unknown oranı (%)”."
+        }
+      ]
+    },
+    {
+      "id": "G10-07",
+      "links": [
+        {
+          "finding": "EO05-C",
+          "relation": "Bağımlılık",
+          "why": "Kesinleşme penceresi elde edilemiyorsa düzeltmenin sona erdiği sonucuna varılamaz. “Meta ilan ayarı adedi ve yalnız kapasite nedeniyle unknown oranı (%)”."
+        }
+      ]
+    },
+    {
+      "id": "G10-24",
+      "links": [
+        {
+          "finding": "EO05-C",
+          "relation": "Bağımlılık",
+          "why": "Kesinleşme penceresi elde edilemiyorsa düzeltmenin sona erdiği sonucuna varılamaz. “İzinli en uzun ufuk ve gerçek hesaplanan ufuk (takvim günü)”."
+        }
+      ]
+    },
+    {
+      "id": "K02-10",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo kota geri bildirimi geçersiz olduğunda durma davranışı 12’deki kota kanıtını tamamlar."
+        }
+      ]
+    },
+    {
+      "id": "K03-01",
+      "links": []
+    },
+    {
+      "id": "K03-03",
+      "links": []
+    },
+    {
+      "id": "K04-01",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Google rapor kanıtında son sayfadaki devam değeri kapsamın tüketilmediğini gösterebilir. “Google aile başına sayfa, son sayfada devam sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "K04-02",
+      "links": [
+        {
+          "finding": "EO05-04",
+          "relation": "Ortak doğrulama",
+          "why": "Google rapor satırı taşması halinde kaynak toplamıyla eşlik ileri sürülemez. Rapor kapsamını aynı örnekte kaydet."
+        }
+      ]
+    },
+    {
+      "id": "K04-03",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "Meta rapor kanıtında son sayfadaki devam değeri kapsamın tüketilmediğini gösterebilir. “Meta aile başına sayfa, son sayfada devam sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "K04-04",
+      "links": []
+    },
+    {
+      "id": "K04-08",
+      "links": [
+        {
+          "finding": "EO05-05",
+          "relation": "Ortak doğrulama",
+          "why": "Klaviyo PD satır sınırına ulaşılması mesaj ve metrik tamlığı iddiasının sınırını gösterir."
+        }
+      ]
+    },
+    {
+      "id": "K05-02",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Sipariş koleksiyonu geçen süre (ms)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-04",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Sipariş koleksiyonu toplam HTTP (adet)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-06",
+      "links": []
+    },
+    {
+      "id": "K05-08",
+      "links": []
+    },
+    {
+      "id": "K05-10",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Sipariş koleksiyonu sayfa doluluğu (öğe ve %)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-12",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Bağımsız Admin okuyucu geçen süre (ms)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-14",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Bağımsız Admin okuyucu toplam HTTP (adet)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-16",
+      "links": []
+    },
+    {
+      "id": "K05-18",
+      "links": []
+    },
+    {
+      "id": "K05-20",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Bağımsız Admin okuyucu sayfa doluluğu (öğe ve %)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-22",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Dispatcher koleksiyon kontrolü geçen süre (ms)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-24",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Dispatcher koleksiyon kontrolü toplam HTTP (adet)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-26",
+      "links": []
+    },
+    {
+      "id": "K05-28",
+      "links": []
+    },
+    {
+      "id": "K05-30",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Dispatcher koleksiyon kontrolü sayfa doluluğu (öğe ve %)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-32",
+      "links": [
+        {
+          "finding": "EO05-D",
+          "relation": "Ortak doğrulama",
+          "why": "İlk yükleme ve uzlaştırma için bekleyen sipariş aralıklarının tamamını hesaba kat. “Mağaza başına doğal tarih aralığı adedi ve plan maliyeti (ms)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-36",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “Admin okuyucunun tek çağrı süresi ve kalan koleksiyon hakkı (ms)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-38",
+      "links": []
+    },
+    {
+      "id": "K05-40",
+      "links": []
+    },
+    {
+      "id": "K05-42",
+      "links": []
+    },
+    {
+      "id": "K05-44",
+      "links": []
+    },
+    {
+      "id": "K05-46",
+      "links": [
+        {
+          "finding": "EO05-12",
+          "relation": "Ortak doğrulama",
+          "why": "12. adımın Shopify Orders okuma alt kanıtında yalnız ilgili aşamanın süre, istek veya sayfalama verisini kullan. “İstek üstü, jobTimeout ve rezerv toplamı (ms)”."
+        }
+      ]
+    },
+    {
+      "id": "K05-48",
+      "links": []
+    },
+    {
+      "id": "K06-03",
+      "links": []
+    },
+    {
+      "id": "K07-01",
+      "links": []
+    },
+    {
+      "id": "K07-02",
+      "links": []
+    },
+    {
+      "id": "K07-03",
+      "links": []
+    },
+    {
+      "id": "K07-05",
+      "links": []
+    },
+    {
+      "id": "K07-07",
+      "links": []
+    },
+    {
+      "id": "K07-11",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Ortak doğrulama",
+          "why": "Shopify tesliminde 404 sonucunun kesinliği ayrı kanıt ister. Belirsiz teslimin yeniden gönderilmemesi ortak kabul sınırıdır."
+        }
+      ]
+    },
+    {
+      "id": "K07-12",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Ortak doğrulama",
+          "why": "Shopify tesliminde 413 sonucunun kesinliği ayrı kanıt ister. Belirsiz teslimin yeniden gönderilmemesi ortak kabul sınırıdır."
+        }
+      ]
+    },
+    {
+      "id": "K07-13",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Ortak doğrulama",
+          "why": "Shopify tesliminde 422 sonucunun kesinliği ayrı kanıt ister. Belirsiz teslimin yeniden gönderilmemesi ortak kabul sınırıdır."
+        }
+      ]
+    },
+    {
+      "id": "K08-01",
+      "links": []
+    },
+    {
+      "id": "K08-02",
+      "links": []
+    },
+    {
+      "id": "K08-03",
+      "links": []
+    },
+    {
+      "id": "K09-02",
+      "links": []
+    },
+    {
+      "id": "K09-03",
+      "links": []
+    },
+    {
+      "id": "K09-04",
+      "links": []
+    },
+    {
+      "id": "K09-05",
+      "links": [
+        {
+          "finding": "#520",
+          "relation": "Ortak doğrulama",
+          "why": "Development Conversions çalıştırmasında aynı bağlantı evresi gözlenebilir. “Development dönüşüm aktif bağlantı, sırada iş ve havuz beklemesi (ms)”. Bu ölçüm komutun birleştiğini kanıtlamaz."
+        }
+      ]
+    },
+    {
+      "id": "K09-06",
+      "links": [
+        {
+          "finding": "#520",
+          "relation": "Ortak doğrulama",
+          "why": "Development Conversions çalıştırmasında aynı bağlantı evresi gözlenebilir. “Development dönüşüm bağlantı açma süresi (ms), kesilme adedi”. Bu ölçüm komutun birleştiğini kanıtlamaz."
+        }
+      ]
+    },
+    {
+      "id": "K09-07",
+      "links": [
+        {
+          "finding": "#520",
+          "relation": "Ortak doğrulama",
+          "why": "Development Conversions çalıştırmasında aynı bağlantı evresi gözlenebilir. “Development dönüşüm sorgu süresi (ms), kesilme adedi”. Bu ölçüm komutun birleştiğini kanıtlamaz."
+        }
+      ]
+    },
+    {
+      "id": "K09-08",
+      "links": []
+    },
+    {
+      "id": "K11-01",
+      "links": []
+    },
+    {
+      "id": "K11-02",
+      "links": []
+    },
+    {
+      "id": "K11-03",
+      "links": []
+    },
+    {
+      "id": "K10-01",
+      "links": []
+    },
+    {
+      "id": "K10-02",
+      "links": []
+    },
+    {
+      "id": "K10-03",
+      "links": []
+    },
+    {
+      "id": "K11-04",
+      "links": [
+        {
+          "finding": "EO05-E",
+          "relation": "Ortak doğrulama",
+          "why": "Gözlemcinin iş gecikmesini ve kapanışı doğru kaydedebilmesi kendi çalışma sınırlarına bağlı. “Adım başına gecikme (ms), 5 sn aşım sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "K11-05",
+      "links": [
+        {
+          "finding": "EO05-E",
+          "relation": "Ortak doğrulama",
+          "why": "Gözlemcinin iş gecikmesini ve kapanışı doğru kaydedebilmesi kendi çalışma sınırlarına bağlı. “Olaydan ilk ve son gerekli incelemeye kadar saat, kayıp iz adedi”."
+        }
+      ]
+    },
+    {
+      "id": "K11-06",
+      "links": [
+        {
+          "finding": "EO05-E",
+          "relation": "Ortak doğrulama",
+          "why": "Gözlemcinin iş gecikmesini ve kapanışı doğru kaydedebilmesi kendi çalışma sınırlarına bağlı. “Kalan zorunlu adım adedi, kapanış süresi (ms), atlanan kontrol sayısı”."
+        }
+      ]
+    },
+    {
+      "id": "Q01-03",
+      "links": []
+    },
+    {
+      "id": "Q02-01",
+      "links": [
+        {
+          "finding": "EO05-A",
+          "relation": "Ortak doğrulama",
+          "why": "Kuyruğu kontrol etme sıklığı ile sağlayıcı işinin başlama gecikmesini ayır. Dakikalık kontrol günlük işin çalıştığını kanıtlamaz."
+        }
+      ]
+    },
+    {
+      "id": "Q03-04",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Ortak doğrulama",
+          "why": "Kuyruk çevriminin bekleme süresini başlatma ve bağımsız toplama gecikmesinden ayrı ölç. “Kuyruk bağlantı, kilit ve ifade süreleri (ms), çevrim toplamı”."
+        }
+      ]
+    },
+    {
+      "id": "Q03-05",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Ortak doğrulama",
+          "why": "Kuyruk çevriminin bekleme süresini başlatma ve bağımsız toplama gecikmesinden ayrı ölç. “Kuyruk DB aktif bağlantı, sırada iş ve havuz beklemesi (ms)”."
+        }
+      ]
+    },
+    {
+      "id": "Q03-06",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Ortak doğrulama",
+          "why": "Kuyruk çevriminin bekleme süresini başlatma ve bağımsız toplama gecikmesinden ayrı ölç. “Kuyruk DB bağlantı boşta süresi (ms), yeniden bağlantı adedi”."
+        }
+      ]
+    },
+    {
+      "id": "Q05-02",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Ortak doğrulama",
+          "why": "Kontrollü Dataset yazım sırasının bağımsız işleri zaman aşımına sürükleyip sürüklemediğini aynı kabulde göster. “Bekleyen tepe iş adedi, süreç belleği (bayt), süre dolan iş oranı (%)”."
+        }
+      ]
+    },
+    {
+      "id": "Q05-03",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Ortak doğrulama",
+          "why": "Kontrollü Dataset yazım sırasının bağımsız işleri zaman aşımına sürükleyip sürüklemediğini aynı kabulde göster. “FIFO bekleme süresi (ms), kalan iş ömrü ve mağaza bazında tamamlanma oranı (%)”."
+        }
+      ]
+    },
+    {
+      "id": "Q07-05",
+      "links": []
+    },
+    {
+      "id": "Q07-13",
+      "links": []
+    },
+    {
+      "id": "Q07-21",
+      "links": []
+    },
+    {
+      "id": "Q08-02",
+      "links": []
+    },
+    {
+      "id": "Q08-04",
+      "links": [
+        {
+          "finding": "507-I",
+          "relation": "Ortak doğrulama",
+          "why": "Channel Intent satır üstü aşıldığında raporun eksik dönmesini normal teslimden ayır."
+        }
+      ]
+    },
+    {
+      "id": "Q09-02",
+      "links": [
+        {
+          "finding": "EO05-25",
+          "relation": "Bağımlılık",
+          "why": "Klaviyo tıklama ağırlığı maliyet dağıtımını belirler. Dizi aşımını tıklama yok diye yorumlamak dağıtımın kabulünü bozar."
+        }
+      ]
+    },
+    {
+      "id": "Q09-03",
+      "links": [
+        {
+          "finding": "EO05-25",
+          "relation": "Bağımlılık",
+          "why": "Klaviyo tıklama ağırlığı maliyet dağıtımını belirler. Dizi aşımını tıklama yok diye yorumlamak dağıtımın kabulünü bozar."
+        }
+      ]
+    },
+    {
+      "id": "Q09-05",
+      "links": [
+        {
+          "finding": "507-I",
+          "relation": "Bağımlılık",
+          "why": "Klaviyo Intent günlük kabulünde boş sonuç ile taşma ayrımı gerekir. Product Intent için paket sayısı ayrı izlenir."
+        }
+      ]
+    },
+    {
+      "id": "Q09-06",
+      "links": [
+        {
+          "finding": "507-I",
+          "relation": "Bağımlılık",
+          "why": "Klaviyo Intent günlük kabulünde boş sonuç ile taşma ayrımı gerekir. Product Intent için paket içi satır toplamı ayrı izlenir."
+        }
+      ]
+    },
+    {
+      "id": "Q09-08",
+      "links": [
+        {
+          "finding": "507-I",
+          "relation": "Bağımlılık",
+          "why": "Klaviyo Intent günlük kabulünde boş sonuç ile taşma ayrımı gerekir. Intent tıklamaları için paket sayısı ayrı izlenir."
+        }
+      ]
+    },
+    {
+      "id": "Q09-09",
+      "links": [
+        {
+          "finding": "507-I",
+          "relation": "Bağımlılık",
+          "why": "Klaviyo Intent günlük kabulünde boş sonuç ile taşma ayrımı gerekir. Intent tıklamaları için paket içi satır toplamı ayrı izlenir."
+        }
+      ]
+    },
+    {
+      "id": "Q09-11",
+      "links": [
+        {
+          "finding": "507-K",
+          "relation": "Bağımlılık",
+          "why": "Açılış üzerinden gelen siparişler sınır aşımında boş görünüyorsa Klaviyo atıf kaybı doğru değerlendirilemez."
+        }
+      ]
+    },
+    {
+      "id": "Q10-02",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Ortak doğrulama",
+          "why": "HTTP alındısı gecikmesi günlük teslim işinin süre kanıtıdır. Ekran görünürlüğünü ispatlamaz."
+        }
+      ]
+    },
+    {
+      "id": "Q11-02",
+      "links": [
+        {
+          "finding": "EO05-D",
+          "relation": "Ortak doğrulama",
+          "why": "İlk yükleme ve uzlaştırma için bekleyen sipariş aralıklarının tamamını hesaba kat. “Toplam bekleyen aralık, kabul reddi adedi ve sayım maliyeti (ms)”."
+        }
+      ]
+    },
+    {
+      "id": "Q11-05",
+      "links": [
+        {
+          "finding": "EO05-D",
+          "relation": "Ortak doğrulama",
+          "why": "İlk yükleme ve uzlaştırma için bekleyen sipariş aralıklarının tamamını hesaba kat. “En yoğun kurulumda bekleyen aralık adedi ve toplam içindeki pay (%)”."
+        }
+      ]
+    },
+    {
+      "id": "Q12-03",
+      "links": [
+        {
+          "finding": "EO05-C",
+          "relation": "Ortak doğrulama",
+          "why": "Yedinci gün ve sonrasında görülen değişimlerin yaşı olgunluk ve kesinleşme kararının ortak kanıtıdır."
+        },
+        {
+          "finding": "EO07-A2",
+          "relation": "Bağımlılık",
+          "why": "Sağlayıcıdaki düzeltmenin yaşı farkın aday gününü belirler. Shopify’da ilk yayının görüldüğü ayrıca kanıtlanmalı."
+        }
+      ]
+    },
+    {
+      "id": "12-K01",
+      "links": [
+        {
+          "finding": "507-K",
+          "relation": "Bağımlılık",
+          "why": "Atıf kanıtındaki eksiklik kaybolursa Klaviyo formül ve atıf düzeltmesinin doğruluğu gösterilemez."
+        },
+        {
+          "finding": "EO05-05",
+          "relation": "Ortak doğrulama",
+          "why": "Mesaj ve sipariş bağı eksik kaldığında metrik tamlığı ile atıf kapsamı aynı örnekte görülebilir."
+        }
+      ]
+    },
+    {
+      "id": "12-K02",
+      "links": [
+        {
+          "finding": "EO05-D",
+          "relation": "Bağımlılık",
+          "why": "İlk yükleme ile yeniden işleme farklı paket sınırına takılıyorsa uzlaştırma eşliği kurulamaz."
+        }
+      ]
+    },
+    {
+      "id": "12-K03",
+      "links": [
+        {
+          "finding": "EO05-10",
+          "relation": "Bağımlılık",
+          "why": "Çok parçalı siparişte tüm parçaların doğrulanması ürün ve mesaj bağının kimlik aşamasına taşınması için gerekli."
+        }
+      ]
+    },
+    {
+      "id": "12-K04",
+      "links": [
+        {
+          "finding": "EO05-05",
+          "relation": "Ortak doğrulama",
+          "why": "Gün sonu sınırında kaybolan olaylar mesaj ve ürün olaylarının tamlığıyla birlikte değerlendirilebilir."
+        }
+      ]
+    },
+    {
+      "id": "12-K05",
+      "links": [
+        {
+          "finding": "EO05-05",
+          "relation": "Bağımlılık",
+          "why": "Mesaj varyasyonu ve ortamı kaybolduğunda Campaign ve Flow ilişkisinin hangi ölçüyü desteklediği gösterilemez."
+        }
+      ]
+    },
+    {
+      "id": "12-K06",
+      "links": [
+        {
+          "finding": "EO05-25",
+          "relation": "Bağımlılık",
+          "why": "Mobil harcamanın desteklenen para birimlerindeki kapsamı kararlaştırılmadan dağıtım kabulü verilemez."
+        }
+      ]
+    },
+    {
+      "id": "12-G01",
+      "links": [
+        {
+          "finding": "EO05-04",
+          "relation": "Bağımlılık",
+          "why": "Merchant kimliği olmayan PMax kapsamı kaynak toplamları ile Channel toplamı karşılaştırmasının paydasını etkiler."
+        }
+      ]
+    },
+    {
+      "id": "12-G02",
+      "links": [
+        {
+          "finding": "507-I",
+          "relation": "Bağımlılık",
+          "why": "Eksik eylem terimi tam toplam gibi görünürse Intent hesapları güvenilir biçimde doğrulanamaz."
+        }
+      ]
+    },
+    {
+      "id": "12-G03",
+      "links": [
+        {
+          "finding": "507-I",
+          "relation": "Bağımlılık",
+          "why": "Tekil performans bağı olmayan ürünün kaybı Intent satırlarının tamlığına engeldir."
+        }
+      ]
+    },
+    {
+      "id": "12-G04",
+      "links": []
+    },
+    {
+      "id": "12-G05",
+      "links": []
+    },
+    {
+      "id": "12-M01",
+      "links": [
+        {
+          "finding": "EO05-18",
+          "relation": "Bağımlılık",
+          "why": "Kataloglu Meta satışının günlük yolda kanıtlanması ürün bağı ve satış rolü için ön koşul."
+        },
+        {
+          "finding": "507-M",
+          "relation": "Bağımlılık",
+          "why": "Meta bekleme gerekçesindeki ürün doğrulamasını etkiler. Google önceliğini değiştirmez."
+        }
+      ]
+    },
+    {
+      "id": "12-M02",
+      "links": [
+        {
+          "finding": "EO05-09",
+          "relation": "Bağımlılık",
+          "why": "Reklam taramasının nerede durduğu bilinmeden katalog ürünü ile aynı mağaza ürünü arasındaki kapsam doğrulanamaz."
+        }
+      ]
+    },
+    {
+      "id": "12-S01",
+      "links": [
+        {
+          "finding": "EO07-F",
+          "relation": "Ortak doğrulama",
+          "why": "Gerçek rapor kabulünde aynı ana ürünün adı sağlayıcıdan ekrana kadar karşılaştırılabilir. Ad eşitliği kimlik kanıtı sayılmaz."
+        }
+      ]
+    },
+    {
+      "id": "12-K07",
+      "links": [
+        {
+          "finding": "EO05-05",
+          "relation": "Ortak doğrulama",
+          "why": "Mesaj toplamı ile varyasyonlar birlikte geldiğinde mükerrerlik ve metrik tamlığı aynı kayıtta kontrol edilir."
+        }
+      ]
+    },
+    {
+      "id": "12-C01",
+      "links": [
+        {
+          "finding": "EO05-23",
+          "relation": "Bağımlılık",
+          "why": "Kaynak, tüketim ve düzeltme makbuzları ayrılmadan geç düzeltmenin hangi kalıcı yazıma ait olduğu bilinemez."
+        }
+      ]
+    },
+    {
+      "id": "15-01",
+      "links": [
+        {
+          "finding": "EO05-03",
+          "relation": "Bağımlılık",
+          "why": "Güncel hesabın makbuz ve okunan satırlarda aynı olduğunun gösterilmesi mağaza ve hesap kapsamını doğrular."
+        }
+      ]
+    },
+    {
+      "id": "15-02",
+      "links": []
+    },
+    {
+      "id": "15-03",
+      "links": [
+        {
+          "finding": "EO05-25",
+          "relation": "Bağımlılık",
+          "why": "Aynı gün birden fazla tahmin varsa geçerli tutar tekilleşmeden e-posta maliyeti dağıtılamaz."
+        }
+      ]
+    },
+    {
+      "id": "15-04",
+      "links": [
+        {
+          "finding": "507-K",
+          "relation": "Bağımlılık",
+          "why": "Kurulum sırasına bağlı erişim farkı geçmiş gönderi verisiyle yapılan Klaviyo düzeltmesinin tekrarlanmasını etkiler."
+        }
+      ]
+    },
+    {
+      "id": "15-05",
+      "links": [
+        {
+          "finding": "507-K",
+          "relation": "Bağımlılık",
+          "why": "Eski düzeltilmiş gönderinin yeniden bulunması atıf kabulündeki yanlış eşleşmeyi gizleyebilir."
+        }
+      ]
+    },
+    {
+      "id": "15-06",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Ortak doğrulama",
+          "why": "Mağazalar arası kilit beklemesi kontrollü yazım kuyruğuyla aynı sürede ölçülebilir. Kilit ve FIFO ayrı nedenlerdir."
+        }
+      ]
+    },
+    {
+      "id": "15-07",
+      "links": []
+    },
+    {
+      "id": "15-08",
+      "links": []
+    },
+    {
+      "id": "15-09",
+      "links": []
+    },
+    {
+      "id": "15-10",
+      "links": [
+        {
+          "finding": "EO07-A2",
+          "relation": "Bağımlılık",
+          "why": "Sağlayıcının sonraki sürümünü okuyamayan teslim yolu geç farkın özgün yayınla uzlaştırılmasını engeller."
+        }
+      ]
+    },
+    {
+      "id": "15-11",
+      "links": [
+        {
+          "finding": "507-Z",
+          "relation": "Bağımlılık",
+          "why": "Eksik gözlem ile doğrulanmış sıfırın kaynaktaki anlamı sabit olmadan ekranda ayrım doğrulanamaz."
+        }
+      ]
+    },
+    {
+      "id": "15-12",
+      "links": []
+    },
+    {
+      "id": "15-13",
+      "links": [
+        {
+          "finding": "507-I",
+          "relation": "Bağımlılık",
+          "why": "Klaviyo Product Intent ve tıklama ailelerinde taşma boş kümeye dönüşürse günlük sonuç tam kabul edilemez."
+        }
+      ]
+    },
+    {
+      "id": "18-01",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Aynı iş",
+          "why": "Zamanlayıcıdan kapanmış Dataset ve ayrı Shopify teslimine ulaşan otomatik zincir aynı açık teslim koşulu."
+        },
+        {
+          "finding": "#520",
+          "relation": "Ortak doğrulama",
+          "why": "Tek seferlik komutun varlığı otomatik çalışmayı ispatlamaz. Komut ve otomatik yol ortak başlatma ve teslim kanıtına ihtiyaç duyar."
+        }
+      ]
+    },
+    {
+      "id": "18-02",
+      "links": [
+        {
+          "finding": "507-Z",
+          "relation": "Bağımlılık",
+          "why": "Taşma sonucu boş görünen ölçü gerçek sıfır veya gözlemsiz gün sayılamaz. Görünüm kabulünün ayrı girdisidir."
+        }
+      ]
+    },
+    {
+      "id": "18-03",
+      "links": [
+        {
+          "finding": "EO07-F",
+          "relation": "Ortak doğrulama",
+          "why": "Benzer adlı ayrı grupların ekranda tek satıra düşmesi gerçek rapor satır eşliğinde gözlenebilir."
+        }
+      ]
+    },
+    {
+      "id": "18-04",
+      "links": []
+    },
+    {
+      "id": "18-05",
+      "links": [
+        {
+          "finding": "507-Z",
+          "relation": "Bağımlılık",
+          "why": "Kapsam ve tahmin etiketi kaybolunca boş ölçü ile doğrulanmış toplam ayrımı korunamaz."
+        }
+      ]
+    },
+    {
+      "id": "18-06",
+      "links": [
+        {
+          "finding": "EO05-21",
+          "relation": "Bağımlılık",
+          "why": "Tekil yerleşim kanıtı yokken PMax kanalının belirsiz kalması ve görünümün korunması aynı eksik bağa dayanır."
+        }
+      ]
+    },
+    {
+      "id": "18-07",
+      "links": [
+        {
+          "finding": "EO07-A2",
+          "relation": "Aynı iş",
+          "why": "Güncel olaylara geç düzeltmenin bağlanması aynı otomatik fark teslimidir. İlk görünüm koşulu da sürer."
+        }
+      ]
+    },
+    {
+      "id": "18-08",
+      "links": [
+        {
+          "finding": "EO05-23",
+          "relation": "Bağımlılık",
+          "why": "Tek makbuzun hangi satırları kapsadığını göstermek kaynak izi ve geri okuma kabulünün ön koşuludur."
+        }
+      ]
+    },
+    {
+      "id": "18-09",
+      "links": []
+    },
+    {
+      "id": "18-10",
+      "links": []
+    },
+    {
+      "id": "18-11",
+      "links": []
+    },
+    {
+      "id": "18-12",
+      "links": [
+        {
+          "finding": "507-C",
+          "relation": "Bağımlılık",
+          "why": "Google Search Contribution kapsamının eski ve yeni yolda farklı uygulanması aynı açık Channel kararını etkiler."
+        },
+        {
+          "finding": "#523",
+          "relation": "Bağımlılık",
+          "why": "#523 Search kapsamının taslak ve gönderim politikasıyla uyumu doğrulanmadan ortak sonuç varsayılamaz."
+        }
+      ]
+    },
+    {
+      "id": "18-13",
+      "links": [
+        {
+          "finding": "507-C",
+          "relation": "Bağımlılık",
+          "why": "Kimlikli Contribution taslağı ile göndericinin alan farkı ortak teslimi engeller."
+        }
+      ]
+    },
+    {
+      "id": "18-14",
+      "links": [
+        {
+          "finding": "507-C",
+          "relation": "Bağımlılık",
+          "why": "Yerleşimi çözülemeyen karşı bacağın Channel yansıması açık Contribution koşuluna bağlıdır."
+        }
+      ]
+    },
+    {
+      "id": "18-15",
+      "links": [
+        {
+          "finding": "507-M",
+          "relation": "Bağımlılık",
+          "why": "Katalog kapsamı ve eşleşmeyen reklam farkı Meta verisinin kabulü için ayrılmalı. Yeni çalışma sırası oluşturmaz."
+        }
+      ]
+    },
+    {
+      "id": "18-16",
+      "links": [
+        {
+          "finding": "EO05-05",
+          "relation": "Ortak doğrulama",
+          "why": "Mesaj ortamları ile varyasyonların tekilliği Campaign ve Flow tamlığının ortak kanıtıdır."
+        }
+      ]
+    },
+    {
+      "id": "18-17",
+      "links": [
+        {
+          "finding": "EO05-25",
+          "relation": "Aynı iş",
+          "why": "Günlük e-posta tahmininin aylık tutara dağıtım ve yuvarlama kuralı 25’in formül kararı içindedir."
+        }
+      ]
+    },
+    {
+      "id": "18-18",
+      "links": [
+        {
+          "finding": "EO05-25",
+          "relation": "Bağımlılık",
+          "why": "Mobil maliyet dağıtılmadan yuvarlanıyorsa desteklenen maliyet toplamı korunmayabilir."
+        }
+      ]
+    },
+    {
+      "id": "18-19",
+      "links": [
+        {
+          "finding": "EO05-23",
+          "relation": "Ortak doğrulama",
+          "why": "Kaynak ve rapor para birimini kabul ederken USD sınırını kaydet. Diğer para birimlerinde başarı çıkarılamaz."
+        }
+      ]
+    },
+    {
+      "id": "18-20",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Bağımlılık",
+          "why": "Product tesliminden sonra Channel kesildiğinde ayrı sonuçlar bilinmeden teslim işinin kapanışı doğrulanamaz."
+        }
+      ]
+    },
+    {
+      "id": "18-21",
+      "links": [
+        {
+          "finding": "EO07-A2",
+          "relation": "Bağımlılık",
+          "why": "HTTP kabulü özgün yayının Analytics görünümünü ispatlamaz. Geç fark için o görünümün kanıtı gerekir."
+        },
+        {
+          "finding": "EO07-A3",
+          "relation": "Ortak doğrulama",
+          "why": "Resmî destek takibi ile alınan yanıtın hangi görünürlük kanıtını sağlayabildiği birlikte değerlendirilebilir."
+        },
+        {
+          "finding": "EO07-F",
+          "relation": "Ortak doğrulama",
+          "why": "Gerçek Shopify ekran kabulünde alındı ile görünen satırlar ayrı sonuçlar olarak uzlaştırılır."
+        }
+      ]
+    },
+    {
+      "id": "18-22",
+      "links": [
+        {
+          "finding": "507-Z",
+          "relation": "Ortak doğrulama",
+          "why": "Karma gruplardaki eksik ölçü ve toplamlar aynı Shopify sorgu sonucunda doğrulanabilir."
+        },
+        {
+          "finding": "EO07-A4",
+          "relation": "Ortak doğrulama",
+          "why": "Filtre ve gruplama sonrası oran ve ara toplam davranışının görünüm kanıtı ortaktır."
+        }
+      ]
+    },
+    {
+      "id": "18-23",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Ortak doğrulama",
+          "why": "Tek olay ağ süresi ve seri yazım beklemesi mevcut yük kabulünü açıklar. Ölçek genişletme kararı vermez."
+        }
+      ]
+    },
+    {
+      "id": "18-24",
+      "links": []
+    },
+    {
+      "id": "18-25",
+      "links": [
+        {
+          "finding": "EO05-26",
+          "relation": "Aynı iş",
+          "why": "Aynı kaynağı tüm aşamalarda izleyerek nihai ekranla eşlemek 26’nın bütünleşik kabul ölçütüdür."
+        },
+        {
+          "finding": "#507",
+          "relation": "Ortak doğrulama",
+          "why": "Yerel sonuç, gönderim ve ekran kabulünü ayıran #507 kuralı aynı aşama kanıtlarını kullanır."
+        }
+      ]
+    },
+    {
+      "id": "18-26",
+      "links": [
+        {
+          "finding": "EO05-16",
+          "relation": "Ortak doğrulama",
+          "why": "Doğrudan ve çapraz rolü ana ürün bağı ile kontrol et. Giderin reklam ürününde kalması ayrı gözlemdir."
+        },
+        {
+          "finding": "EO05-17",
+          "relation": "Ortak doğrulama",
+          "why": "Search satırının Dataset’te kalması ile rapora alınması ayrı sonuçtur. Rol kanıtında iki aşamayı ayır."
+        }
+      ]
+    },
+    {
+      "id": "18-27",
+      "links": [
+        {
+          "finding": "EO05-20",
+          "relation": "Ortak doğrulama",
+          "why": "Katkı yönlerinin gerçek tutarı iki kez büyütmemesi kaynak toplamı ile satış rolü eşliğinde gösterilebilir."
+        }
+      ]
+    },
+    {
+      "id": "18-28",
+      "links": [
+        {
+          "finding": "507-D",
+          "relation": "Bağımlılık",
+          "why": "Sonucu belirsiz teslimin yeniden gönderilmemesi için günlük gönderim işi önceki teslim anahtarını tanımalıdır."
+        }
+      ]
+    },
+    {
+      "id": "18-29",
+      "links": [
+        {
+          "finding": "EO05-03",
+          "relation": "Aynı iş",
+          "why": "Seçili hesap ve mağaza kapsamının geçerli makbuz ve okunan satırlarla uyuşması 03’ün aynı kontrolüdür."
+        }
+      ]
+    }
+  ]
+}

@@ -337,6 +337,18 @@ Test çalıştırılması ayrıca onaylandığında:
 - Çelişkili ve belirsiz senaryolar Fırat’ın açık talebi olmadan çalıştırılmayacak.
 - Nizami akışta eksik bulunduğunda derhal bildirilecek.
 
+### 15.1 Kalıcı regresyon testleri ve sürüm yönetimi
+
+D01–D08 için geçerlidir. İlk onaylı grup [D01 · A01–A08 · V1](D01-A-V1.md) içinde 57 senaryodur. Denetim sürümü, senaryo sürümü ve çalıştırılan kod sürümü ayrı kaydedilir. Senaryo onayı, çalıştırma veya geliştirme yetkisi vermez.
+
+1. Fırat ürün davranışını belirler. Codex geliştirmeden önce etkilenen senaryo kimliklerini ve korunacak davranışları belirler. Yeni veya değişen her senaryonun başlangıç durumunu, işlemini ve beklenen sonucunu sunar.
+2. Fırat beklenen sonuçları onayladıktan sonra yeni sürüm kaydedilir. Önceki sürüm saklanır. Değişiklik kaydında tarih, gerekçe, onay, ilgili iş veya PR, etkilenen kimlikler ve eski/yeni beklentiler bulunur. Aynı davranışın Test ID’si korunur. Yeni davranış yeni kimlik alır. Kaldırılan kimlik başka bir davranışa verilmez.
+3. Onaylı beklentiler geliştirmeden önce sabitlenir. Uygulama farklı sonuç verdiğinde geliştirici veya denetçi testi geçirmek için girdiyi, beklentiyi veya sonucu değiştiremez. Davranış değişikliği gerekiyorsa aynı onay süreci yeniden uygulanır.
+4. Ayrı çalıştırma onayıyla bağımsız denetçi, geliştirme sonrasında ve sonraki denetimlerde ilgili paketin güncel onaylı sürümünün tamamını çalıştırır. Önceden geçen ve korunması kararlaştırılan senaryolar da kapsamdadır. Tekrar kullanılabilen testler gerçek uygulama fonksiyonlarını çağırır. Veritabanı işlemleri izole gerçek PostgreSQL üzerinde yürütülür. Dış servis simülasyonları açıkça belirtilir.
+5. Her çalıştırmada başlangıç durumu yeniden kurulabilir olmalı. Testler birbirinin bozuk durumunu devralmamalı. Her Test ID için sürümler, başlangıç durumu, işlem, beklenen ve gerçekleşen sonuç, fark, durum, teknik kanıt ve tekrar çalıştırma yöntemi kaydedilir. Başka bir testin geçmesi o adımın kanıtı sayılmaz.
+6. Tüm beklentiler doğrulandıysa **Başarılı**, en az bir beklenti karşılanmadıysa **Başarısız** yazılır. Çalıştırma tamamlanamadıysa gözlenen kısım ve engel kaydedilir. Bu durumda saptanmış bir başarısızlık varsa korunur, yoksa **Çalıştırılamadı** yazılır.
+7. Codex teslim edilen kimlikleri onaylı listeyle birebir karşılaştırır, her kanıtın ilgili davranışı sınadığını denetler. Eksik, tekrarlı veya kanıtsız sonuçlarla paket kabul edilmez. Fırat ile sonuçlar değerlendirilir. Yeni riskler ayrı bildirilir ve onay olmadan mevcut kapsamı değiştirmez.
+
 ## 16. Denetçinin kendi eksiksizlik kontrolü
 
 Her denetçi teslimden önce aşağıdaki tabloyu dolduracak.

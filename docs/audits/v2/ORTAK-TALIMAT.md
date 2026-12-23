@@ -339,7 +339,9 @@ Test çalıştırılması ayrıca onaylandığında:
 
 ### 15.1 Kalıcı regresyon testleri ve sürüm yönetimi
 
-D01–D08 için geçerlidir. İlk onaylı grup [D01 · A01–A08 · V1](D01-A-V1.md) içinde 57 senaryodur. Denetim sürümü, senaryo sürümü ve çalıştırılan kod sürümü ayrı kaydedilir. Senaryo onayı, çalıştırma veya geliştirme yetkisi vermez.
+D01’in onaylı senaryo grupları [Shopify kurulumu ve başlangıç · A01–A08 · V1](D01-A-V1.md) (57) ve [B1 Meta · B01–B10 · V1](D01-B1-Meta-V1.md) (96) olmak üzere toplam 153 senaryodur.
+
+Bu kurallar D01–D08 için geçerlidir. Denetim sürümü, senaryo sürümü ve çalıştırılan kod sürümü ayrı kaydedilir. Senaryo onayı, çalıştırma veya geliştirme yetkisi vermez.
 
 1. Fırat ürün davranışını belirler. Codex geliştirmeden önce etkilenen senaryo kimliklerini ve korunacak davranışları belirler. Yeni veya değişen her senaryonun başlangıç durumunu, işlemini ve beklenen sonucunu sunar.
 2. Fırat beklenen sonuçları onayladıktan sonra yeni sürüm kaydedilir. Önceki sürüm saklanır. Değişiklik kaydında tarih, gerekçe, onay, ilgili iş veya PR, etkilenen kimlikler ve eski/yeni beklentiler bulunur. Aynı davranışın Test ID’si korunur. Yeni davranış yeni kimlik alır. Kaldırılan kimlik başka bir davranışa verilmez.

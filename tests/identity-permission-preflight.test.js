@@ -1,3 +1,4 @@
+import {oauthPermissionScopes, validateIdentityOAuthGrantedScopes} from "../app/lib/oauth/oauth-permission-profile.server.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {identityPermissionRequirements as requirements, assessIdentityPermissionScopes as assess,
@@ -26,9 +27,9 @@ test("requirements include existing reporting scopes and the Merchant addition, 
   assert.equal(requirements({provider: "meta"}).permissionsMayAllowWrites, true);
   assert.equal(requirements({provider: "google_ads"}).usage, "read_only");
 });
-test("Meta catalog requirements retain ads_read and the documented dependency closure", () => {
+test("Meta catalog requirements retain ads_read and the approved business dependency", () => {
   assert.deepEqual(requirements({provider: "meta"}).scopes,
-    ["ads_read", "catalog_management", "business_management", "pages_read_engagement", "pages_show_list"]);
+    ["ads_read", "catalog_management", "business_management"]);
   for (const values of Object.values(META_CATALOG_PERMISSION_DEPENDENCIES)) {
     for (const dependency of values) assert.ok(requirements({provider: "meta"}).scopes.includes(dependency));
   }
@@ -80,7 +81,7 @@ test("Google Ads-only authorization cannot be mistaken for Merchant authorizatio
 });
 test("a partial Meta grant lists the declined dependencies as missing", () => {
   const e = evidence("meta"); e.scopes = ["ads_read", "catalog_management"];
-  assert.deepEqual(check(e, "meta").missingScopes, ["business_management", "pages_read_engagement", "pages_show_list"]);
+  assert.deepEqual(check(e, "meta").missingScopes, ["business_management"]);
 });
 test("read_all_orders does not substitute for read_orders", () => {
   const e = evidence("shopify"); e.scopes = ["read_products", "read_all_orders"];
@@ -218,4 +219,15 @@ test("slow Shopify read remains aged from request start and invalid clock/contex
   await assert.rejects(readShopifyPermissionScopes({context: {...context("shopify"), installGeneration: 0}, admin, now}));
   await assert.rejects(readShopifyPermissionScopes({context: context("shopify"), admin, now: () => new Date("invalid")}));
   assert.equal(calls, 0);
+});
+
+test("Meta B02: request three identity scopes, preserve existing grants and reporting-only access", () => {
+  const required = ["ads_read", "catalog_management", "business_management"];
+  const previous = [...required, "pages_read_engagement", "pages_show_list"];
+  assert.deepEqual(oauthPermissionScopes("meta", "reporting_v1"), ["ads_read"]);
+  assert.deepEqual(oauthPermissionScopes("meta", "identity_v1"), required);
+  for (const scopes of [required, previous]) {
+    assert.deepEqual(validateIdentityOAuthGrantedScopes("meta", scopes), scopes);
+    assert.deepEqual(check({...evidence("meta"), scopes}, "meta").missingScopes, []);
+  }
 });

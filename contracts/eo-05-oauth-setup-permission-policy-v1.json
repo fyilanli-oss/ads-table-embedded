@@ -142,11 +142,9 @@
       "code_declared_scope_set": [
         "ads_read",
         "catalog_management",
-        "business_management",
-        "pages_read_engagement",
-        "pages_show_list"
+        "business_management"
       ],
-      "scope_set_provenance": "app/lib/oauth/oauth-permission-profile.server.js; current official permission reference fetch blocked, not newly verified",
+      "scope_set_provenance": "app/lib/oauth/oauth-permission-profile.server.js; D01 B02 owner-approved minimum request; provider review and native asset access remain separate",
       "setup_complete_requires": "All required grants plus selected business/Ads/catalog access verified",
       "partial_or_cancelled": "Resume Setup for incomplete chosen connection; do not mark Connected or silently disconnect",
       "developer_gate": "App permission/access-level/review and business/asset prerequisites separately verified; own-app test access is not general merchant approval"
@@ -351,5 +349,21 @@
       "native_visual_acceptance": false,
       "CI": "exact_head_checked_after_push"
     }
+  },
+  "d01_c07_google_initial_setup_2026_12_24": {
+    "scope": "C07.1-10 only. Supersedes earlier Google Merchant selection prohibitions only for the first verified pairing after advertiser selection.",
+    "authority": "docs/OAUTH_FLOW_CONSTITUTION.md (rule 7)",
+    "rule": "One linked Merchant is verified automatically. Multiple links require one explicit selection. Confirm the selected link and product access before atomic reporting and Merchant activation. Missing or denied access keeps setup pending.",
+    "unchanged": "No manual IDs, business or Meta catalog selector, no new scopes, no live or release authority."
+  },
+  "d01_c07_google_merchant_management_2026_12_24": {
+    "authority": "docs/OAUTH_FLOW_CONSTITUTION.md (rule 7)",
+    "rule": "C07.11-19 allows explicit Merchant changes on the same Reporting Account. Read linked accounts on open and keep the active selection until confirmed link and product verification. Retain prior selection history.",
+    "unchanged": "Advertisers, Reporting Account and permissions remain unchanged. Local implementation and tests only."
+  },
+  "d01_c07_google_reporting_pair_2026_12_24": {
+    "authority": "docs/OAUTH_FLOW_CONSTITUTION.md (rule 7)",
+    "rule": "C07.20-25 verifies the target advertiser and its linked Merchant before atomic activation. Cancellation or an unavailable link retains the original pair. New capture targets must match the active selection.",
+    "unchanged": "No new OAuth scopes, live calls, deployment or merge."
   }
 }

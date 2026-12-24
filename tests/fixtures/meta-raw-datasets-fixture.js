@@ -9,7 +9,7 @@ export function metaRawDatasetsFixture(){
  Object.assign(f.source,{provider:"meta",accountId:target.accountId});Object.assign(f.authority,{provider:"meta",accountId:target.accountId});
  f.budget.providers[0].provider="meta";Object.assign(f.budget.accounts[0],{provider:"meta",accountId:target.accountId});
  for(const v of [f.budget.global,...f.budget.providers.map(x=>x.limit),...f.budget.workspaces.map(x=>x.limit),...f.budget.accounts.map(x=>x.limit)])v.dbWrites=10000;
- const now=f.options.now,scopes=["ads_read","business_management","catalog_management","pages_read_engagement","pages_show_list"];
+ const now=f.options.now,scopes=["ads_read","business_management","catalog_management"];
  const context={provider:"meta",clientScopeKey:"a".repeat(64),connectionScopeKey:"b".repeat(64),connectionEpoch:1,accountId:target.accountId,organizationId:null,apiVersion:"v26.0"};
  const environment={...f.options.environment,ADSTABLE_META_RAW_CAPTURE_ENABLED:"true",META_APP_ID:"12345",META_APP_SECRET:"SYNTHETIC-APP-SECRET",
   ADSTABLE_RUNTIME_DATABASE_URL:"postgresql://adstable_runtime.podpwkrpmjiksskxhwsu:"+"r".repeat(32)+"@aws-0-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require",

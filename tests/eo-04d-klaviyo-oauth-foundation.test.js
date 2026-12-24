@@ -342,6 +342,26 @@ const installationAuthority = Object.freeze({
   status: "active",
 });
 
+test("B06.2: only the selection screen reuses the pending credential's fresh account", async () => {
+  const cached = {id: "account-1", name: "AdsTable Demo", currency: "USD", timezone: "Europe/Istanbul"};
+  const {authority, calls} = credentialHarness({stored: {
+    access_token: "access", refresh_token: "refresh", scopes: KLAVIYO_OAUTH_SCOPES,
+    expires_at: "2026-10-17T11:00:00.000Z",
+    klaviyo_setup: {accounts: [cached], verifiedAt: "2026-10-17T09:59:00.000Z",
+      expiresAt: "2026-10-17T10:09:00.000Z"},
+  }});
+  const input = {installationAuthority, credentialId: "pending-credential",
+    scopes: KLAVIYO_OAUTH_SCOPES, pendingConnectionId: "pending"};
+  for (const step of ["first display", "resume"]) {
+    const result = await authority.discover({...input, setupPurpose: "display"});
+    assert.deepEqual(result.accounts, [cached], step);
+    assert.ok(!calls.includes("provider.accounts"));
+  }
+  const verified = await authority.discover({...input, setupPurpose: "complete"});
+  assert.equal(verified.verifiedAt, "2026-10-17T10:00:00.000Z");
+  assert.equal(calls.filter(call => call === "provider.accounts").length, 1);
+});
+
 test("expired connected credential renews before the single Accounts request", async () => {
   const {authority: credential, calls} = credentialHarness({stored: {
     access_token: "access-old",

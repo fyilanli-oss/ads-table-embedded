@@ -9,7 +9,7 @@ export function maturityObservationFixture(provider = "meta", {owner: givenOwner
   const owner = givenOwner ?? {workspaceId: randomUUID(), installationId: "42", generation: "1", shopId: "gid://shopify/Shop/12",
     shopDomain: "maturity-fixture.myshopify.com", provider, connectionId: randomUUID(), connectionVersion: "2", credentialId: randomUUID(),
     accountId: provider === "meta" ? "act_123" : provider === "google_ads" ? "123" : "ABC123", selectionEpoch: provider === "klaviyo" ? null : "71"};
-  const scopes = provider === "meta" ? ["ads_read", "catalog_management", "business_management", "pages_read_engagement", "pages_show_list"]
+  const scopes = provider === "meta" ? ["ads_read", "catalog_management", "business_management"]
     : provider === "google_ads" ? ["https://www.googleapis.com/auth/adwords", "https://www.googleapis.com/auth/content"] : ["accounts:read", "campaigns:read", "flows:read", "events:read", "metrics:read"];
   const row = {installation_id: owner.installationId, workspace_id: owner.workspaceId, install_generation: owner.generation, installation_status: "active",
     shop_id: owner.shopId, shop_domain: owner.shopDomain, connection_id: owner.connectionId, credential_id: owner.credentialId,

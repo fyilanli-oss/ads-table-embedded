@@ -7,7 +7,7 @@ import {canonicalSourceJson} from "./source-evidence-store.server.js";
 import {reportRetentionPolicy, readReportRetentionPolicy, resolveReportRetentionPolicy} from "./report-retention-policy.server.js";
 import {randomUUID} from "node:crypto";
 import {applyStoredDatasetFx} from "./dataset-fx-resolver.server.js";
-import {bindKlaviyoClickShopifyProducts} from "./klaviyo-click-product-binding.server.js";
+import {bindKlaviyoClickShopifyProducts, bindKlaviyoSaleShopifyProducts} from "./klaviyo-click-product-binding.server.js";
 
 const projectors = Object.freeze({google_ads: projectStoredGoogleDataset, meta: projectStoredMetaDataset, klaviyo: projectStoredKlaviyoDataset});
 
@@ -28,6 +28,7 @@ export async function bindStoredDatasetSources({database, cipher, owner, batches
   if (klaviyoClickIdentity !== undefined) {
     const stop = () => {if (signal?.aborted || now() >= limits.deadlineAt) throw Error("DATASET_BINDING_LIMIT_OR_STOP");};
     await bindKlaviyoClickShopifyProducts(source, projection.rows, klaviyoClickIdentity, stop, signal);
+    await bindKlaviyoSaleShopifyProducts(source, projection.rows, klaviyoClickIdentity, stop, signal);
   }
   // Klaviyo's separate configuration envelope participates in metric/account
   // interpretation. Keep that physically verified proof with every derived row.

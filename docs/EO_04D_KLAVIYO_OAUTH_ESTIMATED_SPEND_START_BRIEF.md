@@ -30,7 +30,7 @@ bugün yeniden işlem yapma talimatı değildir. Güncel kabul ve iş sırası
 
 Kullanıcı, kimliği değiştirilemeyen kurulu Shopify mağazasının altına sağlayıcı
 tarafından doğrulanmış tam bir Klaviyo Account bağlar. Hesabı açıkça seçer ve
-hesabın para biriminde **Estimated 30-Day Klaviyo Email Spend** değerini kaydeder.
+faturasında kullandığı para biriminde **Estimated 30-Day Klaviyo Email Spend** değerini kaydeder.
 Bu, 30 günlük tahmini e-posta harcamasıdır. Daha sonra yeni bir harcama dönemi
 başlatabilir veya mevcut dönemin tutarını, başlangıç tarihini değiştirmeden düzeltebilir.
 
@@ -56,7 +56,7 @@ EO-03 işlem, şifreli token, sağlayıcı hesabı ve bağlantı yaşam döngüs
    Hesap adı, para birimi ve saat dilimi salt okunurdur. Klaviyo için Ad Account
    veya Reporting Account kavramı yoktur.
 7. İkinci adım **Estimated 30-Day Klaviyo Email Spend** değerini alır.
-   Para biriminin tek kaynağı sağlayıcıdır ve değiştirilemez. İlk başlangıç tarihi,
+   Analiz dövizi Klaviyo’dan okunur. Kullanıcı e-posta faturasının dövizini seçer. USD varsayılandır. CAD, faturası CAD olan hesaplar içindir. İlk başlangıç tarihi,
    doğrulanmış hesap saat dilimine göre sunucunun hesapladığı iş tarihidir.
 8. **Save and connect**, seçilen hesap kimliği ve harcamayı birlikte gönderir.
    Sunucu bekleyen kimlik bilgisini yeniden yükler, hesap listesini yeniden
@@ -80,7 +80,8 @@ Sağlayıcı token'ının veya raporlama gerçeği satırının içine yazılmaz
 - `account_id`: doğrulanmış `integrations.provider_accounts` yabancı anahtarı.
 - `workspace_id` ve `install_generation`: kurulu mağazanın yetki sınırı.
 - `provider_account_id`: sunucunun doğruladığı Klaviyo hesap kimliği.
-- `source_currency`: doğrulanmış, üç harfli Klaviyo hesap para birimi.
+- `source_currency`: yeni dönemlerde kullanıcının seçtiği USD veya CAD fatura dövizi.
+- 23 Aralık 2026 · D01 B3. Eski dönemlerde `billing_confirmed=false` kalır. Tutarları ve para birimleri değiştirilmez. İlk yeni dönemde döviz seçilir. Sonraki Update spend işlemleri bu seçimi korur. Change value yalnız seçilen tutarı düzeltir. Kur dönüşümü EO-07-A kapsamındadır.
 - `estimated_30_day_email_spend`: `numeric(10,2)`; `0.00`–`99999999.99` aralığı.
 - `effective_from`: doğrulanmış hesap saat dilimindeki iş tarihi.
 - `provenance`: tam olarak `user_estimated` değeri.
@@ -142,7 +143,7 @@ ve geçmiş harcama satırları değiştirilmeden korunur.
   basamak reddedilir.
 - `0.00`, Klaviyo'nun ücretsiz planını açıkça destekler.
 - Kullanıcının değiştirebildiği gizli form alanlarından gelen hesap kimliği,
-  hesap adı, para birimi, saat dilimi ve başlangıç tarihi yetkili kaynak sayılmaz.
+  hesap adı, analiz dövizi, saat dilimi ve başlangıç tarihi yetkili kaynak sayılmaz.
 - İlk tamamlama ve Update spend için para birimi/saat dilimi yeniden doğrulanır.
   Change value yalnız sunucuya ait mevcut dönemi düzeltir.
 - SMS, MMS ve WhatsApp maliyeti bu e-posta harcaması girdisinin dışındadır.
@@ -204,6 +205,7 @@ yetkisi değildir; kullanıcı kararı ve bağlayıcı ilk hata kapısı korunur
 | Eylemler | `s-button`; gönderim sırasında `loading` ve `disabled` |
 | Onay/tamamlama/geçmiş tutar düzeltmesi | `s-modal` |
 | Açık tek hesap seçimi | `s-choice-list`, `s-choice` |
+| Fatura dövizi | `s-select` ile USD veya CAD |
 | Tahmini harcama | `s-number-field`, `min=0`, `max=99999999.99`, `step=0.01`, `required`, para birimi için `suffix` |
 | Salt okunur hesap/para birimi/saat dilimi | modal içindeki Shopify metin bileşenleri |
 

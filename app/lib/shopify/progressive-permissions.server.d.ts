@@ -3,9 +3,10 @@ export const SHOPIFY_OPTIONAL_SCOPES_QUERY: string;
 type Verified = Parameters<typeof inspectShopifyIdentityPermissionScopes>[0]["verified"] & {
   context: {scopes?: {revoke?(scopes: string[]): Promise<{revoked: string[]}>; query?(): Promise<{required: string[]; optional: string[]; granted: string[]}>}};
 };
-type ReadInput = {verified: Verified; signal?: AbortSignal};
+type ReadInput = {verified: Verified; confirmProducts?: boolean; expectedScopeBinding?: ShopifyScopeBinding; signal?: AbortSignal};
 export interface ShopifyPermissionSetupReadback {
-  readonly outcome: "native_readback" | "already_granted" | "products_permission_required";
+  readonly reconnectPlan?: Readonly<{checks: Readonly<Record<string, string>>; pending: readonly Readonly<{provider: string; accountId: string; businessDate: string; stage: string}>[]}>;
+  readonly outcome: "refresh_in_progress" | "native_readback" | "already_granted" | "products_permission_required";
   readonly nativeRequestInvoked: boolean;
   readonly basePermissionState: "permission_ready" | "resume_setup" | "unknown";
   readonly ordersPermissionState: "permission_ready" | "not_connected" | "blocked_by_products" | "unknown";

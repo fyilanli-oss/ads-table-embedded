@@ -3707,21 +3707,13 @@
     "Meta_required_permissions": [
       "ads_read",
       "catalog_management",
-      "business_management",
-      "pages_read_engagement",
-      "pages_show_list"
+      "business_management"
     ],
     "Meta_dependencies": {
       "catalog_management": [
         "business_management"
       ],
-      "business_management": [
-        "pages_read_engagement",
-        "pages_show_list"
-      ],
-      "pages_read_engagement": [
-        "pages_show_list"
-      ]
+      "business_management": []
     },
     "Shopify_base_scopes": [
       "read_products",

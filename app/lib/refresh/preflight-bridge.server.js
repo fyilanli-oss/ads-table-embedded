@@ -25,7 +25,7 @@ export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHisto
   if(historicalEnabled && [buildHistoricalWorkPlan,loadDatasetInputs,store.readRereadPreflightSnapshot].some(fn=>typeof fn!=="function")) {
     throw Error("REFRESH_HISTORICAL_WORK_POLICY_REQUIRED");
   }
-  let claim;
+  let claim, releasePublication;
   try {
     const snapshot=await (historicalEnabled?store.readRereadPreflightSnapshot():store.readPreflightSnapshot());
     if(snapshot?.configured!==true) return {status:"not_configured"};
@@ -90,6 +90,7 @@ export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHisto
       input.stop();
       return handler(input);
     });
+    if (deliverAfterDatasetClose && !binding.historical) releasePublication = await store.reservePublication(claim);
     const receipt=await enqueueDatasetWrite({claim,deadlineAt:limits.deadlineAt,now,async write(){
       if (await store.isClaimCurrent({claim})!==true) throw Error("REFRESH_DATASET_SCOPE_INVALID");
       return reconcileStoredDatasetSources({owner,database,cipher,batches,expectedRevision,fxResolver,googleDailyPackages,metaIntentIdentity,klaviyoClickIdentity,reviewedPmaxMembership,now,
@@ -109,5 +110,7 @@ export async function dispatchRefreshPreflight({store, buildWorkPlan, buildHisto
     const reason = datasetWriteQueueReason(error) ?? (error?.message === "DATASET_RECONCILIATION_SHOPIFY_DELIVERY_UNCONFIRMED"
       ? "shopify_report_delivery_unconfirmed" : "preflight_unavailable");
     return {status:"needs_attention",reason,reservationMayExist:true,...claim?{claim}: {}};
+  } finally {
+    if (releasePublication) await releasePublication();
   }
 }

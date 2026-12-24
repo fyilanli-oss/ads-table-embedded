@@ -23,7 +23,9 @@ test("fresh Products status uses one native read and never requests access or ac
 });
 
 test("Google failure appears only in its provider feedback and stays stopped until explicit status read",async()=>{
-  const h=permissionHarness();h.props.availability.google_ads=true;h.render();
+  const h=permissionHarness();
+  h.props.productsReady=true;
+  h.props.availability.google_ads=true;h.render();
   h.value.open("google_ads");h.render();
   const modal=h.modal();modal.onConnect(modal.snapshot.session,()=>{});h.render();
   const pending=h.modal().onAfterHide(modal.snapshot.session);h.render();

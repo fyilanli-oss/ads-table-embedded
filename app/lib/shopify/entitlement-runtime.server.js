@@ -19,11 +19,12 @@ export function createVerifiedShopifyEntitlementRuntime({
   }
 
   return Object.freeze({
-    async reconcile({session, shop, observedAt = new Date()}) {
+    async reconcile({session, shop, observedAt = new Date()}, loaderContext) {
       const installation = await bootstrapWorkspaceInstallation({
         session,
         shop,
         verifiedAt: observedAt,
+        loaderContext,
         repository: repositories.installation,
       });
 

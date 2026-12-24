@@ -6,6 +6,7 @@ import {GOOGLE_PRODUCT_INTENT_READY_SQL} from "../../app/lib/database/google-sou
 import {createConfiguredSourceEvidenceCipher} from "../../app/lib/database/source-evidence-config.server.js";
 export function googleRawDatasetsFixture({merchant=false,googleProducts=null,googleSalesProducts=googleProducts,productIntentReady=false,pmaxPurchaseReady=false}={}) {
  const x=googleRawServerFixture(),writes=[],receipts=new Map(),hooks={};let pageId=0;
+ x.hooks.runtime=(sql,args)=>hooks.runtime?.(sql,args);
  const {merchantId,merchantQuotaAccountId,merchantBindingEpoch,...target}=x.plan.target;
  Object.assign(x.plan,{version:2,target,merchant:merchant?x.f.f.context.merchant:null});
  x.plan.limits.maxRequests=40;x.plan.limits.maxRows=1000;

@@ -1,4 +1,6 @@
+import {prepareGoogleDailyProductIdentity} from "./google-daily-product-identity.server.js";
 import pg from "pg";
+import {createGoogleAccountSelectionRepository} from "../database/google-account-selection-repository.server.js";
 import {createHash} from "node:crypto";
 import {readGoogleAcceptancePlan,GOOGLE_ACCEPTANCE_WORK_COST} from "./google-acceptance-server.server.js";
 import {readRuntimeDatabaseConfig} from "../database/runtime-postgres.server.js";
@@ -15,7 +17,7 @@ import {loadGoogleBackgroundOwner} from "./google-background-owner.server.js";
 import {planRefreshPreflightAdmissions} from "./admission-policy.server.js";
 import {createAuthorityQuotaEntitlementVerifier} from "./entitlement-check.server.js";
 import {createGoogleRawReader} from "./google-raw-reader.server.js";
-import {readGoogleRawDatasetPlan} from "./google-raw-dataset-plan.server.js";
+import {readGoogleRawDatasetPlan,validateMerchantBinding} from "./google-raw-dataset-plan.server.js";
 import {createGoogleRawDatasetReader} from "./google-raw-datasets.server.js";
 
 const fail=()=>{throw Error("GOOGLE_RAW_CAPTURE_CONFIGURATION_REQUIRED");};
@@ -44,7 +46,7 @@ export function readGoogleRawCapturePlan(environment,now=Date.now()) {
 // Dedicated server process only. No route/request/session/verified-caller input,
 // OAuth execution, SDK global hook, role provisioning or owner-table SQL.
 export function createGoogleRawCaptureExecution({environment,operationId,signal,now=Date.now,fetchFn=globalThis.fetch,
- runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,collectCatalogUsage=false,dailyDatasetHandoff}={}) {
+ runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,collectCatalogUsage=false,productIdentity,dailyDatasetHandoff}={}) {
  const env={...environment},configuration=readGoogleRawCapturePlan(env,now()),p=configuration?.target;
  if(dailyDatasetHandoff!==undefined&&(configuration?.version!==2||typeof dailyDatasetHandoff!=="function"))fail();
  if(!p||p.operationId!==operationId||typeof collectCatalogUsage!=="boolean"||typeof now!=="function"||typeof fetchFn!=="function"
@@ -80,7 +82,28 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
   const stopped=(reason)=>Object.freeze({status:captured?.status==="unconfirmed"||captured?.sourceStored===true?"unconfirmed":"stopped",reason,sourceStored:captured?captured.sourceStored:false,
    receiptVerified:captured?.receiptVerified??false,recordCount:null,empty:null,reservationMayExist:admissionSent&&!paused,...boundary});
   const owner={workspaceId:p.workspaceId,installGeneration:Number(p.installGeneration),shopId:p.shopId,shopDomain:p.shopDomain};
-  const readIdentity=()=>identity.load({...owner,provider:"google_ads"});
+  const selections=createGoogleAccountSelectionRepository(runtime);
+  let targetMerchant=datasetMode ? configuration.merchant?.targetAccountId : p.merchantId;
+  let merchantSelection,merchantWarning;
+  async function readIdentity(){
+   const active=await identity.load({...owner,provider:"google_ads"});
+   if(!bound(active))return null;
+   // A sealed job and its quota belong to one pair. Never retarget an old job.
+   const selected=await selections.currentMerchant(owner,
+    {connectionId:active.connectionId,version:active.connectionVersion},active.reportingAccountId);
+   if(datasetMode&&configuration.merchant==="active"){
+    if(!selected||!current())return null;
+    const route=await selections.prepareMerchant(owner,{connectionId:active.connectionId,version:active.connectionVersion},
+     active.reportingAccountId,selected.selectionId);
+    if(!route||route.targetAccountId!==selected.id)return null;
+    configuration.merchant=validateMerchantBinding(route);
+    targetMerchant=route.targetAccountId;
+   }
+   merchantWarning=selected?.warning;
+   if(selected?.id!==targetMerchant)return null;
+   if(merchantSelection===undefined)merchantSelection=selected?.selectionId??null;
+   return (selected?.selectionId??null)===merchantSelection ? active : null;
+  }
   const bound=a=>a?.workspaceId===p.workspaceId&&String(a.installGeneration)===p.installGeneration&&a.status==="connected"
    &&a.connectionId===p.connectionId&&a.selectionEpoch===p.selectionId&&a.reportingAccountId===p.accountId
    &&a.connectionVersion===(renewal?.version??p.connectionVersion)&&a.credentialId===(renewal?.credentialId??p.credentialId);
@@ -130,33 +153,50 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
     limits:configuration.limits,storageLimits:configuration.storageLimits,sourcePolicy:configuration.sourcePolicy},
     signal:controller.signal,now,fetchFn,poolFactory:readerPoolFactory});
    captured=await reader.run();await reader.close();
+   if(datasetMode&&merchantSelection&&current()){
+    const warning=captured.reason==="merchant_target_not_linked" ? captured.reason
+     : captured.datasets?.merchant_identity?.status==="stored" ? null : undefined;
+    if(warning!==undefined&&warning!==(merchantWarning??null)
+     &&!await selections.saveMerchantWarning(owner,{connectionId:p.connectionId,version:renewal?.version??p.connectionVersion},
+       p.accountId,merchantSelection,warning))return stop("authority_required");
+   }
    if(captured.status!=="stored"&&!(datasetMode&&captured.status==="partial"))return {...await stop(["provider_permission_denied","provider_throttled"].includes(captured.reason)?captured.reason:"request_outcome_unknown"),...datasetMode?{datasets:captured.datasets,reason:captured.reason}: {}};
    if(!current()||deadline-now()<10000)return stop("authority_check_failed_after_request");
    const currentIdentity=await readIdentity();
    if(!current()||deadline-now()<10000||!bound(currentIdentity)||!await work.loadBoundAuthority(context())
     ||await work.isEntitlementCurrent({...context(),receipt:entitlement.receipt})!==true)return stop("authority_check_failed_after_request");
-   await advance("response_received");
    if(dailyDatasetHandoff){
     const reports=["account_performance","product_performance"].map(name=>captured.datasets[name]);
     const merchant=captured.datasets.merchant_identity;
     if(captured.contentVerified!==true||reports.some(report=>report?.status!=="stored")
      ||merchant?.status!=="stored"&&merchant?.reason!=="merchant_link_absent")return stop("validation_failed_after_request");
-    // Merchant absence has its own observation. Only complete report envelopes
-    // are eligible for reconciliation under this original work claim.
     const batches=reports.flatMap(report=>(report.packageReceipts??[report]).map(({attemptId,ordinal})=>({attemptId,ordinal})));
-    await advance("ready_for_dataset");
-    const result=await dailyDatasetHandoff({
+    const input={
      owner:{workspaceId:p.workspaceId,installationId:currentIdentity.installationId,generation:p.installGeneration,shopId:p.shopId,
       shopDomain:p.shopDomain,provider:"google_ads",connectionId:p.connectionId,connectionVersion:String(currentIdentity.connectionVersion),
       credentialId:currentIdentity.credentialId,accountId:p.accountId,selectionEpoch:p.selectionId},
      batches,claim,window:p.window,signal:controller.signal,
      limits:{maxPages:300,maxRows:20000,maxBytes:16777216,deadlineAt:deadline},
-    });
+    };
+    let register;
+    if(merchant.status==="stored"){
+     try{
+      register=await prepareGoogleDailyProductIdentity({...input,merchant,merchantId:configuration.merchant.targetAccountId,
+       execution,tokenVault,environment:env,now,fetchFn,options:productIdentity,sourcePolicy:configuration.sourcePolicy});
+     }catch{return stop("validation_failed_after_request");}
+    }
+    await advance("response_received");
+    await advance("ready_for_dataset");
+    if(register){
+     try{await register();}catch{return stop("validation_failed_after_request");}
+    }
+    const result=await dailyDatasetHandoff(input);
     return Object.freeze({...captured,operationId:p.operationId,...boundary,
      status:result.closed?"completed":"awaiting_dataset",datasetStatus:result.status,
      ...(result.reason?{datasetReason:result.reason}:{}),DatasetWritePerformed:result.closed,
      jobPaused:false,reservationMayExist:!result.closed});
    }
+   await advance("response_received");
    if(!current()||await work.finishClaim({claim,outcome:"paused"})!==true)return stopped("closure_unconfirmed");paused=true;
    if(!current()||!bound(await readIdentity()))return stopped("authority_check_failed_after_request");
    return Object.freeze({...captured,operationId:p.operationId,jobPaused:true,reservationMayExist:false,...boundary});

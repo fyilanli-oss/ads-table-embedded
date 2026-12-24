@@ -76,7 +76,7 @@ export function reviewGoogleProductSales({sourceContext, evidence, projected} = 
   return reviewSalesRoleCohort({cohort, rows: checked.rows.map(sale => {
     const row = sale.raw_row, p = sale.provider_product_key;
     return {cohort, native_identity: {campaign_id: sale.campaign_id, ad_group_id: family === "pmax_cart_data_product_sales_daily" ? null : row.adGroup?.id ?? null,
-      merchant_id: p.merchant_id, feed_label: p.feed_label, language: family === "pmax_cart_data_product_sales_daily" ? row.segments?.productLanguage ?? null : null,
+      merchant_id: p.merchant_id, feed_label: p.feed_label, language: family === "search_cart_data_product_sales_daily" ? null : row.segments?.productLanguage ?? null,
       advertised_item_id: p.advertised_item_id, sold_item_id: p.sold_item_id},
     source_product_id: p.sold_item_id, sales_role: sale.sales_role, metrics: {quantity: sale.raw_metrics.units_sold, value: sale.raw_metrics.revenue_micros, ...sale.raw_metrics},
     source_reference: {family, native_reference: stableJson(sale.source_reference)}, source_payload: row, observed: sale};

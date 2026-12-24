@@ -173,13 +173,34 @@ const formRequest = (fields) => new Request("https://embedded.adstable.app/setti
 });
 const requestId = "00000000-0000-4000-8000-000000000001";
 
+const productsOnly = {afterReturn: async () => ({basePermissionState: "permission_ready", ordersScopeState: "not_connected"})};
+const productFlags = {ADSTABLE_SHOPIFY_PERMISSION_REQUESTS_ENABLED: "true", ADSTABLE_SHOPIFY_OPTIONAL_SCOPES_RELEASED: "true"};
+
+test("A09.2–4 and A09.7 require a fresh Products grant before either provider start path", async () => {
+  const release = readPermissionSetupRelease({...productFlags, ADSTABLE_GOOGLE_IDENTITY_OAUTH_ENABLED: "true", ADSTABLE_META_IDENTITY_OAUTH_ENABLED: "true"});
+  let reads = 0, starts = 0;
+  const route = loadRoute({release, shopify: {afterReturn: async args => {
+    assert.equal(args.verified, verified);
+    reads++;
+    return {basePermissionState: "resume_setup"};
+  }}, providerRuntime: () => { starts++; throw Error("Unexpected provider creation"); }});
+  for (const feature of ["meta", "google_ads", "klaviyo"]) {
+    const reply = await route.action({request: formRequest({intent: "permission_connect", feature, requestId})});
+    assert.deepEqual(reply, {kind: "status", feature, stage: "products_required", requestId});
+    const legacy = await route.action({request: formRequest({intent: "begin", provider: feature})});
+    assert.deepEqual(legacy, {ok: false, provider: feature, code: "SHOPIFY_PRODUCTS_REQUIRED"});
+  }
+  assert.equal(starts, 0);
+  assert.equal(reads, 6);
+});
+
 test("actual Settings action passes the server release into the native combined runtime exactly once", async () => {
   for (const [feature, key, authorizationUrl] of [
     ["google_ads", "ADSTABLE_GOOGLE_IDENTITY_OAUTH_ENABLED", "https://accounts.google.com/o/oauth2/v2/auth"],
     ["meta", "ADSTABLE_META_IDENTITY_OAUTH_ENABLED", "https://www.facebook.com/v26.0/dialog/oauth"],
   ]) {
     let starts = 0; const options = [];
-    const route = loadRoute({release: readPermissionSetupRelease({[key]: "true"}), providerRuntime: input => {
+    const route = loadRoute({shopify: productsOnly, release: readPermissionSetupRelease({...productFlags, [key]: "true"}), providerRuntime: input => {
       options.push(input);
       return {beginCombinedSetup: async () => { starts++; return {permissionProfile: "identity_v1", authorizationUrl}; }};
     }});
@@ -217,7 +238,7 @@ test("actual Settings action rejects an invalid feature and preserves authentica
 
 test("actual Settings action returns unknown without raw errors and never retries a failed Klaviyo begin", async () => {
   let attempts = 0;
-  const route = loadRoute({providerRuntime: () => ({oauthBoundary: {begin: async () => {
+  const route = loadRoute({shopify: productsOnly, release: readPermissionSetupRelease(productFlags), providerRuntime: () => ({oauthBoundary: {begin: async () => {
     attempts++; throw new Error("private-error-body");
   }}})});
   assert.deepEqual(await route.action({request: formRequest({intent: "permission_connect", feature: "klaviyo", requestId})}),
@@ -229,7 +250,7 @@ test("actual Google failure logs its allowlisted reason while client receives on
   let attempts=0;const logs=[],saved=console.error;
   console.error=value=>logs.push(JSON.parse(value));
   try{
-    const route=loadRoute({release:{availability:{google_ads:true}},providerRuntime:()=>({beginCombinedSetup:async()=>{
+    const route=loadRoute({shopify:productsOnly,release:{availability:{google_ads:true,shopify_products:true}},providerRuntime:()=>({beginCombinedSetup:async()=>{
       attempts++;throw Object.assign(new Error("IDENTITY_OAUTH_DISCONNECT_INCOMPLETE"),{detail:"SECRET",token:"SECRET"});
     }})});
     const reply=await route.action({request:formRequest({intent:"permission_connect",feature:"google_ads",requestId})});
@@ -468,3 +489,38 @@ test("Shopify Connect diagnostics log only exact known server failures without r
     assert.doesNotMatch(JSON.stringify(logs),/SECRET|token|cause/);
   }finally{console.error=saved;}
 });
+
+for (const path of ["merchant", "reporting"]) {
+  test("C07.33 keeps the current Google pair during refresh and accepts a verified retry via " + path, async () => {
+    const current = {
+      setupResumeAction:"reporting_selected", connectionId:"connection", connectionVersion:7,
+      accounts:[{id:"123",name:"Silver"},{id:"456",name:"Gold"}],
+      reportingAccountId:"123", merchant:{selectionId:"8",id:"91",name:"Silver Jewelry"},
+    };
+    const next = {...current,reportingAccountId:path === "merchant" ? "123" : "456",
+      merchant:{selectionId:"9",id:"92",name:"Gold Jewelry"}};
+    let active = current, busy = true;
+    const change = async () => {
+      if (busy) return {stage:"refresh_in_progress"};
+      active = next;
+      return path === "merchant" ? {stage:"verified",selectionId:"9"}
+        : {connectionId:"connection",reportingAccountId:"456",merchantId:"92",selectionId:"9"};
+    };
+    const settings = createPermissionSettings({availability,providerRuntime:()=>({
+      combinedSetup:{reconcile:async()=>active},manageMerchant:change,changeReporting:change,
+    })});
+    const args = {feature:"google_ads",verified,merchantId:"92",selectionId:"8",
+      expected:{connectionId:"connection",version:7}};
+    const submit = () => path === "merchant" ? settings.merchant(args)
+      : settings.manage({...args,operation:"reporting",reportingAccountId:"456"});
+    const paused = await submit();
+    assert.equal(paused.merchantError,"refresh_in_progress");
+    assert.equal(paused.connection.reportingAccountId,"123");
+    assert.deepEqual(paused.connection.merchant,current.merchant);
+    busy = false;
+    const retry = await submit();
+    assert.equal(retry.merchantError,undefined);
+    assert.deepEqual(retry.connection.merchant,next.merchant);
+    assert.equal(retry.connection.reportingAccountId,next.reportingAccountId);
+  });
+}

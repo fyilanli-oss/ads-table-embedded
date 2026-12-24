@@ -171,7 +171,7 @@ test("Known and unknown PMax groups preserve the campaign totals without mixing 
   ]);
 });
 
-test("Only proven non-catalog Meta and Google facts use native Click and Spend in Channel", () => {
+test("Meta uses verified native Channel spend and Google Search stays out of both levels", () => {
   const fact = {table_name: "pd_facts", business_date: "2026-12-01", root_entity_id: "campaign",
     root_entity_name: "Video", channel_type: "ad_group", channel_id: "channel", source_currency: "USD",
     source_timezone: "UTC", source_completeness: "complete", sales_quantity: "2", sales_value: "90",
@@ -184,14 +184,17 @@ test("Only proven non-catalog Meta and Google facts use native Click and Spend i
     const base = {...fact, platform, campaign_type: platform === "google_ads" ? "SEARCH" : "campaign",
       channel_type: platform === "google_ads" ? "ad_group" : "ad"};
     const missing = project([base]);
-    const reported = platform === "google_ads" ? "channel" : "product";
+    if (platform === "google_ads") {
+      for (const usesProductCatalog of [true,false]) {
+        assert.deepEqual(project([{...base, catalog_evidence:{basis,businessDate:fact.business_date,usesProductCatalog}}]), {product:[],channel:[]});
+      }
+      assert.deepEqual(missing, {product:[],channel:[]});
+      continue;
+    }
+    const reported = "product";
     assert.equal(missing[reported][0].catalogUsage, "unknown");
     const configured = project([{...base, catalog_evidence: {basis, businessDate: fact.business_date, usesProductCatalog: true}}]);
     assert.equal(configured[reported][0].catalogUsage, "catalog");
-    if (platform === "google_ads") {
-      assert.deepEqual(missing.product, []);
-      assert.deepEqual(configured.product, []);
-    }
     const nonCatalog = {...base, catalog_evidence: {basis, businessDate: fact.business_date, usesProductCatalog: false}};
     const report = project([nonCatalog]);
     assert.deepEqual(report.product, []);

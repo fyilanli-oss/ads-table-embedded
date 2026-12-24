@@ -83,7 +83,8 @@ mevcut doğrulanmış not_connected davranışı korunur. Eksik Google izinlerin
 permissions_incomplete sunumu kullanılır; URL ipucu yalnız açıklamadır, yetki değildir.
 
 Google identity scope seti: adwords + content. Meta identity scope seti: ads_read,
-catalog_management, business_management, pages_read_engagement, pages_show_list.
+catalog_management, business_management. Meta Page izinleri istenmez. Önceki bağlantı yenilenirken
+yalnız pages_read_engagement ve pages_show_list eksilebilir.
 Bunlar native kapsam genişliğidir; AdsTable'ın kampanya/katalog düzenleme yetkisi
 veya işi değildir. Mevcut reporting_v1 yolu ve developer/release kapıları korunur;
 bu belge yeni scope veya canlı app onayı vermez. Provider'ın kendi business/Page/
@@ -102,8 +103,12 @@ Connect → açıklama → explicit Connect → native afterhide → mevcut OAut
 açık tek hesap seçimi (tek seçenek olsa bile) → Continue → native afterhide → ayrı
 estimated spend modalı → açık geçerli tutar → tek mevcut atomic complete → doğrulanmış
 Connected. Hesap ve maliyet aynı modalın gizli adımları olamaz.0 geçerlidir; boş,
-negatif veya biçimsiz değer validation hatasıdır. SMS dahil değildir; mevcut para
-birimi, tarih, ledger ve correctionVersion kuralları değişmez.
+negatif veya biçimsiz değer validation hatasıdır. SMS dahil değildir. Tarih, ledger ve correctionVersion korumaları sürer.
+23 Aralık 2026 · D01 B3. Hesap analiz dövizi sağlayıcıdan gelir. E-posta
+fatura dövizi ayrı seçilir (USD varsayılan, CAD alternatif). Eski dönemlerin
+tutarları ve dövizleri korunur. Fatura dövizi seçilmemiş eski hesaplarda
+ilk yeni dönem için seçim alınır. Update spend seçilmiş dövizi korur.
+Change value yalnız ilgili tutarı değiştirir.
 
 Hesap seçilmezse account_required; maliyet girilmezse spend_required. Maliyet Resume
 OAuth'ı yeniden başlatmaz. Belirsiz kayıt sonrası otomatik write tekrarı yoktur;
@@ -154,8 +159,28 @@ birlikte korunur. Read-only kullanımı provider scope'u read-only diye yanlış
    Disconnect ve spend save mevcut explicit handler sırasını kullanır.
 5. Unknown'dan otomatik retry, fallback, token exchange/refresh, revoke veya write replay yok.
 6. Token/secret/private credential URL, browser state, log, doküman veya evidence'e taşınmaz.
-7. AdsTable OAuth'a Merchant/business/catalog selector, manual asset ID veya yeniden
-   adlandırılmış step6 eklenmez. Bağımsız product readers yeni OAuth adımı yapılamaz.
+7. Manuel kimlik girişi, işletme veya katalog seçimi ve eski step6 yasaktır.
+   24 Aralık 2026 tarihli tek istisna D01 C07.1–10 için Google ilk kurulumudur.
+   Yetkilendirme dönüşünden sonra aday Reporting Account'a bağlı Merchant Center
+   hesapları sunucudan okunur. Tek hesap otomatik doğrulanır. Birden fazla hesap
+   varsa önceki pencerenin native afterhide olayından sonra ad ve kimlik birlikte
+   gösterilir ve yalnız bir hesap seçilir. Ürün okuması yalnız seçilen hesapta
+   doğrulanır. Bağ eksikse veya erişim reddedilirse Connected gösterilmez.
+   Resume setup bekleyen aşamayı okur. Sonuç bilinmiyorsa kayıt tekrarlanmaz.
+   Reporting Account ve doğrulanmış Merchant bağı aynı işlemde etkinleşir.
+   Bu karar yeni izin, eski bağlantıların dönüşümü, canlı işlem veya yayın onayı vermez.
+   D01 C07.11-19 (24.12.2026) kapsamında Settings aynı Reporting Account için
+   etkin Merchant adını ve kimliğini gösterir. Merchant Center açıldığında güncel
+   bağlı liste okunur ve etkin seçim işaretlenir. İptal veya yeni bir hesabın
+   eklenmesi seçimi değiştirmez. Onaydan sonra bağ ve ürün erişimi doğrulanır.
+   Önceki seçim aynı işlemde kapatılır ve geçmiş korunur. Reklam hesapları ve
+   Reporting Account değişmez. Bu kapsam yalnız yerel uygulama ve test içindir.
+   D01 C07.20-25 (24.12.2026) kapsamında Google Reporting Account değişiminde
+   aday hesabın Merchant listesi yeniden okunur. Tek Merchant otomatik doğrulanır.
+   Birden fazla Merchant varsa kullanıcı tek seçim yapar. İptalde, bağlantı yoksa
+   veya ürün erişimi doğrulanamazsa eski ikili korunur. İki kayıt birlikte değişir.
+   Mevcut iş emri başka hesaba yönlendirilmez. Yeni çekimin hedefi etkin ikiliyle
+   eşleşmelidir. Kapsam yerel SQL, kod, koruma kayıtları ve testlerle sınırlıdır.
 8. Eksik developer onayı/uygunsuz native hesap, kullanıcıyı tekrar OAuth yaptırarak çözülmez.
 9. İlk provider mutation hatasında durulur; açıklama + yeni açık onay olmadan başka rota yok.
    Yalnız mevcut owner onaylı Google REST search403 dar hesap elemesi istisnası korunur:

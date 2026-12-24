@@ -91,6 +91,70 @@ export function createGoogleAccountSelectionRepository(database) {
       ), "GOOGLE_REPORTING_ACCOUNT_SELECTION_LOAD"));
     },
 
+    async currentMerchant(owner, connection, advertiserId) {
+      const row = optional(await query(
+        "select m.*, integrations.google_merchant_warning($1,$2,$3,$4,$5,m.selection_id::bigint) as warning from integrations.current_google_merchant($1,$2,$3,$4,$5) m",
+        [owner.workspaceId,owner.installGeneration,connection.connectionId,connection.version,advertiserId]
+      ), "GOOGLE_CURRENT_MERCHANT");
+      return row ? Object.freeze({id:row.merchant_id, name:row.merchant_name, selectionId:row.selection_id,...row.warning?{warning:row.warning}:{}}) : null;
+    },
+
+    async prepareMerchant(owner,connection,advertiserId,selectionId) {
+      return one(await query(
+        "select integrations.prepare_google_merchant_refresh($1,$2,$3,$4,$5,$6) as merchant",
+        [owner.workspaceId,owner.installGeneration,connection.connectionId,connection.version,advertiserId,selectionId]
+      ), "GOOGLE_PREPARE_MERCHANT").merchant;
+    },
+
+    async saveMerchantWarning(owner,connection,advertiserId,selectionId,reason) {
+      return one(await query(
+        "select integrations.set_google_merchant_warning($1,$2,$3,$4,$5,$6,$7) as saved",
+        [owner.workspaceId,owner.installGeneration,connection.connectionId,connection.version,advertiserId,selectionId,reason]
+      ), "GOOGLE_SAVE_MERCHANT_WARNING").saved===true;
+    },
+
+    async merchantRefreshBusy(owner,connection) {
+      const row = one(await query(
+        "select integrations.google_merchant_refresh_busy($1,$2,$3,$4,$5) as busy",
+        [owner.workspaceId,owner.installGeneration,connection.connectionId,connection.connectionVersion,connection.merchant.selectionId]
+      ), "GOOGLE_MERCHANT_REFRESH");
+      if (typeof row.busy !== "boolean") throw new Error("GOOGLE_MERCHANT_REFRESH_INVALID");
+      return row.busy;
+    },
+
+    async switchReportingPair(owner,connection,advertiserId,result,verifiedAt) {
+      return one(await query(
+        "select integrations.switch_google_reporting_pair($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) as selection_id",
+        [owner.workspaceId,owner.installGeneration,connection.connectionId,connection.connectionVersion,
+          connection.merchant.selectionId,advertiserId,result.id,result.name,result.link,verifiedAt]
+      ), "GOOGLE_SWITCH_PAIR").selection_id;
+    },
+
+    async changeMerchant(owner, connection, result) {
+      return one(await query(
+        "select integrations.change_google_merchant($1,$2,$3,$4,$5,$6,$7,$8,$9) as selection_id",
+        [owner.workspaceId,owner.installGeneration,connection.connectionId,connection.connectionVersion,
+          connection.reportingAccountId,connection.merchant.selectionId,result.id,result.name,result.link]
+      ), "GOOGLE_CHANGE_MERCHANT").selection_id;
+    },
+
+    async merchantDraft(owner, pending) {
+      if (!pending?.scopes?.includes("https://www.googleapis.com/auth/content")) return null;
+      return optional(await query(
+        "select * from integrations.pending_google_merchant($1,$2,$3,$4)",
+        [owner.workspaceId,owner.installGeneration,pending.connectionId,pending.version]
+      ), "GOOGLE_MERCHANT_SETUP_LOAD");
+    },
+
+    async saveMerchant(owner, pending, advertiserId, single, result, verifiedAt) {
+      const row = one(await query(
+        "select * from integrations.save_google_merchant_setup($1,$2,$3,$4,$5,$6,$7,$8)",
+        [owner.workspaceId,owner.installGeneration,pending.connectionId,pending.version,advertiserId,
+          single ? JSON.stringify(single) : null,JSON.stringify(result),verifiedAt]
+      ), "GOOGLE_MERCHANT_SETUP_SAVE");
+      return {...record(row),merchantStage:result.stage};
+    },
+
     async complete(value) {
       return record(one(await query(
         `select * from integrations.complete_pending_provider_account_selection(

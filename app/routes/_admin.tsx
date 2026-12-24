@@ -14,13 +14,13 @@ import {
   createProductionShopifyEntitlementRuntime,
 } from "../lib/shopify/entitlement-runtime.server.js";
 
-export const loader = async ({request}: LoaderFunctionArgs) => {
+export const loader = async ({request, context}: LoaderFunctionArgs) => {
   const {admin, sessionToken} = await authenticate.admin(request);
   const identity = await readVerifiedShopifyAdminIdentity({
     admin,
     sessionToken,
   });
-  await createProductionShopifyEntitlementRuntime({database}).reconcile(identity);
+  await createProductionShopifyEntitlementRuntime({database}).reconcile(identity, context);
 
   return publicShopifyConfig;
 };

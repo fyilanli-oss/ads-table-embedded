@@ -271,7 +271,10 @@ export function createTokenVault({
           || a.kind !== "advertiser" || a.reportingEligible !== true)
         || new Set(accounts.map(a=>a.id)).size !== accounts.length) throw new Error("IDENTITY_OAUTH_ACCOUNTS_INVALID");
       // Snapshot all mutable inputs before the first await. No plaintext enters SQL.
-      const accountIds = accounts.map(a => ({id:a.id,kind:a.kind,reportingEligible:a.reportingEligible}));
+      const accountIds = accounts.map(a => ({
+        id:a.id, kind:a.kind, reportingEligible:a.reportingEligible,
+        ...(selectedProvider === "google_ads" ? {loginAccountId:a.loginAccountId} : {}),
+      }));
       const recordId = envelopeCipher.createRecordId();
       const sealed = envelopeCipher.seal({identity:{recordId,workspaceId:owner.workspaceId,
         installGeneration:owner.installGeneration,provider:selectedProvider,purpose:"provider_token_set"},

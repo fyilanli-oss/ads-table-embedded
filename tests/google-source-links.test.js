@@ -15,13 +15,16 @@ const sale = {...product, segments: {...product.segments, productSoldItemId: "ot
 const build = (pdRows = [pd], productRows = [product], saleRows = [sale], overrides = {}) =>
   buildGoogleShoppingSourceLinks({scope, dateWindow, pdRows, productRows, saleRows, ...overrides});
 
-test("09 scoped cart query adds Ad Group only for Shopping, without changing the general report", async () => {
+test("09 scoped cart query adds Ad Group and product language for Shopping, without changing the general report", async () => {
   const queries = buildGoogleReportingQueries({dateWindow});
   const general = queries.cart_data_product_sales_daily;
   const scoped = queries.shopping_cart_data_product_sales_daily;
   assert.doesNotMatch(general, /ad_group[.]|asset_group[.]|ad_group_ad[.]|advertising_channel_type =/);
   assert.equal(scoped.replace("  ad_group.id,\n  ad_group.name,\n", "")
+    .replace(",\n  segments.product_language", "")
     .replace("\n  AND campaign.advertising_channel_type = 'SHOPPING'", ""), general);
+  assert.match(scoped, /segments[.]product_language/);
+  assert.doesNotMatch(general, /segments[.]product_language/);
   assert.match(scoped, /segments[.]product_item_id/);
   assert.match(scoped, /segments[.]product_sold_item_id/);
   assert.match(scoped, /metrics[.]units_sold/);

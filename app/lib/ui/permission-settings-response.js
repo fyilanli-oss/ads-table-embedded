@@ -15,11 +15,24 @@ export function permissionAuthorizationTarget(feature, value) {
 }
 
 export function permissionResponseMatches(reply, pending) {
+  if (reply?.kind === "status" && (reply.stage === "change_merchant" || reply.stage === "switch_merchant")) {
+    const current = reply.selection?.merchant;
+    return pending?.feature === "google_ads" && reply.feature === pending.feature && reply.requestId === pending.requestId
+      && reply.connection === undefined && reply.expiresAt === undefined && validSelection(reply.selection)
+      && !!reply.selection.reportingAccountId && reply.selection.accounts.length > (reply.stage === "switch_merchant" ? 1 : 0)
+      && /^[1-9][0-9]*$/.test(current?.selectionId) && /^[1-9][0-9]*$/.test(current?.id);
+  }
+  if (reply?.kind === "status" && ["select_merchant","merchant_missing","merchant_denied"].includes(reply.stage)) {
+    return reply.feature === "google_ads" && pending?.feature === reply.feature && reply.requestId === pending.requestId
+      && reply.connection === undefined && reply.expiresAt === undefined && validSelection(reply.selection)
+      && !!reply.selection.reportingAccountId
+      && (reply.stage === "select_merchant" ? reply.selection.accounts.length > 1 : reply.selection.accounts.length === 0);
+  }
   return !!pending && reply?.requestId === pending.requestId && reply?.feature === pending.feature
     && ["unavailable", "unknown", "authorization", "status", "scope_request"].includes(reply?.kind)
     && (reply.kind !== "scope_request" || validShopifyScopeRequest(reply))
     && (reply.kind !== "authorization" || permissionAuthorizationTarget(reply.feature, reply.authorizationUrl) !== null)
-    && (reply.kind !== "status" || ["request_permissions", "select_account", "select_reporting_account",
+    && (reply.kind !== "status" || (reply.feature === "shopify_products" && reply.stage === "refresh_in_progress") || ["request_permissions", "select_account", "select_reporting_account",
       "reporting_selected", "review_setup", "klaviyo_cost_missing", "existing_reporting_connection", "products_required"].includes(reply.stage))
     && (reply?.selection === undefined || reply.kind === "status"
       && ["select_account", "select_reporting_account"].includes(reply.stage) && validSelection(reply.selection))

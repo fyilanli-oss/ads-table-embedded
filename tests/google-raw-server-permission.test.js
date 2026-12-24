@@ -23,6 +23,10 @@ for(const nonempty of [false,true])test("browser-free single capture persists "+
  if(nonempty)x.hooks.fetch=u=>u.hostname==="merchantapi.googleapis.com"?Response.json({products:[{name:"accounts/99/products/en~US~sku",offerId:"sku",feedLabel:"US",contentLanguage:"en",dataSource:"accounts/99/dataSources/7"}]}):undefined;
  const e=createGoogleRawCaptureExecution(x.options),r=await e.run();
  assert.equal(r.status,"stored",JSON.stringify({r,calls:x.calls.map(x=>x.sql),http:x.f.http.map(x=>x.hostname)}));
+ const selected=x.calls.filter(c=>c.sql.includes("current_google_merchant"));
+ assert.ok(selected.length>0);
+ assert.ok(selected.every(c=>c.args[4]===x.f.plan.accountId));
+ assert.ok(x.f.http.some(u=>u.pathname==="/products/v1/accounts/"+x.f.plan.merchantId+"/products"));
  assert.equal(r.recordCount,nonempty?1:0);assert.equal(r.receiptVerified,true);assert.equal(r.sourceStored,true);
  assert.equal(r.DatasetWritePerformed,false);assert.equal(r.mappingVerified,false);assert.equal(r.hourlyRefreshActivated,false);
  assert.equal(x.f.state.paused,1);assert.ok(x.body.pages.length>=3);

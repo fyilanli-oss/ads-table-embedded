@@ -69,7 +69,12 @@
     "amount_type": "numeric(10,2)",
     "minimum": "0.00",
     "maximum": "99999999.99",
-    "currency_source": "verified_klaviyo_account",
+    "currency_source": "merchant_selected_email_plan_billing_currency",
+    "billing_currencies": ["USD", "CAD"],
+    "default_billing_currency": "USD",
+    "account_currency_source": "verified_klaviyo_account",
+    "legacy_periods": "unchanged_until_new_period_with_explicit_billing_selection",
+    "preserve_confirmed_currency_on_update_and_correction": true,
     "effective_date_source": "server_business_date_in_verified_account_timezone",
     "provenance": "user_estimated",
     "unique_period_key": [

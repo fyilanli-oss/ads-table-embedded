@@ -25,10 +25,22 @@ import {
   buildGoogleAdsAuthorizationUrl,
 } from "../providers/google-ads-rest.server.js";
 import {discoverGoogleAdsAccounts} from "../providers/google-account-discovery.server.js";
-import {inspectGoogleIdentityCredential} from "./google-identity-credential.server.js";
+import {GooglePendingReauthorizationRequired, inspectGoogleIdentityCredential} from "./google-identity-credential.server.js";
 import {GOOGLE_MERCHANT_OAUTH_SCOPE, OAuthPermissionProfileError} from "./oauth-permission-profile.server.js";
 import {createIdentityOAuthAuthorization} from "./identity-oauth-authorization.server.js";
+import {createIdentityRuntimeAuthorityLoader} from "../providers/identity-runtime-authority.server.js";
+import {checkGoogleMerchant} from "./google-merchant-setup.server.js";
 
+const selectionRow = (account) => ({
+  id: account.id,
+  name: account.name,
+  kind: "advertiser",
+  reporting_eligible: true,
+  status: account.status,
+  currency: account.currency,
+  timezone: account.timezone,
+  login_account_id: account.loginAccountId,
+});
 const PROVIDER = "google_ads";
 const MAX_SELECTION = 3;
 
@@ -114,9 +126,9 @@ export function createGoogleOAuthRuntime({
 
     if (stored.permission_profile === "identity_v1" || scopes?.includes(GOOGLE_MERCHANT_OAUTH_SCOPE)) {
       const timing = inspectGoogleIdentityCredential(stored, now);
-      let tokenSet = stored;
+      let tokenSet = stored, verifiedCredentialId = credentialId;
       if (timing.needsRefresh) {
-        if (!connected) throw new Error("GOOGLE_IDENTITY_PENDING_REAUTHORIZATION_REQUIRED");
+        if (!connected) throw new GooglePendingReauthorizationRequired();
         const current = await lifecycle.load({installationAuthority, connectionId, provider: PROVIDER});
         if (!current || current.status !== "connected" || current.credentialId !== credentialId
           || current.connectionId!==connectionId || !Number.isSafeInteger(current.version)
@@ -134,12 +146,16 @@ export function createGoogleOAuthRuntime({
           const error=new Error("GOOGLE_IDENTITY_RENEWAL_WRITE_UNCONFIRMED");
           error.renewalId=renewalId;throw error;
         }
+        verifiedCredentialId = renewed.credentialId;
       }
       const evidence = await discoverGoogleAdsAccounts({accessToken: tokenSet.access_token,
         developerToken: config.developerToken, fetchFn, now, stopOnFirstError: true});
       const advertisers = advertiserAccounts(evidence);
       if (advertisers.length < 1) throw new Error("GOOGLE_ADS_ENABLED_CUSTOMERS_EMPTY");
-      return Object.freeze({evidence, advertisers, pending: null});
+      return Object.freeze({evidence, advertisers, pending: null, verifiedCredentialId,
+        verifyMerchant: (account,choice) => checkGoogleMerchant({account,choice,
+          accessToken:tokenSet.access_token,developerToken:config.developerToken,fetchFn}),
+      });
     }
 
     let evidence;
@@ -201,7 +217,52 @@ export function createGoogleOAuthRuntime({
     return Object.freeze({evidence, advertisers, pending});
   }
 
+  async function completeGoogleSetup(owner,pending,discovery,account,single,merchantChoice) {
+    const draft = await selections.merchantDraft(owner,pending);
+    if (draft && (draft.advertiser_id !== account.id || merchantChoice === undefined))
+      throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+    if (merchantChoice !== undefined && (!draft || (draft.stage === "select_merchant"
+      ? !draft.choices.some(item=>item.id===merchantChoice) : merchantChoice !== null)))
+      throw new Error("GOOGLE_MERCHANT_CHOICE_INVALID");
+    const result = await discovery.verifyMerchant(account,merchantChoice);
+    return selections.saveMerchant(owner,pending,account.id,single ? selectionRow(account) : null,result,nowIso(now));
+  }
+
+  async function manageMerchant({verified,connection,choice}) {
+    if (!identityAuthorizationEnabled || !connection.merchant) throw new Error("GOOGLE_MERCHANT_SETUP_REQUIRED");
+    if (choice !== undefined && await selections.merchantRefreshBusy(verified.installationAuthority,connection))
+      return {stage:"refresh_in_progress"};
+    const authority = createIdentityRuntimeAuthorityLoader({verified,database,tokenVault,provider:PROVIDER,now});
+    const current = await authority.loadCurrent();
+    if (current.connectionId !== connection.connectionId || current.connectionVersion !== connection.connectionVersion
+      || current.account.id !== connection.reportingAccountId) throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+    const result = await checkGoogleMerchant({
+      account:{id:current.account.id,loginAccountId:current.account.login_account_id},
+      accessToken:current.tokenSet.access_token,developerToken:config.developerToken,
+      fetchFn, choice, listOnly: choice === undefined,
+    });
+    await authority.loadCurrent();
+    if (choice === undefined || result.stage !== "verified") return result;
+    const selectionId = await selections.changeMerchant(verified.installationAuthority,connection,result);
+    if (selectionId === "refresh_in_progress") return {stage:selectionId};
+    return {stage:"verified",selectionId};
+  }
+
   const runtime = {
+    manageMerchant,
+    async finishMerchant({installationAuthority,combinedSetupBinding,merchantChoice}) {
+      const reporting = await selections.loadPendingReporting(installationAuthority);
+      const pending = reporting ?? await selections.loadPending(installationAuthority);
+      assertCombinedSetupAccountBinding(combinedSetupBinding,pending);
+      const draft = await selections.merchantDraft(installationAuthority,pending);
+      if (!draft) throw new Error("GOOGLE_MERCHANT_SETUP_REQUIRED");
+      const discovery = await discoverWithCredential({installationAuthority,credentialId:pending.credentialId,
+        scopes:pending.scopes,connectionId:pending.connectionId});
+      const account = discovery.advertisers.find(a=>a.id===draft.advertiser_id);
+      if (!account) throw new Error("REPORTING_ACCOUNT_NOT_PROVIDER_VERIFIED");
+      const receipt = await completeGoogleSetup(installationAuthority,pending,discovery,account,!reporting,merchantChoice);
+      return {...receipt,merchantAdvertiser:account.id,merchantSingle:!reporting};
+    },
     config,
     oauthBoundary,
 
@@ -231,6 +292,8 @@ export function createGoogleOAuthRuntime({
         installGeneration: installationAuthority.installGeneration,
       });
       if (pendingReporting) {
+        const draft = await selections.merchantDraft(installationAuthority,pendingReporting);
+        if (draft) return {state:"pending_merchant",pending:pendingReporting,draft,accounts:draft.choices};
         return Object.freeze({
           state: "pending_reporting_account_selection",
           pending: pendingReporting,
@@ -243,6 +306,8 @@ export function createGoogleOAuthRuntime({
         installGeneration: installationAuthority.installGeneration,
       });
       if (!pending) return Object.freeze({state: "disconnected"});
+      const draft = await selections.merchantDraft(installationAuthority,pending);
+      if (draft) return {state:"pending_merchant",pending,draft,accounts:draft.choices};
 
       const discovered = await discoverWithCredential({
         installationAuthority,
@@ -378,21 +443,14 @@ export function createGoogleOAuthRuntime({
         discovered.advertisers,
         selectedAccountIds,
       );
+      if (combinedSetupBinding && chosen.length===1)
+        return completeGoogleSetup(installationAuthority,pending,discovered,chosen[0],true);
       return selections.complete({
         connectionId: (discovered.pending ?? pending).connectionId,
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
         expectedVersion: (discovered.pending ?? pending).version,
-        accounts: chosen.map((account) => ({
-          id: account.id,
-          name: account.name,
-          kind: "advertiser",
-          reporting_eligible: true,
-          status: account.status,
-          currency: account.currency,
-          timezone: account.timezone,
-          login_account_id: account.loginAccountId,
-        })),
+        accounts: chosen.map(selectionRow),
         verifiedAt: discovered.evidence.verifiedAt,
       });
     },
@@ -423,6 +481,8 @@ export function createGoogleOAuthRuntime({
         throw new Error("REPORTING_ACCOUNT_NOT_PROVIDER_VERIFIED");
       }
       const current = discovered.pending ?? pending;
+      if (combinedSetupBinding)
+        return completeGoogleSetup(installationAuthority,pending,discovered,verified,false);
       return selections.completeReporting({
         connectionId: current.connectionId,
         workspaceId: installationAuthority.workspaceId,
@@ -433,7 +493,9 @@ export function createGoogleOAuthRuntime({
       });
     },
 
-    async changeReporting({installationAuthority, reportingAccountId}) {
+    async changeReporting({installationAuthority, reportingAccountId, previous, merchantId}) {
+      if (previous?.merchant && await selections.merchantRefreshBusy(installationAuthority,previous))
+        return {stage:"refresh_in_progress"};
       const connected = await accountAuthority.load({
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
@@ -456,6 +518,20 @@ export function createGoogleOAuthRuntime({
       );
       if (!verified) {
         throw new Error("REPORTING_ACCOUNT_NOT_PROVIDER_VERIFIED");
+      }
+      if (identityAuthorizationEnabled || previous?.merchant) {
+        if (!previous?.merchant || previous.connectionId !== connected.connectionId
+          || previous.reportingAccountId !== connected.reportingAccountId || !discovered.verifyMerchant)
+          throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+        const result = await discovered.verifyMerchant(verified,merchantId);
+        const current = await lifecycle.load({installationAuthority,connectionId:connected.connectionId,provider:PROVIDER});
+        if (!current || current.status !== "connected" || current.credentialId !== discovered.verifiedCredentialId)
+          throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+        if (result.stage !== "verified") return result;
+        const selectionId = await selections.switchReportingPair(installationAuthority,
+          {...previous,connectionVersion:current.version},verified.id,result,nowIso(now));
+        if (selectionId === "refresh_in_progress") return {stage:selectionId};
+        return {connectionId:connected.connectionId,reportingAccountId:verified.id,selectionId,merchantId:result.id};
       }
       return accountAuthority.selectReportingAccount({
         connectionId: connected.connectionId,

@@ -5531,5 +5531,21 @@
       "exceptional_scenario": "Run an explicitly requested ambiguous or contradictory scenario separately from normal proof and only within Fırat's request. Integrity and notification still apply.",
       "formula_blocked": "Stop the affected proof immediately and notify Fırat with the formula, field, first affected stage, and expected and observed values. Do not invent or alter data to continue."
     }
+  },
+  "d01_c07_google_initial_setup_2026_12_24": {
+    "scope": "C07.1-10 only. Supersedes earlier Google Merchant selection prohibitions only for the first verified pairing after advertiser selection.",
+    "authority": "docs/OAUTH_FLOW_CONSTITUTION.md (rule 7)",
+    "rule": "One linked Merchant is verified automatically. Multiple links require one explicit selection. Confirm the selected link and product access before atomic reporting and Merchant activation. Missing or denied access keeps setup pending.",
+    "unchanged": "No manual IDs, business or Meta catalog selector, no new scopes, no live or release authority."
+  },
+  "d01_c07_google_merchant_management_2026_12_24": {
+    "authority": "docs/OAUTH_FLOW_CONSTITUTION.md (rule 7)",
+    "rule": "C07.11-19 allows explicit Merchant changes on the same Reporting Account. Read linked accounts on open and keep the active selection until confirmed link and product verification. Retain prior selection history.",
+    "unchanged": "Advertisers, Reporting Account and permissions remain unchanged. Local implementation and tests only."
+  },
+  "d01_c07_google_reporting_pair_2026_12_24": {
+    "authority": "docs/OAUTH_FLOW_CONSTITUTION.md (rule 7)",
+    "rule": "C07.20-25 verifies the target advertiser and its linked Merchant before atomic activation. Cancellation or an unavailable link retains the original pair. New capture targets must match the active selection.",
+    "unchanged": "No new OAuth scopes, live calls, deployment or merge."
   }
 }

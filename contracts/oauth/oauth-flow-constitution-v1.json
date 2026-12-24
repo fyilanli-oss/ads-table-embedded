@@ -32,7 +32,8 @@
     "disconnect_confirm",
     "disconnecting",
     "unknown",
-    "unavailable"
+    "unavailable",
+    "merchant_required"
   ],
   "red_lines": [
     {
@@ -68,7 +69,7 @@
     {
       "id": "no_asset_selector",
       "mandatory": true,
-      "text": "No in-app Merchant/business/catalog selector, manual ID or renamed step6."
+      "text": "No manual ID, business or catalog selector or renamed step6. D01 C07.1-25 allows one linked Google Merchant after Reporting Account selection, including verified replacement on that same Reporting Account and atomic replacement when the advertiser changes."
     },
     {
       "id": "first_provider_error_stop",
@@ -399,7 +400,7 @@
         "explicit_even_if_one": true,
         "manager_selectable": false
       },
-      "reporting_account": "One durable selected advertiser; explicit single-account save retains existing sole-account reporting behavior.",
+      "reporting_account": "One advertiser and one linked Merchant become active together after verified product access. Keep pending on missing or denied access.",
       "transitions": [
         {
           "from": "not_connected",
@@ -584,7 +585,9 @@
           "event": "one_account_verified",
           "to": "connected",
           "effects": [],
-          "requires": []
+          "requires": [
+            "google_merchant_link_and_products_verified"
+          ]
         },
         {
           "from": "saving",
@@ -629,7 +632,9 @@
           "event": "reporting_verified",
           "to": "connected",
           "effects": [],
-          "requires": []
+          "requires": [
+            "google_merchant_link_and_products_verified"
+          ]
         },
         {
           "from": "connected",
@@ -674,16 +679,56 @@
           "requires": [
             "durable_reporting_account"
           ]
+        },
+        {
+          "from": "saving",
+          "event": "merchant_pending",
+          "to": "merchant_required",
+          "requires": [
+            "current_owner_and_binding"
+          ],
+          "effects": []
+        },
+        {
+          "from": "merchant_required",
+          "event": "cancel",
+          "to": "merchant_required",
+          "requires": [],
+          "effects": []
+        },
+        {
+          "from": "merchant_required",
+          "event": "save_afterhide",
+          "to": "saving",
+          "requires": [
+            "current_owner_and_binding",
+            "explicit_intent_and_native_afterhide"
+          ],
+          "effects": [
+            "verify_linked_google_merchant"
+          ]
+        },
+        {
+          "from": "merchant_required",
+          "event": "resume_missing_or_denied",
+          "to": "saving",
+          "requires": [
+            "current_owner_and_binding",
+            "explicit_intent"
+          ],
+          "effects": [
+            "check_google_merchant_access"
+          ]
         }
-      ]
+      ],
+      "merchant_management": "Display the active name and ID. Reload linked choices on open. Cancel preserves selection. Only after explicit native afterhide confirmation, validate ownership, current selection, link and product access before atomic replacement.",
+      "reporting_pair": "Re-discover the advertiser and linked Merchant. No change until verified. Persist the pair atomically, retaining both histories. Match new captures to the active pair."
     },
     "meta": {
       "scopes": [
         "ads_read",
         "catalog_management",
-        "business_management",
-        "pages_read_engagement",
-        "pages_show_list"
+        "business_management"
       ],
       "advertiser_selection": {
         "minimum": 1,
@@ -1286,37 +1331,39 @@
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
       "app/components/permission-provider-disconnect.tsx": "0e411efebfd74636308fb4f95b91cb884d5ad8eee93d91eedf2861d8aae4943e",
-      "app/components/permission-setup-selection.tsx": "c624d0a786f16b1c28a65add49368337ea0548fa27ad6f83266c58e4450e194e",
+      "app/components/permission-setup-selection.tsx": "d20f538528593740030405672502c1d86f2b2f91bd2770e53a64038d5fe6938c",
       "app/components/preview-shell.tsx": "f1830825f5094cc1262c4945f95bc5f1cbcec699733433ea8179e9b1e85ec11a",
       "app/components/product-access-removal.tsx": "d3910cf122e4e5bb88723d1c10b1561c5d1ee76d4aa8df36f8f4840041be1012",
-      "app/components/use-permission-settings.tsx": "27128cb98219c03cd8cefc39e69c68e2a431d85e2105f4bce81021882c91c33f",
+      "app/components/use-permission-settings.tsx": "5715dc2f7dccc39662aa08b3fc1806666062aa011646cd8b17cbafd6ff9394f1",
       "app/lib/database/customer-source-non-order.server.js": "62cd8fdcd09b1fe29d157ebc666aef7839fe2b9e70d7af1a0245e3fc78582e98",
       "app/lib/database/customer-source-privacy.server.js": "07c9445cf9e4440b995a7f2dc5665229dd17794015e2c06518bcb33931e317ea",
       "app/lib/database/dataset-catalog-evidence.server.js": "b88d41ff6c25d46378dd481fa275af6377290eb2d13f027e6841613de5c00b7c",
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
       "app/lib/database/dataset-postgres.server.js": "b50f783628693380befc8ee945c3083ca785a3d470e01b0339cadc893dd8ba04",
-      "app/lib/database/dataset-reconciliation.server.js": "e7541aa091c2f78305903650be29b885fe4d37d440be32ff35ce3b3c8e702cfa",
+      "app/lib/database/dataset-reconciliation.server.js": "4241d16ee47b622a9e71cc11fc24b6a1e99b7204151e80a3072f4bcdc4d33af3",
       "app/lib/database/dataset-retention.server.js": "16ac5cef4b05ba9ee2f1fb8b961fcca04361f5070a308331d8e57c443e265584",
       "app/lib/database/dataset-rpc.server.js": "a2ac3b46dc6e0d11fc8bef53a98e809df17b89f58d61a47b48a681e556a29055",
-      "app/lib/database/dataset-source-binding.server.js": "039c4387a49cf9e7571dbff1b3a970710392b13b0b30a3ac5c09bcbd932ef5a4",
+      "app/lib/database/dataset-source-binding.server.js": "a076dcae401469317f4159f6b2a7f0258d9c2c07c5ea2bdd7e1b1439f6bfd5e4",
       "app/lib/database/dataset-source-reader.server.js": "40b92004120b65722121ffc0a5c648c7a040c007d85204a033ef5f600f39f7c1",
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
-      "app/lib/database/dataset-storage.server.js": "02754512ce38e4788b7d1e71078044ecfe089dad8d031430173259bbfba1fac5",
+      "app/lib/database/dataset-storage.server.js": "5bb0bd3e67a421c4b07995d9d5a5fb5976cd3d3baf6c6609c13e0659b21cb91f",
+      "app/lib/database/development-conversions-postgres.server.js": "8efb2171fc91d182a33f3aa767dcfcb51343a7e35037ac03e22916d164cb34a7",
       "app/lib/database/google-acceptance-coordinator-postgres.server.js": "fac80e170cbff24d73c1c40201dee3371d6f4f6c549634e14b7d230cd94a038d",
-      "app/lib/database/google-account-selection-repository.server.js": "1155c186cb7a4ac712798033e80c1b5b3214e41e2b91c05de047a85ce378df3e",
-      "app/lib/database/google-daily-product-mapping.server.js": "f9acd82a476f93107c4866288d6cca0e20a9d918358e67ee4fcc0b050fbfcf19",
+      "app/lib/database/google-account-selection-repository.server.js": "8cd3d000bdff07a9184076ad372c51762a66960e6189048c1ba0f2ba1691c99d",
+      "app/lib/database/google-daily-product-mapping.server.js": "c7d9768aa6812d863b774e4c4a30cca3f09291d903a1d1f769e49eeac5ab1506",
       "app/lib/database/google-dataset-source-store.server.js": "255d13f9e40197a80cc9b8341283e6cc17c1e9e528d25697f6c55e460debacb6",
-      "app/lib/database/google-pmax-history.server.js": "d880bab9f8bf60ffec3e8e5e9a4546bb78cfbf1ed43a66611dc2d1994a7aba7c",
-      "app/lib/database/google-report-product-registration.server.js": "001f2f1983e7b640bae5c6292af3f751994e6828b7e33ffbd070dfc57306197f",
+      "app/lib/database/google-merchant-language.server.js": "f86a78ad821f4f675ea7a28ebf8043586c37332ee0043c9b2b99a539cbe01511",
+      "app/lib/database/google-pmax-history.server.js": "6ced33ec30042d25539cdf824cffa83f689a02448cdfd107cdacdfeef86e2e90",
+      "app/lib/database/google-report-product-registration.server.js": "365dd6036b577ec87c577145ebdab4de490fe57390bc1952d4a48e88436189af",
       "app/lib/database/google-source-postgres.server.js": "7b605bc40ce83de778df8c07eac6ff056f00de9645c2b701c6bfd5f171bb6f72",
       "app/lib/database/identity-authority-repository.server.js": "a4d157e77dde93c26e2fb28c915f1c5a92fc3ebf11ccc59ca649dca2df032f0c",
-      "app/lib/database/klaviyo-click-product-binding.server.js": "49113d386d2b73abb0b8b8a2773188cbe29b950d18d17efbb8b6fabe0ce4c546",
+      "app/lib/database/klaviyo-click-product-binding.server.js": "42d6bc970a8eacd2502148a7c78fc0f506967908aa848fd7782bb1cc75e28317",
       "app/lib/database/klaviyo-dataset-source-store.server.js": "05f2c72c37822ddcf8b91223f43b5e5e875b7b45985cb3a694a1ee5c0516b83c",
       "app/lib/database/klaviyo-raw-coordinator-postgres.server.js": "e16cbf3c5d0570706d60577f5d1c39683b4e83a7229b5bff5d7af925f8362344",
       "app/lib/database/klaviyo-setup-repository.server.js": "91886512d89d098ff42030805f81b38c4875e37ddc2786940b699df3703da546",
       "app/lib/database/klaviyo-source-postgres.server.js": "614e961b10fb9810290beab36fe363b5662cbb4b24ba3e7a4a129d1268e16eaf",
-      "app/lib/database/klaviyo-spend-repository.server.js": "6a672b2cc8604bae1e89dff2821b90124bde366e6c405453d26abf58fe620bff",
+      "app/lib/database/klaviyo-spend-repository.server.js": "9b854cee8dffb7da670d15b03240cbb50241fd10021bf70a8e4bbdbc2694f143",
       "app/lib/database/maturity-store.server.js": "2546b703d43fc48eb3f83038aed4d09699fbbff6c6a9d0a6d57d3d18c9e3cad5",
       "app/lib/database/meta-account-selection-repository.server.js": "4139b9a5fd828f1a47b306e79fed67700c6d487257a61ac9e49db80736785100",
       "app/lib/database/meta-dataset-source-store.server.js": "ff528543b710feb997601db0a9f8b80a817204c5b20c8bbe117db8e57dc00bbc",
@@ -1329,10 +1376,10 @@
       "app/lib/database/provider-account-authority-repository.server.js": "f08167c2cbc131b64cde7e58695a363cb02d7a864cd312f7e398b39b75dc9b7f",
       "app/lib/database/provider-connection-lifecycle-repository.server.js": "edcc6eb4a3fb0d9329b55ec9122a5ff1838103f8ec8e341fc2cef4951a382310",
       "app/lib/database/refresh-queue-postgres.server.js": "bbdd98410a5af2bcbded4eb5f396f01574d5609a03d82e39571561f1f9a7e0be",
-      "app/lib/database/refresh-work-repository.server.js": "5910f20197bed9e77ac322e441d774b66cf2fee4aefe1938bdb389ee7ab6bc56",
+      "app/lib/database/refresh-work-repository.server.js": "689ec8fd69b179f101846c3a875185df908f0c853de147ee347bd572c0f5db2c",
       "app/lib/database/report-retention-policy.server.js": "50700992adaaa1529e9b074744babcd507abc9fdb2deadf3613be7b5631b153d",
       "app/lib/database/reporting-currency.server.js": "7595178b57397bab9e187341421489e84555e80af196d635992b9e7a3fabe640",
-      "app/lib/database/runtime-postgres.server.js": "9c24879fd0d2f42c3f04bd2e1b60fabad40b24eb8b44d5cccce39217b76f3df1",
+      "app/lib/database/runtime-postgres.server.js": "3be986f9f0ebfea4c6baf251ad8d436fe0bf2a33f4ac3ac101a982d3074fff41",
       "app/lib/database/shared-quota-repository.server.js": "1baad5d112c031a27cfede900074d2e3a959695e29800c0d27a1b6aed226af9f",
       "app/lib/database/shopify-installation-owner-repository.server.js": "272032bcdf3d446ee84e6085a186cc2afb673c4e51a66a7d07cc7157a9d5fc8d",
       "app/lib/database/shopify-order-queue-repository.server.js": "30ec348ac980f1208cd2afcf176bd54e74388feceb4fa78c8d5f2f33384b1036",
@@ -1345,26 +1392,27 @@
       "app/lib/database/source-rule-store.server.js": "0e4ea85dd648d05d8f09025395a04a2d58583070cc4611770921b0e3c2588a3d",
       "app/lib/database/supabase-root-ca-2021.server.js": "49a95de46f1b5272a7d5ed5a4cfc1bdb12f00945c51956430e356bbca652bdda",
       "app/lib/database/token-vault-repository.server.js": "788eb58b01c8d0189f293f87e94264340f7a22d8dd32a932c7cfb9c258f4af2d",
-      "app/lib/database/verified-mapping-store.server.js": "42281462347fce17ff1969e749725d56ff05324ab7238013cc4638c2e16c3760",
-      "app/lib/oauth/combined-setup-accounts.server.js": "0bc1db2994c74e514d08831a99b2552e4930d7e489911641a7e25d6779622adc",
+      "app/lib/database/verified-mapping-store.server.js": "76b2cbe9d65f2d47b8e7ddc3d0fe799746682275415db39f1d22ea7a19dee1df",
+      "app/lib/oauth/combined-setup-accounts.server.js": "4ca67bf943f803c92b824d06e3b90f28148db7dd49ad7fcad75d972c98f9a5cf",
       "app/lib/oauth/combined-setup-assets.server.js": "2d7caad6805d6ed6a535efeade78f3eab06737632114aee8d2d38dace69573e1",
-      "app/lib/oauth/google-identity-credential.server.js": "c52d8717b9354c062bc46a27cf61d37fc5bc7a523cd068605c7f49c25cfb1341",
+      "app/lib/oauth/google-identity-credential.server.js": "f4f7cab88f9ae1d55f6fc6c1dfe0b1d63a613039d583c2aa50aa259529b7def2",
+      "app/lib/oauth/google-merchant-setup.server.js": "26c3a278ab390605dd03945c482709a49facbe8187803539673073a9c6b67bf6",
       "app/lib/oauth/google-oauth-runtime.server.d.ts": "204ac6443fdd86405fb6228deb4b382df7d47016a0a4372c441606bee1f0b374",
-      "app/lib/oauth/google-oauth-runtime.server.js": "22e80eaf470218aafac114327f8ca6aefb4f34fca1c61fc6208261489329bdff",
+      "app/lib/oauth/google-oauth-runtime.server.js": "fe00654dd05565048ac82210f338fec24614213fd0c5208e40762bd7d6e61c59",
       "app/lib/oauth/identity-oauth-authorization.server.js": "ae2aa20b0fc33be01fcbf022a400a49cbf8a1d022662bcd5d5ce1819d31db0aa",
       "app/lib/oauth/identity-permission-preflight.server.d.ts": "d60ccb2f4ed4a0d7ce0f62c59549271d8a9cdca616c8bcccf3683f873e9dbb87",
       "app/lib/oauth/identity-permission-preflight.server.js": "43e71ce2965d9cfdf84ef6edccd81f5fa603b6dba83481af76a0b5eb0af2d056",
       "app/lib/oauth/klaviyo-oauth-runtime.server.d.ts": "d6dfb992babd90059b53a42b94df9aa84880efd48b6cefebfb03a04edd1a38f8",
-      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "020bada6e2f17ead3f008c590ca2ce77f778ecd0db7704858922c19eeba4d5a8",
+      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "9d80607b400fb4bf91a680da054afdf32fec7371d6c15abbf9daae20d60cf7b0",
       "app/lib/oauth/meta-oauth-runtime.server.d.ts": "f9f24553e3d73740075fb09891f4550737ec9e4d2a774dc35d450558a5cdc8a8",
       "app/lib/oauth/meta-oauth-runtime.server.js": "39e2f8759dfe04d518503fb6ab844e958efed7c7bd89aeb4186b777ccf7005dd",
       "app/lib/oauth/oauth-permission-profile.server.d.ts": "ddf2763acda232644d7d9bfc1a8c58cc05d5ccb74db4f10ec478057744c02947",
-      "app/lib/oauth/oauth-permission-profile.server.js": "3932b0d3f3a1c26fb2ced807d2f96f6cd61538e3aca3c031236cab4d187fb0f5",
+      "app/lib/oauth/oauth-permission-profile.server.js": "84e0c665f97d3f718f8693c4efe5d64a4bb4319e7b2e9de42023361ddffd30ea",
       "app/lib/oauth/oauth-transaction.server.js": "abc7094b849e7efbfe89019c9abd53c559aa23a4e25d9cc5a8edb95e346f825d",
       "app/lib/oauth/provider-account-authority.server.js": "fd0bad91317e1ac5bf9a7be029edbec4e71786779c2226ebee53065302780c6e",
       "app/lib/oauth/provider-connection-lifecycle.server.js": "5ea30ff2a331f1cffb5ff51fafa57767ecd40a179c8a36e305df19c3f8ed5f4a",
       "app/lib/oauth/token-envelope.server.js": "b06ef4f19c09c0315167808c355e771e61b07ff3ec86b43788e7ba4a07ff0277",
-      "app/lib/oauth/token-vault.server.js": "2c80602a03d623d9139d364b895906c2dc9361c87dd7bfc017cca31eb94af8c2",
+      "app/lib/oauth/token-vault.server.js": "79477d7a936a5cb2648d2f886e0b44b7a2ea35f4ecd7a94f2e6e3d33d90ac1b7",
       "app/lib/providers/candidate-prewrite.server.js": "bcec7feb677d1a8a86dbd6530871c381c12f595bef58398bfabe5f32e1c17687",
       "app/lib/providers/catalog-shopify-candidate.server.js": "945a25d5daa23272a1b67c52ac89dabf7da9aecbc50f8b8b4df75421bd421d38",
       "app/lib/providers/common-adapter.server.d.ts": "bcae2620564cafa93ace211c393a49d23cff7db1efc50c0876383e9a7d053457",
@@ -1372,10 +1420,10 @@
       "app/lib/providers/google-account-discovery.server.js": "d7e7ded27e326491d9094a7c3fe814d164a4a59a6da14f3bdc08e077195e2f6d",
       "app/lib/providers/google-ads-rest.server.d.ts": "128c4d6eda59dcae254979a004880d52df4f1cef8694dd70b5ddbc95776377cb",
       "app/lib/providers/google-ads-rest.server.js": "7aec3436f5c24f568b86be309ab412e1834f3057212b628f62e1133bbdbc0c06",
-      "app/lib/providers/google-identity-collection.server.js": "93290273ae81f4e7376996a08194be960ee8607eed75c03bc803e53baf10a9c2",
+      "app/lib/providers/google-identity-collection.server.js": "7eab00ffcadbe668b57681cbd42a3a8a4d0db6fa0afaff3c47f964326558ea3b",
       "app/lib/providers/google-live-evidence.server.d.ts": "64f2a324870f819b7f9416eb5d51cc6b1929c124694d1be49c72cafce01b8ae7",
       "app/lib/providers/google-live-evidence.server.js": "d6e7435b922636ec956e22d7699b0a93573817170c557b1755167d1c72056c52",
-      "app/lib/providers/google-merchant-account-link.server.js": "f3a6fb0d5c74af97f0a00bd9fb71c2ed90acf878a185d541e71c0bb9cb60fd90",
+      "app/lib/providers/google-merchant-account-link.server.js": "67a9a6b2b3c987b37266e3540f28167448dc708c2370bfa2a762f7a094fda1fc",
       "app/lib/providers/google-merchant-discovery.server.d.ts": "940e35b81c4d769ec280a7c28406e71a1458f7946f67d65c2284ead20f52064c",
       "app/lib/providers/google-merchant-discovery.server.js": "63351cac620daa733f7a2a591ffaf1759940f2656342a74fc651de30fcb6ce08",
       "app/lib/providers/google-pd-composition.server.d.ts": "92255f22f4430c26882b5c53b7bbbdfd13aa231af6a37b5fa9382a20cfd841d3",
@@ -1386,16 +1434,17 @@
       "app/lib/providers/google-pmax-source-links.server.js": "4ea497071d5c49f23c56acf0cba85af39c8c58b457449717e2f16976af629773",
       "app/lib/providers/google-product-identity-reader.server.js": "ada44bab4f0b2b9b3a2938927fe2c850cea2a0bfd6e3b228b11d53198e60f534",
       "app/lib/providers/google-product-identity-resolution.server.js": "e3ec98f132a4379c2abca55e930d46c9e58989254a2ac2269356205059224ec3",
-      "app/lib/providers/google-product-sales.server.js": "530c30c649be77eebee872e1e280d2f22da5334d55c8573e13e5bb855ee2110d",
+      "app/lib/providers/google-product-language.server.js": "93c14dea907acce72dace5c08aa4390d73ed22414851f8814022f7f43494fce7",
+      "app/lib/providers/google-product-sales.server.js": "5c1654bfcc737d053a1cc29eac0d8e50cecd18c7443912c64fd97b681b0ec94d",
       "app/lib/providers/google-raw-projection.server.js": "984280183586bb4260679cf60ff90a5dea54c50412d4469b83e78ef20534a483",
       "app/lib/providers/google-reporting-authority.server.d.ts": "70107ae21296bcdb87561efadf2ea79316eacfb4e5a3d60275836cb18cc8a828",
       "app/lib/providers/google-reporting-authority.server.js": "580024dd12f72c21291c7483810cd564d524e1c2b69edc6f60582b9038e9492d",
       "app/lib/providers/google-reporting.server.d.ts": "b4eb70e3df19c82481f5a4e6d906807ccedff9fa5400d22f855c7ea4eda30c72",
-      "app/lib/providers/google-reporting.server.js": "a0af1d9202afae0fdb31255ce5370d5f293df29ab5a696d877e771baeab26e58",
-      "app/lib/providers/google-source-candidates.server.js": "6335720b3e58274e833b343a6d3c4c3a8a51c41b473507632647fa652ff4dba3",
+      "app/lib/providers/google-reporting.server.js": "9b4a1142b88e87a63e44a3e187ad18f162543eee1b48ee3b331da39d479abaad",
+      "app/lib/providers/google-source-candidates.server.js": "8015663df856b80e3ef7b401c4895635b761aa14f0ca5279b22fb2449a2f9fa4",
       "app/lib/providers/google-source-links.server.d.ts": "f28b0ee64d246d5eee51ed0f00fd884d1d5e5c45834cb466a01982b3db5d4d33",
       "app/lib/providers/google-source-links.server.js": "aa6fda1a1259d9576faa6977360ccdf88282a09effdc1364bbec8e992c828ad1",
-      "app/lib/providers/google-source-write.server.js": "b6cca850b0b441936140fa95d1fce41ae8b15a3997830211b2c4402abc6311fb",
+      "app/lib/providers/google-source-write.server.js": "5c46f0b76a0ee4d1401c08828e65504b7e8d6a78091ab3f2c8460f5ada875da1",
       "app/lib/providers/identity-read-deadline.server.js": "39ebcb30202a248e634fce29dbcdd641a9ade0846767687132e3864c765fa89f",
       "app/lib/providers/identity-runtime-authority.server.js": "76326baebf09fcfff82c9d67266a351ff1f1e04591385ac8a12a5f63f2faf08c",
       "app/lib/providers/klaviyo-api.server.d.ts": "3d0b768f189f1a7d6b97bb1910b46cb0587ec93bc6473fdb199b3d50008597fe",
@@ -1417,7 +1466,7 @@
       "app/lib/providers/klaviyo-pd-composition.server.d.ts": "241b50734f497621366fae6b904ef4941cdc6d1776c23e5ec08f102780bc6b2a",
       "app/lib/providers/klaviyo-pd-composition.server.js": "92d9b59a684db7dc24ef9beb48a01d5fd39bb8f4c78f9676183ec70ee2a56734",
       "app/lib/providers/klaviyo-pd-orchestration.server.js": "3df1d04e3c82ff44d399866563e2e9d537cfa5058394e63946b7f16b8752831c",
-      "app/lib/providers/klaviyo-product-identity.server.js": "ff0b0a1d9038df0e70650ceaa81255c5dbfa0c497c7a542bda1dfe022a08b242",
+      "app/lib/providers/klaviyo-product-identity.server.js": "07bf96a8abd3f8feb7c5f754a588a734679bec87a391b2440a4e687949e4d3bc",
       "app/lib/providers/klaviyo-reporting-authority.server.d.ts": "cf54aec285bbaabfe3dadcf3639d25eb0d23ad2b89e83cd95c8c8b958026cdce",
       "app/lib/providers/klaviyo-reporting-authority.server.js": "51a48a24252a64b658f179a463434a8051a6828f1f9122c6d397970cb23a12d9",
       "app/lib/providers/klaviyo-reporting.server.d.ts": "176dc0c5418cfb2f0d9619a8ca6e860837626018a0205d34a138b53bdea6d5bb",
@@ -1428,7 +1477,7 @@
       "app/lib/providers/meta-catalog-configuration.server.js": "1d8e9194676050969777e60b347280de37fb3270592256118ec5afb9cea5d5a5",
       "app/lib/providers/meta-catalog-identity-reader.server.js": "0ee1a187afecfc6dba1a7a1e8161320f13ea462b4e22b1aedcff464005b87751",
       "app/lib/providers/meta-graph.server.d.ts": "472887b68f64a3925987218a160cf5a1819fc3ec01d9da96c42f6ff5f36cfb8b",
-      "app/lib/providers/meta-graph.server.js": "732d2cfb8ad3f5658708d829354bac3b460aec8bb6d23bc5b5460f2184826fb3",
+      "app/lib/providers/meta-graph.server.js": "9a860a561524a67a1442fac6fea0c1f22275a4b0d2551be84346c19a057b5f04",
       "app/lib/providers/meta-identity-collection.server.js": "e5702d454eb27d8ca5adc85431bcc6cffa28526f4f11d0a37d47c49f38371958",
       "app/lib/providers/meta-probe-button.d.ts": "eb64c6bf8728bb6ee9a2c0fc651b5d47b7cfb91fea19f5bec284a3c658c606be",
       "app/lib/providers/meta-probe-button.js": "3c84c056232bdc9f1ebc7aa6fc3d26ddd2a75080833a0d85ea8c7c41bd109c16",
@@ -1457,48 +1506,51 @@
       "app/lib/providers/quota-managed-clients.server.js": "10ce33751ec6dc1689c9cd7a8ae8515cc42521ba2e44baaac9cf8c08588f6cc6",
       "app/lib/providers/reference-prewrite.server.js": "c449e44090d787149c3c11a1586de514933072701818cfbbf2c3c770a65f2bab",
       "app/lib/providers/sales-role-prewrite.server.js": "5359c43623adeb8d53f432d5f7f003447e2817154e8f279f9ee5bff0a02d4e24",
-      "app/lib/providers/stored-dataset-projection.server.js": "d408e86578b4d6062a9ec028dd119d1c252f398d09409ae147d465eb3478ba71",
-      "app/lib/providers/stored-klaviyo-dataset.server.js": "32c79d4dc8f30587b9ad113f05c83fd0ad5e09fc2cea45e2dcdc108dd9061c6e",
+      "app/lib/providers/stored-dataset-projection.server.js": "e2f1ccd9ec96dc0c82bc85e3e462e968c07d41059036c0a8bd433c4fcf371c0d",
+      "app/lib/providers/stored-klaviyo-dataset.server.js": "ecd319268aec4e51dceede5eb2351e4664833c1f05de04f67bdf30b18c16d2d7",
       "app/lib/providers/stored-meta-dataset.server.js": "5aa0919221b044e69cafa84134ea042a282ed906097a4fb5efc04c552a370f27",
       "app/lib/refresh/admission-policy.server.js": "f3dc10208610c535b45a112dd85eb32259da32810682a9f4c0d653cddbe77825",
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
       "app/lib/refresh/closed-dataset-delivery.server.js": "1044977663920c8ec73b0b46c61a9642c1e642039f78c1ea7fa7c580fde59ded",
-      "app/lib/refresh/daily-refresh.server.js": "921f588c53e028f8a7e733bf78097967e1c404119e97e0b0bbcf2e7bfe9b824c",
+      "app/lib/refresh/daily-progress.server.js": "ab2c0419b2910317aba500293b2bb0aecc97b83b6593841829fdb59c751fbf3a",
+      "app/lib/refresh/daily-refresh.server.js": "312a6f3d2c32104b7e8bfe22dbc7a511d4f8e9d9270f60bd4139022f7391f656",
       "app/lib/refresh/dataset-bootstrap.server.js": "0422579ac101e77df174660aa74fd7c40574f986e62127f44a3c279580ce62df",
       "app/lib/refresh/dataset-request.server.js": "564d08ccf10a31cca4a485a90cb6f65d98d209e1b4efbe0bdc724ca63f9a3594",
       "app/lib/refresh/dataset-server.server.js": "45aa42f80e9c260e41011bacf02a9e9c1c262c6505b4567d832c33bc07fd1e44",
       "app/lib/refresh/dataset-write-queue.server.js": "1adb11f2af5c67a705b5b73dade8f839e6953e0b696fd269e94ddaaa75e55b07",
+      "app/lib/refresh/development-conversions-start.server.js": "65409b19ac3d7074ca78d3261035669a5ee274c505c949f187f8362b6e55a685",
       "app/lib/refresh/entitlement-check.server.js": "f9648051b88d2b1c1756bc9a5c94003c7817f8c57af61c042c07f493e4cfd141",
       "app/lib/refresh/gmail-canary.server.js": "99fb2fda6d1f9219d7c4ff2a11bef53f69d16a4f5429c5e33b38e434b2761542",
       "app/lib/refresh/google-acceptance-request.server.d.ts": "95b7af8c1d3f8bac687960b532700eae15791568693f87d7c784d17986f8849c",
       "app/lib/refresh/google-acceptance-request.server.js": "b5d891c2fbeb89cc8e12a6da7bf60b977d8aecfdc45e20fb99f59b9a18750d8b",
       "app/lib/refresh/google-acceptance-server.server.js": "36cec756e8743858f1d75f86a8952a8853e5c3781fb2eed5ff00b493ad421b85",
       "app/lib/refresh/google-background-owner.server.js": "8d2e5c2fa9269893d8d20fd56f29025d3d014a9c4f4dc60bce699c104b7370bf",
-      "app/lib/refresh/google-daily-product-identity.server.js": "98e9127b46be08aa4daf7b7659c94a9736d4a9804b4eaac8e47314c97c9b2d07",
-      "app/lib/refresh/google-daily-refresh.server.js": "5a26830a65415dc987c7c169186d261ebb0e713c4f601bcd578b98457658dcd0",
+      "app/lib/refresh/google-daily-product-identity.server.js": "3f52775d33c2286f123844b197eefaba88e4cd7d6056e634c168b2d27d0e0238",
+      "app/lib/refresh/google-daily-refresh.server.js": "153f819e656f1fb61d1e3c5ad63ef6dd3aee7979e18560599873f5c7c0b3532e",
+      "app/lib/refresh/google-development-identity.server.js": "6e3983d72ea898ebb9ff4988fa28cea1b62a6862698598209eadf360b6873d42",
       "app/lib/refresh/google-merchant-request.server.d.ts": "c6c0de75fb6a091e002fe7986dc880f1637af50ba874e1220cd71ed2034fc0d3",
       "app/lib/refresh/google-merchant-request.server.js": "d99f2adb9a9dd097a22498efc2d52fd4bafedc2bedc878b3196b19a22361ec45",
       "app/lib/refresh/google-merchant-server.server.js": "35c0b33864ad0cf25e1b7ac3436a71a359c4e9c08961d99d9ed20f51f08d428c",
       "app/lib/refresh/google-private-request.server.js": "7b0478039ba92f5edf5c885ff73f7d8c47b68372114f1b095b4454cc11bf4dfd",
       "app/lib/refresh/google-quota-observation.server.js": "9eb32e1a3139ee0308e3cf5f47978f680bda37685321f6bdd81b26975e424f2a",
-      "app/lib/refresh/google-raw-dataset-plan.server.js": "a29082b72a0879d46a46406c00802b920a22c12b7925ff2156ebcb0d924a20f5",
-      "app/lib/refresh/google-raw-datasets.server.js": "0068014bcac1c66987ccd0f207216169e5eca6a1c7cd8ac51964270259070798",
+      "app/lib/refresh/google-raw-dataset-plan.server.js": "45c00b5234c519f134342360932a40dc482aba4201dc90f46801e40889ea17ba",
+      "app/lib/refresh/google-raw-datasets.server.js": "eab2650fe58a2728cee572ce49976fc0f105723ec81a19b2019f3f5f5a0f0b4f",
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
-      "app/lib/refresh/google-raw-server.server.js": "fdbf3b5773b5da8c103cc456f89b64b372374f19afc1e9d14ff39a033e185d37",
+      "app/lib/refresh/google-raw-server.server.js": "10dd513cad63eda1070dccf4f8f90b53d06aa7350292861b3738b64b67a00752",
       "app/lib/refresh/google-read-runner.server.js": "062c18a85b675190e2847fe7129132b0852f5643923419a001cc5504153d80d4",
       "app/lib/refresh/google-refresh-credential.server.js": "b6cbd4b836cd9a5aa2c904ce651928017ac18122bcaeace3aa651f2c68f03b1c",
       "app/lib/refresh/google-server-runtime.server.js": "e6d28533aa6ed11badaef879bfada59b29249ad6b033c7f304b6c48e4750fd4a",
-      "app/lib/refresh/google-source-mapping-flow.server.js": "bc77433b9d69d923f73fe916ebd5a0f78c74ea7a3207994764e46983c280e870",
-      "app/lib/refresh/google-source-server.server.js": "84f9fbcf04ccd7db003ca14e82fa5a21322c4f0350a8f0cd0aad9b4fc443ea1b",
+      "app/lib/refresh/google-source-mapping-flow.server.js": "8894e0e127db6ab8d9e4e4cb4830a8c5b1a6f05e35f99c81877c93fed52d2e1c",
+      "app/lib/refresh/google-source-server.server.js": "27444990ce760a8039c8bf42831d7209f55382472ebf28e46aca2145e450f80c",
       "app/lib/refresh/integrated-prewrite-review.server.js": "f528e47829307d3db235a3395f1cce8d72cba92ce507d7ab6d62fa94388a14f0",
       "app/lib/refresh/klaviyo-background-owner.server.js": "d6965d0331b0904aff7161b273db6ee4d1d956ddc56ae36300942b718e543756",
       "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
       "app/lib/refresh/klaviyo-private-request.server.js": "34240888886b864f79f862e5260ef3dc2dadfe2eb1207653dcf372162e39aedb",
-      "app/lib/refresh/klaviyo-raw-collection.server.js": "2aa253092f88711b7bf616c871b2cf84f6a58e8e591220e109b7094a0fec1d63",
+      "app/lib/refresh/klaviyo-raw-collection.server.js": "43c07f3ddcba15c46bdec6dd2b9dfb8328a0293133893acecc1f0a354796a34e",
       "app/lib/refresh/klaviyo-raw-dataset-plan.server.js": "d0336c61f9b2512a3a4db2f98b36e92141ea4e98bc07d35c659f077cd77f9012",
-      "app/lib/refresh/klaviyo-raw-datasets.server.js": "1b29ac168e1cd80ff48da37bb0968a6618a443a43014ba26da09ee14ec515bf7",
+      "app/lib/refresh/klaviyo-raw-datasets.server.js": "fc868c5f72073474a4c910a14afd9c7f9c03766addf506f93ca3e12f7cf09330",
       "app/lib/refresh/klaviyo-raw-eligibility.server.js": "8514e9c26dbc4e6872d14e820c8e0d7d5084b20884438774448cabed130a1f56",
       "app/lib/refresh/klaviyo-raw-request.server.d.ts": "12e920d2c5403b280caa7ae3629d72409a48ea14ab6fb6137efc93f182fe1c98",
       "app/lib/refresh/klaviyo-raw-request.server.js": "c7f64c95300428a8dbaad35d9fe7bc787e5be26310d19b249d5a70a577447db3",
@@ -1516,11 +1568,12 @@
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
       "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
-      "app/lib/refresh/preflight-bridge.server.js": "9d22b52ce17feedc87d889d6df83bde62b55853b96a732ba4037cae8b249a925",
+      "app/lib/refresh/preflight-bridge.server.js": "c2f534fa15a3f45c7a531938142e9aa7c5c65861185ba876a22ef353eef49940",
+      "app/lib/refresh/products-resume-worker.server.js": "e1b822704f08413b4006045fede172b848cc4360438ec22b10fa40b0f34dd121",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
-      "app/lib/refresh/quota-authority-binding.server.js": "c5995ff29f81183df741a514f0c7a114f5773ed6906a924327fd14d734e8c9c6",
+      "app/lib/refresh/quota-authority-binding.server.js": "bc45f2b662592b7220745ccdeebfba80a7b1f362a053f15eec9d1c8a443ac0c2",
       "app/lib/refresh/quota-native-fetch.server.js": "d62257b75908e3706ec2950b7184ebe71be269a97ddc64fa246a8c829f68cb0e",
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
       "app/lib/refresh/quota-scope-resolver.server.js": "5356894e574366927cb4a0e4fb4aa62275ad1da9cc3177296f404b8e3f92b1a9",
@@ -1540,17 +1593,17 @@
       "app/lib/refresh/shopify-order-work-reservation.server.js": "fda53410962e762c15bbfcb3bee2b1514562c4b66a43e86127370421be8add4e",
       "app/lib/refresh/work-stop-policy.server.js": "807206c9e6532d0f56d0495021ec2cd9647fcdf5b69ba81bc1602b36e2d1bea5",
       "app/lib/server-error-log.server.d.ts": "88c8ecd0f839ab09c65ab0ec1095b696285f593335d4dd7ceba15b09747d2045",
-      "app/lib/server-error-log.server.js": "62218cac33d6eb6a6b5e81460783aa390f3b3f4ff216fd855db75a11811ca71a",
+      "app/lib/server-error-log.server.js": "cb2cf3954f1cd0ffb054cad777f3d0fe6c47ae0b15142832a7a7168caba46fe7",
       "app/lib/shopify/admin-identity.server.d.ts": "e389f358e688f0ed713c0249a624c049c942250e2f5916e209fb7f0de9195a60",
       "app/lib/shopify/admin-identity.server.js": "5d2c84795293607c4f863f34bead4bdd8fa3828379476fb349e438aea460fb7a",
       "app/lib/shopify/app-pricing-entitlement.server.js": "76e44f7f64d46a049900babb56aef3898ae5bca8c26a9fd33fe0973d8362e069",
       "app/lib/shopify/encrypted-session-storage.server.js": "1a76f7138224a42a7ae6711fb8c9e768218feee6f2b924a65e8e8024d67894e0",
-      "app/lib/shopify/entitlement-runtime.server.d.ts": "62cb15966bae0a2c28e5e595854daaa752fd3372b2ec517356424c73ffbd4a86",
-      "app/lib/shopify/entitlement-runtime.server.js": "b6c0cd9d8d7be0f4dfbd5f9fcacde7edd99d52dc2c55ca5a124ff43b4c795844",
-      "app/lib/shopify/installation-authority.server.js": "94c8f6833202110a51becb2793dae684bbacd61a7b883f64070b428edc6fe1c5",
+      "app/lib/shopify/entitlement-runtime.server.d.ts": "2d19459b3ea55a1cd6038f75f5b25ba05ca363c5ea6e72a6239edd904a208a15",
+      "app/lib/shopify/entitlement-runtime.server.js": "7ea7b28b588fd58cf728c352f3c837633023ac1acb2c71e84f69ba619617c2d2",
+      "app/lib/shopify/installation-authority.server.js": "847f7d1caa4e9e20f39bd7a27601b4d844929552b552dd1a6d26e9ef63720d13",
       "app/lib/shopify/installed-app-return.server.d.ts": "ff91900f1eeb89c7e395079b5ee93f2a77abf6498c8be3fa9f58be07870c1759",
       "app/lib/shopify/installed-app-return.server.js": "b90aef537b1ed3deedb315c7150d0c34ed0be25e95f93909f5cb46ca7c83376b",
-      "app/lib/shopify/klaviyo-click-product-verification.server.js": "57f8dfdcc1bca55507d66bbdbb5dbd1e1df33cfae42ea87a66bc188a820d0173",
+      "app/lib/shopify/klaviyo-click-product-verification.server.js": "8671d0dc9fc78e6b1aa9aa147f9f5576e4caac329309ad07113eb5903d594440",
       "app/lib/shopify/order-collection.server.js": "14e48839754605d7e372286dbfdef83476b4162384311cb6c72d219153a3b183",
       "app/lib/shopify/order-prewrite.server.js": "6b120d5cfd5d9bc1eb19ab745b7f7896e4a81e2c63db93f639a44950b435e84b",
       "app/lib/shopify/order-read-protocol.server.js": "60731d5731a5bb683f202558d7806e32c04e67fa4facede1631664a4e269e0c6",
@@ -1561,40 +1614,40 @@
       "app/lib/shopify/permission-scope-protocol.server.js": "8eb764eaf4ab827937422d4825f02f1df231333cfb7facf8a8d629c39bc8b60b",
       "app/lib/shopify/permission-scopes.server.d.ts": "5148afc7a226a373cd69452e2acd96bfeec9315e659497e526012bf9e6d1675c",
       "app/lib/shopify/permission-scopes.server.js": "7481e5c7189c47ff911ed2a0e3ed36acc496d78e57f1e952b14235d639311cdc",
-      "app/lib/shopify/permission-settings.server.d.ts": "e4bb2ff14edde8fafd775c6f3d57d72108cd85a4162956855b282dde2dcad4a3",
-      "app/lib/shopify/permission-settings.server.js": "2e5e340d003d87ab01728db45f6b4366f4b562681dd19cb602913ad2defdc808",
+      "app/lib/shopify/permission-settings.server.d.ts": "29cb236403991108063004a41c055b015de9beee01b47c7b2d7141aa9bb6a709",
+      "app/lib/shopify/permission-settings.server.js": "1914fe741f6ed0a6db6fdbb7a92dc8da43f14a5144ea8c6ae2d7fed4b6256127",
       "app/lib/shopify/privacy-lifecycle.server.d.ts": "e8f6385350b5401c7c5a8f4c8d5fdaa580f18e8e268923daf6bf5670939e4a91",
       "app/lib/shopify/privacy-lifecycle.server.js": "d3d36c37b76d004c1310cd8007f97f7af56e4caec29f362d057384bbeeed73a0",
       "app/lib/shopify/privacy-webhook.server.d.ts": "49587569d9acf4682d9a65639960720ed366ce31b460d2c9d12f78005a6e4d1c",
       "app/lib/shopify/privacy-webhook.server.js": "cd9c531a832f25f569355ef5e3959e3494e21edae5d46af27b2533d082b310e8",
-      "app/lib/shopify/product-identity-verification.server.js": "3ecc4d47b78bf63e96406e3b7b97ba8f839f2c7fbc70e5d1283bdf9004684498",
+      "app/lib/shopify/product-identity-verification.server.js": "25eeb70dd710e124128a73e2ed73706dd45a425ca8ea0891acd754c03fab0d98",
       "app/lib/shopify/product-permission-status.server.d.ts": "3aeaaf989e8ced24c068c9e4fb3776e4b9b0f72f07a6aedcabeb6f2c21951fd9",
       "app/lib/shopify/product-permission-status.server.js": "0a7d822aed42cd613dbd2648c16cf5a4048594e50c4fb1d814d694130bdd3a43",
-      "app/lib/shopify/progressive-permissions.server.d.ts": "82a044b2c1c756ccb6824d698d3ef5b801bbb6344f7ba7f56115d405b30485be",
-      "app/lib/shopify/progressive-permissions.server.js": "00195a7b804cd0fd9052c0d894772629ddbc99e6a09f3b33d8ded5671fe638d8",
+      "app/lib/shopify/progressive-permissions.server.d.ts": "c8036c91763378044f80db8fcab662402859707288c3e4c8ec1a93bcb373adba",
+      "app/lib/shopify/progressive-permissions.server.js": "85515c04977d7996ab7e7749297382e072613e0f7047e34b3b2833a20dddf718",
       "app/lib/shopify/provider-claim-prewrite.server.js": "52de309c24267f3ace60a9e025a520c7f859bafe5e108a26d2e12405854c2463",
       "app/lib/shopify/session-envelope.server.js": "2e9bcc7b2c47240c4cc464f3eb45939763a9501693a5486d0ee21c1f97c805e0",
       "app/lib/shopify/shop-identity.server.js": "b262c61ea83508b2f95f7036555943dea95d1173ff83aaf2064dcd28db73492e",
       "app/lib/shopify/shopify-app-config.server.js": "7b59376ca8163161a29db6b76c28d4dad49c766122d218c90a4ff8394e31afcf",
       "app/lib/shopify/shopify-app-runtime.server.d.ts": "60ec35ecedf9e5a20a2929b078a198a08479921db1676ed463d415ddf455414b",
       "app/lib/shopify/shopify-app-runtime.server.js": "3f11540ed3c93ef47cb852b9542281cdd7cf83b833083d3cb742bff4393a70e6",
-      "app/lib/shopify/shopify-route-authority.server.d.ts": "bceeb62206efe79790e7743cf741f3ef508a20fbc1198ee78f02ba9d1ea5e1e3",
-      "app/lib/shopify/shopify-route-authority.server.js": "a69d506bd0b85974c13941d4e27db94ddc256edc2fd688b054abe8546707e0ed",
+      "app/lib/shopify/shopify-route-authority.server.d.ts": "55467e8e426131868151068b2bbdc06ddabc793b1555096338ed89f9d710e49d",
+      "app/lib/shopify/shopify-route-authority.server.js": "60b494722a32f538f5db0abe97f96d5d637d842f48228b3249f2395b926f6e32",
       "app/lib/ui/klaviyo-setup-state.d.ts": "d68d76189d4badbcbd4989d8244b5c29ee700b6c398cc7d76cba59a975f2cb19",
       "app/lib/ui/klaviyo-setup-state.js": "74d6e66c793e94f64162a6aa15e6ce9315b6f230ee93b0ecb3aaddf2e9c84fda",
       "app/lib/ui/permission-explanation-copy.d.ts": "ba96695839e97b495b08f0ab6c6b6e77fc7ea9374b863a21bce2591889dbe1fa",
-      "app/lib/ui/permission-explanation-copy.js": "fdb3cc13306968514843f9e2231cd44ce09b574c7a1690ece273f5bb4def398e",
+      "app/lib/ui/permission-explanation-copy.js": "5c296e5ce58288b2c4f51b486f21c4aaf95066fa13384b85f27db97b9b3ea228",
       "app/lib/ui/permission-explanation-flow.d.ts": "87f98b5fcff13e7c10f3dac2e4bfa9bc69670585f6cb242e3ac9418ae7fceb00",
       "app/lib/ui/permission-explanation-flow.js": "a6351e0a7b6985f15edda093af78605e3419c6c903b91956cb1ab4cc845d3b94",
       "app/lib/ui/permission-settings-response.d.ts": "e3eabe27686e5e7bcaa14550ac9ad4d2c7d4ab9e87fe18d4a1d81c1cc8ff9b6e",
-      "app/lib/ui/permission-settings-response.js": "7fd0fe292e6942aadfdfb9d2600c2484f098e549e553ccb147c405fe30357f20",
+      "app/lib/ui/permission-settings-response.js": "5f054978c20a32afb16719fcf58c8e4b608b2a2aae75dac3e99b87886f5b6ba2",
       "app/lib/ui/shopify-scope-window.d.ts": "09123e0170fa35d3a3838fa96918abbe80aba7dd4118d6bb008d7a7719725833",
       "app/lib/ui/shopify-scope-window.js": "563b4353628a319b39594dacea7ce05d9e4532deb430579d1592a061827d0887",
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "7f7b624e250d3c9d8874aaddd5f7f9a3c0edda513050079093cd703a919fba10",
-      "app/routes/_admin.tsx": "4d7c102d846e1b2f8c3cf74c3932ac103b4c647ba731769d476e96caf8372690",
+      "app/routes/_admin.settings.tsx": "987053cb51b6caf1de576014f6cadf907d820843491cab484cb9b57ee185152b",
+      "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
       "app/routes/api.reports.conversions.google.ts": "ab7483062b51817ab4caeeef9d65f093b94a5bf9ab61282e584de96df1b8b4ce",
@@ -1613,13 +1666,13 @@
       "app/routes/settings.provider-live-evidence.ts": "89fbcb7087fc480fefba708bbc730146f1ba41af48d98f1b0a10fe1427120495",
       "app/routes/webhooks.shopify.tsx": "eac0ea30fcca28d6bba3c11105a5c4fda7778d1398c23f21fcb02f717d8bd056",
       "app/shopify.server.ts": "cc5959867dd5c413b222d51c4aad7d9a39c7c3d15e590aada86a1ddfefdc6fad",
-      "contracts/a6-eo-implementation-master-v1.json": "ae97c7d2c4ee3043cf6d44e63680d8b0438d9037eda3a7ba81b7feb12fe703ee",
-      "contracts/eo-05-oauth-setup-permission-policy-v1.json": "c1914f91011464d3b16b4b0a7710e49878ce6dbb57427e3d0f7c68d9ec4ec681",
-      "contracts/eo-05-permission-explanation-design-v1.json": "ad4753b9ad4a6becd14764b7b33fb917f0cc491ad774cc1f1fe9053c5f189f35",
+      "contracts/a6-eo-implementation-master-v1.json": "68c7ae34c2179e7ca0e465d66015af2c722beecabb670f0aa8420c0a249f3cce",
+      "contracts/eo-05-oauth-setup-permission-policy-v1.json": "a0fe736100f780be18819cd4c892c71f7ce5606746d8ac6117d61d8e83c60dc3",
+      "contracts/eo-05-permission-explanation-design-v1.json": "f4c9c68e5207d37ea5c159d7eb822771175615e4d6dcc63ba007605400dc13cb",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "docs/EO_05_STEP07_SETTINGS_CORRECTIONS_BRIEF.md": "c602fd4d7760e8f32c109e1f0456907c739c12906d71becf88476cad2007d6a1",
-      "docs/EXECUTION_PLAN.md": "7ef0d3aea2a45149df0509ceb46bfe28991a790bfb7c293d2a92e66a5a2af7a9",
-      "docs/OAUTH_FLOW_CONSTITUTION.md": "74d7a8f327a9558712c3ac8bb54a6633fff7a7e2045405d236d35f265d124b28",
+      "docs/EXECUTION_PLAN.md": "4380c6b8caa1329b6c1ae682c5d7ef3c3a82c7558ad85fd7a2c7ece870feb521",
+      "docs/OAUTH_FLOW_CONSTITUTION.md": "bd3c7a0b0a947c714df3c7322e08714a36b1b8aa10f47854ed383971fd2dd8d2",
       "docs/templates/SHOPIFY_EMBEDDED_UI_TASK_TEMPLATE.md": "49e253b08959faa9f0b2bf208ed5eb6d3c078a0ddf9097e667a9bf1483dc7350",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
       "pnpm-lock.yaml": "2dd20878142080655beac2c99f862826370f9c5a30cab2c6bae9f7bf8111e6db",
@@ -1763,8 +1816,41 @@
       "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e",
       "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "080f6272c65bf06e877037f3cba8ff56cd174276c30b45e0c23ca24fcc1a2afa",
       "supabase/migrations/20261218100000_eo07a_klaviyo_mobile_clicks.sql": "d71e3eb5a08e9c241064b0901d60c8bc3bf2de88f091248609812870004c24c9",
-      "tests/a6-docs-01-turkish-standardization.test.js": "d42604f2600cf7390db18840415bd650c905aa07d004e6ab723b7a30796545e0",
+      "supabase/migrations/20261218120000_eo07a_google_search_contribution.sql": "18366f0259458e0607e8201b57d80c2c3958a86a21d6302f4daaf2b7b436d245",
+      "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql": "60dd40060736102ec88106436bba3e9faff279aa6062304d3550a389eb53be1b",
+      "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql": "59ad513915e95887f624f8d6f9b084c20dcf67ed4c305182c28d64c0dce2a8de",
+      "supabase/migrations/20261218160000_eo07a_google_conversion_parent.sql": "065d717635c13359f96addd1157ce57533c6f76828caf595030060cccdcbec5a",
+      "supabase/migrations/20261218170000_eo07a_google_conversion_titles.sql": "a194ea0ab7f22297502d11a866384277806b20e9b1b0d6dc7c1ea6d47ec2badc",
+      "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql": "633bd0f7a53c149caa6ae3f4c9bb5c226dc1c0dd3f96b6de002c3f1ffc7021eb",
+      "supabase/migrations/20261219184500_eo07a_google_verified_daily_facts.sql": "c67824dfb646737aaf118aab6ac711477ff3648c01c02408f18bf4ee46d62277",
+      "supabase/migrations/20261220090000_eo07a_google_search_report_scope.sql": "3cc9a6491c8f315c05dbf33b7fb230be7f6a3b40db1f90b56d1ff6ddd69da7c1",
+      "supabase/migrations/20261220110000_eo07a_google_search_before_report_limit.sql": "99351525959107bc3b7eeccdca888e53c42d609ea89868760e3f5a7c6cd1e65c",
+      "supabase/migrations/20261220120000_eo07a_google_bound_refresh_checks.sql": "863a9af4ae77594203c4179ec140a0d3d138e18ecb9c2d3ac9558cdf3d4d0005",
+      "supabase/migrations/20261220130000_eo07a_klaviyo_bound_refresh_checks.sql": "435297678621522cea35e01fb496ee811cce2557ca956c24cafa2d2376198621",
+      "supabase/migrations/20261220140000_eo07a_product_funnel.sql": "aa35136b02218b5792814317a28604ab3031bc08203cae765c854975452abcfd",
+      "supabase/migrations/20261221140000_eo07a_google_contribution_placements.sql": "3fdfa78437c8d7c157aea3751112f835839cc25d4297fe375adb2d7a761bd8ba",
+      "supabase/migrations/20261221150000_eo07a_google_contribution_labels.sql": "509152209b13baa8e380d14f49f087c2b731df015f5bb75df7504bccb6f7e304",
+      "supabase/migrations/20261221160000_eo07a_klaviyo_contribution_send_day.sql": "bc986166fbdac586b3b93c29411e6a7d9cd6f450b0cbc7f61b71c0cb5629b4c0",
+      "supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql": "086e2d24284dd0f214ec815eb8a651d325879c8fdde713b26238cdc6cb4c189c",
+      "supabase/migrations/20261222200000_eo07a_google_conversion_advertised_id.sql": "0ea0dfbd0f6db3773b9487b3e8403c42f22c03c8f6ac0489fa8df8d822be45ff",
+      "supabase/migrations/20261223090000_d01_concurrent_settings.sql": "d81e291893849f2b7e238334b46b0c0bd18fb00b7fd3430d05fa2e92461baa5b",
+      "supabase/migrations/20261223173000_d01_meta_identity_scopes.sql": "2fb9eafbe21b6d9dba4451f680fa98b2fa7eafb57fed3fc79660c32a8cf17ec6",
+      "supabase/migrations/20261223203000_d01_klaviyo_billing_currency.sql": "0bd24e79cbb39040d8eb94aaab3aef92b79b061c5e556d1a623a0cb2d1c2d612",
+      "supabase/migrations/20261223210000_d01_klaviyo_spend_period_order.sql": "40c73c4c33370eca74f2d4c24cd06570ded26698b5eaa2e46b667c00af828c1e",
+      "supabase/migrations/20261223212000_d01_klaviyo_spend_request.sql": "92965b792c0767b25940672cda242550487ade64f12a53880a36753b6c17290e",
+      "supabase/migrations/20261224094000_d01_products_refresh_interlock.sql": "6b5ed2e354e13db8c0a6b3e98279e7619a9e4c0b5bc8c0bf34d4192d536e5d98",
+      "supabase/migrations/20261224120000_d01_daily_progress.sql": "61bdfb08cba5cef8b2d7cd19d51f2b213eeb40bedf03f821adf0c3773712fd42",
+      "supabase/migrations/20261224123000_d01_products_reconnect_progress.sql": "0ff11af5fd3fb615bf9a671c4f8320956c35ce989b9269123878be4e89a6a339",
+      "supabase/migrations/20261224131500_d01_products_resume_work.sql": "7ebadc236f5b45883f62059eff94eaf47057d04fa05fbe6ea50dd01e7fd3719f",
+      "supabase/migrations/20261224170000_d01_google_renew_access_path.sql": "ecf933480724c76617fae1cb5da955f1572955adebda2d5a2e802c6904f59003",
+      "supabase/migrations/20261224180000_d01_google_merchant_setup.sql": "96e0ab543273dd1f3830c9f258301febe23a10ebcb6d990bce2e0cdff6caac21",
+      "supabase/migrations/20261224190000_d01_google_merchant_management.sql": "fa6ae11fdc49888fca4b7096d1822c111fa51868187da7c8f277e5d48b20940d",
+      "supabase/migrations/20261224200000_d01_google_reporting_merchant_pair.sql": "a109c77ab6c2e17619a05b9a4741650f4edc675576ddb33c99a3712819f47b8e",
+      "supabase/migrations/20261224210000_d01_google_merchant_refresh.sql": "a0f9623e563bf95148e0c235b7a8e8c9d6b3148fec8e8837192381a00e656a77",
+      "supabase/migrations/20261224220000_d01_google_merchant_busy.sql": "f4d2ef9d6ec7408e21a44f0eb5b955df31550e2bb64b919f1181ef1bc64a7c42",
+      "tests/a6-docs-01-turkish-standardization.test.js": "2e6ff608b14d40c8ca4ac2c925490efd5c77b31101d500d85cea70bc87dd1b3e",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
+      "tests/d01-settings-bootstrap.test.js": "a675676128b12e17d94da37996ed2fa273a0c2013b52f752b31d91da879bc28e",
       "tests/eo-01c-preview-shell.test.js": "82e5c397b0aebdcd1585b24d4bfd8e6bad8e36ec6f608b884ab427f0e94570d8",
       "tests/eo-03a-oauth-transaction-boundary.test.js": "b364193460356370d1128000e6c0b61e975b2d79b896135d97ce648bc30a7747",
       "tests/eo-03b-token-envelope-startup-guard.test.js": "eaaa49b567183903547fb240dfc184222c1f5ab682c1d299e51f99ec078ca998",
@@ -1773,44 +1859,44 @@
       "tests/eo-04b-meta-oauth-account-selection.test.js": "c7617190ce04902c782cfbcb3a7b5eb4fa37e2d5d1f72abbae4db22a4e1c714b",
       "tests/eo-04c-google-oauth-corrective-rebuild.test.js": "0b7286b3ce4b0f4a98aac6512d8cdc4e07c7a1f07a96e5eba4853d0c96eadd7f",
       "tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js": "337c901b69d5d7f6e9df636d67d4332ba76e5e37143a6980fda7bef08769f399",
-      "tests/eo-04d-klaviyo-oauth-foundation.test.js": "d1c5f3c04f0282a973178cb14b4c0894acfcd721bad7715a90fe5960e03c8a13",
+      "tests/eo-04d-klaviyo-oauth-foundation.test.js": "83b3fbc4a066cf49291d6ccdf86e5810a1ba35ef573615e5d6a4c7a47de58fdd",
       "tests/eo-04d-klaviyo-oauth-hardening-contract.test.js": "85b57d1cb657090faef4fc78d7a1ff21e34bd53b5111ec2a79e4adc6f653c0aa",
       "tests/eo-05a-quota-scope-resolver.test.js": "fe8c3ebd7c709bde4612c0d974823385ca793b5476d6b1ef832ecd259a085627",
       "tests/eo-05a-quota-stop-scope.test.js": "6b7df8d784ddae894f7000ea040020fc44e6706df99b9353832c942b77e2a3b1",
       "tests/google-merchant-discovery-permission.test.js": "faf0d9680de34d5ffd3c54be340da0af8418b71e7bd20b357100c8057cd10251",
       "tests/google-merchant-server-permission.test.js": "07a7f62b0cbea9a0cbd792858b1c0ae1be3c9897670a6f6bd2d45059739632ab",
-      "tests/google-meta-settings-flow.test.js": "a74b262516ff1ce7de12fd9867d47064983855fbf5a5954a04c8c0ce90cbd840",
+      "tests/google-meta-settings-flow.test.js": "e704be6324b3a042e67833504dc703f7955579d10e13c3dbeac0823c89e63254",
       "tests/google-partial-permission-return.test.js": "438bce0193edd38cd3e7aafbf2f5007d86535254d41d1acc52126733196b2e63",
       "tests/google-pd-normal-scope.test.js": "832db70497b9143b1053bb86dc9a92e56f2a157fe34c899ff9c89dc0276c340a",
-      "tests/google-raw-datasets-permission.test.js": "aac06674686930442c4f393a1902d2b5311ccb6bee790b6b7a33e3086f93b992",
+      "tests/google-raw-datasets-permission.test.js": "2821ca4351fcdd21135c1f9640ba9813d2c75871338c76402e375ff568d9c774",
       "tests/google-raw-duration-permission.test.js": "b7301f5715d047aca658b7569d57a303501876289ac930ea082039fb0ffd1507",
       "tests/google-raw-request-permission.test.js": "dc68dee80c52dedb248990525b7b6fac4138586f5aa08835facc08d4c0dee799",
-      "tests/google-raw-server-permission.test.js": "0737ed3f1f00d6a9234b3d827c937e194046279e0a9ff121530ce9a830ef0791",
+      "tests/google-raw-server-permission.test.js": "cec80a7eda5c83cf88fc65a8c0bbefc6f885b52ec1c6142e007817db5ad08c40",
       "tests/google-refresh-renewal-permission.test.js": "f48d684ce014702119237dcd87d10414bdb3045d52b35c9e8b6086eb56ad29c7",
       "tests/google-rest-permission-log.test.js": "7c6f3816c4b2bf79e12ddf1b942d548d4fa245dfac00f1f003b767226515686d",
-      "tests/identity-oauth-atomic-stage.test.js": "ac475e7c1622e6502d2321bbd327348ab779c8914340b12a1ed0a3c46a2d181d",
+      "tests/identity-oauth-atomic-stage.test.js": "cd5ec28338c463b08c0e5e9902e84a2d9fcb09e93d244353ed650a383ff23750",
       "tests/identity-oauth-start-binding.test.js": "53da46cab2b38e9f58650545d97ffdfa7cee5d7989a99479d1f5c3ef26306b3d",
-      "tests/identity-permission-preflight.test.js": "5f74265fe234f4937e5cc7f01c9e11ce052daf3ddbd97ae97196b247685e2354",
+      "tests/identity-permission-preflight.test.js": "6ea7b1e1789cacf79c59b2cff17b94d909e73c000219a3099a0e4573f73e8f10",
       "tests/klaviyo-raw-datasets-permission.test.js": "abe52e171c75f8ccde8ee40b395ef076958f11f296578c4b3f88ac40a6c0e8fc",
       "tests/klaviyo-raw-request-permission.test.js": "fcab9af13b95da38f692e0e861036f6c25d66e0a58ec833a30b5d005c4949da9",
-      "tests/klaviyo-scope-provenance.test.js": "73afdd2e1609eec5ab711c19ebee9d30504211ef6b9db329c312c290a971ea53",
+      "tests/klaviyo-scope-provenance.test.js": "906f66f45992c9069887371870e1f1e2aeb63c2596ab33c6850b125b49e26de6",
       "tests/meta-first-day-permission.test.js": "904e0513a7651e9184eb6818a233e0b3c4a953e3b3e670f765e8f972a3d68faa",
       "tests/meta-raw-datasets-permission.test.js": "9ff0e8fbc737bc938d7d54e974ef4540d3a77c4a137e0327b75137fd65aa3d09",
-      "tests/meta-raw-request-permission.test.js": "bc189ba61e57d75881830feee1bcf2fb52fce74cad5d33e5317f617dad6aec9c",
+      "tests/meta-raw-request-permission.test.js": "f8161427219163ebaaeaeb9b26c3d40636d58282f0879656b138b36bb8a1106c",
       "tests/oauth-flow-constitution.test.js": "fce1b07e9546637ca5725c85d622c311c2d55ae950fd16542488325d7efaa4ab",
-      "tests/oauth-identity-scope-binding.test.js": "5279059d990df63aed078f1c98401c3eacebd517247e04c2e3cf4065c2583455",
+      "tests/oauth-identity-scope-binding.test.js": "d94b5f6807041d3603cd947f08ee8e091f683d86f192069f172b6a738983afd2",
       "tests/pd-composition-scope.test.js": "0327a5ccd468d32d4a6f77c128e3cd3dd2c5f351a04bb19949bfbaa3fd215a07",
       "tests/permission-error-log.test.js": "61726f8c201b8b7f9ab4c4ce39c0affe94b83f20434b839999862da2ebc17d22",
       "tests/permission-explanation-flow.test.js": "67d67b1e452d37b726d38a58168fa2941debc000730db87401ead6fafb2cf6d0",
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
-      "tests/permission-settings.test.js": "ae1c867be2ed0bc6600d5dda24cca4641ac4389e640288ac77aa6f80931ac90e",
-      "tests/permission-setup-selection.test.js": "c767fed7b7dc4c51fb3a96bba1a8d95162d2e6db873cac0a779401e5f745b132",
+      "tests/permission-settings.test.js": "578a2f54d27d6903798496543bea380e0320718fdb3f2c97083ee0644847472e",
+      "tests/permission-setup-selection.test.js": "b0511407f3f21e6f44930fc9cb5ca28e9e953124cba0bf830ee59d851a8a3de0",
       "tests/pre23-oauth-route-dependency-compatibility.test.js": "76520658c6d8bbe0726326746760a56dff00e21045e24a01dd8f0712819f6884",
       "tests/raw-fixture-calendar-permission.test.js": "352a2467a5f724d13e08dd873d3c397521bbd301be9e1f2cc9fbbedb2d54f9e6",
       "tests/shopify-permission-readback.test.js": "2b7500dd9424aa324b2c9a61b5e3d57f1ce1a3fe37a1dc192e63c49fe3e6d21e",
       "tests/shopify-permission-scope-protocol.test.js": "4f7828c38691a70c656373897be106ab3a757dad75b84515af7d6aa3e8d8f00c",
-      "tests/shopify-products-completion.test.js": "4bb82463a7e175122d0a8a34a74c038d2525942e0dbd03c9b1e8d17ac59053ad",
-      "tests/shopify-progressive-permissions.test.js": "4e6ee536bb7d4626c892c637594f1737a044394f8480c72821955ae3652294e6",
+      "tests/shopify-products-completion.test.js": "8e9b80a7c02aec37ea7528f14b94cc69fa29c25bc0750fea2e1cfa50733bda00",
+      "tests/shopify-progressive-permissions.test.js": "305e8df5eaa5f4f96a9c9b6e8da0006989d6cd7792fbc7a6d0b299c88caa72c0",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
       "tests/step07-settings-corrections.test.js": "3efc5e0839c098157f06b13a80e726a16d4d5e02484469a73d95d9984480d520",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
@@ -1824,7 +1910,7 @@
       "tools/eo05-four-phase-diagnostics.mjs": "24acabcb3522760059189f769f33172ae598940d1a8dbc77aa46d951af3604d8",
       "tools/eo05-google-acceptance-probe.mjs": "f8580cc647e13e9db0411420e928e9e6f6e36f0c906acfe1f713a2a2274564b1",
       "tools/eo05-google-daily-packages-probe.mjs": "ce81c8bea0c04bc49f3f18274d509dca7c0b116037140427b841cdb2f71a8441",
-      "tools/eo05-google-daily-timing-probe.mjs": "848980972918ce2bdfc03077c6013e3a7520c09e8c927dfab6449a096dd7a119",
+      "tools/eo05-google-daily-timing-probe.mjs": "7fffaec07b448154f527f0ab8634931863c560032e99ce43f5fc97b466e71e2f",
       "tools/eo05-google-hosted-benchmark.mjs": "2724b75f248a74a447108afb0a35b804be8c13bee98f1da3ba43b8bd26fbd77e",
       "tools/eo05-google-identity-renewal-probe.mjs": "2f429c983600225ccdc9cadeede2611de9d48522dc575d5cb583b324b6f07fd1",
       "tools/eo05-google-mapping-flow-probe.mjs": "4cbdd4f19fb6db6ae199daa1ffcc5921ec885e467d45a1ec4abf2e6e14650d2d",
@@ -1835,7 +1921,7 @@
       "tools/eo05-google-source-role-probe.mjs": "fba96de648dd50a099dae4cdfd1e17807e5eb250cbc139d967a3f6e96b8ad19a",
       "tools/eo05-identity-authority-snapshot-probe.mjs": "0136e8dc5a5720b78d1cb4dca081f19e8b473812b6d66129b94f64fd5edf672c",
       "tools/eo05-identity-oauth-atomic-probe.mjs": "89758e82406dd15e94551bf22305ef9845dd6bf009127d119f1f7d618a9a20e5",
-      "tools/eo05-klaviyo-daily-timing-probe.mjs": "5c11bad4f5973bcb77d1fe450ef4c79aeb6ff2582dd34f6da27f32ebef5f2ad0",
+      "tools/eo05-klaviyo-daily-timing-probe.mjs": "7c34d348741bd4afabd5a28548506d756980f3aa89383d26545c4a723bd46a8a",
       "tools/eo05-klaviyo-hosted-benchmark.mjs": "1a21a53113d2a87cebc4426d3d8ef5f99b9e746a399ab088dc48381766e77dd9",
       "tools/eo05-klaviyo-raw-datasets-probe.mjs": "cf8616a40ef2052831eaa9a24e2e0ee988a7cb4541a6ca626523d4195d2c327c",
       "tools/eo05-klaviyo-source-capture-probe.mjs": "c9b9f604a72611fb0f39a8e6a178dadd72fcc6ee2f340a4396d0d6058bbaf5ab",
@@ -1864,7 +1950,7 @@
       "tools/eo05-shared-quota-probe.mjs": "653dc43e21f5c7f1a9fdd9b7dac4ceea3f96ef4ecce0916438cc27db3fd97290",
       "tools/eo05-shared-refresh-probe.mjs": "00ef6ebd38186d5803c1e2658391e5970b8114e70f968742b34aac86aa048448",
       "tools/eo05-shopify-installation-owner-probe.mjs": "83455ad97e85cae388aeb92b72ab314cc582384233c40fdeb0ed569997ca1668",
-      "tools/eo05-shopify-mapping-timing-fixture.mjs": "9203a8095ef6087082601ec697eeb31526be5d83f94310c29db2d39fddc8eaed",
+      "tools/eo05-shopify-mapping-timing-fixture.mjs": "18035945eb97ce6da037dd97aff8f16ab8dc725c3d396d55b958630cde5b3911",
       "tools/eo05-shopify-order-admin-probe.mjs": "f32b9cc99f3aab0e78c81bd1c481c2478534666ff00a5cbf51cebe0ae4b0d608",
       "tools/eo05-shopify-order-entitlement-probe.mjs": "02b9291e443cad2e90b98837dde3ed6a39afcb4c3ca01b2ea227177b1ae91ef9",
       "tools/eo05-shopify-order-fair-dispatch-probe.mjs": "8d9235325cf6ac6b6050beb9824b49672b1ee4aaecabacf42470d29581f83cfa",
@@ -1879,7 +1965,7 @@
       "tools/eo05-source-rule-probe.mjs": "bdba143e69a0ac680687dfbfce815bf8c97c7fa2228179e22cc5d5d4626477ab",
       "tools/eo05-verified-mapping-probe.mjs": "875aadd0c47e64d66f5fef187b2a803cd9716ff04b0ac0871f17cc97f84f88eb",
       "tools/eo05b-dataset-server-probe.mjs": "d6177954ab377f697209d5753651f7403e82b1c1349e0425405187ce33c3b02c",
-      "tools/eo05b-dataset-storage-probe.mjs": "e928d1789ee05c3b51b50c04f8d27fe58d22eee25b643bc24df95d2afcbf85fc",
+      "tools/eo05b-dataset-storage-probe.mjs": "8fed1fb5fa7f9de9e89d1f4063d423c8b4b8c50e2ba8989ccd5ab193c35bbf94",
       "tools/eo05b-demo-fixture.mjs": "c91cf0e2b82ae6bb4db46d4dfa4ffbc0e1415877075995a5bf5cbc1f30afdd73",
       "tools/eo05b-fx-reporting-currency-probe.mjs": "c5decd13fad2a1aebccacbdf6229bcfec590c429db8ab3380008c318c479a9d5",
       "tools/eo05b-report-retention-probe.mjs": "ed1015ae7b31557a03a575d4786125cdff3f4f7c63524485455a5dbdeda676a8",
@@ -1890,6 +1976,10 @@
       "tools/eo06a-google-conversions-probe.mjs": "318e906372bd518ecc69c26c48a4ff9bf73b95f4bfc3adc338395ce46dfa86db",
       "tools/eo06b-report-sales-compare-probe.mjs": "b2d9a9162bb383c6eddebc949bfb85e09f8e6af9fe585ac4d65b60b1f5e740d1",
       "tools/eo06e-compare-reread-proof.mjs": "b3b51866f6e12516173900be2d11ac0b297d3301e03772d1395d28f475911c5b",
+      "tools/eo07a-conversions-525-matrix.mjs": "adf80dad7173c9a8cc571da8250140b2c4410245b37260ccb450f9b957e41f7e",
+      "tools/eo07a-conversions-native-fixture.mjs": "7f125cfec4010187bab518f05562e87fac1202f7e22deecf272fda0890c6583e",
+      "tools/eo07a-conversions-postgres-proof.mjs": "a58847148de43dbab90ac026ef9288b43b17bf2398410a9141b2b3a56b1eea5b",
+      "tools/eo07a-google-merchant-identity-fixture.mjs": "b00ca52ab8f1891512f0d142d569db0360cadeb0ba75026146da79356ff0634c",
       "tools/f01-database-replay.mjs": "b23e14a8236a2ea276b15b2a016996082a4078ef401d9ed92139f5055cd36a2a",
       "tools/f01-identity-oauth-rollout.mjs": "5894b9ae54363fcf31372ed0a1abf39d3c0e1dfea428190232a0420b0b11f787",
       "tools/f01-live-readiness-plan.mjs": "d4eb8e8ca9d80d6e99cea8c9cf475b388db46a756e2e7a631c5c245e8e7bb25b",
@@ -7916,6 +8006,1933 @@
             "source": "2026-12-17 Fırat: bubu işleyelim mi plana — yeni Klaviyo Development çekiminde maxRequests 20 olsun ve başlamadan doğrulansın."
           },
           "scope": "Document fresh Development plan preparation and requested request bound. Documentation only."
+        }
+      ]
+    },
+    {
+      "id": "d01-eo07a-local-integration-2026-12-24",
+      "date": "2026-12-24",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local integration of D01 and EO07A, isolated C07.38 and preservation checks. Keep the D01 C07.37 rule for confirmed Google cross-sales."
+      },
+      "rationale": "Combine both local worktrees against their common main, retaining the source approval histories below. Preserve selected Merchant and historical queries, product verification, cross-sale attribution, Klaviyo spend periods and Product/Channel reports. No remote merge or live action.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node tools/check-migration-lineage.mjs",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js tests/a6-tech-01-f01-migration-lineage.test.js",
+        "Local C07 Merchant, Google daily refresh, parent, cross-sale, query, source and Contribution tests",
+        "Independent isolated C07.38 on the integrated worktree"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/components/permission-setup-selection.tsx",
+        "app/components/use-permission-settings.tsx",
+        "app/lib/database/dataset-reconciliation.server.js",
+        "app/lib/database/dataset-source-binding.server.js",
+        "app/lib/database/dataset-storage.server.js",
+        "app/lib/database/development-conversions-postgres.server.js",
+        "app/lib/database/google-account-selection-repository.server.js",
+        "app/lib/database/google-daily-product-mapping.server.js",
+        "app/lib/database/google-merchant-language.server.js",
+        "app/lib/database/google-pmax-history.server.js",
+        "app/lib/database/google-report-product-registration.server.js",
+        "app/lib/database/klaviyo-click-product-binding.server.js",
+        "app/lib/database/klaviyo-spend-repository.server.js",
+        "app/lib/database/refresh-work-repository.server.js",
+        "app/lib/database/runtime-postgres.server.js",
+        "app/lib/database/verified-mapping-store.server.js",
+        "app/lib/oauth/combined-setup-accounts.server.js",
+        "app/lib/oauth/google-identity-credential.server.js",
+        "app/lib/oauth/google-merchant-setup.server.js",
+        "app/lib/oauth/google-oauth-runtime.server.js",
+        "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+        "app/lib/oauth/oauth-permission-profile.server.js",
+        "app/lib/oauth/token-vault.server.js",
+        "app/lib/providers/google-identity-collection.server.js",
+        "app/lib/providers/google-merchant-account-link.server.js",
+        "app/lib/providers/google-product-language.server.js",
+        "app/lib/providers/google-product-sales.server.js",
+        "app/lib/providers/google-reporting.server.js",
+        "app/lib/providers/google-source-candidates.server.js",
+        "app/lib/providers/google-source-write.server.js",
+        "app/lib/providers/klaviyo-product-identity.server.js",
+        "app/lib/providers/meta-graph.server.js",
+        "app/lib/providers/stored-dataset-projection.server.js",
+        "app/lib/providers/stored-klaviyo-dataset.server.js",
+        "app/lib/refresh/daily-progress.server.js",
+        "app/lib/refresh/daily-refresh.server.js",
+        "app/lib/refresh/development-conversions-start.server.js",
+        "app/lib/refresh/google-daily-product-identity.server.js",
+        "app/lib/refresh/google-daily-refresh.server.js",
+        "app/lib/refresh/google-development-identity.server.js",
+        "app/lib/refresh/google-raw-dataset-plan.server.js",
+        "app/lib/refresh/google-raw-datasets.server.js",
+        "app/lib/refresh/google-raw-server.server.js",
+        "app/lib/refresh/google-source-mapping-flow.server.js",
+        "app/lib/refresh/google-source-server.server.js",
+        "app/lib/refresh/klaviyo-raw-collection.server.js",
+        "app/lib/refresh/klaviyo-raw-datasets.server.js",
+        "app/lib/refresh/preflight-bridge.server.js",
+        "app/lib/refresh/products-resume-worker.server.js",
+        "app/lib/refresh/quota-authority-binding.server.js",
+        "app/lib/server-error-log.server.js",
+        "app/lib/shopify/entitlement-runtime.server.d.ts",
+        "app/lib/shopify/entitlement-runtime.server.js",
+        "app/lib/shopify/installation-authority.server.js",
+        "app/lib/shopify/klaviyo-click-product-verification.server.js",
+        "app/lib/shopify/permission-settings.server.d.ts",
+        "app/lib/shopify/permission-settings.server.js",
+        "app/lib/shopify/product-identity-verification.server.js",
+        "app/lib/shopify/progressive-permissions.server.d.ts",
+        "app/lib/shopify/progressive-permissions.server.js",
+        "app/lib/shopify/shopify-route-authority.server.d.ts",
+        "app/lib/shopify/shopify-route-authority.server.js",
+        "app/lib/ui/permission-explanation-copy.js",
+        "app/lib/ui/permission-settings-response.js",
+        "app/routes/_admin.settings.tsx",
+        "app/routes/_admin.tsx",
+        "contracts/a6-eo-implementation-master-v1.json",
+        "contracts/eo-05-oauth-setup-permission-policy-v1.json",
+        "contracts/eo-05-permission-explanation-design-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "docs/EXECUTION_PLAN.md",
+        "docs/OAUTH_FLOW_CONSTITUTION.md",
+        "supabase/migrations/20261218120000_eo07a_google_search_contribution.sql",
+        "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql",
+        "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql",
+        "supabase/migrations/20261218160000_eo07a_google_conversion_parent.sql",
+        "supabase/migrations/20261218170000_eo07a_google_conversion_titles.sql",
+        "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql",
+        "supabase/migrations/20261219184500_eo07a_google_verified_daily_facts.sql",
+        "supabase/migrations/20261220090000_eo07a_google_search_report_scope.sql",
+        "supabase/migrations/20261220110000_eo07a_google_search_before_report_limit.sql",
+        "supabase/migrations/20261220120000_eo07a_google_bound_refresh_checks.sql",
+        "supabase/migrations/20261220130000_eo07a_klaviyo_bound_refresh_checks.sql",
+        "supabase/migrations/20261220140000_eo07a_product_funnel.sql",
+        "supabase/migrations/20261221140000_eo07a_google_contribution_placements.sql",
+        "supabase/migrations/20261221150000_eo07a_google_contribution_labels.sql",
+        "supabase/migrations/20261221160000_eo07a_klaviyo_contribution_send_day.sql",
+        "supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql",
+        "supabase/migrations/20261222200000_eo07a_google_conversion_advertised_id.sql",
+        "supabase/migrations/20261223090000_d01_concurrent_settings.sql",
+        "supabase/migrations/20261223173000_d01_meta_identity_scopes.sql",
+        "supabase/migrations/20261223203000_d01_klaviyo_billing_currency.sql",
+        "supabase/migrations/20261223210000_d01_klaviyo_spend_period_order.sql",
+        "supabase/migrations/20261223212000_d01_klaviyo_spend_request.sql",
+        "supabase/migrations/20261224094000_d01_products_refresh_interlock.sql",
+        "supabase/migrations/20261224120000_d01_daily_progress.sql",
+        "supabase/migrations/20261224123000_d01_products_reconnect_progress.sql",
+        "supabase/migrations/20261224131500_d01_products_resume_work.sql",
+        "supabase/migrations/20261224170000_d01_google_renew_access_path.sql",
+        "supabase/migrations/20261224180000_d01_google_merchant_setup.sql",
+        "supabase/migrations/20261224190000_d01_google_merchant_management.sql",
+        "supabase/migrations/20261224200000_d01_google_reporting_merchant_pair.sql",
+        "supabase/migrations/20261224210000_d01_google_merchant_refresh.sql",
+        "supabase/migrations/20261224220000_d01_google_merchant_busy.sql",
+        "tests/a6-docs-01-turkish-standardization.test.js",
+        "tests/d01-settings-bootstrap.test.js",
+        "tests/eo-04d-klaviyo-oauth-foundation.test.js",
+        "tests/google-meta-settings-flow.test.js",
+        "tests/google-raw-datasets-permission.test.js",
+        "tests/google-raw-server-permission.test.js",
+        "tests/identity-oauth-atomic-stage.test.js",
+        "tests/identity-permission-preflight.test.js",
+        "tests/klaviyo-scope-provenance.test.js",
+        "tests/meta-raw-request-permission.test.js",
+        "tests/oauth-identity-scope-binding.test.js",
+        "tests/permission-settings.test.js",
+        "tests/permission-setup-selection.test.js",
+        "tests/shopify-products-completion.test.js",
+        "tests/shopify-progressive-permissions.test.js",
+        "tools/eo05-google-daily-timing-probe.mjs",
+        "tools/eo05-klaviyo-daily-timing-probe.mjs",
+        "tools/eo05-shopify-mapping-timing-fixture.mjs",
+        "tools/eo05b-dataset-storage-probe.mjs",
+        "tools/eo07a-conversions-525-matrix.mjs",
+        "tools/eo07a-conversions-native-fixture.mjs",
+        "tools/eo07a-conversions-postgres-proof.mjs",
+        "tools/eo07a-google-merchant-identity-fixture.mjs"
+      ],
+      "source_revisions": [
+        {
+          "commit": "6761cdfcd97971730408d6493ea8d5a48c4b34e9",
+          "revisions": [
+            {
+              "id": "d01-concurrent-settings-2026-12-23",
+              "date": "2026-12-23",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Fırat approved the local A05.5 and A05.6 SQL correction, related code, protection records and 57 isolated regression scenarios. Duplicate writes deferred."
+              },
+              "rationale": "Allow readback only for a matching late active installation or equivalent subscription and entitlement under the existing locks. Keep stale changes rejected. No new grants.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "tests/d01-concurrent-settings.sql on isolated PostgreSQL 17 (rollback)",
+                "D01-A-V1 A01–A08, including concurrent Settings requests A05.5 and A05.6",
+                "OAuth, raw source and migration lineage checks"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261223090000_d01_concurrent_settings.sql"
+              ],
+              "official_checked_at": "2026-12-23",
+              "official_sources": [
+                "https://www.postgresql.org/docs/17/explicit-locking.html",
+                "https://www.postgresql.org/docs/17/plpgsql-control-structures.html"
+              ]
+            },
+            {
+              "id": "d01-settings-single-bootstrap-2026-12-23",
+              "date": "2026-12-23",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Fırat authorized the previously deferred Settings duplicate installation write correction. Scope: a single server request, independent Settings loads and account actions preserved, isolated D01 tests."
+              },
+              "rationale": "Both loaders still authenticate Shopify identity. Only equivalent verified identities in one server loader context share the installation write. Preserve action, pricing and SQL guards.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test tests/d01-settings-bootstrap.test.js",
+                "D01-A-V2 with parallel loaders, local PostgreSQL and simulated provider responses",
+                "OAuth and raw-source guards relative to the preceding A05 SQL commit 55410740"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/shopify/entitlement-runtime.server.d.ts",
+                "app/lib/shopify/entitlement-runtime.server.js",
+                "app/lib/shopify/installation-authority.server.js",
+                "app/lib/shopify/shopify-route-authority.server.d.ts",
+                "app/lib/shopify/shopify-route-authority.server.js",
+                "app/routes/_admin.settings.tsx",
+                "app/routes/_admin.tsx",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "tests/d01-settings-bootstrap.test.js"
+              ],
+              "official_checked_at": "2026-12-23",
+              "official_sources": [
+                "https://reactrouter.com/how-to/middleware",
+                "https://shopify.dev/docs/api/shopify-app-react-router/latest/authenticate/admin"
+              ]
+            },
+            {
+              "id": "d01-meta-page-scope-removal-2026-12-23",
+              "date": "2026-12-23",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved removal of both Meta Page permissions and the local SQL migration, code, protection records and tests for D01 B02."
+              },
+              "rationale": "Request only ads_read, catalog_management and business_management for Meta identity. Keep reporting_v1 intact. Only the two retired Page permissions may disappear on Meta renewal. Preserve existing grant evidence and account bindings.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test tests/identity-permission-preflight.test.js tests/oauth-identity-scope-binding.test.js tests/permission-explanation-flow.test.js tests/combined-setup-assets.test.js tests/meta-raw-request-permission.test.js",
+                "Isolated PostgreSQL 17: apply three CREATE OR REPLACE definitions, check owner/ACL, create and renew 3-to-3 and 5-to-3 with one unchanged Reporting Account, roll back."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/oauth/oauth-permission-profile.server.js",
+                "app/lib/ui/permission-explanation-copy.js",
+                "contracts/eo-05-oauth-setup-permission-policy-v1.json",
+                "contracts/eo-05-permission-explanation-design-v1.json",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "docs/EXECUTION_PLAN.md",
+                "docs/OAUTH_FLOW_CONSTITUTION.md",
+                "supabase/migrations/20261223173000_d01_meta_identity_scopes.sql",
+                "tests/identity-permission-preflight.test.js",
+                "tests/meta-raw-request-permission.test.js",
+                "tests/oauth-identity-scope-binding.test.js",
+                "tools/eo05b-dataset-storage-probe.mjs"
+              ],
+              "official_checked_at": "2026-12-23",
+              "official_sources": [
+                "https://developers.facebook.com/docs/marketing-api/insights/",
+                "https://developers.facebook.com/docs/facebook-business-extension/fbe/faqs/",
+                "https://www.postgresql.org/docs/17/sql-createfunction.html"
+              ]
+            },
+            {
+              "id": "d01-b09-8-meta-resume-2026-12-23",
+              "date": "2026-12-23",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved D01 B09.8 pending Meta reauthorization via the existing explanation and local retesting."
+              },
+              "rationale": "For an unchanged pending Meta connection, route confirmed invalid credentials to request_permissions on explicit Resume. No automatic authorization, disconnect, selection, write or retry. Keep unknown inspection results distinct.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test tests/combined-setup-accounts.test.js tests/permission-settings.test.js tests/eo-04b-meta-oauth-account-selection.test.js",
+                "D01-B1-Meta-V1 B09: local PostgreSQL on both B02 copies, synthetic Meta and Shopify, inspect the first Resume response and modal phase."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/components/use-permission-settings.tsx",
+                "app/lib/oauth/combined-setup-accounts.server.js",
+                "app/lib/providers/meta-graph.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json"
+              ],
+              "official_checked_at": "2026-12-23",
+              "official_sources": [
+                "https://developers.facebook.com/docs/facebook-login/guides/%20access-tokens/debugging"
+              ]
+            },
+            {
+              "id": "d01-b09-8-google-resume-2026-12-23",
+              "date": "2026-12-23",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved D01 B2 Google B09.8 correction and independent local rerun."
+              },
+              "rationale": "Handle pending Google credential expiry at account resume and reporting selection via existing permission explanation. Recheck connection binding before returning a no-write result. No automatic consent, refresh, scope change, or disconnect.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test tests/combined-setup-accounts.test.js tests/permission-settings.test.js tests/google-identity-credential-lifecycle.test.js",
+                "D01-B2-Google-V1 independent local replay, including both B09.8 routes with synthetic providers and isolated PostgreSQL."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/components/use-permission-settings.tsx",
+                "app/lib/oauth/combined-setup-accounts.server.js",
+                "app/lib/oauth/google-identity-credential.server.js",
+                "app/lib/oauth/google-oauth-runtime.server.js",
+                "app/lib/shopify/permission-settings.server.js",
+                "app/routes/_admin.settings.tsx",
+                "contracts/oauth/oauth-flow-constitution-v1.json"
+              ],
+              "official_checked_at": "2026-12-23",
+              "official_sources": [
+                "https://developers.google.com/identity/protocols/oauth2/web-server",
+                "https://shopify.dev/docs/api/app-home/polaris-web-components/overlays/modal"
+              ]
+            },
+            {
+              "id": "d01-b3-klaviyo-setup-scopes-2026-12-23",
+              "date": "2026-12-23",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved D01 B3 B01.8 and B08.14 local correction for all five existing permissions at authorization and reauthorization."
+              },
+              "rationale": "Require all five existing Klaviyo grants before staging, completing, renewing or presenting a connected setup. Preserve native scope evidence and existing reporting checks.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test tests/klaviyo-scope-provenance.test.js tests/eo-04d-klaviyo-oauth-foundation.test.js tests/eo-04d-klaviyo-reporting-authority.test.js",
+                "D01 B3 V1 local PostgreSQL replay of B01 and B08 with synthetic providers"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "tests/klaviyo-scope-provenance.test.js"
+              ],
+              "official_checked_at": "2026-12-23",
+              "official_sources": [
+                "https://developers.klaviyo.com/en/docs/set_up_oauth"
+              ]
+            },
+            {
+              "id": "d01-b3-klaviyo-billing-2026-12-23",
+              "date": "2026-12-23",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local B3 billing currency separation including Settings, ledger SQL migration, contracts, protections and local PostgreSQL tests."
+              },
+              "rationale": "Separate USD/CAD email invoice currency from verified account analytics currency. Preserve prior periods, account evidence, correction controls and RPC permissions. Conversions FX remains outside B3.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test tests/eo-04d-klaviyo-spend-ledger.test.js tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js tests/permission-settings.test.js tests/klaviyo-scope-provenance.test.js tests/eo-04d-klaviyo-oauth-foundation.test.js",
+                "D01 B3 isolated PostgreSQL B04/B05: six billing scenarios passed. B04.12 not observed, B04.17/22/23 fail on separate analytics and billing currencies. Legacy preservation and USD/CAD corrections passed."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/database/klaviyo-spend-repository.server.js",
+                "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+                "app/routes/_admin.settings.tsx",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "docs/OAUTH_FLOW_CONSTITUTION.md",
+                "supabase/migrations/20261223203000_d01_klaviyo_billing_currency.sql"
+              ],
+              "official_checked_at": "2026-12-23",
+              "official_sources": [
+                "https://developers.klaviyo.com/en/reference/get_accounts",
+                "https://help.klaviyo.com/hc/en-us/articles/56847782906139",
+                "https://shopify.dev/docs/api/app-home/latest/web-components/forms/select"
+              ]
+            },
+            {
+              "id": "d01-b3-klaviyo-period-order-2026-12-23",
+              "date": "2026-12-23",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved B3 item 3, deterministic Conversions selection of the latest same-day cost, local SQL and tests."
+              },
+              "rationale": "Use the Settings period order for Conversions and do not resurrect superseded costs on currency mismatch. No FX conversion, access or source changes.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test tests/eo-04d-klaviyo-spend-ledger.test.js tests/eo-07a-klaviyo-send-day-conversions.test.js",
+                "Isolated PostgreSQL B04.17, 22 and 23 passed with matched USD and CAD. EUR analytics with USD or CAD remains null pending FX, without stale fallback. B04.12 not observed."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261223210000_d01_klaviyo_spend_period_order.sql"
+              ],
+              "official_checked_at": "2026-12-23",
+              "official_sources": [
+                "https://www.postgresql.org/docs/17/queries-limit.html",
+                "https://www.postgresql.org/docs/17/sql-createfunction.html"
+              ]
+            },
+            {
+              "id": "d01-b3-klaviyo-accounts-2026-12-23",
+              "date": "2026-12-23",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved B3 B06.2/B06.7 local reuse of account discovery for display, retaining final verification and pacing remaining Klaviyo Accounts calls."
+              },
+              "rationale": "Reuse the short-lived account display snapshot inside the pending encrypted credential only. Keep fresh provider validation for save and update. Pace setup calls by workspace in process and by previous verification on handoff. No new scopes, database grants or refresh changes. No fleet-wide quota guarantee.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test tests/eo-04d-klaviyo-oauth-foundation.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js tests/permission-settings.test.js tests/klaviyo-scope-provenance.test.js",
+                "D01 B3 isolated PostgreSQL with synthetic Klaviyo: B06.1 through B06.7, callback 1, selection 0, save 1, update 1, correction 0."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "tests/eo-04d-klaviyo-oauth-foundation.test.js"
+              ],
+              "official_checked_at": "2026-12-23",
+              "official_sources": [
+                "https://developers.klaviyo.com/en/reference/get_accounts",
+                "https://developers.klaviyo.com/en/docs/rate_limits_and_error_handling"
+              ]
+            },
+            {
+              "id": "d01-b3-klaviyo-atomic-2026-12-23",
+              "date": "2026-12-23",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local B3 B09.12 atomic Klaviyo callback persistence and local regression verification."
+              },
+              "rationale": "Commit encrypted credentials, pending selection and exchange together on one checked-out connection. Roll back before recording failure. Preserve explicit account and cost selection.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/eo-02c-runtime-persistence.test.js tests/eo-04d-klaviyo-reauthorization-truth.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js tests/permission-settings.test.js tests/klaviyo-scope-provenance.test.js tests/eo-04d-klaviyo-oauth-foundation.test.js",
+                "Isolated PostgreSQL 17 B09.12: both cuts 0 credentials / 0 connections during and after, failed OAuth, disconnected. B01.2 matching transaction ids. 47/48 initially, B10.11 crossed Istanbul midnight, same-day B10.9-14 repeat 6/6."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/database/runtime-postgres.server.js",
+                "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json"
+              ],
+              "official_checked_at": "2026-12-23",
+              "official_sources": [
+                "https://www.postgresql.org/docs/17/tutorial-transactions.html",
+                "https://node-postgres.com/features/transactions"
+              ]
+            },
+            {
+              "id": "d01-b3-klaviyo-spend-request-2026-12-23",
+              "date": "2026-12-23",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved the B10.5 Update spend duplicate delivery fix for local Settings, server and SQL migration."
+              },
+              "rationale": "Identify a submission once per user action. Deduplicate deliveries within the installation under connection lock without merging equal amounts from separate submissions. No new privileges or changes to existing periods.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/eo-02c-runtime-persistence.test.js tests/eo-04d-klaviyo-reauthorization-truth.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js tests/permission-settings.test.js tests/klaviyo-scope-provenance.test.js tests/eo-04d-klaviyo-oauth-foundation.test.js",
+                "Isolated PostgreSQL 17: B10.5 same ID twice leaves 90,120; separate submissions 90,120,120,121. B06, B09.12 and B10: 21 passed; B10.8 scheduled refresh unavailable."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/database/klaviyo-spend-repository.server.js",
+                "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+                "app/routes/_admin.settings.tsx",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261223212000_d01_klaviyo_spend_request.sql"
+              ],
+              "official_checked_at": "2026-12-23",
+              "official_sources": [
+                "https://www.postgresql.org/docs/17/indexes-unique.html",
+                "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID",
+                "https://reactrouter.com/api/hooks/useSubmit"
+              ]
+            },
+            {
+              "id": "d01-a06-a09-products-provider-start-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local A06.8 and A09.1-7 Settings and server changes, then explicitly approved updating both OAuth and raw-source protection records."
+              },
+              "rationale": "Require verified Products access for Meta, Google Ads and Klaviyo OAuth starts, including direct requests and legacy begin. Orders remains optional. No changes to refresh, removal, provider scopes or storage.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/permission-settings.test.js tests/permission-release.test.js tests/permission-setup-selection.test.js tests/google-meta-settings-flow.test.js tests/combined-setup-accounts.test.js",
+                "tsc --noEmit",
+                "D01 A06.8 and A09.1-7 passed using isolated PostgreSQL 17 and simulated external services. A09.6 rerun with the missing Klaviyo fixture verified all three connections without Orders."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/components/use-permission-settings.tsx",
+                "app/routes/_admin.settings.tsx",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "tests/permission-settings.test.js"
+              ],
+              "official_checked_at": "2026-12-24",
+              "official_sources": [
+                "https://shopify.dev/docs/api/app-home/latest/apis/authentication-and-data/scopes-api",
+                "https://shopify.dev/docs/api/app-home/latest/web-components/actions/button",
+                "https://reactrouter.com/start/framework/actions"
+              ]
+            },
+            {
+              "id": "d01-a09-products-refresh-interlock-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local A09.8-18 shop-level Products removal and refresh interlock including local SQL and tests. No shared database, deployment, merge or live operations."
+              },
+              "rationale": "Reject Products removal during active workspace refresh or report delivery, including the handoff after Dataset completion. Block new work during removal until verified Products access resumes. Allow concurrent providers. No automatic removal after five minutes.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/shopify-progressive-permissions.test.js tests/permission-settings.test.js tests/eo-07a-google-daily-refresh.test.js tests/eo-07a-klaviyo-daily-refresh.test.js tests/permission-explanation-flow.test.js tests/permission-release.test.js tests/google-meta-settings-flow.test.js tests/permission-setup-selection.test.js tests/combined-setup-accounts.test.js",
+                "tsc --noEmit",
+                "D01 A09.8-18 isolated PostgreSQL 17 with registered refresh jobs, simulated external services, local Settings and separate delivery ledger check."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/components/use-permission-settings.tsx",
+                "app/lib/database/refresh-work-repository.server.js",
+                "app/lib/refresh/daily-refresh.server.js",
+                "app/lib/refresh/preflight-bridge.server.js",
+                "app/lib/shopify/permission-settings.server.js",
+                "app/lib/shopify/progressive-permissions.server.d.ts",
+                "app/lib/shopify/progressive-permissions.server.js",
+                "app/lib/shopify/shopify-route-authority.server.d.ts",
+                "app/lib/shopify/shopify-route-authority.server.js",
+                "app/lib/ui/permission-settings-response.js",
+                "app/routes/_admin.settings.tsx",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261224094000_d01_products_refresh_interlock.sql",
+                "tests/shopify-progressive-permissions.test.js"
+              ],
+              "official_checked_at": "2026-12-24",
+              "official_sources": [
+                "https://www.postgresql.org/docs/17/functions-admin.html",
+                "https://www.postgresql.org/docs/17/sql-select.html",
+                "https://shopify.dev/docs/api/app-home/latest/apis/authentication-and-data/scopes-api"
+              ]
+            },
+            {
+              "id": "d01-a09-daily-progress-read-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local A09.25-28 step 1 including SQL, runtime, tests and protection records. No shared DB, live access, F01, merge or deployment."
+              },
+              "rationale": "Inspect per-day work, raw batches, validated Dataset receipt and Conversions delivery records for the selected provider account. Meta raw pause is not completion. Internal coordinator read only. No scheduling or automatic replay.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/d01-daily-progress.test.js tests/eo-05a-refresh-work-repository.test.js tests/eo-05a-refresh-scheduled-queue-check.test.js tests/eo-07a-google-daily-refresh.test.js tests/eo-07a-klaviyo-daily-refresh.test.js",
+                "Isolated PostgreSQL 17 with registered job and batch metadata fixtures and synthetic zero-row receipts. Not a provider or live delivery test."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/database/refresh-work-repository.server.js",
+                "app/lib/refresh/daily-progress.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261224120000_d01_daily_progress.sql"
+              ],
+              "official_checked_at": "2026-12-24",
+              "official_sources": [
+                "https://www.postgresql.org/docs/17/functions-aggregate.html",
+                "https://www.postgresql.org/docs/17/sql-createfunction.html"
+              ]
+            },
+            {
+              "id": "d01-a09-products-reconnect-progress-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local A09.25-28 step 2 after step 1: check stored Meta, Google Ads and Klaviyo connections and identify only missing prior-day work upon Products regrant. Includes local SQL, tests and protection records."
+              },
+              "rationale": "Bind server-side prior-day planning to a matching removal and fresh Shopify scope read. Use current account authority and local calendar. No provider requests, scheduling, live DB, deployment or merge.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/d01-daily-progress.test.js tests/eo-05a-refresh-work-repository.test.js tests/eo-05a-refresh-scheduled-queue-check.test.js tests/eo-07a-google-daily-refresh.test.js tests/eo-07a-klaviyo-daily-refresh.test.js tests/shopify-progressive-permissions.test.js tests/permission-settings.test.js tests/permission-release.test.js tests/permission-setup-selection.test.js tests/google-meta-settings-flow.test.js tests/combined-setup-accounts.test.js",
+                "tsc --noEmit",
+                "tests/d01-products-reconnect-day.sql and isolated PostgreSQL 17 Settings regrant with synthetic prior work, Dataset and zero-row snapshot metadata. No actual Meta publication or provider data."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/refresh/daily-progress.server.js",
+                "app/lib/shopify/permission-settings.server.js",
+                "app/lib/shopify/progressive-permissions.server.d.ts",
+                "app/lib/shopify/progressive-permissions.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261224123000_d01_products_reconnect_progress.sql",
+                "tests/shopify-progressive-permissions.test.js"
+              ],
+              "official_checked_at": "2026-12-24",
+              "official_sources": [
+                "https://www.postgresql.org/docs/17/functions-datetime.html",
+                "https://www.postgresql.org/docs/17/sql-createfunction.html",
+                "https://shopify.dev/docs/api/app-home/latest/apis/authentication-and-data/scopes-api"
+              ]
+            },
+            {
+              "id": "d01-a09-products-resume-worker-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local step 3 durable automatic Products reconnect work, including migration, local execution grants, tests and protection records. No shared DB, live access, activation, merge or deployment."
+              },
+              "rationale": "Schedule prior-day authority checks transactionally. A private listening coordinator rechecks the owner and selects a scoped existing provider plan or continuation. No browser inputs, live activation or implicit retry of uncertain work.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/d01-daily-progress.test.js tests/eo-05a-refresh-work-repository.test.js tests/eo-05a-refresh-scheduled-queue-check.test.js tests/eo-07a-google-daily-refresh.test.js tests/eo-07a-klaviyo-daily-refresh.test.js tests/shopify-progressive-permissions.test.js tests/permission-settings.test.js tests/permission-release.test.js tests/permission-setup-selection.test.js tests/google-meta-settings-flow.test.js tests/combined-setup-accounts.test.js tests/d01-products-resume-worker.test.js",
+                "tsc --noEmit",
+                "Local isolated PostgreSQL 17 Settings regrant and notification claims using synthetic history, without private execution plans. Separate fixture-backed provider executions with synthetic HTTP and stores."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/refresh/products-resume-worker.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261224131500_d01_products_resume_work.sql"
+              ],
+              "official_checked_at": "2026-12-24",
+              "official_sources": [
+                "https://www.postgresql.org/docs/17/sql-notify.html",
+                "https://www.postgresql.org/docs/17/sql-listen.html",
+                "https://www.postgresql.org/docs/17/sql-select.html",
+                "https://www.postgresql.org/docs/17/sql-createfunction.html"
+              ]
+            },
+            {
+              "id": "d01-a09-20-products-paused-settings-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved the local A09.20 Settings correction and local retest for Meta, Google Ads and Klaviyo."
+              },
+              "rationale": "Show Connected · Refresh paused and the Products reconnection instruction on connected provider cards when Shopify Products access is missing. No change to grants, data collection, refresh, or storage.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/google-meta-settings-flow.test.js tests/shopify-progressive-permissions.test.js tests/shopify-products-completion.test.js tests/permission-settings.test.js tests/permission-release.test.js tests/permission-setup-selection.test.js tests/combined-setup-accounts.test.js tests/d01-settings-bootstrap.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js tests/a6-tech-01-f04-polaris-parity.test.js",
+                "tsc --noEmit"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/routes/_admin.settings.tsx",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "tests/google-meta-settings-flow.test.js"
+              ],
+              "official_checked_at": "2026-12-24",
+              "official_sources": [
+                "https://shopify.dev/docs/api/app-home/latest/web-components/feedback-and-status-indicators/badge",
+                "https://shopify.dev/docs/api/app-home/latest/web-components/typography-and-content/paragraph"
+              ]
+            },
+            {
+              "id": "d01-google-feedback-test-products-ready-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved correcting the existing local Google feedback test to supply the required Products access state and retesting it."
+              },
+              "rationale": "Set productsReady only in the Google feedback scenario so it can reach provider submission. No changes to assertions, runtime or permissions.",
+              "scope": {
+                "runtime_code": false,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec --test-name-pattern=\"Google failure appears\" tests/shopify-products-completion.test.js",
+                "node --test --test-reporter=spec tests/google-meta-settings-flow.test.js tests/shopify-progressive-permissions.test.js tests/shopify-products-completion.test.js tests/permission-settings.test.js tests/permission-release.test.js tests/permission-setup-selection.test.js tests/combined-setup-accounts.test.js tests/d01-settings-bootstrap.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js tests/a6-tech-01-f04-polaris-parity.test.js"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "tests/shopify-products-completion.test.js"
+              ]
+            },
+            {
+              "id": "d01-c05-google-renew-access-path-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved C05.1 local correction and retest, updating selected Google advertiser access routes together with explicit credential renewal."
+              },
+              "rationale": "Snapshot Google access roots and update active selected advertisers inside the existing credential transaction. Direct access clears the old manager. Keep reporting bindings, history, scopes and other providers unchanged.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/identity-oauth-atomic-stage.test.js tests/google-identity-renewal-receipt.test.js tests/google-identity-credential-lifecycle.test.js tests/eo-04c-google-reporting-authority.test.js tests/google-unavailable-account-discovery.test.js tests/google-meta-settings-flow.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js",
+                "D01 C05.1 local PostgreSQL 17.11, 149 migrations, single and three selected accounts, synthetic Google HTTP. Verify preserved account rows and reporting bindings, direct performance and conversions without a manager and retained MCC on both other accounts."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/oauth/token-vault.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261224170000_d01_google_renew_access_path.sql",
+                "tests/identity-oauth-atomic-stage.test.js"
+              ]
+            },
+            {
+              "id": "d01-c07-google-initial-merchant-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved D01 C07.1-10 local Google Merchant setup rule, migration, runtime, Settings, Resume setup and local tests."
+              },
+              "rationale": "After advertiser selection verify one linked Google Merchant and its product endpoint, persist pending choices and activate both bindings atomically. No change to native OAuth scopes.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/combined-setup-accounts.test.js tests/combined-setup-assets.test.js tests/permission-settings.test.js tests/permission-setup-selection.test.js tests/google-meta-settings-flow.test.js tests/google-merchant-discovery-permission.test.js tests/google-merchant-server-permission.test.js tests/google-unavailable-account-discovery.test.js tests/identity-oauth-atomic-stage.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/eo-04c-google-reporting-authority.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js tests/permission-explanation-flow.test.js tests/eo-03c-connection-account-authority.test.js tests/eo-03d-provider-connection-lifecycle.test.js tests/google-identity-credential-lifecycle.test.js tests/google-identity-renewal-receipt.test.js",
+                "D01 C07.1-10 local PostgreSQL 17.11, 150 migrations, synthetic Google API, Settings hook and action. Repeat C05.1 with single and three selected accounts."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/components/permission-setup-selection.tsx",
+                "app/components/use-permission-settings.tsx",
+                "app/lib/database/google-account-selection-repository.server.js",
+                "app/lib/oauth/combined-setup-accounts.server.js",
+                "app/lib/oauth/google-merchant-setup.server.js",
+                "app/lib/oauth/google-oauth-runtime.server.js",
+                "app/lib/providers/google-merchant-account-link.server.js",
+                "app/lib/server-error-log.server.js",
+                "app/lib/shopify/permission-settings.server.d.ts",
+                "app/lib/shopify/permission-settings.server.js",
+                "app/lib/ui/permission-settings-response.js",
+                "app/routes/_admin.settings.tsx",
+                "contracts/a6-eo-implementation-master-v1.json",
+                "contracts/eo-05-oauth-setup-permission-policy-v1.json",
+                "contracts/eo-05-permission-explanation-design-v1.json",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "docs/OAUTH_FLOW_CONSTITUTION.md",
+                "supabase/migrations/20261224180000_d01_google_merchant_setup.sql",
+                "tests/permission-setup-selection.test.js"
+              ]
+            },
+            {
+              "id": "d01-c07-google-merchant-management-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local D01 C07.11-19 Google Merchant management on the same Reporting Account, Settings, protected SQL, code and tests."
+              },
+              "rationale": "Preserve advertiser and reporting bindings, read current Google Merchant choices, verify and replace only the chosen Merchant while preserving history.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/combined-setup-accounts.test.js tests/combined-setup-assets.test.js tests/permission-settings.test.js tests/permission-setup-selection.test.js tests/google-meta-settings-flow.test.js tests/google-merchant-discovery-permission.test.js tests/google-merchant-server-permission.test.js tests/google-unavailable-account-discovery.test.js tests/identity-oauth-atomic-stage.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/eo-04c-google-reporting-authority.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js tests/permission-explanation-flow.test.js tests/eo-03c-connection-account-authority.test.js tests/eo-03d-provider-connection-lifecycle.test.js tests/google-identity-credential-lifecycle.test.js tests/google-identity-renewal-receipt.test.js",
+                "D01 C07.11-19 and C07.1-10 local PostgreSQL 17.11, 151 migrations, synthetic Google API, Settings hook and action. Repeat C05.1 with single and three selected accounts."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/components/permission-setup-selection.tsx",
+                "app/components/use-permission-settings.tsx",
+                "app/lib/database/google-account-selection-repository.server.js",
+                "app/lib/oauth/combined-setup-accounts.server.js",
+                "app/lib/oauth/google-merchant-setup.server.js",
+                "app/lib/oauth/google-oauth-runtime.server.js",
+                "app/lib/server-error-log.server.js",
+                "app/lib/shopify/permission-settings.server.d.ts",
+                "app/lib/shopify/permission-settings.server.js",
+                "app/lib/ui/permission-settings-response.js",
+                "app/routes/_admin.settings.tsx",
+                "contracts/a6-eo-implementation-master-v1.json",
+                "contracts/eo-05-oauth-setup-permission-policy-v1.json",
+                "contracts/eo-05-permission-explanation-design-v1.json",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "docs/OAUTH_FLOW_CONSTITUTION.md",
+                "supabase/migrations/20261224190000_d01_google_merchant_management.sql",
+                "tests/google-meta-settings-flow.test.js",
+                "tests/permission-setup-selection.test.js"
+              ]
+            },
+            {
+              "id": "d01-c07-google-reporting-pair-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local D01 C07.20-25 Google Reporting Account and Merchant change, active capture check, Settings, protected SQL, code and tests."
+              },
+              "rationale": "Keep the old pair through cancellation or missing Merchant. Switch both records only after link and product verification.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec tests/combined-setup-accounts.test.js tests/combined-setup-assets.test.js tests/permission-settings.test.js tests/permission-setup-selection.test.js tests/google-meta-settings-flow.test.js tests/google-merchant-discovery-permission.test.js tests/google-merchant-server-permission.test.js tests/google-unavailable-account-discovery.test.js tests/identity-oauth-atomic-stage.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/eo-04c-google-reporting-authority.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js tests/permission-explanation-flow.test.js tests/eo-03c-connection-account-authority.test.js tests/eo-03d-provider-connection-lifecycle.test.js tests/google-identity-credential-lifecycle.test.js tests/google-identity-renewal-receipt.test.js tests/google-raw-server-permission.test.js tests/google-raw-datasets-permission.test.js tests/google-raw-duration-permission.test.js tests/google-raw-request-permission.test.js tests/google-daily-packages.test.js tests/eo-07a-google-daily-refresh.test.js tests/source-retention-policy-permission.test.js",
+                "D01 C07.20-25 with C07.1-19 local PostgreSQL 17.11, 152 migrations, synthetic Google API, Settings hook and action. Repeat C05.1 with single and three selected accounts."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/components/permission-setup-selection.tsx",
+                "app/components/use-permission-settings.tsx",
+                "app/lib/database/google-account-selection-repository.server.js",
+                "app/lib/oauth/google-oauth-runtime.server.js",
+                "app/lib/refresh/google-raw-server.server.js",
+                "app/lib/shopify/permission-settings.server.d.ts",
+                "app/lib/shopify/permission-settings.server.js",
+                "app/lib/ui/permission-settings-response.js",
+                "app/routes/_admin.settings.tsx",
+                "contracts/a6-eo-implementation-master-v1.json",
+                "contracts/eo-05-oauth-setup-permission-policy-v1.json",
+                "contracts/eo-05-permission-explanation-design-v1.json",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "docs/OAUTH_FLOW_CONSTITUTION.md",
+                "supabase/migrations/20261224200000_d01_google_reporting_merchant_pair.sql",
+                "tests/google-meta-settings-flow.test.js",
+                "tests/google-raw-server-permission.test.js"
+              ]
+            },
+            {
+              "id": "d01-c07-google-merchant-scope-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved D01 C07.26-29 local Google Merchant selection scope for refresh, PMax and Shopping performance, sales, totals and tests."
+              },
+              "rationale": "Use the active Merchant scope on the daily Google Ads requests, stored Dataset query checks and dated listing history. Retain the existing OAuth scopes and separate Search reads.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec --test-concurrency=2 tests/eo-07a-google-daily-refresh.test.js tests/google-pmax-history.test.js tests/google-product-query-split.test.js tests/google-raw-datasets-permission.test.js tests/google-raw-server-permission.test.js tests/google-daily-packages.test.js tests/eo-04c-google-reporting-runtime.test.js tests/eo-04c-google-reporting-authority.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js",
+                "D01 C07.26-29 local daily capture, encrypted raw readback and Product and Channel calculations. Synthetic provider and database, no live or visual acceptance."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/database/google-pmax-history.server.js",
+                "app/lib/providers/google-reporting.server.js",
+                "app/lib/providers/stored-dataset-projection.server.js",
+                "app/lib/refresh/google-raw-datasets.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json"
+              ]
+            },
+            {
+              "id": "d01-c07-google-merchant-preflight-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved D01 C07.30-32 local Google Merchant refresh link checks, selection warnings and tests."
+              },
+              "rationale": "Check the selected link before performance reads. Ignore unrelated removals. Show a warning on opening the list. Verify a fresh matching plan and reject an obsolete plan. No quota reassignment or SQL changes.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec --test-concurrency=2 tests/eo-07a-google-daily-refresh.test.js tests/google-pmax-history.test.js tests/google-product-query-split.test.js tests/google-raw-datasets-permission.test.js tests/google-raw-server-permission.test.js tests/google-daily-packages.test.js tests/eo-04c-google-reporting-runtime.test.js tests/eo-04c-google-reporting-authority.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js tests/permission-setup-selection.test.js tests/google-meta-settings-flow.test.js tests/permission-settings.test.js tests/google-raw-request-permission.test.js tests/google-raw-duration-permission.test.js",
+                "D01 C07.30-32 local capture and Settings selection markup. Synthetic provider and database, no live or visual acceptance."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/components/permission-setup-selection.tsx",
+                "app/components/use-permission-settings.tsx",
+                "app/lib/refresh/google-raw-datasets.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "tests/google-raw-datasets-permission.test.js",
+                "tests/permission-setup-selection.test.js"
+              ]
+            },
+            {
+              "id": "d01-c07-google-merchant-refresh-binding-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved D01 C07.30 and C07.32 local SQL migration, code, Settings warning, automatic job and verified quota binding, tests and protection records."
+              },
+              "rationale": "Persist selected Merchant warnings, bind fresh active plans to an owner-reviewed quota route only and reject obsolete jobs.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec --test-concurrency=2 tests/eo-07a-google-daily-refresh.test.js tests/google-pmax-history.test.js tests/google-product-query-split.test.js tests/google-raw-datasets-permission.test.js tests/google-raw-server-permission.test.js tests/google-daily-packages.test.js tests/eo-04c-google-reporting-runtime.test.js tests/eo-04c-google-reporting-authority.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js tests/permission-setup-selection.test.js tests/google-meta-settings-flow.test.js tests/permission-settings.test.js tests/google-raw-request-permission.test.js tests/google-raw-duration-permission.test.js",
+                "D01 C07.30 and 32 isolated PostgreSQL, Settings markup and synthetic provider. No live or visual acceptance."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/database/google-account-selection-repository.server.js",
+                "app/lib/refresh/google-raw-dataset-plan.server.js",
+                "app/lib/refresh/google-raw-server.server.js",
+                "app/lib/shopify/permission-settings.server.d.ts",
+                "app/routes/_admin.settings.tsx",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261224210000_d01_google_merchant_refresh.sql",
+                "tests/google-raw-datasets-permission.test.js"
+              ]
+            },
+            {
+              "id": "d01-c07-google-merchant-refresh-busy-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved D01 C07.33 local Google Merchant refresh interlock, SQL, Settings, tests and protection records."
+              },
+              "rationale": "Preserve active Merchant and Reporting Account while a refresh or delivery is running. Check before verification and serialize both writes with admission.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec --test-concurrency=2 tests/eo-07a-google-daily-refresh.test.js tests/google-pmax-history.test.js tests/google-product-query-split.test.js tests/google-raw-datasets-permission.test.js tests/google-raw-server-permission.test.js tests/google-daily-packages.test.js tests/eo-04c-google-reporting-runtime.test.js tests/eo-04c-google-reporting-authority.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js tests/permission-setup-selection.test.js tests/google-meta-settings-flow.test.js tests/permission-settings.test.js tests/google-raw-request-permission.test.js tests/google-raw-duration-permission.test.js",
+                "D01 C07.33 direct and paired changes during admission, refresh, publication and retry on isolated PostgreSQL, Settings markup and synthetic provider. No live or visual acceptance."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/components/use-permission-settings.tsx",
+                "app/lib/database/google-account-selection-repository.server.js",
+                "app/lib/oauth/google-oauth-runtime.server.js",
+                "app/lib/shopify/permission-settings.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261224220000_d01_google_merchant_busy.sql",
+                "tests/permission-settings.test.js"
+              ]
+            },
+            {
+              "id": "d01-c07-shopping-language-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local C07.34 Google Shopping product language fix and verification after Merchant change."
+              },
+              "rationale": "Collect product language consistently for Shopping performance, sale and intent. Accept exact archived queries, resolve Google Ads language resources for Merchant comparison and preserve raw identities. No new scopes or database changes.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-reporter=spec --test-concurrency=2 tests/eo-07a-google-daily-refresh.test.js tests/eo-06a-google-product-conversions.test.js tests/shopify-conversions-draft.test.js tests/dataset-reconciliation.test.js tests/google-raw-datasets-permission.test.js tests/raw-source-constitution.test.js tests/oauth-flow-constitution.test.js tests/google-product-query-split.test.js tests/eo-07a-channel-intent.test.js tests/google-daily-packages.test.js tests/google-daily-timing-probe.test.js tests/google-source-links.test.js tests/google-pmax-source-links.test.js tests/google-pd-normal-scope.test.js tests/eo-04c-google-reporting-authority.test.js tests/eo-04c-google-reporting-runtime.test.js tests/sales-role-prewrite.test.js tests/pd-cpd-query-standard.test.js tests/pd-source-reader.test.js tests/customer-source-privacy.test.js",
+                "C07.34 synthetic Shopping and PMax with PostgreSQL history readback and separate verified product fixtures."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/database/google-daily-product-mapping.server.js",
+                "app/lib/database/google-merchant-language.server.js",
+                "app/lib/database/google-report-product-registration.server.js",
+                "app/lib/providers/google-product-sales.server.js",
+                "app/lib/providers/google-reporting.server.js",
+                "app/lib/providers/stored-dataset-projection.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json"
+              ]
+            },
+            {
+              "id": "d01-c07-36-pmax-contribution-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local C07.36 fix and verification for missing PMax direct and reciprocal cross-sale Channel contributions."
+              },
+              "rationale": "Count direct sales independently. Bind cross-sales only to a unique observed Google group supported by the advertised product activity. Include verified advertised PMax placements in Contribution. No changes to permissions, queries or SQL.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-name-pattern=\"D01 C07|daily PMax verifies|single Google start|Product uses both sides|the same sale keeps\" tests/eo-07a-google-daily-refresh.test.js tests/shopify-report-row.test.js",
+                "node --test tests/raw-source-constitution.test.js tests/oauth-flow-constitution.test.js",
+                "C07.36 isolated PostgreSQL read_shopify_report_dataset with local Google and Shopify fixtures and simulated daily handoff."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/providers/stored-dataset-projection.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json"
+              ]
+            },
+            {
+              "id": "d01-c07-38-preserve-conversion-reader-2026-12-24",
+              "date": "2026-12-24",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Firat approved local SQL reader correction preserving Klaviyo costs and a repeat of all three Google reports for C07.38."
+              },
+              "rationale": "Limit the unpublished Klaviyo migration to its spend lookups in the installed reader. Preserve Google Merchant, advertised and verified product fields and activity-day click attribution. No grants or live changes.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "deploy": false,
+                "merge": false
+              },
+              "tests": [
+                "node --test --test-name-pattern=\"C07.38|B04.17|same-day Update spend\" tests/eo-04d-klaviyo-spend-ledger.test.js",
+                "node --test tests/raw-source-constitution.test.js tests/oauth-flow-constitution.test.js",
+                "C07.38 isolated PostgreSQL 154 and combined 171 migrations, Google three-report fixture with simulated daily handoff, Klaviyo B04.17, B04.22 and B04.23."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261223210000_d01_klaviyo_spend_period_order.sql"
+              ]
+            }
+          ]
+        },
+        {
+          "commit": "ca4faa2b681d9373fef0c5dc1bea000ea3a0a588",
+          "revisions": [
+            {
+              "id": "eo07a-conversions-local-integration-2026-12-19",
+              "date": "2026-12-19",
+              "owner_approval": {
+                "explicit": true,
+                "source": "2026-12-19 Fırat approved resolving the seven Google and Klaviyo Conversions conflicts locally for Conversion integrity. No main merge, CI, provider call or deployment."
+              },
+              "rationale": "Combine verified Google and Klaviyo product titles, retain Google offer counts and Klaviyo click allocation, retain the product-name expectation and order the six existing migration records. No new authorization flow or schema changes.",
+              "scope": {
+                "runtime_code": true,
+                "live_provider": false,
+                "live_database": false,
+                "config": false,
+                "merge": false,
+                "deploy": false
+              },
+              "source_revisions": [
+                {
+                  "commit": "3e2db114c4545e049161270b9fdeab090853b46c",
+                  "revision": "eo07a-google-product-language-2026-12-18",
+                  "owner_approval": {
+                    "explicit": true,
+                    "source": "2026-12-18 Fırat: Tamam onaylıyorum devam edelim — approved correction of missing Google Shopping and Search product identity language after the normal TRY Contribution proof stopped."
+                  }
+                },
+                {
+                  "commit": "1f41e9b3439aeaf380335711e6f7b75380c7db0a",
+                  "revision": "eo07a-klaviyo-sale-product-proof-2026-12-18",
+                  "owner_approval": {
+                    "explicit": true,
+                    "source": "2026-12-18 Fırat: Tamam onaylıyorum devam edelim — approved linking sold-product Shopify main-product verification before Klaviyo Dataset write after the normal Contribution rehearsal stopped."
+                  }
+                }
+              ],
+              "tests": [
+                "Local integration integrity: verify both protection contracts, syntax, migration ordering and source coverage. Provider regression tests pending owner review of TRY scenarios.",
+                "node --test tests/eo07a-conversions-native.test.js tests/eo07a-conversions-usd.test.js (USD local capture and projection checks, simulated SQL).",
+                "Staged F01 PostgreSQL plus synthetic HTTP receipts: pending separate owner approval to run.",
+                "PR 526 local USD matrix: 32 named arithmetic and delivery checks, native capture tests and two targeted governance regressions. Actual staged PostgreSQL checks pending separate owner authorization for CI.",
+                "Google Search #525 day 13: normal native capture, explicit zero with no suppressed action manufactured, verified multipart capture with capture-window metadata, independent missing count and value checks, adjacent positive sales and unchanged 32-case USD expectations. PostgreSQL confirmation belongs to F01.",
+                "Google #525 daily package regression for Dec 12-13, verified Search zero versus absent metrics, scheduled staging and local PostgreSQL rollback readback with Product and Channel draft parity.",
+                "PostgreSQL 17.11 isolated rollback: non-superuser denied SET on adstable_google_report_link_runner (42501) after seven Merchant rows. With temporary SET, four parent products and 16 synthetic delivery receipts verified on 2026-12-12. Role memberships match after rollback.",
+                "node --test tests/a6-docs-01-turkish-standardization.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ],
+              "changed_paths": [
+                "app/lib/database/dataset-reconciliation.server.js",
+                "app/lib/database/dataset-source-binding.server.js",
+                "app/lib/database/dataset-storage.server.js",
+                "app/lib/database/development-conversions-postgres.server.js",
+                "app/lib/database/google-daily-product-mapping.server.js",
+                "app/lib/database/google-report-product-registration.server.js",
+                "app/lib/database/klaviyo-click-product-binding.server.js",
+                "app/lib/database/verified-mapping-store.server.js",
+                "app/lib/providers/google-identity-collection.server.js",
+                "app/lib/providers/google-product-language.server.js",
+                "app/lib/providers/google-reporting.server.js",
+                "app/lib/providers/google-source-candidates.server.js",
+                "app/lib/providers/google-source-write.server.js",
+                "app/lib/providers/klaviyo-product-identity.server.js",
+                "app/lib/providers/stored-dataset-projection.server.js",
+                "app/lib/providers/stored-klaviyo-dataset.server.js",
+                "app/lib/refresh/development-conversions-start.server.js",
+                "app/lib/refresh/google-daily-product-identity.server.js",
+                "app/lib/refresh/google-daily-refresh.server.js",
+                "app/lib/refresh/google-development-identity.server.js",
+                "app/lib/refresh/google-raw-server.server.js",
+                "app/lib/refresh/google-source-mapping-flow.server.js",
+                "app/lib/refresh/google-source-server.server.js",
+                "app/lib/refresh/klaviyo-raw-collection.server.js",
+                "app/lib/refresh/klaviyo-raw-datasets.server.js",
+                "app/lib/refresh/quota-authority-binding.server.js",
+                "app/lib/shopify/klaviyo-click-product-verification.server.js",
+                "app/lib/shopify/product-identity-verification.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261218120000_eo07a_google_search_contribution.sql",
+                "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql",
+                "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql",
+                "supabase/migrations/20261218160000_eo07a_google_conversion_parent.sql",
+                "supabase/migrations/20261218170000_eo07a_google_conversion_titles.sql",
+                "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql",
+                "supabase/migrations/20261219184500_eo07a_google_verified_daily_facts.sql",
+                "supabase/migrations/20261220090000_eo07a_google_search_report_scope.sql",
+                "supabase/migrations/20261220110000_eo07a_google_search_before_report_limit.sql",
+                "supabase/migrations/20261220120000_eo07a_google_bound_refresh_checks.sql",
+                "supabase/migrations/20261220130000_eo07a_klaviyo_bound_refresh_checks.sql",
+                "tests/a6-docs-01-turkish-standardization.test.js",
+                "tests/google-raw-datasets-permission.test.js",
+                "tools/eo05-google-daily-timing-probe.mjs",
+                "tools/eo05-klaviyo-daily-timing-probe.mjs",
+                "tools/eo05-shopify-mapping-timing-fixture.mjs",
+                "tools/eo05b-dataset-storage-probe.mjs",
+                "tools/eo07a-conversions-525-matrix.mjs",
+                "tools/eo07a-conversions-native-fixture.mjs",
+                "tools/eo07a-conversions-postgres-proof.mjs",
+                "tools/eo07a-google-merchant-identity-fixture.mjs"
+              ],
+              "owner_scope_amendments": [
+                {
+                  "date": "2026-12-19",
+                  "explicit": true,
+                  "source": "Firat explicitly approved the local F01 proof, USD synthetic inputs, seven-dollar correction, tests and both protection records. Final review before F01.",
+                  "scope": "Google Ads and Klaviyo Conversions only. Isolated PostgreSQL replay code, mock HTTP, channel-only cost adjustment. No OAuth, credentials, production configuration, remote DB, provider calls, push, F01 execution, deployment or merge."
+                },
+                {
+                  "date": "2026-12-19",
+                  "explicit": true,
+                  "source": "Firat explicitly approved temporary SET role access to both runner roles for isolated F01 only and review before execution.",
+                  "scope": "Staged loopback replay only, adstable_refresh_dataset_runner and adstable_shopify_conversions_runner to postgres if needed, no inheritance or admin grant. Restore via savepoint and compare memberships before reporting success. No live changes, F01 run or push."
+                },
+                {
+                  "date": "2026-12-19",
+                  "explicit": true,
+                  "source": "Firat approved local 32-case coverage for PR 526, both governance expectation fixes, two audits, and separately the existing Klaviyo history reader and temporary function access for staged replay.",
+                  "scope": "Expose unchanged createKlaviyoClickHistory for reuse, grant only read_klaviyo_click_history to adstable_klaviyo_source_runner inside a loopback rollback scope when absent. Check restoration. No OAuth, scope, permanent grant, shared DB, external data, workflow launch, push or merge."
+                },
+                {
+                  "date": "2026-12-19",
+                  "explicit": true,
+                  "source": "Firat approved Google raw record and Dataset correction for verified no-sale versus missing, local tests, two independent reviews, and restarting F01 on PR 526.",
+                  "scope": "Preserve explicit Google Search zero totals in the native replay and verify complete daily traffic and action pages for zero sales value. No synthetic purchase or unit count. No query, OAuth, permission, live provider, shared database, deployment or merge changes.",
+                  "changed_paths": [
+                    "app/lib/providers/stored-dataset-projection.server.js",
+                    "tools/eo07a-conversions-native-fixture.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-19",
+                  "explicit": true,
+                  "source": "Firat approved local Google package integrity, Dataset and report read correction, local migration, guards and tests.",
+                  "scope": "Preserve physical receipt state. Allow complete facts only in verified staged daily Google writes. No change to OAuth, grants, shared DB, live data, GitHub, F01 or release.",
+                  "changed_paths": [
+                    "app/lib/database/dataset-reconciliation.server.js",
+                    "app/lib/providers/stored-dataset-projection.server.js",
+                    "supabase/migrations/20261219184500_eo07a_google_verified_daily_facts.sql"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved local Google Search report exclusion, checks, protection records and separately the local Contribution SQL migration.",
+                  "scope": "Retain Search in source and Dataset. Exclude both Search types from reports and delivery drafts. Local rehearsal only. No OAuth, grant, shared DB, live call, F01 run, merge or release.",
+                  "changed_paths": [
+                    "supabase/migrations/20261220090000_eo07a_google_search_report_scope.sql",
+                    "tools/eo05-google-daily-timing-probe.mjs",
+                    "tools/eo05b-dataset-storage-probe.mjs",
+                    "tools/eo07a-conversions-525-matrix.mjs",
+                    "tools/eo07a-conversions-native-fixture.mjs",
+                    "tools/eo07a-conversions-postgres-proof.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved the local Google Search SQL limit before delivery, independent Dataset checks, Intent Product exclusion, 32 checks and two reviews.",
+                  "scope": "Keep Search out of both 20000-row limits. Verify native catalog observation, identity, zero, units and net totals. Local rehearsal only. No OAuth, grant, shared DB, live call, F01 run, merge or release.",
+                  "changed_paths": [
+                    "supabase/migrations/20261220110000_eo07a_google_search_before_report_limit.sql",
+                    "tools/eo07a-conversions-525-matrix.mjs",
+                    "tools/eo07a-conversions-postgres-proof.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved local Google bound refresh checks, isolated migration, protection records, normal rehearsal and two independent reviews.",
+                  "scope": "Google-only final claim reuse and bound timezone equality. Preserve admission, deadline, public role pin and Merchant wrapper. Compare previous quota base with installed Google branch. Normalize three prepared manifest digests via repository sqlHash. No new grants, shared DB, provider access, Shopify delivery, F01 launch, push, merge or release.",
+                  "references": [
+                    "https://www.postgresql.org/docs/17/sql-createfunction.html",
+                    "https://www.postgresql.org/docs/17/view-pg-timezone-names.html"
+                  ],
+                  "changed_paths": [
+                    "supabase/migrations/20261220120000_eo07a_google_bound_refresh_checks.sql",
+                    "tools/eo05-google-daily-timing-probe.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved local synthetic Merchant link, four daily PostgreSQL checks, separate concurrent pause rehearsal and independent reviews.",
+                  "scope": "Google December 12-15 matrix only. Verify link before and after the seven Merchant offers, stored receipt and readback. Separate opt-in two-session check uses an isolated disposable local workspace, commits the pause fixture only for visibility, then cleans both. No production code, grants, shared DB, provider or Shopify network, F01 launch, push, merge or release.",
+                  "references": [
+                    "https://developers.google.com/merchant/api/reference/rest/products_v1/accounts.products/list",
+                    "https://www.postgresql.org/docs/17/transaction-iso.html",
+                    "https://www.postgresql.org/docs/17/xfunc-volatility.html"
+                  ],
+                  "changed_paths": [
+                    "tools/eo05-google-daily-timing-probe.mjs",
+                    "tools/eo05b-dataset-storage-probe.mjs",
+                    "tools/eo07a-conversions-native-fixture.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved local automatic Google Merchant to Shopify parent product mapping in the daily flow.",
+                  "scope": "Use stored Merchant and report evidence from one claim, review missing offers via existing authenticated and quota-bound Shopify candidate verification before request completion, register reviewed links after admission and exercise the December matrix with isolated PostgreSQL and synthetic HTTP. No new grants, OAuth change, live services, shared database, F01, push, merge or release.",
+                  "references": [
+                    "https://developers.google.com/merchant/api/reference/rest/products_v1/accounts.products/list",
+                    "https://shopify.dev/docs/api/admin-graphql/latest/queries/productVariant"
+                  ],
+                  "changed_paths": [
+                    "app/lib/database/google-report-product-registration.server.js",
+                    "app/lib/providers/google-identity-collection.server.js",
+                    "app/lib/providers/google-source-write.server.js",
+                    "app/lib/refresh/google-daily-product-identity.server.js",
+                    "app/lib/refresh/google-daily-refresh.server.js",
+                    "app/lib/refresh/google-raw-server.server.js",
+                    "app/lib/refresh/google-source-mapping-flow.server.js",
+                    "app/lib/refresh/google-source-server.server.js",
+                    "app/lib/refresh/quota-authority-binding.server.js",
+                    "tools/eo05-google-daily-timing-probe.mjs",
+                    "tools/eo07a-google-merchant-identity-fixture.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved the local correction of the seven USD Google Product net discrepancy.",
+                  "scope": "Google Product and Channel Conversions, verified expense-only parent rows, matching daily and period net, local report tests and synthetic HTTP via isolated PostgreSQL. Retain absent Sales and Quantity Ordered. No allocation, OAuth behavior, raw inputs, schema, shared database, live calls, F01, push, merge or release.",
+                  "references": [
+                    "docs/plans/EO_07_A_CONVERSIONS_525_SEARCH_2026_12_20.md"
+                  ],
+                  "changed_paths": [
+                    "tools/eo07a-conversions-525-matrix.mjs",
+                    "tools/eo07a-conversions-postgres-proof.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved local Google Product CPC and ROAS totals independent of unresolved PMax Asset Groups.",
+                  "scope": "Google Product and Channel Conversions, Product ratios from complete Product inputs, preserve Channel ratios and missing values, local report tests and synthetic HTTP via isolated PostgreSQL. Retain absent Sales and Quantity Ordered. No allocation, OAuth behavior, raw inputs, schema, shared database, live calls, F01, push, merge or release.",
+                  "references": [
+                    "docs/plans/EO_07_A_CONVERSIONS_525_SEARCH_2026_12_20.md"
+                  ],
+                  "changed_paths": [
+                    "tools/eo07a-conversions-525-matrix.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved local Development Google start wiring for verified Shopify Admin and explicit mapping review.",
+                  "scope": "Restore the existing Development start and delivery database adapter from 67bc56d1 locally. Bind verified Shopify caller, SDK and separate rule and report review requests to the Google daily plan. Local startup and isolated PostgreSQL with synthetic responses only. No CLI deployment, new scope, live access, shared DB, F01, push, merge or release.",
+                  "references": [
+                    "docs/plans/EO_07_A_CONVERSIONS_525_SEARCH_2026_12_20.md"
+                  ],
+                  "changed_paths": [
+                    "app/lib/database/development-conversions-postgres.server.js",
+                    "app/lib/refresh/development-conversions-start.server.js",
+                    "app/lib/refresh/google-development-identity.server.js",
+                    "tools/eo07a-google-merchant-identity-fixture.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved local Google Conversions Product ROAS correction and replay of seven selling offers and one unsold Shopping offer.",
+                  "scope": "Include reconciled Google cost-only spend in aggregate Product ROAS. Preserve absent item sales, quantity and ROAS. Local regression and matching matrix expectations only. Isolated PostgreSQL replay with synthetic HTTP, no OAuth behavior, raw inputs, permissions, production, F01, push, merge or release.",
+                  "references": [
+                    "docs/plans/EO_07_A_CONVERSIONS_525_SEARCH_2026_12_20.md"
+                  ],
+                  "changed_paths": [
+                    "tools/eo07a-conversions-525-matrix.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved local Klaviyo timeout SQL correction, protection records and isolated regression tests.",
+                  "scope": "Klaviyo only: reuse admission-verified timezone within matching claim and day-verified retention in matched Dataset rows. Preserve all authority, scope, expiry, owner and source checks. Local migration 20261220130000, isolated PostgreSQL and synthetic HTTP, no new grant, timeout changes, shared DB, F01, push, merge or deployment.",
+                  "references": [
+                    "docs/plans/EO_07_A_CONVERSIONS_525_SEARCH_2026_12_20.md"
+                  ],
+                  "changed_paths": [
+                    "supabase/migrations/20261220130000_eo07a_klaviyo_bound_refresh_checks.sql"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved aligning the Klaviyo F01 Conversions Dataset timeout with the locally verified budget.",
+                  "scope": "Isolated Klaviyo timing probe only. Use the existing Dataset statement and lock timeout reset for Conversions as well as shopifyMapping. Keep 5s source, 30s Dataset maximum and remaining deadline. Local 12-18 December PostgreSQL replay with synthetic HTTP, no runtime, OAuth behavior, privileges, shared DB, hosted F01 or release.",
+                  "references": [
+                    "docs/plans/EO_07_A_CONVERSIONS_525_SEARCH_2026_12_20.md"
+                  ],
+                  "changed_paths": [
+                    "tools/eo05-klaviyo-daily-timing-probe.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved local corrections of four Conversions matrix findings before F01.",
+                  "scope": "Google Product ROAS reconciliation, explicit SQL check of Search 18 unknown units, mapping eight Klaviyo variants to parent and message, synthetic expected and observed evidence for 32 checks. Local rollback PostgreSQL replay and tests only. No account data, runtime changes, hosted F01, push or release.",
+                  "references": [
+                    "docs/plans/EO_07_A_CONVERSIONS_525_SEARCH_2026_12_20.md"
+                  ],
+                  "changed_paths": [
+                    "tools/eo07a-conversions-525-matrix.mjs",
+                    "tools/eo07a-conversions-postgres-proof.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Firat approved local verification and rollback-only Google report link role setup for the isolated F01 rehearsal.",
+                  "scope": "Only local rollback fixtures using Google Merchant product links check SET and temporarily grant it to the guarded session when unavailable. Compare memberships after rollback. No runtime, permanent permissions, migration, shared DB, hosted F01, push, merge or deployment.",
+                  "references": [
+                    "docs/plans/EO_07_A_CONVERSIONS_525_SEARCH_2026_12_20.md"
+                  ],
+                  "changed_paths": [
+                    "tools/eo05b-dataset-storage-probe.mjs"
+                  ]
+                },
+                {
+                  "date": "2026-12-20",
+                  "explicit": true,
+                  "source": "Fırat approved the DOCS-01 inventory entry, count and both protection records.",
+                  "scope": "Register the Search plan in laterDocuments and change the current document count from 89 to 90. Keep the 63-document baseline unchanged. Local only.",
+                  "references": [
+                    "docs/plans/EO_07_A_CONVERSIONS_525_SEARCH_2026_12_20.md"
+                  ],
+                  "changed_paths": [
+                    "tests/a6-docs-01-turkish-standardization.test.js"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "eo07a-product-funnel-local-2026-12-20",
+              "date": "2026-12-20",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Fırat approved Product Funnel steps 1–6, separate local SQL reader, isolated tests, protection records and migration inventory. No change to Conversions or F01 execution."
+              },
+              "rationale": "Read Google lead units and Klaviyo item quantities separately from product purchases. Preserve current scope and existing Conversions reader.",
+              "scope": {
+                "runtime_code": true,
+                "live_database": false,
+                "live_provider": false,
+                "config": false,
+                "merge": false,
+                "deploy": false
+              },
+              "changed_paths": [
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261220140000_eo07a_product_funnel.sql"
+              ],
+              "tests": [
+                "node --test tests/eo-07a-product-funnel.test.js",
+                "node tools/check-migration-lineage.mjs",
+                "Local PostgreSQL 17 rollback only, existing runtime role, Google and Klaviyo reads"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ]
+            },
+            {
+              "id": "eo07a-pmax-lead-cross-sale-2026-12-20",
+              "date": "2026-12-20",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Fırat explicitly approved the shared PMax runtime mapping change, local PostgreSQL tests and protection records. No OAuth flow or scope change, live action, F01, push, merge or deployment."
+              },
+              "rationale": "Count only potential direct sales for dated PMax lead matching. A verified cross-sold item does not invalidate the advertised offer. Keep both sales and leave membership and attribution checks intact. Google Ads v25 cart_data_sales_view metrics.lead_units_sold reviewed 2026-12-20.",
+              "scope": {
+                "runtime_code": true,
+                "live_database": false,
+                "live_provider": false,
+                "config": false,
+                "merge": false,
+                "deploy": false
+              },
+              "changed_paths": [
+                "app/lib/providers/stored-dataset-projection.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json"
+              ],
+              "tests": [
+                "node --test tests/eo-07a-product-funnel.test.js",
+                "Isolated PostgreSQL 17 rollback only, proveProductFunnel normal and lotusCart. Direct product 1 purchase and 2 units in PMax 42. Shopping 41. Cross-sale retained. Conversions product and channel each total 6 units, USD 60 sales and USD 4 spend. No live Shopify."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ]
+            },
+            {
+              "id": "eo07a-google-contribution-placement-2026-12-21",
+              "date": "2026-12-21",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Owner approved Contribution 1-3 local runtime, migration, tests, protection records. No OAuth behavior, shared DB, F01, merge or deployment."
+              },
+              "rationale": "Resolve Google PMax Contribution source and target placements independently using existing daily measurements. Require complete inventory to infer non-advertised products.",
+              "scope": {
+                "runtime_code": true,
+                "live_database": false,
+                "live_provider": false,
+                "config": false,
+                "merge": false,
+                "deploy": false
+              },
+              "changed_paths": [
+                "app/lib/database/dataset-storage.server.js",
+                "app/lib/providers/stored-dataset-projection.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261221140000_eo07a_google_contribution_placements.sql",
+                "tools/eo05-google-daily-timing-probe.mjs"
+              ],
+              "tests": [
+                "tests/fixtures/google-contribution-placements.mjs isolated rollback PostgreSQL",
+                "proveContribution with and without synthetic exhaustive inventory, Product and Channel, TRY"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ]
+            },
+            {
+              "id": "eo07a-google-contribution-labels-2026-12-21",
+              "date": "2026-12-21",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Owner approved Google Contribution product and channel display names, local SQL reader migration, protection records and isolated PostgreSQL checks. No OAuth behavior, shared DB, F01, merge or deployment."
+              },
+              "rationale": "Display verified parent titles and dated source and target channel labels from the same publication, preserving ID-based attribution.",
+              "scope": {
+                "runtime_code": true,
+                "live_database": false,
+                "live_provider": false,
+                "config": false,
+                "merge": false,
+                "deploy": false
+              },
+              "changed_paths": [
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261221150000_eo07a_google_contribution_labels.sql"
+              ],
+              "tests": [
+                "tests/fixtures/google-contribution-placements.mjs isolated rollback PostgreSQL",
+                "proveContribution with PMax, Shopping and excluded Search, Product and Channel, TRY"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ]
+            },
+            {
+              "id": "eo07a-klaviyo-contribution-send-day-2026-12-21",
+              "date": "2026-12-21",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Owner approved Klaviyo Contribution Campaign and Flow names and send date with verified local publication, local SQL reader migration, protection records and isolated PostgreSQL checks. No OAuth behavior, shared DB, F01, merge or deployment."
+              },
+              "rationale": "Keep sale receipts and event identity bound to action day, display verified Klaviyo send day and message labels on both Contribution reports.",
+              "scope": {
+                "runtime_code": true,
+                "live_database": false,
+                "live_provider": false,
+                "config": false,
+                "merge": false,
+                "deploy": false
+              },
+              "changed_paths": [
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261221160000_eo07a_klaviyo_contribution_send_day.sql"
+              ],
+              "tests": [
+                "tests/fixtures/klaviyo-contribution-send-day.mjs isolated rollback PostgreSQL",
+                "proveKlaviyoContributionSendDay Campaign and Flow email SMS MMS via SMS WhatsApp, Product and Channel, TRY"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ]
+            },
+            {
+              "id": "eo07a-google-contribution-unmapped-offers-2026-12-21",
+              "date": "2026-12-21",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Owner approved local Google PMax and Shopping missing Merchant offer and Shopify product handling, fixture changes, tests and protection records. No permission, token, shared DB, F01, push, merge or deployment."
+              },
+              "rationale": "Preserve native daily records without registering links for absent offers in a complete scoped feed or null Shopify candidates. Retain the review chain for all other identities.",
+              "scope": {
+                "runtime_code": true,
+                "live_database": false,
+                "live_provider": false,
+                "config": false,
+                "merge": false,
+                "deploy": false
+              },
+              "changed_paths": [
+                "app/lib/refresh/google-daily-product-identity.server.js",
+                "app/lib/refresh/google-source-mapping-flow.server.js",
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "tools/eo05-google-daily-timing-probe.mjs",
+                "tools/eo07a-google-merchant-identity-fixture.mjs"
+              ],
+              "tests": [
+                "tests/fixtures/google-contribution-placements.mjs proveContribution isolated PostgreSQL, normal, missingGold, missingGold + missingShopping, shopifyAbsent, Product and Channel TRY, Search excluded",
+                "Targeted tests/shopify-report-row.test.js and tests/shopify-report-dataset-loader.test.js"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ]
+            },
+            {
+              "id": "eo07a-contribution-usd-local-2026-12-21",
+              "date": "2026-12-21",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Owner approved local USD Contribution row preparation, Google and Klaviyo proofs and protection records, explicitly including the OAuth-protected Google daily timing fixture. No live access, F01, merge or release."
+              },
+              "rationale": "Use existing USD event schemas for local Contribution publication and preserve legacy TRY. Keep synthetic provider accounts in USD. Validate Product and Channel drafts and capture USD payloads locally.",
+              "scope": {
+                "runtime_code": true,
+                "live_database": false,
+                "live_provider": false,
+                "config": false,
+                "merge": false,
+                "deploy": false
+              },
+              "changed_paths": [
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "tools/eo05-google-daily-timing-probe.mjs"
+              ],
+              "tests": [
+                "tests/shopify-contribution-draft.test.js",
+                "tests/fixtures/google-contribution-placements.mjs proveContribution and shoppingMatrix isolated rollback PostgreSQL",
+                "tests/fixtures/klaviyo-contribution-send-day.mjs proveKlaviyoContributionTotals isolated rollback PostgreSQL"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ]
+            },
+            {
+              "id": "eo07a-klaviyo-email-click-day-2026-12-22",
+              "date": "2026-12-22",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Owner explicitly approved the local SQL migration, reporting code, protection records and normal tests, then daily Campaign and Flow Email click weighting. No shared DB, F01, external delivery, merge or deployment."
+              },
+              "rationale": "Use the email click activity date for Click and daily plan cost across Campaign and Flow even when the message was sent earlier. Preserve sales attribution, mobile spend, account boundaries and OAuth. PostgreSQL function definition reference checked 2026-12-22 https://www.postgresql.org/docs/current/functions-info.html",
+              "scope": {
+                "runtime_code": true,
+                "live_database": false,
+                "live_provider": false,
+                "config": false,
+                "merge": false,
+                "deploy": false
+              },
+              "changed_paths": [
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql",
+                "tools/eo07a-conversions-525-matrix.mjs",
+                "tools/eo07a-conversions-postgres-proof.mjs"
+              ],
+              "tests": [
+                "tests/eo-07a-klaviyo-send-day-conversions.test.js K04 and daily Campaign/Flow split",
+                "tests/eo-07a-klaviyo-daily-refresh.test.js normal local refresh and product/channel events",
+                "tests/eo07a-conversions-usd.test.js and tests/shopify-conversions-draft.test.js normal USD reporting",
+                "Isolated PostgreSQL 17 migration and email click CTE with temporary input tables. No full schema replay or live operations."
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ]
+            },
+            {
+              "id": "eo07a-google-cross-sale-channel-2026-12-22",
+              "date": "2026-12-22",
+              "owner_approval": {
+                "explicit": true,
+                "source": "Owner explicitly approved local C3 Google Conversion SQL migration, reporting code, protection records and tests only. No live operations, shared DB, F01, merge or release."
+              },
+              "rationale": "Expose the advertised Google offer in the scoped sales read. Attribute cross-sales to the sold product placement without moving clicks or spend. No OAuth or permission changes. PostgreSQL pg_get_functiondef checked 2026-12-22 https://www.postgresql.org/docs/current/functions-info.html",
+              "scope": {
+                "runtime_code": true,
+                "live_database": false,
+                "live_provider": false,
+                "config": false,
+                "merge": false,
+                "deploy": false
+              },
+              "changed_paths": [
+                "contracts/oauth/oauth-flow-constitution-v1.json",
+                "supabase/migrations/20261222200000_eo07a_google_conversion_advertised_id.sql"
+              ],
+              "tests": [
+                "tests/google-conversion-cross-sale.test.js normal PMax and Shopping Product, Channel and local USD draft",
+                "tests/google-conversion-parent.test.js normal parent rollup and Search exclusion",
+                "tests/eo-07a-google-daily-refresh.test.js normal daily Conversions",
+                "Isolated PostgreSQL 17 reader definition replay and advertised ID expression"
+              ],
+              "acceptance_required": [
+                "required_CI",
+                "exact_remote_content_verification",
+                "separate_merge_approval",
+                "native_desktop_mobile_owner_review"
+              ]
+            }
+          ]
         }
       ]
     }

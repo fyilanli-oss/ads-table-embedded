@@ -1,5 +1,5 @@
 import {createHash} from "node:crypto";
-import {isConversionsReportEvent, reportEventCurrency, validateConversionsReportFields, validateInitialShopifyReportFields} from "./shopify-initial-report-schema.server.js";
+import {isFunnelEvent, validateFunnelFields, isConversionsReportEvent, reportEventCurrency, validateConversionsReportFields, validateInitialShopifyReportFields} from "./shopify-initial-report-schema.server.js";
 
 const textFields = new Set([
   "product_name", "platform", "campaign", "channel", "interactivity", "interacted_channel",
@@ -51,7 +51,10 @@ export function prepareShopifyReportEvent({shopId, eventHandle, timestamp, publi
   }
 
   let fields;
-  if (isConversionsReportEvent(eventHandle)) {
+  if (isFunnelEvent(eventHandle)) {
+    validateFunnelFields(attributes);
+    fields = Object.fromEntries(Object.entries(attributes).sort(([a], [b]) => a.localeCompare(b, "en")));
+  } else if (isConversionsReportEvent(eventHandle)) {
     validateConversionsReportFields(eventHandle, attributes);
     fields = Object.fromEntries(Object.entries(attributes).sort(([left], [right]) => left.localeCompare(right, "en")));
   } else {

@@ -18,8 +18,12 @@ export function readGoogleRawDatasetPlan(p,now) {
   ||l.maxRequests<18||l.maxRequests>80||l.maxPages>10||l.maxLinkPages!==1||l.maxLinks>1000||l.maxRows>2000
   ||!exact(s,["maxBytes","maxRows"])||!Number.isSafeInteger(s.maxBytes)||s.maxBytes<1||s.maxBytes>2097152
   ||!Number.isSafeInteger(s.maxRows)||s.maxRows<1||s.maxRows>1000)fail();
- if(p.merchant!==null&&(!exact(p.merchant,["targetAccountId","quotaAccountId","apiVersion","bindingEpoch"])
-  ||![p.merchant.targetAccountId,p.merchant.quotaAccountId].every(id)||p.merchant.apiVersion!=="products/v1"
-  ||!Number.isSafeInteger(p.merchant.bindingEpoch)||p.merchant.bindingEpoch<1))fail();
+ if(p.merchant!==null&&p.merchant!=="active")validateMerchantBinding(p.merchant);
  return {...p,sourcePolicy:readSourceStoragePolicy(p.sourcePolicy,now)};
+}
+export function validateMerchantBinding(merchant){
+ if(!exact(merchant,["targetAccountId","quotaAccountId","apiVersion","bindingEpoch"])
+  ||![merchant.targetAccountId,merchant.quotaAccountId].every(id)||merchant.apiVersion!=="products/v1"
+  ||!Number.isSafeInteger(merchant.bindingEpoch)||merchant.bindingEpoch<1)fail();
+ return merchant;
 }

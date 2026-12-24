@@ -7,7 +7,7 @@ export const PERMISSION_SETTINGS_AVAILABILITY = Object.freeze({
   shopify_products: false, shopify_orders: false, google_ads: false, meta: false, klaviyo: true,
 });
 const features = Object.keys(PERMISSION_SETTINGS_AVAILABILITY);
-const stages = new Set(["request_permissions", "select_account", "select_reporting_account", "reporting_selected", "review_setup"]);
+const stages = new Set(["select_merchant", "merchant_missing", "merchant_denied", "request_permissions", "select_account", "select_reporting_account", "reporting_selected", "review_setup"]);
 const unavailable = feature => Object.freeze({kind: "unavailable", feature});
 function validScopeBinding(value) {
   return value && /^gid:\/\/shopify\/Shop\/[1-9][0-9]*$/.test(value.shopId ?? "")
@@ -16,7 +16,7 @@ function validScopeBinding(value) {
     && Object.keys(value).length === 3;
 }
 function selectionSnapshot(result) {
-  if (!["select_account", "select_reporting_account", "reporting_selected"].includes(result?.setupResumeAction)) return undefined;
+  if (!["select_merchant", "merchant_missing", "merchant_denied", "select_account", "select_reporting_account", "reporting_selected"].includes(result?.setupResumeAction)) return undefined;
   if (typeof result.connectionId !== "string" || !result.connectionId || result.connectionId.length > 128
     || !Number.isSafeInteger(result.connectionVersion) || result.connectionVersion < 1) {
     throw new Error("PERMISSION_SETTINGS_BINDING_INVALID");
@@ -33,7 +33,8 @@ function selectionSnapshot(result) {
     throw new Error("PERMISSION_SETTINGS_BINDING_INVALID");
   }
   return Object.freeze({connectionId: result.connectionId, version: result.connectionVersion,
-    reportingAccountId, accounts: Object.freeze(accounts)});
+    reportingAccountId, accounts: Object.freeze(accounts),
+    ...(result.merchant ? {merchant:result.merchant} : {})});
 }
 export function providerStatus(feature, result) {
   if (!stages.has(result?.setupResumeAction)) throw new Error("PERMISSION_SETTINGS_STATUS_UNCONFIRMED");
@@ -53,6 +54,7 @@ function expectedBinding(value) {
   return Object.freeze({connectionId: value.connectionId, version: value.version});
 }
 function shopifyStatus(feature, result) {
+  if (feature === "shopify_products" && result?.outcome === "refresh_in_progress") return Object.freeze({kind: "status", feature, stage: "refresh_in_progress"});
   if (feature === "shopify_orders" && result?.ordersScopeState) {
     if (result.ordersScopeState === "permission_ready") return Object.freeze({kind: "status", feature, stage: "review_setup"});
     if (result.ordersScopeState === "not_connected" && result.basePermissionState !== "resume_setup") return Object.freeze({kind: "status", feature, stage: "request_permissions"});
@@ -80,7 +82,35 @@ export function createPermissionSettings({shopify, providerRuntime, availability
     return enabled[feature];
   }
   return Object.freeze({
-    async manage({feature, verified, expected, operation, reportingAccountId}) {
+    async merchant({feature,verified,merchantId,selectionId,expected}) {
+      if (feature !== "google_ads" || !check(feature,verified)) return unavailable(feature);
+      const runtime = providerRuntime(feature);
+      const read = () => runtime.combinedSetup.reconcile({installationAuthority:verified.installationAuthority});
+      const before = await read();
+      if (before.setupResumeAction !== "reporting_selected" || !before.merchant)
+        throw new Error("GOOGLE_MERCHANT_SETUP_REQUIRED");
+      if (merchantId !== undefined) {
+        const binding = expectedBinding(expected);
+        if (!/^[1-9][0-9]{0,18}$/.test(merchantId) || before.connectionId !== binding.connectionId
+          || before.connectionVersion !== binding.version || before.merchant.selectionId !== selectionId)
+          throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+      }
+      const result = await runtime.manageMerchant({verified,connection:before,choice:merchantId});
+      const after = await read();
+      if (after.connectionId !== before.connectionId || after.connectionVersion !== before.connectionVersion
+        || after.reportingAccountId !== before.reportingAccountId || !after.merchant
+        || after.merchant.selectionId !== (result.selectionId ?? before.merchant.selectionId))
+        throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+      const status = providerStatus(feature,after);
+      if (result.stage === "verified" && after.merchant.id === merchantId) return status;
+      if (["merchant_missing","merchant_denied","refresh_in_progress"].includes(result.stage))
+        return {...status,merchantError:result.stage};
+      if (merchantId !== undefined || result.stage !== "select_merchant")
+        throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+      return {kind:"status", feature, stage:"change_merchant",
+        selection:selectionSnapshot({...after,accounts:result.choices})};
+    },
+    async manage({feature, verified, expected, operation, reportingAccountId, merchantId, selectionId}) {
       if (!["google_ads", "meta"].includes(feature) || !["reporting", "disconnect"].includes(operation)) throw new Error("PERMISSION_SETTINGS_ACTION_INVALID");
       if (!check(feature, verified)) return unavailable(feature);
       const binding = expectedBinding(expected);
@@ -88,12 +118,32 @@ export function createPermissionSettings({shopify, providerRuntime, availability
       const before = await runtime.combinedSetup.reconcile({installationAuthority: verified.installationAuthority});
       if (before.setupResumeAction !== "reporting_selected" || before.connectionId !== binding.connectionId
         || before.connectionVersion !== binding.version) throw new Error("PERMISSION_SETTINGS_BINDING_INVALID");
+      let receipt;
       if (operation === "reporting") {
         if (!before.accounts.some(account => account.id === reportingAccountId)) throw new Error("PERMISSION_SETTINGS_ACCOUNTS_INVALID");
-        const receipt = await runtime.changeReporting({installationAuthority: verified.installationAuthority, reportingAccountId});
+        const paired = feature === "google_ads" && before.merchant;
+        if (paired && (selectionId !== before.merchant.selectionId || (merchantId !== undefined
+          && !/^[1-9][0-9]{0,18}$/.test(merchantId)))) throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+        if (paired && reportingAccountId === before.reportingAccountId) return providerStatus(feature,before);
+        receipt = await runtime.changeReporting({installationAuthority: verified.installationAuthority, reportingAccountId,
+          ...(paired ? {previous:before,merchantId} : {})});
+        if (paired && receipt?.stage) {
+          const active = await runtime.combinedSetup.reconcile({installationAuthority:verified.installationAuthority});
+          if (active.connectionId !== binding.connectionId || active.reportingAccountId !== before.reportingAccountId
+            || active.merchant?.selectionId !== selectionId) throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+          if (receipt.stage === "select_merchant" && merchantId === undefined)
+            return {kind:"status",feature,stage:"switch_merchant",
+              selection:selectionSnapshot({...active,reportingAccountId,accounts:receipt.choices})};
+          if (["merchant_missing","merchant_denied","refresh_in_progress"].includes(receipt.stage))
+            return {...providerStatus(feature,active),merchantError:receipt.stage};
+          throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+        }
         if (receipt?.connectionId !== binding.connectionId || receipt.reportingAccountId !== reportingAccountId) throw new Error("PERMISSION_SETTINGS_SELECTION_UNCONFIRMED");
       } else await runtime.disconnect({installationAuthority: verified.installationAuthority});
       const after = await runtime.combinedSetup.reconcile({installationAuthority: verified.installationAuthority});
+      if (operation === "reporting" && feature === "google_ads" && before.merchant
+        && (!after.merchant || after.merchant.selectionId !== receipt.selectionId || after.merchant.id !== receipt.merchantId))
+        throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
       if (after.connectionId !== binding.connectionId || after.connectionVersion < binding.version
         || operation === "disconnect" && after.connectionVersion === binding.version
         || operation === "reporting" && (after.setupResumeAction !== "reporting_selected" || after.reportingAccountId !== reportingAccountId)
@@ -151,7 +201,7 @@ export function createPermissionSettings({shopify, providerRuntime, availability
         || expectedScopeBinding.shopId !== verified.identity?.shop?.shopId
         || expectedScopeBinding.installGeneration !== verified.installationAuthority.installGeneration)) throw new Error("PERMISSION_SETTINGS_SCOPE_BINDING_INVALID");
       if (feature === "shopify_products" || feature === "shopify_orders") {
-        const result = await shopify.afterReturn({verified});
+        const result = await shopify.afterReturn({verified, expectedScopeBinding, confirmProducts: feature === "shopify_products"});
         if (expectedScopeBinding && (result.appInstallationId !== expectedScopeBinding.appInstallationId
           || result.shopId !== expectedScopeBinding.shopId || result.installGeneration !== expectedScopeBinding.installGeneration)) throw new Error("PERMISSION_SETTINGS_SCOPE_BINDING_CHANGED");
         return shopifyStatus(feature, result);
@@ -168,7 +218,7 @@ export function createPermissionSettings({shopify, providerRuntime, availability
       if (!stage) throw new Error("PERMISSION_SETTINGS_STATUS_UNCONFIRMED");
       return Object.freeze({kind: "status", feature, stage});
     },
-    async select({feature, verified, expected, selectedAccountIds, reportingAccountId, operation}) {
+    async select({feature, verified, expected, selectedAccountIds, reportingAccountId, merchantId, operation}) {
       if (!["google_ads", "meta"].includes(feature)) throw new Error("PERMISSION_SETTINGS_FEATURE_INVALID");
       if (!check(feature, verified)) return unavailable(feature);
       const binding = expectedBinding(expected);
@@ -181,11 +231,21 @@ export function createPermissionSettings({shopify, providerRuntime, availability
           || new Set(selectedAccountIds).size !== selectedAccountIds.length) throw new Error("PERMISSION_SETTINGS_ACCOUNTS_INVALID");
         result = await runtime.combinedSetup.select({installationAuthority: verified.installationAuthority,
           expectedConnection: binding, selectedAccountIds: [...selectedAccountIds]});
+      } else if (operation === "merchant" && feature === "google_ads") {
+        if (typeof merchantId !== "string" || (merchantId && !/^[1-9][0-9]{0,18}$/.test(merchantId)))
+          throw new Error("PERMISSION_SETTINGS_MERCHANT_INVALID");
+        result = await runtime.combinedSetup.finishMerchant({installationAuthority:verified.installationAuthority,
+          expectedConnection:binding,merchantChoice:merchantId || null});
       } else if (operation === "reporting") {
         if (typeof reportingAccountId !== "string" || !reportingAccountId || reportingAccountId.length > 128) throw new Error("PERMISSION_SETTINGS_ACCOUNTS_INVALID");
         result = await runtime.combinedSetup.finishReporting({installationAuthority: verified.installationAuthority,
           expectedConnection: binding, reportingAccountId});
       } else throw new Error("PERMISSION_SETTINGS_ACTION_INVALID");
+      // Expiry was detected before the selection write. No new version or selection receipt exists.
+      if (feature === "google_ads" && result?.provider === feature && result.setupComplete === false
+        && result.setupResumeAction === "request_permissions" && result.selectionState === "reauthorization_required"
+        && result.connectionState === "pending_account_selection" && result.connectionId === binding.connectionId
+        && result.connectionVersion === binding.version) return providerStatus(feature, result);
       if (!stages.has(result?.setupResumeAction) || result.setupComplete !== false || result.provider !== feature
         || result.connectionId !== binding.connectionId || result.connectionVersion !== binding.version + 1) {
         throw new Error("PERMISSION_SETTINGS_SELECTION_UNCONFIRMED");

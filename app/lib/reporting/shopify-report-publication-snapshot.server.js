@@ -1,5 +1,5 @@
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
-import {conversionsDimensions, isConversionsReportEvent, validateConversionsReportFields} from "./shopify-initial-report-schema.server.js";
+import {isFunnelEvent, funnelDimensions, validateFunnelFields, conversionsDimensions, isConversionsReportEvent, validateConversionsReportFields} from "./shopify-initial-report-schema.server.js";
 
 const pageFamily = "shopify-report-publication-v1";
 const rowsPerPage = 1000;
@@ -46,15 +46,17 @@ function snapshotBinding(publication, now) {
 }
 
 function projection(row, handle) {
-  if (isConversionsReportEvent(handle)) {
+  if (isFunnelEvent(handle) || isConversionsReportEvent(handle)) {
+    const required = isFunnelEvent(handle) ? funnelDimensions : conversionsDimensions;
     if (!isObject(row) || typeof row.rowKey !== "string" || !hash.test(row.rowKey)
       || !isObject(row.dimensions) || !isObject(row.metrics)
-      || Object.keys(row.dimensions).length !== conversionsDimensions.length
-      || Object.keys(row.dimensions).some(field => !conversionsDimensions.includes(field))
-      || Object.keys(row.metrics).some(field => conversionsDimensions.includes(field))) {
+      || Object.keys(row.dimensions).length !== required.length
+      || Object.keys(row.dimensions).some(field => !required.includes(field))
+      || Object.keys(row.metrics).some(field => required.includes(field))) {
       throw new TypeError("SHOPIFY_REPORT_SNAPSHOT_ROW_INVALID");
     }
-    validateConversionsReportFields(handle, {...row.dimensions, ...row.metrics});
+    if (isFunnelEvent(handle)) validateFunnelFields({...row.dimensions, ...row.metrics});
+    else validateConversionsReportFields(handle, {...row.dimensions, ...row.metrics});
     return {rowKey: row.rowKey, dimensions: {...row.dimensions}, metrics: {...row.metrics}};
   }
   if (!isObject(row) || typeof row.rowKey !== "string" || !hash.test(row.rowKey)
@@ -66,7 +68,12 @@ function projection(row, handle) {
       || (row.metrics[field] !== null && !Number.isSafeInteger(row.metrics[field])))) {
     throw new TypeError("SHOPIFY_REPORT_SNAPSHOT_ROW_INVALID");
   }
-  return {rowKey: row.rowKey, dimensions: {...row.dimensions}, metrics: {...row.metrics}};
+  if (row.attributionDate !== undefined && (row.dimensions.platform !== "Klaviyo"
+    || !datePattern.test(row.attributionDate) || !isInstant(row.attributionDate + "T00:00:00.000Z"))) {
+    throw new TypeError("SHOPIFY_REPORT_SNAPSHOT_ROW_INVALID");
+  }
+  return {rowKey: row.rowKey, dimensions: {...row.dimensions}, metrics: {...row.metrics},
+    ...(row.attributionDate !== undefined ? {attributionDate: row.attributionDate} : {})};
 }
 
 function sortedRows(rows, handle) {
@@ -80,14 +87,15 @@ function sortedRows(rows, handle) {
 
 function pageBinding(binding, ordinal) {
   const conversions = isConversionsReportEvent(binding.eventHandle);
+  const funnel = isFunnelEvent(binding.eventHandle);
   return {
     owner: binding,
     attemptId: binding.publicationKey,
     ordinal,
     page: {
       family: pageFamily, ordinal, origin: "dataset-publication", schemaVersion: 1, sanitizerVersion: 1,
-      captureLayer: "report-projection", numericFidelity: conversions ? "minor-units-and-exact-counts" : "integer-minor-units",
-      fieldCoverage: conversions ? "shopify-conversions-row-v1" : "shopify-report-row-v1",
+      captureLayer: "report-projection", numericFidelity: funnel ? "exact-counts" : conversions ? "minor-units-and-exact-counts" : "integer-minor-units",
+      fieldCoverage: funnel ? "shopify-product-funnel-v1" : conversions ? "shopify-conversions-row-v1" : "shopify-report-row-v1",
     },
   };
 }

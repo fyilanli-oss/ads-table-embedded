@@ -203,10 +203,9 @@ for (const pmaxPurchaseReady of [false,true]) test("normal Google capture reads 
   const draft = projectShopifyConversionsDraft(summary);
   assert.deepEqual(draft.product.map(({attributes}) =>
    [attributes.product,attributes.conversion_purchase_count,attributes.quantity_ordered_count]),
-  pmaxPurchaseReady ? [["product-1",2,2],["pmax-item",undefined,4],["pmax-item",1.5,undefined]]
-   : [["product-1",2,2],["pmax-item",1.5,4]]);
-  assert.deepEqual(draft.channel.filter(({attributes}) => Object.hasOwn(attributes,"purchase_count"))
-   .map(({attributes})=>[attributes.channel,attributes.purchase_count]),pmaxPurchaseReady?[["20",2],["40",1.5]]:[["20",2]]);
+  pmaxPurchaseReady ? [["product-1",undefined,2],["pmax-item",undefined,4],["pmax-item",undefined,undefined]]
+   : [["product-1",undefined,2],["pmax-item",undefined,4]]);
+  assert.ok(draft.channel.every(({attributes}) => !Object.hasOwn(attributes,"purchase_count")));
  });
 });
 
@@ -301,4 +300,99 @@ for(const mode of ["extra_target","merchant_forgery","request_limit","pagination
  if(mode==="merchant_forgery")x.plan.merchant={targetAccountId:"99"};if(mode==="request_limit")x.plan.limits.maxRequests=81;
  if(mode==="pagination_limit")x.plan.limits.maxPages=11;if(mode==="missing_version")delete x.plan.version;x.setPlan();
  assert.throws(()=>readGoogleRawCapturePlan(x.environment,x.options.now()));assert.equal(x.calls.length,0);
+});
+
+function linkedMerchants(ids) {
+  return Response.json({results:ids.map(id=>({productLink:{
+    resourceName:"customers/123/productLinks/"+id,productLinkId:id,type:"MERCHANT_CENTER",merchantCenter:{merchantCenterId:id},
+  }}))});
+}
+
+async function merchantCapture({selected,planned=selected,links,automatic=false,quota=true,warning}) {
+  const x=googleRawDatasetsFixture({merchant:true});
+  // The execution plan, verified quota context and active selection are separate inputs.
+  x.plan.merchant={...x.plan.merchant,targetAccountId:planned,bindingEpoch:planned==="99"?1:2};
+  x.f.f.context.merchant={...x.plan.merchant};
+  if(automatic)x.plan.merchant="active";
+  const saves=[],preparations=[];
+  x.setPlan();
+  x.hooks.runtime=(sql,args)=>{
+    if(sql.includes("current_google_merchant"))return {rows:[{
+      selection_id:selected==="99"?"8":"9",merchant_id:selected,merchant_name:"Silver Jewelry",warning,
+    }]};
+    if(sql.includes("prepare_google_merchant_refresh")){
+      preparations.push(args[5]);
+      return {rows:[{merchant:quota?{...x.f.f.context.merchant}:null}]};
+    }
+    if(sql.includes("set_google_merchant_warning")){
+      saves.push(args.slice(5));
+      return {rows:[{saved:true}]};
+    }
+  };
+  const queries=[],products=[];
+  let index=0;
+  x.hooks.fetch=(url,init)=>{
+    if(url.hostname==="googleads.googleapis.com"){
+      const {query}=JSON.parse(init.body);
+      queries.push(query);
+      if(query.includes("FROM product_link"))return linkedMerchants(links[index++]);
+    }
+    if(url.hostname==="merchantapi.googleapis.com"){
+      products.push(url.pathname);
+      return Response.json({products:[{name:"accounts/"+selected+"/products/en~US~silver",offerId:"silver",
+        feedLabel:"US",contentLanguage:"en",dataSource:"accounts/"+selected+"/dataSources/7"}]});
+    }
+  };
+  const result=await createGoogleRawCaptureExecution(x.options).run();
+  return {result,queries,products,writes:x.writes,saves,preparations};
+}
+
+test("C07.31 removing an unrelated Merchant before or during capture preserves the selected link",async()=>{
+  for(const initial of [["99"],["97","99"]]){
+    const {result,queries,products}=await merchantCapture({selected:"99",links:[initial,["99"]]});
+    assert.equal(result.status,"stored",JSON.stringify(result));
+    assert.match(queries[0],/FROM product_link/);
+    assert.deepEqual(products,["/products/v1/accounts/99/products"]);
+    assert.equal(queries.filter(q=>q.includes("FROM product_link")).length,2);
+  }
+});
+
+test("C07.32 a fresh authorised plan uses the new Merchant, an obsolete job never contacts Google",async()=>{
+  const links=[["97","99"],["97","99"]];
+  const current=await merchantCapture({selected:"97",links});
+  assert.equal(current.result.status,"stored",JSON.stringify(current.result));
+  assert.deepEqual(current.products,["/products/v1/accounts/97/products"]);
+  const productQueries=current.queries.filter(q=>q.includes("FROM shopping_performance_view"));
+  assert.ok(productQueries.length>=2);
+  assert.ok(productQueries.every(q=>q.endsWith("segments.product_merchant_id = 97")));
+  const old=await merchantCapture({selected:"97",planned:"99",links});
+  assert.equal(old.result.reason,"authority_required");
+  assert.deepEqual([old.queries,old.products,old.writes],[[],[],[]]);
+});
+
+test("C07.30 a missing selected link stops before Ads data and storage, even if another Merchant remains",async()=>{
+  for(const remaining of [["97"],[]]){
+    const {result,queries,products,writes,saves}=await merchantCapture({selected:"99",links:[remaining]});
+    assert.equal(result.status,"stopped");
+    assert.equal(result.reason,"merchant_target_not_linked");
+    assert.equal(result.sourceStored,false);
+    assert.equal(result.datasets.merchant_identity.status,"failed");
+    assert.equal(queries.length,1);
+    assert.match(queries[0],/FROM product_link/);
+    assert.deepEqual([products,writes],[[],[]]);
+    assert.deepEqual(saves,[["8","merchant_target_not_linked"]]);
+  }
+});
+
+test("C07.32 fresh active job resolves the current Merchant once, then clears C07.30 after a linked read",async()=>{
+  const args={selected:"97",links:[["99","97"],["97"]],automatic:true};
+  const fresh=await merchantCapture({...args,warning:"merchant_target_not_linked"});
+  assert.equal(fresh.result.status,"stored",JSON.stringify(fresh.result));
+  assert.deepEqual(fresh.preparations,["9"]);
+  assert.deepEqual(fresh.products,["/products/v1/accounts/97/products"]);
+  assert.deepEqual(fresh.saves,[["9",null]]);
+  const blocked=await merchantCapture({...args,quota:false});
+  assert.equal(blocked.result.status,"stopped");
+  assert.deepEqual(blocked.preparations,["9"]);
+  assert.deepEqual([blocked.queries,blocked.products,blocked.writes,blocked.saves],[[],[],[],[]]);
 });

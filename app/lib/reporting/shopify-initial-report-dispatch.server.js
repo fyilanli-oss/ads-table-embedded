@@ -1,5 +1,6 @@
 import {prepareShopifyReportEvent, sendShopifyReportEvent} from "./shopify-report-event.server.js";
-import {reportEventCurrency} from "./shopify-initial-report-schema.server.js";
+import {klaviyoBusinessDayTimeframe} from "../providers/klaviyo-reporting.server.js";
+import {isInitialShopifyReportEvent, reportEventCurrency} from "./shopify-initial-report-schema.server.js";
 const digest = /^[a-f0-9]{64}$/;
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const invalid = () => { throw new Error("SHOPIFY_INITIAL_REPORT_DISPATCH_INVALID"); };
@@ -67,10 +68,19 @@ function createShopifyReportRowDispatcher({deliveries, submit, now}) {
     let received = 0;
     let alreadyReceived = 0;
     const result = (state, reason) => ({state, received, alreadyReceived, ...(reason ? {reason} : {})});
-    const events = rows.map(({rowKey, attributes}) => {
+    const events = rows.map(({rowKey, attributes, attributionDate}) => {
       if (typeof rowKey !== "string" || !digest.test(rowKey)) invalid();
+      // Keep the claim on the sale receipt. Only the event date follows the verified send.
+      let eventTimestamp = timestamp;
+      if (attributionDate !== undefined) {
+        if (!isInitialShopifyReportEvent(binding.eventHandle) || attributes.platform !== "Klaviyo"
+          || typeof attributionDate !== "string" || attributionDate >= binding.businessDate) invalid();
+        const {start} = klaviyoBusinessDayTimeframe({businessDate: attributionDate, timeZone: shopTimeZone});
+        eventTimestamp = new Date(start).toISOString();
+        if (reportDate(eventTimestamp, shopTimeZone) !== attributionDate) invalid();
+      }
       const event = {
-        shopId: binding.shopId, eventHandle: binding.eventHandle, timestamp, publicationKey: binding.publicationKey,
+        shopId: binding.shopId, eventHandle: binding.eventHandle, timestamp: eventTimestamp, publicationKey: binding.publicationKey,
         rowKey, attributes,
       };
       const request = prepareShopifyReportEvent(event);
@@ -125,7 +135,7 @@ export function createInitialShopifyReportDispatcher({
       publication: {...binding, coverage: "complete"}, expectedDigest, snapshot: stored, cipher,
       now: new Date(now()).toISOString(),
     });
-    const rows = verified.rows.map(({rowKey, dimensions, metrics}) => ({rowKey, attributes: {...dimensions, ...metrics}}));
+    const rows = verified.rows.map(({rowKey, dimensions, metrics, attributionDate}) => ({rowKey, attributionDate, attributes: {...dimensions, ...metrics}}));
     return dispatchRows({binding, timestamp, shopTimeZone, stop, rows});
   };
 }

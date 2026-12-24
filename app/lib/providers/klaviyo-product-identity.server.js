@@ -103,7 +103,8 @@ export async function verifyKlaviyoProductCandidateRows({events, metric, context
         checked.set(key, {state: candidateIndex === null ? verified.state : "candidate_verified_in_shop",
           reason: candidateIndex === null ? verified.reason : "same_shop_candidate_checked_canonical_mapping_and_provider_link_not_verified",
           shopify_product_id: candidateIndex === null ? null : verified.candidate.product_id,
-          shopify_variant_id: candidateIndex === null ? null : verified.candidate.variant_id, candidate_index: candidateIndex});
+          shopify_variant_id: candidateIndex === null ? null : verified.candidate.variant_id,
+          ...(candidateIndex !== null && verified.product_title ? {product_title: verified.product_title} : {}), candidate_index: candidateIndex});
       }
       if (onVerification) onVerification({eventId: row.provider_event_id, verification: observations.get(key)});
       resolution = {...checked.get(key), variant_observation: candidate.variant_observation};

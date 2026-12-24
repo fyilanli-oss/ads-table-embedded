@@ -44,6 +44,7 @@ export function googleRawServerFixture(){
  const runtimePoolFactory=options=>{if("statement_timeout" in options)throw Error("No session startup timeout in transaction pooler");return {async end(){calls.push({role:"runtime",sql:"end"});},async connect(){return {release(){},async query(sql,args){
   calls.push({role:"runtime",sql,args});const custom=await hooks.runtime?.(sql,args);if(custom)return custom;
   if(["begin","commit","rollback"].includes(sql)||sql.startsWith("select pg_catalog.set_config"))return {rows:[]};
+  if(sql.includes("operations.refresh_publication"))return {rows:[{result:"00000000-0000-4000-8000-000000000001"}]};
   if(sql.includes("load_active_installation_owner"))return {rows:[{installation_id:"42",workspace_id:f.plan.workspaceId,install_generation:3,
    shop_id:f.plan.shopId,shop_domain:f.plan.shopDomain,installation_status:"active"}]};
   if(sql.includes("token_vault_runtime_guard"))return {rows:[{contract_version:1,used_key_versions:[1]}]};
@@ -53,6 +54,11 @@ export function googleRawServerFixture(){
    credential=args[6];sealed={ciphertext:args[9],nonce:args[10],authTag:args[11]};
    f.authority.connectionVersion++;f.source.connectionVersion++;
    return {rows:[{renewal_id:args[0],connection_id:f.plan.connectionId,lifecycle_status:"connected",connection_version:f.authority.connectionVersion,credential_id:credential}]};
+  }
+  if(sql.includes("set_google_merchant_warning"))return {rows:[{saved:true}]};
+  if(sql.includes("current_google_merchant")){
+   const id=plan.version===2 ? plan.merchant?.targetAccountId : f.plan.merchantId;
+   return {rows:id?[{selection_id:"1",merchant_id:id,merchant_name:"Silver Jewelry"}]:[]};
   }
   if(sql.includes("load_provider_identity_authority"))return sourceQuery(sql,args);
   throw Error("Unexpected runtime query");

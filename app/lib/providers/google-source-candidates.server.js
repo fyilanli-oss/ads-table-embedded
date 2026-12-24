@@ -103,7 +103,7 @@ export async function verifyGoogleMerchantSourceCandidates({source, ownerScope, 
         if (!checks.has(candidateKey)) checks.set(candidateKey, await verifyShopifyProductCandidate({admin, shop, installation, ...proposed, signal}));
         const verified = checks.get(candidateKey);
         if (onVerification) onVerification({nativeId: record.native_product_id, context: record.product_context,
-          verification: shopifyProductVerificationEvidence(verified)});
+          verification: shopifyProductVerificationEvidence(verified), productTitle: verified.product_title});
         resolution = {state: verified.state, reason: verified.reason, candidate_index: null};
         if (verified.state === "candidate_verified_in_shop") {
           resolution = {state: verified.state, reason: "source_rule_and_same_shop_candidate_checked_not_canonical_mapping", candidate_index: candidates.length};

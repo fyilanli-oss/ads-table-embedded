@@ -1,6 +1,6 @@
 import {createHash} from "node:crypto";
 import {createSourceEvidenceRepository,sourceStoreOwner,canonicalSourceJson} from "./source-evidence-store.server.js";
-import {buildGoogleReportingQueries} from "../providers/google-reporting.server.js";
+import {buildGoogleReportingQueries,googleMerchantQuery} from "../providers/google-reporting.server.js";
 import {stableJson} from "../providers/common-adapter.server.js";
 import {runIdentityReadDeadline} from "../providers/identity-read-deadline.server.js";
 
@@ -92,7 +92,9 @@ export function createGooglePmaxHistoryLoader({database,cipher,limits,now=Date.n
     if(unavailable){gaps.push({batch_id:batch.batchId,reason:"source_page_expired_pruned_or_unavailable"});continue;}
     if(!listing.length)fail("LISTING_PAGE_MISSING");
     listing.sort((a,b)=>a.ordinal-b.ordinal);
-    const expectedQuery=buildGoogleReportingQueries({dateWindow:{start:businessDate,end:businessDate}}).pmax_listing_tree_current;
+    const expectedQuery=googleMerchantQuery("pmax_listing_tree_current",
+      buildGoogleReportingQueries({dateWindow:{start:businessDate,end:businessDate}}).pmax_listing_tree_current,
+      read.quotaContext?.merchant?.targetAccountId);
     const fields=/^SELECT\s+([\s\S]+?)\s+FROM\s/i.exec(expectedQuery)[1].split(",").map(s=>s.trim());
     const nativeRows=[],nativeIds=new Set();let total=null;
     for(const [index,page] of listing.entries()){

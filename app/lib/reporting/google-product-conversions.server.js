@@ -1,6 +1,6 @@
-import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
+import {labelConversions} from "./conversion-labels.server.js";
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
-import {addReportRow, channelIdentity, mergeSalesAndSpend, nonCatalogChannel, reportCpc, reportRoas} from "./conversion-metrics.server.js";
+import {addReportRow, channelIdentity, mergeSalesAndSpend, reportCpc, reportRoas} from "./conversion-metrics.server.js";
 import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection.server.js";
 
 const channelTypes = new Map([["PERFORMANCE_MAX", "asset_group"], ["SHOPPING", "ad_group"]]);
@@ -8,15 +8,87 @@ const salesMetrics = ["purchase", "sales"];
 const unknownPmaxChannel = "Asset Group belirsiz";
 const spendMetrics = ["spend", "click"];
 
+function verifiedParent(row) {
+  const id = row.verified_shopify_product_id;
+  return typeof id === "string" && /^gid:\/\/shopify\/Product\/[1-9][0-9]*$/.test(id) ? {shopifyParent: id} : {};
+}
+
+// Resolve native purchase carriers and PMax groups first. Aggregate each side
+// separately so a sold-only offer cannot erase another variant's spend.
+function parentMetrics(native, performance = false) {
+  const result = new Map();
+  for (const [key, row] of native) {
+    if (!row.shopifyParent) {
+      result.set(key, row);
+      continue;
+    }
+    const identity = {...channelIdentity(row), productId: row.shopifyParent};
+    const values = {};
+    // A missing source stays null. Metrics moved to another group have no key.
+    for (const metric of ["click", "spend", "purchase", "quantityOrdered", "sales", "productPurchase"]) {
+      if (Object.hasOwn(row, metric)) values[metric] = row[metric];
+    }
+    // Match the Channel rollup: only offers eligible for this group contribute.
+    if (performance && row.channelProductPurchase != null) values.channelProductPurchase = row.channelProductPurchase;
+    addReportRow(result, identity, row.campaign, values);
+    if (performance) {
+      const parent = result.get(JSON.stringify(identity));
+      const {productId, merchantId, feedLabel, language} = row;
+      parent.googleOffers ??= [];
+      if (!row.intentElsewhere) parent.googleOffers.push({productId, merchantId, feedLabel, language});
+    }
+  }
+  return result;
+}
+
+// The reader is scoped to one store and account. A placement must also be
+// unique on this reporting day. Never match on titles or campaign names.
+function salePlacements(rows, report) {
+  const placements = new Map();
+  function key(row) {
+    const context = row.product_context;
+    const product = report ? verifiedParent(row).shopifyParent : row.native_product_id ?? row.native_sold_product_id;
+    if (!product) return null;
+    return JSON.stringify([row.business_date, row.source_timezone, row.source_currency, product,
+      context.merchant_id, context.feed_label, context.language ?? context.content_language]);
+  }
+  for (const {table, row} of rows) {
+    if (table !== "cpd_product_performance_facts" || !channelTypes.has(row.campaign_type)
+      || row.source_completeness !== "complete") continue;
+    const id = key(row);
+    if (!id) continue;
+    const type = channelTypes.get(row.campaign_type);
+    const group = row.channel_resolution === "verified" && row.channel_type === type
+      ? row.channel_id : type === "asset_group" && row.pmax_click_asset_group_id === row.pmax_spend_asset_group_id
+        ? row.pmax_click_asset_group_id : null;
+    const previous = placements.get(id);
+    if (!group || !row.root_entity_id || previous === null || (previous &&
+        (previous.channel_id !== group || previous.root_entity_id !== row.root_entity_id
+          || previous.campaign_type !== row.campaign_type))) {
+      placements.set(id, null);
+      continue;
+    }
+    placements.set(id, {campaign_type: row.campaign_type, root_entity_id: row.root_entity_id,
+      root_entity_name: row.root_entity_name, channel_type: type, channel_id: group, channel_resolution: "verified"});
+  }
+  return row => {
+    if (!row.native_advertised_product_id || row.native_advertised_product_id === row.native_sold_product_id) return row;
+    const target = placements.get(key(row));
+    return {...row, ...(target ?? {channel_resolution: "unresolved", channel_type: null, channel_id: null})};
+  };
+}
+
 function productMetrics(rows, sales, includeProductPurchase = false) {
   const products = new Map();
+  const placeSale = sales && salePlacements(rows, includeProductPurchase);
   const sourceTable = sales ? "cpd_product_sales_facts" : "cpd_product_performance_facts";
-  for (const {table, row} of rows) {
-    if (table !== sourceTable || !channelTypes.has(row.campaign_type)) continue;
+  for (const {table, row: source} of rows) {
+    if (table !== sourceTable || !channelTypes.has(source.campaign_type)) continue;
+    const row = sales ? placeSale(source) : source;
 
     const channelType = row.channel_resolution === "verified" ? row.channel_type : null;
     const channelId = row.channel_resolution === "verified" ? row.channel_id : null;
-    const {merchant_id: merchantId, feed_label: feedLabel, language} = row.product_context;
+    const {merchant_id: merchantId, feed_label: feedLabel, language, content_language: contentLanguage} = row.product_context;
     const identity = {
       platform: "google_ads",
       businessDate: row.business_date,
@@ -26,9 +98,11 @@ function productMetrics(rows, sales, includeProductPurchase = false) {
       currency: row.source_currency,
       sourceTimezone: row.source_timezone,
       productId: sales ? row.native_sold_product_id : row.native_product_id,
-      merchantId, feedLabel, language,
+      merchantId, feedLabel, language: language ?? contentLanguage ?? null,
+      ...(includeProductPurchase ? verifiedParent(row) : {}),
     };
     const complete = row.source_completeness === "complete";
+    let intentElsewhere = false;
     const values = sales
       ? {purchase: complete ? row.sales_quantity : null, sales: complete ? row.sales_value : null}
       : {spend: complete ? row.spend_value : null, click: complete ? row.ad_click ?? row.click ?? null : null};
@@ -36,29 +110,39 @@ function productMetrics(rows, sales, includeProductPurchase = false) {
       values.productPurchase = (complete || row.pmax_purchase_report === true) && !products.has(JSON.stringify(identity))
         ? sourceDecimal(row.intent_counts?.purchase) : null;
     }
-    if (!sales && includeProductPurchase && identity.campaignType === "PERFORMANCE_MAX" && channelId === null) {
+    if (!sales && identity.campaignType === "PERFORMANCE_MAX" && channelId === null) {
+      // SQL exposes the per-metric proofs as columns. Stored-source projections keep them in provenance.
+      const assignments = [
+        ["spend", row.pmax_spend_asset_group_id ?? row.provenance?.pmax_spend_asset_group?.channelId],
+        ["click", row.pmax_click_asset_group_id ?? row.provenance?.pmax_click_asset_group?.channelId],
+      ];
+      if (includeProductPurchase) assignments.push(["productPurchase", row.pmax_purchase_asset_group_id]);
       const byGroup = new Map();
-      for (const [metric, group] of [
-        ["spend", row.pmax_spend_asset_group_id], ["click", row.pmax_click_asset_group_id],
-        ["productPurchase", row.pmax_purchase_asset_group_id],
-      ]) {
+      for (const [metric, group] of assignments) {
         if (values[metric] === null || !/^[1-9][0-9]{0,18}$/.test(group)) continue;
         if (!byGroup.has(group)) byGroup.set(group, {});
         byGroup.get(group)[metric] = values[metric];
-        values[metric] = null;
+        if (identity.shopifyParent) delete values[metric];
+        else values[metric] = null;
       }
+      const intentGroup = complete && /^[1-9][0-9]{0,18}$/.test(row.intent_counts?.asset_group_id)
+        ? row.intent_counts.asset_group_id : null;
       for (const [group, metrics] of byGroup) {
         const counts = row.pmax_purchase_report === true && metrics.productPurchase != null
           ? {...metrics, channelProductPurchase: metrics.productPurchase} : metrics;
-        addReportRow(products, {...identity, channelType: "asset_group", channelId: group}, row.root_entity_name, counts);
+        const target = {...identity, channelType: "asset_group", channelId: group};
+        addReportRow(products, target, row.root_entity_name, counts);
+        if (identity.shopifyParent && group !== intentGroup) products.get(JSON.stringify(target)).intentElsewhere = true;
       }
       if (byGroup.size && Object.values(values).every(value => value === null)) continue;
+      intentElsewhere = identity.shopifyParent && intentGroup !== null;
     }
     const shoppingGroup = identity.campaignType === "SHOPPING" && channelType === "ad_group" && channelId !== null;
     if (!sales && includeProductPurchase && (shoppingGroup || row.pmax_purchase_report === true)) {
       values.channelProductPurchase = values.productPurchase;
     }
     addReportRow(products, identity, row.root_entity_name, values);
+    if (intentElsewhere) products.get(JSON.stringify(identity)).intentElsewhere = true;
   }
   return products;
 }
@@ -114,72 +198,39 @@ export function projectGoogleProductAndChannelConversionSales(bundle, options) {
 function projectShoppingAndPmax(rows, includeProductPurchase = false) {
   // Spend follows the advertised item. A different sold item retains the sales,
   // while each performance row contributes to Channel spend only once.
-  const sales = productMetrics(rows, true);
+  const sales = productMetrics(rows, true, includeProductPurchase);
   const spend = productMetrics(rows, false, includeProductPurchase);
+  const sold = parentMetrics(sales);
+  const advertised = parentMetrics(spend, true);
+  // Only performance offers may consume native Intent. A sold-only row may
+  // have a different mapping even when its native ID matches an offer.
+  if (includeProductPurchase) {
+    for (const [key, row] of sold) {
+      if (!advertised.has(key)) row.googleOffers = [];
+    }
+    // Absence of a sold line is different from a sale with an unreadable value.
+    // Keep each expense on its own verified parent, never on a cross-sold item.
+    for (const [key, row] of advertised) {
+      if (!sold.has(key) && row.channelId && !Object.hasOwn(row, "merchantId") && row.spend != null) {
+        row.googleCostOnly = true;
+      }
+    }
+  }
   return {
-    product: mergeSalesAndSpend(sales, spend),
+    product: mergeSalesAndSpend(sold, advertised),
     channel: rollupGoogleProductConversions({sales: sales.values(), spend: spend.values()}),
   };
 }
 
-function googleChannelIdentity(row) {
-  return channelIdentity({
-    platform: "google_ads", businessDate: row.business_date, campaignType: row.campaign_type,
-    campaignId: row.root_entity_id, channelType: row.channel_type, channelId: row.channel_id,
-    currency: row.source_currency, sourceTimezone: row.source_timezone,
-  });
-}
 
-function searchProductSales(facts, catalogEvidence) {
-  const products = new Map();
-  for (const {table, row} of facts) {
-    if (table !== "cpd_product_sales_facts" || row.campaign_type !== "SEARCH" || row.source_completeness !== "complete"
-      || row.channel_type !== "ad_group" || row.channel_resolution !== "verified" || !row.channel_id || !row.native_sold_product_id) continue;
-    const channel = googleChannelIdentity(row);
-    if (!catalogEvidence.has(JSON.stringify(channel))) continue;
-    const {merchant_id: merchantId, feed_label: feedLabel, language} = row.product_context;
-    const identity = {...channel, productId: row.native_sold_product_id, merchantId, feedLabel, language};
-    addReportRow(products, identity, row.root_entity_name, {
-      quantityOrdered: sourceDecimal(row.quantity_ordered ?? row.sales_quantity), sales: sourceDecimal(row.sales_value),
-    });
-  }
-  return [...products.values()].map(row => ({
-    ...row, catalogUsage: catalogEvidence.get(JSON.stringify(channelIdentity(row))),
-    purchase: null, spend: null, click: null, cpc: null, roas: null,
-  }));
-}
-
-/** Maps the private, shop-bound SQL read to the same output as the local replay. */
+/** Keep the Dataset intact. Exclude Search before grouping, labels and totals. */
 export function projectGoogleConversionFacts(facts) {
-  const productFacts = [];
-  const search = new Map(), catalogEvidence = new Map();
-  for (const {table_name: table, ...row} of facts) {
-    if (table !== "pd_facts") {
-      productFacts.push({table, row});
-      continue;
-    }
-    if (row.campaign_type !== "SEARCH") continue;
-    const identity = googleChannelIdentity(row);
-    const complete = row.source_completeness === "complete";
-    const key = JSON.stringify(identity);
-    const state = reportCatalogUsage("google_ads", complete ? row.catalog_evidence : null, row.business_date);
-    catalogEvidence.set(key, catalogEvidence.has(key) && catalogEvidence.get(key) !== state ? "unknown" : state);
-    addReportRow(search, identity, row.root_entity_name, {
-      sales: complete ? row.sales_value : null,
-      purchase: complete ? sourceDecimal(row.sales_quantity) : null,
-      click: complete ? sourceDecimal(row.ad_click) : null,
-      spend: complete ? sourceDecimal(row.spend_value) : null,
-    });
-  }
+  const reportFacts = facts.filter(row => row.campaign_type !== "SEARCH");
+  const productFacts = reportFacts.map(({table_name: table, ...row}) => ({table, row}));
   const {product, channel} = projectShoppingAndPmax(productFacts, true);
-  const forReport = ({productPurchase = null, channelProductPurchase: _channelProductPurchase, ...row}) => ({...row, catalogUsage: "catalog",
+  const forReport = ({productPurchase = null, ...row}) => ({...row, catalogUsage: "catalog",
     quantityOrdered: row.purchase, purchase: productPurchase,
     cpc: Object.hasOwn(row, "cpc") ? row.cpc : reportCpc(row.click, row.spend),
     roas: Object.hasOwn(row, "roas") ? row.roas : reportRoas(row.sales, row.spend)});
-  const searchChannels = [...search].map(([key, row]) => {
-    const catalogUsage = catalogEvidence.get(key);
-    return {...nonCatalogChannel(row), catalogUsage, ...(catalogUsage === "unknown" ? {catalogLabel: "Katalog belirsiz"} : {})};
-  });
-  return {product: [...product.map(forReport), ...searchProductSales(productFacts, catalogEvidence)],
-    channel: [...channel.map(forReport), ...searchChannels]};
+  return labelConversions("google_ads", reportFacts, {product: product.map(forReport), channel: channel.map(forReport)});
 }

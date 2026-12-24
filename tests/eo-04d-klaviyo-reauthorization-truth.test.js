@@ -1,3 +1,5 @@
+import {createRuntimePostgresClient} from "../app/lib/database/runtime-postgres.server.js";
+import {KLAVIYO_OAUTH_SCOPES, KLAVIYO_TOKEN_ENDPOINT} from "../app/lib/providers/klaviyo-api.server.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -136,3 +138,73 @@ test("accepted contract preserves truth now and defers recovery semantics to EO-
   assert.equal(visualEvidence.visual_acceptance.mobile_shopify_admin, "PASS");
   assert.equal(visualEvidence.closure.merge_authorized, false);
 });
+
+for (const cut of [null, "stage", "exchange"]) {
+  test("B09.12 Klaviyo callback transaction: " + (cut ?? "success"), async () => {
+    const calls = [];
+    const transactionId = "00000000-0000-4000-8000-000000000033";
+    const client = {
+      async query(request) {
+        if (typeof request === "string") {
+          calls.push(request);
+          return {command: request};
+        }
+        const {text, values} = request;
+        if (text === "credential") return calls.push("credential");
+        if (text.includes("stage_provider_account_selection")) {
+          calls.push("stage");
+          if (cut === "stage") throw new Error("stage");
+          return {rows: [{connection_id: values[0], connection_version: 1,
+            lifecycle_status: "pending_account_selection"}]};
+        }
+        assert.match(text, /complete_oauth_transaction/);
+        assert.equal(values[1], "exchanged");
+        calls.push("exchange");
+        if (cut === "exchange") throw new Error("exchange");
+        return {rows: [{transaction_id: transactionId, transaction_status: "exchanged"}]};
+      },
+      release(discard) {
+        assert.equal(discard, false);
+        calls.push("release");
+      },
+    };
+    const database = createRuntimePostgresClient({
+      environment: {ADSTABLE_RUNTIME_DATABASE_URL:
+        "postgres://adstable_runtime.podpwkrpmjiksskxhwsu:test-only-password-long-enough@aws-0-eu-central-1.pooler.supabase.com:6543/postgres?sslmode=require"},
+      poolFactory: () => ({
+        connect: async () => client,
+        async query({text, values}) {
+          if (text.includes("resolve_active_installation_callback_return")) {
+            return {rows: [{shop_domain: "silver-jewelry.myshopify.com"}]};
+          }
+          assert.match(text, /complete_oauth_transaction/);
+          assert.equal(values[1], "failed");
+          calls.push("failed");
+          return {rows: [{transaction_id: transactionId, transaction_status: "failed"}]};
+        },
+      }),
+    });
+    const runtime = createKlaviyoOAuthRuntime({
+      database, environment,
+      tokenVault: {
+        assertReady: async () => {}, store: async () => {}, take: async () => null, remove: async () => {},
+        async storeProviderTokenSet() {
+          await database.query("credential");
+          return {credentialId: "00000000-0000-4000-8000-000000000012"};
+        },
+      },
+      fetchFn: async (url) => Response.json(String(url) === KLAVIYO_TOKEN_ENDPOINT
+        ? {access_token: "local-access", refresh_token: "local-refresh", token_type: "Bearer",
+          expires_in: 3600, scope: KLAVIYO_OAUTH_SCOPES.join(" ")}
+        : {data: [{type: "account", id: "AbC123", attributes: {
+          name: "Silver Jewelry", preferred_currency: "USD", timezone: "Europe/Istanbul",
+        }}]}),
+    });
+    const callback = runtime.completeCallback({claimed: {...installationAuthority,
+      transactionId, authorizationCode: "local-code", pkceVerifier: "v".repeat(43)}});
+    if (cut) await assert.rejects(callback, {message: cut});
+    else assert.equal((await callback).outcome, "pending_account_selection");
+    assert.deepEqual(calls, ["BEGIN", "credential", "stage", ...(cut === "stage" ? [] : ["exchange"]),
+      ...(cut ? ["ROLLBACK", "release", "failed"] : ["COMMIT", "release"])]);
+  });
+}

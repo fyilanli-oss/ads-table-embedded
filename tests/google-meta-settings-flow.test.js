@@ -269,13 +269,23 @@ for (const feature of ["google_ads", "meta"]) {
     const combined = createCombinedSetupAccounts({provider: feature, enabled: true,
       lifecycle: {loadCurrent: async () => {reads++; return current;}}, runtime: forbidden, tokenVault: forbidden,
       accountAuthority: {load: async input => {assert.deepEqual(input, {...owner, provider: feature});
-        return {...current, accounts, reportingAccountId: "two", access_token: "must-not-leave"};}}, selections: forbidden});
+        return {...current, accounts, reportingAccountId: "two", access_token: "must-not-leave"};}},
+      selections: feature === "google_ads" ? new Proxy(forbidden, {get(target,key) {
+        if (key !== "currentMerchant") return target[key];
+        return async (scope,binding,reporting) => {
+          assert.deepEqual(scope,{...owner,provider:feature});
+          assert.equal(binding.connectionId,current.connectionId);
+          assert.equal(reporting,"two");
+          return {id:"777",name:"Silver Jewelry",selectionId:"1"};
+        };
+      }}) : forbidden});
     const result = await combined.reconcile({installationAuthority: owner});
     assert.equal(result.setupResumeAction, "reporting_selected"); assert.equal(reads, 2);
     assert.doesNotMatch(JSON.stringify(result), /credentialId|private|access_token|must-not-leave/);
     const settings = createPermissionSettings({availability: {[feature]: true}, providerRuntime: () => ({combinedSetup: combined})});
     const projected = await settings.reconcile({feature, verified});
     assert.equal(projected.connection.reportingAccountId, "two");
+    if (feature === "google_ads") assert.equal(projected.connection.merchant.id,"777");
   });
 
   test(`${feature}: reconciliation detects a concurrent version change before publishing Connected`, async () => {
@@ -317,3 +327,79 @@ for(const feature of ["google_ads","meta"]){
     assert.equal(h.requests.length,1);assert.equal(h.result.busy,false);
   });
 }
+
+test("A09.20: Products removal pauses all three connected cards until access returns", () => {
+  const route = new URL("../app/routes/_admin.settings.tsx", import.meta.url);
+  const require = createRequire(route);
+  const {createElement} = require("react");
+  const source = ts.transpileModule(readFileSync(route, "utf8"), {compilerOptions: {
+    jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  }}).outputText;
+  const connected = {view: "connected", accounts, reportingAccountId: "one"};
+  const loaded = {...connected, meta: connected, shopifyOrderAccess: "missing",
+    klaviyo: {view: "connected", account: accounts[0], periods: [], current: {
+      amount: "90", currency: "USD", effectiveFrom: "2026-12-01",
+    }}};
+  const idle = () => ({state: "idle"});
+  const empty = () => null;
+  const router = {useLoaderData: () => loaded, useActionData: empty, useSubmit: empty,
+    useNavigation: idle, useFetcher: idle, useRevalidator: idle};
+  const components = {ProductAccessRemoval: empty, OrderAccessRemoval: empty, AdsTableNavigation: empty,
+    usePermissionSettings: () => ({providerContent: empty, canManage: () => true})};
+  const mod = {};
+  new Function("require", "exports", source)(id => {
+    if (id === "react-router") return router;
+    if (id.startsWith("../components/")) return components;
+    if (id.includes(".server") || id.endsWith("/server")) return {};
+    return require(id);
+  }, mod);
+  for (const access of ["ready", "missing", "ready"]) {
+    loaded.shopifyProductAccess = access;
+    const html = renderToStaticMarkup(createElement(mod.default));
+    const paused = access === "missing";
+    if (paused) assert.match(html, /Not connected/);
+    for (const name of ["Meta", "Google Ads", "Klaviyo"]) {
+      const card = html.split('heading="' + name + '"')[1]?.split("</s-section>")[0];
+      assert.ok(card, name);
+      assert.match(card, /Reporting Account: First/);
+      assert.equal(card.includes('tone="warning">Connected · Refresh paused</s-badge>'), paused, name);
+      assert.equal(card.includes("Connect Shopify Products to resume data refreshes."), paused, name);
+      assert.equal(card.includes('tone="success">Connected</s-badge>'), !paused, name);
+    }
+  }
+});
+
+for (const count of [1,2,0]) test("D01 C07.20-25 Reporting Account switch with "+count+" linked Merchant accounts",async()=>{
+  const old={connectionId:"connection",connectionVersion:7,setupResumeAction:"reporting_selected",
+    reportingAccountId:"one",accounts,merchant:{selectionId:"11",id:"777",name:"Silver"}};
+  let active=old;
+  const choices=[{id:"888",name:"Gold"},{id:"999",name:"Pearl"}].slice(0,count);
+  const runtime={combinedSetup:{reconcile:async()=>active},async changeReporting({reportingAccountId,previous,merchantId}){
+    assert.equal(reportingAccountId,"two");
+    assert.equal(previous,old);
+    if (!count) return {stage:"merchant_missing"};
+    if (count>1 && !merchantId) return {stage:"select_merchant",choices};
+    const chosen=merchantId ? choices.find(c=>c.id===merchantId) : choices[0];
+    active={...old,reportingAccountId,merchant:{...chosen,selectionId:"12"}};
+    return {connectionId:old.connectionId,reportingAccountId,merchantId:chosen.id,selectionId:"12"};
+  }};
+  const settings=createPermissionSettings({availability:{google_ads:true},providerRuntime:()=>runtime});
+  const args={feature:"google_ads",operation:"reporting",verified,expected:selection,reportingAccountId:"two",selectionId:"11"};
+  let response=await settings.manage(args);
+  if (!count) {
+    assert.equal(response.merchantError,"merchant_missing");
+    assert.equal(response.connection.reportingAccountId,"one");
+    assert.equal(response.connection.merchant.id,"777");
+    return;
+  }
+  if (count>1) {
+    assert.equal(response.stage,"switch_merchant");
+    assert.equal(response.selection.reportingAccountId,"two");
+    assert.deepEqual(response.selection.accounts,choices);
+    assert.equal(active,old);
+    response=await settings.manage({...args,merchantId:"999"});
+  }
+  assert.equal(response.connection.reportingAccountId,"two");
+  assert.equal(response.connection.merchant.id,count===1?"888":"999");
+  assert.deepEqual(response.connection.accounts,accounts);
+});

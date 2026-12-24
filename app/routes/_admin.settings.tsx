@@ -4,7 +4,7 @@ import {createPermissionSettings, providerStatus, PERMISSION_SETTINGS_AVAILABILI
 import type {PermissionFeature} from "../lib/ui/permission-explanation-flow.js";
 import type {ActionFunctionArgs, HeadersFunction, LoaderFunctionArgs, ShouldRevalidateFunctionArgs} from "react-router";
 import {boundary} from "@shopify/shopify-app-react-router/server";
-import {readShopifyPermissionStatuses, type ProductPermissionStatus} from "../lib/shopify/product-permission-status.server.js";
+import {readProductPermissionStatus, readShopifyPermissionStatuses, type ProductPermissionStatus} from "../lib/shopify/product-permission-status.server.js";
 import {ProductAccessRemoval} from "../components/product-access-removal";
 import {OrderAccessRemoval} from "../components/order-access-removal";
 import {
@@ -52,7 +52,7 @@ type State =
   | {view: "disconnected"; notice: "cancelled" | "disconnected" | null}
   | {view: "pending"; accounts: Advertiser[]}
   | {view: "pending_reporting"; accounts: Advertiser[]}
-  | {view: "connected"; accounts: Advertiser[]; reportingAccountId: string; connectionBinding?: {connectionId: string; version: number}}
+  | {view: "connected"; accounts: Advertiser[]; reportingAccountId: string; connectionBinding?: {connectionId: string; version: number; merchant?: {id:string;name:string|null;selectionId:string; warning?:"merchant_target_not_linked"|"merchant_quota_missing"}}}
   | {view: "reauthorization"}
   | {view: "error"; code: string; retry: "oauth" | "reload"};
 
@@ -105,6 +105,7 @@ type KlaviyoAccount = {
 };
 
 type KlaviyoSpendPeriod = {
+  billingConfirmed: boolean;
   id: string;
   amount: string;
   currency: string;
@@ -169,6 +170,7 @@ function klaviyoPeriod(value: Record<string, unknown>): KlaviyoSpendPeriod {
     id: String(value.id),
     amount: String(value.amount),
     currency: String(value.currency),
+    billingConfirmed: value.billingConfirmed === true,
     effectiveFrom: String(value.effectiveFrom),
     correctionVersion: Number(value.correctionVersion),
   };
@@ -191,8 +193,10 @@ function reportingAccountName(state: State) {
   )?.name ?? state.reportingAccountId;
 }
 
-async function routeAuthority(request: Request) {
+async function routeAuthority(request: Request, loaderContext?: LoaderFunctionArgs["context"], readOnlyAfterAuthentication?: () => Promise<boolean>) {
   return resolveShopifyRouteAuthority({
+    loaderContext,
+    readOnlyAfterAuthentication,
     request,
     authenticateAdmin: authenticate.admin,
     database,
@@ -220,7 +224,7 @@ async function managementBinding(runtime: any, verified: Awaited<ReturnType<type
     || !reply.connection.accounts.every(account => connection.accounts.some((other: any) => other.id === account.id))) {
     throw new Error("PERMISSION_SETTINGS_BINDING_INVALID");
   }
-  return {connectionId: reply.connection.connectionId, version: reply.connection.version};
+  return {connectionId: reply.connection.connectionId, version: reply.connection.version, ...(reply.connection.merchant ? {merchant:reply.connection.merchant} : {})};
 }
 
 async function loadGoogleState(
@@ -236,6 +240,11 @@ async function loadGoogleState(
     const inspected = await runtime.inspect({
       installationAuthority: verified.installationAuthority,
     });
+    if (inspected.state === "pending_merchant") return {view:"combined",permission:providerStatus("google_ads", {
+      setupResumeAction:inspected.draft.stage, connectionId:inspected.pending.connectionId,
+      connectionVersion:inspected.pending.version, reportingAccountId:inspected.draft.advertiser_id,
+      accounts:inspected.draft.choices,
+    })};
     if (requiresCombinedSelection(inspected)) return {view: "combined", permission: providerStatus("google_ads", {
       setupResumeAction: inspected.state === "pending_reporting_account_selection" ? "select_reporting_account" : "select_account",
       connectionId: inspected.pending.connectionId, connectionVersion: inspected.pending.version,
@@ -288,7 +297,7 @@ async function loadGoogleState(
     };
   } catch (error) {
     const code = providerCodeOf("google_ads", error);
-    if (code === "GOOGLE_REAUTHORIZATION_REQUIRED") {
+    if (code === "GOOGLE_REAUTHORIZATION_REQUIRED" || code === "GOOGLE_IDENTITY_PENDING_REAUTHORIZATION_REQUIRED") {
       return {view: "reauthorization"};
     }
     return {view: "error", code, retry: "reload"};
@@ -413,8 +422,8 @@ async function loadKlaviyoState(
   }
 }
 
-export const loader = async ({request}: LoaderFunctionArgs): Promise<LoaderData> => {
-  const verified = await routeAuthority(request);
+export const loader = async ({request, context}: LoaderFunctionArgs): Promise<LoaderData> => {
+  const verified = await routeAuthority(request, context);
   const url = new URL(request.url);
   const [google, meta, klaviyo, shopifyAccess] = await Promise.all([
     loadGoogleState(verified, url),
@@ -435,7 +444,7 @@ export const loader = async ({request}: LoaderFunctionArgs): Promise<LoaderData>
 // headers export alone cannot forward the SDK reauthorization header on .data.
 export const headers: HeadersFunction = (args) => boundary.headers(args);
 
-const permissionIntents = new Set(["permission_connect", "permission_status", "permission_reconcile", "permission_change_reporting", "permission_disconnect", "permission_revoke_products", "permission_revoke_orders", "permission_select_accounts", "permission_select_reporting"]);
+const permissionIntents = new Set(["permission_connect", "permission_status", "permission_reconcile", "permission_change_reporting", "permission_disconnect", "permission_revoke_products", "permission_revoke_orders", "permission_select_accounts", "permission_select_reporting", "permission_select_merchant", "permission_list_merchants", "permission_change_merchant"]);
 
 export function shouldRevalidate({formData, actionResult, defaultShouldRevalidate}: ShouldRevalidateFunctionArgs) {
   const intent = formData?.get("intent");
@@ -446,9 +455,18 @@ export function shouldRevalidate({formData, actionResult, defaultShouldRevalidat
   return defaultShouldRevalidate;
 }
 
+// Both OAuth entry points must verify the current installation, even for stale Settings tabs.
+function providerProductAccess(verified: Awaited<ReturnType<typeof routeAuthority>>) {
+  return readProductPermissionStatus({verified, setup: permissionSetup,
+    available: permissionRelease?.availability.shopify_products === true});
+}
+
 export const action = async ({request}: ActionFunctionArgs) => {
-  const verified = await routeAuthority(request);
-  const form = await request.formData();
+  let fields: Promise<FormData> | undefined;
+  const readForm = () => fields ??= request.formData();
+  const verified = await routeAuthority(request, undefined, async () =>
+    (await readForm()).get("intent") === "permission_revoke_products");
+  const form = await readForm();
   const intent = form.get("intent");
   if (typeof intent === "string" && permissionIntents.has(intent)) {
     const featureValue = form.get("feature");
@@ -458,6 +476,12 @@ export const action = async ({request}: ActionFunctionArgs) => {
       return new Response("Invalid permission action.", {status: 400});
     }
     const feature = featureValue as PermissionFeature;
+    if ((intent === "permission_connect" || intent === "permission_select_merchant" || intent === "permission_list_merchants" || intent === "permission_change_merchant" || (intent === "permission_change_reporting" && feature === "google_ads")) && feature !== "shopify_products" && feature !== "shopify_orders"
+      && (permissionRelease?.availability ?? PERMISSION_SETTINGS_AVAILABILITY)[feature]) {
+      const products = await providerProductAccess(verified);
+      if (products === "missing") return {kind: "status" as const, feature, stage: "products_required", requestId};
+      if (products !== "ready") return {kind: products === "unknown" ? "unknown" as const : "unavailable" as const, feature, requestId};
+    }
     const settings = createPermissionSettings({shopify: permissionSetup,
       availability: permissionRelease?.availability ?? PERMISSION_SETTINGS_AVAILABILITY,
       providerRuntime: (provider) => provider === "meta"
@@ -470,9 +494,23 @@ export const action = async ({request}: ActionFunctionArgs) => {
     try {
       let result;
       if (intent === "permission_connect") result = await settings.connect({feature, verified, action: "connect"});
+      else if (intent === "permission_list_merchants") result = await settings.merchant({feature,verified});
+      else if (intent === "permission_change_merchant") {
+        if (form.getAll("merchantId").length !== 1 || form.getAll("selectionId").length !== 1)
+          throw new Error("PERMISSION_SETTINGS_MERCHANT_INVALID");
+        result = await settings.merchant({feature,verified,merchantId:String(form.get("merchantId")),
+          selectionId:String(form.get("selectionId")),
+          expected:{connectionId:String(form.get("connectionId") ?? ""),version:Number(form.get("version"))}});
+      }
       else if (intent === "permission_reconcile") result = await settings.reconcile({feature, verified});
       else if (intent === "permission_change_reporting" || intent === "permission_disconnect") {
-        result = await settings.manage({feature, verified, operation: intent === "permission_disconnect" ? "disconnect" : "reporting",
+        if (intent === "permission_change_reporting" && feature === "google_ads" &&
+          (form.getAll("merchantId").length > 1 || form.getAll("selectionId").length > 1 || form.getAll("reportingAccountId").length !== 1))
+          throw new Error("PERMISSION_SETTINGS_MERCHANT_INVALID");
+        result = await settings.manage({feature, verified,
+          ...(feature === "google_ads" && intent === "permission_change_reporting" ? {
+            selectionId:String(form.get("selectionId") ?? ""),
+            merchantId:form.has("merchantId") ? String(form.get("merchantId")) : undefined} : {}), operation: intent === "permission_disconnect" ? "disconnect" : "reporting",
           expected: {connectionId: String(form.get("connectionId") ?? ""), version: Number(form.get("version"))}, reportingAccountId: String(form.get("reportingAccountId") ?? "")});
       }
       else if (intent === "permission_status") {
@@ -493,7 +531,8 @@ export const action = async ({request}: ActionFunctionArgs) => {
         const encoded = String(form.get("selectedAccountIds") ?? "[]");
         if (encoded.length > 1024) throw new Error("PERMISSION_SETTINGS_ACCOUNTS_INVALID");
         result = await settings.select({feature, verified, expected,
-          operation: intent === "permission_select_accounts" ? "accounts" : "reporting",
+          merchantId: form.getAll("merchantId").length === 1 ? String(form.get("merchantId")) : undefined,
+          operation: intent === "permission_select_merchant" ? "merchant" : intent === "permission_select_accounts" ? "accounts" : "reporting",
           selectedAccountIds: JSON.parse(encoded), reportingAccountId: String(form.get("reportingAccountId") ?? "")});
       }
       return {...result, requestId};
@@ -510,6 +549,10 @@ export const action = async ({request}: ActionFunctionArgs) => {
   const provider: Provider = providerValue === "meta" || providerValue === "klaviyo"
     ? providerValue
     : "google_ads";
+
+  if (intent === "begin" && await providerProductAccess(verified) !== "ready") {
+    return {ok: false, provider, code: "SHOPIFY_PRODUCTS_REQUIRED"} satisfies ActionData;
+  }
 
   if (provider === "klaviyo" && intent === "complete_klaviyo") {
     try {
@@ -559,6 +602,7 @@ export const action = async ({request}: ActionFunctionArgs) => {
     if (provider === "klaviyo" && intent === "complete_klaviyo") {
       await runtime.complete({
         installationAuthority: verified.installationAuthority,
+        billingCurrency: String(form.get("billingCurrency") ?? "USD"),
         accountId: String(form.get("accountId") ?? ""),
         estimatedSpend: String(form.get("estimatedSpend") ?? ""),
       });
@@ -567,6 +611,8 @@ export const action = async ({request}: ActionFunctionArgs) => {
 
     if (provider === "klaviyo" && intent === "update_klaviyo_spend") {
       await runtime.updateSpend({
+        requestId: form.get("requestId"),
+        billingCurrency: form.get("billingCurrency"),
         installationAuthority: verified.installationAuthority,
         estimatedSpend: String(form.get("estimatedSpend") ?? ""),
       });
@@ -665,6 +711,12 @@ export default function Settings() {
   const state = {...loaded, ...(overrides?.google_ads ?? {}), meta: overrides?.meta ?? loaded.meta} as typeof loaded;
   const [productOverride, setProductOverride] = useState<{source: LoaderData; value: ProductPermissionStatus} | null>(null);
   const productAccess = productOverride?.source === loaded ? productOverride.value : state.shopifyProductAccess ?? "unknown";
+  const providerConnectionStatus = productAccess === "missing" ? (
+    <>
+      <s-badge tone="warning">Connected · Refresh paused</s-badge>
+      <s-paragraph>Connect Shopify Products to resume data refreshes.</s-paragraph>
+    </>
+  ) : <s-badge tone="success">Connected</s-badge>;
   const [orderOverride, setOrderOverride] = useState<{source: LoaderData; value: ProductPermissionStatus} | null>(null);
   const orderAccess = orderOverride?.source === loaded ? orderOverride.value : state.shopifyOrderAccess ?? "unknown";
   const actionData = useActionData<typeof action>() as ActionData;
@@ -674,6 +726,7 @@ export default function Settings() {
   const [refreshProvider, setRefreshProvider] = useState<Provider | null>(null);
   const initialSpendFetcher = useFetcher<ActionData>();
   const initialSpendInFlight = useRef(false);
+  const [billingCurrency, setBillingCurrency] = useState("USD");
   const [initialSpendValue, setInitialSpendValue] = useState("");
   const [initialSpendError, setInitialSpendError] = useState("");
   const [initialSpendUnknown, setInitialSpendUnknown] = useState(false);
@@ -822,6 +875,7 @@ export default function Settings() {
       klaviyoResumeRequested.current = false;
       setSelectedKlaviyoAccountId(null);
       setInitialSpendValue("");
+      setBillingCurrency("USD");
       setInitialSpendError("");
       setInitialSpendUnknown(false);
       setKlaviyoAccountError("");
@@ -863,7 +917,7 @@ export default function Settings() {
     return () => element.removeEventListener("afterhide", afterHide);
   }, [state.klaviyo]);
 
-  const permissions = usePermissionSettings({availability: state.permissionAvailability,
+  const permissions = usePermissionSettings({availability: state.permissionAvailability, productsReady: productAccess === "ready",
     unavailableReasons: state.permissionUnavailableReasons,
     externalBusy: pending || initialSpendSaving || externalModal !== null,
     externalLock,
@@ -876,7 +930,7 @@ export default function Settings() {
     },
     onConnection(feature, connection) {
       const value: State = {view: "connected", reportingAccountId: connection.reportingAccountId!,
-        connectionBinding: {connectionId: connection.connectionId, version: connection.version},
+        connectionBinding: {connectionId: connection.connectionId, version: connection.version, ...(connection.merchant ? {merchant:connection.merchant} : {})},
         accounts: connection.accounts.map(account => ({...account, status: null, currency: null, timezone: null}))};
       setProviderOverrides(current => ({...(current?.source === loaded ? current : {}), source: loaded, [feature]: value}));
     },
@@ -979,17 +1033,34 @@ export default function Settings() {
       form.set("provider", "klaviyo");
       form.set("accountId", pendingKlaviyoAccount.id);
       form.set("estimatedSpend", initialSpendValue);
+      form.set("billingCurrency", billingCurrency);
       initialSpendInFlight.current = true;
       initialSpendFetcher.submit(form, {method: "post"});
       return;
     }
     const input = klaviyoUpdatedSpend.current;
     const form = new FormData();
+    form.set("requestId", crypto.randomUUID());
     form.set("intent", intent);
     form.set("provider", "klaviyo");
     form.set("estimatedSpend", String(input?.value ?? ""));
+    if (state.klaviyo.view === "connected" && !state.klaviyo.current.billingConfirmed) {
+      form.set("billingCurrency", billingCurrency);
+    }
     submit(form, {method: "post"});
   };
+
+  const billingCurrencySelect = (
+    <s-select
+      label="Klaviyo billing currency"
+      value={billingCurrency}
+      disabled={initialSpendSaving}
+      onChange={(event) => setBillingCurrency(event.currentTarget.value)}
+    >
+      <s-option value="USD">USD</s-option>
+      <s-option value="CAD">CAD</s-option>
+    </s-select>
+  );
 
   const resumeKlaviyoSetup = () => {
     klaviyoResumeRequested.current = true;
@@ -1055,6 +1126,7 @@ export default function Settings() {
                   : productAccess === "unknown" ? <s-banner tone="critical" heading={permissions.productRemovalResult === "unknown" ? "Could not verify that product access was removed. Check status to continue." : "Could not verify product access. Check status to continue."}>{permissions.shopifyFailureCode?.("shopify_products") ? <s-paragraph>Error code: {permissions.shopifyFailureCode("shopify_products")}</s-paragraph> : null}</s-banner>
                   : productAccess === "missing" ? <><s-badge>Not connected</s-badge>{permissions.productRemovalResult === "removed" ? <s-banner tone="success" heading="Product access removed." /> : null}</>
                   : <s-paragraph>Product connection is currently unavailable.</s-paragraph>}
+                {permissions.productRemovalResult === "busy" ? <s-banner tone="warning" heading="A data refresh is currently in progress. Please try again in 5 minutes." /> : null}
                 <ProductAccessRemoval owner={state.shopifyPermissionOwner} ready={productAccess === "ready"} busy={permissions.busy}
                   onConfirm={() => {void permissions.removeProductAccess();}} onUnknown={permissions.productRemovalUnknown} />
                 {productAccess === "missing" || productAccess === "unavailable" ?
@@ -1084,7 +1156,7 @@ export default function Settings() {
               {permissions.providerContent("meta")}
               {!metaWorking && state.meta.view === "connected" ? (
                 <>
-                  <s-badge tone="success">Connected</s-badge>
+                  {providerConnectionStatus}
                   <s-paragraph>
                     {state.meta.accounts.length} Meta advertiser account(s) connected.
                   </s-paragraph>
@@ -1136,7 +1208,7 @@ export default function Settings() {
               {permissions.providerContent("google_ads")}
               {!googleWorking && state.view === "connected" ? (
                 <>
-                  <s-badge tone="success">Connected</s-badge>
+                  {providerConnectionStatus}
                   <s-paragraph>
                     {state.accounts.length} Google Ads advertiser account(s) connected.
                   </s-paragraph>
@@ -1145,6 +1217,16 @@ export default function Settings() {
                       (account) => account.id === state.reportingAccountId,
                     )?.name ?? state.reportingAccountId}
                   </s-paragraph>
+                  {state.connectionBinding?.merchant ? <s-paragraph>
+                    Merchant Center: {state.connectionBinding.merchant.name} ({state.connectionBinding.merchant.id})
+                  </s-paragraph> : null}
+                  {state.connectionBinding?.merchant?.warning ? (
+                    <s-banner tone="warning" heading="Google refresh paused">
+                      {state.connectionBinding.merchant.warning === "merchant_target_not_linked"
+                        ? "The selected Merchant Center is no longer linked. Check your Merchant Center selection."
+                        : "The quota account for this Merchant Center has not been verified."}
+                    </s-banner>
+                  ) : null}
                   <s-button
                     loading={googleEvidenceStatus === "loading"}
                     disabled={googleEvidenceStatus === "complete" || googleEvidenceStatus === "failed"}
@@ -1200,6 +1282,9 @@ export default function Settings() {
                   <s-stack direction="inline" gap="base">
                     <s-button tone="critical" disabled={!permissions.canManage("google_ads") ? true : undefined} onClick={() => permissions.manageProvider("google_ads", "disconnect")}>Disconnect</s-button>
                     <s-button disabled={!permissions.canManage("google_ads") ? true : undefined} onClick={() => permissions.manageProvider("google_ads", "reporting")}>Reporting Account</s-button>
+                    {state.connectionBinding?.merchant ? <s-button
+                      disabled={!permissions.canManage("google_ads") || productAccess !== "ready" ? true : undefined}
+                      onClick={() => permissions.manageProvider("google_ads","merchant")}>Merchant Center</s-button> : null}
                   </s-stack>
                 </>
               ) : null}
@@ -1239,7 +1324,7 @@ export default function Settings() {
                   <s-paragraph>
                     Klaviyo authorization is no longer valid. Reconnect to continue.
                   </s-paragraph>
-                  <s-button variant="primary" onClick={() => permissions.open("klaviyo")}>
+                  <s-button variant="primary" disabled={productAccess !== "ready" || permissions.busy ? true : undefined} onClick={() => permissions.open("klaviyo")}>
                     Reconnect Klaviyo
                   </s-button>
                 </>
@@ -1257,6 +1342,7 @@ export default function Settings() {
                     <s-banner tone="success">Klaviyo was disconnected.</s-banner>
                   ) : null}
                   <s-button
+                    disabled={productAccess !== "ready" || permissions.busy ? true : undefined}
                     onClick={() => permissions.open("klaviyo")}
                   >
                     Connect Klaviyo
@@ -1319,8 +1405,9 @@ export default function Settings() {
                             Account: {account.name} ({account.id})
                           </s-paragraph>
                           <s-paragraph>
-                            Currency: {account.currency} · Timezone: {account.timezone}
+                            Analytics currency: {account.currency} · Timezone: {account.timezone}
                           </s-paragraph>
+                          {billingCurrencySelect}
                           <s-number-field
                             ref={klaviyoInitialSpend}
                             value={initialSpendValue}
@@ -1334,7 +1421,7 @@ export default function Settings() {
                             min={0}
                             max={99999999.99}
                             step={0.01}
-                            suffix={account.currency}
+                            suffix={billingCurrency}
                             required
                           />
                         </s-stack>
@@ -1371,7 +1458,7 @@ export default function Settings() {
 
               {!klaviyoWorking && state.klaviyo.view === "connected" ? (
                 <>
-                  <s-badge tone="success">Connected</s-badge>
+                  {providerConnectionStatus}
                   <s-paragraph>1 Klaviyo advertiser account(s) connected.</s-paragraph>
                   <s-paragraph>
                     Reporting Account: {state.klaviyo.account.name} ({state.klaviyo.account.id})
@@ -1457,8 +1544,10 @@ export default function Settings() {
                         Enter the new estimated Klaviyo email cost for the next 30-day
                         period starting today. SMS costs are not included.
                       </s-paragraph>
+                      {!state.klaviyo.current.billingConfirmed && billingCurrencySelect}
                       <s-number-field
                         ref={klaviyoUpdatedSpend}
+                        suffix={state.klaviyo.current.billingConfirmed ? state.klaviyo.current.currency : billingCurrency}
                         label="Estimated 30-Day Klaviyo Email Spend"
                         min={0}
                         max={99999999.99}
@@ -1522,6 +1611,7 @@ export default function Settings() {
                       </s-select>
                       <s-number-field
                         ref={klaviyoCorrectedSpend}
+                        suffix={selectedKlaviyoPeriod?.currency}
                         label="Updated 30-Day Klaviyo Email Spend"
                         min={0}
                         max={99999999.99}

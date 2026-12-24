@@ -3,9 +3,7 @@ export const GOOGLE_MERCHANT_OAUTH_SCOPE = "https://www.googleapis.com/auth/cont
 export const META_REPORTING_SCOPE = "ads_read";
 export const META_CATALOG_PERMISSION_DEPENDENCIES = Object.freeze({
   catalog_management: Object.freeze(["business_management"]),
-  business_management: Object.freeze(["pages_read_engagement", "pages_show_list"]),
-  pages_read_engagement: Object.freeze(["pages_show_list"]),
-  pages_show_list: Object.freeze([]),
+  business_management: Object.freeze([]),
 });
 const IDENTITY_SUFFIX = ".identity-v1";
 

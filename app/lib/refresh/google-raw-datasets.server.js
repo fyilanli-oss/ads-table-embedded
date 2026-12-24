@@ -1,5 +1,5 @@
 import {randomUUID} from "node:crypto";
-import {buildGooglePmaxProductPurchaseQuery,GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN,GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY,buildGoogleProductIntentQueries,GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_INTENT_PLAN,buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY,buildGoogleReportingQueries,GOOGLE_REPORTING_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../providers/google-reporting.server.js";
+import {googleMerchantQuery,buildGooglePmaxProductPurchaseQuery,GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN,GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY,buildGoogleProductIntentQueries,GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_INTENT_PLAN,buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY,buildGoogleReportingQueries,GOOGLE_REPORTING_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../providers/google-reporting.server.js";
 import {createGoogleAdsRestClient} from "../providers/google-ads-rest.server.js";
 import {GOOGLE_MERCHANT_LINK_QUERY} from "../providers/google-merchant-account-link.server.js";
 import {readMerchantProductSourceSnapshot,takeMerchantSourcePages} from "../providers/google-product-identity-reader.server.js";
@@ -69,6 +69,9 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
     accountId:current.account.id,selectionEpoch:current.selectionEpoch};
    const dateWindow={start:scope.window.from,end:scope.window.to};
    const queries={...buildGoogleReportingQueries({dateWindow,pmaxDatedSales:true,campaignFeedTypes:true}),...buildGoogleProductIntentQueries(dateWindow),[GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]:buildGooglePmaxProductPurchaseQuery(dateWindow,{includeIntent:capability?.pmax_intent_group_enabled===true}),[GOOGLE_CATALOG_USAGE_FAMILY]:buildGoogleCatalogUsageQuery(dateWindow)};
+   const merchantId=c.merchant?.targetAccountId;
+   if(merchantId && initial.merchant?.targetAccountId!==merchantId)fail("authority_changed");
+   for(const family of Object.keys(queries))queries[family]=googleMerchantQuery(family,queries[family],merchantId);
    let active=null,captured=null,linkTotal=null;
    const client=createGoogleAdsRestClient({accessToken:current.tokenSet.access_token,developerToken:env.GOOGLE_ADS_DEVELOPER_TOKEN,
     loginCustomerId:current.account.login_account_id,fetchFn:async(url,init)=>{
@@ -79,6 +82,28 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
       return new Response(text,{status:response.status,headers:response.headers});}
      return response;
    }});
+   const links=async()=>{await guard();const page=await client.search({customerId:current.account.id,query:GOOGLE_MERCHANT_LINK_QUERY});await guard();
+    if(page.next_page_token!==null&&page.next_page_token!==""||page.results.length>l.maxLinks)fail("page_limit");
+    if(linkTotal!==null&&(!/^[0-9]{1,19}$/.test(linkTotal)||BigInt(linkTotal)!==BigInt(page.results.length)))fail("response_invalid");
+    const names=new Set();const rows=page.results.map(r=>{const v=r.productLink,id=v?.productLinkId,merchant=v?.merchantCenter?.merchantCenterId;
+     if(v?.type!=="MERCHANT_CENTER"||! /^[1-9][0-9]{0,18}$/.test(id??"")||! /^[1-9][0-9]{0,18}$/.test(merchant??"")
+      ||v.resourceName!==`customers/${current.account.id}/productLinks/${id}`||names.has(v.resourceName))fail("response_invalid");names.add(v.resourceName);
+     return {resourceName:v.resourceName,productLinkId:id,type:v.type,merchantCenter:{merchantCenterId:merchant}};});
+    totalRows+=rows.length;if(totalRows>l.maxRows)fail("row_limit");return rows;};
+   // A selected Merchant must still be linked before any performance read or write.
+   const selectedLink=rows=>{
+    const matches=rows.filter(row=>row.merchantCenter.merchantCenterId===merchantId);
+    if(!matches.length)fail("merchant_target_not_linked");
+    if(matches.length!==1)fail("response_invalid");
+    return matches[0].resourceName;
+   };
+   let priorLinks,priorLink;
+   if(merchantId){
+    activeDataset="merchant_identity";
+    if(Object.keys(c.merchant).some(k=>initial.merchant?.[k]!==c.merchant[k]))fail("authority_changed");
+    priorLinks=await links();
+    priorLink=selectedLink(priorLinks);
+   }
    const save=async(dataset,pages,complete,reason=null)=>{
     await guard();const recordCount=pages.reduce((n,p)=>n+(p.records?.length??0),0);
     const reportPlan=dailyProductPlan&&dataset==="product_performance"?{reportPlan:purchaseEnabled?GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN:intentEnabled?GOOGLE_DAILY_PRODUCT_INTENT_PLAN:GOOGLE_DAILY_PRODUCT_REPORT_PLAN}:{};
@@ -98,6 +123,12 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
       const page=await client.search({customerId:current.account.id,query:queries[family],pageToken:cursor});await guard();
       if(!captured||captured.records.length!==page.results.length)fail("response_invalid");
       if(captured.selectedFields.includes("segments.date")&&page.results.some(r=>r.segments?.date!==scope.window.from))fail("response_invalid");
+      if(merchantId && !family.startsWith("search_") && family!=="campaign_context"){
+       const hasProduct=captured.selectedFields.includes("segments.product_merchant_id");
+       const hasCampaign=captured.selectedFields.includes("campaign.shopping_setting.merchant_id");
+       if(page.results.some(row=>(hasProduct && row.segments?.productMerchantId!==merchantId)
+         ||(hasCampaign && row.campaign?.shoppingSetting?.merchantId!==merchantId)))fail("response_invalid");
+      }
       totalRows+=captured.records.length;if(totalRows>l.maxRows)fail("row_limit");pages.push(captured);
       queryRows+=captured.records.length;
       if(captured.declaredTotal!==null){
@@ -113,26 +144,17 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
    // Merchant discovery is a separate observation. No relationship is created,
    // no ID chosen automatically and no absent catalogue represented as zero.
    active=null;activeDataset="merchant_identity";writeSent=false;writeKnown=false;
-   const links=async()=>{await guard();const page=await client.search({customerId:current.account.id,query:GOOGLE_MERCHANT_LINK_QUERY});await guard();
-    if(page.next_page_token!==null&&page.next_page_token!==""||page.results.length>l.maxLinks)fail("page_limit");
-    if(linkTotal!==null&&(!/^[0-9]{1,19}$/.test(linkTotal)||BigInt(linkTotal)!==BigInt(page.results.length)))fail("response_invalid");
-    const names=new Set();const rows=page.results.map(r=>{const v=r.productLink,id=v?.productLinkId,merchant=v?.merchantCenter?.merchantCenterId;
-     if(v?.type!=="MERCHANT_CENTER"||! /^[1-9][0-9]{0,18}$/.test(id??"")||! /^[1-9][0-9]{0,18}$/.test(merchant??"")
-      ||v.resourceName!==`customers/${current.account.id}/productLinks/${id}`||names.has(v.resourceName))fail("response_invalid");names.add(v.resourceName);
-     return {resourceName:v.resourceName,productLinkId:id,type:v.type,merchantCenter:{merchantCenterId:merchant}};});
-    totalRows+=rows.length;if(totalRows>l.maxRows)fail("row_limit");return rows;};
-   const before=await links(),pages=[{family:"google_merchant_link",ordinal:0,phase:"before",records:before,selectedFields:["product_link"]}];
+   const before=priorLinks??await links(),pages=[{family:"google_merchant_link",ordinal:0,phase:"before",records:before,selectedFields:["product_link"]}];
    if(!c.merchant){
     pages.push({family:"google_merchant_status",ordinal:1,records:[],selectedFields:["catalogueState"],catalogueState:before.length?"merchant_context_required":"merchant_link_absent"});
     await save("merchant_identity",pages,false,before.length?"merchant_context_required":"merchant_link_absent");
    }else{
-    if(Object.keys(c.merchant).some(k=>initial.merchant?.[k]!==c.merchant[k])||before.filter(r=>r.merchantCenter.merchantCenterId===c.merchant.targetAccountId).length!==1)fail("merchant_target_not_linked");
     const source=await readMerchantProductSourceSnapshot({merchantId:c.merchant.targetAccountId,accessToken:current.tokenSet.access_token,
      fetchFn:async(url,init)=>{await guard();const r=await transport(url,{...init,signal:child});await guard();
       if(!r.ok)return r;const text=await r.text();parseGoogleRawJson(text);return new Response(text,{status:r.status,headers:r.headers});},signal:child,maxPages:l.maxPages,maxRows:Math.max(1,l.maxRows-totalRows),captureSource:true});
     totalRows+=source.records.length;if(totalRows>l.maxRows)fail("row_limit");
     for(const p of takeMerchantSourcePages(source))pages.push({family:p.family,ordinal:pages.length,records:p.payload.records,selectedFields:["name","offerId","feedLabel","contentLanguage","dataSource","legacyLocal"]});
-    const after=await links();if(JSON.stringify(before)!==JSON.stringify(after))fail("merchant_link_changed");
+    const after=await links();if(selectedLink(after)!==priorLink)fail("merchant_link_changed");
     pages.push({family:"google_merchant_link",ordinal:pages.length,phase:"after",records:after,selectedFields:["product_link"]});
     await save("merchant_identity",pages,true);
    }

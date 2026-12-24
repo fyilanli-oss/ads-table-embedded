@@ -2,6 +2,31 @@ export const productReportEvent = "adstable-1.product_ad_analysis";
 export const channelReportEvent = "adstable-1.channel_ad_analysis";
 export const initialReportEventHandles = Object.freeze([productReportEvent, channelReportEvent]);
 
+export const usdContributionHandles = Object.freeze(["adstable-1.product_ad_analysis_usd", "adstable-1.channel_ad_analysis_usd"]);
+
+export const productFunnelEvent = "adstable-1.product_funnel";
+export const channelFunnelEvent = "adstable-1.channel_funnel";
+export const funnelEventHandles = Object.freeze([productFunnelEvent, channelFunnelEvent]);
+export const isFunnelEvent = handle => funnelEventHandles.includes(handle);
+export const channelFunnelDimensions = Object.freeze(["platform", "campaign_id", "campaign", "channel_id", "channel", "product_id", "product"]);
+export const funnelDimensions = Object.freeze(["product_id", "product", "platform", "campaign_id", "campaign", "channel_id", "channel"]);
+export const funnelCounts = Object.freeze({
+  click: "click_count", addToCart: "add_to_cart_count", checkout: "checkout_count",
+  purchase: "purchase_count", unitsSold: "units_sold_count",
+});
+
+export function validateFunnelFields(fields) {
+  const counts = Object.values(funnelCounts);
+  if (!fields || Object.getPrototypeOf(fields) !== Object.prototype
+    || funnelDimensions.some(key => typeof fields[key] !== "string" || !fields[key].trim()
+      || Array.from(fields[key]).length > 128 || /[\u0000-\u001f]/u.test(fields[key]))
+    || !counts.some(key => Object.hasOwn(fields, key))
+    || Object.entries(fields).some(([key, n]) => !funnelDimensions.includes(key)
+      && (!counts.includes(key) || !Number.isFinite(n) || n < 0 || n > Number.MAX_SAFE_INTEGER))) {
+    throw new TypeError("SHOPIFY_FUNNEL_FIELDS_INVALID");
+  }
+}
+
 export const conversionsEventHandles = Object.freeze({
   product: "adstable-1.product_conversions_usd",
   channel: "adstable-1.channel_conversions_usd",
@@ -15,11 +40,13 @@ export function isConversionsReportEvent(handle) {
 }
 
 export function reportEventCurrency(handle) {
-  if (isConversionsReportEvent(handle)) return "USD";
+  if (isFunnelEvent(handle) || isConversionsReportEvent(handle) || usdContributionHandles.includes(handle)) return "USD";
   return isInitialShopifyReportEvent(handle) ? "TRY" : null;
 }
 
 export function validateConversionsReportFields(eventHandle, attributes) {
+  // Existing publication snapshots use this validator too. Accept historical
+  // Purchase values on replay, even though new Conversions drafts omit them.
   const purchaseField = eventHandle === conversionsEventHandles.product ? "conversion_purchase_count" : "purchase_count";
   const counts = ["click_count", "quantity_ordered_count", purchaseField];
   if (!isConversionsReportEvent(eventHandle) || Object.getPrototypeOf(attributes ?? {}) !== Object.prototype
@@ -50,6 +77,10 @@ const schemas = new Map([
   }],
 ]);
 
+// The existing USD definitions have the same attribute sets as their TRY counterparts.
+schemas.set(usdContributionHandles[0], schemas.get(productReportEvent));
+schemas.set(usdContributionHandles[1], schemas.get(channelReportEvent));
+
 export function isInitialShopifyReportEvent(eventHandle) {
   return schemas.has(eventHandle);
 }
@@ -65,7 +96,7 @@ export function validateInitialShopifyReportFields(eventHandle, attributes) {
   }
   if (attributes.advertised_product === "Unknown" && attributes.sold_product === "Unknown"
     && [...salesOnlyFields].every(field => Object.hasOwn(attributes, field))
-    && (eventHandle === productReportEvent
+    && (eventHandle === productReportEvent || eventHandle === usdContributionHandles[0]
       ? attributes.product_name === "Unknown" && Object.keys(attributes).length === salesOnlyFields.size + 1
       : Object.keys(attributes).length === salesOnlyFields.size)) return;
   if ([...required].some(field => !Object.hasOwn(attributes, field))) {

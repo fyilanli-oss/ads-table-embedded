@@ -68,6 +68,29 @@ test("actual selection component renders only account choices, preserves escapin
     module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}}).outputText;
   const exports = {};
   new Function("require", "exports", output)(createRequire(sourceLocation), exports);
+  const selection={...expected,accounts:["777","888"].map(id=>({id,name:"Silver Jewelry"}))};
+  const merchantModel={key:"merchant",feature:"google_ads",stage:"select_merchant",selection};
+  const markup=renderToStaticMarkup(createElement(exports.PermissionSetupSelection,{model:merchantModel,busy:false}));
+  assert.match(markup,/Select Merchant Center/);
+  const management={...merchantModel,stage:"change_merchant",selection:{...selection,
+    merchant:{id:"888",name:"Silver Jewelry",selectionId:"7"}}};
+  const changed=renderToStaticMarkup(createElement(exports.PermissionSetupSelection,{model:management,busy:false}));
+  const choices=changed.match(/<s-choice [^>]+>/g);
+  assert.equal(choices.length,2);
+  assert.doesNotMatch(choices[0],/defaultSelected/i);
+  assert.match(choices[1],/defaultSelected/i);
+  assert.match(choices[1],/value="888"/);
+  assert.doesNotMatch(changed,/multiple/);
+  const removed={...management,selection:{...management.selection,accounts:selection.accounts.slice(0,1)}};
+  const disconnected=renderToStaticMarkup(createElement(exports.PermissionSetupSelection,{model:removed,busy:false}));
+  assert.match(disconnected,/selected Merchant Center account is no longer linked/);
+  assert.doesNotMatch(disconnected,/defaultSelected/i);
+  assert.doesNotMatch(changed,/no longer linked/);
+  assert.match(markup,/Silver Jewelry .*777/);
+  assert.match(markup,/Silver Jewelry .*888/);
+  assert.doesNotMatch(markup,/multiple|s-text-field/);
+  const pending={requestId:"setup",feature:"google_ads"};
+  assert.equal(permissionResponseMatches({...pending,kind:"status",stage:"select_merchant",selection},pending),true);
   for (const feature of ["google_ads", "meta"]) {
     for (const stage of ["select_account", "select_reporting_account"]) {
       const model = {key: "view", feature, stage, selection: {...expected, accounts: [{id: "123", name: "<script>unsafe</script>"}]}};

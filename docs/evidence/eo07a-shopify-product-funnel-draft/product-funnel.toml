@@ -1,0 +1,91 @@
+# Local fragment for the existing analytics_app_events extension. Not deployed.
+[[extensions.events]]
+name = "adstable-1.product_funnel"
+kind = "custom"
+label = "Product Funnel"
+category = "Marketing"
+
+[extensions.events.dimensions.product_id]
+label = "Product ID"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.product]
+label = "Product"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.platform]
+label = "Platform"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.campaign_id]
+label = "Campaign ID"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.campaign]
+label = "Campaign"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.channel_id]
+label = "Channel ID"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.channel]
+label = "Channel"
+type = "string"
+optional = false
+
+[extensions.events.dimensions.click_count]
+label = "Click source"
+type = "float"
+
+[extensions.events.dimensions.add_to_cart_count]
+label = "Add to Cart source"
+type = "float"
+
+[extensions.events.dimensions.checkout_count]
+label = "Checkout source"
+type = "float"
+
+[extensions.events.dimensions.purchase_count]
+label = "Purchase source"
+type = "float"
+
+[extensions.events.dimensions.units_sold_count]
+label = "Units Sold source"
+type = "float"
+
+[[extensions.metrics]]
+handle = "click"
+label = "Click"
+aggregation = "sum"
+source = { event = "adstable-1.product_funnel", field = "click_count" }
+
+[[extensions.metrics]]
+handle = "add_to_cart"
+label = "Add to Cart"
+aggregation = "sum"
+source = { event = "adstable-1.product_funnel", field = "add_to_cart_count" }
+
+[[extensions.metrics]]
+handle = "checkout"
+label = "Checkout"
+aggregation = "sum"
+source = { event = "adstable-1.product_funnel", field = "checkout_count" }
+
+[[extensions.metrics]]
+handle = "purchase"
+label = "Purchase"
+aggregation = "sum"
+source = { event = "adstable-1.product_funnel", field = "purchase_count" }
+
+[[extensions.metrics]]
+handle = "units_sold"
+label = "Units Sold"
+aggregation = "sum"
+source = { event = "adstable-1.product_funnel", field = "units_sold_count" }

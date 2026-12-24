@@ -188,6 +188,9 @@ export async function inspectMetaAccessToken({
     throw new MetaGraphError("META_TOKEN_INSPECTION_FAILED", "Meta token inspection could not complete");
   }
   const data = inspected?.data;
+  if (permissionProfile === "identity_v1" && typeof data?.is_valid !== "boolean") {
+    throw new MetaGraphError("META_TOKEN_INSPECTION_FAILED", "Meta token validity could not be confirmed");
+  }
   if (!data || data.is_valid !== true) {
     throw new MetaGraphError("META_REAUTHORIZATION_REQUIRED", "Meta token validation failed");
   }

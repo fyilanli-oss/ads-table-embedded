@@ -128,7 +128,8 @@ test("the scoped report feeds Meta, Google and Klaviyo Intent to the same Shopif
   const catalogProducts = unprovenDraft.product.filter(event => event.attributes.platform !== "Klaviyo");
   assert.ok(catalogProducts.length > 0 && catalogProducts.every(event => event.attributes.purchase_count === undefined));
   const klaviyoProductEvent = unprovenDraft.product.find(event => event.attributes.platform === "Klaviyo");
-  assert.equal(klaviyoProductEvent.attributes.conversion_purchase_count, 1);
+  assert.equal(Object.hasOwn(klaviyoProductEvent.attributes, "conversion_purchase_count"), false);
+  assert.equal(klaviyoProductEvent.attributes.purchase_count, 1);
 });
 
 test("rolls up native Channel event counts before calculating rates", () => {
@@ -190,7 +191,7 @@ test("encrypted Google Shopping and PMax Intent observations reach their product
   }
 });
 
-test("Google Channel Intent uses verified product sums, requires complete counts and preserves Search", () => {
+test("Google Channel Intent uses verified product sums, requires complete counts and excludes Search", () => {
   const product = (overrides = {}) => channel({
     table_name: "cpd_product_performance_facts", campaign_type: "SHOPPING", native_product_id: "one",
     channel_resolution: "verified", product_context: {merchant_id: "2", feed_label: "US"},
@@ -207,7 +208,6 @@ test("Google Channel Intent uses verified product sums, requires complete counts
   assert.deepEqual(result.channel.rows.map(fields), [
     ["SHOPPING","ad_group","6","4",null,"partial"],
     ["PERFORMANCE_MAX","asset_group","7","2","0","complete"],
-    ["SEARCH","ad_group",null,null,"4",undefined],
   ]);
   assert.equal(result.channel.rows[0].cartToCheckoutRate,"0.666667");
   assert.equal(result.channel.rows[0].checkoutToPurchaseRate,null);

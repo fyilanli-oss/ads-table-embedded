@@ -97,3 +97,31 @@ test("first provider failure remains one token request with no scope fallback re
     fetchFn: async () => {count++; return json({error: "invalid_grant"}, 400);}}), {code: "KLAVIYO_REAUTHORIZATION_REQUIRED"});
   assert.equal(count, 1);
 });
+
+test("B01.8 / B08.14: a pending account-only grant cannot complete setup", async () => {
+  const authority = createKlaviyoCredentialAuthority({config, now,
+    tokenVault: {async loadProviderTokenSet() {
+      return {...base, scopes: ["accounts:read"], expires_at: "2026-10-27T13:00:00.000Z"};
+    }},
+    fetchFn: async () => assert.fail("Incomplete setup must stop before discovery"),
+  });
+  await assert.rejects(authority.discover({credentialId: "credential", pendingConnectionId: "pending",
+    scopes: ["accounts:read"]}), {code: "KLAVIYO_REAUTHORIZATION_REQUIRED"});
+});
+
+test("Klaviyo renewal cannot activate an account-only replacement", async () => {
+  const effects = [];
+  const authority = createKlaviyoCredentialAuthority({config, now,
+    tokenVault: {async loadProviderTokenSet() {
+      return {...base, scopes: KLAVIYO_OAUTH_SCOPES, scope_observed_at: previous,
+        expires_at: "2026-10-27T11:59:00.000Z"};
+    }, async storeProviderTokenSet() {assert.fail("Partial grant must not replace the credential");}},
+    lifecycle: {async load() {return {status: "connected", version: 7};},
+      async markReauthorizationRequired(input) {effects.push(input.connectionId);}},
+    fetchFn: async () => json({...base, scope: "accounts:read"}),
+  });
+  await assert.rejects(authority.prepareCredential({credentialId: "credential", scopes: KLAVIYO_OAUTH_SCOPES,
+    connected: {connectionId: "connection", credentialId: "credential"}}),
+    {code: "KLAVIYO_REAUTHORIZATION_REQUIRED"});
+  assert.deepEqual(effects, ["connection"]);
+});

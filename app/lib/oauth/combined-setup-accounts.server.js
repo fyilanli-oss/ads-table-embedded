@@ -1,3 +1,5 @@
+import {MetaGraphError} from "../providers/meta-graph.server.js";
+import {GooglePendingReauthorizationRequired} from "./google-identity-credential.server.js";
 import {validateIdentityOAuthGrantedScopes} from "./oauth-permission-profile.server.js";
 import {identityOAuthBindingForCurrent} from "./identity-oauth-authorization.server.js";
 
@@ -68,6 +70,10 @@ export function createCombinedSetupAccounts({provider, enabled, lifecycle, token
       accounts: Object.freeze(accounts.map(account => Object.freeze({id: account.id, name: account.name}))),
     });
   }
+  function merchantProject(current,draft) {
+    return Object.freeze({...project(current,draft.choices,draft.advertiser_id,"pending_merchant"),
+      setupReason:"merchant_verification_required",setupResumeAction:draft.stage});
+  }
   // Existing-result reconciliation deliberately has no token-vault or native
   // runtime dependency. A lost acknowledgement must never replay a write,
   // refresh a credential or mark an otherwise connected installation expired.
@@ -83,9 +89,17 @@ export function createCombinedSetupAccounts({provider, enabled, lifecycle, token
     if (!record || record.connectionId !== before.connectionId || record.credentialId !== before.credentialId
       || before.status !== "connected" && record.version !== before.version
       || !sameBinding(before, await lifecycle.loadCurrent({installationAuthority, provider}))) fail("COMBINED_SETUP_CONNECTION_CHANGED");
+    if (provider === "google_ads" && before.status === "pending_account_selection" && selections.merchantDraft) {
+      const draft = await selections.merchantDraft(owner,record);
+      if (draft) return merchantProject(before,draft);
+    }
     const accounts = record.accounts ?? [];
     if (before.status === "connected" && (accounts.length < 1 || accounts.length > 3
       || !accounts.some(account => account.id === record.reportingAccountId))) fail("COMBINED_SETUP_SELECTION_UNCONFIRMED");
+    if (provider === "google_ads" && before.status === "connected" && selections.currentMerchant) {
+      const merchant = await selections.currentMerchant(owner,before,record.reportingAccountId);
+      return Object.freeze({...project(before,accounts,record.reportingAccountId,"connected"), merchant});
+    }
     return project(before, accounts, record.reportingAccountId ?? null,
       before.status === "connected" ? "connected" : record.accounts ? "pending_reporting_account_selection" : "pending_account_selection");
   }
@@ -101,10 +115,31 @@ export function createCombinedSetupAccounts({provider, enabled, lifecycle, token
     }
     if (before?.status !== expectedStatus) fail("COMBINED_SETUP_SELECTION_STATE_INVALID");
     if (before.version >= Number.MAX_SAFE_INTEGER) fail("COMBINED_SETUP_BINDING_INVALID");
-    const receipt = await operation({installationAuthority, ...input, combinedSetupBinding: {
-      connectionId: before.connectionId, version: before.version, credentialId: before.credentialId,
-    }});
-    const finishing = operation === runtime.finishReporting;
+    let receipt;
+    try {
+      receipt = await operation({installationAuthority, ...input, combinedSetupBinding: {
+        connectionId: before.connectionId, version: before.version, credentialId: before.credentialId,
+      }});
+    } catch (error) {
+      if (provider !== "google_ads" || !(error instanceof GooglePendingReauthorizationRequired)) throw error;
+      const current = await snapshot(installationAuthority);
+      if (!sameBinding(before, current)) fail("COMBINED_SETUP_CONNECTION_CHANGED");
+      return project(current, [], null, "reauthorization_required");
+    }
+    if (provider === "google_ads" && receipt?.merchantStage && receipt.merchantStage !== "verified") {
+      const saved = await reconcile({installationAuthority});
+      if (receipt.connectionId !== before.connectionId || receipt.version !== before.version+1 ||
+        saved.connectionVersion !== receipt.version || saved.connectionId !== receipt.connectionId ||
+        saved.setupResumeAction !== receipt.merchantStage || saved.connectionState !== "pending_account_selection")
+        fail("COMBINED_SETUP_SELECTION_UNCONFIRMED");
+      return saved;
+    }
+    if (provider === "google_ads" && operation === runtime.finishMerchant) {
+      input = receipt.merchantSingle ? {selectedAccountIds:[receipt.merchantAdvertiser]}
+        : {reportingAccountId:receipt.merchantAdvertiser};
+    }
+    const finishing = operation === runtime.finishReporting ||
+      (provider === "google_ads" && operation === runtime.finishMerchant && !receipt.merchantSingle);
     const expectedAccount = finishing ? input.reportingAccountId
       : input.selectedAccountIds.length === 1 ? input.selectedAccountIds[0] : null;
     const expectedState = expectedAccount === null ? "pending_account_selection" : "connected";
@@ -149,20 +184,37 @@ export function createCombinedSetupAccounts({provider, enabled, lifecycle, token
     async inspect({installationAuthority}) {
       const before = await snapshot(installationAuthority);
       if (!before || before.status === "reauthorization_required" || before.status === "disconnected") return project(before);
-      const result = await runtime.inspect({installationAuthority});
+      let result;
+      try {
+        result = await runtime.inspect({installationAuthority});
+      } catch (error) {
+        const needsConsent = provider === "meta" && error instanceof MetaGraphError && error.code === "META_REAUTHORIZATION_REQUIRED"
+          || provider === "google_ads" && error instanceof GooglePendingReauthorizationRequired;
+        if (before.status !== "pending_account_selection" || !needsConsent) throw error;
+        // A newer connection must not inherit the previous credential's failure.
+        const current = await snapshot(installationAuthority);
+        if (!sameBinding(before, current)) fail("COMBINED_SETUP_CONNECTION_CHANGED");
+        return project(current, [], null, "reauthorization_required");
+      }
       const after = await snapshot(installationAuthority);
       const record = result?.state === "connected" ? result.connection : result?.pending;
       const phaseMatches = result?.state === before.status || before.status === "pending_account_selection"
-        && result?.state === "pending_reporting_account_selection";
+        && (result?.state === "pending_reporting_account_selection" ||
+          provider === "google_ads" && result?.state === "pending_merchant");
       if (!sameBinding(before, after) || !phaseMatches
         || record?.connectionId !== before.connectionId || record.credentialId !== before.credentialId
         || result.state !== "connected" && record.version !== before.version) {
         fail("COMBINED_SETUP_CONNECTION_CHANGED");
       }
+      if (result.state === "pending_merchant") return merchantProject(after,result.draft);
       return project(after, result.accounts ?? record.accounts ?? [], record.reportingAccountId ?? null, result.state);
     },
     async select({installationAuthority, selectedAccountIds, expectedConnection}) {
       return select(installationAuthority, {selectedAccountIds}, runtime.select, "pending_account_selection", expectedConnection);
+    },
+    async finishMerchant({installationAuthority,merchantChoice,expectedConnection}) {
+      if (provider !== "google_ads") fail("COMBINED_SETUP_SELECTION_STATE_INVALID");
+      return select(installationAuthority,{merchantChoice},runtime.finishMerchant,"pending_account_selection",expectedConnection);
     },
     async finishReporting({installationAuthority, reportingAccountId, expectedConnection}) {
       return select(installationAuthority, {reportingAccountId}, runtime.finishReporting, "pending_account_selection", expectedConnection);

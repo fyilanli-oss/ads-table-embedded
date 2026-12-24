@@ -57,6 +57,7 @@ function harness({pending = false, token = stored(), tokenPayload = native, toke
   const database = {async query(sql, values) {
     sqlCalls.push({sql, values});
     if (sql.includes("load_provider_account_authority")) return {rows: pending ? [] : [row]};
+    if (sql.includes("pending_google_merchant")) return {rows: []};
     if (sql.includes("load_pending_reporting_account_selection")) return {rows: []};
     if (sql.includes("load_pending_provider_account_selection")) return {rows: [{...row, lifecycle_status: "pending_account_selection"}]};
     if (sql.includes("load_provider_connection_lifecycle(")) return {rows: [{...row, credential_id: changed ? id(5) : credentialId}]};

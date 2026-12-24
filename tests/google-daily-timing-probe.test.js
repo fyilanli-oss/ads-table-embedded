@@ -334,3 +334,22 @@ test("four phase diagnostics measure nested closure work and empty-page checks i
   assert.equal(client.listenerCount("notice"),0);
  }
 });
+
+test("Google bound refresh preserves admission, source identity and private quota checks",()=>{
+ const migration=name=>readFileSync(new URL("../supabase/migrations/"+name+".sql",import.meta.url),"utf8").replaceAll("\r\n","\n");
+ const admission=migration("20261020131343_eo05a_refresh_preflight_bridge");
+ const sql=migration("20261220120000_eo07a_google_bound_refresh_checks");
+ const original=admission.split("create function operations.refresh_preflight_source(")[1].split("$fn$")[1];
+ const lookup="exists(select 1 from pg_timezone_names tz where tz.name=a.timezone_name)";
+ assert.ok(original.includes(lookup));
+ assert.equal(sql.split("$function$")[1],original.replace(lookup,
+  "(p_provider='google_ads' and checked_zone is not null and a.timezone_name=checked_zone)"));
+ assert.ok(sql.includes("and b.fence=p_fence\n      and b.source=case when p_provider='google_ads' then operations.google_bound_source(p_workspace,p_generation,p_provider,p_account,b.source->>'timezone') else operations.refresh_preflight_source(p_workspace,p_generation,p_provider,p_account) end"));
+ assert.equal(sql.match(/operations\.refresh_claim_is_current\(/g)?.length,1);
+ assert.ok(sql.indexOf("operations.refresh_claim_is_current(")>sql.indexOf("billing.workspace_entitlements"));
+ assert.ok(sql.includes("b.deadline_at_ms>floor(extract(epoch from clock_timestamp())*1000)::bigint"));
+ assert.ok(sql.includes("if p_provider='google_ads' and p_target='google_ads' then\n    return operations.google_bound_quota_context("));
+ assert.equal(sql.match(/STABLE SECURITY INVOKER/g)?.length,2);
+ assert.equal(sql.match(/revoke all on function operations\.google_bound_.* from public,anon,authenticated,service_role;/g)?.length,2);
+ assert.doesNotMatch(sql,/\bgrant\b|function operations\.load_refresh_quota_context\(/i);
+});

@@ -906,7 +906,7 @@ test("Google native metadata stays bound to the exact post-metadata source conte
 
 for (const flow of ["shopping", "retail_pmax"]) test(flow + ": unrequested identity fields cannot disguise a duplicate source sale", async () => {
   const {f, w} = await roleWorkerFixture(flow), a = structuredClone(f.sales[0]), b = structuredClone(a);
-  if (flow === "shopping") b.segments.productLanguage = "unrequested"; else b.adGroup = {id: "999"};
+  if (flow === "shopping") b.segments.productCountry = "US"; else b.adGroup = {id: "999"};
   f.sales = [a, b];
   const r = await runRefreshPdPrewriteChunk({worker: w.worker, source: w.source});
   assert.equal(r.source_review.reason, "sales_role_prewrite_blocked"); assert.equal(r.product_sales, null);

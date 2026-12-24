@@ -50,3 +50,7 @@ Kaynak arşivi ve altı dosyanın birebir kopyası çalışma klasörlerinin dı
 - Sürüm kaydında `mainInventory` ve `candidateInventory` migration dosyalarını, GitHub iş akışlarını ve temel proje yapılandırmalarını Git nesne kimlikleriyle gösterir. Canlı veritabanında uygulanmış migration durumunu göstermez.
 - `items` her dalın ortak atasıyla farkını kaydeder. `inMain` ve `inCandidate` aynı yoldaki birebir eşleşmeleri sayar. `other` iki sürümde de birebir karşılığı olmayan yolları listeler. Dosya farkı tek başına işlev eksikliği kanıtlamaz.
 - Envanter bu taslak açılmadan önce alındı. Eski denetim raporları bağımsız inceleme tamamlanana kadar denetçilere verilmez. Güncel satış senaryosu bu çalışmada denetlenmez.
+
+## 24 Aralık 2026 · D01 A grubu ve D02 devri
+
+[Shopify A grubunun ara durumu](D01-A-DURUM.md) · [D02 süre ve güvenli durdurma incelemesi](D02-REFRESH.md)

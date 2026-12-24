@@ -54,3 +54,7 @@ Kaynak arşivi ve altı dosyanın birebir kopyası çalışma klasörlerinin dı
 ## 24 Aralık 2026 · D01 A grubu ve D02 devri
 
 [Shopify A grubunun ara durumu](D01-A-DURUM.md) · [D02 süre ve güvenli durdurma incelemesi](D02-REFRESH.md)
+
+## D01 · B3 Klaviyo
+
+[FX ve Shopify raporlama dövizi sonrası açık tekrarlar · B04.17, B04.22, B04.23](D01-B3-FX.md)

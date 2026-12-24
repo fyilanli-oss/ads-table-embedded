@@ -339,6 +339,8 @@ Test çalıştırılması ayrıca onaylandığında:
 
 ### 15.1 Kalıcı regresyon testleri ve sürüm yönetimi
 
+D01 için [G08 kaldırma ve G09 yeniden kurulum kapsamı](D01-G08-G09.md) 24 Aralık 2026'da kaydedildi. Bu açık kontroller onaylı senaryo sayısına dahil değildir.
+
 D01’in onaylı senaryo grupları [Shopify kurulumu ve başlangıç · A01–A08 · V1](D01-A-V1.md) (57), [B1 Meta · B01–B10 · V1](D01-B1-Meta-V1.md) (96), [B2 Google Ads · B01–B10 · V1](D01-B2-Google-V1.md) (84) ve [B3 Klaviyo · B01–B10 · V1](D01-B3-Klaviyo-V1.md) (110) olmak üzere toplam 347 senaryodur.
 
 Bu kurallar D01–D08 için geçerlidir. Denetim sürümü, senaryo sürümü ve çalıştırılan kod sürümü ayrı kaydedilir. Senaryo onayı, çalıştırma veya geliştirme yetkisi vermez.

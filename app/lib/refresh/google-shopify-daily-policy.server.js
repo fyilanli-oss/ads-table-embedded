@@ -12,8 +12,20 @@ export function boundedGooglePolicy(policy,validUntil) {
   return {...policy,until:Date.parse(policy.until)>Date.parse(validUntil)?validUntil:policy.until};
 }
 
-// The worker supplies independently reviewed feed configuration. Never seed the
-// global registry or infer a trusted source from a product name or ID prefix.
+// Google & YouTube is a usage prerequisite. These are per-offer lookup
+// candidates from the daily Ads/Merchant join, never an attestation of the app.
+export function dailyOfferRules(owner,identities) {
+  return identities.map(({nativeId,context})=>{
+    const rule={state:"daily_google_youtube_candidate",nativeId,
+      scope:{workspace_id:owner.workspaceId,installation_generation:Number(owner.generation),
+        provider_connection_id:owner.connectionId,platform:owner.provider,platform_account_id:owner.accountId},
+      product_context:context,shop_id:owner.shopId,format:"shopify_market_product_variant",
+      market:nativeId.split("_")[1]};
+    if(context.legacy_local!==false || !extractShopifyCandidate(nativeId,rule))fail();
+    return rule;
+  });
+}
+
 export function googleShopifyDailyPolicy({sourceRules,sourcePolicy,now}) {
   const registry=createGoogleCandidateSourceRuleLoader({rules:sourceRules});
   const planned=new Map();
@@ -22,7 +34,7 @@ export function googleShopifyDailyPolicy({sourceRules,sourcePolicy,now}) {
       || identity.accountId!==owner.accountId || identity.context.legacy_local!==false)fail();
     const rule=registry.load({scope:{workspace_id:owner.workspaceId,installation_generation:Number(owner.generation),
       provider_connection_id:owner.connectionId,platform:owner.provider,platform_account_id:owner.accountId},
-      product_context:identity.context,shop_id:owner.shopId});
+      product_context:identity.context,shop_id:owner.shopId,nativeId:identity.nativeId});
     if(rule?.format!=="shopify_market_product_variant" || !extractShopifyCandidate(identity.nativeId,rule))fail();
     return rule;
   }

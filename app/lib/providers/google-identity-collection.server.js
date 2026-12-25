@@ -37,6 +37,12 @@ async function collectGoogleIdentitySource({verified, database, tokenVault, merc
   }
   const started = clock(), loader = createIdentityRuntimeAuthorityLoader({verified, database, tokenVault, provider: "google_ads", now, signal});
   // Reviewed server entries are detached before the first await. Default registry is empty.
+  if (withShopify && Array.isArray(sourceRules) && sourceRules.some(r=>r?.state==="daily_google_youtube_candidate")
+    && (!Array.isArray(dailyIdentities) || dailyIdentities.length!==sourceRules.length
+      || !sourceRules.every(rule=>dailyIdentities.some(identity=>identity.provider==="google_ads"
+        && identity.nativeId===rule.nativeId && identity.accountId===rule.scope?.platform_account_id
+        && Object.keys(rule.product_context).every(k=>rule.product_context[k]===identity.context[k])))))
+    fail("GOOGLE_IDENTITY_DAILY_CONTEXT_CHANGED");
   const rules = withShopify ? createGoogleCandidateSourceRuleLoader({rules: sourceRules}) : null;
   const nativeGraphql = withShopify ? verified.context.admin.graphql.bind(verified.context.admin) : null;
   const productChecks = [];

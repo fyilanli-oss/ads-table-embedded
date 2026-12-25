@@ -82,7 +82,7 @@ export async function prepareGoogleDailyProductIdentity({
   if(missing.size){
     stop();
     if(!options)fail("SOURCE_REVIEW_REQUIRED");
-    const services=options.prepareNew ? await options.prepareNew() : options;
+    const services=options.prepareNew ? await options.prepareNew({owner,identities:[...missing.values()]}) : options;
     const {verified,sdkBridge,sourceRules,reviewAuthority,sourcePoolFactory,planFor}=services;
     const authority=verified?.installationAuthority,shop=verified?.identity?.shop;
     if(authority?.workspaceId!==owner.workspaceId||String(authority.installGeneration)!==owner.generation

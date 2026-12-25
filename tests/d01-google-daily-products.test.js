@@ -1,16 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {createGoogleCandidateSourceRuleLoader} from "../app/lib/providers/google-source-candidates.server.js";
 import {randomUUID} from "node:crypto";
 import {verifiedMappingFixture} from "./fixtures/verified-mapping-fixture.js";
 import {sourcePayloadHash} from "../app/lib/database/source-evidence-store.server.js";
 import {createSourceRuleRepository} from "../app/lib/database/source-rule-store.server.js";
-import {boundedGooglePolicy,googleShopifyDailyPolicy} from "../app/lib/refresh/google-shopify-daily-policy.server.js";
+import {boundedGooglePolicy,dailyOfferRules,googleShopifyDailyPolicy} from "../app/lib/refresh/google-shopify-daily-policy.server.js";
 import {sourceRetentionDurationPolicy} from "../app/lib/database/source-retention-policy.server.js";
 
-test("E01.5 Google new Google & YouTube offer registers the source rule from the verified Shopify pair without an external decision",async()=>{
+test("E01.5 Google daily keeps PMax and Shopping offers separate in the same Merchant feed",()=>{
+  const f=verifiedMappingFixture("google_ads"),owner=f.owner;
+  const first=JSON.parse(f.snapshot().mapping.identityKey);
+  const second={...first,nativeId:"shopify_US_124_457"};
+  const rules=dailyOfferRules(owner,[first,second]);
+  const registry=createGoogleCandidateSourceRuleLoader({rules});
+  const policy=googleShopifyDailyPolicy({sourceRules:rules,sourcePolicy:sourceRetentionDurationPolicy(),now:()=>f.now});
+  const keys=new Set();
+  for(const identity of [first,second]){
+    const rule=registry.load({scope:rules[0].scope,shop_id:owner.shopId,product_context:identity.context,nativeId:identity.nativeId});
+    assert.equal(rule.nativeId,identity.nativeId);
+    keys.add(policy.planFor({owner,identity}).ruleProposal.ruleKey);
+  }
+  assert.equal(keys.size,2);
+});
+
+for(const automatic of [false,true])test("E01.5 Google new Google & YouTube offer registers from verified Shopify pair "+(automatic?"without feed setup":"with configured feed"),async()=>{
   const f=verifiedMappingFixture("google_ads"),snapshot=f.snapshot(),owner=f.owner;
   const identity=JSON.parse(snapshot.mapping.identityKey);
-  const sourceRules=[{state:"verified_source_rule",source_reference:"test-reviewed-google-youtube-feed",
+  const sourceRules=automatic?dailyOfferRules(owner,[identity]):[{state:"verified_source_rule",source_reference:"test-reviewed-google-youtube-feed",
     scope:{workspace_id:owner.workspaceId,installation_generation:Number(owner.generation),
       provider_connection_id:owner.connectionId,platform:owner.provider,platform_account_id:owner.accountId},
     product_context:identity.context,shop_id:owner.shopId,format:"shopify_market_product_variant",market:"US"}];

@@ -1,4 +1,4 @@
-import {googleShopifyDailyPolicy} from "./google-shopify-daily-policy.server.js";
+import {dailyOfferRules,googleShopifyDailyPolicy} from "./google-shopify-daily-policy.server.js";
 import {abstractFetch} from "@shopify/shopify-api/runtime";
 import {isShopifyAdminIdentitySdkBridge} from "./shopify-admin-sdk-quota-bridge.server.js";
 
@@ -64,15 +64,24 @@ export function requireGoogleDailyPolicy(services) {
 }
 
 export function bindGoogleDailyIdentity(plan, services, {environment, database, verified, now=Date.now}) {
-  const policy = requireGoogleDailyPolicy(services);
+  const configured = services === undefined ? null : requireGoogleDailyPolicy(services);
   const {target, merchant} = structuredClone(plan);
   if (!merchant?.targetAccountId) throw Error("development_google_identity_required");
-  const {checkReportScope} = scopeChecks(target, merchant);
+  const {checkScope,checkReportScope} = scopeChecks(target, merchant);
   return {
-    poolFactory:policy.poolFactory,
+    poolFactory:configured?.poolFactory,
     checkReportScope,
     // Only missing identities need a new Shopify session.
-    async prepareNew() {
+    async prepareNew(input) {
+      let policy=configured;
+      if (!policy) {
+        const {owner,identities}=input;
+        for (const identity of identities) checkScope({owner,identity});
+        const {maxElapsedMs,maxLinkPages,maxLinks,maxPages,maxRows}=plan.limits;
+        policy={sourceRules:dailyOfferRules(owner,identities),
+          limits:{maxElapsedMs,maxLinkPages,maxLinks,maxPages,
+            maxRows:Math.min(maxRows,plan.storageLimits.maxRows),maxBytes:plan.storageLimits.maxBytes}};
+      }
       const {createShopifyAppRuntime} = await import("../shopify/shopify-app-runtime.server.js");
       await import("@shopify/shopify-api/adapters/node");
       const {initializeShopifyAdminRefreshSdk} = await import("./shopify-admin-sdk-bootstrap.server.js");

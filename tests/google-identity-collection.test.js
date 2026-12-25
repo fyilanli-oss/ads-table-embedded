@@ -530,7 +530,7 @@ const sdkApi=shopifyApi({apiKey:"a".repeat(32),apiSecretKey:"b".repeat(32),hostN
 test("E01.5 Google background job verifies the Shopify parent without a browser",async()=>{
   await assertBackgroundCandidate(candidateBoundFixture(),"123");
 });
-test("E01.5 Google daily opens its own encrypted Shopify session and verifies the new variant parent",async()=>{
+for(const automatic of [false,true])test("E01.5 Google daily opens encrypted Shopify session and verifies variant parent "+(automatic?"without feed setup":"with configured feed"),async()=>{
   const {bindGoogleDailyIdentity}=await import("../app/lib/refresh/google-development-identity.server.js");
   const {loadGoogleBackgroundOwner}=await import("../app/lib/refresh/google-background-owner.server.js");
   const {createRefreshGoogleCandidateReader}=await import("../app/lib/refresh/quota-authority-binding.server.js");
@@ -550,19 +550,24 @@ test("E01.5 Google daily opens its own encrypted Shopify session and verifies th
       ADSTABLE_PROVIDER_TOKEN_ACTIVE_KEY_VERSION:"1",ADSTABLE_PROVIDER_TOKEN_ENCRYPTION_KEY_V1:Buffer.alloc(32,9).toString("base64url"),
       ADSTABLE_SESSION_ENCRYPTION_KEY_V1:Buffer.alloc(32,7).toString("base64url")};
     const {sourceRetentionDurationPolicy}=await import("../app/lib/database/source-retention-policy.server.js");
-    const policy=bindGoogleDailyIdentity({sourcePolicy:sourceRetentionDurationPolicy(),target:{...job.claim,
+    const policy=bindGoogleDailyIdentity({sourcePolicy:sourceRetentionDurationPolicy(),
+      limits:{maxPages:1,maxRows:100,maxLinks:100,maxLinkPages:1,maxElapsedMs:60000},
+      storageLimits:{maxBytes:2097152,maxRows:100},target:{...job.claim,
       operationId:job.claim.id,window:job.window,shopId,shopDomain,connectionId:connection,selectionId:"1"},
-      merchant:{targetAccountId:job.merchantId}},{
+      merchant:{targetAccountId:job.merchantId}},automatic?undefined:{
       sourceRules:job.sourceRules,limits:{maxPages:1,maxRows:100,maxBytes:2097152,maxLinks:100,maxLinkPages:1,maxElapsedMs:60000},
       // The worker has reviewed feed configuration, no per-offer callback.
     },{environment,database:runtime,verified});
-    const access=await policy.prepareNew();
-    const planned=access.planFor({owner:{...owner,provider:"google_ads",generation:"3",accountId:"123",
-      connectionId:connection,selectionEpoch:"1"},identity:{provider:"google_ads",accountId:"123",
-      nativeId:"shopify_US_123_456",context:job.sourceRules[0].product_context}});
+    const dailyOwner={...owner,provider:"google_ads",generation:"3",accountId:"123",
+      connectionId:connection,selectionEpoch:"1"};
+    const identity={provider:"google_ads",accountId:"123",nativeId:"shopify_US_123_456",
+      context:{merchant_id:"99",feed_label:"US",content_language:"en",data_source:"accounts/99/dataSources/7",legacy_local:false}};
+    const access=await policy.prepareNew({owner:dailyOwner,identities:[identity]});
+    if(automatic)assert.equal(access.sourceRules[0].state,"daily_google_youtube_candidate");
+    const planned=access.planFor({owner:dailyOwner,identity});
     assert.deepEqual(planned.ruleProposal.basis,{version:"product-source-rule-v1",provider:"google_ads",
       format:"shopify_market_product_variant",market:"US"});
-    return createRefreshGoogleCandidateReader({...job,verified:access.verified,backgroundProducts:access.backgroundProducts,
+    return createRefreshGoogleCandidateReader({...job,...automatic?{dailyIdentities:[identity]}:{},verified:access.verified,backgroundProducts:access.backgroundProducts,
       sdkBridge:access.sdkBridge,sourceRules:access.sourceRules}).readEvidence();
   });
 });

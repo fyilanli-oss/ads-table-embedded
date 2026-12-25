@@ -40,11 +40,19 @@ function key(value) {return JSON.stringify([scopeOf(value.scope), productContext
 // This owner+generation scope deliberately has NO installation PK; it is candidate evidence only.
 export function createGoogleCandidateSourceRuleLoader({rules = REVIEWED_SOURCE_RULES} = {}) {
   if (!Array.isArray(rules) || rules.length > 10000) fail("GOOGLE_SOURCE_CANDIDATE_RULES_INVALID");
-  const registry = new Map();
+  const registry = new Map(), daily = new Map();
   for (const input of rules) {
     const rule = structuredClone(input);
     scopeOf(rule?.scope); productContext(rule?.product_context);
     if (!/^gid:\/\/shopify\/Shop\/[1-9][0-9]*$/.test(rule.shop_id ?? "")) fail("GOOGLE_SOURCE_CANDIDATE_RULE_INVALID");
+    if (rule.state==="daily_google_youtube_candidate") {
+      const offerKey=JSON.stringify([key(rule),rule.nativeId]);
+      if (rule.format!=="shopify_market_product_variant" || rule.product_context.legacy_local
+        || !extractShopifyCandidate(rule.nativeId,rule) || daily.has(offerKey))
+        fail("GOOGLE_SOURCE_CANDIDATE_RULE_INVALID");
+      daily.set(offerKey,freeze(rule));
+      continue;
+    }
     const checked = checkedCatalogSourceRule(rule, {scope: rule.scope, productContext: rule.product_context, shopId: rule.shop_id},
       code => fail(`GOOGLE_SOURCE_CANDIDATE_${code}`));
     if (!checked) fail("GOOGLE_SOURCE_CANDIDATE_RULE_INVALID");
@@ -52,7 +60,10 @@ export function createGoogleCandidateSourceRuleLoader({rules = REVIEWED_SOURCE_R
     if (registry.has(contextKey)) fail("GOOGLE_SOURCE_CANDIDATE_RULE_CONFLICT");
     registry.set(contextKey, freeze(rule));
   }
-  const loader = Object.freeze({load(input) {return registry.get(key(input)) ?? null;}});
+  if (daily.size && registry.size) fail("GOOGLE_SOURCE_CANDIDATE_RULE_CONFLICT");
+  const loader = Object.freeze({load(input) {
+    return registry.get(key(input)) ?? daily.get(JSON.stringify([key(input),input.nativeId])) ?? null;
+  }});
   ruleLoaders.add(loader); return loader;
 }
 
@@ -90,10 +101,14 @@ export async function verifyGoogleMerchantSourceCandidates({source, ownerScope, 
   for (const record of records) {
     if (signal?.aborted) fail("GOOGLE_SOURCE_CANDIDATE_ABORTED");
     const query = freeze({scope: {...scope}, product_context: record.product_context, shop_id: shop.shopId});
-    const rule = sourceRules.load(query);
+    const rule = sourceRules.load({...query,nativeId:record.native_product_id});
     let resolution = {state: "unresolved", reason: "verified_source_rule_required", candidate_index: null};
     if (rule !== null) {
-      if (!checkedCatalogSourceRule(rule, {scope, productContext: record.product_context, shopId: shop.shopId},
+      const daily=rule.state==="daily_google_youtube_candidate";
+      if (daily) {
+        if (rule.nativeId!==record.native_product_id || rule.shop_id!==shop.shopId
+          || !exactIdentityContext(rule.product_context,record.product_context)) fail("GOOGLE_SOURCE_CANDIDATE_RULE_CONTEXT_MISMATCH");
+      } else if (!checkedCatalogSourceRule(rule, {scope, productContext: record.product_context, shopId: shop.shopId},
         code => fail(`GOOGLE_SOURCE_CANDIDATE_${code}`))) fail("GOOGLE_SOURCE_CANDIDATE_RULE_INVALID");
       if (!exactIdentityContext(rule.scope, scope)) fail("GOOGLE_SOURCE_CANDIDATE_RULE_CONTEXT_MISMATCH");
       const proposed = extractShopifyCandidate(record.native_product_id, rule);
@@ -106,10 +121,10 @@ export async function verifyGoogleMerchantSourceCandidates({source, ownerScope, 
           verification: shopifyProductVerificationEvidence(verified), productTitle: verified.product_title});
         resolution = {state: verified.state, reason: verified.reason, candidate_index: null};
         if (verified.state === "candidate_verified_in_shop") {
-          resolution = {state: verified.state, reason: "source_rule_and_same_shop_candidate_checked_not_canonical_mapping", candidate_index: candidates.length};
+          resolution = {state: verified.state, reason: daily ? "daily_offer_and_same_shop_candidate_checked_not_canonical_mapping" : "source_rule_and_same_shop_candidate_checked_not_canonical_mapping", candidate_index: candidates.length};
           candidates.push({native_product_id: record.native_product_id, product_context: record.product_context,
             shopify_product_id: verified.candidate.product_id, shopify_variant_id: verified.candidate.variant_id,
-            candidate_state: "candidate_verified_source_and_shop", candidate_evidence: {source_rule: rule,
+            candidate_state: daily ? "daily_offer_and_shop_verified" : "candidate_verified_source_and_shop", candidate_evidence: {source_rule: rule,
               source_record_key: record.key, source_id_field: "offerId", shopify: verified.evidence, shop_scope: verified.scope}});
         }
       }

@@ -185,7 +185,7 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
       register=await prepareGoogleDailyProductIdentity({...input,merchant,merchantId:configuration.merchant.targetAccountId,
        execution,tokenVault,environment:env,now,fetchFn,options:productIdentity?.backgroundProducts
          ?{...productIdentity,verified,backgroundProducts:{shopify:productIdentity.backgroundProducts.shopify,database:runtime}}
-         :productIdentity??(googleIdentity && bindGoogleDailyIdentity(configuration,googleIdentity,{environment:env,database:runtime,verified,now})),
+         :productIdentity??bindGoogleDailyIdentity(configuration,googleIdentity,{environment:env,database:runtime,verified,now}),
        sourcePolicy:configuration.sourcePolicy});
      }catch{return stop("validation_failed_after_request");}
     }

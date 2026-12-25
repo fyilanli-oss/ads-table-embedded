@@ -38,7 +38,7 @@ test("E01.5 offline Shopify product and variant share a verified parent without 
     sessionStorage, distribution: AppDistribution.AppStore, future: {expiringOfflineAccessTokens: true}});
   initializeShopifyAdminRefreshSdk();
   t.after(() => closeShopifyAdminRefreshSdk());
-  const calls = [];
+  const calls = [], renewals = [];
   const context = {provider: "shopify_admin", clientScopeKey: "a".repeat(64), connectionScopeKey: "b".repeat(64),
     connectionEpoch: 3, accountId: domain, organizationId: null, apiVersion: "2026-10"};
   const store = {resolveRoute: async x => x.routeKey,
@@ -51,6 +51,7 @@ test("E01.5 offline Shopify product and variant share a verified parent without 
     guard: createSharedQuotaGuard({store, now: Date.now}), resolveOperation: resolve,
     isDispatchCurrent: async (d,k) => await resolve(d) === k,
     fetchFn: async (endpoint, init) => {
+      if (renewals.length) assert.equal(init.headers.get("x-shopify-access-token"), "rotated-admin");
       const {query, variables} = JSON.parse(init.body);
       calls.push(query);
       const data = {shop: {id: owner.shopId, myshopifyDomain: domain}};
@@ -73,4 +74,57 @@ test("E01.5 offline Shopify product and variant share a verified parent without 
   }
   assert.deepEqual(calls, [SHOPIFY_PERMISSION_SCOPES_QUERY, SHOPIFY_PRODUCT_CANDIDATE_QUERIES.identity_product,
     SHOPIFY_PRODUCT_CANDIDATE_QUERIES.identity_variant]);
+  access.close();
+  await t.test("SDK rotates the encrypted offline session with one dedicated quota debit", async () => {
+    const session = await sessionStorage.loadSession(`offline_${domain}`);
+    session.expires = new Date(Date.now()+60000);
+    session.refreshToken = "synthetic-refresh";
+    session.refreshTokenExpires = new Date(Date.now()+86400000);
+    await sessionStorage.storeSession(session);
+    const receipts = [];
+    const quota = {
+      async resolveRoute(identity) {
+        assert.equal(identity.provider, "shopify_oauth");
+        assert.notEqual(identity.connectionScopeKey, context.connectionScopeKey);
+        return identity.routeKey;
+      },
+      async reserve(x) {
+        receipts.push(["reserve", x.attemptId]);
+        return {...x, status: "reserved", dispatchBeforeMs: Date.now()+10000, dispatchBudgetMs: 10000};
+      },
+      async settle(x) { receipts.push(["settle", x.attemptId]); return true; },
+      async stop() { return false; },
+    };
+    const resolveRenewal = createQuotaScopeResolver({store: quota, loadContext: async ({provider}) => {
+      assert.equal(provider, "shopify_admin");
+      return context;
+    }});
+    const renewalTransport = createQuotaManagedFetch({provider: "shopify_oauth", lane: "background",
+      guard: createSharedQuotaGuard({store: quota, now: Date.now}), resolveOperation: resolveRenewal,
+      isDispatchCurrent: async (d,k) => await resolveRenewal(d) === k,
+      fetchFn: async (url, init) => {
+        assert.equal(url, `https://${domain}/admin/oauth/access_token`);
+        assert.equal(init.redirect, "error");
+        renewals.push(JSON.parse(init.body).grant_type);
+        return Response.json({access_token: "rotated-admin", scope: "read_products", expires_in: 3600,
+          refresh_token: "rotated-refresh", refresh_token_expires_in: 7776000});
+      }});
+    for (const candidate of [{productId: "10"}, {variantId: "20"}]) {
+      const updated = await openShopifyBackgroundProducts({database, shopify, owner, transport, renewalTransport,
+        isCurrent: async input => input.workspaceId === owner.workspaceId && input.installGeneration === 3});
+      try {
+        const result = await verifyShopifyProductCandidate({...updated, ...candidate});
+        assert.equal(result.state, "candidate_verified_in_shop");
+        assert.equal(result.candidate.product_id, product.id);
+      } finally { updated.close(); }
+    }
+    assert.deepEqual(renewals, ["refresh_token"]);
+    assert.deepEqual(receipts, [["reserve", receipts[0][1]], ["settle", receipts[0][1]]]);
+    assert.doesNotMatch(JSON.stringify(stored), /rotated-/);
+    const updated = await sessionStorage.loadSession(session.id);
+    assert.equal(updated.accessToken, "rotated-admin");
+    assert.equal(updated.refreshToken, "rotated-refresh");
+    assert.deepEqual(calls.slice(3), [SHOPIFY_PERMISSION_SCOPES_QUERY, SHOPIFY_PRODUCT_CANDIDATE_QUERIES.identity_product,
+      SHOPIFY_PERMISSION_SCOPES_QUERY, SHOPIFY_PRODUCT_CANDIDATE_QUERIES.identity_variant]);
+  });
 });

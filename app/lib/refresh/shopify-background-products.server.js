@@ -9,19 +9,20 @@ import {closeShopifyAdminSdkClient} from "./shopify-admin-sdk-quota-bridge.serve
 
 const denied = () => new Error("SHOPIFY_BACKGROUND_PRODUCT_ACCESS_UNAVAILABLE");
 
-function fingerprint(session, domain) {
+const renewing = new Set();
+function fingerprint(session, domain, allowRenewal = false) {
   if (!(session instanceof Session) || session.isOnline !== false || session.shop !== domain
     || session.id !== `offline_${domain}` || !session.accessToken
     || (session.expires !== undefined && !Number.isFinite(session.expires?.getTime()))
     // Match the router SDK's ensureOfflineTokenIsNotExpired renewal window.
-    || session.isExpired(5 * 60 * 1000)) throw denied();
+    || (!allowRenewal && session.isExpired(5 * 60 * 1000))) throw denied();
   return createHash("sha256").update(JSON.stringify(session.toPropertyArray(true))).digest("hex");
 }
 
 // Dedicated background host only. The worker supplies its own job and quota context.
 // Never export the SDK session, unrestricted admin or a browser identity.
 export async function openShopifyBackgroundProducts({
-  database, shopify, owner, transport, isCurrent, signal, timeoutMs,
+  database, shopify, owner, transport, renewalTransport, isCurrent, signal, timeoutMs,
 }) {
   const input = permissionContext({...owner, provider: "shopify"});
   const {workspaceId, installGeneration, shopId, shopDomain} = input;
@@ -37,10 +38,29 @@ export async function openShopifyBackgroundProducts({
     return row.installationId;
   }
   const id = await active();
-  const read = async () => fingerprint(await shopify.sessionStorage.loadSession(`offline_${shopDomain}`), shopDomain);
-  const initial = await read();
+  const load = () => shopify.sessionStorage.loadSession(`offline_${shopDomain}`);
+  const read = async () => fingerprint(await load(), shopDomain);
+  const session = await load();
+  const previous = fingerprint(session, shopDomain, true);
+  let sdk, initial = previous;
   getShopifyAdminRefreshSdkBridge();
-  const sdk = await shopify.unauthenticated.admin(shopDomain);
+  if (session.isExpired(5 * 60 * 1000)) {
+    if (!session.refreshToken || !(session.refreshTokenExpires?.getTime() > Date.now())
+      || renewing.has(shopDomain)) throw denied();
+    renewing.add(shopDomain);
+    try {
+      sdk = await bridge.renewOffline({shopify, session, transport: renewalTransport, signal, timeoutMs,
+        async current() {
+          if (await active() !== id || fingerprint(await load(), shopDomain, true) !== previous) throw denied();
+        }});
+      initial = await read();
+      if (initial === previous || await active() !== id) throw denied();
+    } finally {
+      renewing.delete(shopDomain);
+    }
+  } else {
+    sdk = await shopify.unauthenticated.admin(shopDomain);
+  }
   if (fingerprint(sdk.session, shopDomain) !== initial) throw denied();
 
   async function check() {

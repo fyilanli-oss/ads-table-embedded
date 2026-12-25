@@ -83,8 +83,37 @@ export function createShopifyAdminIdentitySdkBridge() {
     if(classify===orderReadFamily)orderClients.set(client,close);
     return client;
   }
+  // Bind exactly one offline refresh grant to the SDK's own session rotation.
+  async function renewOffline({shopify,session,transport,signal,timeoutMs=120000,current}) {
+    if(!isQuotaManagedFetchForProvider(transport,"shopify_oauth")||typeof current!=="function"
+      ||!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>600000
+      ||!session?.refreshToken||session.isOnline!==false||lifetime.signal.aborted)throw fail("INPUT_INVALID");
+    const external=AbortSignal.any([signal,lifetime.signal].filter(Boolean));
+    let call;
+    try {
+      return await runIdentityReadDeadline({signal:external,timeoutMs,run:child=>{
+        call={signal:child,requests:0,closed:false,failure:null,async transport(url,init){
+          if(url!=="https://"+session.shop+"/admin/oauth/access_token"
+            ||JSON.parse(init.body).refresh_token!==session.refreshToken)throw fail("INPUT_INVALID");
+          await current();
+          const response=await transport(url,init);
+          if(response.ok)await current();
+          return response;
+        }};
+        return context.run(call,async()=>{
+          if(abstractFetch!==fetch)throw fail("HOOK_NOT_INSTALLED");
+          const sdk=await shopify.unauthenticated.admin(session.shop);
+          if(call.failure||call.requests!==1)throw fail("BOUNDARY_NOT_OBSERVED");
+          return sdk;
+        });
+      }});
+    } catch(error) {
+      if(error instanceof IdentityReadDeadlineError)throw error;
+      throw call?.failure??fail("RENEWAL_FAILED");
+    } finally {if(call)call.closed=true;}
+  }
   // Keep the existing identity entry closed to caller-selected classifiers/modes.
   // Both entries use ONE SDK hook; no competing global adapter installation.
-  const bridge=Object.freeze({fetch,wrap:options=>wrap(options),wrapOrders:options=>wrap(options,orderReadFamily)});
+  const bridge=Object.freeze({fetch,renewOffline,wrap:options=>wrap(options),wrapOrders:options=>wrap(options,orderReadFamily)});
   bridges.add(bridge);bridgeClosers.set(bridge,()=>lifetime.abort());return bridge;
 }

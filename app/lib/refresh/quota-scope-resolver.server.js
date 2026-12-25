@@ -1,7 +1,7 @@
 import {createHash} from "node:crypto";
 import {SHOPIFY_ORDER_READ_API_VERSION} from "../shopify/order-read-protocol.server.js";
 
-const families={shopify_partner:["partner_graphql"],shopify_admin:["identity_product","identity_variant","identity_product_variant","identity_klaviyo_catalog","order_headers","order_lines","order_journey","permission_scopes"],meta:["insights","product_insights","token","token_debug","account_discovery","revoke",
+const families={shopify_oauth:["token"],shopify_partner:["partner_graphql"],shopify_admin:["identity_product","identity_variant","identity_product_variant","identity_klaviyo_catalog","order_headers","order_lines","order_journey","permission_scopes"],meta:["insights","product_insights","token","token_debug","account_discovery","revoke",
   "identity_ad","identity_adset","identity_creative","identity_product_set","catalog_products"],
   google_ads:["reporting_query","token","revoke","account_discovery","merchant_products"],klaviyo:["metrics","events","event_detail","account_discovery","campaign_values","campaign_message_relationships","flow_values","email_click_aggregate","token","revoke"]};
 const key=value=>typeof value==="string"&&/^[a-f0-9]{64}$/.test(value);
@@ -30,7 +30,7 @@ export function quotaRouteIdentity(context,descriptor) {
   if(context.provider==="shopify_partner") {
     if(context.accountId!==null||descriptor.accountId!==null||!/^[1-9][0-9]*$/.test(context.organizationId??"")||descriptor.organizationId!==context.organizationId
       ||!/^\d{4}-\d{2}$/.test(context.apiVersion??"")) fail();
-  } else if(context.provider==="shopify_admin") {
+  } else if(context.provider==="shopify_admin"||context.provider==="shopify_oauth") {
     if(["order_headers","order_lines","order_journey","permission_scopes"].includes(descriptor.family)&&context.apiVersion!==SHOPIFY_ORDER_READ_API_VERSION)fail();
     if(typeof context.accountId!=="string"||context.accountId.length>253
       ||!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(context.accountId)||descriptor.accountId!==context.accountId
@@ -45,8 +45,9 @@ export function quotaRouteIdentity(context,descriptor) {
   }
   if(!merchantRoute&&descriptor.version!==null&&descriptor.version!==context.apiVersion) fail();
   const accountOnPath=(context.provider==="meta"&&["insights","product_insights"].includes(descriptor.family))
-    ||context.provider==="shopify_admin"||(context.provider==="google_ads"&&descriptor.family==="reporting_query");
+    ||context.provider==="shopify_admin"||context.provider==="shopify_oauth"||(context.provider==="google_ads"&&descriptor.family==="reporting_query");
   if(!merchantRoute&&(accountOnPath?descriptor.accountId!==context.accountId:descriptor.accountId!==null)) fail();
+  if(context.provider==="shopify_oauth"&&descriptor.version!==null)fail();
   const unversioned=["token","revoke"].includes(descriptor.family)&&context.provider!=="meta";
   if(!merchantRoute&&!unversioned&&descriptor.version!==context.apiVersion) fail();
   if(context.provider!=="klaviyo"&&descriptor.includes.length!==0) fail();
@@ -63,7 +64,14 @@ export function createQuotaScopeResolver({loadContext,store}) {
     try {
       const metadata=structuredClone(descriptor);
       // Callback receives only the provider, not URL-derived account selection or request contents.
-      const context=structuredClone(await loadContext({provider:metadata.provider}));
+      // Same verified installation, separate quota operation and failure domain.
+      const renewal=metadata.provider==="shopify_oauth";
+      const context=structuredClone(await loadContext({provider:renewal?"shopify_admin":metadata.provider}));
+      if(renewal){
+        if(context?.provider!=="shopify_admin"||!key(context.connectionScopeKey))fail();
+        context.provider="shopify_oauth";
+        context.connectionScopeKey=createHash("sha256").update("shopify_oauth:"+context.connectionScopeKey).digest("hex");
+      }
       const identity=quotaRouteIdentity(context,metadata);
       const operation=await store.resolveRoute(identity);
       if(!key(operation)||operation!==identity.routeKey) fail();

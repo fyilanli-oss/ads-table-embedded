@@ -1812,6 +1812,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261225160000",
+      "name": "d01_shopify_offline_refresh_quota",
+      "file": "supabase/migrations/20261225160000_d01_shopify_offline_refresh_quota.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "793430ada9bce65e77c7333bd6b6f9aa5173f14f03c2061742611357b20689f2",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

@@ -55,6 +55,14 @@ function descriptor(provider,input,init) {
   if(provider==="shopify_partner"&&url.origin==="https://partners.shopify.com"&&method==="POST") {
     const match=path.match(/^\/([1-9][0-9]*)\/api\/(\d{4}-\d{2})\/graphql\.json$/);
     if(match){family="partner_graphql";version=match[2];organizationId=match[1];}
+  } else if(provider==="shopify_oauth"&&method==="POST"&&url.port===""&&/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(url.hostname)
+    &&url.href==="https://"+url.hostname+"/admin/oauth/access_token"&&init.headers.get("content-type")==="application/json") {
+    let grant;
+    try {grant=JSON.parse(init.body);} catch {throw control("not_configured");}
+    if(grant?.grant_type==="refresh_token"&&Object.keys(grant).sort().join(",")==="client_id,client_secret,grant_type,refresh_token"
+      &&Object.values(grant).every(v=>typeof v==="string"&&v.trim())) {
+      family="token";accountId=url.hostname;
+    }
   } else if(provider==="shopify_admin"&&method==="POST"&&/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(url.hostname)&&url.port==="") {
     const match=path.match(/^\/admin\/api\/(\d{4}-(?:01|04|07|10))\/graphql\.json$/);
     if(match&&!url.search&&url.pathname===path) {
@@ -116,9 +124,10 @@ function descriptor(provider,input,init) {
 }
 
 export function createQuotaManagedFetch({provider,guard,resolveOperation,isDispatchCurrent,lane,fetchFn=globalThis.fetch,readExecution}) {
-  if(!["shopify_partner","shopify_admin","meta","google_ads","klaviyo"].includes(provider)||typeof guard?.execute!=="function"||typeof resolveOperation!=="function"
+  if(!["shopify_partner","shopify_admin","shopify_oauth","meta","google_ads","klaviyo"].includes(provider)||typeof guard?.execute!=="function"||typeof resolveOperation!=="function"
     ||!["interactive","background"].includes(lane)||typeof fetchFn!=="function"||managed.has(fetchFn)
     ||readExecution!==undefined&&(!readExecutions.has(readExecution)||provider==="shopify_partner")) throw new Error("QUOTA_NATIVE_TRANSPORT_INPUT_INVALID");
+  if(provider==="shopify_oauth"&&(lane!=="background"||typeof isDispatchCurrent!=="function"))throw Error("QUOTA_NATIVE_TRANSPORT_INPUT_INVALID");
   const shared=readExecutions.get(readExecution);
   let attempts=0,closed=false;
   const count=()=>shared?.attempts??attempts;
@@ -168,6 +177,12 @@ export function createQuotaManagedFetch({provider,guard,resolveOperation,isDispa
       if((response.headers?.get?.("content-type")??"").includes("json")) {
         try {
           const payload=await response.clone().json();
+          if(provider==="shopify_oauth") {
+            // Validate before settlement. Never persist token fields in quota feedback.
+            rejected ||= ![payload?.access_token,payload?.refresh_token].every(t=>typeof t==="string"&&t.trim())
+              || Boolean(payload?.associated_user)
+              || ![payload?.expires_in,payload?.refresh_token_expires_in].every(n=>Number.isSafeInteger(n)&&n>0);
+          }
           if(provider==="shopify_admin")adminPayload=payload;
           quotaObservation=googleQuotaObservation(metadata,response.status,payload);
           const errors=Array.isArray(payload?.errors)?payload.errors:[];
@@ -179,7 +194,7 @@ export function createQuotaManagedFetch({provider,guard,resolveOperation,isDispa
           if(provider==="shopify_admin"&&[200,429].includes(response.status)&&!payload?.error&&errors.length>0
             &&errors.every(error=>error?.extensions?.code==="THROTTLED"))quotaSignal="shopify_admin_throttled";
         } catch {rejected=true;}
-      }
+      } else if(provider==="shopify_oauth") rejected=true;
       const feedback=provider==="shopify_admin"?shopifyAdminCostFeedback(response.status,adminPayload):quotaResponseFeedback(metadata,response);
       if(provider==="shopify_admin"&&["shopify_admin_cost_observed","shopify_admin_cost_partial"].includes(feedback.kind)) {
         costBudgetExceeded=feedback.requestedQueryCost>requestedCostCeiling;

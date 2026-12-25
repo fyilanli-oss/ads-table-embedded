@@ -1398,7 +1398,7 @@
       "app/lib/oauth/google-identity-credential.server.js": "f4f7cab88f9ae1d55f6fc6c1dfe0b1d63a613039d583c2aa50aa259529b7def2",
       "app/lib/oauth/google-merchant-setup.server.js": "432ca32c4b1f2b31204f6770dbbd2453f6fbb754eb36271dfa45b63ff6f45d52",
       "app/lib/oauth/google-oauth-runtime.server.d.ts": "204ac6443fdd86405fb6228deb4b382df7d47016a0a4372c441606bee1f0b374",
-      "app/lib/oauth/google-oauth-runtime.server.js": "fe00654dd05565048ac82210f338fec24614213fd0c5208e40762bd7d6e61c59",
+      "app/lib/oauth/google-oauth-runtime.server.js": "ff63ae8b0beb536c56a79a8b2eea8f56d0252ba51cebc61fc8ca47cc86b9432e",
       "app/lib/oauth/identity-oauth-authorization.server.js": "ae2aa20b0fc33be01fcbf022a400a49cbf8a1d022662bcd5d5ce1819d31db0aa",
       "app/lib/oauth/identity-permission-preflight.server.d.ts": "d60ccb2f4ed4a0d7ce0f62c59549271d8a9cdca616c8bcccf3683f873e9dbb87",
       "app/lib/oauth/identity-permission-preflight.server.js": "43e71ce2965d9cfdf84ef6edccd81f5fa603b6dba83481af76a0b5eb0af2d056",
@@ -1417,7 +1417,7 @@
       "app/lib/providers/catalog-shopify-candidate.server.js": "945a25d5daa23272a1b67c52ac89dabf7da9aecbc50f8b8b4df75421bd421d38",
       "app/lib/providers/common-adapter.server.d.ts": "bcae2620564cafa93ace211c393a49d23cff7db1efc50c0876383e9a7d053457",
       "app/lib/providers/common-adapter.server.js": "b7647ac8f124d0ac6fa7682fe3ab61040c71939bb19a3eb6a1c1cf3f9644f1dc",
-      "app/lib/providers/google-account-discovery.server.js": "d7e7ded27e326491d9094a7c3fe814d164a4a59a6da14f3bdc08e077195e2f6d",
+      "app/lib/providers/google-account-discovery.server.js": "9f445243ea1824a7da547df78b536b14a78abbc4e5be1ea677d5dedcead009d2",
       "app/lib/providers/google-ads-rest.server.d.ts": "128c4d6eda59dcae254979a004880d52df4f1cef8694dd70b5ddbc95776377cb",
       "app/lib/providers/google-ads-rest.server.js": "7aec3436f5c24f568b86be309ab412e1834f3057212b628f62e1133bbdbc0c06",
       "app/lib/providers/google-identity-collection.server.js": "7eab00ffcadbe668b57681cbd42a3a8a4d0db6fa0afaff3c47f964326558ea3b",
@@ -10001,6 +10001,39 @@
         "app/lib/oauth/google-merchant-setup.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/google-merchant-reconnect-oauth.test.js"
+      ]
+    },
+    {
+      "id": "d01-c08-1-google-setup-denied-roots-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved C08.1 local setup-scoped exclusion for initially denied Google Ads roots, continued verification of eligible accounts and fresh discovery on new OAuth."
+      },
+      "rationale": "Store only the IDs excluded by the existing two exact Google Ads discovery errors in the encrypted grant. Apply to pending setup only, including manager results. No shared cache, scope or schema changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/google-unavailable-account-discovery.test.js tests/combined-setup-accounts.test.js tests/google-identity-credential-lifecycle.test.js tests/identity-oauth-atomic-stage.test.js tests/google-merchant-reconnect-oauth.test.js tests/google-partial-permission-return.test.js tests/google-meta-settings-flow.test.js",
+        "Isolated PostgreSQL 17.11, 172 migrations, synthetic Google HTTP. Both C08.1 codes: discovery counts 4/4/1, renewed OAuth 5/5/2, existing selection preserved.",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/google-oauth-runtime.server.js",
+        "app/lib/providers/google-account-discovery.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

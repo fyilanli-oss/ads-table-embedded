@@ -83,6 +83,7 @@ export async function discoverGoogleAdsAccounts({
   fetchFn = fetch,
   now = () => new Date(),
   stopOnFirstError = false,
+  setupExcludedRootIds = [],
 } = {}) {
   const googleAds = directClient({accessToken, developerToken, fetchFn});
   const accessible = await googleAds.listAccessibleCustomers();
@@ -91,7 +92,8 @@ export async function discoverGoogleAdsAccounts({
   }
 
   const accounts = new Map();
-  const excludedRoots = new Set();
+  // Also filter children returned through a manager so a denied root cannot reappear.
+  const excludedRoots = new Set(setupExcludedRootIds.map(customerId));
   let queriedRootCount = 0;
   let lastFailure = null;
 
@@ -146,6 +148,7 @@ export async function discoverGoogleAdsAccounts({
   }
 
   return Object.freeze({
+    ...(excludedRoots.size ? {setupExcludedRootIds: Object.freeze([...excludedRoots])} : {}),
     verifiedAt: validDate(now),
     scopes: Object.freeze([GOOGLE_ADS_OAUTH_SCOPE]),
     accounts: Object.freeze(

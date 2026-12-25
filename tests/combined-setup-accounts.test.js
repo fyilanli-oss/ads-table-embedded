@@ -40,6 +40,7 @@ function harness(provider, options = {}) {
     options.expiredGoogle ? () => new Date(now().valueOf() - 3601000) : now)
     : {access_token: "secret-access", scopes, expires_at: "2026-10-29T13:00:00.000Z", permission_profile: "identity_v1"};
   if (options.partial && provider === "google_ads") token = {...token, scope: scopes.join(" ")};
+  if (options.excluded) token = {...token, setupExcludedRootIds: options.excluded};
   if (options.legacy) token = {...token, permission_profile: "reporting_v1"};
   const row = () => ({connection_id: id(2), connection_version: version, lifecycle_status: status,
     credential_id: credential, granted_scopes: scopes, accounts: selected.map(value => accounts.find(a => a.id === value)),
@@ -128,7 +129,7 @@ function harness(provider, options = {}) {
         merchantCenter:{merchantCenterId:mid}}}))});
     }
     const body = provider === "google_ads"
-      ? address.includes("listAccessibleCustomers") ? {resourceNames: ["customers/123", "customers/456"]}
+      ? address.includes("listAccessibleCustomers") ? {resourceNames: ["customers/123", "customers/456", ...(options.excluded ?? []).map(id => "customers/" + id)]}
         : {results: accounts.map(a => ({customerClient: {id: a.id, descriptiveName: a.name, level: 0, manager: false}}))}
       : address.includes("debug_token") ? {data: {app_id: "123", is_valid: !options.invalidMetaGrant, scopes, expires_at: 1893456000}}
         : {data: accounts};
@@ -327,4 +328,15 @@ test("D01 C07.11-19: opening the linked list never switches Merchant, confirmati
   assert.deepEqual(saved,{stage:"verified",id:"888",name:"Silver Jewelry",link:"customers/123/productLinks/888"});
   assert.deepEqual(h.calls.filter(path=>path.includes("/products/v1/")),
     ["https://merchantapi.googleapis.com/products/v1/accounts/888/products?pageSize=1"]);
+});
+
+test("C08.1: Google pending setup revalidates the two eligible accounts without the rejected third", async () => {
+  const h = harness("google_ads", {excluded: ["789"]});
+  incomplete(await h.setup.inspect({installationAuthority: owner}), "select_account");
+  incomplete(await h.setup.select({installationAuthority: owner, selectedAccountIds: ["123", "456"]}), "select_reporting_account");
+  incomplete(await h.setup.finishReporting({installationAuthority: owner, reportingAccountId: "123"}), "reporting_selected");
+  assert.equal(h.calls.filter(url => url.includes("listAccessibleCustomers")).length, 3);
+  assert.equal(h.calls.filter(url => url.includes("/customers/456/")).length, 3);
+  assert.equal(h.calls.filter(url => url.includes("/customers/789/")).length, 0);
+  assert.deepEqual(h.writes, ["accounts", "reporting"]);
 });

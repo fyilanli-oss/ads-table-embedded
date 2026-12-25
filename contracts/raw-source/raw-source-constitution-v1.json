@@ -534,7 +534,7 @@
       "app/lib/oauth/google-identity-credential.server.js": "f4f7cab88f9ae1d55f6fc6c1dfe0b1d63a613039d583c2aa50aa259529b7def2",
       "app/lib/oauth/google-merchant-setup.server.js": "432ca32c4b1f2b31204f6770dbbd2453f6fbb754eb36271dfa45b63ff6f45d52",
       "app/lib/oauth/google-oauth-runtime.server.d.ts": "204ac6443fdd86405fb6228deb4b382df7d47016a0a4372c441606bee1f0b374",
-      "app/lib/oauth/google-oauth-runtime.server.js": "fe00654dd05565048ac82210f338fec24614213fd0c5208e40762bd7d6e61c59",
+      "app/lib/oauth/google-oauth-runtime.server.js": "ff63ae8b0beb536c56a79a8b2eea8f56d0252ba51cebc61fc8ca47cc86b9432e",
       "app/lib/oauth/identity-oauth-authorization.server.js": "ae2aa20b0fc33be01fcbf022a400a49cbf8a1d022662bcd5d5ce1819d31db0aa",
       "app/lib/oauth/identity-permission-preflight.server.d.ts": "d60ccb2f4ed4a0d7ce0f62c59549271d8a9cdca616c8bcccf3683f873e9dbb87",
       "app/lib/oauth/identity-permission-preflight.server.js": "43e71ce2965d9cfdf84ef6edccd81f5fa603b6dba83481af76a0b5eb0af2d056",
@@ -556,7 +556,7 @@
       "app/lib/providers/catalog-shopify-candidate.server.js": "945a25d5daa23272a1b67c52ac89dabf7da9aecbc50f8b8b4df75421bd421d38",
       "app/lib/providers/common-adapter.server.d.ts": "bcae2620564cafa93ace211c393a49d23cff7db1efc50c0876383e9a7d053457",
       "app/lib/providers/common-adapter.server.js": "b7647ac8f124d0ac6fa7682fe3ab61040c71939bb19a3eb6a1c1cf3f9644f1dc",
-      "app/lib/providers/google-account-discovery.server.js": "d7e7ded27e326491d9094a7c3fe814d164a4a59a6da14f3bdc08e077195e2f6d",
+      "app/lib/providers/google-account-discovery.server.js": "9f445243ea1824a7da547df78b536b14a78abbc4e5be1ea677d5dedcead009d2",
       "app/lib/providers/google-ads-rest.server.d.ts": "128c4d6eda59dcae254979a004880d52df4f1cef8694dd70b5ddbc95776377cb",
       "app/lib/providers/google-ads-rest.server.js": "7aec3436f5c24f568b86be309ab412e1834f3057212b628f62e1133bbdbc0c06",
       "app/lib/providers/google-identity-collection.server.js": "7eab00ffcadbe668b57681cbd42a3a8a4d0db6fa0afaff3c47f964326558ea3b",
@@ -928,7 +928,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "1d6080415bc072c504afca36c35a69d9a89a0239d43544ddd71709c3c9f00b6f",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "a745d28ac5341b43a24bff920d83c710ad5403127de3cb8b55b943e4b92e1dcd",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1141,7 +1141,7 @@
       "tests/a6-tech-01-platform-evidence.test.js": "7c740c37e81bb335d150a73361573c2c01e0aa814defd036231f56adafb4b47e",
       "tests/a6-tech-01-remaining-security.test.js": "7098649fd7e875ba0b797190569d6e59e83215c67b9e9d18dab2199c75e8e1cd",
       "tests/a6-tech-01-vite-security-patch.test.js": "6832aff954bcae564d88433c09bd3f23d25a2f812a2e5109fba92990f3463a7e",
-      "tests/combined-setup-accounts.test.js": "8776bdf86a89c6497efb524af20e440f7acc6a92decef328ea05a94a34802faf",
+      "tests/combined-setup-accounts.test.js": "d21292887bca67ea10025bf0f28b334005124a005ad69f59c7f44975c154ee92",
       "tests/combined-setup-assets.test.js": "f742aea0417e8065775d7378621bba56e173c6bc1cc286d58eb6f3504e18c866",
       "tests/customer-source-privacy.test.js": "b748baacac095d59a918f0a12b76a2affcd55fb571ef297ce683d0430fdd0ba8",
       "tests/customer-source-worker.test.js": "00adb830b8336d84db0500e5b62b3954f71dce20a8fd9f2fc3761becca575a46",
@@ -1305,7 +1305,7 @@
       "tests/google-source-links.test.js": "998e3552934bfeec588d0c9e9d9db4bffb4966a8a3905bac3800f4d49ef42458",
       "tests/google-source-role-plan.test.js": "e908c49bef4e44b23618630151f6c6f5875a7b90812ea577384dc7450a8943d2",
       "tests/google-source-server.test.js": "9c063757fcb534a5f538a6141f8347bd8ab3458176d730d5489ecc0fecd77e3d",
-      "tests/google-unavailable-account-discovery.test.js": "31e2f899688f24aed0b238870efffa0e3b2380665c0fba14bfe34d14da2f5905",
+      "tests/google-unavailable-account-discovery.test.js": "164c9d82fc80387c9b1433d5622f3a846336c7d405d8f3b7e835fe4ab67bbffa",
       "tests/helpers/candidate-prewrite-cases.js": "7b93996fe2187f4dd5d1071977eaa1c55cfc81d8d249b35130e4ac6581940fe1",
       "tests/helpers/independent-order-fixture.js": "4bcdf7e2fbd1136d8890db42f2fabfcde864041e971d0fac580b3f131d1c9f33",
       "tests/helpers/integrated-prewrite-cases.js": "8f2f5bd6f50228809d990c1173462180111496b03b3ed273c008152633f616e3",
@@ -9522,6 +9522,42 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/google-merchant-reconnect-oauth.test.js"
+      ]
+    },
+    {
+      "id": "d01-c08-1-google-setup-denied-roots-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved C08.1 local setup-scoped exclusion for initially denied Google Ads roots, continued verification of eligible accounts and fresh discovery on new OAuth."
+      },
+      "rationale": "Store only the IDs excluded by the existing two exact Google Ads discovery errors in the encrypted grant. Apply to pending setup only, including manager results. No shared cache, scope or schema changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/google-unavailable-account-discovery.test.js tests/combined-setup-accounts.test.js tests/google-identity-credential-lifecycle.test.js tests/identity-oauth-atomic-stage.test.js tests/google-merchant-reconnect-oauth.test.js tests/google-partial-permission-return.test.js tests/google-meta-settings-flow.test.js",
+        "Isolated PostgreSQL 17.11, 172 migrations, synthetic Google HTTP. Both C08.1 codes: discovery counts 4/4/1, renewed OAuth 5/5/2, existing selection preserved.",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/google-oauth-runtime.server.js",
+        "app/lib/providers/google-account-discovery.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/combined-setup-accounts.test.js",
+        "tests/google-unavailable-account-discovery.test.js"
       ]
     }
   ],

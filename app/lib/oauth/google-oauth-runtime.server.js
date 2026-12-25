@@ -87,6 +87,15 @@ function selectedAdvertisers(accounts, selectedIds) {
   }));
 }
 
+// Internal metadata in this OAuth grant's encrypted envelope only. Never accept
+// exclusions from the browser, transfer them to a new grant or apply them to
+// account changes after setup.
+function setupTokenSet(tokenSet, evidence) {
+  const {setupExcludedRootIds: ignored, ...tokens} = tokenSet;
+  return evidence.setupExcludedRootIds
+    ? {...tokens, setupExcludedRootIds: evidence.setupExcludedRootIds} : tokens;
+}
+
 export function createGoogleOAuthRuntime({
   database,
   tokenVault,
@@ -124,6 +133,7 @@ export function createGoogleOAuthRuntime({
       throw new Error("GOOGLE_ADS_REFRESH_TOKEN_UNAVAILABLE");
     }
 
+    const setupExcludedRootIds = connected ? [] : stored.setupExcludedRootIds ?? [];
     if (stored.permission_profile === "identity_v1" || scopes?.includes(GOOGLE_MERCHANT_OAUTH_SCOPE)) {
       const timing = inspectGoogleIdentityCredential(stored, now);
       let tokenSet = stored, verifiedCredentialId = credentialId;
@@ -149,7 +159,7 @@ export function createGoogleOAuthRuntime({
         verifiedCredentialId = renewed.credentialId;
       }
       const evidence = await discoverGoogleAdsAccounts({accessToken: tokenSet.access_token,
-        developerToken: config.developerToken, fetchFn, now, stopOnFirstError: true});
+        developerToken: config.developerToken, fetchFn, now, setupExcludedRootIds, stopOnFirstError: true});
       const advertisers = advertiserAccounts(evidence);
       if (advertisers.length < 1) throw new Error("GOOGLE_ADS_ENABLED_CUSTOMERS_EMPTY");
       return Object.freeze({evidence, advertisers, pending: null, verifiedCredentialId,
@@ -163,6 +173,7 @@ export function createGoogleOAuthRuntime({
     try {
       evidence = await discoverGoogleAdsAccounts({
         accessToken: stored.access_token,
+        setupExcludedRootIds,
         developerToken: config.developerToken,
         fetchFn,
         now,
@@ -180,6 +191,7 @@ export function createGoogleOAuthRuntime({
       });
       evidence = await discoverGoogleAdsAccounts({
         accessToken: refreshed.access_token,
+        setupExcludedRootIds,
         developerToken: config.developerToken,
         fetchFn,
         now,
@@ -188,7 +200,7 @@ export function createGoogleOAuthRuntime({
         const replacement = await tokenVault.storeProviderTokenSet({
           installationAuthority,
           provider: PROVIDER,
-          tokenSet: refreshed,
+          tokenSet: setupTokenSet(refreshed, evidence),
         });
         try {
           pending = await selections.stage({
@@ -350,11 +362,6 @@ export function createGoogleOAuthRuntime({
           fetchFn,
           now,
         });
-        if (claimed.permissionProfile !== "identity_v1") credential = await tokenVault.storeProviderTokenSet({
-          installationAuthority: owner,
-          provider: PROVIDER,
-          tokenSet,
-        });
         const evidence = await discoverGoogleAdsAccounts({
           accessToken: tokenSet.access_token,
           developerToken: config.developerToken,
@@ -373,7 +380,7 @@ export function createGoogleOAuthRuntime({
           identityWriteAttempted = true;
           const committed = await tokenVault.commitIdentityOAuthCredential({installationAuthority:owner,
             provider:PROVIDER,transactionId:claimed.transactionId,connectionId:randomUUIDFn(),
-            binding:claimed.identityBinding,tokenSet:tokenSet,scopes:tokenSet.scope.trim().split(/\s+/),
+            binding:claimed.identityBinding,tokenSet:setupTokenSet(tokenSet,evidence),scopes:tokenSet.scope.trim().split(/\s+/),
             accounts:advertisers,verifiedAt:evidence.verifiedAt,expiresAt:tokenSet.expires_at});
           return Object.freeze({outcome:committed.status==="connected"?"reporting_account_selected":committed.status,
             connectionState:committed.status,owner,pending:committed,
@@ -382,6 +389,11 @@ export function createGoogleOAuthRuntime({
             setupResumeAction:committed.status==="connected"?"reporting_selected":"select_account",
             callbackReturn:await selections.callbackReturn(owner)});
         }
+        credential = await tokenVault.storeProviderTokenSet({
+          installationAuthority: owner,
+          provider: PROVIDER,
+          tokenSet: setupTokenSet(tokenSet, evidence),
+        });
         const staged = await selections.stage({
           connectionId: randomUUIDFn(),
           workspaceId: owner.workspaceId,

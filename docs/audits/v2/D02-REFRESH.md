@@ -1,8 +1,8 @@
-# D02 · Sınırlar ve kısıtlamalar · D01’den devralınan iki açık konu
+# D02 · Sınırlar ve kısıtlamalar · D01’den devralınan açık konular
 
 24 Aralık 2026 · [D01 A grubu](D01-A-DURUM.md) · [PR #529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529)
 
-Kapsam Shopify Products ile başlayan akış dahil Meta, Google Ads ve Klaviyo’nun ortak refresh işleyişidir. Bu iki kayıt D02 denetiminde incelenecek. D01’de süre veya kilit davranışı değiştirilmeyecek.
+Kapsam Shopify Products ile başlayan akış dahil Meta, Google Ads ve Klaviyo’nun ortak refresh işleyişidir. İlk iki kayıt A grubundan, [üçüncü kayıt](#kota) C07.42’den devredildi. D01’de süre veya kilit davranışı değiştirilmeyecek.
 
 ## 1. Yetki ve kota kontrollerinin toplam süresi
 
@@ -28,6 +28,38 @@ Google Ads ve Klaviyo için durdurma kaydı `request_outcome_unknown / uncertain
 
 D02, eski işlemin artık yazamayacağı nasıl doğrulanır ve saklanan paketlerle nasıl devam edilir sorularını yanıtlasın. Aktif iş korunmalı. Güvenli duruş doğrulandığında kapasite ve Products kilidi gereksiz yere tutulmamalı. Eksik gün tamamlanmış sayılmamalı, aynı kayıt ikinci kez yazılmamalı. Üç sağlayıcıda ve normal zamanlanmış akışta kontrol edilsin. Sadece saat geçtiği için kilit kaldırılmasın.
 
-## Ölçüm sınırı
+## İlk iki kaydın ölçüm sınırı
 
 Yerel çalıştırıcı 1dda6b2d, önceki günlük kontrol kayıtları 2318f278 ve b4abbdbc. Kanıtlar `D01-exec/D01-A09-start-1798112348055-ordered/` içindeki `full.mjs`, `check-final.cjs` ve `A09-local.txt`. Dış ağ kapalıydı. Yerel rol sırası kullanıldı, pg_cron çalıştırılmadı. Deneme kopyasında kullanılmayan readDailyProgress yardımcı yöntemi ve bir tip bildirimi güncel değildi. Sıfırdan Google rol kurulumundaki iki fonksiyon sürümü uyuşmazlığı bu iki bulgudan ayrı ve çözülmedi.
+
+<a id="kota"></a>
+
+## 3. Otomatik kota yönetimi
+
+**25 Aralık 2026 · Açık · Kaynak [D01 C07.42](D01-C-V1.md#c0742).** D01 bağlantının kime ait olduğunu ve eski yetkinin kullanılamadığını doğrular. D02, doğrulanmış bağlantıyı doğru kota kurallarıyla otomatik eşler ve ilk veri çekimini sınar. Bu devir geliştirme veya canlı işlem onayı içermez.
+
+### C07.42 neden açık?
+
+Yerel entegrasyon tabanı `da5a351a`, üzerine yerel `20261225080000_d01_google_merchant_reconnect.sql` ve `tests/fixtures/google-merchant-reconnect.js`. İzole PostgreSQL 17.11, sentetik Google ve Shopify yanıtları. Bu dosyalar denetim dalına dahil değil.
+
+- İlk provada Reporting Account ve Merchant aynı kaldı. Bağlantı sürümü 3’ten 9’a geçti. Eski seçim kullanılamadı. Yeni yetkiyle kota eşleşmediği için günlük iş `authority_required` ile ilk ürün isteğinden önce durdu.
+- Yerel düzeltme sonrasında eski kayıt tek başına kullanılamadı. Prova aracı yeni yetki için doğrulanmış eşlemeyi ayrıca ekledi. Merchant 970000002 için kota hesabı 88 idi. PostgreSQL bağlantıyı bir kez güncelledi, tekrarında ikinci güncelleme olmadı. Simülasyonda 3 ham yazım, 8 Dataset satırı ve gönderim adımına erişim gözlendi. Bu sonuç otomatik kurulumu, gerçek Dataset yazımını veya Shopify teslimini doğrulamaz.
+- İlk kurulumdaki kota kayıtları da provada hazırlanıyordu. Gerçek ortamın kayıtları incelenmedi. C07.43 ve C07.44 bu provada çalıştırılmadı.
+
+### Bağlantılar ve tekrar kapsamı
+
+| İlişkili D01 kaydı | D02’de doğrulanacak davranış |
+|---|---|
+| [Shopify A01–A08](D01-A-V2.md), [A09.17, 20–21, 25–28](D01-A09-V1.md), [G08–G09](D01-G08-G09.md) | İlk kurulumda Partner ve Admin kapsamlarını ayrı kur. Products yokken üç sağlayıcının çekimi durur. İzin geri geldiğinde yalnız eksik işleri başlat. Yeniden kurulumda eski kurulumun yetkisini taşıma. |
+| [Meta B1](D01-B1-Meta-V1.md) B04, B07–B10 ve [C01–C04](D01-C-V1.md) | İlk bağlantı, Reporting Account değişimi, kesme ve yeniden bağlantıda doğru reklam hesabını ve ortak kullanım kapsamını doğrula. |
+| [Google B2](D01-B2-Google-V1.md) B04, B07–B10 ve [C05–C08](D01-C-V1.md) | Google Ads projesi, müşteri, seçilen Merchant ve kotayı tüketen hesabı ayrı doğrula. Otomatik token yenilemesini kullanıcı yeniden bağlantısından ayrı sına. |
+| [Google C07.20–44](D01-C-V1.md#c0742) | Hesap ve Merchant değişimi, yarım kalan seçim, süren iş ve geçmiş eşlemeleri koru. C07.40–41’de seçilmeyen veya kesilmiş hedefe ürün isteği gitmesin. C07.42’de aynı hedef yeniden doğrulansın. C07.43’te erişilemeyen hedef, C07.44’te eski hesap taşınmasın. |
+| [Klaviyo B3](D01-B3-Klaviyo-V1.md) B04, B06–B10 ve [C09–C12](D01-C-V1.md) | İlk bağlantı, yeniden bağlantı ve Estimated Spend değişiminde güncel sürümü doğrula. Maliyet değişimi veri çekimini kesmesin, tüketimi sıfırlamasın. |
+| Üç sağlayıcıda B10.8 ve Shopify A09.25–28 | Yürürlükteki günlük kurala göre yalnız eksik sağlayıcıların dününü al. Bağlantısız dönemi geriye dönük doldurma. Tamamlanmış işi tekrarlama. Dönem kuralı değişirse ilişkili senaryoları birlikte gözden geçir. |
+
+### D02 çalışma sırası
+
+1. **Kuralları doğrula.** 25 Aralık 2026 araştırmasını uygulama öncesi yenile. [Shopify Partner](https://shopify.dev/docs/api/partner/latest) istemci kapasitesi ile [Admin](https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits) mağaza başına sorgu maliyetini ayır. [Meta](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/) kullanım oranlarını, işlemci ve süre geri bildirimini değerlendir. [Google Ads](https://developers.google.com/google-ads/api/docs/best-practices/quotas) proje erişim seviyesi, müşteri, sayfalama ve [Developer Token bağımlılığını](https://developers.google.com/google-ads/api/docs/api-policy/developer-token) kontrol et. [Merchant kota gruplarını](https://developers.google.com/merchant/api/guides/quotas-limits/quotas) doğru yetkili hesap üzerinden doğrula. [Klaviyo](https://developers.klaviyo.com/en/docs/rate_limits_and_error_handling) hesap ve uygulama bazında sorgu türü, ek alanlar, saniyelik, dakikalık ve Campaign/Flow günlük sınırlarını incele. Prova sayılarını gerçek kapasite kabul etme.
+2. **Otomatik eşlemeyi sına.** İlk bağlantıda ve her değişiklikte `operations.refresh_quota_contexts`, `operations.google_merchant_quota_routes`, işlem profilleri, sorgu yolları ve kota politikalarının birlikte çalıştığını göster. Hedef Merchant’tan kota hesabı türetme. Doğrulama yoksa eski yetkiyi kullanma. Geçerli tüketimi, rezervasyonları ve durdurma kayıtlarını koru.
+3. **Ortak etkileri ölç.** Yukarıdaki 1 ve 2 numaralı açık konularla birlikte süre, bekleme, eşzamanlılık, istek bütçesi, paket sınırları, mağazalar arası kapasite paylaşımı ve kesintinin etkisini incele. [D03 ve D04](ORTAK-TALIMAT.md) için tekrarlanan sorguları, sayfalamayı, veritabanı yazımını, kilitleri ve saklama maliyetini ayrı kaydet. 100, 1.000 ve 10.000 mağaza için tahminleri gerçek ölçümlerden ayır.
+4. **Kapanış.** İlk kurulumdan ve yeniden bağlantıdan sonraki günlük işi, prova aracının hesaba özel kota kaydı eklemesine veya düzeltmesine ihtiyaç duymadan çalıştır. Hangi kayıtların otomatik oluştuğunu, istek hedefini, tüketimi ve iş sonucunu göster. Gerçek SQL, simülasyon ve canlı kabulü ayır. [C07.42’ye](D01-C-V1.md#c0742) ve ilgili A/B/C/G kayıtlarına sürüm ve kanıt bağlantısıyla sonuç dön. Koşullu yerel geçiş tek başına kapanış değildir.

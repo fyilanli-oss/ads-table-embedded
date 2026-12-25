@@ -58,3 +58,7 @@ Kaynak arşivi ve altı dosyanın birebir kopyası çalışma klasörlerinin dı
 ## D01 · B3 Klaviyo
 
 [FX ve Shopify raporlama dövizi sonrası açık tekrarlar · B04.17, B04.22, B04.23](D01-B3-FX.md)
+
+## 25 Aralık 2026 · D01 → D02
+
+[Google C07.42 koşullu yerel sonuç](D01-C-V1.md#c0742) · [Dört sağlayıcı için otomatik kota yönetimi ve tekrar koşulları](D02-REFRESH.md#kota). Devir açık. D02 başlamadı.

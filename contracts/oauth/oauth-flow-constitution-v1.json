@@ -1643,7 +1643,7 @@
       "app/lib/ui/permission-settings-response.js": "5f054978c20a32afb16719fcf58c8e4b608b2a2aae75dac3e99b87886f5b6ba2",
       "app/lib/ui/shopify-scope-window.d.ts": "09123e0170fa35d3a3838fa96918abbe80aba7dd4118d6bb008d7a7719725833",
       "app/lib/ui/shopify-scope-window.js": "563b4353628a319b39594dacea7ce05d9e4532deb430579d1592a061827d0887",
-      "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
+      "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
       "app/routes/_admin.settings.tsx": "2ff896e67775bafbdd1e5326696d25727bdeae3cc1ad4fc96da85c2c4e9d9fee",
@@ -10578,6 +10578,37 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-e10-10-root-outcome-neutral-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat explicitly approved removing the preview and no-change claims, using the proposed neutral root message and locally replaying E10.10. No provider, database schema, deployment or merge permission."
+      },
+      "rationale": "The root error screen cannot know whether an installation committed. Ask the user to reload to check status without asserting success or failure of a write.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-reporter=spec tests/shopify-root-error.test.js tests/eo-02c-shopify-runtime-auth-bridge.test.js tests/eo-01c-preview-shell.test.js tests/step07-settings-corrections.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js",
+        "E10.10 local PostgreSQL 17.11, production-mode React Router SSR: lost and blind installation responses show the neutral message and preserve one active installation after reopen. Synthetic external services. Native review separate."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/root.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

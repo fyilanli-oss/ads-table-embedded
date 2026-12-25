@@ -1,0 +1,78 @@
+import {createHash} from "node:crypto";
+import {Session} from "@shopify/shopify-api";
+import {createShopifyInstallationOwnerRepository} from "../database/shopify-installation-owner-repository.server.js";
+import {permissionContext} from "../oauth/identity-permission-preflight.server.js";
+import {parseShopifyPermissionScopePage, SHOPIFY_PERMISSION_SCOPES_QUERY} from "../shopify/permission-scope-protocol.server.js";
+import {isQuotaManagedFetchForProvider} from "./quota-native-fetch.server.js";
+import {getShopifyAdminRefreshSdkBridge} from "./shopify-admin-sdk-bootstrap.server.js";
+import {closeShopifyAdminSdkClient} from "./shopify-admin-sdk-quota-bridge.server.js";
+
+const denied = () => new Error("SHOPIFY_BACKGROUND_PRODUCT_ACCESS_UNAVAILABLE");
+
+function fingerprint(session, domain) {
+  if (!(session instanceof Session) || session.isOnline !== false || session.shop !== domain
+    || session.id !== `offline_${domain}` || !session.accessToken
+    || (session.expires !== undefined && !Number.isFinite(session.expires?.getTime()))
+    // Match the router SDK's ensureOfflineTokenIsNotExpired renewal window.
+    || session.isExpired(5 * 60 * 1000)) throw denied();
+  return createHash("sha256").update(JSON.stringify(session.toPropertyArray(true))).digest("hex");
+}
+
+// Dedicated background host only. The worker supplies its own job and quota context.
+// Never export the SDK session, unrestricted admin or a browser identity.
+export async function openShopifyBackgroundProducts({
+  database, shopify, owner, transport, isCurrent, signal, timeoutMs,
+}) {
+  const input = permissionContext({...owner, provider: "shopify"});
+  const {workspaceId, installGeneration, shopId, shopDomain} = input;
+  if (typeof isCurrent !== "function" || !isQuotaManagedFetchForProvider(transport, "shopify_admin")) throw denied();
+  const bridge = getShopifyAdminRefreshSdkBridge();
+  const owners = createShopifyInstallationOwnerRepository(database);
+  const installationId = owner.installationId;
+  async function active() {
+    signal?.throwIfAborted();
+    if (await isCurrent(input) !== true) throw denied();
+    const row = await owners.load(input);
+    if (!row || (installationId !== undefined && row.installationId !== installationId)) throw denied();
+    return row.installationId;
+  }
+  const id = await active();
+  const read = async () => fingerprint(await shopify.sessionStorage.loadSession(`offline_${shopDomain}`), shopDomain);
+  const initial = await read();
+  getShopifyAdminRefreshSdkBridge();
+  const sdk = await shopify.unauthenticated.admin(shopDomain);
+  if (fingerprint(sdk.session, shopDomain) !== initial) throw denied();
+
+  async function check() {
+    if (await active() !== id || await read() !== initial) throw denied();
+    signal?.throwIfAborted();
+    getShopifyAdminRefreshSdkBridge();
+  }
+  const admin = {async graphql(query, options) {
+    await check();
+    const response = await sdk.admin.graphql(query, options);
+    await check();
+    return response;
+  }};
+  const options = {admin, transport, signal, timeoutMs};
+  // This bridge recognizes the existing permission query. Keep it private.
+  const scopesClient = bridge.wrapOrders(options);
+  try {
+    const response = await scopesClient.graphql(SHOPIFY_PERMISSION_SCOPES_QUERY, {tries: 1});
+    if (!response.ok) throw denied();
+    const {scopes} = parseShopifyPermissionScopePage({
+      shop: {id: shopId, myshopifyDomain: shopDomain}, body: await response.json(),
+    });
+    if (!scopes.includes("read_products") && !scopes.includes("write_products")) throw denied();
+  } finally {
+    closeShopifyAdminSdkClient(scopesClient);
+  }
+  const products = bridge.wrap(options);
+  return Object.freeze({
+    admin: products,
+    shop: Object.freeze({authority: "shopify_admin_verified", shopId, myshopifyDomain: shopDomain}),
+    installation: Object.freeze({authority: "shopify_installation_verified", workspaceId, installGeneration,
+      installationId: id, status: "active"}),
+    close: () => closeShopifyAdminSdkClient(products),
+  });
+}

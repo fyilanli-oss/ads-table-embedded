@@ -928,7 +928,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "8d42ca0ec9f7d2cfe6817b38a9af0694de4eaf90b7c8374e4a7ecf9751b67e9b",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "cc1334f77cba35106df9acc59e442f93cb673d3c0d637684e19984b616f7c416",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1517,7 +1517,9 @@
       "supabase/migrations/20261225080000_d01_google_merchant_reconnect.sql": "456202d2e385638f356122d07b683242df6cc995e6291c3fc85da5696e5ac50f",
       "tests/fixtures/google-merchant-reconnect.js": "e64bc8a0ea9b9d735631647647b81b24cd0f50cc7d24d6b6a5e2b69ae738e251",
       "tests/google-merchant-reconnect-oauth.test.js": "c4f63b3dc451db843f3340c40ab7151b9637ea428fac6f8741b4797d697b937f",
-      "supabase/migrations/20261225120000_d01_klaviyo_spend_history.sql": "04ab5a5040f49b601abdb5a08ae5cc8964bea53a7271ad51a64b5beb237bcfeb"
+      "supabase/migrations/20261225120000_d01_klaviyo_spend_history.sql": "04ab5a5040f49b601abdb5a08ae5cc8964bea53a7271ad51a64b5beb237bcfeb",
+      "app/lib/refresh/shopify-background-products.server.js": "3f4b2e99fae7c64bea1731634bde66cad8edcb4cdfc7aede542e6a2e1ab0ab01",
+      "tests/shopify-background-products-permission.test.js": "97e06e3ac35f745937c1bc2156ca20a280610c37864fce345fa056374b3bb712"
     }
   },
   "revisions": [
@@ -9695,6 +9697,38 @@
       "changed_paths": [
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-07a-klaviyo-send-day-conversions.test.js"
+      ]
+    },
+    {
+      "id": "d01-e01-5-background-products-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local E01.5 step 1 shared Shopify background product access and local verification."
+      },
+      "rationale": "Verify active installation, offline Shopify session and current products permission through a quota-managed SDK client before background product lookup. No provider wiring or token renewal.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/shopify-background-products-permission.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/shopify-background-products.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/shopify-background-products-permission.test.js"
       ]
     }
   ],

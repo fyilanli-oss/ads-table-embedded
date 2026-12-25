@@ -123,6 +123,18 @@ async function openCandidateAccess({verified,backgroundProducts,sdkBridge,signal
   return access;
 }
 
+export function openKlaviyoDailyProducts({verified, database, shopify, signal, ...quotaOptions}) {
+  const {claim, window, entitlementReceipt} = quotaOptions;
+  if (!isKlaviyoBackgroundOwner(verified) || claim?.provider !== "klaviyo"
+    || claim.workspaceId !== verified.installationAuthority.workspaceId
+    || claim.installGeneration !== String(verified.installationAuthority.installGeneration)
+    || window?.from !== window?.to || !Number.isFinite(Date.parse(entitlementReceipt?.observedAt))) {
+    throw Error("REFRESH_BACKGROUND_JOB_INVALID");
+  }
+  return openCandidateAccess({verified, backgroundProducts:{database,shopify}, signal,
+    sdkBridge:getShopifyAdminRefreshSdkBridge()}, refreshQuotaOptions(quotaOptions,{admin:true}), createQuotaReadExecution());
+}
+
 function backgroundCandidate(options,provider,create) {
   if(!options||!Object.hasOwn(options,"backgroundProducts"))return create(options);
   const {backgroundProducts,verified,signal,sdkBridge,...rest}=options;

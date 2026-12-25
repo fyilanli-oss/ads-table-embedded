@@ -2,7 +2,7 @@ import {bindGoogleDevelopmentIdentity} from "./google-development-identity.serve
 import {openDevelopmentConversionsDatabase} from "../database/development-conversions-postgres.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../database/source-evidence-config.server.js";
 import {createGoogleConversionsReportDelivery, createKlaviyoConversionsReportDelivery} from "../reporting/shopify-conversions-delivery.server.js";
-import {KLAVIYO_CATALOG_QUERY} from "../shopify/klaviyo-click-product-verification.server.js";
+
 import {createGoogleDailyRefreshExecution} from "./google-daily-refresh.server.js";
 import {readGoogleRawCapturePlan} from "./google-raw-server.server.js";
 import {createKlaviyoDailyRefreshExecution} from "./klaviyo-daily-refresh.server.js";
@@ -83,14 +83,7 @@ export async function runDevelopmentConversions({
       fetchFn, resolveShopTimeZone: async () => verified.ianaTimezone});
     execution = spec.create({
       ...captureOptions, productIdentity, environment, operationId, now, fetchFn, signal,
-      ...(provider === "klaviyo" ? {async loadClickIdentity({owner}) {
-        if (owner.shopId !== verified.id || owner.shopDomain !== domain) return null;
-        return {owner, grantedScopes: scopes, maxPages: 20,
-          admin: {graphql: (query, options) => {
-            if (query !== KLAVIYO_CATALOG_QUERY) throw Error("DEVELOPMENT_CATALOG_QUERY_INVALID");
-            return graphql(query, options);
-          }}};
-      }} : {}),
+      ...(provider === "klaviyo" ? {loadClickIdentity: undefined} : {}),
       async deliver({owner, receipt}) {
         if (signal?.aborted || owner.shopId !== verified.id || owner.shopDomain !== domain) return false;
         return delivery({owner, receipt, accessToken: eventToken, deadlineAt: now() + 60_000,

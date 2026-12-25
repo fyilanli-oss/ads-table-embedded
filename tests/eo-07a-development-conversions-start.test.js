@@ -45,8 +45,7 @@ function fixture(provider) {
             async run() {
               calls.push("refresh");
               if (provider === "klaviyo") {
-                assert.deepEqual((await loadClickIdentity({owner})).grantedScopes, ["read_products"]);
-                assert.equal(await loadClickIdentity({owner: {...owner, shopId: "wrong"}}), null);
+                assert.equal(loadClickIdentity, undefined);
               }
               calls.push("dataset_closed");
               assert.equal(await deliver({owner: {...owner, shopId: "wrong"}, receipt}), false);

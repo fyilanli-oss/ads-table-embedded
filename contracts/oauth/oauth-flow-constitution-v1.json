@@ -1341,7 +1341,7 @@
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
       "app/lib/database/dataset-postgres.server.js": "b50f783628693380befc8ee945c3083ca785a3d470e01b0339cadc893dd8ba04",
-      "app/lib/database/dataset-reconciliation.server.js": "4241d16ee47b622a9e71cc11fc24b6a1e99b7204151e80a3072f4bcdc4d33af3",
+      "app/lib/database/dataset-reconciliation.server.js": "b4ef9be33402494bb8c3e2be260806d5ccdcbb473aae76ccdf466948bd0bbfeb",
       "app/lib/database/dataset-retention.server.js": "16ac5cef4b05ba9ee2f1fb8b961fcca04361f5070a308331d8e57c443e265584",
       "app/lib/database/dataset-rpc.server.js": "a2ac3b46dc6e0d11fc8bef53a98e809df17b89f58d61a47b48a681e556a29055",
       "app/lib/database/dataset-source-binding.server.js": "a076dcae401469317f4159f6b2a7f0258d9c2c07c5ea2bdd7e1b1439f6bfd5e4",
@@ -1513,12 +1513,12 @@
       "app/lib/refresh/chunk-worker.server.js": "8b8b39969e421743302b246a5a29a7a7f3ced62357510f60971a8d6f77d0cb2e",
       "app/lib/refresh/closed-dataset-delivery.server.js": "1044977663920c8ec73b0b46c61a9642c1e642039f78c1ea7fa7c580fde59ded",
       "app/lib/refresh/daily-progress.server.js": "ab2c0419b2910317aba500293b2bb0aecc97b83b6593841829fdb59c751fbf3a",
-      "app/lib/refresh/daily-refresh.server.js": "312a6f3d2c32104b7e8bfe22dbc7a511d4f8e9d9270f60bd4139022f7391f656",
+      "app/lib/refresh/daily-refresh.server.js": "76bdedfe292bcc622c20a07e847438de892a6cb7fa7f75f808483df49ac750ae",
       "app/lib/refresh/dataset-bootstrap.server.js": "0422579ac101e77df174660aa74fd7c40574f986e62127f44a3c279580ce62df",
       "app/lib/refresh/dataset-request.server.js": "564d08ccf10a31cca4a485a90cb6f65d98d209e1b4efbe0bdc724ca63f9a3594",
       "app/lib/refresh/dataset-server.server.js": "45aa42f80e9c260e41011bacf02a9e9c1c262c6505b4567d832c33bc07fd1e44",
       "app/lib/refresh/dataset-write-queue.server.js": "1adb11f2af5c67a705b5b73dade8f839e6953e0b696fd269e94ddaaa75e55b07",
-      "app/lib/refresh/development-conversions-start.server.js": "65409b19ac3d7074ca78d3261035669a5ee274c505c949f187f8362b6e55a685",
+      "app/lib/refresh/development-conversions-start.server.js": "146df0f6dc372e61f0e1d0539847192c07669b187050b9f57d2ba2d9de47e97e",
       "app/lib/refresh/entitlement-check.server.js": "f9648051b88d2b1c1756bc9a5c94003c7817f8c57af61c042c07f493e4cfd141",
       "app/lib/refresh/gmail-canary.server.js": "99fb2fda6d1f9219d7c4ff2a11bef53f69d16a4f5429c5e33b38e434b2761542",
       "app/lib/refresh/google-acceptance-request.server.d.ts": "95b7af8c1d3f8bac687960b532700eae15791568693f87d7c784d17986f8849c",
@@ -1546,7 +1546,7 @@
       "app/lib/refresh/google-source-server.server.js": "8b055e036eb905c9ba89e9c5e7248e69f355d5e581255b7cffa7f79e92c18c4c",
       "app/lib/refresh/integrated-prewrite-review.server.js": "f528e47829307d3db235a3395f1cce8d72cba92ce507d7ab6d62fa94388a14f0",
       "app/lib/refresh/klaviyo-background-owner.server.js": "d6965d0331b0904aff7161b273db6ee4d1d956ddc56ae36300942b718e543756",
-      "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
+      "app/lib/refresh/klaviyo-daily-refresh.server.js": "24ca67d11d4cff908ca22e6799aa0eb29adb7f7de5226b320367e72dbf40debd",
       "app/lib/refresh/klaviyo-private-request.server.js": "34240888886b864f79f862e5260ef3dc2dadfe2eb1207653dcf372162e39aedb",
       "app/lib/refresh/klaviyo-raw-collection.server.js": "43c07f3ddcba15c46bdec6dd2b9dfb8328a0293133893acecc1f0a354796a34e",
       "app/lib/refresh/klaviyo-raw-dataset-plan.server.js": "d0336c61f9b2512a3a4db2f98b36e92141ea4e98bc07d35c659f077cd77f9012",
@@ -1554,7 +1554,7 @@
       "app/lib/refresh/klaviyo-raw-eligibility.server.js": "8514e9c26dbc4e6872d14e820c8e0d7d5084b20884438774448cabed130a1f56",
       "app/lib/refresh/klaviyo-raw-request.server.d.ts": "12e920d2c5403b280caa7ae3629d72409a48ea14ab6fb6137efc93f182fe1c98",
       "app/lib/refresh/klaviyo-raw-request.server.js": "c7f64c95300428a8dbaad35d9fe7bc787e5be26310d19b249d5a70a577447db3",
-      "app/lib/refresh/klaviyo-raw-server.server.js": "939d2ac12cce73af56a35f767c995ff1ddb74b04a2941f4bd992151d441325fb",
+      "app/lib/refresh/klaviyo-raw-server.server.js": "ad5c699bfa07e4b8a00dbd204646d3f0de8b4c2859536b4cd1c322e385b93299",
       "app/lib/refresh/maturity-policy.server.js": "ffc386489d0b9124b5108fd2a03c4915eab4a93ec909d510902be3a5e237c537",
       "app/lib/refresh/meta-background-owner.server.js": "5779163cc59163e70de6f00009f9ea02da01e6634acc5f35c0767e4c38556383",
       "app/lib/refresh/meta-private-request.server.js": "c873549c6581cc867877044b1f16759a2245930a992584a8513f897f0e7f543f",
@@ -1573,7 +1573,7 @@
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
-      "app/lib/refresh/quota-authority-binding.server.js": "5b60fc6ad85609897b23b129afd8f0ff3515317253586103f31ac9b80f8690cc",
+      "app/lib/refresh/quota-authority-binding.server.js": "b17b7ff3c5dac1838aa532435947c41a8a0d4ed2aba4f23569a74704a7fdb673",
       "app/lib/refresh/quota-native-fetch.server.js": "15ca551072a8ac62d4e29dc28fc843ffb76e0ac959a4ea15189b407f5c48b168",
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
       "app/lib/refresh/quota-scope-resolver.server.js": "8b0f4577fbfcf43db9105c6d8f976bd9fa2e465563b18d6242f36454aac6427a",
@@ -10240,6 +10240,41 @@
         "app/lib/refresh/google-source-server.server.js",
         "app/lib/refresh/quota-authority-binding.server.js",
         "app/lib/refresh/shopify-background-products.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "d01-e01-5-klaviyo-products-before-dataset-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local E01.5 Klaviyo daily click and sale verification before Dataset and Development offline Shopify access."
+      },
+      "rationale": "Verify Klaviyo click destinations and sold product identities under the active request before queuing the prepared Dataset write.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-name-pattern=\"^single Google start|^Development starts one|^single Klaviyo|^Klaviyo normal TRY|^Klaviyo daily Campaign|^Klaviyo Campaign and Flow deliver|^Klaviyo mobile spend|^Google Development forwards|E01.5|SDK rotates|^bound Meta candidate report=|^bound Google candidate: Ads Merchant|^bound candidate: real SDK|^real pinned|^sequential candidate\" tests/shopify-background-products-permission.test.js tests/meta-identity-collection.test.js tests/google-identity-collection.test.js tests/klaviyo-identity-collection.test.js tests/shopify-admin-sdk-quota-bridge.test.js tests/eo-07a-development-conversions-start.test.js tests/eo-07a-klaviyo-daily-refresh.test.js tests/eo-07a-google-daily-refresh.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/database/dataset-reconciliation.server.js",
+        "app/lib/refresh/daily-refresh.server.js",
+        "app/lib/refresh/development-conversions-start.server.js",
+        "app/lib/refresh/klaviyo-daily-refresh.server.js",
+        "app/lib/refresh/klaviyo-raw-server.server.js",
+        "app/lib/refresh/quota-authority-binding.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }

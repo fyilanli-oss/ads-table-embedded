@@ -94,7 +94,20 @@ export function prepareDailyDatasetPackages({owner,rows,policy,operationId,now,c
  * transaction revalidates full coverage, CAS, read order, rows and exact hashes
  * before atomically issuing the real source-consumption/day checkpoint receipt.
  * The scheduled path completes its job only after the known write and readback. */
-export async function reconcileStoredDatasetSources({database, cipher, owner, batches, limits, expectedRevision,
+export async function reconcileStoredDatasetSources(options) {
+  const prepared = await prepareStoredDataset(options);
+  return typeof prepared === "function" ? prepared() : prepared;
+}
+
+// Prepare under request_intent, then release Shopify before entering the write queue.
+// Keep the exact verified rows private and never accept a replacement source or job.
+export async function prepareKlaviyoDailyWrite(options) {
+  if (options.owner?.provider !== "klaviyo" || !options.scheduled || options.expectedRevision !== 0
+    || !options.klaviyoClickIdentity?.grantedScopes?.includes("read_products")) fail("INPUT_INVALID");
+  return prepareStoredDataset(options);
+}
+
+async function prepareStoredDataset({database, cipher, owner, batches, limits, expectedRevision,
   operationId = randomUUID(), fxResolver, now = Date.now, signal, admittedScope, scheduled = false, googleDailyPackages = false,
   saveInitialShopifyReport, deliverShopifyReportCorrection, metaIntentIdentity, klaviyoClickIdentity, reviewedPmaxMembership}) {
   batches = structuredClone(batches); limits = structuredClone(limits);
@@ -151,6 +164,20 @@ export async function reconcileStoredDatasetSources({database, cipher, owner, ba
     await bindKlaviyoClickShopifyProducts(source, projection.rows, klaviyoClickIdentity, stop, signal);
     await bindKlaviyoSaleShopifyProducts(source, projection.rows, klaviyoClickIdentity, stop, signal);
   }
+  let used = false;
+  return async () => {
+    if (used) fail("PREPARED_WRITE_USED");
+    used = true;
+    stop();
+    return commitPreparedDataset({database, cipher, limits, expectedRevision, operationId, now, admittedScope,
+      scheduled, saveInitialShopifyReport, deliverShopifyReportCorrection, source, projection, bound, stop,
+      dailyPackages, googleDaily, klaviyoRevision, metaPackaged});
+  };
+}
+
+async function commitPreparedDataset({database, cipher, limits, expectedRevision, operationId, now, admittedScope,
+  scheduled, saveInitialShopifyReport, deliverShopifyReportCorrection, source, projection, bound, stop,
+  dailyPackages, googleDaily, klaviyoRevision, metaPackaged}) {
   const businessDate = maturityDate(source.scope.window.from), timeZone = source.datasets[0].source.timezone;
   if (source.datasets.some(d => d.source.timezone !== timeZone)) fail("TIMEZONE_MISMATCH");
   const clocks = source.datasets.map(d => ({started: maturityInstant(d.read.observedAt), completed: maturityInstant(d.read.completedAt)}));

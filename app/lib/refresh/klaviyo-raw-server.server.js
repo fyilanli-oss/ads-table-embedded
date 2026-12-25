@@ -3,7 +3,8 @@ import {createHash} from "node:crypto";
 import {readRuntimeDatabaseConfig} from "../database/runtime-postgres.server.js";
 import {createGoogleServerRuntime} from "./google-server-runtime.server.js";
 import {createKlaviyoRawCoordinatorPostgresClient} from "../database/klaviyo-raw-coordinator-postgres.server.js";
-import {readKlaviyoSourceDatabaseConfig} from "../database/klaviyo-source-postgres.server.js";
+import {openKlaviyoDailyProducts} from "./quota-authority-binding.server.js";
+import {createKlaviyoSourcePostgresClient,readKlaviyoSourceDatabaseConfig} from "../database/klaviyo-source-postgres.server.js";
 import {createIdentityAuthorityRepository} from "../database/identity-authority-repository.server.js";
 import {createRefreshWorkRepository} from "../database/refresh-work-repository.server.js";
 import {createSharedQuotaRepository} from "../database/shared-quota-repository.server.js";
@@ -30,7 +31,8 @@ export function readKlaviyoRawCapturePlan(environment,now=Date.now()) {
 }
 
 // Dedicated server process only. No route/request/session/verified-caller input,
-// OAuth execution, SDK global hook, role provisioning or owner-table SQL.
+// OAuth execution, role provisioning or owner-table SQL. The daily handoff
+// initializes the shared background SDK only when it needs product access.
 export function createKlaviyoRawCaptureExecution({environment,operationId,signal,now=Date.now,fetchFn=globalThis.fetch,
  runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,delay,pacerFactory,dailyDatasetHandoff}={}) {
  const env={...environment},configuration=readKlaviyoRawCapturePlan(env,now()),p=configuration?.target;
@@ -116,17 +118,42 @@ export function createKlaviyoRawCaptureExecution({environment,operationId,signal
    const currentIdentity=await readIdentity();
    if(!current()||!bound(currentIdentity)||!await work.loadBoundAuthority(context())
     ||await work.isEntitlementCurrent({...context(),receipt:entitlement.receipt})!==true)return stop("authority_check_failed_after_request");
-   await advance("response_received");
    if(dailyDatasetHandoff){
     const datasets=Object.values(captured.datasets);
     if(captured.contentVerified!==true||datasets.some(dataset=>dataset.status!=="stored"||dataset.eligibility.includesPreConnectionHours)){
+     await advance("response_received");
      const reason=datasets.some(dataset=>dataset.eligibility?.includesPreConnectionHours)
       ?"klaviyo_day_contains_preconnection_hours":"klaviyo_source_incomplete";
      return Object.freeze({...captured,operationId:p.operationId,...boundary,status:"awaiting_dataset",
       datasetStatus:"held",datasetReason:reason,jobPaused:false,reservationMayExist:true});
     }
-    await advance("ready_for_dataset");
+    let ready=false;
     const result=await dailyDatasetHandoff({
+     async withProducts(prepare){
+      if(!current()||phase!=="request_intent")throw Error("KLAVIYO_PRODUCT_AUTHORITY_REQUIRED");
+      const {createShopifyAppRuntime}=await import("../shopify/shopify-app-runtime.server.js");
+      await import("@shopify/shopify-api/adapters/node");
+      const {initializeShopifyAdminRefreshSdk}=await import("./shopify-admin-sdk-bootstrap.server.js");
+      initializeShopifyAdminRefreshSdk();
+      const sdk=(await createShopifyAppRuntime({environment:env,database:runtime})).shopify;
+      const db=createKlaviyoSourcePostgresClient({environment:env,poolFactory:readerPoolFactory,datasetMode:true});
+      let access;
+      try{
+       access=await openKlaviyoDailyProducts({verified,database:runtime,shopify:sdk,...execution,
+        signal:controller.signal,workStore:createRefreshWorkRepository(db),quotaStore:createSharedQuotaRepository(db),now,fetchFn});
+       return await prepare(access);
+      }finally{
+       try{await access?.close();}finally{await db.close();}
+      }
+     },
+     async markReady(){
+      if(ready||!current()||!bound(await readIdentity())||!await work.loadBoundAuthority(context())
+       ||await work.isEntitlementCurrent({...context(),receipt:entitlement.receipt})!==true||!current())
+       throw Error("KLAVIYO_PRODUCT_AUTHORITY_REQUIRED");
+      await advance("response_received");
+      await advance("ready_for_dataset");
+      ready=true;
+     },
      owner:{workspaceId:p.workspaceId,installationId:currentIdentity.installationId,generation:p.installGeneration,
       shopId:p.shopId,shopDomain:p.shopDomain,provider:"klaviyo",connectionId:p.connectionId,
       connectionVersion:String(currentIdentity.connectionVersion),credentialId:currentIdentity.credentialId,
@@ -134,10 +161,13 @@ export function createKlaviyoRawCaptureExecution({environment,operationId,signal
      batches:datasets.map(({attemptId})=>({attemptId,ordinal:0})),claim,window:p.window,signal:controller.signal,
      limits:{maxPages:300,maxRows:20000,maxBytes:16777216,deadlineAt:deadline},
     });
+    if(!ready)await advance("response_received");
+    if(!ready&&result.closed)throw Error("KLAVIYO_RAW_CAPTURE_STAGE_UNCONFIRMED");
     return Object.freeze({...captured,operationId:p.operationId,...boundary,status:result.closed?"completed":"awaiting_dataset",
      datasetStatus:result.status,...(result.reason?{datasetReason:result.reason}:{}),DatasetWritePerformed:result.closed,
      jobPaused:false,reservationMayExist:!result.closed});
    }
+   await advance("response_received");
    if(!current()||await work.finishClaim({claim,outcome:"paused"})!==true)return stopped("closure_unconfirmed");paused=true;
    if(!current()||!bound(await readIdentity()))return stopped("authority_check_failed_after_request");
    return Object.freeze({...captured,operationId:p.operationId,jobPaused:true,reservationMayExist:false,...boundary});

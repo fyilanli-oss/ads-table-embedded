@@ -18,36 +18,36 @@ export function createDailyRefreshExecution({
 
   const raw = createCapture({
     ...capture, environment,
-    async dailyDatasetHandoff({owner, batches, claim, window, limits, signal}) {
-      const prepared = await prepareDataset?.({owner, batches, claim, window, limits, signal, cipher, now, environment});
-      if (prepared?.held) return {closed: false, status: "unconfirmed", reason: prepared.held};
-      // The capture closes its own clients before Shopify submission. Keep only a
-      // durable reservation between phases, never a transaction across HTTP.
-      publicationClient = createGoogleServerRuntime({environment, poolFactory: capture.runtimePoolFactory});
-      releasePublication = await createRefreshWorkRepository(publicationClient).reservePublication(claim);
+    async dailyDatasetHandoff({owner, batches, claim, window, limits, signal, markReady, withProducts}) {
       const googleDailyPackages = owner.provider === "google_ads";
+      const base = {owner, batches, cipher, now, signal, limits, expectedRevision: 0,
+        scheduled: true, googleDailyPackages,
+        admittedScope: {jobId: claim.id, fence: String(claim.fence), from: window.from, to: window.to}};
+      const openDatabase = () => createScheduledDatasetPostgresClient({
+        environment, deadlineAt: limits.deadlineAt, signal, now, poolFactory: datasetPoolFactory, googleDailyPackages,
+      });
+      let database, commit;
       try {
+        if (prepareDataset) {
+          database = openDatabase();
+          commit = await prepareDataset({...base, database}, withProducts);
+          if (typeof commit !== "function") return {closed:false, status:commit.status, reason:commit.holds?.[0]?.reason};
+          await markReady();
+        }
+        publicationClient = createGoogleServerRuntime({environment, poolFactory: capture.runtimePoolFactory});
+        releasePublication = await createRefreshWorkRepository(publicationClient).reservePublication(claim);
         return await enqueueDatasetWrite({claim, deadlineAt: limits.deadlineAt, signal, now, async write() {
-          const database = createScheduledDatasetPostgresClient({
-            environment, deadlineAt: limits.deadlineAt, signal, now, poolFactory: datasetPoolFactory,
-            googleDailyPackages,
-          });
-          try {
-            const receipt = await reconcileStoredDatasetSources({
-              owner, batches, cipher, database, now, signal, limits, expectedRevision: 0,
-              scheduled: true, googleDailyPackages, klaviyoClickIdentity: prepared?.klaviyoClickIdentity,
-              admittedScope: {jobId: claim.id, fence: String(claim.fence), from: window.from, to: window.to},
-            });
-            if (receipt.jobCompleted === true) publication = {owner, receipt, businessDate: window.from};
-            return {closed: receipt.jobCompleted === true, status: receipt.status, reason: receipt.holds?.[0]?.reason};
-          } finally {
-            await database.close();
-          }
+          database ??= openDatabase();
+          const receipt = commit ? await commit() : await reconcileStoredDatasetSources({...base, database});
+          if (receipt.jobCompleted === true) publication = {owner, receipt, businessDate: window.from};
+          return {closed: receipt.jobCompleted === true, status: receipt.status, reason: receipt.holds?.[0]?.reason};
         }});
       } catch (error) {
         const reason = datasetWriteQueueReason(error);
         if (!reason) throw error;
         return {closed: false, status: "deferred", reason};
+      } finally {
+        await database?.close();
       }
     },
   });

@@ -149,3 +149,7 @@ Yerel düzeltme 30791f17, ilk kurulum testinin USD beklentisi e4027147. İlgili 
 | operations.apply_refresh_entitlement_snapshot | Yerel işlev kontrolü kapalı | [8af81c5f E01.5 SQL kayıtları](D01-E01-5/entitlement.json). Meta, Google Ads ve Klaviyo için adstable_refresh_coordinator rolüyle birer çağrı, ardından güncellik kontrolü ve tamamlanan iş. PostgreSQL gerçek, dış yanıtlar sentetik. |
 | integrations.commit_google_refresh_renewal | [Faz 2 · D02](D02-REFRESH.md#e0613-google) açık | Günlük iş sırasında gerçekten yenileme gerektiren bir erişim belirteci ile doğrula. |
 | app.select_reporting_currency | [EO-07-A · Raporlama dövizi](D01-B3-FX.md#e0613-doviz) açık | Kullanıcı seçimini yetkili uygulama rolüyle kaydet ve geri oku. |
+
+### 25 Aralık 2026 · E grubu kapandı
+
+[116 senaryo, sonuçları ve dört istisnanın takibi](D01-E-V2-SONUCLAR.md). Son bağımsız turda 112 başarılı, 2 başarısız, 2 tamamlanamadı. E10.10 dört platformda geçti. E03.7, E08.4, E03.6 ve E06.13 başarı sayılmadı.

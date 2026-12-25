@@ -81,3 +81,22 @@ Sayılar revizyon adedidir. İki geçiş ayrı ayrı doğrulandı. Entegrasyon t
 - [ ] Her iki sözleşmede de önceki revizyonlar ve onay geçmişi korunur. Değişen korumalı dosyalar ve içerik özetleri doğrulanır. Kontroller gevşetilmez veya atlanmaz.
 - [ ] Her teslimin gerçek hedef dalı ve aday commit’i üzerinden OAuth ve ham kayıt denetimleri birlikte geçer. Yerel entegrasyon tabanını elle seçerek alınan sonuç tek başına yeterli değildir.
 - [ ] İlgili PR bağlantısı, hedef ve aday SHA’ları, iki kontrolün sonuçları ve zorunlu CI kanıtı bu kayda eklenir. O zamana kadar C07.42 kodu birleştirilmez.
+
+## 25 Aralık 2026 · D01 C grubu · Faz 1 koşullu kapanış
+
+[Onaylı C V2](D01-C-V2.md) · [60 C sonucu](D01-C-V2-SONUCLAR/C.md) · [94 bağlantılı B kontrolü](D01-C-V2-SONUCLAR/B.md) · [Önceki denetimle karşılaştırma](D01-C-V2-SONUCLAR/KARSILASTIRMA.md)
+
+Fırat’ın onayıyla C grubu Faz 1 kapsamında koşullu kapatıldı. Denetçi 71dc1b1d yerel uygulama sürümünü 6b835a2b senaryolarıyla sınadı. İzole PostgreSQL ve sentetik sağlayıcı yanıtları kullanıldı. Kanıt sütunlarındaki dosya adları yerel denetim arşivine aittir. Bu karar canlı kabul veya birleştirme onayı vermez.
+
+| Kapsam | Yerel geçti | Koşullu | Açık | Toplam |
+|---|---:|---:|---:|---:|
+| Meta C | 6 | 0 | 0 | 6 |
+| Google C | 45 | 1 | 0 | 46 |
+| Klaviyo C | 8 | 0 | 0 | 8 |
+| C toplamı | 59 | 1 | 0 | 60 |
+| B referansları, ayrı sayım | 89 | 0 | 5 | 94 |
+
+- C07.42’de Merchant yeniden doğrulandı. Otomatik kota eşlemesi ve müdahalesiz ilk günlük iş [D02 madde 3](D02-REFRESH.md#kota) kapsamında açık. [Birleştirme önkoşulu](#c0742-koruma) sürüyor.
+- C08.1’de her iki ret türünde de kurulum boyunca reddedilen hesap bir kez sorgulandı. Yeni OAuth ile tekrar keşfedildi.
+- C11.3 ve C11.7’de Campaign 12 USD ve Flow 6 USD tutarları mesajla eşleşti ve her rapor seviyesinde bir kez sayıldı. V1’deki MMS doğrulaması geçmişe dönük değiştirilmedi. RCS kanal değeri ve WhatsApp harcama kapsamı D03’e devredildi.
+- B2 B07.5 gerçek Polaris seçimi, B3 B04.12 sabit gece yarısı ve [B3 B04.17, B04.22, B04.23 farklı döviz kontrolleri](D01-B3-FX.md) açık kaldı.

@@ -820,7 +820,7 @@
       "app/routes.ts": "c224011fc0a9fa9450365be79e9808db696688fa2185af4743ff993451cf5c30",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "c58423b249a89439b5d25c02eac48077d89cd09157f9bdfb2150738cf8c41055",
+      "app/routes/_admin.settings.tsx": "be0896de51edd0143a0eb5f3ec72191a709d6cdd88a58abb19193ebb00a54e15",
       "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -928,7 +928,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "c4076cbcd1ef08b8b888a3e65f15e5d2de69b0c30951767ad3811c51bbdb0106",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "1200cad7dd44b371263656f788b6f54470c2b41e56e86c8760880eeeba91b088",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -9592,6 +9592,38 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-04d-klaviyo-spend-ledger.test.js"
+      ]
+    },
+    {
+      "id": "d01-d05-8-klaviyo-spend-copy-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local D05.8 Klaviyo Settings Update spend wording and verification."
+      },
+      "rationale": "Clarify the 30-day divisor, validity until updated and exclusion of mobile messaging without changing the calculation.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-04d-klaviyo-spend-ledger.test.js",
+        "Isolated PostgreSQL Settings D05.8 Update spend modal content"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json"
       ]
     }
   ],

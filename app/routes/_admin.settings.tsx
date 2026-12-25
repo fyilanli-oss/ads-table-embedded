@@ -1562,8 +1562,9 @@ export default function Settings() {
                   >
                     <s-stack direction="block" gap="base">
                       <s-paragraph>
-                        Enter the new estimated Klaviyo email cost for the next 30-day
-                        period starting today. SMS costs are not included.
+                        Enter your estimated monthly Klaviyo email cost. Daily cost is
+                        calculated by dividing this amount by 30. It remains in effect
+                        until you update it. Mobile messaging costs are excluded.
                       </s-paragraph>
                       {!state.klaviyo.current.billingConfirmed && billingCurrencySelect}
                       <s-number-field

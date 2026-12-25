@@ -1646,7 +1646,7 @@
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "c58423b249a89439b5d25c02eac48077d89cd09157f9bdfb2150738cf8c41055",
+      "app/routes/_admin.settings.tsx": "be0896de51edd0143a0eb5f3ec72191a709d6cdd88a58abb19193ebb00a54e15",
       "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -10064,6 +10064,37 @@
       ],
       "changed_paths": [
         "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "d01-d05-8-klaviyo-spend-copy-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local D05.8 Klaviyo Settings Update spend wording and verification."
+      },
+      "rationale": "Clarify the 30-day divisor, validity until updated and exclusion of mobile messaging without changing the calculation.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-04d-klaviyo-spend-ledger.test.js",
+        "Isolated PostgreSQL Settings D05.8 Update spend modal content"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
         "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json"
       ]

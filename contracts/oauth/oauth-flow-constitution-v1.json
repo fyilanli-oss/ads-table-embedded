@@ -1898,7 +1898,7 @@
       "tests/shopify-products-completion.test.js": "8e9b80a7c02aec37ea7528f14b94cc69fa29c25bc0750fea2e1cfa50733bda00",
       "tests/shopify-progressive-permissions.test.js": "305e8df5eaa5f4f96a9c9b6e8da0006989d6cd7792fbc7a6d0b299c88caa72c0",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
-      "tests/step07-settings-corrections.test.js": "e875d5f3e88392cf62ce47b2753b10dc3e4f0dd0d7ff2736782edf8e3e280909",
+      "tests/step07-settings-corrections.test.js": "0b40264d275a7fc1ac59028697095b3786814cc2d667c589ee981bbf05a9b8eb",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
       "tools/check-raw-source-constitution.mjs": "2428a853b224795c9454f440ff8f7830665ff938176754d8f4b28f78a6ed9bc5",
@@ -10546,6 +10546,36 @@
       "changed_paths": [
         "app/lib/oauth/klaviyo-oauth-runtime.server.js",
         "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-klaviyo-initial-zero-billing-currency-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved correcting the existing Klaviyo initial zero spend test expectation to include the default USD billing currency and rerunning the related local checks."
+      },
+      "rationale": "Keep exact single-submission equality, including zero and the existing billingCurrency field. No runtime, FX, provider or SQL change.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-reporter=spec tests/step07-settings-corrections.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/eo-04d-klaviyo-reauthorization-truth.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/step07-settings-corrections.test.js"
       ]

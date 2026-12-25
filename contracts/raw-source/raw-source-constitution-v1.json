@@ -928,7 +928,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "48ee5f4ae55f88a523458c2e0fc509f1204d4c9daf775c6a37e1c6552b9f10b9",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "bbd8fd1cb062ed2e0c2785fdea491ea574615497a6044d70a47a48a3e344ab75",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1410,7 +1410,7 @@
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
       "tests/source-retention.test.js": "0fa43b2050984eec011923225341846ca7af8753a2d753abd90ff921b037f532",
       "tests/source-rule-store.test.js": "63b6ba585102e416682e0e6b6d08187707ef6982dafc20b885f2e25208d218a1",
-      "tests/step07-settings-corrections.test.js": "e875d5f3e88392cf62ce47b2753b10dc3e4f0dd0d7ff2736782edf8e3e280909",
+      "tests/step07-settings-corrections.test.js": "0b40264d275a7fc1ac59028697095b3786814cc2d667c589ee981bbf05a9b8eb",
       "tests/verified-mapping-store.test.js": "02cd11c50353248e30a92ff7f6691bd26bfe4791f5ae5be909b69cd956f81f8f",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
@@ -10144,6 +10144,37 @@
       "changed_paths": [
         "app/lib/oauth/klaviyo-oauth-runtime.server.js",
         "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-klaviyo-initial-zero-billing-currency-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved correcting the existing Klaviyo initial zero spend test expectation to include the default USD billing currency and rerunning the related local checks."
+      },
+      "rationale": "Keep exact single-submission equality, including zero and the existing billingCurrency field. No runtime, FX, provider or SQL change.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-reporter=spec tests/step07-settings-corrections.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/eo-04d-klaviyo-reauthorization-truth.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/step07-settings-corrections.test.js"

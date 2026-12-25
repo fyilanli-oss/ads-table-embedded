@@ -184,7 +184,8 @@ test("blank initial spend stays in the modal; zero submits once without hiding o
   h.input("0");
   const save = h.find("s-button", "Save and connect");
   save.props.onClick(); save.props.onClick(); h.render();
-  assert.deepEqual(h.submissions, [{intent: "complete_klaviyo", provider: "klaviyo", accountId: account.id, estimatedSpend: "0"}]);
+  assert.deepEqual(h.submissions, [{intent: "complete_klaviyo", provider: "klaviyo",
+    accountId: account.id, estimatedSpend: "0", billingCurrency: "USD"}]);
   assert.equal(h.find("s-button", "Save and connect").props.loading, true);
   assert.ok(h.modal());
   assert.equal(nodes(h.tree).filter(e=>e.type === "s-badge" && text(e) === "Working").length, 0);

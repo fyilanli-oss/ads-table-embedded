@@ -1,3 +1,4 @@
+import {boundedGooglePolicy} from "./google-shopify-daily-policy.server.js";
 import {createRefreshGoogleCandidateReader,refreshGoogleSourceStorageContext} from "./quota-authority-binding.server.js";
 import {createSourceEvidenceRepository,canonicalSourceJson} from "../database/source-evidence-store.server.js";
 import {createSourceRuleRepository} from "../database/source-rule-store.server.js";
@@ -37,7 +38,8 @@ export function createGoogleSourceMappingFlow({readerOptions,plan,additionalPlan
  const database=readerOptions.database,cipher=readerOptions.sourceStorage.cipher,external=readerOptions.signal,abort=new AbortController();
  const sourceDeadline=readerOptions.executionDeadlineAt==null?plan.deadlineAt:new Date(Math.min(Date.parse(readerOptions.executionDeadlineAt),Date.parse(plan.deadlineAt))).toISOString();
  const reader=createRefreshGoogleCandidateReader({...readerOptions,signal:abort.signal,executionDeadlineAt:sourceDeadline});
- const rules=createSourceRuleRepository({database,cipher,reviewAuthority,now}),mappings=createVerifiedMappingRepository({database,cipher,now});
+ let rules;
+ const mappings=createVerifiedMappingRepository({database,cipher,now});
  const state={source:null,rule:null,mapping:null};let used=false,running=false,owner=null,stage="source",sourceMappingId=null,ruleId=null,acceptedMappingId=null;
  function check(){if(now()>=Date.parse(plan.deadlineAt))fail("DEADLINE_EXCEEDED");if(external?.aborted||abort.signal.aborted)fail("ABORTED");}
  async function bounded(action){
@@ -80,13 +82,19 @@ export function createGoogleSourceMappingFlow({readerOptions,plan,additionalPlan
       unmappedIndexes.push(index);
       continue;
     }
+    let validUntil;
+    rules=createSourceRuleRepository({database,cipher,now,async reviewAuthority(request){
+      const decision=await reviewAuthority(request);
+      validUntil=decision?.validUntil;
+      return decision;
+    }});
     stage="rule_review";check();const ruleReview=await bounded(()=>rules.review({owner,mappingId:sourceMappingId,expectedSourceBatchId:state.source.batchId,proposal:plan.ruleProposal}));check();
-    const ruleWrite=rules.prepare(ruleReview,{policy:plan.rulePolicy,deadlineAt:plan.deadlineAt});
+    const ruleWrite=rules.prepare(ruleReview,{policy:boundedGooglePolicy(plan.rulePolicy,validUntil),deadlineAt:plan.deadlineAt});
     const ruleReceipt=await bounded(()=>{state.rule={status:"unconfirmed",operationId:ruleWrite.operationId};stage="rule_write";return rules.commit(ruleWrite);});ruleId=ruleReceipt.manifest.ids["rule:reviewed"];
     state.rule={status:"committed",operationId:ruleWrite.operationId,...receiptRef(ruleReceipt)};check();
     if(ruleReceipt.manifest.sourceBatchId!==state.source.batchId||ruleReceipt.manifest.sourceMappingId!==sourceMappingId)fail("RULE_SOURCE_CHANGED");
     stage="mapping_review";check();const mappingReview=await bounded(()=>mappings.review({owner,mappingId:sourceMappingId,ruleId}));check();
-    const mappingWrite=mappings.prepare(mappingReview,{policy:plan.mappingPolicy,deadlineAt:plan.deadlineAt});
+    const mappingWrite=mappings.prepare(mappingReview,{policy:boundedGooglePolicy(plan.mappingPolicy,validUntil),deadlineAt:plan.deadlineAt});
     const mappingReceipt=await bounded(()=>{state.mapping={status:"unconfirmed",operationId:mappingWrite.operationId};stage="mapping_write";return mappings.commit(mappingWrite);});acceptedMappingId=mappingReceipt.manifest.ids["mapping:accepted"];
     state.mapping={status:"committed",operationId:mappingWrite.operationId,...receiptRef(mappingReceipt)};check();
     stage="current_read";current=await bounded(()=>mappings.readCurrent({owner,identity:plan.identity}));check();

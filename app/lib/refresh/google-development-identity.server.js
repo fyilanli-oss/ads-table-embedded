@@ -1,3 +1,4 @@
+import {googleShopifyDailyPolicy} from "./google-shopify-daily-policy.server.js";
 import {abstractFetch} from "@shopify/shopify-api/runtime";
 import {isShopifyAdminIdentitySdkBridge} from "./shopify-admin-sdk-quota-bridge.server.js";
 
@@ -53,15 +54,16 @@ function scopeChecks(target, merchant) {
 
 // Server-only policy. Source decisions and report decisions remain independent.
 export function requireGoogleDailyPolicy(services) {
+  const automatic = services?.planFor === undefined && services?.readDecision === undefined;
   if (!Array.isArray(services?.sourceRules) || !services.sourceRules.length || !services.limits
-    || typeof services.planFor !== "function" || typeof services.readDecision !== "function")
+    || (!automatic && (typeof services.planFor !== "function" || typeof services.readDecision !== "function")))
     throw Error("development_google_identity_required");
   const {sourceRules, limits, planFor, readDecision, poolFactory, sourcePoolFactory} = services;
   return {sourceRules:structuredClone(sourceRules), limits:structuredClone(limits),
     planFor, readDecision, poolFactory, sourcePoolFactory};
 }
 
-export function bindGoogleDailyIdentity(plan, services, {environment, database, verified}) {
+export function bindGoogleDailyIdentity(plan, services, {environment, database, verified, now=Date.now}) {
   const policy = requireGoogleDailyPolicy(services);
   const {target, merchant} = structuredClone(plan);
   if (!merchant?.targetAccountId) throw Error("development_google_identity_required");
@@ -76,8 +78,11 @@ export function bindGoogleDailyIdentity(plan, services, {environment, database, 
       const {initializeShopifyAdminRefreshSdk} = await import("./shopify-admin-sdk-bootstrap.server.js");
       const sdkBridge = initializeShopifyAdminRefreshSdk();
       const {shopify} = await createShopifyAppRuntime({environment, database});
+      const automatic = policy.planFor ? {} : googleShopifyDailyPolicy({
+        sourceRules:policy.sourceRules,sourcePolicy:plan.sourcePolicy,now,
+      });
       const bound = bindGoogleDevelopmentIdentity({target,merchant}, {
-        ...policy, sdkBridge, backgroundProducts:{shopify,database},
+        ...policy, ...automatic, sdkBridge, backgroundProducts:{shopify,database},
       });
       return {...bound,verified};
     },

@@ -549,12 +549,19 @@ test("E01.5 Google daily opens its own encrypted Shopify session and verifies th
       SHOPIFY_APP_URL:"https://embedded.adstable.app",SCOPES:"read_products",
       ADSTABLE_PROVIDER_TOKEN_ACTIVE_KEY_VERSION:"1",ADSTABLE_PROVIDER_TOKEN_ENCRYPTION_KEY_V1:Buffer.alloc(32,9).toString("base64url"),
       ADSTABLE_SESSION_ENCRYPTION_KEY_V1:Buffer.alloc(32,7).toString("base64url")};
-    const policy=bindGoogleDailyIdentity({target:{...job.claim,operationId:job.claim.id,window:job.window,shopId,shopDomain},
+    const {sourceRetentionDurationPolicy}=await import("../app/lib/database/source-retention-policy.server.js");
+    const policy=bindGoogleDailyIdentity({sourcePolicy:sourceRetentionDurationPolicy(),target:{...job.claim,
+      operationId:job.claim.id,window:job.window,shopId,shopDomain,connectionId:connection,selectionId:"1"},
       merchant:{targetAccountId:job.merchantId}},{
       sourceRules:job.sourceRules,limits:{maxPages:1,maxRows:100,maxBytes:2097152,maxLinks:100,maxLinkPages:1,maxElapsedMs:60000},
-      planFor(){assert.fail("Candidate reader only");},readDecision(){assert.fail("Candidate reader only");},
+      // The worker has reviewed feed configuration, no per-offer callback.
     },{environment,database:runtime,verified});
     const access=await policy.prepareNew();
+    const planned=access.planFor({owner:{...owner,provider:"google_ads",generation:"3",accountId:"123",
+      connectionId:connection,selectionEpoch:"1"},identity:{provider:"google_ads",accountId:"123",
+      nativeId:"shopify_US_123_456",context:job.sourceRules[0].product_context}});
+    assert.deepEqual(planned.ruleProposal.basis,{version:"product-source-rule-v1",provider:"google_ads",
+      format:"shopify_market_product_variant",market:"US"});
     return createRefreshGoogleCandidateReader({...job,verified:access.verified,backgroundProducts:access.backgroundProducts,
       sdkBridge:access.sdkBridge,sourceRules:access.sourceRules}).readEvidence();
   });

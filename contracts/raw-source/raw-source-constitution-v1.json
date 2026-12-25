@@ -666,7 +666,7 @@
       "app/lib/refresh/google-background-owner.server.js": "8d2e5c2fa9269893d8d20fd56f29025d3d014a9c4f4dc60bce699c104b7370bf",
       "app/lib/refresh/google-daily-product-identity.server.js": "8a893239e7b279306a9acbb8327860be763d6cba6b4417e0f5c16d3e5ab77951",
       "app/lib/refresh/google-daily-refresh.server.js": "153f819e656f1fb61d1e3c5ad63ef6dd3aee7979e18560599873f5c7c0b3532e",
-      "app/lib/refresh/google-development-identity.server.js": "b6de86907f53a6060208c5d898a16623ae3db191858a5a416a735f08e02072c6",
+      "app/lib/refresh/google-development-identity.server.js": "146dd842cc405236b065bf82042ae8ff7f20aa57014f518f45dfa779a61bb2d3",
       "app/lib/refresh/google-merchant-request.server.d.ts": "c6c0de75fb6a091e002fe7986dc880f1637af50ba874e1220cd71ed2034fc0d3",
       "app/lib/refresh/google-merchant-request.server.js": "d99f2adb9a9dd097a22498efc2d52fd4bafedc2bedc878b3196b19a22361ec45",
       "app/lib/refresh/google-merchant-server.server.js": "35c0b33864ad0cf25e1b7ac3436a71a359c4e9c08961d99d9ed20f51f08d428c",
@@ -677,11 +677,11 @@
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
-      "app/lib/refresh/google-raw-server.server.js": "e4bc2f9f60571911c8bbe6473b6d738f2c907441305845ba81900b6846208ce0",
+      "app/lib/refresh/google-raw-server.server.js": "a18f81ce32269673187170c6fe7e8fe63423eb535a4b3ea50994ccf54a0555ff",
       "app/lib/refresh/google-read-runner.server.js": "062c18a85b675190e2847fe7129132b0852f5643923419a001cc5504153d80d4",
       "app/lib/refresh/google-refresh-credential.server.js": "b6cbd4b836cd9a5aa2c904ce651928017ac18122bcaeace3aa651f2c68f03b1c",
       "app/lib/refresh/google-server-runtime.server.js": "e6d28533aa6ed11badaef879bfada59b29249ad6b033c7f304b6c48e4750fd4a",
-      "app/lib/refresh/google-source-mapping-flow.server.js": "8894e0e127db6ab8d9e4e4cb4830a8c5b1a6f05e35f99c81877c93fed52d2e1c",
+      "app/lib/refresh/google-source-mapping-flow.server.js": "18d99e199453aceb6297ead28dc9c024359700dcd8a1ad8997d1e207455502f6",
       "app/lib/refresh/google-source-server.server.js": "8b055e036eb905c9ba89e9c5e7248e69f355d5e581255b7cffa7f79e92c18c4c",
       "app/lib/refresh/integrated-prewrite-review.server.js": "f528e47829307d3db235a3395f1cce8d72cba92ce507d7ab6d62fa94388a14f0",
       "app/lib/refresh/klaviyo-background-owner.server.js": "d6965d0331b0904aff7161b273db6ee4d1d956ddc56ae36300942b718e543756",
@@ -928,7 +928,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "b62890605bdf3e661c65724e9fa21a077f658f7b1377252ebbdaa3120c08fc5d",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "59e037d2243ad02894fb2fb45067beff49ce3c5efd097accbf1533ade3c05c41",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1280,7 +1280,7 @@
       "tests/google-conversion-parent.test.js": "9f47736ffbce813996a36f11145b07684c73e46b74b6ca184b58edca39fa57ce",
       "tests/google-daily-packages.test.js": "8bae54249bd5a8d20e2e29515cf7dcb9518534e2fdcd00c04c28575924d3ba12",
       "tests/google-daily-timing-probe.test.js": "b2f486cdd6c9c8959ee1432e68a9871bd54f29ccf143ee0bf298c63a2009f22e",
-      "tests/google-identity-collection.test.js": "387bab48cf2428fec625baadd944081919a5b52990411f423860833e22e160b7",
+      "tests/google-identity-collection.test.js": "3d94f80d067ddd3bf76053695db4f5f08be7f781461ceafa33b572251160c7f3",
       "tests/google-identity-credential-lifecycle.test.js": "fcfd9d843408532f50931312b95a1017ca0e9d6d616035d6f4d8d40128b2d00f",
       "tests/google-identity-renewal-receipt.test.js": "40410f673166acc0dff0056631ceaf3bdbc691cf2914a22e57e0cb98264a6027",
       "tests/google-merchant-account-link.test.js": "f371b712b20f0d5d5564e95a447daaa76ecbd651893e4ee70826638246818318",
@@ -1523,7 +1523,9 @@
       "supabase/migrations/20261225160000_d01_shopify_offline_refresh_quota.sql": "72ad7a913ce7d64c6b0c59f6ea4c35c59a44941603cf0128f8556437d459140b",
       "tests/fixtures/shopify-background-candidate-permission.js": "536f00472b322d097492f3a15b843264ac64c527aa0f40e1c26a5086fdad255c",
       "app/lib/refresh/background-product-candidates.server.js": "85e767a1894a53547dbd24ffef0c062dfb7caa490981b0b775ab462cde0269c0",
-      "tests/d01-meta-daily-products.test.js": "300f69433e8ca0ad560220a1bc5ac11806db0775ec900588c8a76b192f5ef6c1"
+      "tests/d01-meta-daily-products.test.js": "300f69433e8ca0ad560220a1bc5ac11806db0775ec900588c8a76b192f5ef6c1",
+      "app/lib/refresh/google-shopify-daily-policy.server.js": "abeb6a9202781264bc8fd25e13c62215ebf0e8f122da019a42543849fb7a79d0",
+      "tests/d01-google-daily-products.test.js": "8902bf8c83cf6962c30595cdbbb773d97624ed54526e885884c3162900f68a4b"
     }
   },
   "revisions": [
@@ -9963,6 +9965,42 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-07a-development-conversions-start.test.js",
         "tests/eo-07a-google-daily-refresh.test.js"
+      ]
+    },
+    {
+      "id": "d01-e01-5-google-shopify-new-offer-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Google and YouTube automatic new product verification and registration without per-product external decisions."
+      },
+      "rationale": "Require the reviewed shop and feed configuration, validate native Google and Shopify variant evidence, bind the initial rule to the exact snapshot and proposal, and cap writes at evidence expiry.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-concurrency=2 --test-name-pattern=\"^google_ads explicitly reviewed rule|^google_ads verified mapping|^D01 C07.26-29:|^D01 C07.36:|^Google normal daily Conversions|^Google Development forwards|^Development starts one google_ads|^E01.5 Google|^bound Google candidate: Ads Merchant|^daily PMax verifies|^bound Google candidate: every Merchant page\" tests/eo-07a-google-daily-refresh.test.js tests/eo-07a-development-conversions-start.test.js tests/google-identity-collection.test.js tests/d01-google-daily-products.test.js tests/source-rule-store.test.js tests/verified-mapping-store.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/google-development-identity.server.js",
+        "app/lib/refresh/google-raw-server.server.js",
+        "app/lib/refresh/google-shopify-daily-policy.server.js",
+        "app/lib/refresh/google-source-mapping-flow.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/d01-google-daily-products.test.js",
+        "tests/google-identity-collection.test.js"
       ]
     }
   ],

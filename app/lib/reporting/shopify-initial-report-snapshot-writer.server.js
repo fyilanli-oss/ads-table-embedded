@@ -44,7 +44,7 @@ export function createInitialShopifyReportSnapshotWriter({
         shopId: owner.shopId, reportScopeKey, sourceBatchId: report.sourceBatchId, businessDate: receipt.businessDate,
         eventHandle, currency: report.currency, publicationKey: receipt.digest, retainUntil, coverage: "complete",
       };
-      return {publication, snapshot: prepareSnapshot({publication, rows, cipher, now: new Date(now()).toISOString()})};
+      return {publication, snapshot: prepareSnapshot({publication, rows, cipher, ...(report.spendBasis ? {spendBasis: report.spendBasis} : {}), now: new Date(now()).toISOString()})};
     });
 
     for (const {publication, snapshot} of snapshots) {

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {klaviyoRawDatasetsFixture} from "./fixtures/klaviyo-raw-datasets-fixture.js";
 import {createKlaviyoDailyRefreshExecution} from "../app/lib/refresh/klaviyo-daily-refresh.server.js";
+import {readShopifyReportPublicationSnapshot} from "../app/lib/reporting/shopify-report-publication-snapshot.server.js";
 import {createKlaviyoConversionsReportDelivery} from "../app/lib/reporting/shopify-conversions-delivery.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../app/lib/database/source-evidence-config.server.js";
 import {projectShopifyConversionsDraft} from "../app/lib/reporting/shopify-conversions-draft.server.js";
@@ -214,6 +215,9 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
         sales_value:table==="pd_facts"?row.purchase_value:row.sales_value,
         klaviyo_email_delivered:table==="pd_facts"&&medium==="email"?row.impression:null,
         klaviyo_monthly_estimate:table==="pd_facts"&&medium==="email"?(weightedEmail ? "2400" : "3000"):null,
+        ...(table==="pd_facts"&&medium==="email"?{
+          spend_period_id:"00000000-0000-4000-8000-000000000022",correction_version:"2",spend_effective_from:row.business_date,
+        }:{}),
         quantity_ordered:table==="cpd_product_sales_facts"?row.sales_quantity:null,
         intent_counts:!metrics ? null : {purchase:metrics.klaviyo_purchase_event_count,
           open_sale:metrics.klaviyo_open_sale,open_purchase:metrics.klaviyo_open_purchase?"1":undefined,
@@ -292,7 +296,7 @@ function fixture({productIntentReady = false, channelIntentReady = false, mobile
     async deliver(args) {try {return await deliverReport({...args,deadlineAt:x.options.now()+10_000,accessToken:"SYNTHETIC",stop(){}});}
       catch(error){deliveryError=error; throw error;}},
   };
-  return {x, options, campaigns, day, previous, steps, sent, claims, publishedFacts,
+  return {x, options, campaigns, day, previous, steps, sent, claims, snapshots, publishedFacts,
     get written(){return written;},get clickRequests(){return clickRequests;},get deliveryError(){return deliveryError;}};
 }
 
@@ -858,6 +862,19 @@ test("Klaviyo email estimate is shared once by activity-day clicks across Campai
     assert.equal(result.delivery,"delivered");
     assert.deepEqual(f.steps,["write","readback","closed","load"]);
     const facts = f.publishedFacts();
+    assert.equal(f.snapshots.size, 2);
+    for (const snapshot of f.snapshots.values()) {
+      const stored = readShopifyReportPublicationSnapshot({
+        publication: {...snapshot.binding,coverage:"complete"}, expectedDigest:snapshot.digest, snapshot,
+        cipher:createConfiguredSourceEvidenceCipher(f.x.environment),now:f.day+"T12:00:00.000Z",
+      });
+      assert.deepEqual(stored.spendBasis, {
+        periodId:"00000000-0000-4000-8000-000000000022", version:"2", effectiveFrom:f.day,
+        amount:"2400", currency:"USD",
+      });
+      assert.ok(stored.rows.every(row=>!Object.hasOwn(row.metrics,"spendBasis")));
+    }
+    assert.ok(!JSON.stringify(f.sent).includes("00000000-0000-4000-8000-000000000022"));
     const messages = facts.filter(row => row.table_name === "pd_facts");
     assert.deepEqual(messages.filter(row => row.klaviyo_medium === "email")
       .map(row => [row.channel_id,row.klaviyo_email_delivered,row.klaviyo_monthly_estimate]).sort(),

@@ -19,6 +19,27 @@ const readClosedConversions = `select "sourceBatchId", facts from analytics.read
 
 const endpoint = "https://api.shopify.com/app/2026-10/events";
 
+// One closed daily publication can use only one account's email plan.
+// Capture the exact reader result. Never look up a newer period during delivery.
+function emailSpendBasis(facts, businessDate) {
+  let selected;
+  for (const fact of facts) {
+    if (fact.klaviyo_monthly_estimate == null) continue;
+    const basis = {
+      periodId: fact.spend_period_id, version: fact.correction_version, effectiveFrom: fact.spend_effective_from,
+      amount: fact.klaviyo_monthly_estimate, currency: fact.source_currency,
+    };
+    if (fact.business_date !== businessDate ||
+        (selected && (basis.periodId !== selected.periodId || basis.version !== selected.version ||
+          basis.amount !== selected.amount || basis.effectiveFrom !== selected.effectiveFrom ||
+          basis.currency !== selected.currency))) {
+      throw new Error("KLAVIYO_SPEND_BASIS_INVALID");
+    }
+    selected = basis;
+  }
+  return selected;
+}
+
 // Token acquisition and live worker configuration are owned by the caller.
 function appEventsSubmit({accessToken, deadlineAt, now, fetchFn}) {
   if (typeof accessToken !== "string" || !accessToken || /[\s\u0000-\u001f]/u.test(accessToken)
@@ -66,7 +87,8 @@ function createConversionsReportDelivery(provider, {
         metrics: Object.fromEntries(Object.entries(attributes).filter(([key]) => !conversionsDimensions.includes(key))),
       })),
     }));
-    return {views, sourceBatchId: publication.sourceBatchId, publicationKey: receipt.digest,
+    const spendBasis = provider === "klaviyo" ? emailSpendBasis(publication.facts, receipt.businessDate) : undefined;
+    return {views, ...(spendBasis ? {spendBasis} : {}), sourceBatchId: publication.sourceBatchId, publicationKey: receipt.digest,
       businessDate: receipt.businessDate, currency: "USD", coverage: "complete"};
   }
 

@@ -36,6 +36,10 @@ Bu kayıt tasarım ve kabul planıdır. Uygulama ve canlı doğrulama ayrı onay
 2. **Shopify rapor soruları.** Özel olay etiketinin sütun adına eklenme koşulunu ve gizlenmesini, döviz seçicisinin özel metriklerdeki davranışını ve ara toplamlarda yüzde gösterimini Shopify ile netleştir.
 3. **7. gün otomatik düzeltmesi.** Shopify’da ilk yayının raporda göründüğünü doğrulayacak güvenilir yolu takip et. [Forum sorusu](https://community.shopify.dev/t/roadmap-question-edit-delete-or-purge-capabilities-for-app-events-in-shopify-analytics/40236)
 
+   **Geçmiş gün kayıtlarının güncellenmesi · D08.7 · 25 Aralık 2026** (açık)
+   - [ ] Aynı Dataset makbuzuyla maliyet değişirse aynı yayın anahtarı farklı içerikte `conflict` üretiyor. İlk yayını koru, düzeltmeyi önceki sürüme bağlı ayrı bir kimlikle hazırla. Gecikmeli satış için de yayın kimliğini kontrol et.
+   - [ ] Mevcut yeniden okuma işlevi eski prova olaylarına bağlı. Conversions Product ve Channel için ilk yayının görünürlüğünü doğrula, aynı gün ve boyutlarda yalnız farkı gönder, tekrarda mükerrerlik olmadığını Shopify Analizler'de doğrula. Aylık 120 → 180 USD örneğinde günlük Spend 4 → 6 USD olmalı. D08.7 iç kayıtlarının tutulması bu iki işi kapatmaz.
+
 - [x] 10–11 Aralık Shopify Development provalarında kataloglu ve katalogsuz Channel toplamı, iki dönemli Comparison Sales sırası, Product ve Channel Intent oranları ve Meta Product Intent satırları doğrulandı. [Kabul sonuçları](EO_06_V1_REPORT_READ_CONTRACT.md#10-ve-11-aralık-2026-shopify-development-prova-sonuçları)
 - [ ] Shopify boş toplama ölçülerini bazı satırlarda `0` gösteriyor. Eksik ölçü ile doğrulanmış sıfırın gösterimi ve karma toplamlara etkisi açık. [#465](https://github.com/fyilanli-oss/ads-table-embedded/pull/465)
 

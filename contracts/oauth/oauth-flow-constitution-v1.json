@@ -1671,7 +1671,7 @@
       "contracts/eo-05-permission-explanation-design-v1.json": "f4c9c68e5207d37ea5c159d7eb822771175615e4d6dcc63ba007605400dc13cb",
       "contracts/shopify/shopify-embedded-ui-constitution-v1.json": "7e3fbf118e2d7067635a1bf93113633363e2b3dee67a965349a6465a318dd32c",
       "docs/EO_05_STEP07_SETTINGS_CORRECTIONS_BRIEF.md": "c602fd4d7760e8f32c109e1f0456907c739c12906d71becf88476cad2007d6a1",
-      "docs/EXECUTION_PLAN.md": "4380c6b8caa1329b6c1ae682c5d7ef3c3a82c7558ad85fd7a2c7ece870feb521",
+      "docs/EXECUTION_PLAN.md": "fc831cf2d00c95f2da447446bd7e1869f21abafb8f4a6eac21eed1af448c1a75",
       "docs/OAUTH_FLOW_CONSTITUTION.md": "bd3c7a0b0a947c714df3c7322e08714a36b1b8aa10f47854ed383971fd2dd8d2",
       "docs/templates/SHOPIFY_EMBEDDED_UI_TASK_TEMPLATE.md": "49e253b08959faa9f0b2bf208ed5eb6d3c078a0ddf9097e667a9bf1483dc7350",
       "package.json": "a99953eda0b9270c5c7c282e8f517210f11759acd7dbbe25737824dc6288f730",
@@ -2001,7 +2001,8 @@
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
       "supabase/migrations/20261225080000_d01_google_merchant_reconnect.sql": "456202d2e385638f356122d07b683242df6cc995e6291c3fc85da5696e5ac50f",
-      "tests/google-merchant-reconnect-oauth.test.js": "c4f63b3dc451db843f3340c40ab7151b9637ea428fac6f8741b4797d697b937f"
+      "tests/google-merchant-reconnect-oauth.test.js": "c4f63b3dc451db843f3340c40ab7151b9637ea428fac6f8741b4797d697b937f",
+      "supabase/migrations/20261225120000_d01_klaviyo_spend_history.sql": "04ab5a5040f49b601abdb5a08ae5cc8964bea53a7271ad51a64b5beb237bcfeb"
     }
   },
   "revisions": [
@@ -10097,6 +10098,39 @@
       "changed_paths": [
         "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "d01-d08-7-klaviyo-spend-history-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local D08.7 Klaviyo cost history, calculation provenance, retention and deletion, and EO-07-A follow-up records."
+      },
+      "rationale": "Archive corrected cost versions and bind daily email estimates to encrypted internal Conversions snapshots without adding Shopify fields.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node tools/check-migration-lineage.mjs",
+        "node --test tests/eo-07a-klaviyo-daily-refresh.test.js tests/report-retention.test.js tests/shopify-report-publication-snapshot.test.js",
+        "Isolated PostgreSQL D06 D08 D11, archived period expiry and account deletion"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "docs/EXECUTION_PLAN.md",
+        "supabase/migrations/20261225120000_d01_klaviyo_spend_history.sql"
       ]
     }
   ],

@@ -1802,6 +1802,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261225120000",
+      "name": "d01_klaviyo_spend_history",
+      "file": "supabase/migrations/20261225120000_d01_klaviyo_spend_history.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "32a3e26a4701242ff576391a8c9ea01f91b5c577ac8d406e143a949bdf547ba6",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

@@ -115,3 +115,7 @@ Fırat’ın onayıyla C grubu Faz 1 kapsamında koşullu kapatıldı. Denetçi 
 - D09.7 yanlış döviz etiketi üretmedi. Gerçek kur dönüşümü [ayrı FX kabulünde](D01-B3-FX.md) açık. D12.8 sayımına dahil edilmez.
 
 Raporlardaki ham kanıt yolları yerel D01-D-V3-031110b1.zip arşivine aittir. Arşiv SHA-256 değeri 5B3513160253D1E9853B4E1CB67077DC90388B4E688D6EFC062B032339CC81E3.
+
+## D01 · E grubu · Bağlantı ve veritabanı bütünlüğü
+
+25 Aralık 2026 · [E01–E10, 116 kalıcı senaryo](D01-E-V1.md) · V1 kapsamı ve bağımsız yerel tekrar onaylandı. Ürün sürümü 2821363c. Sonuçlar ayrıca kaydedilir.

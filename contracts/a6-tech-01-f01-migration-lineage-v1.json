@@ -1822,6 +1822,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261225210000",
+      "name": "d01_meta_bound_refresh_checks",
+      "file": "supabase/migrations/20261225210000_d01_meta_bound_refresh_checks.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "77bd2000f4769c0824450bf468fa6544b3cb79370213aedea28c1f7e087554d6",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

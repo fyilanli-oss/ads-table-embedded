@@ -2007,7 +2007,8 @@
       "tests/shopify-background-products-permission.test.js": "aba2c0653ccf381e96b0fd86a0933c7cd6599074a63eba5d717b9d35bae15f5f",
       "supabase/migrations/20261225160000_d01_shopify_offline_refresh_quota.sql": "72ad7a913ce7d64c6b0c59f6ea4c35c59a44941603cf0128f8556437d459140b",
       "app/lib/refresh/background-product-candidates.server.js": "85e767a1894a53547dbd24ffef0c062dfb7caa490981b0b775ab462cde0269c0",
-      "app/lib/refresh/google-shopify-daily-policy.server.js": "a511dcb3d1c3142875ccfa47117ee541d74c05a7690a7af34325f9bb2c17df96"
+      "app/lib/refresh/google-shopify-daily-policy.server.js": "a511dcb3d1c3142875ccfa47117ee541d74c05a7690a7af34325f9bb2c17df96",
+      "supabase/migrations/20261225210000_d01_meta_bound_refresh_checks.sql": "3f5e11f1c4aec909bfbe93430af5055d4d05174b2e7db30446f328050f64372e"
     }
   },
   "revisions": [
@@ -10446,6 +10447,38 @@
         "app/lib/refresh/google-raw-server.server.js",
         "app/lib/refresh/google-shopify-daily-policy.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "d01-e01-5-meta-bound-timezone-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat explicitly approved item 2, the local Meta job timezone check change following Google and Klaviyo. No changes to quotas, deadlines, permissions or live databases."
+      },
+      "rationale": "Keep full preflight timezone validation, then compare the current Meta account time zone with the admitted job value under the same binding and fence. Retain the entire source comparison.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-name-pattern=\"^Meta bound source|^E01.5 Meta daily resolves\" tests/meta-bound-refresh.test.js tests/d01-meta-daily-products.test.js",
+        "node tools/check-migration-lineage.mjs",
+        "E01.5 isolated PostgreSQL 17.11, 175 migrations, Meta daily advertised products with simulated HTTP and real Dataset readback"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261225210000_d01_meta_bound_refresh_checks.sql"
       ]
     }
   ],

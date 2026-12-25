@@ -345,6 +345,8 @@ D01’in A ve B grupları [Shopify kurulumu ve başlangıç · A01–A08 · V2](
 
 [Sağlayıcılara özgü hesap ve bağlantı kuralları · C01–C12 · V2](D01-C-V2.md) 60 ayrı kimlik ekler. D01’in onaylı A, B ve C toplamı 449 senaryodur. C grubunda atıf yapılan B kimlikleri ikinci kez sayılmaz. Bu sayı çalıştırma veya başarı sonucu değildir.
 
+[Klaviyo Estimated Spend · D grubu · V1](D01-D-V1.md) 82 kimlik ekler. D01 denetiminde A–D toplamı 531 senaryodur. Bu sayı sonuçları göstermez.
+
 Bu kurallar D01–D08 için geçerlidir. Denetim sürümü, senaryo sürümü ve çalıştırılan kod sürümü ayrı kaydedilir. Senaryo onayı, çalıştırma veya geliştirme yetkisi vermez.
 
 1. Fırat ürün davranışını belirler. Codex geliştirmeden önce etkilenen senaryo kimliklerini ve korunacak davranışları belirler. Yeni veya değişen her senaryonun başlangıç durumunu, işlemini ve beklenen sonucunu sunar.

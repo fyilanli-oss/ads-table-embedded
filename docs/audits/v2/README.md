@@ -100,3 +100,7 @@ Fırat’ın onayıyla C grubu Faz 1 kapsamında koşullu kapatıldı. Denetçi 
 - C08.1’de her iki ret türünde de kurulum boyunca reddedilen hesap bir kez sorgulandı. Yeni OAuth ile tekrar keşfedildi.
 - C11.3 ve C11.7’de Campaign 12 USD ve Flow 6 USD tutarları mesajla eşleşti ve her rapor seviyesinde bir kez sayıldı. V1’deki MMS doğrulaması geçmişe dönük değiştirilmedi. RCS kanal değeri ve WhatsApp harcama kapsamı D03’e devredildi.
 - B2 B07.5 gerçek Polaris seçimi, B3 B04.12 sabit gece yarısı ve [B3 B04.17, B04.22, B04.23 farklı döviz kontrolleri](D01-B3-FX.md) açık kaldı.
+
+## D01 · D grubu · Klaviyo Estimated Spend
+
+25 Aralık 2026 · [D01–D12, 82 kalıcı senaryo ve üç müdahale adayı](D01-D-V1.md) · V1 onaylandı. Bağımsız tekrar henüz yapılmadı.

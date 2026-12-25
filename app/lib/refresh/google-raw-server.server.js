@@ -1,3 +1,4 @@
+import {bindGoogleDailyIdentity} from "./google-development-identity.server.js";
 import {prepareGoogleDailyProductIdentity} from "./google-daily-product-identity.server.js";
 import pg from "pg";
 import {createGoogleAccountSelectionRepository} from "../database/google-account-selection-repository.server.js";
@@ -46,7 +47,7 @@ export function readGoogleRawCapturePlan(environment,now=Date.now()) {
 // Dedicated server process only. No route/request/session/verified-caller input,
 // OAuth execution, SDK global hook, role provisioning or owner-table SQL.
 export function createGoogleRawCaptureExecution({environment,operationId,signal,now=Date.now,fetchFn=globalThis.fetch,
- runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,collectCatalogUsage=false,productIdentity,dailyDatasetHandoff}={}) {
+ runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,collectCatalogUsage=false,productIdentity,googleIdentity,dailyDatasetHandoff}={}) {
  const env={...environment},configuration=readGoogleRawCapturePlan(env,now()),p=configuration?.target;
  if(dailyDatasetHandoff!==undefined&&(configuration?.version!==2||typeof dailyDatasetHandoff!=="function"))fail();
  if(!p||p.operationId!==operationId||typeof collectCatalogUsage!=="boolean"||typeof now!=="function"||typeof fetchFn!=="function"
@@ -184,7 +185,8 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
       register=await prepareGoogleDailyProductIdentity({...input,merchant,merchantId:configuration.merchant.targetAccountId,
        execution,tokenVault,environment:env,now,fetchFn,options:productIdentity?.backgroundProducts
          ?{...productIdentity,verified,backgroundProducts:{shopify:productIdentity.backgroundProducts.shopify,database:runtime}}
-         :productIdentity,sourcePolicy:configuration.sourcePolicy});
+         :productIdentity??(googleIdentity && bindGoogleDailyIdentity(configuration,googleIdentity,{environment:env,database:runtime,verified})),
+       sourcePolicy:configuration.sourcePolicy});
      }catch{return stop("validation_failed_after_request");}
     }
     await advance("response_received");

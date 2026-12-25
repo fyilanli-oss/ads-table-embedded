@@ -9,7 +9,7 @@ import {SHOPIFY_PERMISSION_SCOPES_QUERY} from "../../app/lib/shopify/permission-
 import {quotaRouteIdentity} from "../../app/lib/refresh/quota-scope-resolver.server.js";
 
 let bridge;
-export async function assertBackgroundCandidate(f, id, metaReport=false) {
+export async function assertBackgroundCandidate(f, id, metaReport=false, dailyReader) {
   const {config, q} = f;
   const {workspaceId,installGeneration,provider} = config.claim;
   const shopId = "gid://shopify/Shop/12", shopDomain = "test.myshopify.com";
@@ -52,7 +52,8 @@ export async function assertBackgroundCandidate(f, id, metaReport=false) {
     return send(url,init);
   };
   const {verified, sdkBridge, ...job}=config;
-  const result=await readBackgroundProductCandidates({...job, runtimeDatabase:database, shopify, shopId, shopDomain, metaReport});
+  const result=dailyReader ? await dailyReader({job,database,encrypted,shopId,shopDomain})
+    : await readBackgroundProductCandidates({...job, runtimeDatabase:database, shopify, shopId, shopDomain, metaReport});
   assert.equal(result.product_identity_candidates.candidates[0].shopify_product_id,"gid://shopify/Product/"+id);
   assert.equal(queries[0],SHOPIFY_PERMISSION_SCOPES_QUERY);
   assert.equal(queries.length,2);

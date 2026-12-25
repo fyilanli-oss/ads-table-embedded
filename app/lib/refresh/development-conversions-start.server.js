@@ -1,4 +1,4 @@
-import {bindGoogleDevelopmentIdentity} from "./google-development-identity.server.js";
+import {bindGoogleDevelopmentIdentity,requireGoogleDailyPolicy} from "./google-development-identity.server.js";
 import {openDevelopmentConversionsDatabase} from "../database/development-conversions-postgres.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../database/source-evidence-config.server.js";
 import {createGoogleConversionsReportDelivery, createKlaviyoConversionsReportDelivery} from "../reporting/shopify-conversions-delivery.server.js";
@@ -74,15 +74,19 @@ export async function runDevelopmentConversions({
       throw Error("development_shopify_authority_unconfirmed");
     }
     new Intl.DateTimeFormat("en", {timeZone: verified.ianaTimezone});
-    let productIdentity;
+    let productIdentity, dailyPolicy;
     if (provider === "google_ads" && plan.merchant !== null) {
-      try {productIdentity = bindGoogleDevelopmentIdentity(plan, googleIdentity);}
+      try {
+        if (googleIdentity?.verified || googleIdentity?.backgroundProducts)
+          productIdentity = bindGoogleDevelopmentIdentity(plan, googleIdentity);
+        else dailyPolicy = requireGoogleDailyPolicy(googleIdentity);
+      }
       catch {throw Error("development_google_identity_required");}
     }
     const delivery = spec.delivery({database, cipher: createConfiguredSourceEvidenceCipher(environment), now,
       fetchFn, resolveShopTimeZone: async () => verified.ianaTimezone});
     execution = spec.create({
-      ...captureOptions, productIdentity, environment, operationId, now, fetchFn, signal,
+      ...captureOptions, productIdentity, googleIdentity:dailyPolicy, environment, operationId, now, fetchFn, signal,
       ...(provider === "klaviyo" ? {loadClickIdentity: undefined} : {}),
       async deliver({owner, receipt}) {
         if (signal?.aborted || owner.shopId !== verified.id || owner.shopDomain !== domain) return false;

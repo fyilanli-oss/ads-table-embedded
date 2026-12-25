@@ -530,6 +530,35 @@ const sdkApi=shopifyApi({apiKey:"a".repeat(32),apiSecretKey:"b".repeat(32),hostN
 test("E01.5 Google background job verifies the Shopify parent without a browser",async()=>{
   await assertBackgroundCandidate(candidateBoundFixture(),"123");
 });
+test("E01.5 Google daily opens its own encrypted Shopify session and verifies the new variant parent",async()=>{
+  const {bindGoogleDailyIdentity}=await import("../app/lib/refresh/google-development-identity.server.js");
+  const {loadGoogleBackgroundOwner}=await import("../app/lib/refresh/google-background-owner.server.js");
+  const {createRefreshGoogleCandidateReader}=await import("../app/lib/refresh/quota-authority-binding.server.js");
+  await assertBackgroundCandidate(candidateBoundFixture(),"123",false,async({job,database,encrypted,shopId,shopDomain})=>{
+    const runtime={async query(sql,args){
+      if(sql.includes("token_vault_runtime_guard"))return {rows:[{contract_version:1,used_key_versions:[1]}]};
+      if(!sql.includes("shopify.load_runtime_session"))return database.query(sql,args);
+      assert.deepEqual(args,["offline_"+shopDomain]);
+      return {rows:[{session_id:encrypted.sessionId,shop_domain:encrypted.shopDomain,
+        payload_ciphertext:encrypted.payloadCiphertext,nonce:encrypted.nonce,auth_tag:encrypted.authTag,
+        key_version:encrypted.keyVersion,expires_at:encrypted.expiresAt}]};
+    }};
+    const owner={workspaceId:job.claim.workspaceId,installGeneration:Number(job.claim.installGeneration),shopId,shopDomain};
+    const verified=await loadGoogleBackgroundOwner({database:runtime,owner});
+    const environment={SHOPIFY_API_KEY:"a".repeat(32),SHOPIFY_API_SECRET:"b".repeat(32),
+      SHOPIFY_APP_URL:"https://embedded.adstable.app",SCOPES:"read_products",
+      ADSTABLE_PROVIDER_TOKEN_ACTIVE_KEY_VERSION:"1",ADSTABLE_PROVIDER_TOKEN_ENCRYPTION_KEY_V1:Buffer.alloc(32,9).toString("base64url"),
+      ADSTABLE_SESSION_ENCRYPTION_KEY_V1:Buffer.alloc(32,7).toString("base64url")};
+    const policy=bindGoogleDailyIdentity({target:{...job.claim,operationId:job.claim.id,window:job.window,shopId,shopDomain},
+      merchant:{targetAccountId:job.merchantId}},{
+      sourceRules:job.sourceRules,limits:{maxPages:1,maxRows:100,maxBytes:2097152,maxLinks:100,maxLinkPages:1,maxElapsedMs:60000},
+      planFor(){assert.fail("Candidate reader only");},readDecision(){assert.fail("Candidate reader only");},
+    },{environment,database:runtime,verified});
+    const access=await policy.prepareNew();
+    return createRefreshGoogleCandidateReader({...job,verified:access.verified,backgroundProducts:access.backgroundProducts,
+      sdkBridge:access.sdkBridge,sourceRules:access.sourceRules}).readEvidence();
+  });
+});
 function candidateBoundFixture(){
   const f=boundFixture(),adminCalls=[],adminLoads=[],feedback=[],auth=[];
   f.config.sourceRules=[rule()];const bridge=createShopifyAdminIdentitySdkBridge();setAbstractFetchFunc(bridge.fetch);f.config.sdkBridge=bridge;

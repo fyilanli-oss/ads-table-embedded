@@ -290,7 +290,7 @@ function selectedMerchantLinks(x, links) {
     }};}}),
   };
 }
-async function selectedMerchantDay({crossSell = false} = {}) {
+async function selectedMerchantDay({crossSell = false, dailyPolicy = false} = {}) {
   const {x, rows, datasetPoolFactory} = fixture({merchant:true});
   const {accountId,window:{from:date}} = x.plan.target;
   const targets=[], seen=new Set(), links=[];
@@ -355,7 +355,26 @@ async function selectedMerchantDay({crossSell = false} = {}) {
     }
     return Response.json({results});
   };
-  const result=await createGoogleDailyRefreshExecution({...x.options,productIdentity,datasetPoolFactory,async deliver(){return true;}}).run();
+  const reviewed=[];
+  const googleIdentity = {
+    poolFactory:productIdentity.poolFactory,
+    sourceRules:[{state:"verified_source_rule",source_reference:"test-store-reviewed",
+      scope:{workspace_id:x.plan.target.workspaceId,installation_generation:Number(x.plan.target.installGeneration),
+        provider_connection_id:x.plan.target.connectionId,platform:"google_ads",platform_account_id:accountId},
+      product_context:{merchant_id:"99",feed_label:"US",content_language:"en",data_source:"accounts/99/dataSources/7",legacy_local:false},
+      shop_id:x.plan.target.shopId,format:"shopify_market_product_variant",market:"US"}],
+    limits:{maxBytes:2097152,maxElapsedMs:60000,maxLinkPages:1,maxLinks:100,maxPages:10,maxRows:1000},
+    planFor(){assert.fail("Current mappings must be reused");},
+    readDecision({kind,operationId,request}){
+      assert.equal(operationId,x.plan.target.operationId);
+      assert.equal(kind,"report_link");
+      reviewed.push(request.claim.identity.nativeId);
+      return productIdentity.reviewReportLink(request);
+    },
+  };
+  const result=await createGoogleDailyRefreshExecution({...x.options,...dailyPolicy?{googleIdentity}:{productIdentity},
+    datasetPoolFactory,async deliver(){return true;}}).run();
+  if(dailyPolicy)assert.deepEqual(reviewed.sort(),Object.values(offers).flatMap(id=>[id,id,id]).sort());
   assert.equal(result.status,"completed",JSON.stringify({result,seen:[...seen],targets}));
   assert.deepEqual(targets,["/products/v1/accounts/99/products"]);
   assert.deepEqual([...seen].sort(),["aux:99",...["SHOPPING","PERFORMANCE_MAX"].flatMap(type=>
@@ -363,6 +382,13 @@ async function selectedMerchantDay({crossSell = false} = {}) {
   const facts=table=>rows.filter(r=>r.table===table).map(({row})=>row).sort((a,b)=>a.root_entity_id.localeCompare(b.root_entity_id));
   return {x, rows, links, facts};
 }
+
+test("E01.5 Google daily reuses verified PMax and Shopping products and registers all six roles before Dataset",async()=>{
+  const {facts,links}=await selectedMerchantDay({dailyPolicy:true});
+  assert.equal(links.length,6);
+  assert.deepEqual(facts("cpd_product_performance_facts").map(r=>[r.click,r.spend_value]),[["10","20"],["15","30"]]);
+  assert.deepEqual(facts("cpd_product_sales_facts").map(r=>[r.sales_quantity,r.sales_value]),[["2","100"],["3","150"]]);
+});
 
 test("D01 C07.26-29: two linked Merchants, only the selected PMax and Shopping performance and sales reach Dataset", async () => {
   const {x, rows, links, facts} = await selectedMerchantDay();

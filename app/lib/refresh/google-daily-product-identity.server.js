@@ -81,7 +81,9 @@ export async function prepareGoogleDailyProductIdentity({
     }
   }finally{await database.close();}
   if(missing.size){
-    const {verified,sdkBridge,sourceRules,reviewAuthority,sourcePoolFactory,planFor}=options;
+    stop();
+    const services=options.prepareNew ? await options.prepareNew() : options;
+    const {verified,sdkBridge,sourceRules,reviewAuthority,sourcePoolFactory,planFor}=services;
     const authority=verified?.installationAuthority,shop=verified?.identity?.shop;
     if(authority?.workspaceId!==owner.workspaceId||String(authority.installGeneration)!==owner.generation
       ||shop?.shopId!==owner.shopId||shop.myshopifyDomain!==owner.shopDomain||typeof planFor!=="function")fail("WORK_SCOPE_INVALID");
@@ -93,8 +95,8 @@ export async function prepareGoogleDailyProductIdentity({
     }
     stop();
     const [plan,...additionalPlans]=plans;
-    const run=createGoogleSourceServerExecution({environment,verified,sdkBridge,backgroundProducts:options.backgroundProducts,execution,tokenVault,
-      configuration:{merchantId,plan,sourceRules,sourcePolicy,limits:options.limits},additionalPlans,
+    const run=createGoogleSourceServerExecution({environment,verified,sdkBridge,backgroundProducts:services.backgroundProducts,execution,tokenVault,
+      configuration:{merchantId,plan,sourceRules,sourcePolicy,limits:services.limits},additionalPlans,
       reviewAuthority,signal,now,poolFactory:sourcePoolFactory,fetchFn});
     try{
       const result=await run.run();

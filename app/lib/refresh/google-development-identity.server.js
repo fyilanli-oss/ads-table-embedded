@@ -21,6 +21,16 @@ export function bindGoogleDevelopmentIdentity(plan, services) {
     throw Error("development_google_identity_required");
   }
 
+  const {checkScope,review}=reviews(target,merchant,readDecision);
+  return {
+    ...(offline ? {backgroundProducts} : {verified}), sdkBridge, sourceRules: structuredClone(sourceRules), limits: structuredClone(limits),
+    poolFactory, sourcePoolFactory,
+    planFor(input) {checkScope(input); return planFor(input);},
+    reviewAuthority: review("source_rule"), reviewReportLink: review("report_link"),
+  };
+}
+
+function reviews(target, merchant, readDecision) {
   function checkScope({owner, identity}) {
     if (owner?.provider !== "google_ads" || owner.workspaceId !== target.workspaceId
       || owner.generation !== target.installGeneration || owner.shopId !== target.shopId
@@ -37,10 +47,38 @@ export function bindGoogleDevelopmentIdentity(plan, services) {
       throw Error("development_google_scope_invalid");
     return readDecision({kind, operationId: target.operationId, request: structuredClone(request)});
   };
+  return {checkScope,review};
+}
+
+// Server-only policy. Source decisions and report decisions remain independent.
+export function requireGoogleDailyPolicy(services) {
+  if (!Array.isArray(services?.sourceRules) || !services.sourceRules.length || !services.limits
+    || typeof services.planFor !== "function" || typeof services.readDecision !== "function")
+    throw Error("development_google_identity_required");
+  const {sourceRules, limits, planFor, readDecision, poolFactory, sourcePoolFactory} = services;
+  return {sourceRules:structuredClone(sourceRules), limits:structuredClone(limits),
+    planFor, readDecision, poolFactory, sourcePoolFactory};
+}
+
+export function bindGoogleDailyIdentity(plan, services, {environment, database, verified}) {
+  const policy = requireGoogleDailyPolicy(services);
+  const {target, merchant} = structuredClone(plan);
+  if (!merchant?.targetAccountId) throw Error("development_google_identity_required");
+  const {review} = reviews(target, merchant, policy.readDecision);
   return {
-    ...(offline ? {backgroundProducts} : {verified}), sdkBridge, sourceRules: structuredClone(sourceRules), limits: structuredClone(limits),
-    poolFactory, sourcePoolFactory,
-    planFor(input) {checkScope(input); return planFor(input);},
-    reviewAuthority: review("source_rule"), reviewReportLink: review("report_link"),
+    poolFactory:policy.poolFactory,
+    reviewReportLink:review("report_link"),
+    // Only missing identities need a new Shopify session.
+    async prepareNew() {
+      const {createShopifyAppRuntime} = await import("../shopify/shopify-app-runtime.server.js");
+      await import("@shopify/shopify-api/adapters/node");
+      const {initializeShopifyAdminRefreshSdk} = await import("./shopify-admin-sdk-bootstrap.server.js");
+      const sdkBridge = initializeShopifyAdminRefreshSdk();
+      const {shopify} = await createShopifyAppRuntime({environment, database});
+      const bound = bindGoogleDevelopmentIdentity({target,merchant}, {
+        ...policy, sdkBridge, backgroundProducts:{shopify,database},
+      });
+      return {...bound,verified};
+    },
   };
 }

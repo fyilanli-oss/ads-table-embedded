@@ -1518,16 +1518,16 @@
       "app/lib/refresh/dataset-request.server.js": "564d08ccf10a31cca4a485a90cb6f65d98d209e1b4efbe0bdc724ca63f9a3594",
       "app/lib/refresh/dataset-server.server.js": "45aa42f80e9c260e41011bacf02a9e9c1c262c6505b4567d832c33bc07fd1e44",
       "app/lib/refresh/dataset-write-queue.server.js": "1adb11f2af5c67a705b5b73dade8f839e6953e0b696fd269e94ddaaa75e55b07",
-      "app/lib/refresh/development-conversions-start.server.js": "146df0f6dc372e61f0e1d0539847192c07669b187050b9f57d2ba2d9de47e97e",
+      "app/lib/refresh/development-conversions-start.server.js": "b9c4411215cab1f491c50ac775edff78d1c2098735e8cbea03e615e58bba5726",
       "app/lib/refresh/entitlement-check.server.js": "f9648051b88d2b1c1756bc9a5c94003c7817f8c57af61c042c07f493e4cfd141",
       "app/lib/refresh/gmail-canary.server.js": "99fb2fda6d1f9219d7c4ff2a11bef53f69d16a4f5429c5e33b38e434b2761542",
       "app/lib/refresh/google-acceptance-request.server.d.ts": "95b7af8c1d3f8bac687960b532700eae15791568693f87d7c784d17986f8849c",
       "app/lib/refresh/google-acceptance-request.server.js": "b5d891c2fbeb89cc8e12a6da7bf60b977d8aecfdc45e20fb99f59b9a18750d8b",
       "app/lib/refresh/google-acceptance-server.server.js": "36cec756e8743858f1d75f86a8952a8853e5c3781fb2eed5ff00b493ad421b85",
       "app/lib/refresh/google-background-owner.server.js": "8d2e5c2fa9269893d8d20fd56f29025d3d014a9c4f4dc60bce699c104b7370bf",
-      "app/lib/refresh/google-daily-product-identity.server.js": "5612fe5a7a544e50eff9be1c983231ae4a1f5b984c65cc50119904b542db66cf",
+      "app/lib/refresh/google-daily-product-identity.server.js": "f7553d2e559f4bd044ceb52ce3dd170d3decd635f182aada8bfa2e81b59c3348",
       "app/lib/refresh/google-daily-refresh.server.js": "153f819e656f1fb61d1e3c5ad63ef6dd3aee7979e18560599873f5c7c0b3532e",
-      "app/lib/refresh/google-development-identity.server.js": "9d224876021a7d075d6b75c1fb3f070d372d8d7906dbf3f884a7571f8a964c8d",
+      "app/lib/refresh/google-development-identity.server.js": "5b5f7d8ddd4797d5d34d38f8bfa1787c3bab907c1907a98636899d9622443dfa",
       "app/lib/refresh/google-merchant-request.server.d.ts": "c6c0de75fb6a091e002fe7986dc880f1637af50ba874e1220cd71ed2034fc0d3",
       "app/lib/refresh/google-merchant-request.server.js": "d99f2adb9a9dd097a22498efc2d52fd4bafedc2bedc878b3196b19a22361ec45",
       "app/lib/refresh/google-merchant-server.server.js": "35c0b33864ad0cf25e1b7ac3436a71a359c4e9c08961d99d9ed20f51f08d428c",
@@ -1538,7 +1538,7 @@
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
-      "app/lib/refresh/google-raw-server.server.js": "888c654441ecec7ca2214357f025c5cf60b11e575463f449f52c1f0d4088921c",
+      "app/lib/refresh/google-raw-server.server.js": "e4bc2f9f60571911c8bbe6473b6d738f2c907441305845ba81900b6846208ce0",
       "app/lib/refresh/google-read-runner.server.js": "062c18a85b675190e2847fe7129132b0852f5643923419a001cc5504153d80d4",
       "app/lib/refresh/google-refresh-credential.server.js": "b6cbd4b836cd9a5aa2c904ce651928017ac18122bcaeace3aa651f2c68f03b1c",
       "app/lib/refresh/google-server-runtime.server.js": "e6d28533aa6ed11badaef879bfada59b29249ad6b033c7f304b6c48e4750fd4a",
@@ -10311,6 +10311,39 @@
         "app/lib/refresh/products-resume-worker.server.js",
         "app/lib/refresh/quota-authority-binding.server.js",
         "app/lib/shopify/product-identity-verification.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "d01-e01-5-google-daily-products-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local E01.5 Google daily Shopify access, verification and Dataset binding under existing merchant and quota rules."
+      },
+      "rationale": "Start Shopify offline access for new Google offers and bind verified products under the selected Merchant with explicit source and report reviews.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-concurrency=2 --test-name-pattern=\"^D01 C07.26-29:|^D01 C07.36:|^Google normal daily Conversions|^Google Development forwards|^Development starts one google_ads|^E01.5 Google|^bound Google candidate: Ads Merchant|^daily PMax verifies|^bound Google candidate: every Merchant page\" tests/eo-07a-google-daily-refresh.test.js tests/eo-07a-development-conversions-start.test.js tests/google-identity-collection.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/development-conversions-start.server.js",
+        "app/lib/refresh/google-daily-product-identity.server.js",
+        "app/lib/refresh/google-development-identity.server.js",
+        "app/lib/refresh/google-raw-server.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }

@@ -1,0 +1,85 @@
+# D02 · Sınırlar ve kısıtlamalar · D01’den devralınan açık konular
+
+24 Aralık 2026 · [D01 A grubu](D01-A-DURUM.md) · [PR #529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529)
+
+Kapsam Shopify Products ile başlayan akış dahil Meta, Google Ads ve Klaviyo’nun ortak refresh işleyişidir. İlk iki kayıt A grubundan, [üçüncü kayıt](#kota) C07.42’den devredildi. D01’de süre veya kilit davranışı değiştirilmeyecek.
+
+## 1. Yetki ve kota kontrollerinin toplam süresi
+
+Yerel PostgreSQL 17.11, 23 Aralık iş günü, sentetik boş faaliyet günü. Süreler yalnız kaynak okuyucusundaki `operations.load_refresh_quota_context` çağrıları toplamıdır. Aynı çalışmadaki koordinatörün 9 çağrısı ayrıca 16.167 ms sürdü.
+
+| Sağlayıcı | Sentetik API isteği | Kontrol | Toplam ms | Yeni ham paket |
+|---|---:|---:|---:|---|
+| Meta | 3 | 17 | 41.769 | Hesap ve ürün performansı |
+| Google Ads | 5 | 25 | 56.409 | Yok |
+| Klaviyo | 6 | 27 | 67.557 | Yalnız yapılandırma |
+
+İstek sayıları Shopify Partner çağrılarını içermez. Üç sağlayıcı da başladı. Yalnız Meta ham kaydı tamamladı. Bu ölçüm canlı performansı veya iki kesintinin tek nedenini kanıtlamaz.
+
+D02, çağrı zincirinde tekrarlanan sorguları, izin ve hesap değişikliğinin ne zaman kontrol edildiğini, sağlayıcı beklemelerini ve kalan süreyi ayrı ölçsün. Mevcut yetki korumalarını sürdürerek üç sağlayıcının gerekli paketleri aynı provada yazdığını doğrulasın. Süre veya kota artışı kararı alınmadı.
+
+<a id="klaviyo-e015"></a>
+
+### Klaviyo · İlk kabul sorgusunda zaman aşımı · Açık
+
+25 Aralık 2026 · [D01 E01.5](D01-E01-5/README.md) · 8af81c5f. İlk boş veritabanında `operations.read_refresh_preflight_snapshot` sorgusu 5 saniyelik sınırda SQLSTATE 57014 ile durdu. Sonuç `admission_unconfirmed` oldu. Klaviyo veya Shopify çağrısı, ham paket ve Dataset yazımı yok. Aynı girdiler ve süre sınırlarıyla ayrı boş klonda iş 95,553 saniyede tamamlandı. 3 paket ve 20 satır doğrulandı. Klaviyo toplam iş sınırı 150 saniye. İlk hatanın kök nedeni belirlenmedi.
+
+D02’de ilk sorguyu aynı koşullarda tekrarla. Bağlantı, kilit beklemesi ve sorgu çalışma sürelerini ayır. Nedeni ölçümle göster ve müdahale sonrasında boş veritabanında ilk denemenin süresini doğrula. Başlatma doğrulanamazsa dış çağrı veya veri yazımı yapılmadığını da koru. İkinci koşum ilk hatayı kapatmaz. D01 kapsamında süreler değişmedi.
+
+## 2. Sonucu bilinmeyen işin güvenli kapatılması
+
+Google Ads ve Klaviyo için durdurma kaydı `request_outcome_unknown / uncertain`, iş emri ise `running` kaldı. Aynı mağazada Products kaldırma kontrolü `busy` döndürdü. Başka günlerde aynı hesabın çalışması ve ortak kapasite üzerindeki etki ayrıca ölçülmeli.
+
+- `20261020100851_eo05a_refresh_stop_records.sql` içindeki `record_refresh_work_stop` belirsiz işi açık tutuyor. `resolve_refresh_work_stop` yalnız uygun blocked ve paused kayıtlarını çözebiliyor.
+- `20261020184556_eo05a_refresh_interrupted_work.sql` içindeki `review_refresh_interrupted_work` zaten bekletilen hesapları atlıyor. Beklemek tek başına kilidi çözmüyor.
+- `20261224094000_d01_products_refresh_interlock.sql` içindeki `shopify.products_interlock` çalışan iş, yayın rezervasyonu veya aktif gönderim varsa kaldırmayı engelliyor.
+
+D02, eski işlemin artık yazamayacağı nasıl doğrulanır ve saklanan paketlerle nasıl devam edilir sorularını yanıtlasın. Aktif iş korunmalı. Güvenli duruş doğrulandığında kapasite ve Products kilidi gereksiz yere tutulmamalı. Eksik gün tamamlanmış sayılmamalı, aynı kayıt ikinci kez yazılmamalı. Üç sağlayıcıda ve normal zamanlanmış akışta kontrol edilsin. Sadece saat geçtiği için kilit kaldırılmasın.
+
+## İlk iki kaydın ölçüm sınırı
+
+Yerel çalıştırıcı 1dda6b2d, önceki günlük kontrol kayıtları 2318f278 ve b4abbdbc. Kanıtlar `D01-exec/D01-A09-start-1798112348055-ordered/` içindeki `full.mjs`, `check-final.cjs` ve `A09-local.txt`. Dış ağ kapalıydı. Yerel rol sırası kullanıldı, pg_cron çalıştırılmadı. Deneme kopyasında kullanılmayan readDailyProgress yardımcı yöntemi ve bir tip bildirimi güncel değildi. Sıfırdan Google rol kurulumundaki iki fonksiyon sürümü uyuşmazlığı bu iki bulgudan ayrı ve çözülmedi.
+
+<a id="kota"></a>
+
+## 3. Otomatik kota yönetimi
+
+**25 Aralık 2026 · Açık · Kaynak [D01 C07.42](D01-C-V2.md#c0742).** D01 bağlantının kime ait olduğunu ve eski yetkinin kullanılamadığını doğrular. D02, doğrulanmış bağlantıyı doğru kota kurallarıyla otomatik eşler ve ilk veri çekimini sınar. Bu devir geliştirme veya canlı işlem onayı içermez.
+
+<a id="e084"></a>
+
+### E08.4 · C07.42 ile ortak kabul
+
+[D01 E08.4](D01-E-V2.md#L161) için seçilen Merchant okunabildi ancak günlük iş hazırlanamadı. C07.42 ile aynı koşumda, elle kota kaydı veya rota eklemeden güncel Google Ads bağlantısı, sürümü ve seçilen Merchant ile hazırlığın sonuç verdiğini doğrula. İlk günlük işin aynı hedefi kullandığını göster. İlk kurulum ve yeniden bağlantı kanıtlarını C07.42 ve E08.4 kayıtlarına birlikte işle. Yalnız seçim okuması bu maddeyi kapatmaz.
+
+### C07.42 neden açık?
+
+Yerel entegrasyon tabanı `da5a351a`, üzerine yerel `20261225080000_d01_google_merchant_reconnect.sql` ve `tests/fixtures/google-merchant-reconnect.js`. İzole PostgreSQL 17.11, sentetik Google ve Shopify yanıtları. Bu dosyalar denetim dalına dahil değil.
+
+- İlk provada Reporting Account ve Merchant aynı kaldı. Bağlantı sürümü 3’ten 9’a geçti. Eski seçim kullanılamadı. Yeni yetkiyle kota eşleşmediği için günlük iş `authority_required` ile ilk ürün isteğinden önce durdu.
+- Yerel düzeltme sonrasında eski kayıt tek başına kullanılamadı. Prova aracı yeni yetki için doğrulanmış eşlemeyi ayrıca ekledi. Merchant 970000002 için kota hesabı 88 idi. PostgreSQL bağlantıyı bir kez güncelledi, tekrarında ikinci güncelleme olmadı. Simülasyonda 3 ham yazım, 8 Dataset satırı ve gönderim adımına erişim gözlendi. Bu sonuç otomatik kurulumu, gerçek Dataset yazımını veya Shopify teslimini doğrulamaz.
+- İlk kurulumdaki kota kayıtları da provada hazırlanıyordu. Gerçek ortamın kayıtları incelenmedi. C07.43 ve C07.44 bu provada çalıştırılmadı.
+
+### Bağlantılar ve tekrar kapsamı
+
+| İlişkili D01 kaydı | D02’de doğrulanacak davranış |
+|---|---|
+| [Shopify A01–A08](D01-A-V2.md), [A09.17, 20–21, 25–28](D01-A09-V1.md), [G08–G09](D01-G08-G09.md) | İlk kurulumda Partner ve Admin kapsamlarını ayrı kur. Products yokken üç sağlayıcının çekimi durur. İzin geri geldiğinde yalnız eksik işleri başlat. Yeniden kurulumda eski kurulumun yetkisini taşıma. |
+| [Meta B1](D01-B1-Meta-V1.md) B04, B07–B10 ve [C01–C04](D01-C-V2.md) | İlk bağlantı, Reporting Account değişimi, kesme ve yeniden bağlantıda doğru reklam hesabını ve ortak kullanım kapsamını doğrula. |
+| [Google B2](D01-B2-Google-V1.md) B04, B07–B10 ve [C05–C08](D01-C-V2.md) | Google Ads projesi, müşteri, seçilen Merchant ve kotayı tüketen hesabı ayrı doğrula. Otomatik token yenilemesini kullanıcı yeniden bağlantısından ayrı sına. |
+| [Google C07.20–44](D01-C-V2.md#c0742) | Hesap ve Merchant değişimi, yarım kalan seçim, süren iş ve geçmiş eşlemeleri koru. C07.40–41’de seçilmeyen veya kesilmiş hedefe ürün isteği gitmesin. C07.42’de aynı hedef yeniden doğrulansın. C07.43’te erişilemeyen hedef, C07.44’te eski hesap taşınmasın. |
+| [Klaviyo B3](D01-B3-Klaviyo-V1.md) B04, B06–B10 ve [C09–C12](D01-C-V2.md) | İlk bağlantı, yeniden bağlantı ve Estimated Spend değişiminde güncel sürümü doğrula. Maliyet değişimi veri çekimini kesmesin, tüketimi sıfırlamasın. |
+| Üç sağlayıcıda B10.8 ve Shopify A09.25–28 | Yürürlükteki günlük kurala göre yalnız eksik sağlayıcıların dününü al. Bağlantısız dönemi geriye dönük doldurma. Tamamlanmış işi tekrarlama. Dönem kuralı değişirse ilişkili senaryoları birlikte gözden geçir. |
+
+### D02 çalışma sırası
+
+1. **Kuralları doğrula.** 25 Aralık 2026 araştırmasını uygulama öncesi yenile. [Shopify Partner](https://shopify.dev/docs/api/partner/latest) istemci kapasitesi ile [Admin](https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits) mağaza başına sorgu maliyetini ayır. [Meta](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/) kullanım oranlarını, işlemci ve süre geri bildirimini değerlendir. [Google Ads](https://developers.google.com/google-ads/api/docs/best-practices/quotas) proje erişim seviyesi, müşteri, sayfalama ve [Developer Token bağımlılığını](https://developers.google.com/google-ads/api/docs/api-policy/developer-token) kontrol et. [Merchant kota gruplarını](https://developers.google.com/merchant/api/guides/quotas-limits/quotas) doğru yetkili hesap üzerinden doğrula. [Klaviyo](https://developers.klaviyo.com/en/docs/rate_limits_and_error_handling) hesap ve uygulama bazında sorgu türü, ek alanlar, saniyelik, dakikalık ve Campaign/Flow günlük sınırlarını incele. Prova sayılarını gerçek kapasite kabul etme.
+2. **Otomatik eşlemeyi sına.** İlk bağlantıda ve her değişiklikte `operations.refresh_quota_contexts`, `operations.google_merchant_quota_routes`, işlem profilleri, sorgu yolları ve kota politikalarının birlikte çalıştığını göster. Hedef Merchant’tan kota hesabı türetme. Doğrulama yoksa eski yetkiyi kullanma. Geçerli tüketimi, rezervasyonları ve durdurma kayıtlarını koru.
+3. **Ortak etkileri ölç.** Yukarıdaki 1 ve 2 numaralı açık konularla birlikte süre, bekleme, eşzamanlılık, istek bütçesi, paket sınırları, mağazalar arası kapasite paylaşımı ve kesintinin etkisini incele. [D03 ve D04](ORTAK-TALIMAT.md) için tekrarlanan sorguları, sayfalamayı, veritabanı yazımını, kilitleri ve saklama maliyetini ayrı kaydet. 100, 1.000 ve 10.000 mağaza için tahminleri gerçek ölçümlerden ayır.
+4. **Kapanış.** İlk kurulumdan ve yeniden bağlantıdan sonraki günlük işi, prova aracının hesaba özel kota kaydı eklemesine veya düzeltmesine ihtiyaç duymadan çalıştır. Hangi kayıtların otomatik oluştuğunu, istek hedefini, tüketimi ve iş sonucunu göster. Gerçek SQL, simülasyon ve canlı kabulü ayır. [C07.42’ye](D01-C-V2.md#c0742) ve ilgili A/B/C/G kayıtlarına sürüm ve kanıt bağlantısıyla sonuç dön. Koşullu yerel geçiş tek başına kapanış değildir.
+
+<a id="e0613-google"></a>
+
+## 4. Google günlük işinde belirteç yenileme
+
+25 Aralık 2026 · [D01 E06.13](README.md#e0613) · Açık. Geçerli Google günlük işinde erişim belirtecinin yenilenmesi gereken doğal durumu izole PostgreSQL ve sentetik dış yanıtla çalıştır. integrations.commit_google_refresh_renewal çağrısını adstable_runtime rolüyle, aynı mağaza, bağlantı ve iş bağlamında doğrula. Yeni şifreli kaydın etkinleştiğini, bağlantı sürümünü ve işin doğru hesapla devam ettiğini gizli değerleri kaydetmeden raporla. Yenileme gerektirmeyen koşum bu kabulü karşılamaz. Sonucu E06.13 ve E03.6’ya bağla.

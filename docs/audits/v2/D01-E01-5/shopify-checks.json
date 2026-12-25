@@ -1,0 +1,202 @@
+[
+  {
+    "name": "meta",
+    "key": "offline session reads",
+    "expected": 8,
+    "actual": 8,
+    "pass": true
+  },
+  {
+    "name": "meta",
+    "key": "Admin quota feedback",
+    "expected": 3,
+    "actual": 3,
+    "pass": true
+  },
+  {
+    "name": "meta",
+    "key": "request intent and shop",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "name": "meta",
+    "key": "read_products",
+    "expected": [
+      "read_products"
+    ],
+    "actual": [
+      "read_products"
+    ],
+    "pass": true
+  },
+  {
+    "name": "meta",
+    "key": "lookup requests",
+    "expected": [
+      "101/101",
+      "202/202"
+    ],
+    "actual": [
+      "101/101",
+      "202/202"
+    ],
+    "pass": true
+  },
+  {
+    "name": "meta",
+    "key": "SQL failures",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "name": "meta",
+    "key": "full source hash coverage",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "name": "meta",
+    "key": "actual row count",
+    "expected": 5,
+    "actual": 5,
+    "pass": true
+  },
+  {
+    "name": "google_ads",
+    "key": "offline session reads",
+    "expected": 8,
+    "actual": 8,
+    "pass": true
+  },
+  {
+    "name": "google_ads",
+    "key": "Admin quota feedback",
+    "expected": 3,
+    "actual": 3,
+    "pass": true
+  },
+  {
+    "name": "google_ads",
+    "key": "request intent and shop",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "name": "google_ads",
+    "key": "read_products",
+    "expected": [
+      "read_products"
+    ],
+    "actual": [
+      "read_products"
+    ],
+    "pass": true
+  },
+  {
+    "name": "google_ads",
+    "key": "lookup requests",
+    "expected": [
+      "123/456",
+      "124/457"
+    ],
+    "actual": [
+      "123/456",
+      "124/457"
+    ],
+    "pass": true
+  },
+  {
+    "name": "google_ads",
+    "key": "SQL failures",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "name": "google_ads",
+    "key": "full source hash coverage",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "name": "google_ads",
+    "key": "actual row count",
+    "expected": 6,
+    "actual": 6,
+    "pass": true
+  },
+  {
+    "name": "klaviyo",
+    "key": "offline session reads",
+    "expected": 10,
+    "actual": 10,
+    "pass": true
+  },
+  {
+    "name": "klaviyo",
+    "key": "Admin quota feedback",
+    "expected": 4,
+    "actual": 4,
+    "pass": true
+  },
+  {
+    "name": "klaviyo",
+    "key": "request intent and shop",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "name": "klaviyo",
+    "key": "read_products",
+    "expected": [
+      "read_products"
+    ],
+    "actual": [
+      "read_products"
+    ],
+    "pass": true
+  },
+  {
+    "name": "klaviyo",
+    "key": "lookup requests",
+    "expected": [
+      "catalog",
+      "101/",
+      "102/202"
+    ],
+    "actual": [
+      "catalog",
+      "101/",
+      "102/202"
+    ],
+    "pass": true
+  },
+  {
+    "name": "klaviyo",
+    "key": "SQL failures",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "name": "klaviyo",
+    "key": "full source hash coverage",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "name": "klaviyo",
+    "key": "actual row count",
+    "expected": 20,
+    "actual": 20,
+    "pass": true
+  }
+]

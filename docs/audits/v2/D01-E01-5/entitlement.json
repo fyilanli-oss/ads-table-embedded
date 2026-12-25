@@ -1,0 +1,108 @@
+{
+  "commit": "8af81c5fc3fe8b4dc73cc8d4e647a00fd4ed6e85",
+  "results": [
+    {
+      "provider": "meta",
+      "status": "completed",
+      "calls": [
+        {
+          "role": "adstable_refresh_coordinator",
+          "op": "operations.apply_refresh_entitlement_snapshot",
+          "at": 1798232947148,
+          "ms": 26,
+          "rows": 1
+        },
+        {
+          "role": "adstable_refresh_coordinator",
+          "op": "operations.refresh_entitlement_is_current",
+          "at": 1798232947180,
+          "ms": 11,
+          "rows": 1,
+          "success": true
+        },
+        {
+          "role": "adstable_refresh_coordinator",
+          "op": "operations.refresh_entitlement_is_current",
+          "at": 1798232950110,
+          "ms": 18,
+          "rows": 1,
+          "success": true
+        },
+        {
+          "role": "adstable_refresh_coordinator",
+          "op": "operations.refresh_entitlement_is_current",
+          "at": 1798232956113,
+          "ms": 17,
+          "rows": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "provider": "google_ads",
+      "status": "completed",
+      "calls": [
+        {
+          "role": "adstable_refresh_coordinator",
+          "op": "operations.apply_refresh_entitlement_snapshot",
+          "at": 1798232987360,
+          "ms": 36,
+          "rows": 1
+        },
+        {
+          "role": "adstable_refresh_coordinator",
+          "op": "operations.refresh_entitlement_is_current",
+          "at": 1798232987401,
+          "ms": 17,
+          "rows": 1,
+          "success": true
+        },
+        {
+          "role": "adstable_refresh_coordinator",
+          "op": "operations.refresh_entitlement_is_current",
+          "at": 1798233013865,
+          "ms": 23,
+          "rows": 1,
+          "success": true
+        }
+      ]
+    },
+    {
+      "provider": "klaviyo",
+      "status": "completed",
+      "calls": [
+        {
+          "role": "adstable_refresh_coordinator",
+          "op": "operations.apply_refresh_entitlement_snapshot",
+          "at": 1798233123909,
+          "ms": 35,
+          "rows": 1
+        },
+        {
+          "role": "adstable_refresh_coordinator",
+          "op": "operations.refresh_entitlement_is_current",
+          "at": 1798233123950,
+          "ms": 15,
+          "rows": 1,
+          "success": true
+        },
+        {
+          "role": "adstable_refresh_coordinator",
+          "op": "operations.refresh_entitlement_is_current",
+          "at": 1798233206487,
+          "ms": 22,
+          "rows": 1,
+          "success": true
+        },
+        {
+          "role": "adstable_refresh_coordinator",
+          "op": "operations.refresh_entitlement_is_current",
+          "at": 1798233210384,
+          "ms": 12,
+          "rows": 1,
+          "success": true
+        }
+      ]
+    }
+  ]
+}

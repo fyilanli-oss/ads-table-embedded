@@ -532,7 +532,7 @@
       "app/lib/oauth/combined-setup-accounts.server.js": "4ca67bf943f803c92b824d06e3b90f28148db7dd49ad7fcad75d972c98f9a5cf",
       "app/lib/oauth/combined-setup-assets.server.js": "2d7caad6805d6ed6a535efeade78f3eab06737632114aee8d2d38dace69573e1",
       "app/lib/oauth/google-identity-credential.server.js": "f4f7cab88f9ae1d55f6fc6c1dfe0b1d63a613039d583c2aa50aa259529b7def2",
-      "app/lib/oauth/google-merchant-setup.server.js": "26c3a278ab390605dd03945c482709a49facbe8187803539673073a9c6b67bf6",
+      "app/lib/oauth/google-merchant-setup.server.js": "432ca32c4b1f2b31204f6770dbbd2453f6fbb754eb36271dfa45b63ff6f45d52",
       "app/lib/oauth/google-oauth-runtime.server.d.ts": "204ac6443fdd86405fb6228deb4b382df7d47016a0a4372c441606bee1f0b374",
       "app/lib/oauth/google-oauth-runtime.server.js": "fe00654dd05565048ac82210f338fec24614213fd0c5208e40762bd7d6e61c59",
       "app/lib/oauth/identity-oauth-authorization.server.js": "ae2aa20b0fc33be01fcbf022a400a49cbf8a1d022662bcd5d5ce1819d31db0aa",
@@ -928,7 +928,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "efebedc9d755e70ad64c9866bff94a43afb67ec838d22f57c0bbc6e370f10f2b",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "1d6080415bc072c504afca36c35a69d9a89a0239d43544ddd71709c3c9f00b6f",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1515,7 +1515,8 @@
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
       "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e",
       "supabase/migrations/20261225080000_d01_google_merchant_reconnect.sql": "456202d2e385638f356122d07b683242df6cc995e6291c3fc85da5696e5ac50f",
-      "tests/fixtures/google-merchant-reconnect.js": "e64bc8a0ea9b9d735631647647b81b24cd0f50cc7d24d6b6a5e2b69ae738e251"
+      "tests/fixtures/google-merchant-reconnect.js": "e64bc8a0ea9b9d735631647647b81b24cd0f50cc7d24d6b6a5e2b69ae738e251",
+      "tests/google-merchant-reconnect-oauth.test.js": "c4f63b3dc451db843f3340c40ab7151b9637ea428fac6f8741b4797d697b937f"
     }
   },
   "revisions": [
@@ -9487,6 +9488,40 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261225080000_d01_google_merchant_reconnect.sql",
         "tests/fixtures/google-merchant-reconnect.js"
+      ]
+    },
+    {
+      "id": "d01-c07-43-google-merchant-account-denial-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local C07.43 exclusion of account-specific Merchant denials and local retests. General authorization and quota failures must stop discovery."
+      },
+      "rationale": "On Merchant discovery skip only the exact account identified by Merchant ErrorInfo. Verify the only accessible target with a product read and recheck the link set. Keep explicit choices and list-only management separate.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/google-merchant-reconnect-oauth.test.js tests/combined-setup-accounts.test.js tests/google-merchant-account-link.test.js",
+        "Isolated PostgreSQL 17 C07.43 reconnect replay: single, multiple, none, product denied and account-specific 401/403 in both listing orders. Synthetic HTTP.",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/google-merchant-setup.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/google-merchant-reconnect-oauth.test.js"
       ]
     }
   ],

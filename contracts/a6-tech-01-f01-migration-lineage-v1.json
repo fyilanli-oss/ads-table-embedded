@@ -1792,6 +1792,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261225080000",
+      "name": "d01_google_merchant_reconnect",
+      "file": "supabase/migrations/20261225080000_d01_google_merchant_reconnect.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "792a8091f8b4b861c6c2f5a722f2dbebc48876bbcc6dbce4e993a76aca64aba9",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

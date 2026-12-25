@@ -1999,7 +1999,8 @@
       "tools/sql/eo05-privacy-source-role-install.sql": "a2e8a8cc6ce37be9d2c84e34b3a1a8614b194c348c6af72e7385d5c5bafdf6f5",
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
-      "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4"
+      "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
+      "supabase/migrations/20261225080000_d01_google_merchant_reconnect.sql": "456202d2e385638f356122d07b683242df6cc995e6291c3fc85da5696e5ac50f"
     }
   },
   "revisions": [
@@ -9934,6 +9935,38 @@
             }
           ]
         }
+      ]
+    },
+    {
+      "id": "d01-c07-42-google-merchant-reconnect-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local C07.42 Google reconnect migration, application code, protection records and isolated PostgreSQL testing."
+      },
+      "rationale": "Require a current reviewed route before rebinding an enabled Google context to the same installation, Ads account, Merchant and quota pool. Advance the Merchant epoch and preserve usage. No policy provisioning or external changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node tools/check-migration-lineage.mjs",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js tests/a6-tech-01-f01-migration-lineage.test.js",
+        "Isolated PostgreSQL C07.42 with tests/fixtures/google-merchant-reconnect.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261225080000_d01_google_merchant_reconnect.sql"
       ]
     }
   ],

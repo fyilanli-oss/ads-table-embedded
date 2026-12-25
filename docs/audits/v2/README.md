@@ -61,13 +61,13 @@ Kaynak arşivi ve altı dosyanın birebir kopyası çalışma klasörlerinin dı
 
 ## 25 Aralık 2026 · D01 → D02
 
-[Google C07.42 koşullu yerel sonuç](D01-C-V1.md#c0742) · [Dört sağlayıcı için otomatik kota yönetimi ve tekrar koşulları](D02-REFRESH.md#kota). Devir açık. D02 başlamadı.
+[Google C07.42 koşullu yerel sonuç](D01-C-V2.md#c0742) · [Dört sağlayıcı için otomatik kota yönetimi ve tekrar koşulları](D02-REFRESH.md#kota). Devir açık. D02 başlamadı.
 
 <a id="c0742-koruma"></a>
 
 ## Birleştirme önkoşulu · OAuth ve ham kayıt revizyonları
 
-**Açık · 25 Aralık 2026 · [D01 C07.42](D01-C-V1.md#c0742).** C07.42 kodunu içeren ilk birleştirmeden önce çözülmeli. Bu kayıt #529’da izlenir. D02 kota çalışmasına devredilmedi. C07.43 ve C07.44 incelemeleri sürebilir.
+**Açık · 25 Aralık 2026 · [D01 C07.42](D01-C-V2.md#c0742).** C07.42 kodunu içeren ilk birleştirmeden önce çözülmeli. Bu kayıt #529’da izlenir. D02 kota çalışmasına devredilmedi. C07.43 ve C07.44 incelemeleri sürebilir.
 
 | Koruma kaydı | main · 39fc8e39 | Yerel entegrasyon · da5a351a | C07.42 ile yerel çalışma |
 |---|---:|---:|---:|

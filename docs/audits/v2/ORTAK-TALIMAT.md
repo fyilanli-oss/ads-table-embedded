@@ -25,7 +25,7 @@ Denetimin sonunda aşağıdaki soruların cevapları elde edilmelidir.
 |---:|---|---|
 | D01 | Kurulum ve OAuth | Shopify kurulumu, sağlayıcı bağlantıları, hesaplar ve maliyet tanımları |
 | D02 | Sınırlar ve kısıtlamalar | Limitler, kotalar, süreler, paketler ve durdurma koşulları |
-| D03 | Ham kayıt ve Dataset | Sağlayıcı sorgularından Dataset yazımına kadar veri akışı |
+| D03 | Ham kayıt ve Dataset | Sağlayıcı sorgularından Dataset yazımına kadar veri akışı. [Klaviyo C11](D01-C-V2.md#c11--email-ve-mobil-servisler-için-izinler) kapsamında RCS kanal değeri ve WhatsApp harcaması dahil. |
 | D04 | Veritabanı mimarisi | PostgreSQL, veri modeli, migration, bütünlük ve performans |
 | D05 | Shopify Analizler | Dataset okumasından Shopify rapor ekranına kadar bütün süreç |
 | D06 | Yetkiler ve veri yaşam döngüsü | Veri izolasyonu, erişim yetkileri, gizlilik, saklama ve silme |
@@ -343,7 +343,7 @@ D01 için [G08 kaldırma ve G09 yeniden kurulum kapsamı](D01-G08-G09.md) 24 Ara
 
 D01’in A ve B grupları [Shopify kurulumu ve başlangıç · A01–A08 · V2](D01-A-V2.md) (71), [Products izni ve sağlayıcı bağımlılığı · A09 · V1](D01-A09-V1.md) (28), [B1 Meta · B01–B10 · V1](D01-B1-Meta-V1.md) (96), [B2 Google Ads · B01–B10 · V1](D01-B2-Google-V1.md) (84) ve [B3 Klaviyo · B01–B10 · V1](D01-B3-Klaviyo-V1.md) (110) olmak üzere toplam 389 senaryodur.
 
-[Sağlayıcılara özgü hesap ve bağlantı kuralları · C01–C12 · V1](D01-C-V1.md) 60 ayrı kimlik ekler. D01’in onaylı A, B ve C toplamı 449 senaryodur. C grubunda atıf yapılan B kimlikleri ikinci kez sayılmaz. Bu sayı çalıştırma veya başarı sonucu değildir.
+[Sağlayıcılara özgü hesap ve bağlantı kuralları · C01–C12 · V2](D01-C-V2.md) 60 ayrı kimlik ekler. D01’in onaylı A, B ve C toplamı 449 senaryodur. C grubunda atıf yapılan B kimlikleri ikinci kez sayılmaz. Bu sayı çalıştırma veya başarı sonucu değildir.
 
 Bu kurallar D01–D08 için geçerlidir. Denetim sürümü, senaryo sürümü ve çalıştırılan kod sürümü ayrı kaydedilir. Senaryo onayı, çalıştırma veya geliştirme yetkisi vermez.
 

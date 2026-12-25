@@ -1900,8 +1900,8 @@
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
       "tests/step07-settings-corrections.test.js": "3efc5e0839c098157f06b13a80e726a16d4d5e02484469a73d95d9984480d520",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
-      "tools/check-oauth-constitution.mjs": "fb7285abc41cd0cc2bbe589dd216ec4043a7923a16a7d24266739c22a2d1dddb",
-      "tools/check-raw-source-constitution.mjs": "e531e73b7abf1bfa34ada84faab23a6858f881e3c43e33d9dc624b4c0ed6e312",
+      "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
+      "tools/check-raw-source-constitution.mjs": "2428a853b224795c9454f440ff8f7830665ff938176754d8f4b28f78a6ed9bc5",
       "tools/eo05-admin-cost-budget-probe.mjs": "3754269582b0d201413308cb8a8495928a4e3f197370e93b024195ceb16fab5a",
       "tools/eo05-admin-cost-feedback-probe.mjs": "3929e29a7ddeef23acb87a7d361289ead0dcd52f7b89e64399c372fba6071071",
       "tools/eo05-admin-quota-context-probe.mjs": "e67525499cd3d2042298076e17ea2d84618c74781d78bd93fbbe44cfa827e0f9",
@@ -2008,7 +2008,9 @@
       "supabase/migrations/20261225160000_d01_shopify_offline_refresh_quota.sql": "72ad7a913ce7d64c6b0c59f6ea4c35c59a44941603cf0128f8556437d459140b",
       "app/lib/refresh/background-product-candidates.server.js": "85e767a1894a53547dbd24ffef0c062dfb7caa490981b0b775ab462cde0269c0",
       "app/lib/refresh/google-shopify-daily-policy.server.js": "a511dcb3d1c3142875ccfa47117ee541d74c05a7690a7af34325f9bb2c17df96",
-      "supabase/migrations/20261225210000_d01_meta_bound_refresh_checks.sql": "3f5e11f1c4aec909bfbe93430af5055d4d05174b2e7db30446f328050f64372e"
+      "supabase/migrations/20261225210000_d01_meta_bound_refresh_checks.sql": "3f5e11f1c4aec909bfbe93430af5055d4d05174b2e7db30446f328050f64372e",
+      "tests/oauth-constitution-history.test.js": "1aa0614b14bf7b592ccf1fff72622c22c39225680fbd4d1f5e9244136c2e640f",
+      "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05"
     }
   },
   "revisions": [
@@ -10479,6 +10481,39 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261225210000_d01_meta_bound_refresh_checks.sql"
+      ]
+    },
+    {
+      "id": "d01-ci-per-commit-history-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat requested technical action on the confirmed CI merge blocker caused by accumulated OAuth and raw-source revisions. Local guard and regression changes only."
+      },
+      "rationale": "Verify each exact append against its corresponding protected Git diff and retain the final snapshot check, including PR merge checkout protection.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/oauth-constitution-history.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/oauth-constitution-history.test.js",
+        "tools/check-oauth-constitution.mjs",
+        "tools/check-raw-source-constitution.mjs",
+        "tools/verify-constitution-history.mjs"
       ]
     }
   ],

@@ -928,7 +928,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "b49d3aaab30bd47d5897e8db0f24c9e031c0526b6e54934ef251eeb10bae0865",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "4d66a4e76a3bbf910d70be32179f1447d543ce45efcb24344c3cb5f614177e4e",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1413,8 +1413,8 @@
       "tests/step07-settings-corrections.test.js": "3efc5e0839c098157f06b13a80e726a16d4d5e02484469a73d95d9984480d520",
       "tests/verified-mapping-store.test.js": "02cd11c50353248e30a92ff7f6691bd26bfe4791f5ae5be909b69cd956f81f8f",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
-      "tools/check-oauth-constitution.mjs": "fb7285abc41cd0cc2bbe589dd216ec4043a7923a16a7d24266739c22a2d1dddb",
-      "tools/check-raw-source-constitution.mjs": "e531e73b7abf1bfa34ada84faab23a6858f881e3c43e33d9dc624b4c0ed6e312",
+      "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
+      "tools/check-raw-source-constitution.mjs": "2428a853b224795c9454f440ff8f7830665ff938176754d8f4b28f78a6ed9bc5",
       "tools/eo05-admin-cost-budget-probe.mjs": "3754269582b0d201413308cb8a8495928a4e3f197370e93b024195ceb16fab5a",
       "tools/eo05-admin-cost-feedback-probe.mjs": "3929e29a7ddeef23acb87a7d361289ead0dcd52f7b89e64399c372fba6071071",
       "tools/eo05-admin-quota-context-probe.mjs": "e67525499cd3d2042298076e17ea2d84618c74781d78bd93fbbe44cfa827e0f9",
@@ -1527,7 +1527,9 @@
       "app/lib/refresh/google-shopify-daily-policy.server.js": "a511dcb3d1c3142875ccfa47117ee541d74c05a7690a7af34325f9bb2c17df96",
       "tests/d01-google-daily-products.test.js": "668e33c80bdf8955a4109b560d54f9960c3df9431124cc30a9d77b8295202125",
       "supabase/migrations/20261225210000_d01_meta_bound_refresh_checks.sql": "3f5e11f1c4aec909bfbe93430af5055d4d05174b2e7db30446f328050f64372e",
-      "tests/meta-bound-refresh.test.js": "b44428c15bca2fc8ef596b63500a11510655e488f1b97ee8018a1de7ec30330c"
+      "tests/meta-bound-refresh.test.js": "b44428c15bca2fc8ef596b63500a11510655e488f1b97ee8018a1de7ec30330c",
+      "tests/oauth-constitution-history.test.js": "1aa0614b14bf7b592ccf1fff72622c22c39225680fbd4d1f5e9244136c2e640f",
+      "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05"
     }
   },
   "revisions": [
@@ -10076,6 +10078,40 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261225210000_d01_meta_bound_refresh_checks.sql",
         "tests/meta-bound-refresh.test.js"
+      ]
+    },
+    {
+      "id": "d01-ci-per-commit-history-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat requested technical action on the confirmed CI merge blocker caused by accumulated OAuth and raw-source revisions. Local guard and regression changes only."
+      },
+      "rationale": "Verify each exact append against its corresponding protected Git diff and retain the final snapshot check, including PR merge checkout protection.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/oauth-constitution-history.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/oauth-constitution-history.test.js",
+        "tools/check-oauth-constitution.mjs",
+        "tools/check-raw-source-constitution.mjs",
+        "tools/verify-constitution-history.mjs"
       ]
     }
   ],

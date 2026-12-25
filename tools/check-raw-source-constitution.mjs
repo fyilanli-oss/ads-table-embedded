@@ -1,3 +1,4 @@
+import {verifyHistory} from "./verify-constitution-history.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import {createHash} from "node:crypto";
@@ -105,7 +106,12 @@ export function verifyRepository(root,baseSha) {
     for(const name of changed.filter(runtimePath))fail("BOOTSTRAP_RUNTIME_CHANGED:"+name);
     verifyBootstrapRuntime(root,base,Object.keys(actual).filter(runtimePath));
   }
-  verifyRevision(contract,prior,changed);
+  const previous = prior;
+  if (previous && contract.revisions.length > previous.revisions.length + 1) {
+    verifyHistory({root, base, current: contract, previous, file: CONTRACT_PATH, parseChangedPaths, verifyRevision, verifyModel});
+  } else {
+    verifyRevision(contract, previous, changed);
+  }
   for(const name of REQUIRED_TESTS)if(!/\btest\(/.test(fs.readFileSync(path.join(root,name),"utf8")))fail("TEST_MISSING:"+name);
   const workflow=fs.readFileSync(path.join(root,".github/workflows/repository-governance.yml"),"utf8");
   if(!/^\s+run: node tools\/check-raw-source-constitution\.mjs\s*$/m.test(workflow)||!/^\s+run: pnpm test\s*$/m.test(workflow)||/continue-on-error/.test(workflow))fail("CI_GATE_MISSING");

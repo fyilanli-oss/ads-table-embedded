@@ -62,3 +62,22 @@ Kaynak arşivi ve altı dosyanın birebir kopyası çalışma klasörlerinin dı
 ## 25 Aralık 2026 · D01 → D02
 
 [Google C07.42 koşullu yerel sonuç](D01-C-V1.md#c0742) · [Dört sağlayıcı için otomatik kota yönetimi ve tekrar koşulları](D02-REFRESH.md#kota). Devir açık. D02 başlamadı.
+
+<a id="c0742-koruma"></a>
+
+## Birleştirme önkoşulu · OAuth ve ham kayıt revizyonları
+
+**Açık · 25 Aralık 2026 · [D01 C07.42](D01-C-V1.md#c0742).** C07.42 kodunu içeren ilk birleştirmeden önce çözülmeli. Bu kayıt #529’da izlenir. D02 kota çalışmasına devredilmedi. C07.43 ve C07.44 incelemeleri sürebilir.
+
+| Koruma kaydı | main · 39fc8e39 | Yerel entegrasyon · da5a351a | C07.42 ile yerel çalışma |
+|---|---:|---:|---:|
+| OAuth | 129 | 130 | 131 |
+| Ham kayıt | 91 | 92 | 93 |
+
+Sayılar revizyon adedidir. İki geçiş ayrı ayrı doğrulandı. Entegrasyon tabanına göre 71 test geçti. Ancak doğrudan main ile karşılaştırıldığında iki koruma testi de tek yeni revizyon beklediği için başarısız oldu. Ayrı geçişler birleşik teslimi doğrulamıyor.
+
+**Kapanış için gerekli kanıt**
+
+- [ ] Her iki sözleşmede de önceki revizyonlar ve onay geçmişi korunur. Değişen korumalı dosyalar ve içerik özetleri doğrulanır. Kontroller gevşetilmez veya atlanmaz.
+- [ ] Her teslimin gerçek hedef dalı ve aday commit’i üzerinden OAuth ve ham kayıt denetimleri birlikte geçer. Yerel entegrasyon tabanını elle seçerek alınan sonuç tek başına yeterli değildir.
+- [ ] İlgili PR bağlantısı, hedef ve aday SHA’ları, iki kontrolün sonuçları ve zorunlu CI kanıtı bu kayda eklenir. O zamana kadar C07.42 kodu birleştirilmez.

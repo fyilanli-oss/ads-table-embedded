@@ -1,0 +1,804 @@
+[
+  {
+    "p": "google_ads",
+    "field": "initial",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "committed",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "encrypted",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "contentVerified",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "receiptVerified",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "offline",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "scope + products",
+    "expected": 3,
+    "actual": 3,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "source hashes",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "job",
+    "expected": "completed",
+    "actual": "completed",
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "Dataset",
+    "expected": "matched",
+    "actual": "matched",
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "closed",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "receipt readback",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "verified",
+    "expected": [
+      [
+        "shopify_US_123_456",
+        "gid://shopify/Product/123",
+        "gid://shopify/ProductVariant/456"
+      ],
+      [
+        "shopify_US_124_457",
+        "gid://shopify/Product/124",
+        "gid://shopify/ProductVariant/457"
+      ]
+    ],
+    "actual": [
+      [
+        "shopify_US_123_456",
+        "gid://shopify/Product/123",
+        "gid://shopify/ProductVariant/456"
+      ],
+      [
+        "shopify_US_124_457",
+        "gid://shopify/Product/124",
+        "gid://shopify/ProductVariant/457"
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "links",
+    "expected": 6,
+    "actual": 6,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "21 Product",
+    "expected": [
+      "21",
+      "shopify_US_123_456",
+      "10",
+      "20",
+      "2",
+      "100"
+    ],
+    "actual": [
+      "21",
+      "shopify_US_123_456",
+      "10",
+      "20",
+      "2",
+      "100"
+    ],
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "21 Channel",
+    "expected": [
+      "521",
+      "10",
+      "20",
+      "521",
+      "521"
+    ],
+    "actual": [
+      "521",
+      "10",
+      "20",
+      "521",
+      "521"
+    ],
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "21 mapping",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "22 Product",
+    "expected": [
+      "22",
+      "shopify_US_124_457",
+      "15",
+      "30",
+      "3",
+      "150"
+    ],
+    "actual": [
+      "22",
+      "shopify_US_124_457",
+      "15",
+      "30",
+      "3",
+      "150"
+    ],
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "22 Channel",
+    "expected": [
+      "422",
+      "15",
+      "30",
+      "422",
+      "422"
+    ],
+    "actual": [
+      "422",
+      "15",
+      "30",
+      "422",
+      "422"
+    ],
+    "pass": true
+  },
+  {
+    "p": "google_ads",
+    "field": "22 mapping",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "initial",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "committed",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "encrypted",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "contentVerified",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "receiptVerified",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "offline",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "scope + products",
+    "expected": 3,
+    "actual": 3,
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "source hashes",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "job",
+    "expected": "completed",
+    "actual": "completed",
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "Dataset",
+    "expected": "matched",
+    "actual": "matched",
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "closed",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "receipt readback",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "ad totals",
+    "expected": [
+      [
+        "13",
+        5,
+        10
+      ],
+      [
+        "14",
+        1,
+        2
+      ]
+    ],
+    "actual": [
+      [
+        "13",
+        5,
+        10
+      ],
+      [
+        "14",
+        1,
+        2
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "ad products",
+    "expected": [
+      [
+        "13",
+        "101",
+        null,
+        3,
+        6
+      ],
+      [
+        "13",
+        "102",
+        "202",
+        2,
+        4
+      ],
+      [
+        "14",
+        "101",
+        null,
+        1,
+        2
+      ]
+    ],
+    "actual": [
+      [
+        "13",
+        "101",
+        null,
+        3,
+        6
+      ],
+      [
+        "13",
+        "102",
+        "202",
+        2,
+        4
+      ],
+      [
+        "14",
+        "101",
+        null,
+        1,
+        2
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "p": "meta",
+    "field": "no sale",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "initial",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "committed",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "encrypted",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "contentVerified",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "receiptVerified",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "offline",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "scope + products",
+    "expected": 4,
+    "actual": 4,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "source hashes",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "job",
+    "expected": "completed",
+    "actual": "completed",
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "Dataset",
+    "expected": "matched",
+    "actual": "matched",
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "closed",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "receipt readback",
+    "expected": true,
+    "actual": true,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "saleCount",
+    "expected": 9,
+    "actual": 9,
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "campaign-msg Channel",
+    "expected": [
+      "1",
+      null,
+      "1",
+      "75"
+    ],
+    "actual": [
+      "1",
+      null,
+      "1",
+      "75"
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "campaign-msg Product",
+    "expected": [
+      3,
+      75,
+      true
+    ],
+    "actual": [
+      3,
+      75,
+      true
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "campaign-msg clicks",
+    "expected": [
+      [
+        "101",
+        1
+      ]
+    ],
+    "actual": [
+      [
+        "101",
+        1
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "campaign-sms Channel",
+    "expected": [
+      "3",
+      "12",
+      "1",
+      "20"
+    ],
+    "actual": [
+      "3",
+      "12",
+      "1",
+      "20"
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "campaign-sms Product",
+    "expected": [
+      1,
+      20,
+      true
+    ],
+    "actual": [
+      1,
+      20,
+      true
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "campaign-sms clicks",
+    "expected": [
+      [
+        "101",
+        2
+      ],
+      [
+        "102",
+        1
+      ]
+    ],
+    "actual": [
+      [
+        "101",
+        2
+      ],
+      [
+        "102",
+        1
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "campaign-whatsapp Channel",
+    "expected": [
+      "3",
+      "9",
+      "1",
+      "20"
+    ],
+    "actual": [
+      "3",
+      "9",
+      "1",
+      "20"
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "campaign-whatsapp Product",
+    "expected": [
+      1,
+      20,
+      true
+    ],
+    "actual": [
+      1,
+      20,
+      true
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "campaign-whatsapp clicks",
+    "expected": [
+      [
+        "101",
+        2
+      ],
+      [
+        "102",
+        1
+      ]
+    ],
+    "actual": [
+      [
+        "101",
+        2
+      ],
+      [
+        "102",
+        1
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "flow-msg Channel",
+    "expected": [
+      "1",
+      null,
+      "1",
+      "50"
+    ],
+    "actual": [
+      "1",
+      null,
+      "1",
+      "50"
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "flow-msg Product",
+    "expected": [
+      2,
+      50,
+      true
+    ],
+    "actual": [
+      2,
+      50,
+      true
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "flow-msg clicks",
+    "expected": [
+      [
+        "102",
+        1
+      ]
+    ],
+    "actual": [
+      [
+        "102",
+        1
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "flow-sms Channel",
+    "expected": [
+      "3",
+      "12",
+      "1",
+      "20"
+    ],
+    "actual": [
+      "3",
+      "12",
+      "1",
+      "20"
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "flow-sms Product",
+    "expected": [
+      1,
+      20,
+      true
+    ],
+    "actual": [
+      1,
+      20,
+      true
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "flow-sms clicks",
+    "expected": [
+      [
+        "101",
+        1
+      ],
+      [
+        "102",
+        2
+      ]
+    ],
+    "actual": [
+      [
+        "101",
+        1
+      ],
+      [
+        "102",
+        2
+      ]
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "flow-whatsapp Channel",
+    "expected": [
+      "3",
+      "9",
+      "1",
+      "20"
+    ],
+    "actual": [
+      "3",
+      "9",
+      "1",
+      "20"
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "flow-whatsapp Product",
+    "expected": [
+      1,
+      20,
+      true
+    ],
+    "actual": [
+      1,
+      20,
+      true
+    ],
+    "pass": true
+  },
+  {
+    "p": "klaviyo",
+    "field": "flow-whatsapp clicks",
+    "expected": [
+      [
+        "101",
+        1
+      ],
+      [
+        "102",
+        2
+      ]
+    ],
+    "actual": [
+      [
+        "101",
+        1
+      ],
+      [
+        "102",
+        2
+      ]
+    ],
+    "pass": true
+  }
+]

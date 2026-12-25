@@ -119,3 +119,9 @@ Raporlardaki ham kanıt yolları yerel D01-D-V3-031110b1.zip arşivine aittir. A
 ## D01 · E grubu · Bağlantı ve veritabanı bütünlüğü
 
 25 Aralık 2026 · [E01–E10, 116 kalıcı senaryo](D01-E-V1.md) · V1 kapsamı ve bağımsız yerel tekrar onaylandı. Ürün sürümü 2821363c. Sonuçlar ayrıca kaydedilir.
+
+### 25 Aralık 2026 · E01.5 kapalı · Yerel kabul
+
+[Bağımsız tekrar ve kanıtlar](D01-E01-5/README.md) · Ürün dalı 8af81c5f. Kullanıcı uygulamada yokken doğru mağazanın Shopify ürün erişimi kullanıldı. Meta 15/15, Google Ads 20/20, Klaviyo 31/31 ve ek Shopify/SQL kontrolleri 24/24 geçti. Klaviyo ikinci koşumda geçti. [İlk sorgunun zaman aşımı D02’de açık](D02-REFRESH.md#klaviyo-e015). Meta satış kimliği ve canlı kabul bu sonuca dahil değil.
+
+**Sıradaki açık bulgu [E03.7](D01-E-V1.md#L72)** · İlk bağımsız E denetiminde sürüm yükseltmesi sonrası Google Ads hesabı korunurken Merchant seçimi eksik kaldı ve Settings seçim sunmadı. Mevcut hesabı koruyarak temiz kurulumdaki seçim sonucuna ulaşma davranışı incelenecek.

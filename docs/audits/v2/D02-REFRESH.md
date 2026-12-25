@@ -18,6 +18,14 @@ Yerel PostgreSQL 17.11, 23 Aralık iş günü, sentetik boş faaliyet günü. S�
 
 D02, çağrı zincirinde tekrarlanan sorguları, izin ve hesap değişikliğinin ne zaman kontrol edildiğini, sağlayıcı beklemelerini ve kalan süreyi ayrı ölçsün. Mevcut yetki korumalarını sürdürerek üç sağlayıcının gerekli paketleri aynı provada yazdığını doğrulasın. Süre veya kota artışı kararı alınmadı.
 
+<a id="klaviyo-e015"></a>
+
+### Klaviyo · İlk kabul sorgusunda zaman aşımı · Açık
+
+25 Aralık 2026 · [D01 E01.5](D01-E01-5/README.md) · 8af81c5f. İlk boş veritabanında `operations.read_refresh_preflight_snapshot` sorgusu 5 saniyelik sınırda SQLSTATE 57014 ile durdu. Sonuç `admission_unconfirmed` oldu. Klaviyo veya Shopify çağrısı, ham paket ve Dataset yazımı yok. Aynı girdiler ve süre sınırlarıyla ayrı boş klonda iş 95,553 saniyede tamamlandı. 3 paket ve 20 satır doğrulandı. Klaviyo toplam iş sınırı 150 saniye. İlk hatanın kök nedeni belirlenmedi.
+
+D02’de ilk sorguyu aynı koşullarda tekrarla. Bağlantı, kilit beklemesi ve sorgu çalışma sürelerini ayır. Nedeni ölçümle göster ve müdahale sonrasında boş veritabanında ilk denemenin süresini doğrula. Başlatma doğrulanamazsa dış çağrı veya veri yazımı yapılmadığını da koru. İkinci koşum ilk hatayı kapatmaz. D01 kapsamında süreler değişmedi.
+
 ## 2. Sonucu bilinmeyen işin güvenli kapatılması
 
 Google Ads ve Klaviyo için durdurma kaydı `request_outcome_unknown / uncertain`, iş emri ise `running` kaldı. Aynı mağazada Products kaldırma kontrolü `busy` döndürdü. Başka günlerde aynı hesabın çalışması ve ortak kapasite üzerindeki etki ayrıca ölçülmeli.

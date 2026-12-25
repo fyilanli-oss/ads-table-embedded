@@ -103,4 +103,15 @@ Fırat’ın onayıyla C grubu Faz 1 kapsamında koşullu kapatıldı. Denetçi 
 
 ## D01 · D grubu · Klaviyo Estimated Spend
 
-25 Aralık 2026 · [D01–D12, 82 kalıcı senaryo ve üç müdahale adayı](D01-D-V1.md) · V1 onaylandı. Bağımsız tekrar henüz yapılmadı.
+25 Aralık 2026 · [D01–D12, 82 kalıcı senaryo ve üç müdahale adayı](D01-D-V1.md) · V1 onaylandı. Bu sürümün ardından [V2 takvim düzenlemesi](D01-D-V2.md) ve [V3 Push düzeltmesi](D01-D-V3.md) uygulandı.
+
+### D grubu · Faz 1 koşullu kapanış · 25 Aralık 2026
+
+[82 senaryonun sonuçları](D01-D-V3-SONUCLAR/D01-D.md) · [Önceki koşumla karşılaştırma](D01-D-V3-SONUCLAR/KARSILASTIRMA.md)
+
+Ürün 2821363c, senaryo 031110b1. V3 bağımsız tekrarında 82 senaryonun tamamı yerelde geçti. Tüm kabul koşullarını karşılayan 81, başarısız 0, ekran kontrolü açık 1. D05.4, D05.5, D07.1, D07.4 ve D10.9 doğrulandı. İzole PostgreSQL 17.11, sentetik kaynaklar. Canlı gönderim yapılmadı.
+
+- D12.8 için iki ayrı 30 günlük kurulumda Product ve Channel toplamları maliyet girilmediğinde boş, 0 USD girildiğinde 0 kaldı. Shopify Analizler ekranında iki durumun gösterimi ayrıca doğrulanacak.
+- D09.7 yanlış döviz etiketi üretmedi. Gerçek kur dönüşümü [ayrı FX kabulünde](D01-B3-FX.md) açık. D12.8 sayımına dahil edilmez.
+
+Raporlardaki ham kanıt yolları yerel D01-D-V3-031110b1.zip arşivine aittir. Arşiv SHA-256 değeri 5B3513160253D1E9853B4E1CB67077DC90388B4E688D6EFC062B032339CC81E3.

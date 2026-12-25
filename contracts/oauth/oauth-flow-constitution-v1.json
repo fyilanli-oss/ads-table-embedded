@@ -1403,7 +1403,7 @@
       "app/lib/oauth/identity-permission-preflight.server.d.ts": "d60ccb2f4ed4a0d7ce0f62c59549271d8a9cdca616c8bcccf3683f873e9dbb87",
       "app/lib/oauth/identity-permission-preflight.server.js": "43e71ce2965d9cfdf84ef6edccd81f5fa603b6dba83481af76a0b5eb0af2d056",
       "app/lib/oauth/klaviyo-oauth-runtime.server.d.ts": "d6dfb992babd90059b53a42b94df9aa84880efd48b6cefebfb03a04edd1a38f8",
-      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "8376e307fc6b9215cc7af0bb2d3806751821d71303701c5c293bbbdc2e959013",
+      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "1172c9f0c0365e4b3ae30f62f495f7ab5e320a98a5998860c3fe9e1011904ed1",
       "app/lib/oauth/meta-oauth-runtime.server.d.ts": "f9f24553e3d73740075fb09891f4550737ec9e4d2a774dc35d450558a5cdc8a8",
       "app/lib/oauth/meta-oauth-runtime.server.js": "39e2f8759dfe04d518503fb6ab844e958efed7c7bd89aeb4186b777ccf7005dd",
       "app/lib/oauth/oauth-permission-profile.server.d.ts": "ddf2763acda232644d7d9bfc1a8c58cc05d5ccb74db4f10ec478057744c02947",
@@ -1646,7 +1646,7 @@
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "be0896de51edd0143a0eb5f3ec72191a709d6cdd88a58abb19193ebb00a54e15",
+      "app/routes/_admin.settings.tsx": "2ff896e67775bafbdd1e5326696d25727bdeae3cc1ad4fc96da85c2c4e9d9fee",
       "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -1898,7 +1898,7 @@
       "tests/shopify-products-completion.test.js": "8e9b80a7c02aec37ea7528f14b94cc69fa29c25bc0750fea2e1cfa50733bda00",
       "tests/shopify-progressive-permissions.test.js": "305e8df5eaa5f4f96a9c9b6e8da0006989d6cd7792fbc7a6d0b299c88caa72c0",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
-      "tests/step07-settings-corrections.test.js": "3efc5e0839c098157f06b13a80e726a16d4d5e02484469a73d95d9984480d520",
+      "tests/step07-settings-corrections.test.js": "e875d5f3e88392cf62ce47b2753b10dc3e4f0dd0d7ff2736782edf8e3e280909",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
       "tools/check-raw-source-constitution.mjs": "2428a853b224795c9454f440ff8f7830665ff938176754d8f4b28f78a6ed9bc5",
@@ -10514,6 +10514,40 @@
         "tools/check-oauth-constitution.mjs",
         "tools/check-raw-source-constitution.mjs",
         "tools/verify-constitution-history.mjs"
+      ]
+    },
+    {
+      "id": "d01-e10-10-klaviyo-spend-confirmation-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved E10.10 local Klaviyo Update spend outcome handling, hiding stale amounts and read-only Check status while uncertain, plus local regression verification. No change to provider grants, SQL, deployment or merge."
+      },
+      "rationale": "Keep an unconfirmed cost update distinct from an OAuth failure. Read the verified active installation and connected account without setup, provider discovery, spend replay or unscoped revalidation. No success claim without readback.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-name-pattern=E10.10 tests/step07-settings-corrections.test.js",
+        "PostgreSQL 17.11, 175 migrations, simulated external services. Separate normal and interrupted 90 to 120 USD runs. One append each, blocked session lookup retains unknown, recovered read returns 120 and keeps both periods.",
+        "Existing initial-spend zero test expects no billingCurrency and fails on unchanged 8af81c5f as well. Native acceptance separate."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/step07-settings-corrections.test.js"
       ]
     }
   ],

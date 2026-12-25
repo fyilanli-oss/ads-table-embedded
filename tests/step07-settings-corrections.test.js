@@ -69,20 +69,21 @@ function harness({accounts = [account], providerRuntime = () => assert.fail("une
     context: {redirect: path => new Response(null, {status: 302, headers: {Location: path}})}};
   const imported = id => {
     if (id === "react") return {...require(id), ...hooks};
-    if (id === "react-router") return {useLoaderData: () => h.state, useActionData: () => undefined,
+    if (id === "react-router") return {useLoaderData: () => h.state, useActionData: () => h.actionData,
       useNavigation: () => h.navigation, useRevalidator: () => h.revalidator, useFetcher: () => h.fetcher,
-      useSubmit: () => () => assert.fail("unexpected navigation submission")};
+      useSubmit: () => (form, options) => {if (!h.navigate) assert.fail("unexpected navigation submission"); h.navigate(form, options);}};
     if (id === "../components/use-permission-settings") return {usePermissionSettings: props => {h.permissionProps = props; return {canManage: () => !props.externalBusy && !props.externalLock.current, busy: props.externalBusy || !!props.externalLock.current, checkingProduct: false, content: null, providerContent: () => null, ...h.permissionResult};}};
     if (id === "../components/adstable-navigation") return {AdsTableNavigation: "AdsTableNavigation"};
     if (id === "../components/product-access-removal") return {ProductAccessRemoval: "ProductAccessRemoval"};
     if (id === "../components/order-access-removal") return {OrderAccessRemoval: "OrderAccessRemoval"};
     if (id === "../shopify.server") return {authenticate: {admin: async () => verified}, database: {}, providerTokenVault: {}};
-    if (id.endsWith("/shopify-route-authority.server.js")) return {resolveShopifyRouteAuthority: async () => verified};
+    if (id.endsWith("/shopify-route-authority.server.js")) return {resolveShopifyRouteAuthority: async options => h.authority ? h.authority(options) : verified};
     if (id.endsWith("/klaviyo-oauth-runtime.server.js")) return {createKlaviyoOAuthRuntime: providerRuntime, normalizeKlaviyoEstimatedSpend};
     return require(id);
   };
   const exports = {};
   new Function("require", "exports", compiled)(imported, exports);
+  h.shouldRevalidate = exports.shouldRevalidate;
   h.action = fields => exports.action({request: new Request("https://example.test/settings", {
     method: "POST", body: new URLSearchParams(fields),
   })});
@@ -381,4 +382,68 @@ test("Klaviyo management modal lock is rebound after a request removes and resto
   h.navigation.state="idle";h.render(); // An unconfirmed request must permit a later explicit dialog, without any auto retry.
   modal.showOverlay();h.render();assert.equal(h.permissionProps.externalLock.current,"klaviyo-disconnect-modal");
   modal.emitHidden();h.render();assert.equal(h.permissionProps.externalBusy,false);assert.equal(h.submissions.length,0);
+});
+
+test("E10.10 Klaviyo Update spend separates a normal save, validation and unknown outcome", async () => {
+  const connection = {connectionId:"bound", connectedAt:"2026-12-01", connectionVersion:3, account};
+  const period = amount => ({id:"period", amount, currency:"USD", billingConfirmed:true,
+    effectiveFrom:"2026-12-25", correctionVersion:1});
+  let updates = 0, reads = 0;
+  const h = harness({providerRuntime: () => ({
+    async updateSpend({estimatedSpend}) {
+      normalizeKlaviyoEstimatedSpend(estimatedSpend);
+      if (++updates === 2) throw Error("KLAVIYO_SPEND_UPDATE_UNCONFIRMED");
+    },
+    async inspect({connectedOnly}) {
+      assert.equal(connectedOnly, true);
+      if (++reads === 1) throw Error("LOCAL_INTERRUPTION");
+      return {state:"connected", connection, spend:{...connection,current:period("120"),periods:[period("120")]}};
+    }
+  })});
+  const update = {provider:"klaviyo",intent:"update_klaviyo_spend",estimatedSpend:"120"};
+  const status = {provider:"klaviyo",intent:"check_klaviyo_spend"};
+  const card = () => nodes(h.tree).find(e=>e.type === "s-section" && e.props.heading === "Klaviyo");
+  const check = () => nodes(card()).find(e=>e.type === "s-button" && text(e) === "Check status");
+  h.state.klaviyo = {view:"connected",...connection,current:period("90"),periods:[period("90")]};
+  h.render();
+  assert.equal(check(),undefined);
+  assert.equal((await h.action(update)).status,302);
+  h.actionData = await h.action({...update,estimatedSpend:""});
+  h.render();
+  assert.equal(check(),undefined);
+  assert.ok(text(card()).includes(KLAVIYO_SPEND_ERROR));
+  const unknown = reply => {
+    h.actionData = reply;
+    h.render();
+    assert.ok(check());
+    assert.match(text(card()),/Connected We couldn't verify|ConnectedWe couldn't verify/);
+    assert.doesNotMatch(text(card()),/90 USD|could not be connected|Try again/);
+    assert.equal(h.find("s-button","Update spend"),undefined);
+  };
+  unknown(await h.action(update));
+  let submitted;
+  h.navigate = (form,options) => {assert.equal(options.method,"post");submitted=Object.fromEntries(form);};
+  check().props.onClick();
+  assert.deepEqual(submitted,status);
+  h.authority=async()=>{throw Error("LOCAL_INTERRUPTION");};
+  unknown(await h.action(submitted));
+  assert.equal(reads,0);
+  h.authority=undefined;
+  unknown(await h.action(submitted));
+  h.actionData=await h.action(submitted);
+  h.render();
+  assert.match(text(card()),/120 USD/);
+  assert.doesNotMatch(text(card()),/90 USD|couldn't verify|could not be connected/);
+  assert.equal(check(),undefined);
+  assert.equal(updates,2);
+  assert.equal(reads,2);
+  for(const input of [update,status]){
+    const formData=new FormData();
+    for(const [k,v] of Object.entries(input))formData.set(k,v);
+    assert.equal(h.shouldRevalidate({formData,actionResult:{ok:false},defaultShouldRevalidate:true}),false);
+  }
+  h.state={...h.state,klaviyo:{...h.state.klaviyo,current:period("130")}};
+  h.render();
+  assert.match(text(card()),/130 USD/);
+  assert.doesNotMatch(text(card()),/120 USD/);
 });

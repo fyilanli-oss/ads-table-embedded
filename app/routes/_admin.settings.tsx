@@ -56,9 +56,11 @@ type State =
   | {view: "reauthorization"}
   | {view: "error"; code: string; retry: "oauth" | "reload"};
 
+type SpendStatus = {ok: true; intent: "check_klaviyo_spend"; provider: "klaviyo"; snapshot: KlaviyoState};
 type ActionData =
+  | SpendStatus
   | {ok: true; intent: "begin"; provider: Provider; authorizationUrl: string}
-  | {ok: false; provider: Provider; code: string; fieldError?: string}
+  | {ok: false; provider: Provider; code: string; fieldError?: string; intent?: "update_klaviyo_spend"}
   | undefined;
 
 type Provider = "google_ads" | "meta" | "klaviyo";
@@ -373,6 +375,7 @@ async function loadMetaState(
 async function loadKlaviyoState(
   verified: Awaited<ReturnType<typeof routeAuthority>>,
   url: URL,
+  connectedOnly = false,
 ): Promise<KlaviyoState> {
   try {
     const runtime = createKlaviyoOAuthRuntime({
@@ -380,6 +383,7 @@ async function loadKlaviyoState(
       tokenVault: providerTokenVault,
     });
     const inspected = await runtime.inspect({
+      connectedOnly,
       installationAuthority: verified.installationAuthority,
     });
     if (inspected.state === "connected") {
@@ -457,6 +461,8 @@ export function shouldRevalidate({formData, actionResult, defaultShouldRevalidat
   // Permission status reads are explicit; do not implicitly rerun provider loaders.
   if (typeof intent === "string" && permissionIntents.has(intent)) return false;
   // A field error or unconfirmed save is not permission to reread providers.
+  if (intent === "check_klaviyo_spend" ||
+      (intent === "update_klaviyo_spend" && actionResult?.ok === false)) return false;
   if (intent === "complete_klaviyo" && actionResult?.ok === false) return false;
   return defaultShouldRevalidate;
 }
@@ -470,8 +476,22 @@ function providerProductAccess(verified: Awaited<ReturnType<typeof routeAuthorit
 export const action = async ({request}: ActionFunctionArgs) => {
   let fields: Promise<FormData> | undefined;
   const readForm = () => fields ??= request.formData();
-  const verified = await routeAuthority(request, undefined, async () =>
-    (await readForm()).get("intent") === "permission_revoke_products");
+  const checkingSpend = (input: FormData) =>
+    input.get("provider") === "klaviyo" && input.get("intent") === "check_klaviyo_spend";
+  let verified: Awaited<ReturnType<typeof routeAuthority>>;
+  try {
+    verified = await routeAuthority(request, undefined, async () => {
+      const input = await readForm();
+      return checkingSpend(input) || input.get("intent") === "permission_revoke_products";
+    });
+  } catch (error) {
+    // A database outage can also prevent session lookup, before the callback.
+    // Forward authentication responses. Never return account data on failure.
+    if (error instanceof Response) throw error;
+    const input = await readForm().catch(() => null);
+    if (!input || !checkingSpend(input)) throw error;
+    return {ok: false, provider: "klaviyo", code: "KLAVIYO_SPEND_UPDATE_UNCONFIRMED"} satisfies ActionData;
+  }
   const form = await readForm();
   const intent = form.get("intent");
   if (typeof intent === "string" && permissionIntents.has(intent)) {
@@ -555,6 +575,14 @@ export const action = async ({request}: ActionFunctionArgs) => {
   const provider: Provider = providerValue === "meta" || providerValue === "klaviyo"
     ? providerValue
     : "google_ads";
+
+  if (provider === "klaviyo" && intent === "check_klaviyo_spend") {
+    const snapshot = await loadKlaviyoState(verified, new URL(request.url), true);
+    if (snapshot.view === "error") {
+      return {ok: false, provider, code: "KLAVIYO_SPEND_UPDATE_UNCONFIRMED"} satisfies ActionData;
+    }
+    return {ok: true, provider, intent, snapshot} satisfies SpendStatus;
+  }
 
   if (intent === "begin" && await providerProductAccess(verified) !== "ready") {
     return {ok: false, provider, code: "SHOPIFY_PRODUCTS_REQUIRED"} satisfies ActionData;
@@ -697,7 +725,9 @@ export const action = async ({request}: ActionFunctionArgs) => {
     } satisfies ActionData;
   } catch (error) {
     if (error instanceof Response) throw error;
-    return {ok: false, provider, code: providerCodeOf(provider, error)} satisfies ActionData;
+    const code = providerCodeOf(provider, error);
+    return {ok: false, provider, code, ...(provider === "klaviyo" && intent === "update_klaviyo_spend"
+      ? {intent: "update_klaviyo_spend" as const} : {})} satisfies ActionData;
   }
 };
 
@@ -723,7 +753,23 @@ export default function Settings() {
   const loaded = useLoaderData<typeof loader>();
   const [providerOverrides, setProviderOverrides] = useState<{source: typeof loaded; google_ads?: State; meta?: State} | null>(null);
   const overrides = providerOverrides?.source === loaded ? providerOverrides : null;
-  const state = {...loaded, ...(overrides?.google_ads ?? {}), meta: overrides?.meta ?? loaded.meta} as typeof loaded;
+  const actionData = useActionData<typeof action>() as ActionData;
+  // A fresh loader supersedes an earlier status read, even if actionData persists.
+  const [lastAction, setLastAction] = useState<ActionData>(undefined);
+  const [spendReview, setSpendReview] = useState<{source: typeof loaded; snapshot: KlaviyoState | null} | null>(null);
+  if (lastAction !== actionData) {
+    setLastAction(actionData);
+    if (actionData?.ok && actionData.intent === "check_klaviyo_spend") {
+      setSpendReview({source: loaded, snapshot: actionData.snapshot});
+    } else if (actionData?.ok === false && actionData.provider === "klaviyo" &&
+        actionData.code === "KLAVIYO_SPEND_UPDATE_UNCONFIRMED") {
+      setSpendReview({source: loaded, snapshot: null});
+    }
+  }
+  const review = spendReview?.source === loaded ? spendReview : null;
+  const spendUnknown = review?.snapshot === null;
+  const state = {...loaded, ...(overrides?.google_ads ?? {}), meta: overrides?.meta ?? loaded.meta,
+    klaviyo: review?.snapshot ?? loaded.klaviyo} as typeof loaded;
   const [productOverride, setProductOverride] = useState<{source: LoaderData; value: ProductPermissionStatus} | null>(null);
   const productAccess = productOverride?.source === loaded ? productOverride.value : state.shopifyProductAccess ?? "unknown";
   const providerConnectionStatus = productAccess === "missing" ? (
@@ -734,7 +780,6 @@ export default function Settings() {
   ) : <s-badge tone="success">Connected</s-badge>;
   const [orderOverride, setOrderOverride] = useState<{source: LoaderData; value: ProductPermissionStatus} | null>(null);
   const orderAccess = orderOverride?.source === loaded ? orderOverride.value : state.shopifyOrderAccess ?? "unknown";
-  const actionData = useActionData<typeof action>() as ActionData;
   const submit = useSubmit();
   const navigation = useNavigation();
   const revalidator = useRevalidator();
@@ -784,7 +829,7 @@ export default function Settings() {
   const metaWorking = (revalidating && refreshProvider === "meta") || (pending && actionProvider === "meta");
   const klaviyoWorking = (revalidating && refreshProvider === "klaviyo") || (pending && actionProvider === "klaviyo");
   const initialSpendSaving = initialSpendFetcher.state !== "idle";
-  const klaviyoConnectedModalsVisible = state.klaviyo.view === "connected" && !klaviyoWorking;
+  const klaviyoConnectedModalsVisible = state.klaviyo.view === "connected" && !klaviyoWorking && !spendUnknown;
   const pendingKlaviyoAccount = state.klaviyo.view === "pending"
     ? klaviyoSetupAccount(state.klaviyo.accounts, selectedKlaviyoAccountId) : null;
   const klaviyoPeriods = state.klaviyo.view === "connected"
@@ -1053,7 +1098,7 @@ export default function Settings() {
       initialSpendFetcher.submit(form, {method: "post"});
       return;
     }
-    if (state.klaviyo.view !== "connected") return;
+    if (spendUnknown || state.klaviyo.view !== "connected") return;
     const input = klaviyoUpdatedSpend.current;
     const form = new FormData();
     form.set("requestId", crypto.randomUUID());
@@ -1315,9 +1360,25 @@ export default function Settings() {
           <s-section heading="Klaviyo">
             <s-stack direction="block" gap="base">
               {!klaviyoWorking && !initialSpendSaving ? permissions.providerContent("klaviyo") : null}
-              {actionData?.ok === false && actionData.provider === "klaviyo"
-                ? <ErrorBanner provider="klaviyo" code={actionData.code} />
+              {actionData?.ok === false && actionData.provider === "klaviyo" &&
+                  actionData.code !== "KLAVIYO_SPEND_UPDATE_UNCONFIRMED"
+                ? actionData.intent === "update_klaviyo_spend" && actionData.code !== "KLAVIYO_SPEND_CONNECTION_CHANGED"
+                  ? <s-banner tone="critical">{actionData.code === "KLAVIYO_ESTIMATED_SPEND_INVALID"
+                    ? KLAVIYO_SPEND_ERROR : "Unable to update estimated email spend."}</s-banner>
+                  : <ErrorBanner provider="klaviyo" code={actionData.code} />
                 : null}
+              {spendUnknown && !klaviyoWorking ? (
+                <>
+                  {state.klaviyo.view === "connected" ? providerConnectionStatus : null}
+                  <s-banner tone="warning">We couldn't verify the current email spend. Check status before making another update.</s-banner>
+                  <s-button disabled={permissions.busy} onClick={() => {
+                    const form = new FormData();
+                    form.set("provider", "klaviyo");
+                    form.set("intent", "check_klaviyo_spend");
+                    submit(form, {method: "post"});
+                  }}>Check status</s-button>
+                </>
+              ) : null}
 
               {klaviyoWorking || initialSpendSaving ? (
                 <s-banner tone="info" heading={initialSpendSaving ? "Saving estimated spend…"
@@ -1476,7 +1537,7 @@ export default function Settings() {
                 </>
               ) : null}
 
-              {!klaviyoWorking && state.klaviyo.view === "connected" ? (
+              {!klaviyoWorking && !spendUnknown && state.klaviyo.view === "connected" ? (
                 <>
                   {providerConnectionStatus}
                   <s-paragraph>1 Klaviyo advertiser account(s) connected.</s-paragraph>

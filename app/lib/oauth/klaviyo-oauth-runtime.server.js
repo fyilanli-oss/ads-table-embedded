@@ -371,7 +371,7 @@ export function createKlaviyoOAuthRuntime({
       return setup.callbackReturn({workspaceId, installGeneration});
     },
 
-    async inspect({installationAuthority}) {
+    async inspect({installationAuthority, connectedOnly = false}) {
       const current = await lifecycle.loadCurrent({
         installationAuthority,
         provider: PROVIDER,
@@ -393,6 +393,14 @@ export function createKlaviyoOAuthRuntime({
           installGeneration: installationAuthority.installGeneration,
         });
         if (!configuration) throw new Error("KLAVIYO_SPEND_CONFIGURATION_REQUIRED");
+        if (connectedOnly && (current?.status !== "connected" ||
+            current.connectionId !== connected.connectionId ||
+            configuration.connectionId !== connected.connectionId ||
+            configuration.connectionVersion !== current.version ||
+            configuration.credentialId !== connected.credentialId ||
+            connected.accounts.length !== 1 || configuration.account.id !== connected.accounts[0].id)) {
+          throw new Error("KLAVIYO_SPEND_CONNECTION_CHANGED");
+        }
         return Object.freeze({
           state: "connected",
           connection: connected,
@@ -400,6 +408,8 @@ export function createKlaviyoOAuthRuntime({
         });
       }
 
+      // A spend check must never resume setup, discover accounts or renew tokens.
+      if (connectedOnly) return Object.freeze({state: "disconnected"});
       if (current?.status === "connected") {
         throw new Error("KLAVIYO_CONNECTED_AUTHORITY_INCONSISTENT");
       }
@@ -597,7 +607,11 @@ export function createKlaviyoOAuthRuntime({
         if (error?.message === "PROVIDER_CONNECTION_VERSION_CONFLICT") {
           throw new Error("KLAVIYO_SPEND_CONNECTION_CHANGED");
         }
-        throw error;
+        // Only a dispatched append can have a lost acknowledgement. A server
+        // rejection has a definite outcome, unlike a connection exception.
+        if (error?.severity === "ERROR" && /^[A-Z0-9]{5}$/.test(error.code) &&
+            !error.code.startsWith("08") && error.code !== "40003") throw error;
+        throw new Error("KLAVIYO_SPEND_UPDATE_UNCONFIRMED", {cause: error});
       });
     },
 

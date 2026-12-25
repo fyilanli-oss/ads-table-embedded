@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {createKlaviyoSpendRepository} from "../app/lib/database/klaviyo-spend-repository.server.js";
-import {normalizeKlaviyoEstimatedSpend} from "../app/lib/oauth/klaviyo-oauth-runtime.server.js";
+import {createKlaviyoOAuthRuntime, normalizeKlaviyoEstimatedSpend} from "../app/lib/oauth/klaviyo-oauth-runtime.server.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
@@ -289,3 +289,36 @@ test("B10.5 Update spend keeps a submission ID across deliveries, not across use
     offset = position;
   }
 });
+
+for (const [scenario, activeAccount] of [["D04.3", "DeF456"], ["D04.5", "AbC123"]]) {
+  test(scenario + ": reject the old Settings form before using the new connection", async () => {
+    const connectionId = "00000000-0000-4000-8000-000000000011";
+    const installationAuthority = {
+      authority: "shopify_installation_verified", status: "active",
+      workspaceId: "00000000-0000-4000-8000-000000000010", installGeneration: 1,
+    };
+    const queries = [];
+    const runtime = createKlaviyoOAuthRuntime({
+      database: {async query(sql) {
+        queries.push(sql);
+        assert.match(sql, /load_provider_account_authority/);
+        return {rows: [{
+          connection_id: connectionId, accounts: [{id: activeAccount}],
+          connected_at: new Date("2026-12-14T11:00:00Z"),
+        }]};
+      }},
+      environment: {
+        KLAVIYO_CLIENT_ID: "klaviyo-client", KLAVIYO_CLIENT_SECRET: "klaviyo-secret",
+        KLAVIYO_OAUTH_REDIRECT_URI: "https://embedded.adstable.app/auth/klaviyo/callback",
+      },
+      tokenVault: {assertReady: async () => {}, store: async () => {}, take: async () => null, remove: async () => {}},
+      fetchFn: async () => assert.fail("stale form must not contact Klaviyo"),
+    });
+    await assert.rejects(runtime.updateSpend({
+      installationAuthority, estimatedSpend: "120", billingCurrency: "USD",
+      requestId: "00000000-0000-4000-8000-000000000012",
+      expected: {accountId: "AbC123", connectionId, connectedAt: "2026-12-14T10:00:00.000Z", version: 2},
+    }), /KLAVIYO_SPEND_CONNECTION_CHANGED/);
+    assert.equal(queries.length, 1);
+  });
+}

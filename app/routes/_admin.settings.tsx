@@ -118,6 +118,9 @@ type KlaviyoState =
   | {view: "pending"; accounts: KlaviyoAccount[]}
   | {
       view: "connected";
+      connectionId: string;
+      connectedAt: string;
+      connectionVersion: number;
       account: KlaviyoAccount;
       current: KlaviyoSpendPeriod;
       periods: KlaviyoSpendPeriod[];
@@ -382,6 +385,9 @@ async function loadKlaviyoState(
     if (inspected.state === "connected") {
       return {
         view: "connected",
+        connectionId: inspected.spend.connectionId,
+        connectedAt: inspected.connection.connectedAt,
+        connectionVersion: inspected.spend.connectionVersion,
         account: klaviyoAccount(inspected.spend.account),
         current: klaviyoPeriod(inspected.spend.current),
         periods: inspected.spend.periods.map(klaviyoPeriod),
@@ -612,6 +618,12 @@ export const action = async ({request}: ActionFunctionArgs) => {
     if (provider === "klaviyo" && intent === "update_klaviyo_spend") {
       await runtime.updateSpend({
         requestId: form.get("requestId"),
+        expected: {
+          accountId: form.get("accountId"),
+          connectionId: form.get("connectionId"),
+          connectedAt: form.get("connectedAt"),
+          version: Number(form.get("connectionVersion")),
+        },
         billingCurrency: form.get("billingCurrency"),
         installationAuthority: verified.installationAuthority,
         estimatedSpend: String(form.get("estimatedSpend") ?? ""),
@@ -690,6 +702,9 @@ export const action = async ({request}: ActionFunctionArgs) => {
 };
 
 function ErrorBanner({provider, code}: {provider: Provider; code: string}) {
+  if (provider === "klaviyo" && code === "KLAVIYO_SPEND_CONNECTION_CHANGED") {
+    return <s-banner tone="critical">Your Klaviyo connection has changed. Please refresh Settings and try again.</s-banner>;
+  }
   const label = provider === "meta"
     ? "Meta"
     : provider === "klaviyo" ? "Klaviyo" : "Google Ads";
@@ -1038,9 +1053,14 @@ export default function Settings() {
       initialSpendFetcher.submit(form, {method: "post"});
       return;
     }
+    if (state.klaviyo.view !== "connected") return;
     const input = klaviyoUpdatedSpend.current;
     const form = new FormData();
     form.set("requestId", crypto.randomUUID());
+    form.set("accountId", state.klaviyo.account.id);
+    form.set("connectionId", state.klaviyo.connectionId);
+    form.set("connectionVersion", String(state.klaviyo.connectionVersion));
+    form.set("connectedAt", state.klaviyo.connectedAt);
     form.set("intent", intent);
     form.set("provider", "klaviyo");
     form.set("estimatedSpend", String(input?.value ?? ""));
@@ -1535,6 +1555,7 @@ export default function Settings() {
                   </s-stack>
 
                   <s-modal
+                    key={JSON.stringify([state.klaviyo.connectionId, state.klaviyo.account.id, state.klaviyo.connectedAt, state.klaviyo.connectionVersion])}
                     id="klaviyo-update-spend-modal"
                     heading="Update Klaviyo email spend"
                     size="small-100"

@@ -1403,7 +1403,7 @@
       "app/lib/oauth/identity-permission-preflight.server.d.ts": "d60ccb2f4ed4a0d7ce0f62c59549271d8a9cdca616c8bcccf3683f873e9dbb87",
       "app/lib/oauth/identity-permission-preflight.server.js": "43e71ce2965d9cfdf84ef6edccd81f5fa603b6dba83481af76a0b5eb0af2d056",
       "app/lib/oauth/klaviyo-oauth-runtime.server.d.ts": "d6dfb992babd90059b53a42b94df9aa84880efd48b6cefebfb03a04edd1a38f8",
-      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "9d80607b400fb4bf91a680da054afdf32fec7371d6c15abbf9daae20d60cf7b0",
+      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "8376e307fc6b9215cc7af0bb2d3806751821d71303701c5c293bbbdc2e959013",
       "app/lib/oauth/meta-oauth-runtime.server.d.ts": "f9f24553e3d73740075fb09891f4550737ec9e4d2a774dc35d450558a5cdc8a8",
       "app/lib/oauth/meta-oauth-runtime.server.js": "39e2f8759dfe04d518503fb6ab844e958efed7c7bd89aeb4186b777ccf7005dd",
       "app/lib/oauth/oauth-permission-profile.server.d.ts": "ddf2763acda232644d7d9bfc1a8c58cc05d5ccb74db4f10ec478057744c02947",
@@ -1646,7 +1646,7 @@
       "app/root.tsx": "534c2148909ea96dfbff755572c8a3128c28ecf868abf268470115e989b1bc42",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "987053cb51b6caf1de576014f6cadf907d820843491cab484cb9b57ee185152b",
+      "app/routes/_admin.settings.tsx": "c58423b249a89439b5d25c02eac48077d89cd09157f9bdfb2150738cf8c41055",
       "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -10033,6 +10033,38 @@
       "changed_paths": [
         "app/lib/oauth/google-oauth-runtime.server.js",
         "app/lib/providers/google-account-discovery.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "d01-d04-klaviyo-spend-binding-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local D04.3 and D04.5 Klaviyo Settings stale spend fix and regression replay."
+      },
+      "rationale": "Bind Update spend to the displayed account, connection, connected time and version. Retain SQL retry checks and verified token renewal.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-04d-klaviyo-spend-ledger.test.js",
+        "Isolated PostgreSQL Settings D04.1 through D04.7 and D11.1 including token renewal"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+        "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }

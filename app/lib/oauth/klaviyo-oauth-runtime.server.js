@@ -525,7 +525,7 @@ export function createKlaviyoOAuthRuntime({
       });
     },
 
-    async updateSpend({installationAuthority, estimatedSpend, billingCurrency, requestId}) {
+    async updateSpend({installationAuthority, estimatedSpend, billingCurrency, requestId, expected}) {
       if (typeof requestId !== "string" ||
           !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
         throw new Error("INVALID_KLAVIYO_SPEND_REQUEST_ID");
@@ -536,6 +536,19 @@ export function createKlaviyoOAuthRuntime({
         provider: PROVIDER,
       });
       if (!connected) throw new Error("CONNECTED_KLAVIYO_CONNECTION_REQUIRED");
+      const matchesScreen = (value) => Boolean(expected?.connectedAt &&
+        value?.connectedAt === expected.connectedAt &&
+        value.connectionId === expected.connectionId &&
+        value.accounts.length === 1 && value.accounts[0].id === expected.accountId);
+      if (!matchesScreen(connected) || !Number.isSafeInteger(expected.version) || expected.version < 1) {
+        throw new Error("KLAVIYO_SPEND_CONNECTION_CHANGED");
+      }
+      const before = await lifecycle.load({
+        installationAuthority, connectionId: connected.connectionId, provider: PROVIDER,
+      });
+      if (before?.status !== "connected" || expected.version > before.version) {
+        throw new Error("KLAVIYO_SPEND_CONNECTION_CHANGED");
+      }
       const evidence = await discoverConnectedCredential({
         installationAuthority,
         connected,
@@ -556,6 +569,19 @@ export function createKlaviyoOAuthRuntime({
           configuration.connectionVersion !== current.version || configuration.account.id !== connected.accounts[0].id) {
         throw new Error("KLAVIYO_SPEND_CONFIGURATION_REQUIRED");
       }
+      const verified = await accountAuthority.load({
+        workspaceId: installationAuthority.workspaceId,
+        installGeneration: installationAuthority.installGeneration,
+        provider: PROVIDER,
+      });
+      if (!matchesScreen(verified) || verified.credentialId !== configuration.credentialId ||
+          evidence.accounts[0]?.id !== expected.accountId) {
+        throw new Error("KLAVIYO_SPEND_CONNECTION_CHANGED");
+      }
+      // Only a token rotation during this verification may advance the form's version.
+      // Keep stale versions for SQL to recognize an exact retry before rejecting new writes.
+      const renewed = expected.version === before.version && current.version === before.version + 1 &&
+        connected.credentialId !== verified.credentialId;
       const period = configuration.current;
       return spend.append({
         requestId,
@@ -563,10 +589,15 @@ export function createKlaviyoOAuthRuntime({
         connectionId: connected.connectionId,
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
-        expectedVersion: current.version,
+        expectedVersion: renewed ? current.version : expected.version,
         account: accountForPersistence(evidence.accounts[0]),
         amount: normalizeKlaviyoEstimatedSpend(estimatedSpend),
         verifiedAt: evidence.verifiedAt,
+      }).catch((error) => {
+        if (error?.message === "PROVIDER_CONNECTION_VERSION_CONFLICT") {
+          throw new Error("KLAVIYO_SPEND_CONNECTION_CHANGED");
+        }
+        throw error;
       });
     },
 

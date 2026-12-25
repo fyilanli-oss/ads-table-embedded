@@ -93,7 +93,7 @@ export async function prepareGoogleDailyProductIdentity({
     }
     stop();
     const [plan,...additionalPlans]=plans;
-    const run=createGoogleSourceServerExecution({environment,verified,sdkBridge,execution,tokenVault,
+    const run=createGoogleSourceServerExecution({environment,verified,sdkBridge,backgroundProducts:options.backgroundProducts,execution,tokenVault,
       configuration:{merchantId,plan,sourceRules,sourcePolicy,limits:options.limits},additionalPlans,
       reviewAuthority,signal,now,poolFactory:sourcePoolFactory,fetchFn});
     try{

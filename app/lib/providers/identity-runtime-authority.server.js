@@ -45,11 +45,12 @@ function selectAccount(connection, provider) {
 
 // Internal server dependency only. `verified` must come from authenticated read-only Shopify
 // authority resolution, never request JSON. This exports no route or browser-safe response.
+import {backgroundProductShop} from "../refresh/shopify-background-products.server.js";
 export function createIdentityRuntimeAuthorityLoader({verified, database, tokenVault, provider,
   now = () => new Date(), signal} = {}) {
   if (!["google_ads", "meta", "klaviyo"].includes(provider)) fail("IDENTITY_RUNTIME_PROVIDER_INVALID");
   if (typeof tokenVault?.loadProviderTokenSet !== "function" || typeof now !== "function") fail("IDENTITY_RUNTIME_DEPENDENCY_REQUIRED");
-  const callerOwner = verified?.installationAuthority, callerShop = verified?.identity?.shop;
+  const callerOwner = verified?.installationAuthority, callerShop = backgroundProductShop(verified) ?? verified?.identity?.shop;
   const installation = freeze({authority: callerOwner?.authority, status: callerOwner?.status,
     workspaceId: callerOwner?.workspaceId, installGeneration: callerOwner?.installGeneration});
   const shop = freeze({authority: callerShop?.authority, shopId: callerShop?.shopId, myshopifyDomain: callerShop?.myshopifyDomain});

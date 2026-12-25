@@ -520,12 +520,16 @@ test("bound Google: pre-abort cannot read runtime or quota SQL",async()=>{
   await assert.rejects(f.create().readEvidence(),/IDENTITY_READ_ABORTED/);assert.equal(f.queries.length,0);assert.equal(f.loads.length,0);
 });
 
+import {assertBackgroundCandidate} from "./fixtures/shopify-background-candidate-permission.js";
 const originalSdkFetch=abstractFetch;after(()=>setAbstractFetchFunc(originalSdkFetch));
 const sdkRoot=import.meta.resolve("@shopify/shopify-app-react-router/server");
 const {graphqlClientFactory}=await import(new URL("./clients/admin/graphql.mjs",sdkRoot));
 const {handleClientErrorFactory}=await import(new URL("./authenticate/admin/helpers/handle-client-error.mjs",sdkRoot));
 const sdkApi=shopifyApi({apiKey:"a".repeat(32),apiSecretKey:"b".repeat(32),hostName:"example.com",apiVersion:ApiVersion.October26,
   isEmbeddedApp:true,logger:{level:LogSeverity.Error,log:()=>{}}});
+test("E01.5 Google background job verifies the Shopify parent without a browser",async()=>{
+  await assertBackgroundCandidate(candidateBoundFixture(),"123");
+});
 function candidateBoundFixture(){
   const f=boundFixture(),adminCalls=[],adminLoads=[],feedback=[],auth=[];
   f.config.sourceRules=[rule()];const bridge=createShopifyAdminIdentitySdkBridge();setAbstractFetchFunc(bridge.fetch);f.config.sdkBridge=bridge;

@@ -585,7 +585,7 @@
       "app/lib/providers/google-source-links.server.js": "aa6fda1a1259d9576faa6977360ccdf88282a09effdc1364bbec8e992c828ad1",
       "app/lib/providers/google-source-write.server.js": "5c46f0b76a0ee4d1401c08828e65504b7e8d6a78091ab3f2c8460f5ada875da1",
       "app/lib/providers/identity-read-deadline.server.js": "39ebcb30202a248e634fce29dbcdd641a9ade0846767687132e3864c765fa89f",
-      "app/lib/providers/identity-runtime-authority.server.js": "76326baebf09fcfff82c9d67266a351ff1f1e04591385ac8a12a5f63f2faf08c",
+      "app/lib/providers/identity-runtime-authority.server.js": "fba95eb5ee7f7e99af2b00e520b834737a968696559a3e292c69289adbd4e38a",
       "app/lib/providers/klaviyo-api.server.d.ts": "3d0b768f189f1a7d6b97bb1910b46cb0587ec93bc6473fdb199b3d50008597fe",
       "app/lib/providers/klaviyo-api.server.js": "3d442ec4fbb3d5bce2a59dc2e82eec113699c190464d73cb37cb6c3deacd933f",
       "app/lib/providers/klaviyo-attributed-interaction.server.d.ts": "413768d2c8374c88b127adb846871ee04547d4d77e2cc09d4e10afda7bd619cc",
@@ -664,9 +664,9 @@
       "app/lib/refresh/google-acceptance-request.server.js": "b5d891c2fbeb89cc8e12a6da7bf60b977d8aecfdc45e20fb99f59b9a18750d8b",
       "app/lib/refresh/google-acceptance-server.server.js": "36cec756e8743858f1d75f86a8952a8853e5c3781fb2eed5ff00b493ad421b85",
       "app/lib/refresh/google-background-owner.server.js": "8d2e5c2fa9269893d8d20fd56f29025d3d014a9c4f4dc60bce699c104b7370bf",
-      "app/lib/refresh/google-daily-product-identity.server.js": "3f52775d33c2286f123844b197eefaba88e4cd7d6056e634c168b2d27d0e0238",
+      "app/lib/refresh/google-daily-product-identity.server.js": "5612fe5a7a544e50eff9be1c983231ae4a1f5b984c65cc50119904b542db66cf",
       "app/lib/refresh/google-daily-refresh.server.js": "153f819e656f1fb61d1e3c5ad63ef6dd3aee7979e18560599873f5c7c0b3532e",
-      "app/lib/refresh/google-development-identity.server.js": "6e3983d72ea898ebb9ff4988fa28cea1b62a6862698598209eadf360b6873d42",
+      "app/lib/refresh/google-development-identity.server.js": "9d224876021a7d075d6b75c1fb3f070d372d8d7906dbf3f884a7571f8a964c8d",
       "app/lib/refresh/google-merchant-request.server.d.ts": "c6c0de75fb6a091e002fe7986dc880f1637af50ba874e1220cd71ed2034fc0d3",
       "app/lib/refresh/google-merchant-request.server.js": "d99f2adb9a9dd097a22498efc2d52fd4bafedc2bedc878b3196b19a22361ec45",
       "app/lib/refresh/google-merchant-server.server.js": "35c0b33864ad0cf25e1b7ac3436a71a359c4e9c08961d99d9ed20f51f08d428c",
@@ -677,12 +677,12 @@
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
-      "app/lib/refresh/google-raw-server.server.js": "10dd513cad63eda1070dccf4f8f90b53d06aa7350292861b3738b64b67a00752",
+      "app/lib/refresh/google-raw-server.server.js": "888c654441ecec7ca2214357f025c5cf60b11e575463f449f52c1f0d4088921c",
       "app/lib/refresh/google-read-runner.server.js": "062c18a85b675190e2847fe7129132b0852f5643923419a001cc5504153d80d4",
       "app/lib/refresh/google-refresh-credential.server.js": "b6cbd4b836cd9a5aa2c904ce651928017ac18122bcaeace3aa651f2c68f03b1c",
       "app/lib/refresh/google-server-runtime.server.js": "e6d28533aa6ed11badaef879bfada59b29249ad6b033c7f304b6c48e4750fd4a",
       "app/lib/refresh/google-source-mapping-flow.server.js": "8894e0e127db6ab8d9e4e4cb4830a8c5b1a6f05e35f99c81877c93fed52d2e1c",
-      "app/lib/refresh/google-source-server.server.js": "27444990ce760a8039c8bf42831d7209f55382472ebf28e46aca2145e450f80c",
+      "app/lib/refresh/google-source-server.server.js": "8b055e036eb905c9ba89e9c5e7248e69f355d5e581255b7cffa7f79e92c18c4c",
       "app/lib/refresh/integrated-prewrite-review.server.js": "f528e47829307d3db235a3395f1cce8d72cba92ce507d7ab6d62fa94388a14f0",
       "app/lib/refresh/klaviyo-background-owner.server.js": "d6965d0331b0904aff7161b273db6ee4d1d956ddc56ae36300942b718e543756",
       "app/lib/refresh/klaviyo-daily-refresh.server.js": "031a1f06f1eb020c697849fc6bb4fbd03cbbce844f4072137fe71fe915e73595",
@@ -712,7 +712,7 @@
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
-      "app/lib/refresh/quota-authority-binding.server.js": "bc45f2b662592b7220745ccdeebfba80a7b1f362a053f15eec9d1c8a443ac0c2",
+      "app/lib/refresh/quota-authority-binding.server.js": "5b60fc6ad85609897b23b129afd8f0ff3515317253586103f31ac9b80f8690cc",
       "app/lib/refresh/quota-native-fetch.server.js": "15ca551072a8ac62d4e29dc28fc843ffb76e0ac959a4ea15189b407f5c48b168",
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
       "app/lib/refresh/quota-scope-resolver.server.js": "8b0f4577fbfcf43db9105c6d8f976bd9fa2e465563b18d6242f36454aac6427a",
@@ -928,7 +928,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "cf66c1ada977f9ba5850becb97396a0c8abd2d2831311eb857c1d17d568a7fd7",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "a7710b2061436b020ccfd97438787e8dde9c08fecd1bd8ac950b244a529303bf",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1280,7 +1280,7 @@
       "tests/google-conversion-parent.test.js": "9f47736ffbce813996a36f11145b07684c73e46b74b6ca184b58edca39fa57ce",
       "tests/google-daily-packages.test.js": "8bae54249bd5a8d20e2e29515cf7dcb9518534e2fdcd00c04c28575924d3ba12",
       "tests/google-daily-timing-probe.test.js": "b2f486cdd6c9c8959ee1432e68a9871bd54f29ccf143ee0bf298c63a2009f22e",
-      "tests/google-identity-collection.test.js": "08769e7b77d2d62b739a16a5178da6696f8eb438990f822d86ba36175744cd65",
+      "tests/google-identity-collection.test.js": "fda0cd5d354c0d3638884eedae26c3c434326213283bd369badf0bbc315386c9",
       "tests/google-identity-credential-lifecycle.test.js": "fcfd9d843408532f50931312b95a1017ca0e9d6d616035d6f4d8d40128b2d00f",
       "tests/google-identity-renewal-receipt.test.js": "40410f673166acc0dff0056631ceaf3bdbc691cf2914a22e57e0cb98264a6027",
       "tests/google-merchant-account-link.test.js": "f371b712b20f0d5d5564e95a447daaa76ecbd651893e4ee70826638246818318",
@@ -1323,7 +1323,7 @@
       "tests/identity-runtime-authority.test.js": "de31b90de65c57fadd9874b6daaf156eb9d23798905b3d9c89db5d7f3ab05c27",
       "tests/klaviyo-attributed-interaction.test.js": "3c5f6615492225ed177b3bd8bef193802f9f836cae76084e2082d619b113b910",
       "tests/klaviyo-bound-refresh.test.js": "415f2d427522ccaa704369673075446b9a7c04624d85f46e0207f57ef35dd4cf",
-      "tests/klaviyo-identity-collection.test.js": "0b1ece7c3fcbb91e0ff5fdeaaefec3c211b1a2c0984b76b008b33063de17f607",
+      "tests/klaviyo-identity-collection.test.js": "e1ff9735fe0b0f66b97565d92fb72730360bda73a02d9dcd575d1e893518251b",
       "tests/klaviyo-pd-composition.test.js": "943611102776d0b7a9cf8c6bb54d0298b15f5887cab87a8a8a057d6e0f9e2cf3",
       "tests/klaviyo-pd-funnel.test.js": "ed59bb43b1bc27c1f93ae6692b7795c36470e78e9012e9df2b26a9e7b9bd5e35",
       "tests/klaviyo-pd-orchestration.test.js": "fb4ab3431ca37476a54aa93336844d79510979a0b6eb4332b1b786ac32df91a3",
@@ -1339,7 +1339,7 @@
       "tests/meta-adset-catalog-reference.test.js": "36d39a6b91a69f0406f02a87b60cfb50a89285e8a1b5fb82ed229e68f42ce1bb",
       "tests/meta-catalog-identity-reader.test.js": "07155eca167eed1c52ba62beb58716c56dc5b7e4dfcf623b1fd5583d1244886f",
       "tests/meta-first-day-permission.test.js": "904e0513a7651e9184eb6818a233e0b3c4a953e3b3e670f765e8f972a3d68faa",
-      "tests/meta-identity-collection.test.js": "033d3f1e2f775274209058a67b4ea2b01a0f3f3f33beea3d56201bfc7cc07c17",
+      "tests/meta-identity-collection.test.js": "e887aa4f3da38b9b7a633ead927093796b873df3381998407ff1a694e85fbe75",
       "tests/meta-identity-credential-reinspection.test.js": "30ab83f3a4ee382dadad289d3977df193f003506d7c5f5ae5ea5b00d871c853d",
       "tests/meta-identity-quota-families.test.js": "71d3d149cdd22c5bb4d1e42db746ae583a4ef578384db8dd1a3af5b2c43ddd33",
       "tests/meta-pd-metrics.test.js": "12247611a9011c3932cedb6ee7f5517e7757d9a3c4f1a40654b12c293c247ab1",
@@ -1518,9 +1518,11 @@
       "tests/fixtures/google-merchant-reconnect.js": "e64bc8a0ea9b9d735631647647b81b24cd0f50cc7d24d6b6a5e2b69ae738e251",
       "tests/google-merchant-reconnect-oauth.test.js": "c4f63b3dc451db843f3340c40ab7151b9637ea428fac6f8741b4797d697b937f",
       "supabase/migrations/20261225120000_d01_klaviyo_spend_history.sql": "04ab5a5040f49b601abdb5a08ae5cc8964bea53a7271ad51a64b5beb237bcfeb",
-      "app/lib/refresh/shopify-background-products.server.js": "8bc78eed9ced52bdb1be791c27fe78915847874005731af83af8bab2afc13f0f",
+      "app/lib/refresh/shopify-background-products.server.js": "e9df99a3a7c8e33b602c2be2440b4d38e9cf82189609f7b48ead6997f27aab0a",
       "tests/shopify-background-products-permission.test.js": "aba2c0653ccf381e96b0fd86a0933c7cd6599074a63eba5d717b9d35bae15f5f",
-      "supabase/migrations/20261225160000_d01_shopify_offline_refresh_quota.sql": "72ad7a913ce7d64c6b0c59f6ea4c35c59a44941603cf0128f8556437d459140b"
+      "supabase/migrations/20261225160000_d01_shopify_offline_refresh_quota.sql": "72ad7a913ce7d64c6b0c59f6ea4c35c59a44941603cf0128f8556437d459140b",
+      "tests/fixtures/shopify-background-candidate-permission.js": "61964d4e0151a6501aec9878e098b9e248ab6c7459c6e08fc03831a44c8f25e8",
+      "app/lib/refresh/background-product-candidates.server.js": "85e767a1894a53547dbd24ffef0c062dfb7caa490981b0b775ab462cde0269c0"
     }
   },
   "revisions": [
@@ -9770,6 +9772,48 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261225160000_d01_shopify_offline_refresh_quota.sql",
         "tests/shopify-background-products-permission.test.js"
+      ]
+    },
+    {
+      "id": "d01-e01-5-provider-product-access-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local E01.5 step 3 connecting Meta, Google and Klaviyo product verification to the common Shopify background product mechanism."
+      },
+      "rationale": "Open offline Shopify product access for the original provider job and verified installation, then use its scoped client for product candidates without impersonating a browser or charging twice.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-name-pattern=\"^Google Development forwards|E01.5|SDK rotates|^bound Meta candidate report=|^bound Google candidate: Ads Merchant|^bound candidate: real SDK|^real pinned|^sequential candidate\" tests/shopify-background-products-permission.test.js tests/meta-identity-collection.test.js tests/google-identity-collection.test.js tests/klaviyo-identity-collection.test.js tests/shopify-admin-sdk-quota-bridge.test.js tests/eo-07a-development-conversions-start.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/providers/identity-runtime-authority.server.js",
+        "app/lib/refresh/background-product-candidates.server.js",
+        "app/lib/refresh/google-daily-product-identity.server.js",
+        "app/lib/refresh/google-development-identity.server.js",
+        "app/lib/refresh/google-raw-server.server.js",
+        "app/lib/refresh/google-source-server.server.js",
+        "app/lib/refresh/quota-authority-binding.server.js",
+        "app/lib/refresh/shopify-background-products.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/fixtures/shopify-background-candidate-permission.js",
+        "tests/google-identity-collection.test.js",
+        "tests/klaviyo-identity-collection.test.js",
+        "tests/meta-identity-collection.test.js"
       ]
     }
   ],

@@ -10,6 +10,15 @@ import {closeShopifyAdminSdkClient} from "./shopify-admin-sdk-quota-bridge.serve
 const denied = () => new Error("SHOPIFY_BACKGROUND_PRODUCT_ACCESS_UNAVAILABLE");
 
 const renewing = new Set();
+const productShops = new WeakMap();
+
+// Only a client issued after the current scope check can upgrade an installation record.
+export function backgroundProductShop(verified) {
+  const match = productShops.get(verified?.context?.admin);
+  const owner = verified?.installationAuthority, shop = verified?.identity?.shop;
+  return match && owner?.workspaceId === match.workspaceId && owner.installGeneration === match.installGeneration
+    && shop?.shopId === match.shop.shopId && shop.myshopifyDomain === match.shop.myshopifyDomain ? match.shop : null;
+}
 function fingerprint(session, domain, allowRenewal = false) {
   if (!(session instanceof Session) || session.isOnline !== false || session.shop !== domain
     || session.id !== `offline_${domain}` || !session.accessToken
@@ -88,11 +97,12 @@ export async function openShopifyBackgroundProducts({
     closeShopifyAdminSdkClient(scopesClient);
   }
   const products = bridge.wrap(options);
+  const shop = Object.freeze({authority: "shopify_admin_verified", shopId, myshopifyDomain: shopDomain});
+  productShops.set(products, {workspaceId, installGeneration, shop});
   return Object.freeze({
-    admin: products,
-    shop: Object.freeze({authority: "shopify_admin_verified", shopId, myshopifyDomain: shopDomain}),
+    admin: products, shop,
     installation: Object.freeze({authority: "shopify_installation_verified", workspaceId, installGeneration,
       installationId: id, status: "active"}),
-    close: () => closeShopifyAdminSdkClient(products),
+    close() { productShops.delete(products); closeShopifyAdminSdkClient(products); },
   });
 }

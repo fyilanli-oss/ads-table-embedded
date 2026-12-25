@@ -5,15 +5,17 @@ import {isShopifyAdminIdentitySdkBridge} from "./shopify-admin-sdk-quota-bridge.
 // installation cannot establish an authenticated Shopify caller by itself.
 export function bindGoogleDevelopmentIdentity(plan, services) {
   const {target, merchant} = structuredClone(plan);
-  const {verified, sdkBridge, sourceRules, limits, planFor, readDecision, poolFactory, sourcePoolFactory} = services ?? {};
+  const {verified, backgroundProducts, sdkBridge, sourceRules, limits, planFor, readDecision, poolFactory, sourcePoolFactory} = services ?? {};
   const installation = verified?.installationAuthority;
   const {session, shop} = verified?.identity ?? {};
-  if (!merchant?.targetAccountId || installation?.authority !== "shopify_installation_verified"
+  const offline = typeof backgroundProducts?.shopify?.unauthenticated?.admin === "function"
+    && typeof backgroundProducts.shopify.sessionStorage?.loadSession === "function";
+  if (!merchant?.targetAccountId || (!offline && (installation?.authority !== "shopify_installation_verified"
     || installation.status !== "active" || installation.workspaceId !== target.workspaceId
     || String(installation.installGeneration) !== target.installGeneration
     || session?.authority !== "shopify_id_token_verified" || session.shopDomain !== target.shopDomain
     || shop?.authority !== "shopify_admin_verified" || shop.shopId !== target.shopId
-    || shop.myshopifyDomain !== target.shopDomain || typeof verified.context?.admin?.graphql !== "function"
+    || shop.myshopifyDomain !== target.shopDomain || typeof verified.context?.admin?.graphql !== "function"))
     || !isShopifyAdminIdentitySdkBridge(sdkBridge) || abstractFetch !== sdkBridge.fetch
     || !sourceRules?.length || !limits || typeof planFor !== "function" || typeof readDecision !== "function") {
     throw Error("development_google_identity_required");
@@ -36,7 +38,7 @@ export function bindGoogleDevelopmentIdentity(plan, services) {
     return readDecision({kind, operationId: target.operationId, request: structuredClone(request)});
   };
   return {
-    verified, sdkBridge, sourceRules: structuredClone(sourceRules), limits: structuredClone(limits),
+    ...(offline ? {backgroundProducts} : {verified}), sdkBridge, sourceRules: structuredClone(sourceRules), limits: structuredClone(limits),
     poolFactory, sourcePoolFactory,
     planFor(input) {checkScope(input); return planFor(input);},
     reviewAuthority: review("source_rule"), reviewReportLink: review("report_link"),

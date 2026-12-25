@@ -667,12 +667,19 @@ test("bound Meta: pre-abort cannot read SQL or native HTTP",async()=>{
   await assert.rejects(f.create().readEvidence(),/IDENTITY_READ_ABORTED/);assert.equal(f.queries.length,0);assert.equal(f.loads.length,0);
 });
 
+import {assertBackgroundCandidate} from "./fixtures/shopify-background-candidate-permission.js";
 const originalSdkFetch=abstractFetch;after(()=>setAbstractFetchFunc(originalSdkFetch));
 const sdkRoot=import.meta.resolve("@shopify/shopify-app-react-router/server");
 const {graphqlClientFactory}=await import(new URL("./clients/admin/graphql.mjs",sdkRoot));
 const {handleClientErrorFactory}=await import(new URL("./authenticate/admin/helpers/handle-client-error.mjs",sdkRoot));
 const sdkApi=shopifyApi({apiKey:"a".repeat(32),apiSecretKey:"b".repeat(32),hostName:"example.com",apiVersion:ApiVersion.October26,
   isEmbeddedApp:true,logger:{level:LogSeverity.Error,log:()=>{}}});
+test("E01.5 Meta background job verifies the Shopify parent without a browser",async()=>{
+  await assertBackgroundCandidate(candidateBoundFixture(),"10");
+});
+test("E01.5 Meta report job verifies the Shopify parent offline",async()=>{
+  await assertBackgroundCandidate(candidateBoundFixture(true),"10",true);
+});
 function candidateBoundFixture(withReport=false){
   const f=boundFixture(),adminCalls=[],adminLoads=[],feedback=[],auth=[];f.config.sourceRules=[rule()];
   if(withReport){f.config.reportIdentityRules=[reportRule()];f.native.insights=reportFixture().native.insights;}

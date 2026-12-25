@@ -9,7 +9,7 @@ import {createSharedQuotaRepository} from "../database/shared-quota-repository.s
 const fail=()=>{throw Error("GOOGLE_SOURCE_SERVER_CONFIGURATION_REQUIRED");};
 // Explicit trusted-server entry only. No route, scheduler, SDK global setter,
 // admission bypass, reviewer default, secret provisioning or role installation.
-export function createGoogleSourceServerExecution({environment,verified,tokenVault,sdkBridge,execution,configuration,
+export function createGoogleSourceServerExecution({environment,verified,tokenVault,sdkBridge,backgroundProducts,execution,configuration,
  additionalPlans,reviewAuthority,signal,now=Date.now,poolFactory,fetchFn=globalThis.fetch}={}) {
  if(typeof now!=="function"||typeof fetchFn!=="function"||typeof reviewAuthority!=="function"
   ||typeof tokenVault?.loadProviderTokenSet!=="function"||!isShopifyAdminIdentitySdkBridge(sdkBridge)||abstractFetch!==sdkBridge.fetch)fail();
@@ -31,7 +31,7 @@ export function createGoogleSourceServerExecution({environment,verified,tokenVau
  const database=Object.freeze({query:(sql,args)=>(inspectionDatabase??mainDatabase).query(sql,args)});
  let flow;
  try{
-  flow=createGoogleSourceMappingFlow({plan:config.plan,additionalPlans,reviewAuthority,now,readerOptions:{verified,database,
+  flow=createGoogleSourceMappingFlow({plan:config.plan,additionalPlans,reviewAuthority,now,readerOptions:{verified,database,...backgroundProducts!==undefined?{backgroundProducts}:{},
    ...(additionalPlans===undefined?{}:{dailyIdentities:[config.plan,...additionalPlans].map(p=>p.identity)}),
    tokenVault:Object.freeze({loadProviderTokenSet:tokenVault.loadProviderTokenSet.bind(tokenVault),
     ...typeof tokenVault.renewGoogleIdentityCredential==="function"?{renewGoogleIdentityCredential:tokenVault.renewGoogleIdentityCredential.bind(tokenVault)}:{}}),sdkBridge,environment:env,

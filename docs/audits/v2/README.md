@@ -134,4 +134,18 @@ Raporlardaki ham kanıt yolları yerel D01-D-V3-031110b1.zip arşivine aittir. A
 
 [E08.4](D01-E-V2.md#L161) · İlk bağımsız E denetiminde (2821363c) kaydedilen Google Merchant 970000001, currentMerchant ile geri okundu. Aynı seçimde prepareMerchant null döndü. Kanıtlar E08.json ve proof/bound.json (quota, settings). İlk bulgu korunur. Fırat’ın onayıyla günlük iş hazırlığı [C07.42 ile aynı D02 çalışmasına](D02-REFRESH.md#e084) devredildi. Tam kabul için D02 sonucu bu kayda dönecek.
 
-**Sıradaki açık bulgu [E10.10](D01-E-V2.md#L201)** · Klaviyo maliyeti kaydedildiği halde kayıt yanıtı ve durum okuması alınamadığında ekran kesin hata gösterip yeniden denemeyi önerdi.
+**İlk denetimin [E10.10](D01-E-V2.md#L201) bulgusu** · Klaviyo maliyeti kaydedildiği halde kayıt yanıtı ve durum okuması alınamadığında ekran kesin hata gösterip yeniden denemeyi önerdi.
+
+Yerel düzeltme 30791f17, ilk kurulum testinin USD beklentisi e4027147. İlgili 63 test geçti. E grubunun bağımsız tekrarı ayrı tutulur.
+
+<a id="e0613"></a>
+
+### 25 Aralık 2026 · E06.13 · Faz 1 kararı ve iki açık devir
+
+[E06.13 ve E03.6](D01-E-V2.md#L135) için ilk denetimde çağrılmayan üç işlevin Fırat tarafından onaylanan ayrımı aşağıdadır. 116 kimlik ve V2 beklentileri korunur. Devirler test başarısı sayılmaz.
+
+| İşlev | Karar | Dayanak ve kapanış koşulu |
+|---|---|---|
+| operations.apply_refresh_entitlement_snapshot | Yerel işlev kontrolü kapalı | [8af81c5f E01.5 SQL kayıtları](D01-E01-5/entitlement.json). Meta, Google Ads ve Klaviyo için adstable_refresh_coordinator rolüyle birer çağrı, ardından güncellik kontrolü ve tamamlanan iş. PostgreSQL gerçek, dış yanıtlar sentetik. |
+| integrations.commit_google_refresh_renewal | [Faz 2 · D02](D02-REFRESH.md#e0613-google) açık | Günlük iş sırasında gerçekten yenileme gerektiren bir erişim belirteci ile doğrula. |
+| app.select_reporting_currency | [EO-07-A · Raporlama dövizi](D01-B3-FX.md#e0613-doviz) açık | Kullanıcı seçimini yetkili uygulama rolüyle kaydet ve geri oku. |

@@ -17,3 +17,9 @@ Yerel bağımsız tekrarda (b2b04bd7) EUR analiz dövizi ile USD veya CAD fatura
 USD ve CAD fatura seçeneklerini EUR analiz döviziyle ayrı ayrı tekrarla. USD/USD ve CAD/CAD kontrollerini de koru. Shopify raporlama dövizini hesap analiz dövizinden bağımsız kaydet. Onaylanan kur ve yuvarlama kuralıyla beklenen karşılığı bağımsız hesapla, Conversions çıktısı ve Shopify raporuyla karşılaştır. Her kimlik için kullanılan dövizleri, kuru, tarihi, beklenen ve gözlenen tutarı ayrı kaydet.
 
 Bu kayıt [#529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529) kapsamında bir tekrar yükümlülüğüdür. B3 V1’in 110 senaryosu, özgün beklentileri ve önceki sonuçları korunur. Raporlama dövizi veya kur yöntemi burada seçilmedi.
+
+<a id="e0613-doviz"></a>
+
+## EO-07-A · Ortak raporlama dövizi seçimi
+
+25 Aralık 2026 · [D01 E06.13](README.md#e0613) · Açık. Bu seçim tüm mağazanın raporlama dövizidir. Klaviyo fatura dövizi ayrı tutulur. İlk denetimde uygulama rolünde app.select_reporting_currency çalıştırma yetkisi görülmedi. Raporlama dövizi geliştirmesinde yetkili uygulama yolunu belirle, kullanıcı seçimini o rol üzerinden kaydet ve aynı mağaza için geri oku. Yalnız okuma, önceden girilmiş değer veya yönetici provası yeterli değildir. E06.13 ve E03.6’ya sonucu bağla. Bu kayıt yetki değişikliği içermez.

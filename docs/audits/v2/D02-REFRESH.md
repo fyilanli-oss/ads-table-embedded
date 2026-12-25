@@ -77,3 +77,9 @@ Yerel entegrasyon tabanı `da5a351a`, üzerine yerel `20261225080000_d01_google_
 2. **Otomatik eşlemeyi sına.** İlk bağlantıda ve her değişiklikte `operations.refresh_quota_contexts`, `operations.google_merchant_quota_routes`, işlem profilleri, sorgu yolları ve kota politikalarının birlikte çalıştığını göster. Hedef Merchant’tan kota hesabı türetme. Doğrulama yoksa eski yetkiyi kullanma. Geçerli tüketimi, rezervasyonları ve durdurma kayıtlarını koru.
 3. **Ortak etkileri ölç.** Yukarıdaki 1 ve 2 numaralı açık konularla birlikte süre, bekleme, eşzamanlılık, istek bütçesi, paket sınırları, mağazalar arası kapasite paylaşımı ve kesintinin etkisini incele. [D03 ve D04](ORTAK-TALIMAT.md) için tekrarlanan sorguları, sayfalamayı, veritabanı yazımını, kilitleri ve saklama maliyetini ayrı kaydet. 100, 1.000 ve 10.000 mağaza için tahminleri gerçek ölçümlerden ayır.
 4. **Kapanış.** İlk kurulumdan ve yeniden bağlantıdan sonraki günlük işi, prova aracının hesaba özel kota kaydı eklemesine veya düzeltmesine ihtiyaç duymadan çalıştır. Hangi kayıtların otomatik oluştuğunu, istek hedefini, tüketimi ve iş sonucunu göster. Gerçek SQL, simülasyon ve canlı kabulü ayır. [C07.42’ye](D01-C-V2.md#c0742) ve ilgili A/B/C/G kayıtlarına sürüm ve kanıt bağlantısıyla sonuç dön. Koşullu yerel geçiş tek başına kapanış değildir.
+
+<a id="e0613-google"></a>
+
+## 4. Google günlük işinde belirteç yenileme
+
+25 Aralık 2026 · [D01 E06.13](README.md#e0613) · Açık. Geçerli Google günlük işinde erişim belirtecinin yenilenmesi gereken doğal durumu izole PostgreSQL ve sentetik dış yanıtla çalıştır. integrations.commit_google_refresh_renewal çağrısını adstable_runtime rolüyle, aynı mağaza, bağlantı ve iş bağlamında doğrula. Yeni şifreli kaydın etkinleştiğini, bağlantı sürümünü ve işin doğru hesapla devam ettiğini gizli değerleri kaydetmeden raporla. Yenileme gerektirmeyen koşum bu kabulü karşılamaz. Sonucu E06.13 ve E03.6’ya bağla.

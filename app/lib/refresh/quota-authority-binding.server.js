@@ -123,9 +123,15 @@ async function openCandidateAccess({verified,backgroundProducts,sdkBridge,signal
   return access;
 }
 
-export function openKlaviyoDailyProducts({verified, database, shopify, signal, ...quotaOptions}) {
+export function openKlaviyoDailyProducts(options) {
+  return openDailyProducts(options, "klaviyo", isKlaviyoBackgroundOwner);
+}
+export function openMetaDailyProducts(options) {
+  return openDailyProducts(options, "meta", isMetaBackgroundOwner);
+}
+function openDailyProducts({verified, database, shopify, signal, ...quotaOptions}, provider, isOwner) {
   const {claim, window, entitlementReceipt} = quotaOptions;
-  if (!isKlaviyoBackgroundOwner(verified) || claim?.provider !== "klaviyo"
+  if (!isOwner(verified) || claim?.provider !== provider
     || claim.workspaceId !== verified.installationAuthority.workspaceId
     || claim.installGeneration !== String(verified.installationAuthority.installGeneration)
     || window?.from !== window?.to || !Number.isFinite(Date.parse(entitlementReceipt?.observedAt))) {

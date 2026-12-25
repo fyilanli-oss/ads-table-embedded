@@ -16,7 +16,7 @@ import {runIdentityReadDeadline} from "../providers/identity-read-deadline.serve
 export const META_RAW_DATASETS=Object.freeze({account_performance:"ad_channel_daily_insights",product_performance:"ad_product_breakdown_daily_insights"});
 const fail=code=>{throw Error(code);};
 const boundary={mappingVerified:false,DatasetWritePerformed:false,authorizesActivation:false,catalogueIdentityVerified:false};
-export function createMetaRawDatasetReader({environment,verified,tokenVault,execution,configuration,collectCatalogUsage=false,signal,now=Date.now,poolFactory,fetchFn=globalThis.fetch}){
+export function createMetaRawDatasetReader({environment,verified,tokenVault,execution,configuration,collectCatalogUsage=false,onStoredBatch,signal,now=Date.now,poolFactory,fetchFn=globalThis.fetch}){
  if(!isMetaBackgroundOwner(verified)||execution?.claim?.provider!=="meta")fail("META_RAW_OWNER_REQUIRED");
  const env={...environment},c=structuredClone(configuration),scope=structuredClone(execution),l=c.limits;
  const database=createMetaSourcePostgresClient({environment:env,poolFactory}),workStore=createRefreshWorkRepository(database),quotaStore=createSharedQuotaRepository(database);
@@ -89,10 +89,12 @@ export function createMetaRawDatasetReader({environment,verified,tokenVault,exec
     const count=pages.reduce((n,p)=>n+p.records.length,0);
     pages.unshift({family:"meta_permission_check",ordinal:0,records:[],selectedFields:["appId","scopes","verifiedAt","expiresAt"],appId:env.META_APP_ID,scopes:permission.scopes,verifiedAt:permission.verifiedAt,expiresAt:permission.expiresAt});
     await guard();checkPermission();writeSent=true;
-    const receipt=await storeMetaRawDataset({database,owner,attemptId:randomUUID(),dataset,pages,complete:true,cipher,policy:c.sourcePolicy,limits:c.storageLimits,now:new Date(now()).toISOString(),onCommitted:()=>{writeKnown=true;},
+    const attemptId=randomUUID();
+    const receipt=await storeMetaRawDataset({database,owner,attemptId,dataset,pages,complete:true,cipher,policy:c.sourcePolicy,limits:c.storageLimits,now:new Date(now()).toISOString(),onCommitted:()=>{writeKnown=true;},
      read:{jobId:scope.claim.id,fence:String(scope.claim.fence),window:scope.window,observedAt:scope.entitlementReceipt.observedAt,operationId:c.operationId,quotaContext:initial,
       completedAt:new Date(now()).toISOString(),deadlineAt:new Date(started+l.maxElapsedMs).toISOString(),permissionExpiresAt:permission.expiresAt}});
     await guard();checkPermission();datasets[dataset]={status:"stored",recordCount:count,empty:count===0,...receipt};
+    onStoredBatch?.({attemptId,ordinal:0});
    }
    return {status:"stored",sourceStored:true,receiptVerified:true,contentVerified:true,recordCount:rows,empty:rows===0,datasets,responseBytes:bytes,...boundary};
   }});}catch(error){

@@ -2,7 +2,7 @@ import {checkRefreshQueueFromAuthority} from "./native-inventory.server.js";
 import {classifyDailyProgress} from "./daily-progress.server.js";
 import {createRefreshWorkRepository} from "../database/refresh-work-repository.server.js";
 import {sourceStoreOwner} from "../database/source-evidence-store.server.js";
-import {createMetaRawCaptureExecution, readMetaRawCapturePlan} from "./meta-raw-server.server.js";
+import {createMetaDailyRefreshExecution, createMetaRawCaptureExecution, readMetaRawCapturePlan} from "./meta-raw-server.server.js";
 import {createGoogleRawCaptureExecution, readGoogleRawCapturePlan} from "./google-raw-server.server.js";
 import {createKlaviyoRawCaptureExecution, readKlaviyoRawCapturePlan} from "./klaviyo-raw-server.server.js";
 import {createGoogleDailyRefreshExecution} from "./google-daily-refresh.server.js";
@@ -10,7 +10,7 @@ import {createKlaviyoDailyRefreshExecution} from "./klaviyo-daily-refresh.server
 import {createDatasetServerExecution, readDatasetWritePlan} from "./dataset-server.server.js";
 
 const adapters = {
-  meta: [readMetaRawCapturePlan, createMetaRawCaptureExecution],
+  meta: [readMetaRawCapturePlan, createMetaRawCaptureExecution, createMetaDailyRefreshExecution],
   google_ads: [readGoogleRawCapturePlan, createGoogleRawCaptureExecution, createGoogleDailyRefreshExecution],
   klaviyo: [readKlaviyoRawCapturePlan, createKlaviyoRawCaptureExecution, createKlaviyoDailyRefreshExecution],
 };

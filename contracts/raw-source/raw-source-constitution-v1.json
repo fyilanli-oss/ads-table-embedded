@@ -477,7 +477,7 @@
       "app/lib/database/dataset-fx-policy.server.js": "bf1bc27e567b192d3aee2ccfd9bbe3ecab01fd6b972a177339b154a996eb3a4c",
       "app/lib/database/dataset-fx-resolver.server.js": "cf69147f9ab92250a581dd877a73749fcbab03e539ab1616861dc083b5293556",
       "app/lib/database/dataset-postgres.server.js": "b50f783628693380befc8ee945c3083ca785a3d470e01b0339cadc893dd8ba04",
-      "app/lib/database/dataset-reconciliation.server.js": "b4ef9be33402494bb8c3e2be260806d5ccdcbb473aae76ccdf466948bd0bbfeb",
+      "app/lib/database/dataset-reconciliation.server.js": "f94d7e4f86d8e3b2011ef4ed69ab806aa3647b66d09183fd813ccfcdae4fac53",
       "app/lib/database/dataset-retention.server.js": "16ac5cef4b05ba9ee2f1fb8b961fcca04361f5070a308331d8e57c443e265584",
       "app/lib/database/dataset-rpc.server.js": "a2ac3b46dc6e0d11fc8bef53a98e809df17b89f58d61a47b48a681e556a29055",
       "app/lib/database/dataset-source-binding.server.js": "a076dcae401469317f4159f6b2a7f0258d9c2c07c5ea2bdd7e1b1439f6bfd5e4",
@@ -503,7 +503,7 @@
       "app/lib/database/maturity-store.server.js": "2546b703d43fc48eb3f83038aed4d09699fbbff6c6a9d0a6d57d3d18c9e3cad5",
       "app/lib/database/meta-account-selection-repository.server.js": "4139b9a5fd828f1a47b306e79fed67700c6d487257a61ac9e49db80736785100",
       "app/lib/database/meta-dataset-source-store.server.js": "ff528543b710feb997601db0a9f8b80a817204c5b20c8bbe117db8e57dc00bbc",
-      "app/lib/database/meta-intent-product-binding.server.js": "c17b5f4deb1d84ec033f255e740c62310b4af03965df8258c43c690ae08eb50b",
+      "app/lib/database/meta-intent-product-binding.server.js": "3d1a963a683f2b2853acc7c22566ef040cae2323ca617aa2dec01efe2208ce5f",
       "app/lib/database/meta-raw-coordinator-postgres.server.js": "e6b8abc2db0c2d84bc4e8690a396a8a8a1523ed53be85fa00322bf641f76a058",
       "app/lib/database/meta-source-postgres.server.js": "e2d6f36be9e4a7daa1accea1ca920fb08136bc76fb086d5403de318f5905f296",
       "app/lib/database/oauth-transaction-repository.server.js": "82bfe602c1ff028c3669ac2c82c60ceae9aebe6285ae593a28d170c56b4e1898",
@@ -698,21 +698,21 @@
       "app/lib/refresh/meta-background-owner.server.js": "5779163cc59163e70de6f00009f9ea02da01e6634acc5f35c0767e4c38556383",
       "app/lib/refresh/meta-private-request.server.js": "c873549c6581cc867877044b1f16759a2245930a992584a8513f897f0e7f543f",
       "app/lib/refresh/meta-raw-dataset-plan.server.js": "1346a224eb62ed07bf0db1ec4abfe706f6a3b379f83613a35120c0b90ab44ee5",
-      "app/lib/refresh/meta-raw-datasets.server.js": "8ede95287b917d9c9960f1980d724fc5a7dd86595e1c8062a2b1f38a42efc685",
+      "app/lib/refresh/meta-raw-datasets.server.js": "7077f6c84e51b420f8844ccff6d0ea6173a7e04850f36449a9037c90a3493685",
       "app/lib/refresh/meta-raw-eligibility.server.js": "0eadc811fe4059e2b4645973ac74880a38fb07ce87f10a4650c8021286e3365e",
       "app/lib/refresh/meta-raw-request.server.d.ts": "cbf1b45cb026662fc2f7736f9bb82dee4877d34d1b7974909451b877c5943d4a",
       "app/lib/refresh/meta-raw-request.server.js": "eb26d86a1f40682ff0797f66cd7b25cf45ae91422c2e94a1c966313d17a70458",
-      "app/lib/refresh/meta-raw-server.server.js": "c8284a1ddc2386e80f36a19eb0eead0df50ecd1c13a22ad4f0d7800f638b6b35",
+      "app/lib/refresh/meta-raw-server.server.js": "b46be80e030ee821de74f251cc8bb2f67988f40336100c4ae14293de7e5bdccf",
       "app/lib/refresh/native-inventory.server.js": "5d67e8642f4032b90c154b12c43da8c92945d8b223c0494e1c82974739b8b5c6",
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
       "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
       "app/lib/refresh/preflight-bridge.server.js": "c2f534fa15a3f45c7a531938142e9aa7c5c65861185ba876a22ef353eef49940",
-      "app/lib/refresh/products-resume-worker.server.js": "e1b822704f08413b4006045fede172b848cc4360438ec22b10fa40b0f34dd121",
+      "app/lib/refresh/products-resume-worker.server.js": "205b6b8c414cb1bad15b2c728c422db296ec4c74571998bd3a8a057d01099a50",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
       "app/lib/refresh/queue-cron-entry.server.d.ts": "7f78161c378a99cf8c52a905a4a23ebc026fe81fba929d74d2a5104b491efe7b",
       "app/lib/refresh/queue-cron-entry.server.js": "1667e1f0c3f38394ca52f49e6f018579be7942496102cd98ec65c4fe2e0d72b2",
-      "app/lib/refresh/quota-authority-binding.server.js": "b17b7ff3c5dac1838aa532435947c41a8a0d4ed2aba4f23569a74704a7fdb673",
+      "app/lib/refresh/quota-authority-binding.server.js": "6266897dd3d3df521059d185282faf432e7325a1803145ab433e8b8a4e4be79b",
       "app/lib/refresh/quota-native-fetch.server.js": "15ca551072a8ac62d4e29dc28fc843ffb76e0ac959a4ea15189b407f5c48b168",
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
       "app/lib/refresh/quota-scope-resolver.server.js": "8b0f4577fbfcf43db9105c6d8f976bd9fa2e465563b18d6242f36454aac6427a",
@@ -793,7 +793,7 @@
       "app/lib/shopify/privacy-lifecycle.server.js": "d3d36c37b76d004c1310cd8007f97f7af56e4caec29f362d057384bbeeed73a0",
       "app/lib/shopify/privacy-webhook.server.d.ts": "49587569d9acf4682d9a65639960720ed366ce31b460d2c9d12f78005a6e4d1c",
       "app/lib/shopify/privacy-webhook.server.js": "cd9c531a832f25f569355ef5e3959e3494e21edae5d46af27b2533d082b310e8",
-      "app/lib/shopify/product-identity-verification.server.js": "25eeb70dd710e124128a73e2ed73706dd45a425ca8ea0891acd754c03fab0d98",
+      "app/lib/shopify/product-identity-verification.server.js": "bbe7fbe68159f950f9e869a895d6629a19d391ff2a977afc8d12030b4203005b",
       "app/lib/shopify/product-permission-status.server.d.ts": "3aeaaf989e8ced24c068c9e4fb3776e4b9b0f72f07a6aedcabeb6f2c21951fd9",
       "app/lib/shopify/product-permission-status.server.js": "0a7d822aed42cd613dbd2648c16cf5a4048594e50c4fb1d814d694130bdd3a43",
       "app/lib/shopify/progressive-permissions.server.d.ts": "c8036c91763378044f80db8fcab662402859707288c3e4c8ec1a93bcb373adba",
@@ -928,7 +928,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "6dc74231a8ed79b42ccf86f974dc7872e52458f67911538754d2e855ab0b37d5",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "c91e0262be25b669f337175f0ffc3075a40570036928eabf50202bfc4cb03ec1",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1522,7 +1522,8 @@
       "tests/shopify-background-products-permission.test.js": "aba2c0653ccf381e96b0fd86a0933c7cd6599074a63eba5d717b9d35bae15f5f",
       "supabase/migrations/20261225160000_d01_shopify_offline_refresh_quota.sql": "72ad7a913ce7d64c6b0c59f6ea4c35c59a44941603cf0128f8556437d459140b",
       "tests/fixtures/shopify-background-candidate-permission.js": "61964d4e0151a6501aec9878e098b9e248ab6c7459c6e08fc03831a44c8f25e8",
-      "app/lib/refresh/background-product-candidates.server.js": "85e767a1894a53547dbd24ffef0c062dfb7caa490981b0b775ab462cde0269c0"
+      "app/lib/refresh/background-product-candidates.server.js": "85e767a1894a53547dbd24ffef0c062dfb7caa490981b0b775ab462cde0269c0",
+      "tests/d01-meta-daily-products.test.js": "300f69433e8ca0ad560220a1bc5ac11806db0775ec900588c8a76b192f5ef6c1"
     }
   },
   "revisions": [
@@ -9852,6 +9853,44 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-07a-development-conversions-start.test.js",
         "tests/eo-07a-klaviyo-daily-refresh.test.js"
+      ]
+    },
+    {
+      "id": "d01-e01-5-meta-daily-products-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local E01.5 daily Meta ID verification under the Facebook & Instagram by Meta usage requirement without additional catalog source requests."
+      },
+      "rationale": "Resolve each unique advertised product number against the active Shopify installation before the daily Dataset handoff. Preserve raw-only capture and independent sale evidence requirements.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-concurrency=2 --test-name-pattern=\"^E01.5 Meta|^Products regrant starts scoped meta|^bound Meta candidate report=|^checks product, variant|^the default SKU|^real pinned|^sequential candidate|^E01.5 offline|^SDK rotates\" tests/d01-meta-daily-products.test.js tests/d01-products-resume-worker.test.js tests/meta-identity-collection.test.js tests/shopify-product-identity-verification.test.js tests/shopify-background-products-permission.test.js tests/shopify-admin-sdk-quota-bridge.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/database/dataset-reconciliation.server.js",
+        "app/lib/database/meta-intent-product-binding.server.js",
+        "app/lib/refresh/meta-raw-datasets.server.js",
+        "app/lib/refresh/meta-raw-server.server.js",
+        "app/lib/refresh/products-resume-worker.server.js",
+        "app/lib/refresh/quota-authority-binding.server.js",
+        "app/lib/shopify/product-identity-verification.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/d01-meta-daily-products.test.js"
       ]
     }
   ],

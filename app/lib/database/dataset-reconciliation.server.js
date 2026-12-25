@@ -8,7 +8,7 @@ import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection
 import {projectStoredMetaDataset} from "../providers/stored-meta-dataset.server.js";
 import {projectStoredKlaviyoDataset} from "../providers/stored-klaviyo-dataset.server.js";
 import {applyStoredDatasetFx} from "./dataset-fx-resolver.server.js";
-import {bindMetaIntentShopifyProducts} from "./meta-intent-product-binding.server.js";
+import {bindDailyMetaProducts, bindMetaIntentShopifyProducts} from "./meta-intent-product-binding.server.js";
 import {bindKlaviyoClickShopifyProducts, bindKlaviyoSaleShopifyProducts} from "./klaviyo-click-product-binding.server.js";
 import {bindGoogleDailyProductMappings} from "./google-daily-product-mapping.server.js";
 import {GOOGLE_DAILY_PRODUCT_INTENT_PLAN, GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN, GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../providers/google-reporting.server.js";
@@ -107,9 +107,15 @@ export async function prepareKlaviyoDailyWrite(options) {
   return prepareStoredDataset(options);
 }
 
+export function prepareMetaDailyWrite(options, withProducts) {
+  if (options.owner?.provider !== "meta" || options.scheduled !== true || options.expectedRevision !== 0
+    || options.metaIntentIdentity !== undefined || typeof withProducts !== "function") fail("INPUT_INVALID");
+  return prepareStoredDataset(options, withProducts);
+}
+
 async function prepareStoredDataset({database, cipher, owner, batches, limits, expectedRevision,
   operationId = randomUUID(), fxResolver, now = Date.now, signal, admittedScope, scheduled = false, googleDailyPackages = false,
-  saveInitialShopifyReport, deliverShopifyReportCorrection, metaIntentIdentity, klaviyoClickIdentity, reviewedPmaxMembership}) {
+  saveInitialShopifyReport, deliverShopifyReportCorrection, metaIntentIdentity, klaviyoClickIdentity, reviewedPmaxMembership}, withMetaProducts) {
   batches = structuredClone(batches); limits = structuredClone(limits);
   admittedScope = structuredClone(admittedScope);
   const bound = sourceStoreOwner(owner);
@@ -139,6 +145,9 @@ async function prepareStoredDataset({database, cipher, owner, batches, limits, e
     ? projectStoredMetaDataset(source, {observeProductPurchases: true})
     : projectors[bound.provider](source, googleDaily && dailyPackages
       ? {...googleOptions, googleDailyPackages: true} : googleOptions);
+  if (withMetaProducts && !projection.holds.length && source.datasets.every(d => d.receipt.sourceState === "complete")) {
+    await bindDailyMetaProducts(source, projection.rows, withMetaProducts, stop, signal);
+  }
   if (scheduledMeta && hasUnresolvedMetaSales(projection)) {
     projection.holds.push({reason: META_SALE_EVIDENCE_UNRESOLVED});
   }

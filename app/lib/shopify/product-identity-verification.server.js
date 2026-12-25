@@ -61,8 +61,17 @@ export const SHOPIFY_PRODUCT_CANDIDATE_QUERIES = Object.freeze(Object.fromEntrie
     }`])));
 
 // Same-shop existence and parent verification only. This does not prove a provider mapping.
-export async function verifyShopifyProductCandidate({admin, shop, installation,
-  productId = null, variantId = null, signal} = {}) {
+export async function verifyShopifyProductCandidate(options = {}) {
+  return verifyCandidate(options, false);
+}
+
+// A single untyped decimal from the Facebook & Instagram sales channel.
+// Query both namespaces once. Never infer the item's origin from a match.
+export async function resolveShopifyProductNumber({admin, shop, installation, nativeId, signal}) {
+  return verifyCandidate({admin, shop, installation, productId:nativeId, variantId:nativeId, signal}, true);
+}
+
+async function verifyCandidate({admin, shop, installation, productId = null, variantId = null, signal}, resolveNumber) {
   shop = structuredClone(shop); installation = structuredClone(installation);
   if (shop?.authority !== "shopify_admin_verified"
     || !/^gid:\/\/shopify\/Shop\/[1-9][0-9]*$/.test(shop?.shopId ?? "")) fail("SHOPIFY_PRODUCT_SHOP_AUTHORITY_REQUIRED");
@@ -99,6 +108,10 @@ export async function verifyShopifyProductCandidate({admin, shop, installation,
     identity(data.productVariant, "ProductVariant", variant);
     parent = identity(data.productVariant.product, "Product");
     if (product === null) product = parent;
+  }
+  if (resolveNumber) {
+    if ((data.product !== null) === (parent !== null)) return null;
+    return Object.freeze({productId:(parent ?? product).legacy, variantId:parent ? variant.legacy : null});
   }
   const directSku = productRequested ? defaultVariantSku(data.product) : null;
   const parentSku = parent ? defaultVariantSku(data.productVariant.product) : null;

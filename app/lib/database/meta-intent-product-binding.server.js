@@ -1,4 +1,4 @@
-import {verifyShopifyProductCandidate} from "../shopify/product-identity-verification.server.js";
+import {resolveShopifyProductNumber, verifyShopifyProductCandidate} from "../shopify/product-identity-verification.server.js";
 import {validStoredDatasetCatalogEvidence} from "./dataset-catalog-evidence.server.js";
 import {isStoredDatasetSource} from "./dataset-source-reader.server.js";
 import {canonicalSourceJson, sourceStoreOwner} from "./source-evidence-store.server.js";
@@ -38,6 +38,11 @@ export async function bindMetaIntentShopifyProducts(source, rows, input, stop, s
 
   const owner = source.owner, reviews = structuredClone(input.reviews);
   const admin = {graphql: input.admin.graphql.bind(input.admin)};
+  const {catalogAds, products} = indexMetaProducts(rows);
+  return bindReviewedProducts(source, reviews, admin, owner, catalogAds, products, stop, signal);
+}
+
+function indexMetaProducts(rows) {
   const catalogAds = new Map(), products = new Map();
   for (const {table, row} of rows) {
     if (table === "pd_facts" && row.entity_type === "ad") {
@@ -53,6 +58,45 @@ export async function bindMetaIntentShopifyProducts(source, rows, input, stop, s
     }
   }
 
+  return {catalogAds, products};
+}
+
+// Daily Meta support requires Facebook & Instagram by Meta. The contract is not
+// evidence of a sold product or proof of the catalog's external data source.
+export async function bindDailyMetaProducts(source, rows, withProducts, stop, signal) {
+  if (!isStoredDatasetSource(source) || source.owner.provider !== "meta") fail("SOURCE_INVALID");
+  const {catalogAds, products} = indexMetaProducts(rows);
+  const groups = new Map();
+  for (const row of products.values()) {
+    if (!row || row.source_completeness !== "complete" || row.business_date !== source.scope.window.from
+      || !id(row.channel_id) || !id(row.root_entity_id)
+      || !catalogAds.get(channelKey(row.business_date,row.root_entity_id,row.channel_id,row.source_currency,row.source_timezone))) continue;
+    const nativeId = reviewedShopifyId(row.native_product_id);
+    if (!nativeId) continue;
+    if (!groups.has(nativeId)) groups.set(nativeId, []);
+    groups.get(nativeId).push(row);
+  }
+  if (!groups.size) return;
+  await withProducts(async ({admin,shop,installation}) => {
+    const owner = source.owner;
+    if (owner.workspaceId !== installation.workspaceId || owner.generation !== String(installation.installGeneration)
+      || owner.installationId !== String(installation.installationId)
+      || owner.shopId !== shop.shopId || owner.shopDomain !== shop.myshopifyDomain) fail("SCOPE_INVALID");
+    for (const [nativeId, targets] of groups) {
+      stop();
+      const match = await resolveShopifyProductNumber({admin,shop,installation,nativeId,signal});
+      stop();
+      if (!match) continue;
+      for (const row of targets) row.product_context.shopify_intent_product = {
+        product_id:match.productId, variant_id:match.variantId, sku:null,
+        source_type:match.variantId ? "variant" : "product",
+        source_reference:"meta_product_delivery:shopify_admin:" + nativeId,
+      };
+    }
+  });
+}
+
+async function bindReviewedProducts(source, reviews, admin, owner, catalogAds, products, stop, signal) {
   const plan = new Map();
   for (const review of reviews) {
     if (!review || Object.keys(review).sort().join() !== "adId,businessDate,campaignId,nativeId,sourceReference,type"

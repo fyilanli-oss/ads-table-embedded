@@ -124,4 +124,10 @@ Raporlardaki ham kanıt yolları yerel D01-D-V3-031110b1.zip arşivine aittir. A
 
 [Bağımsız tekrar ve kanıtlar](D01-E01-5/README.md) · Ürün dalı 8af81c5f. Kullanıcı uygulamada yokken doğru mağazanın Shopify ürün erişimi kullanıldı. Meta 15/15, Google Ads 20/20, Klaviyo 31/31 ve ek Shopify/SQL kontrolleri 24/24 geçti. Klaviyo ikinci koşumda geçti. [İlk sorgunun zaman aşımı D02’de açık](D02-REFRESH.md#klaviyo-e015). Meta satış kimliği ve canlı kabul bu sonuca dahil değil.
 
-**Sıradaki açık bulgu [E03.7](D01-E-V1.md#L72)** · İlk bağımsız E denetiminde sürüm yükseltmesi sonrası Google Ads hesabı korunurken Merchant seçimi eksik kaldı ve Settings seçim sunmadı. Mevcut hesabı koruyarak temiz kurulumdaki seçim sonucuna ulaşma davranışı incelenecek.
+**Üretim öncesi kapsam dışında [E03.7](D01-E-V1.md#L72)** · İlk bağımsız E denetiminde sürüm yükseltmesi sonrası Google Ads hesabı korunurken Merchant seçimi eksik kaldı ve Settings seçim sunmadı. Eski sürümden geçen canlı müşteri olmadığı için geliştirme yapılmıyor. İlk bulgu ve kalıcı senaryo korunuyor.
+
+### 25 Aralık 2026 · [E grubu güncel senaryolar · V2](D01-E-V2.md)
+
+**E04.9 kapalı.** Fırat mevcut Klaviyo davranışını onayladı. Aynı sayfada maliyet ekranından devam edilir. Settings yeniden açıldığında hesap yeniden seçilir. V1 sonucu değişmedi. Uygulama kodu değişmedi.
+
+**Sıradaki açık bulgu [E08.4](D01-E-V2.md#L161)** · Google Merchant seçimi okunuyor ancak günlük iş hazırlanamıyor. [C07.42 ve D02 kota çalışması](D02-REFRESH.md#kota) ile birlikte değerlendirilecek.

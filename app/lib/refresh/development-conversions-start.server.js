@@ -79,7 +79,7 @@ export async function runDevelopmentConversions({
       try {
         if (googleIdentity?.verified || googleIdentity?.backgroundProducts)
           productIdentity = bindGoogleDevelopmentIdentity(plan, googleIdentity);
-        else dailyPolicy = requireGoogleDailyPolicy(googleIdentity);
+        else if (googleIdentity !== undefined) dailyPolicy = requireGoogleDailyPolicy(googleIdentity);
       }
       catch {throw Error("development_google_identity_required");}
     }

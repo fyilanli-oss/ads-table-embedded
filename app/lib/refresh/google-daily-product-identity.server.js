@@ -1,7 +1,7 @@
 import {createGoogleReportLinkPostgresClient} from "../database/dataset-postgres.server.js";
 import {registerReviewedGoogleReportProduct,googleMappingReader} from "../database/google-report-product-registration.server.js";
 import {readStoredDatasetSources} from "../database/dataset-source-reader.server.js";
-import {canonicalSourceJson as key} from "../database/source-evidence-store.server.js";
+import {canonicalSourceJson as key,sourcePayloadHash} from "../database/source-evidence-store.server.js";
 import {createConfiguredSourceEvidenceCipher} from "../database/source-evidence-config.server.js";
 import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection.server.js";
 import {createGoogleSourceServerExecution} from "./google-source-server.server.js";
@@ -69,7 +69,6 @@ export async function prepareGoogleDailyProductIdentity({
       ||source.scope.window.from!==window.from||source.scope.window.to!==window.to||key(execution.window)!==key(window))fail("CLAIM_MISMATCH");
     targets=dailyTargets(source,merchantId);
     if(!targets.length)return;
-    if(typeof options?.reviewReportLink!=="function")fail("REVIEW_REQUIRED");
     const repository=googleMappingReader({refreshClaim:true,database,cipher,now});
     for(const [k,identity] of new Map(targets.map(t=>[key(t.identity),t.identity]))){
       stop();
@@ -82,6 +81,7 @@ export async function prepareGoogleDailyProductIdentity({
   }finally{await database.close();}
   if(missing.size){
     stop();
+    if(!options)fail("SOURCE_REVIEW_REQUIRED");
     const services=options.prepareNew ? await options.prepareNew() : options;
     const {verified,sdkBridge,sourceRules,reviewAuthority,sourcePoolFactory,planFor}=services;
     const authority=verified?.installationAuthority,shop=verified?.identity?.shop;
@@ -116,7 +116,22 @@ export async function prepareGoogleDailyProductIdentity({
       for(const target of targets){
         stop();
         await registerReviewedGoogleReportProduct({source,database,cipher,target,now,deadlineAt:limits.deadlineAt,signal,
-          reviewAuthority:options.reviewReportLink,refreshClaim:true,prepareVerifiedMapping:()=>fail("MAPPING_CHANGED")});
+          refreshClaim:true,prepareVerifiedMapping:()=>fail("MAPPING_CHANGED"),
+          // Only the daily, evidence-derived target can be registered automatically.
+          // The repository has re-read the current verified mapping and report page.
+          reviewAuthority({claim:link,proposalHash,expiresAt}){
+            stop();
+            if(key(link.owner)!==key(owner)||link.businessDate!==window.from||window.from!==window.to
+              ||link.identity.context.merchant_id!==merchantId||key(link.identity)!==key(target.identity)
+              ||link.page.page_id!==target.pageId||link.role!==target.role||link.replacesMappingId!==null
+              ||proposalHash!==sourcePayloadHash(link))fail("REPORT_SCOPE_INVALID");
+            options?.checkReportScope?.(link);
+            // Stable UUIDv8 for SQL receipt replay of the exact same daily decision.
+            const h=sourcePayloadHash({policy:"google-daily-link-v1",proposalHash,expiresAt});
+            const decisionId=[h.slice(0,8),h.slice(8,12),"8"+h.slice(13,16),
+              ((parseInt(h[16],16)&3)|8).toString(16)+h.slice(17,20),h.slice(20,32)].join("-");
+            return {status:"approved",decisionId,proposalHash,validUntil:expiresAt};
+          }});
       }
     }finally{await database.close();}
   };

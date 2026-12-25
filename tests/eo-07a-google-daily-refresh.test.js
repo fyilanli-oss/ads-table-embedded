@@ -236,7 +236,7 @@ test("daily PMax verifies one product and one Asset Group across all four Intent
 
 const offers = {"21":"shopify_US_123_456","22":"shopify_US_124_457"};
 
-function selectedMerchantLinks(x, links) {
+function selectedMerchantLinks(x, links, decisions) {
   const snapshots = new Map(), registrations = new Set();
   function seedMappings() {
     const {owner, cipher, now} = x.datasetInputs();
@@ -273,7 +273,6 @@ function selectedMerchantLinks(x, links) {
     return dataset(sql,args);
   };
   return {
-    reviewReportLink:({proposalHash,expiresAt})=>({status:"approved",decisionId:randomUUID(),proposalHash,validUntil:expiresAt}),
     poolFactory:()=>({on(){},async end(){},async connect(){return {release(){},async query(sql,args){
       if (["begin","commit","rollback"].includes(sql) || sql.startsWith("select pg_catalog.set_config")) return {rows:[]};
       if (sql.includes("as profile_ready")) return {rows:[{role:"adstable_google_report_link_runner",profile_ready:true}]};
@@ -283,6 +282,7 @@ function selectedMerchantLinks(x, links) {
       }
       if (sql === REGISTER_GOOGLE_REFRESH_PRODUCT_SQL) {
         const {mappingId,businessDate,role,decisionId} = JSON.parse(args[1]);
+        decisions.push(JSON.parse(args[1]));
         registrations.add(mappingId+":"+role);
         return {rows:[{result:{status:"registered",mappingId,businessDate,role,decisionId}}]};
       }
@@ -294,7 +294,8 @@ async function selectedMerchantDay({crossSell = false, dailyPolicy = false} = {}
   const {x, rows, datasetPoolFactory} = fixture({merchant:true});
   const {accountId,window:{from:date}} = x.plan.target;
   const targets=[], seen=new Set(), links=[];
-  const productIdentity = selectedMerchantLinks(x,links);
+  const decisions=[];
+  const productIdentity = selectedMerchantLinks(x,links,decisions);
   const inventory=[
     ["98","PERFORMANCE_MAX","11",40,60,8,400],["98","SHOPPING","12",50,80,10,600],
     ["99","PERFORMANCE_MAX","21",10,20,2,100],["99","SHOPPING","22",15,30,3,150],
@@ -355,7 +356,7 @@ async function selectedMerchantDay({crossSell = false, dailyPolicy = false} = {}
     }
     return Response.json({results});
   };
-  const reviewed=[];
+  const externalRequests=[];
   const googleIdentity = {
     poolFactory:productIdentity.poolFactory,
     sourceRules:[{state:"verified_source_rule",source_reference:"test-store-reviewed",
@@ -365,16 +366,17 @@ async function selectedMerchantDay({crossSell = false, dailyPolicy = false} = {}
       shop_id:x.plan.target.shopId,format:"shopify_market_product_variant",market:"US"}],
     limits:{maxBytes:2097152,maxElapsedMs:60000,maxLinkPages:1,maxLinks:100,maxPages:10,maxRows:1000},
     planFor(){assert.fail("Current mappings must be reused");},
-    readDecision({kind,operationId,request}){
-      assert.equal(operationId,x.plan.target.operationId);
-      assert.equal(kind,"report_link");
-      reviewed.push(request.claim.identity.nativeId);
-      return productIdentity.reviewReportLink(request);
-    },
+    readDecision({kind}){externalRequests.push(kind);assert.fail("Already verified source");},
   };
   const result=await createGoogleDailyRefreshExecution({...x.options,...dailyPolicy?{googleIdentity}:{productIdentity},
     datasetPoolFactory,async deliver(){return true;}}).run();
-  if(dailyPolicy)assert.deepEqual(reviewed.sort(),Object.values(offers).flatMap(id=>[id,id,id]).sort());
+  assert.deepEqual(externalRequests,[]);
+  assert.equal(new Set(decisions.map(d=>d.decisionId)).size,6);
+  for(const d of decisions){
+    assert.equal(d.businessDate,date);
+    assert.match(d.proposalHash,/^[a-f0-9]{64}$/);
+    assert.match(d.decisionId,/^[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+  }
   assert.equal(result.status,"completed",JSON.stringify({result,seen:[...seen],targets}));
   assert.deepEqual(targets,["/products/v1/accounts/99/products"]);
   assert.deepEqual([...seen].sort(),["aux:99",...["SHOPPING","PERFORMANCE_MAX"].flatMap(type=>

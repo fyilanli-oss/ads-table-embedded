@@ -21,16 +21,20 @@ export function bindGoogleDevelopmentIdentity(plan, services) {
     throw Error("development_google_identity_required");
   }
 
-  const {checkScope,review}=reviews(target,merchant,readDecision);
+  const {checkScope,checkReportScope}=scopeChecks(target,merchant);
   return {
     ...(offline ? {backgroundProducts} : {verified}), sdkBridge, sourceRules: structuredClone(sourceRules), limits: structuredClone(limits),
     poolFactory, sourcePoolFactory,
     planFor(input) {checkScope(input); return planFor(input);},
-    reviewAuthority: review("source_rule"), reviewReportLink: review("report_link"),
+    checkReportScope,
+    async reviewAuthority(request) {
+      checkScope(request.claim ?? request);
+      return readDecision({kind:"source_rule",operationId:target.operationId,request:structuredClone(request)});
+    },
   };
 }
 
-function reviews(target, merchant, readDecision) {
+function scopeChecks(target, merchant) {
   function checkScope({owner, identity}) {
     if (owner?.provider !== "google_ads" || owner.workspaceId !== target.workspaceId
       || owner.generation !== target.installGeneration || owner.shopId !== target.shopId
@@ -39,15 +43,12 @@ function reviews(target, merchant, readDecision) {
       || identity?.provider !== "google_ads" || identity.accountId !== target.accountId
       || identity.context?.merchant_id !== merchant.targetAccountId) throw Error("development_google_scope_invalid");
   }
-  // Existing stores validate each decision ID, digest, snapshot and expiry.
-  // Never reuse a source rule approval for a report link.
-  const review = kind => async request => {
-    checkScope(request.claim ?? request);
-    if (kind === "report_link" && request.claim.businessDate !== target.window.from)
+  function checkReportScope(link) {
+    checkScope(link);
+    if (link.businessDate !== target.window.from || target.window.from !== target.window.to)
       throw Error("development_google_scope_invalid");
-    return readDecision({kind, operationId: target.operationId, request: structuredClone(request)});
-  };
-  return {checkScope,review};
+  }
+  return {checkScope,checkReportScope};
 }
 
 // Server-only policy. Source decisions and report decisions remain independent.
@@ -64,10 +65,10 @@ export function bindGoogleDailyIdentity(plan, services, {environment, database, 
   const policy = requireGoogleDailyPolicy(services);
   const {target, merchant} = structuredClone(plan);
   if (!merchant?.targetAccountId) throw Error("development_google_identity_required");
-  const {review} = reviews(target, merchant, policy.readDecision);
+  const {checkReportScope} = scopeChecks(target, merchant);
   return {
     poolFactory:policy.poolFactory,
-    reviewReportLink:review("report_link"),
+    checkReportScope,
     // Only missing identities need a new Shopify session.
     async prepareNew() {
       const {createShopifyAppRuntime} = await import("../shopify/shopify-app-runtime.server.js");

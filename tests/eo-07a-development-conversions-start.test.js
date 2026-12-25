@@ -113,6 +113,13 @@ test("Development database refuses an overprivileged or wrong role and closes th
   assert.equal(closed, true);
 });
 
+test("E01.5 Google Development starts a selected Merchant day without a separate report decision service",async()=>{
+  const {input,target,calls}=fixture("google_ads");
+  input.executions.google_ads.readPlan=()=>({version:2,target,merchant:{targetAccountId:"99"}});
+  assert.deepEqual(await runDevelopmentConversions(input),{status:"completed",delivery:"delivered"});
+  assert.deepEqual(calls,["database","verify_shop","refresh","dataset_closed","delivery","close_refresh","close_database"]);
+});
+
 test("Google Development forwards the verified Admin and scoped Merchant reviews to the daily execution", async () => {
   const {input, target, calls} = fixture("google_ads");
   Object.assign(target, {workspaceId: "00000000-0000-4000-8000-000000000002", installGeneration: "1",
@@ -142,7 +149,7 @@ test("Google Development forwards the verified Admin and scoped Merchant reviews
       assert.equal(productIdentity.sdkBridge, sdkBridge);
       assert.equal(productIdentity.planFor({owner, identity}), identity.nativeId);
       await productIdentity.reviewAuthority(source);
-      await productIdentity.reviewReportLink(link);
+      productIdentity.checkReportScope(link.claim);
       return {status: "awaiting_dataset", delivery: "waiting_for_dataset"};
     },
     async close() {calls.push("close_refresh");},
@@ -150,8 +157,7 @@ test("Google Development forwards the verified Admin and scoped Merchant reviews
   setAbstractFetchFunc(sdkBridge.fetch);
   try {
     assert.equal((await runDevelopmentConversions(input)).status, "awaiting_dataset");
-    assert.deepEqual(decisions, [{kind: "source_rule", operationId, request: source},
-      {kind: "report_link", operationId, request: link}]);
+    assert.deepEqual(decisions, [{kind: "source_rule", operationId, request: source}]);
     assert.deepEqual(calls, ["database", "verify_shop", "close_refresh", "close_database"]);
   } finally {setAbstractFetchFunc(previous);}
 });

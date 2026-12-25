@@ -46,6 +46,12 @@ Yerel çalıştırıcı 1dda6b2d, önceki günlük kontrol kayıtları 2318f278 
 
 **25 Aralık 2026 · Açık · Kaynak [D01 C07.42](D01-C-V2.md#c0742).** D01 bağlantının kime ait olduğunu ve eski yetkinin kullanılamadığını doğrular. D02, doğrulanmış bağlantıyı doğru kota kurallarıyla otomatik eşler ve ilk veri çekimini sınar. Bu devir geliştirme veya canlı işlem onayı içermez.
 
+<a id="e084"></a>
+
+### E08.4 · C07.42 ile ortak kabul
+
+[D01 E08.4](D01-E-V2.md#L161) için seçilen Merchant okunabildi ancak günlük iş hazırlanamadı. C07.42 ile aynı koşumda, elle kota kaydı veya rota eklemeden güncel Google Ads bağlantısı, sürümü ve seçilen Merchant ile hazırlığın sonuç verdiğini doğrula. İlk günlük işin aynı hedefi kullandığını göster. İlk kurulum ve yeniden bağlantı kanıtlarını C07.42 ve E08.4 kayıtlarına birlikte işle. Yalnız seçim okuması bu maddeyi kapatmaz.
+
 ### C07.42 neden açık?
 
 Yerel entegrasyon tabanı `da5a351a`, üzerine yerel `20261225080000_d01_google_merchant_reconnect.sql` ve `tests/fixtures/google-merchant-reconnect.js`. İzole PostgreSQL 17.11, sentetik Google ve Shopify yanıtları. Bu dosyalar denetim dalına dahil değil.

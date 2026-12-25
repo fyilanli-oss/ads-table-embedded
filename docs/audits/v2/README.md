@@ -130,4 +130,8 @@ Raporlardaki ham kanıt yolları yerel D01-D-V3-031110b1.zip arşivine aittir. A
 
 **E04.9 kapalı.** Fırat mevcut Klaviyo davranışını onayladı. Aynı sayfada maliyet ekranından devam edilir. Settings yeniden açıldığında hesap yeniden seçilir. V1 sonucu değişmedi. Uygulama kodu değişmedi.
 
-**Sıradaki açık bulgu [E08.4](D01-E-V2.md#L161)** · Google Merchant seçimi okunuyor ancak günlük iş hazırlanamıyor. [C07.42 ve D02 kota çalışması](D02-REFRESH.md#kota) ile birlikte değerlendirilecek.
+### E08.4 · Faz 1 seçimi doğrulandı · Faz 2 hazırlığı açık
+
+[E08.4](D01-E-V2.md#L161) · İlk bağımsız E denetiminde (2821363c) kaydedilen Google Merchant 970000001, currentMerchant ile geri okundu. Aynı seçimde prepareMerchant null döndü. Kanıtlar E08.json ve proof/bound.json (quota, settings). İlk bulgu korunur. Fırat’ın onayıyla günlük iş hazırlığı [C07.42 ile aynı D02 çalışmasına](D02-REFRESH.md#e084) devredildi. Tam kabul için D02 sonucu bu kayda dönecek.
+
+**Sıradaki açık bulgu [E10.10](D01-E-V2.md#L201)** · Klaviyo maliyeti kaydedildiği halde kayıt yanıtı ve durum okuması alınamadığında ekran kesin hata gösterip yeniden denemeyi önerdi.

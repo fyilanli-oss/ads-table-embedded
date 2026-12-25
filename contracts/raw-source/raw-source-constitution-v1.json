@@ -1238,7 +1238,7 @@
       "tests/eo-07a-klaviyo-click-send-day.test.js": "f688043d279d13dc524f50e6ca350e40a14cb67836f7e9f84faff8f6debde576",
       "tests/eo-07a-klaviyo-daily-refresh.test.js": "fe41e980fe09310ae9b11bbd44d3f668f56d1944249890ac25ba216fd552a27a",
       "tests/eo-07a-klaviyo-product-purchases.test.js": "1f989f255d91c39a4ba5d64c7e02b95c2165069fcea45202ba9c1099aef804c2",
-      "tests/eo-07a-klaviyo-send-day-conversions.test.js": "d99c296f7c7db39484a5f7998b49d070244e1040531415543230962c6a8da3fa",
+      "tests/eo-07a-klaviyo-send-day-conversions.test.js": "13b556adc053e92f194e8a0f76abb174926dd9f3b818b7fcede90dda23a6956d",
       "tests/eo-07a-meta-product-intent.test.js": "1dadeec3b36b7c6a0d08578e685a61ada02ec5e3c3bbeff6436819a70820d286",
       "tests/eo-07a-product-funnel.test.js": "7adbef9f3f7686704830c7ebbc11637178143d687d679217599834b641a7614f",
       "tests/eo-07a-shopify-intent-draft.test.js": "b09e8da44b9f8f6104ec36e9e52ff0f939dc65e509febf83417549be9f2e3223",
@@ -9664,6 +9664,37 @@
         "docs/EXECUTION_PLAN.md",
         "supabase/migrations/20261225120000_d01_klaviyo_spend_history.sql",
         "tests/eo-07a-klaviyo-daily-refresh.test.js"
+      ]
+    },
+    {
+      "id": "d01-klaviyo-monday-sales-fixture-2026-12-25",
+      "date": "2026-12-25",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved including the existing sale in the Monday-only Klaviyo test and rerunning the 103 local tests."
+      },
+      "rationale": "Supply the existing product sale for the channel revenue in the Monday-only fixture. Keep activity-day assertions unchanged.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-07a-klaviyo-send-day-conversions.test.js",
+        "Local D08.7 regression suite (103 tests)"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-07a-klaviyo-send-day-conversions.test.js"
       ]
     }
   ],

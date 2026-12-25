@@ -52,7 +52,7 @@ test("Klaviyo allocates email clicks to their activity day and preserves both re
 });
 
 test("a Monday-only report excludes Tuesday email clicks", () => {
-  const view = read([delivery(monday), ...evidence]);
+  const view = read([delivery(monday), sales, ...evidence]);
   assert.equal(view.channel.length, 1);
   assert.deepEqual(shares(view.product, monday), {"101": ["1", "100"]});
 });

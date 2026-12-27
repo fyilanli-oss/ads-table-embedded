@@ -292,6 +292,7 @@ export function createGoogleOAuthRuntime({
 
     async inspect({installationAuthority}) {
       const connected = await accountAuthority.load({
+        googleAccess: true,
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
         provider: PROVIDER,

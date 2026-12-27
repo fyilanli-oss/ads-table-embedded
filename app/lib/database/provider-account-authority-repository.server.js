@@ -47,7 +47,17 @@ function connectionAuthority(row) {
     lastVerifiedAt: timestamp(row.last_verified_at),
     accounts: Object.freeze(accounts.map((account) => Object.freeze({...account}))),
     reportingAccountId: row.reporting_account_id ?? null,
+    ...(row.binding_id ? {googleBindingId: row.binding_id, googleAccessDenied: row.denied === true} : {}),
   });
+}
+
+export async function saveGoogleReportingAccess(database, owner, connection, denied) {
+  const {rows} = await database.query(
+    "select integrations.set_google_reporting_access($1,$2,$3,$4,$5,$6,$7) as saved",
+    [owner.workspaceId, owner.installGeneration, connection.connectionId, connection.credentialId,
+      connection.reportingAccountId, connection.googleBindingId, denied],
+  );
+  return rows?.length === 1 && rows[0].saved === true;
 }
 
 export function createProviderAccountAuthorityRepository(database) {
@@ -109,10 +119,16 @@ export function createProviderAccountAuthorityRepository(database) {
       });
     },
 
-    async load({workspaceId, installGeneration, provider}) {
+    async load({workspaceId, installGeneration, provider, googleAccess = false}) {
       const row = optionalOneRow(
         await query(
-          `select * from integrations.load_provider_account_authority(
+          googleAccess && provider === "google_ads"
+            ? `select a.*, s.binding_id, s.denied from integrations.load_provider_account_authority(
+                $1::uuid, $2::bigint, $3::text
+              ) a left join lateral integrations.google_reporting_access(
+                $1,$2,a.connection_id,a.credential_id,a.reporting_account_id
+              ) s on true`
+            : `select * from integrations.load_provider_account_authority(
             $1::uuid, $2::bigint, $3::text
           )`,
           [workspaceId, installGeneration, provider],

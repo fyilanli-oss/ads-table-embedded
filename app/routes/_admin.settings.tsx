@@ -52,7 +52,7 @@ type State =
   | {view: "disconnected"; notice: "cancelled" | "disconnected" | null}
   | {view: "pending"; accounts: Advertiser[]}
   | {view: "pending_reporting"; accounts: Advertiser[]}
-  | {view: "connected"; metaRefresh?: "paused" | "unknown"; accounts: Advertiser[]; reportingAccountId: string; connectionBinding?: {connectionId: string; version: number; merchant?: {id:string;name:string|null;selectionId:string; warning?:"merchant_target_not_linked"|"merchant_quota_missing"}}}
+  | {view: "connected"; googleAccessDenied?: boolean; metaRefresh?: "paused" | "unknown"; accounts: Advertiser[]; reportingAccountId: string; connectionBinding?: {connectionId: string; version: number; merchant?: {id:string;name:string|null;selectionId:string; warning?:"merchant_target_not_linked"|"merchant_quota_missing"}}}
   | {view: "reauthorization"; missingScopes?: readonly string[]}
   | {view: "error"; code: string; retry: "oauth" | "reload"};
 
@@ -264,6 +264,7 @@ async function loadGoogleState(
         view: "connected",
         accounts: inspected.connection.accounts.map(view),
         reportingAccountId: inspected.connection.reportingAccountId,
+        googleAccessDenied: inspected.connection.googleAccessDenied === true,
         connectionBinding: await managementBinding(runtime, verified, "google_ads", inspected.connection),
       };
     }
@@ -1037,6 +1038,10 @@ export default function Settings() {
     },
     onConnection(feature, connection) {
       const value: State = {view: "connected", reportingAccountId: connection.reportingAccountId!,
+        // The override is merged on top of the original loader result.
+        googleAccessDenied: feature === "google_ads" && state.view === "connected" && state.googleAccessDenied === true
+          && state.connectionBinding?.connectionId === connection.connectionId
+          && state.reportingAccountId === connection.reportingAccountId,
         connectionBinding: {connectionId: connection.connectionId, version: connection.version, ...(connection.merchant ? {merchant:connection.merchant} : {})},
         accounts: connection.accounts.map(account => ({...account, status: null, currency: null, timezone: null}))};
       setProviderOverrides(current => ({...(current?.source === loaded ? current : {}), source: loaded, [feature]: value}));
@@ -1343,6 +1348,11 @@ export default function Settings() {
                       (account) => account.id === state.reportingAccountId,
                     )?.name ?? state.reportingAccountId}
                   </s-paragraph>
+                  {state.googleAccessDenied ? (
+                    <s-banner tone="warning" heading="Google Ads access denied">
+                      Check access to your Reporting Account in Google Ads or select another account under Reporting Account.
+                    </s-banner>
+                  ) : null}
                   {state.connectionBinding?.merchant ? <s-paragraph>
                     Merchant Center: {state.connectionBinding.merchant.name} ({state.connectionBinding.merchant.id})
                   </s-paragraph> : null}

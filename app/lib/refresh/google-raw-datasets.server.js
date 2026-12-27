@@ -1,6 +1,6 @@
 import {randomUUID} from "node:crypto";
 import {googleMerchantQuery,buildGooglePmaxProductPurchaseQuery,GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN,GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY,buildGoogleProductIntentQueries,GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_INTENT_PLAN,buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY,buildGoogleReportingQueries,GOOGLE_REPORTING_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../providers/google-reporting.server.js";
-import {createGoogleAdsRestClient,isGoogleRefreshGrantRejected} from "../providers/google-ads-rest.server.js";
+import {createGoogleAdsRestClient,isGoogleRefreshGrantRejected,isGoogleReportingAccessDenied} from "../providers/google-ads-rest.server.js";
 import {GOOGLE_MERCHANT_LINK_QUERY} from "../providers/google-merchant-account-link.server.js";
 import {readMerchantProductSourceSnapshot,takeMerchantSourcePages} from "../providers/google-product-identity-reader.server.js";
 import {parseGoogleRawJson,projectGoogleRawPage,googleRawScalar} from "../providers/google-raw-projection.server.js";
@@ -167,6 +167,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
     :safeReasons.has(error?.message)?error.message:error?.message==="GOOGLE_RAW_RESPONSE_INVALID"?"response_invalid":"capture_unconfirmed");
    if(activeDataset&&datasets[activeDataset].status==="not_attempted")datasets[activeDataset]={status:writeSent?"unconfirmed":"failed",reason,recordCount:null,empty:null};
    return {status:writeSent&&!writeKnown?"unconfirmed":"stopped",reason,
+    ...(isGoogleReportingAccessDenied(error)?{googleAccessDenied:true}:{}),
     sourceStored:writeSent&&!writeKnown?null:writeSent&&writeKnown||Object.values(datasets).some(v=>v.status==="stored"||v.status==="unavailable"),
     receiptVerified:false,contentVerified:false,recordCount:null,empty:null,datasets,...boundary};
   }finally{running=false;}

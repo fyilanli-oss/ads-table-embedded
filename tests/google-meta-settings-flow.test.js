@@ -449,3 +449,24 @@ test("F02.6 Meta account check and selection do not confirm an inaccessible acco
   assert.deepEqual(h.connections, []);
   assert.match(renderToStaticMarkup(h.result.providerContent("meta")), /Access lost/);
 });
+
+test("F02.12 Settings keeps the access warning only for the same Google Reporting Account", () => {
+  const route = readFileSync(new URL("../app/routes/_admin.settings.tsx", import.meta.url), "utf8");
+  const callback = route.slice(route.indexOf("onConnection(feature, connection) {"), route.indexOf("onProductStatus(value)"));
+  const body = ts.transpileModule("const callbacks = {" + callback + "};", {
+    compilerOptions: {target: ts.ScriptTarget.ES2022},
+  }).outputText;
+  const loaded = {view: "connected", reportingAccountId: "one", googleAccessDenied: true,
+    connectionBinding: {connectionId: "connection", version: 7}};
+  let overrides = null;
+  const apply = update => { overrides = update(overrides); };
+  function choose(id) {
+    const state = {...loaded, ...overrides?.google_ads};
+    const callbacks = new Function("state", "loaded", "setProviderOverrides", body + "return callbacks;")(state, loaded, apply);
+    callbacks.onConnection("google_ads", {...selection, version: 8, reportingAccountId: id, merchant: {id: "99"}});
+    return {...loaded, ...overrides.google_ads};
+  }
+  assert.equal(choose("one").googleAccessDenied, true);
+  assert.equal(choose("two").googleAccessDenied, false);
+  assert.equal(choose("two").googleAccessDenied, false);
+});

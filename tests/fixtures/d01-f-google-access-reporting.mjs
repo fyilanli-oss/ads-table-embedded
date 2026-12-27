@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import {all, install, test, finish, change} from "./common.mjs";
+let passed=false;
+try {
+ await test("F02_12_reporting",async x=>{
+   await install(x,all,true);
+   const before=await x.view();
+   const g=x.fx.G, count=g.http.length;
+   assert.equal(before.google.view,"connected");
+   g.settings.fault={status:403,body:{error:{code:403,status:"PERMISSION_DENIED"}}};
+   await assert.rejects(g.ads(), {code:"GOOGLE_ADS_REST_REQUEST_FAILED"});
+   assert.equal(g.http.slice(count).filter(r=>r.fault===403).length,1);
+   const after=await x.run("after",x.view);
+   console.log(after.text.slice(180,580));
+   assert.deepEqual(after.google,before.google);
+   assert.match(after.text,/Check access to your Reporting Account/);
+   assert.equal(after.meta.view,"connected");
+   assert.equal(after.klaviyo.view,"connected");
+   g.settings.fault=null;
+   await g.ads();
+   const restored=await x.run("restored",x.view);
+   assert.doesNotMatch(restored.text,/Check access to your Reporting Account/);
+   assert.equal(restored.google.reporting,before.google.reporting);
+   g.settings.fault={status:403,body:{error:{code:403,status:"PERMISSION_DENIED"}}};
+   await assert.rejects(g.ads(), {code:"GOOGLE_ADS_REST_REQUEST_FAILED"});
+   assert.match((await x.view()).text,/Check access to your Reporting Account/);
+   g.settings.fault=null;
+   await change(x,"G");
+   const switched=await x.run("switched",x.view);
+   console.log(switched.google);
+   assert.equal(switched.google.reporting,g.ids[1]);
+   assert.doesNotMatch(switched.text,/Check access to your Reporting Account/);
+   const n=g.http.length;
+   await g.ads();
+   const reads=g.http.slice(n).filter(e=>e.target);
+   assert(reads.length>0 && reads.every(e=>e.target===g.ids[1]));
+   passed=true;
+ });
+ assert(passed);
+} finally {await finish()}

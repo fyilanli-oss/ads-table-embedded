@@ -3,6 +3,7 @@ import {openGoogleDailyProducts} from "./quota-authority-binding.server.js";
 import {bindGoogleDailyIdentity} from "./google-development-identity.server.js";
 import {prepareGoogleDailyProductIdentity} from "./google-daily-product-identity.server.js";
 import pg from "pg";
+import {saveGoogleReportingAccess} from "../database/provider-account-authority-repository.server.js";
 import {createProviderConnectionLifecycle} from "../oauth/provider-connection-lifecycle.server.js";
 import {createGoogleAccountSelectionRepository} from "../database/google-account-selection-repository.server.js";
 import {createHash} from "node:crypto";
@@ -89,9 +90,10 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
   const owner={workspaceId:p.workspaceId,installGeneration:Number(p.installGeneration),shopId:p.shopId,shopDomain:p.shopDomain};
   const selections=createGoogleAccountSelectionRepository(runtime);
   let targetMerchant=datasetMode ? configuration.merchant?.targetAccountId : p.merchantId;
-  let merchantSelection,merchantWarning;
+  let merchantSelection,merchantWarning,accessDenied;
   async function readIdentity(){
-   const active=await identity.load({...owner,provider:"google_ads"});
+   const active=await identity.load({...owner,provider:"google_ads",googleAccess:datasetMode&&accessDenied===undefined});
+   accessDenied??=active?.googleAccessDenied;
    if(!bound(active))return null;
    // A sealed job and its quota belong to one pair. Never retarget an old job.
    const selected=await selections.currentMerchant(owner,
@@ -182,6 +184,21 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
      provider:"google_ads",connectionId:p.connectionId,expectedVersion:p.connectionVersion,
      reason:"google_refresh_grant_rejected"});
     return stopped("reauthorization_required");
+   }
+   if(datasetMode&&(captured.googleAccessDenied===true||(accessDenied && captured.status==="stored"))){
+    const denied=captured.googleAccessDenied===true;
+    if(denied){
+     const snapshot=await work.readAdmissionSnapshot();
+     const receipt=await work.recordStop({job:claim,reason:"provider_permission_denied",expectedRevision:snapshot.state.revision});
+     if(receipt?.recorded!==true||receipt.state!=="paused")return stopped("closure_unconfirmed");
+     paused=true;
+    }
+    if(!current()||!await saveGoogleReportingAccess(runtime,owner,{
+     connectionId:p.connectionId,credentialId:renewal?.credentialId??p.credentialId,
+     reportingAccountId:p.accountId,googleBindingId:p.selectionId},denied)){
+      return denied?stopped("authority_required"):stop("authority_required");
+    }
+    if(denied)return {...stopped("provider_permission_denied"),datasets:captured.datasets};
    }
    if(datasetMode&&merchantSelection&&current()){
     const warning=captured.reason==="merchant_target_not_linked" ? captured.reason

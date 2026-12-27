@@ -878,3 +878,22 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 ### F02 · Faz 1 kapanış kararı · 27 Aralık 2026
 
 Fırat’ın onayıyla F02’nin Faz 1 çalışması kapatıldı. bdeb2553 sürümünde 29 kontrolün 28’i geçti. **F02.25 başarısız ve açık.** [Faz 2, D02 §2](D02-REFRESH.md#2-sonucu-bilinmeyen-işin-güvenli-kapatılması) kapsamında Meta, Google Ads ve Klaviyo için 503 kalkınca hesap yeniden bağlanmadan ve kilit elle kaldırılmadan yeni işin tek Dataset yazımı, doğrulanmış geri okuma ve iş kapanışıyla tamamlanması gerekiyor. Kota ve zamanlama kontrollerinin yukarıdaki durumları korunur. Sıradaki grup [F03 · Products bağımlılığı](D01-F-V1.md#L81).
+
+### F03 · Products bağımlılığı — bağımsız yerel tekrar · 27 Aralık 2026
+
+**Sonuç 10/10.** Ürün bdeb2553c4f5ca90a8b5ec46c95de20f71ed1982. [Onaylı koşullar](D01-F-V1.md#L83). Önceki F03.5 ve F03.7 bulgularının düzeltmeleri ile genişletilmiş F03.6 bu sürümde bağımsız doğrulandı. İlk ölçümler ve Adım 3 değişiklik geçmişi korunur. Bu tekrarda ürün değişikliği yapılmadı.
+
+| Madde | Beklenen ve gözlenen | Yerel kanıt |
+|---|---|---|
+| F03.1 | Products yokken Meta başlatılamadı. Yönlendirme ve sağlayıcı isteği yok. | F03.1.json |
+| F03.2 | Products yokken Google Ads başlatılamadı. Yönlendirme ve sağlayıcı isteği yok. | F03.2.json |
+| F03.3 | Products yokken Klaviyo başlatılamadı. Yönlendirme ve sağlayıcı isteği yok. | F03.3.json |
+| F03.4 | Sunucuya doğrudan gönderilen üç bağlantı isteği de products_required ile engellendi. | F03.4.json |
+| F03.5 | Meta tek hesap, üç hesap ve Reporting Account seçiminde izin kaldırılınca kayıt ilerlemedi. İzin geri gelince tamamlandı. | F03.5.json, F03.5_single.json |
+| F03.6 | Google tek hesap otomatik Merchant ve çoklu hesapta hesap, Reporting Account ve açık Merchant seçimleri sırasında izinsiz kayıt engellendi. İzin geri gelince tamamlandı. | F03.6.json, F03.6_single.json |
+| F03.7 | Klaviyo ilk maliyet kaydı izinsiz tamamlanmadı. İzin geri gelince 90 USD kaydedildi. | F03.7.json |
+| F03.8 | Products açık, Orders kapalıyken üç sağlayıcı bağlandı. | F03.8.json |
+| F03.9 | Products kaldırıldığında üç bağlı kartta Connected · Refresh paused görüldü. | F03.9.json |
+| F03.10 | İzin geri verildiğinde mevcut bağlar korundu, üç kart Connected oldu ve üç sağlayıcıda doğrulama okuması yapıldı. | F03.10.json, F03.10_verified.json |
+
+**Kanıt ve sınırlar.** D01-F-F03-59729/measured.json ve proof klasöründe 13 çıktı. F03.5–7 kapsamındaki sekiz engellenmiş adımda karşılaştırılan kalıcı alanlarda fark yok. İzole PostgreSQL 17.11, 182 migration, pg_cron hariç. Dış HTTP yanıtları sentetik. Settings sunucu çıktısı incelendi. Tarayıcı görsel kabulü, otomatik zamanlama, Dataset yazımı, gerçek Shopify gönderimi ve CI bu sonuçtan çıkarılamaz. Özel veritabanı kapatıldı.

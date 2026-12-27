@@ -655,3 +655,13 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Neden ve etki.** 20261020100851_eo05a_refresh_stop_records.sql satır 60–64 aynı mağaza, kurulum, sağlayıcı ve hesap için paused kaydını engel sayıyor. Bağlantının sürüm değiştirmesi bu kaydı çözmedi. klaviyo-raw-server.server.js satır 94 aday bulamayınca duruyor. Kullanıcı Connected görüyor ancak veri yenilenmiyor.
 
 **Öneri.** Yeniden yetkilendirme sonrası yalnız doğrulanan eski erişim duraklamasını çözme yolunu ve kota etkisini incele. Başka engelleri kaldırma. Aynı gün yeni işin Dataset yazımı ve kapanışı tamamlanana kadar açık tut. Gerçek cron, canlı servis ve tarayıcı sınanmadı. Yerel kanıtlar D01-F-KLAVIYO-RECONNECT-1798389745674 altında reconnect.mjs, r.log, proof/normal-klaviyo.json (dosya adı araç varsayılanı, ikinci iş sonucu next ve end alanlarında).
+
+### F02.19–20 — Klaviyo erişim duraklaması ve kota düzeltmesi · 27 Aralık 2026
+
+**Sonuç.** Yerel 83c5a2090a69c910554d9d21ddf84e463a028754. İki erişim engeli çözüldü. Aynı günün verisinin hemen yeniden çekilmesi açık. Sonraki iş Dataset yazımına ve kapanışa ulaşmadı.
+
+**Neden ve etki.** 403 sonrasında hem iş duraklaması hem bağlantı düzeyindeki kota engeli kalıyordu. Kullanıcı aynı hesabı doğrulasa da kuyruk held durumundaydı. Yerel migration 20261227203000, reddedilen isteğin kesinleşmiş kota kaydını iş, sürüm, hesap ve bağlantı ile ilişkilendiriyor. Aynı hesabın başarılı seçiminde eşleşen duraklama ve kota engeli kaldırılıyor. Kanıtı bulunmayan önceki duraklamalar otomatik açılmıyor. Bağımsız engelleri koruma koşulları kodda var, ikinci eşzamanlı engel ayrıca sınanmadı.
+
+**Doğrulama.** İzole PostgreSQL 17.11, 181 migration, pg_cron hariç. Dış ağ kapalı. 125/125 test geçti. 403, Settings yeniden bağlantısı, aynı hesap için yeni günlük iş. Duraklama resolved, held false, bağlantı kota engeli kalktı. Dört kota kaydı ve toplam 13 birim korundu. İlk provada kurulum UTC, yeniden bağlantı İstanbul idi. İlk UTC ölçüm sorgusu offset_ms değerini kolon sandı, kuyruk formülüyle düzeltilerek temiz veritabanında iki adım da UTC olarak tekrarlandı.
+
+**Kalan engel.** 26 Aralık işi için 27 Aralık 16:54:58 UTC yeniden bağlantı anı yeni başlangıç oldu. 16:55:01 kontrolünde ilk uygun saat 17:06:19 UTC, not_due, aday 0. authority_required ile dış çağrıdan önce durdu. Bu saatten sonraki çalıştırma sınanmadı. 20261020120802 kuyruk saati ve Klaviyo kaynak günü uygunluğu ayrı kontroller. Önceki güne erişim kuralı değiştirilmedi. Canlı servis, CI, ortak DB, yayın yok. Yerel D01-F-KLAVIYO-R1-1798389745674 altında resume.mjs, utc2.mjs, tests.log, proof/utc-normal-klaviyo.json.

@@ -50,7 +50,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Yerelde 11/11 geçti. Bağımsız tekrar açık. |
 | 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Yerelde 5/5. F03.6 genişletildi. Bağımsız tekrar açık. |
 | 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Faz 1 bağımsız yerel kabulü geçti. 503 sonrası running işin güvenli kapanışı D02 §2 kapsamında açık. |
-| 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | Açık |
+| 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11 yerel test ve bağımsız kod incelemesi geçti. F02.12–14 açık. |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
 | 7 | Settings bağlantı durumu | F02.26 | Açık |
 | 8 | Meta doğrulama sorgularının gerekliliği | F02.23 | Açık |
@@ -496,3 +496,15 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Açık bulgu ve destek.** Meta 503 yanıtı alınmasına rağmen meta-raw-server.server.js yalnız provider_permission_denied ve provider_throttled nedenlerini ayrı tutuyor, kalanları request_outcome_unknown olarak kaydediyor. 503 sonrası sonraki iş ve güvenli kapanış doğrulanmadı. [D02 §2](D02-REFRESH.md) altında Google ve Klaviyo ile birlikte incelenecek. 429 sonrasında otomatik devam da bu testin kapsamında yok. Kullanıcıdan yeniden bağlantı istemeyin. Connected günlük verinin geldiğini göstermez.
 
 **Kanıt.** D01-F-META-META89-AUDIT yerel dizini. node --require ./guard.cjs access.mjs '^F02[.](8|9)$' ve daily89.mjs. proof/F02.8.json, proof/F02.9.json, proof/daily-stop-F02.8.json, proof/daily-stop-F02.9.json, proof/independent89.json. İzole sunucu kapatıldı. Ürün değişikliği, canlı Meta, gerçek Shopify görsel kabulü, ortak DB, CI, merge veya yayın yok.
+
+## F02.11 · Google yenileme yetkisinin reddi · 27 Aralık 2026
+
+**Kök neden ve etki.** İlk denetimde Google rapor okuyucusu token reddini döndürdü ancak bağlantı durumunu güncellemedi. Günlük iş ise HTTP 400 yanıtını genel hata olarak ele alıyordu. Kullanıcı veri gelmediği halde Connected görüyordu.
+
+**Çözüm.** Yerel ürün commit’i ffeffad454457b11a2e0d08d0bce6d447dedd8bd. Yalnız token uç noktasının refresh_token isteğine HTTP 400 invalid_grant yanıtı yeniden yetkilendirme gerektirir. Mevcut bağlantı ve sürüm kontrolüyle durum kaydedilir. Settings üzerinde Reconnect Google Ads sunulur. Hesap seçimini değiştirmeyin. Bu yanıt tek başına kullanıcının yetkiyi bizzat kaldırdığını kanıtlamaz.
+
+**Yerel doğrulama.** PostgreSQL 17.11, 177 migration, pg_cron zamanlaması hariç, sentetik HTTP. İlk günlük provada erişim süresine 100 saniye kalmıştı. Yenileme çağrısı çıkmadı, üç sentetik ham paket yazıldı ve test başarısız oldu. İzole yeni kurulumda süresi dolmuş anahtar ve token kota rotası kullanıldı. Rapor okuyucusu ve günlük iş ayrı ayrı tek yenileme reddinden sonra Settings üzerinde yeniden bağlantı istedi. Meta ve Klaviyo kartları bağlı kaldı. Günlük iş paused, durdurma kaydı blocked / reauthorization_required. Reklam hesapları ve Reporting Account değişmedi. Ham kayıt, eşleme, Dataset veya gönderim yok.
+
+**Geçici hata.** Yenileme HTTP 503 döndüğünde Connected korundu. Veri yazılmadı. İş running, kayıt uncertain kaldı. Güvenli kapanış ve sonraki iş [D02 §2](D02-REFRESH.md) kapsamında açık. Başarılı token yenileme [D02 §4](D02-REFRESH.md) kapsamındadır.
+
+**Kanıt.** D01-F-GOOGLE-F0211-1798382018192, proof/F02_11_reporting.json, proof/daily-stop-invalid.json, proof/daily-stop-temp.json. D01 F yerel test ortamında tests/fixtures/d01-f-google-reconnect-reporting.mjs ve d01-f-google-reconnect-daily.mjs invalid / temp. 177 regresyon ve koruma testi geçti. TypeScript ve iki koruma kaydının değişen yolları doğrulandı. Bağımsız denetçi kodu ve kanıtı inceledi, testi yeniden çalıştırmadı. Gerçek Shopify görsel kabulü, yeniden OAuth tamamlama, canlı işlem, ürün dalı gönderimi, CI ve merge yok.

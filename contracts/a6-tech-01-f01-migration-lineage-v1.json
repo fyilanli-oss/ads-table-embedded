@@ -1852,6 +1852,26 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261227160000",
+      "name": "d01_google_reporting_access",
+      "file": "supabase/migrations/20261227160000_d01_google_reporting_access.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "1f63677e5d9b303dbd055888541f1990da437440d58849f54e880a79b96435dd",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261227180000",
+      "name": "d01_google_merchant_product_access",
+      "file": "supabase/migrations/20261227180000_d01_google_merchant_product_access.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "d1167d1e5cab18463a290037ef7be2f3b63c1ded79b3f1e421c857fa7be58ec8",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

@@ -52,7 +52,7 @@ type State =
   | {view: "disconnected"; notice: "cancelled" | "disconnected" | null}
   | {view: "pending"; accounts: Advertiser[]}
   | {view: "pending_reporting"; accounts: Advertiser[]}
-  | {view: "connected"; googleAccessDenied?: boolean; metaRefresh?: "paused" | "unknown"; accounts: Advertiser[]; reportingAccountId: string; connectionBinding?: {connectionId: string; version: number; merchant?: {id:string;name:string|null;selectionId:string; warning?:"merchant_target_not_linked"|"merchant_quota_missing"}}}
+  | {view: "connected"; googleAccessDenied?: boolean; metaRefresh?: "paused" | "unknown"; accounts: Advertiser[]; reportingAccountId: string; connectionBinding?: {connectionId: string; version: number; merchant?: {id:string;name:string|null;selectionId:string; warning?:"merchant_target_not_linked"|"merchant_quota_missing"|"merchant_products_access_denied"}}}
   | {view: "reauthorization"; missingScopes?: readonly string[]}
   | {view: "error"; code: string; retry: "oauth" | "reload"};
 
@@ -1360,7 +1360,9 @@ export default function Settings() {
                     <s-banner tone="warning" heading="Google refresh paused">
                       {state.connectionBinding.merchant.warning === "merchant_target_not_linked"
                         ? "The selected Merchant Center is no longer linked. Check your Merchant Center selection."
-                        : "The quota account for this Merchant Center has not been verified."}
+                        : state.connectionBinding.merchant.warning === "merchant_products_access_denied"
+                          ? "Google denied access to products. Check product access in the selected Merchant Center."
+                          : "The quota account for this Merchant Center has not been verified."}
                     </s-banner>
                   ) : null}
                   <s-button

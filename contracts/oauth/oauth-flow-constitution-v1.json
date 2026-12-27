@@ -1536,11 +1536,11 @@
       "app/lib/refresh/google-private-request.server.js": "7b0478039ba92f5edf5c885ff73f7d8c47b68372114f1b095b4454cc11bf4dfd",
       "app/lib/refresh/google-quota-observation.server.js": "9eb32e1a3139ee0308e3cf5f47978f680bda37685321f6bdd81b26975e424f2a",
       "app/lib/refresh/google-raw-dataset-plan.server.js": "45c00b5234c519f134342360932a40dc482aba4201dc90f46801e40889ea17ba",
-      "app/lib/refresh/google-raw-datasets.server.js": "83bc099c195cb9f08124f5dabb70ac7a96e91bf2acc838ac10cbf40a4c729ccf",
+      "app/lib/refresh/google-raw-datasets.server.js": "f096a4bedcd43dca5061c586919f6c280bd5721f0ee6d84653a9149ffa27db97",
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
-      "app/lib/refresh/google-raw-server.server.js": "81e1d67ec281fb7599977311e22fde6add71a05143e6c91708d0144201844ed1",
+      "app/lib/refresh/google-raw-server.server.js": "d16837e8117921df3f9bf41c8f9ecb75b9f1bd08cbb616c673bf179dd207c914",
       "app/lib/refresh/google-read-runner.server.js": "062c18a85b675190e2847fe7129132b0852f5643923419a001cc5504153d80d4",
       "app/lib/refresh/google-refresh-credential.server.js": "b6cbd4b836cd9a5aa2c904ce651928017ac18122bcaeace3aa651f2c68f03b1c",
       "app/lib/refresh/google-server-runtime.server.js": "e6d28533aa6ed11badaef879bfada59b29249ad6b033c7f304b6c48e4750fd4a",
@@ -1618,7 +1618,7 @@
       "app/lib/shopify/permission-scope-protocol.server.js": "8eb764eaf4ab827937422d4825f02f1df231333cfb7facf8a8d629c39bc8b60b",
       "app/lib/shopify/permission-scopes.server.d.ts": "5148afc7a226a373cd69452e2acd96bfeec9315e659497e526012bf9e6d1675c",
       "app/lib/shopify/permission-scopes.server.js": "7481e5c7189c47ff911ed2a0e3ed36acc496d78e57f1e952b14235d639311cdc",
-      "app/lib/shopify/permission-settings.server.d.ts": "61f06d8f60e0a3b80464ae071ee27cb41aeacf393af7f22b28200d822f5bb04c",
+      "app/lib/shopify/permission-settings.server.d.ts": "6eb52e407696cc3aa61b9c939101ff40dd00f02e7ff7ef97e6a8d94da89d9b3d",
       "app/lib/shopify/permission-settings.server.js": "4f6114f7e65f7f97ab7a2178a133b97ba3ac18849e25e74324f3b0eee49925e5",
       "app/lib/shopify/privacy-lifecycle.server.d.ts": "e8f6385350b5401c7c5a8f4c8d5fdaa580f18e8e268923daf6bf5670939e4a91",
       "app/lib/shopify/privacy-lifecycle.server.js": "d3d36c37b76d004c1310cd8007f97f7af56e4caec29f362d057384bbeeed73a0",
@@ -1650,7 +1650,7 @@
       "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "0eb57f4a180a8c528b2c41cfe899bcd316b54281eae54c2ddc41dd1e4f02cdb4",
+      "app/routes/_admin.settings.tsx": "175e13a85c9cbf62bbaa1f7c7aa744c0c29108f922074342e3161b4c0d1194f4",
       "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -1877,7 +1877,7 @@
       "tests/google-meta-settings-flow.test.js": "e399ca63df99a8205f083b5edbb43c422127055115ca64427af69d70fe5abcdb",
       "tests/google-partial-permission-return.test.js": "438bce0193edd38cd3e7aafbf2f5007d86535254d41d1acc52126733196b2e63",
       "tests/google-pd-normal-scope.test.js": "832db70497b9143b1053bb86dc9a92e56f2a157fe34c899ff9c89dc0276c340a",
-      "tests/google-raw-datasets-permission.test.js": "d1a3792aea5e8c8de866a19083be41c283ad2c1c0a3f351753376b4c39a47ed8",
+      "tests/google-raw-datasets-permission.test.js": "4c2eb4376b60e09cb1645f2f9014b83d1a97e1c65f44e01cfc72240f27920008",
       "tests/google-raw-duration-permission.test.js": "b7301f5715d047aca658b7569d57a303501876289ac930ea082039fb0ffd1507",
       "tests/google-raw-request-permission.test.js": "dc68dee80c52dedb248990525b7b6fac4138586f5aa08835facc08d4c0dee799",
       "tests/google-raw-server-permission.test.js": "cec80a7eda5c83cf88fc65a8c0bbefc6f885b52ec1c6142e007817db5ad08c40",
@@ -2014,7 +2014,8 @@
       "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05",
       "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql": "942d44c8574f4eb885680554e3d72cd21b816a7928ebc027a8cca922d32f9181",
       "supabase/migrations/20261227133000_d01_meta_permission_stop.sql": "1ab7419f9e615602c785875fcd99b8fb93724f5aeb997c0b157836538627208b",
-      "supabase/migrations/20261227160000_d01_google_reporting_access.sql": "73ba784c7f8378c3630502b84c2efad3860fbd2f83c920621299d2c4375c5abb"
+      "supabase/migrations/20261227160000_d01_google_reporting_access.sql": "73ba784c7f8378c3630502b84c2efad3860fbd2f83c920621299d2c4375c5abb",
+      "supabase/migrations/20261227180000_d01_google_merchant_product_access.sql": "0c42ad52890da584357c82d2a30d01ccb30a3c3d4b68dbfefd7c01c875c29f88"
     }
   },
   "revisions": [
@@ -11106,6 +11107,44 @@
       "changed_paths": [
         "app/lib/refresh/google-raw-server.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/google-raw-datasets-permission.test.js"
+      ]
+    },
+    {
+      "id": "d01-f-google-merchant-product-access-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved F02.14 local Merchant access warning, local SQL migration, guard records and isolated PostgreSQL tests."
+      },
+      "rationale": "Persist product read 403 for the current Merchant only. Keep the Ads account unchanged. Register prepared migrations for Google reporting and Merchant access. A paused account cannot resume automatically; recovery remains open.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": true
+      },
+      "tests": [
+        "D01-F harness: d01-f-google-access-daily.mjs merchant and ads on isolated PostgreSQL 17.11 with 179 migrations except pg_cron scheduling, synthetic HTTP. Recovery mode fails at authority_required",
+        "node --test tests/eo-04c-google-reporting-authority.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/google-identity-credential-lifecycle.test.js tests/google-merchant-reconnect-oauth.test.js tests/google-meta-settings-flow.test.js tests/permission-setup-selection.test.js tests/google-raw-datasets-permission.test.js tests/eo-07a-google-daily-refresh.test.js tests/d01-google-daily-products.test.js",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/google-raw-datasets.server.js",
+        "app/lib/refresh/google-raw-server.server.js",
+        "app/lib/shopify/permission-settings.server.d.ts",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261227180000_d01_google_merchant_product_access.sql",
         "tests/google-raw-datasets-permission.test.js"
       ]
     }

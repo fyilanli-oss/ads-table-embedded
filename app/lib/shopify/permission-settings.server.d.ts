@@ -2,7 +2,7 @@ import type {PermissionFeature} from "../ui/permission-explanation-flow.js";
 export const PERMISSION_SETTINGS_AVAILABILITY: Readonly<Record<PermissionFeature, boolean>>;
 export type PermissionSelection = Readonly<{
   connectionId: string; version: number; reportingAccountId: string | null;
-  merchant?: {id:string; name:string | null; selectionId:string; warning?:"merchant_target_not_linked"|"merchant_quota_missing"};
+  merchant?: {id:string; name:string | null; selectionId:string; warning?:"merchant_target_not_linked"|"merchant_quota_missing"|"merchant_products_access_denied"};
   accounts: readonly Readonly<{id: string; name: string; accessLost?: true}>[];
 }>;
 export type PermissionSettingsResult = Readonly<

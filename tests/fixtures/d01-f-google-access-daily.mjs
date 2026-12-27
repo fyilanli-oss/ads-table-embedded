@@ -1,4 +1,4 @@
-// Isolated D01 F harness: setup-stop with Google token quota route. Run ads and merchant separately.
+// Isolated D01 F harness: setup-stop with Google token quota route. Run ads, merchant and recovery separately. Recovery asserts the next job can read products.
 import './guard.cjs'
 
 import '@shopify/shopify-api/adapters/node'
@@ -14,7 +14,7 @@ import {createGoogleDailyRefreshExecution} from './main/app/lib/refresh/google-d
 
 import {setup as ui} from './flow.mjs'
 const mode=process.argv[2]
-assert(['ads','merchant'].includes(mode))
+assert(['ads','merchant','recovery'].includes(mode))
 assert(!process.env.RESUME)
 const ads=mode==='ads'
 const Original=pg.Pool
@@ -26,6 +26,8 @@ let x=await make(p)
 const owner=await setup(h,x,p)
 
 h.ephemeralKey=Buffer.from(x.environment.ADSTABLE_PROVIDER_TOKEN_ENCRYPTION_KEY_V1,'base64url')
+const {three}=await import('./G.mjs')
+three[0]=owner.accountId
 const screen=await ui(h)
 
 await screen.a.login()
@@ -40,12 +42,13 @@ assert.equal(before.google.view,"connected")
 assert.deepEqual(await q("select job_id from operations.refresh_work_stops"),[])
 report.owner=owner;report.day=x.plan.target.window.from;report.before=await counts()
 const {shopDomain,shopId}=owner,shop={id:shopId,myshopifyDomain:shopDomain}
-pg.Pool=class extends Original{
+const IsolatedPool=pg.Pool=class extends Original{
 constructor(config){
 let role=new URL(config.connectionString).username.split('.')[0]
 assert.match(role,/^adstable_[a-z_]+$/)
 super({...cfg,database:db,options:'-c role='+role,max:config.max})
 }}
+let restored=false
 async function fetchFn(url,init){
 const u=new URL(url)
 if(u.hostname!==shopDomain){
@@ -54,7 +57,7 @@ if(ads && u.hostname==="googleads.googleapis.com"){
  assert.match(u.pathname,/customers\/123\/googleAds:search$/)
  return Response.json({error:{code:403,status:"PERMISSION_DENIED",details:[{errors:[{errorCode:{authorizationError:"USER_PERMISSION_DENIED"}}]}]}},{status:403})
 }
-if(!ads && u.hostname==="merchantapi.googleapis.com")return Response.json({error:{code:403,status:"PERMISSION_DENIED"}},{status:403})
+if(!ads && !restored && u.hostname==="merchantapi.googleapis.com")return Response.json({error:{code:403,status:"PERMISSION_DENIED"}},{status:403})
 assert(["partners.shopify.com","googleads.googleapis.com"].includes(u.hostname))
 return x.options.fetchFn(url,init)
 }
@@ -73,13 +76,22 @@ const after=await screen.view()
 console.log('after',after.google,after.text.slice(0,320))
 report.stops=stops;report.final=await state()
 assert.equal(after.google.view,"connected")
-assert.deepEqual(after.google,before.google)
+if(ads)assert.deepEqual(after.google,before.google)
+else {
+ assert.equal(after.google.binding.merchant.id,before.google.binding.merchant.id)
+ assert.match(after.text,/Google denied access to products/)
+ assert.match((await screen.view()).text,/Google denied access to products/)
+ assert.equal(stops[0].status,'paused')
+ assert.equal(stops[0].reason,'provider_permission_denied')
+ assert.equal(report.result.reservationMayExist,false)
+}
 assert.equal(after.text.includes("Check access to your Reporting Account"),ads)
 assert.equal(report.final.bindings[0].google_access_denied,ads)
 assert.deepEqual(report.initial.accounts,report.final.accounts)
 assert.deepEqual(report.initial.connection,report.final.connection)
 assert(!report.deliveryStub)
 report.after=await counts()
+for(const key of ['mappings','performance','sold','pd'])assert.equal(report.after[key],report.before[key])
 if(ads){
  assert.equal(events.filter(e=>e.host==='googleads.googleapis.com').length,1)
  assert.deepEqual(report.after,report.before)
@@ -87,6 +99,17 @@ if(ads){
  assert.equal(stops[0].reason,'provider_permission_denied')
  assert.equal(report.result.reason,'provider_permission_denied')
 } else assert.equal(events.filter(e=>e.host==='merchantapi.googleapis.com').length,1)
+if(mode==='recovery'){
+ restored=true
+ pg.Pool=IsolatedPool
+ const next=createGoogleDailyRefreshExecution(options)
+ try{report.recovery=await next.run()}finally{await next.close();pg.Pool=Original}
+ const recovered=await screen.view()
+ console.log('recovery',report.recovery.status,report.recovery.reason,recovered.google)
+ assert.deepEqual(recovered.google,before.google)
+ assert.doesNotMatch(recovered.text,/Google denied access to products/)
+ assert(events.filter(e=>e.host==='merchantapi.googleapis.com').length>1)
+}
 fs.writeFileSync('proof/daily-stop-'+mode+'.json',JSON.stringify(report,null,2))
 }finally{pg.Pool=Original;await h.close()}
 }

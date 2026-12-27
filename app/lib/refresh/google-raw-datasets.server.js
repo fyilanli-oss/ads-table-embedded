@@ -37,7 +37,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
  return Object.freeze({async run(){
   if(used||closed)fail("GOOGLE_RAW_DATASET_EXECUTION_USED");used=true;running=true;
   const datasets=Object.fromEntries(Object.keys(GOOGLE_RAW_DATASETS).map(k=>[k,{status:"not_attempted",recordCount:null,empty:null}]));
-  let bytes=0,requests=0,totalRows=0,writeSent=false,writeKnown=false,activeDataset=null,httpFailure=null;
+  let bytes=0,requests=0,totalRows=0,writeSent=false,writeKnown=false,activeDataset=null,httpFailure=null,merchantProductsDenied=false;
   try{return await runIdentityReadDeadline({signal,timeoutMs:l.maxElapsedMs,run:async child=>{
    const started=now();
    const capability=(dailyReport||includeProductIntent)?(await database.query(GOOGLE_PRODUCT_INTENT_READY_SQL)).rows?.[0]:null;
@@ -151,7 +151,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
    }else{
     const source=await readMerchantProductSourceSnapshot({merchantId:c.merchant.targetAccountId,accessToken:current.tokenSet.access_token,
      fetchFn:async(url,init)=>{await guard();const r=await transport(url,{...init,signal:child});await guard();
-      if(!r.ok)return r;const text=await r.text();parseGoogleRawJson(text);return new Response(text,{status:r.status,headers:r.headers});},signal:child,maxPages:l.maxPages,maxRows:Math.max(1,l.maxRows-totalRows),captureSource:true});
+      if(!r.ok){merchantProductsDenied=r.status===403;return r;}const text=await r.text();parseGoogleRawJson(text);return new Response(text,{status:r.status,headers:r.headers});},signal:child,maxPages:l.maxPages,maxRows:Math.max(1,l.maxRows-totalRows),captureSource:true});
     totalRows+=source.records.length;if(totalRows>l.maxRows)fail("row_limit");
     for(const p of takeMerchantSourcePages(source))pages.push({family:p.family,ordinal:pages.length,records:p.payload.records,selectedFields:["name","offerId","feedLabel","contentLanguage","dataSource","legacyLocal"]});
     const after=await links();if(selectedLink(after)!==priorLink)fail("merchant_link_changed");
@@ -167,6 +167,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
     :safeReasons.has(error?.message)?error.message:error?.message==="GOOGLE_RAW_RESPONSE_INVALID"?"response_invalid":"capture_unconfirmed");
    if(activeDataset&&datasets[activeDataset].status==="not_attempted")datasets[activeDataset]={status:writeSent?"unconfirmed":"failed",reason,recordCount:null,empty:null};
    return {status:writeSent&&!writeKnown?"unconfirmed":"stopped",reason,
+    ...(merchantProductsDenied?{merchantProductsDenied:true}:{}),
     ...(isGoogleReportingAccessDenied(error)?{googleAccessDenied:true}:{}),
     sourceStored:writeSent&&!writeKnown?null:writeSent&&writeKnown||Object.values(datasets).some(v=>v.status==="stored"||v.status==="unavailable"),
     receiptVerified:false,contentVerified:false,recordCount:null,empty:null,datasets,...boundary};

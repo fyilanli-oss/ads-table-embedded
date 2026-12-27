@@ -308,7 +308,7 @@ function linkedMerchants(ids) {
   }}))});
 }
 
-async function merchantCapture({selected,planned=selected,links,automatic=false,quota=true,warning}) {
+async function merchantCapture({selected,planned=selected,links,automatic=false,quota=true,warning,denyProducts=false}) {
   const x=googleRawDatasetsFixture({merchant:true});
   // The execution plan, verified quota context and active selection are separate inputs.
   x.plan.merchant={...x.plan.merchant,targetAccountId:planned,bindingEpoch:planned==="99"?1:2};
@@ -339,6 +339,7 @@ async function merchantCapture({selected,planned=selected,links,automatic=false,
     }
     if(url.hostname==="merchantapi.googleapis.com"){
       products.push(url.pathname);
+      if(denyProducts)return Response.json({error:{code:403,status:"PERMISSION_DENIED"}},{status:403});
       return Response.json({products:[{name:"accounts/"+selected+"/products/en~US~silver",offerId:"silver",
         feedLabel:"US",contentLanguage:"en",dataSource:"accounts/"+selected+"/dataSources/7"}]});
     }
@@ -385,6 +386,19 @@ test("C07.30 a missing selected link stops before Ads data and storage, even if 
     assert.deepEqual([products,writes],[[],[]]);
     assert.deepEqual(saves,[["8","merchant_target_not_linked"]]);
   }
+});
+
+test("F02.14 Merchant product access denial pauses the job and a verified read clears the warning",async()=>{
+  const args={selected:"99",links:[["99"],["99"]],automatic:true};
+  const failed=await merchantCapture({...args,denyProducts:true});
+  assert.equal(failed.products.length,1);
+  assert.equal(failed.stopReason,"provider_permission_denied");
+  assert.equal(failed.result.jobPaused,true);
+  assert.equal(failed.result.reservationMayExist,false);
+  assert.deepEqual(failed.saves,[["8","merchant_products_access_denied"]]);
+  const restored=await merchantCapture({...args,warning:"merchant_products_access_denied"});
+  assert.equal(restored.result.datasets.merchant_identity.status,"stored");
+  assert.deepEqual(restored.saves,[["8",null]]);
 });
 
 test("C07.32 fresh active job resolves the current Merchant once, then clears C07.30 after a linked read",async()=>{

@@ -1650,7 +1650,7 @@
       "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "c6d0f866634bf0ca23d4317d4e5bbbb245e892c6b4163cff3fd550a9ab30558e",
+      "app/routes/_admin.settings.tsx": "b6a4d2673e808d77ede88688a54de7c991a49629c81d3a67b68e0297a9eb3466",
       "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -10885,6 +10885,39 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261227133000_d01_meta_permission_stop.sql"
+      ]
+    },
+    {
+      "id": "d01-f-meta-stop-settings-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Meta Settings access warning integration and local tests for the third step of F02.6 and F02.7."
+      },
+      "rationale": "Show the current Meta permission stop only for the matching connection. Distinguish an unavailable check, an undiagnosed 403 and confirmed missing permissions without changing granted scopes or triggering requests.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "Isolated PostgreSQL 17.11, D01-F-V1 harness, tests/fixtures/d01-f-meta-stop-settings.mjs and tests/fixtures/d01-f-meta-reauthorization.mjs",
+        "node --test tests/meta-identity-credential-reinspection.test.js tests/eo-04b-meta-oauth-account-selection.test.js tests/combined-setup-accounts.test.js tests/combined-setup-assets.test.js tests/permission-settings.test.js tests/identity-oauth-start-binding.test.js tests/oauth-identity-scope-binding.test.js tests/step07-settings-corrections.test.js tests/google-meta-settings-flow.test.js tests/d01-meta-stop-receipt.test.js tests/meta-raw-datasets-permission.test.js tests/d01-f-daily-products.test.js",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js",
+        "react-router typegen and tsc --noEmit"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

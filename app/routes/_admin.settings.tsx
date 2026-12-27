@@ -52,7 +52,7 @@ type State =
   | {view: "disconnected"; notice: "cancelled" | "disconnected" | null}
   | {view: "pending"; accounts: Advertiser[]}
   | {view: "pending_reporting"; accounts: Advertiser[]}
-  | {view: "connected"; accounts: Advertiser[]; reportingAccountId: string; connectionBinding?: {connectionId: string; version: number; merchant?: {id:string;name:string|null;selectionId:string; warning?:"merchant_target_not_linked"|"merchant_quota_missing"}}}
+  | {view: "connected"; metaRefresh?: "paused" | "unknown"; accounts: Advertiser[]; reportingAccountId: string; connectionBinding?: {connectionId: string; version: number; merchant?: {id:string;name:string|null;selectionId:string; warning?:"merchant_target_not_linked"|"merchant_quota_missing"}}}
   | {view: "reauthorization"; missingScopes?: readonly string[]}
   | {view: "error"; code: string; retry: "oauth" | "reload"};
 
@@ -309,6 +309,31 @@ async function loadGoogleState(
   }
 }
 
+async function metaRefreshStatus(
+  verified: Awaited<ReturnType<typeof routeAuthority>>,
+  binding: {connectionId: string; version: number},
+  account: string,
+): Promise<"paused" | "unknown" | undefined> {
+  const {workspaceId, installGeneration} = verified.installationAuthority;
+  const shop = verified.identity?.shop;
+  if (!shop?.shopId || !shop.myshopifyDomain || !database || typeof database !== "object"
+    || !("query" in database) || typeof database.query !== "function") return "unknown";
+  try {
+    // Resolve the selection and its stop in one snapshot. A changed binding
+    // must not be interpreted as a successful refresh check.
+    const {rows} = await database.query(
+      `select integrations.has_meta_permission_stop($1,$2,$3,$4,$5,$6,$7,a.reporting_selection_epoch) as paused
+       from integrations.load_provider_identity_authority($1,$2,'meta',$3,$4) a
+       where a.connection_id=$5 and a.connection_version=$6 and a.reporting_account_id=$7`,
+      [workspaceId, installGeneration, shop.shopId, shop.myshopifyDomain, binding.connectionId, binding.version, account],
+    );
+    if (!Array.isArray(rows) || rows.length !== 1 || typeof rows[0]?.paused !== "boolean") return "unknown";
+    return rows[0].paused ? "paused" : undefined;
+  } catch {
+    return "unknown";
+  }
+}
+
 async function loadMetaState(
   verified: Awaited<ReturnType<typeof routeAuthority>>,
   url: URL,
@@ -335,11 +360,13 @@ async function loadMetaState(
       if (!inspected.connection.reportingAccountId) {
         throw new Error("META_REPORTING_ACCOUNT_REQUIRED");
       }
+      const connectionBinding = await managementBinding(runtime, verified, "meta", inspected.connection);
       return {
         view: "connected",
         accounts: inspected.connection.accounts.map(view),
         reportingAccountId: inspected.connection.reportingAccountId,
-        connectionBinding: await managementBinding(runtime, verified, "meta", inspected.connection),
+        connectionBinding,
+        metaRefresh: connectionBinding ? await metaRefreshStatus(verified, connectionBinding, inspected.connection.reportingAccountId) : undefined,
       };
     }
     if (inspected.state === "pending_reporting_account_selection") {
@@ -369,6 +396,9 @@ async function loadMetaState(
     };
   } catch (error) {
     const code = providerCodeOf("meta", error);
+    if (code === "META_GRAPH_REQUEST_FAILED" && (error as {details?: {status?: number}})?.details?.status === 403) {
+      return {view: "error", code: "META_ACCESS_CHECK_DENIED", retry: "reload"};
+    }
     if (code === "META_REAUTHORIZATION_REQUIRED") {
       return {view: "reauthorization"};
     }
@@ -1234,9 +1264,23 @@ export default function Settings() {
           <s-section heading="Meta">
             <s-stack direction="block" gap="base">
               {permissions.providerContent("meta")}
+              {!metaWorking && state.meta.view === "error" && state.meta.code === "META_ACCESS_CHECK_DENIED" ? (
+                <s-paragraph>Meta denied the access check. Check your account access and permissions in Meta, then resume setup.</s-paragraph>
+              ) : null}
               {!metaWorking && state.meta.view === "connected" ? (
                 <>
-                  {providerConnectionStatus}
+                  {state.meta.metaRefresh === "paused" ? (
+                    <>
+                      <s-badge tone="warning">Refresh paused</s-badge>
+                      <s-paragraph>Meta denied access during refresh. Check your Reporting Account and permissions in Meta.</s-paragraph>
+                    </>
+                  ) : state.meta.metaRefresh === "unknown" ? (
+                    <>
+                      <s-badge tone="warning">Refresh status unavailable</s-badge>
+                      <s-paragraph>Reload Settings to check the Meta refresh status.</s-paragraph>
+                    </>
+                  ) : providerConnectionStatus}
+                  {state.meta.metaRefresh && productAccess === "missing" ? <s-paragraph>Connect Shopify Products to resume data refreshes.</s-paragraph> : null}
                   <s-paragraph>
                     {state.meta.accounts.length} Meta advertiser account(s) connected.
                   </s-paragraph>

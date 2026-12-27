@@ -591,3 +591,13 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Tekrar.** Yerel 60 saniye + 5 saniye gönderim payı dolduğunda etkin ve sonuçlanmamış kota kaydı sıfırdı. İlk tekrarda 60 saniyelik kuyruk kontrolü de eskidiğinden configuration_missing döndü. Temiz veritabanında aynı hata tekrarlandı. Sentetik hata kaldırıldı. Süreler ve engeller değiştirilmeden checkQueueFromAuthority çalıştırıldı. configured false değerinden true değerine döndü, aday sayısı sıfır kaldı. Yeni işlem authority_required ile durdu, dış çağrı sayısı sıfır. Aynı bağlantı korundu.
 
 **Neden ve etki.** 20261020100851 provider_throttled için paused ve investigate belirliyor. 20261020131343 ön kontrolde bekletilen hesabı eliyor. Kota penceresinin dolması duraklamayı kaldırmadı. Kullanıcı Connected görürken veri yenilenmeyebilir. Yeni OAuth izni gerektiği gösterilmedi. D02 kapsamında güvenli yeniden başlatma değerlendirilecek. Canlı kota, tarayıcı ve zamanlayıcı sınanmadı. Yerel kanıtlar D01-F-GOOGLE-F0216-1798387421724 ve sonuna B eklenen tekrar klasöründe F0216.mjs, normal.log, quota.log ve proof/F02.16-*.json.
+
+### F02.17 — Klaviyo erişim belirtecinin yenilenmesi · 27 Aralık 2026
+
+**Sonuç.** Geçti. Erişim belirtecinin süresi dolduğunda bağlantı Connected kaldı ve günlük kaynak okuması tamamlandı. Kullanıcının yeniden bağlanması gerekmedi. Ürün kodu değişmedi.
+
+**Ortam ve yöntem.** fa921af80f9f8b41001bc6966605e3ee62775856, izole PostgreSQL 17.11, 180 migration, pg_cron zamanlaması hariç. Dış ağ kapalı. [Klaviyo OAuth belgesi](https://developers.klaviyo.com/en/docs/set_up_oauth) 27 Aralık 2026 tarihinde kontrol edildi. Sentetik ilk yanıtta expires_in 80 saniye. Veritabanından okunan son geçerlilik anından 1214 ms sonra 26 Aralık kaynak okuması başlatıldı.
+
+**Gözlem.** Tek yenileme isteğiyle yeni erişim ve yenileme belirteçleri saklandı. Metrikler, Campaign, Flow ve sipariş olayları yeni belirteçle okundu. Ürün satışlarının çözümlenmesi dahil beş adım completed. Aynı günün ikinci okuması dört çağrıda kayıtlı yeni erişim belirtecini kullandı. Yeniden yenileme yapılmadı. İki okumada da aynı bağlantı, AbC123 hesabı, izinler ve tek şifreli kimlik kaydı doğrulandı.
+
+**Kontrol ayrıntısı.** İlk araçta cost false tüm nesnenin karşılaştırma sonucudur. Maliyet okuyucusu bağlantı sürümü ve credentialId alanlarını da döndürüyor. Sürüm 2’den 3’e çıktı, kimlik kaydı değişti. Üç ayrı PostgreSQL görüntüsündeki hesap ve maliyet satırlarının birebir karşılaştırması geçti. 90 USD, kayıt kimliği, tarih ve revizyon korundu. Yerel kanıtlar D01-F-KLAVIYO-F0217-1798387936114 altında F0217.mjs, audit.log ve proof/F02.17.json. Canlı servis, tarayıcı, zamanlayıcı, Dataset yazımı ve Shopify teslimi bu kontrolün dışında.

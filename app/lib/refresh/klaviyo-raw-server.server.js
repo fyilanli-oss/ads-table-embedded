@@ -1,5 +1,6 @@
 import {openDailyProductsGate,stopBeforeDailyRead} from "./daily-products-gate.server.js";
 import pg from "pg";
+import {createProviderConnectionLifecycle} from "../oauth/provider-connection-lifecycle.server.js";
 import {createHash} from "node:crypto";
 import {readRuntimeDatabaseConfig} from "../database/runtime-postgres.server.js";
 import {createGoogleServerRuntime} from "./google-server-runtime.server.js";
@@ -126,7 +127,17 @@ export function createKlaviyoRawCaptureExecution({environment,operationId,signal
    reader=createKlaviyoRawDatasetReader({environment:env,verified,tokenVault,execution,configuration:{...configuration,operationId:p.operationId,source},
     signal:controller.signal,now,fetchFn,poolFactory:readerPoolFactory,delay,pacerFactory});
    captured=await reader.run();await reader.close();
-   if(!["stored","partial"].includes(captured.status))return {...await stop(["provider_permission_denied","provider_throttled"].includes(captured.reason)?captured.reason:"request_outcome_unknown"),datasets:captured.datasets,reason:captured.reason};
+   if(!["stored","partial"].includes(captured.status)){
+    const denial=captured.reason==="provider_permission_denied";
+    const result=await stop(denial||captured.reason==="provider_throttled"?captured.reason:"request_outcome_unknown");
+    if(denial&&bound(await readIdentity())){
+     await createProviderConnectionLifecycle({database:runtime,now:()=>new Date(now())}).markReauthorizationRequired({
+      installationAuthority:verified.installationAuthority,connectionId:p.connectionId,provider:"klaviyo",
+      expectedVersion:p.connectionVersion,reason:"klaviyo_reporting_authorization_rejected",
+     });
+    }
+    return {...result,datasets:captured.datasets,reason:captured.reason};
+   }
    for(const dataset of Object.values(captured.datasets))validateKlaviyoRawEligibility(dataset.eligibility,{window:p.window,source});
    if(!current()||deadline-now()<10000)return stop("authority_check_failed_after_request");
    const currentIdentity=await readIdentity();
@@ -174,7 +185,10 @@ export function createKlaviyoRawCaptureExecution({environment,operationId,signal
    return Object.freeze({...captured,operationId:p.operationId,jobPaused:true,reservationMayExist:false,...boundary});
   }
   let result;
-  try{try{result=await execute();}finally{await products?.close();}}catch{result=stopped(claim?"execution_unconfirmed":"admission_unconfirmed");}
+  try{try{result=await execute();}finally{await products?.close();}}catch{
+   result=stopped(claim?"execution_unconfirmed":"admission_unconfirmed");
+   if(captured?.reason==="provider_permission_denied")result={...result,datasets:captured.datasets};
+  }
   finally{clearTimeout(timer);signal?.removeEventListener("abort",forward);controller.abort();running=false;}
   try{await close();}catch{return Object.freeze({...result,status:"unconfirmed",reason:"close_unconfirmed",recordCount:null,empty:null});}
   return result;

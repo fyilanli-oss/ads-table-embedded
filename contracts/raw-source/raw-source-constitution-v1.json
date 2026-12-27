@@ -539,7 +539,7 @@
       "app/lib/oauth/identity-permission-preflight.server.d.ts": "d60ccb2f4ed4a0d7ce0f62c59549271d8a9cdca616c8bcccf3683f873e9dbb87",
       "app/lib/oauth/identity-permission-preflight.server.js": "43e71ce2965d9cfdf84ef6edccd81f5fa603b6dba83481af76a0b5eb0af2d056",
       "app/lib/oauth/klaviyo-oauth-runtime.server.d.ts": "d6dfb992babd90059b53a42b94df9aa84880efd48b6cefebfb03a04edd1a38f8",
-      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "1172c9f0c0365e4b3ae30f62f495f7ab5e320a98a5998860c3fe9e1011904ed1",
+      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "8dbb25aa98300b1a56a53a1ca01259dc4dc6412b32e19210bcf0c1b7b005764a",
       "app/lib/oauth/meta-oauth-runtime.server.d.ts": "f9f24553e3d73740075fb09891f4550737ec9e4d2a774dc35d450558a5cdc8a8",
       "app/lib/oauth/meta-oauth-runtime.server.js": "0027ac6077468401335b146d3d2c8942368f0011013bbf7f559bbec239ff2a76",
       "app/lib/oauth/oauth-permission-profile.server.d.ts": "8031b421bdce5f3dc2c76d631207eb5cc51cde29a96d198ae40e1335660e2dcb",
@@ -607,7 +607,7 @@
       "app/lib/providers/klaviyo-pd-orchestration.server.js": "3df1d04e3c82ff44d399866563e2e9d537cfa5058394e63946b7f16b8752831c",
       "app/lib/providers/klaviyo-product-identity.server.js": "07bf96a8abd3f8feb7c5f754a588a734679bec87a391b2440a4e687949e4d3bc",
       "app/lib/providers/klaviyo-reporting-authority.server.d.ts": "cf54aec285bbaabfe3dadcf3639d25eb0d23ad2b89e83cd95c8c8b958026cdce",
-      "app/lib/providers/klaviyo-reporting-authority.server.js": "51a48a24252a64b658f179a463434a8051a6828f1f9122c6d397970cb23a12d9",
+      "app/lib/providers/klaviyo-reporting-authority.server.js": "c5d4141ae9a9e0293016b42f2a635079c5ec52827d6b05d6730255fd49fd840f",
       "app/lib/providers/klaviyo-reporting.server.d.ts": "176dc0c5418cfb2f0d9619a8ca6e860837626018a0205d34a138b53bdea6d5bb",
       "app/lib/providers/klaviyo-reporting.server.js": "ced1e7b5521f7d8ede317b8d858a18c080a5e647f0840824b7462eb923554dfd",
       "app/lib/providers/klaviyo-source-capture.server.js": "595217c8d3698ee626160fedef0f38a2cb3c5b0761fd091247392478b5f7f38c",
@@ -696,7 +696,7 @@
       "app/lib/refresh/klaviyo-raw-eligibility.server.js": "8514e9c26dbc4e6872d14e820c8e0d7d5084b20884438774448cabed130a1f56",
       "app/lib/refresh/klaviyo-raw-request.server.d.ts": "12e920d2c5403b280caa7ae3629d72409a48ea14ab6fb6137efc93f182fe1c98",
       "app/lib/refresh/klaviyo-raw-request.server.js": "c7f64c95300428a8dbaad35d9fe7bc787e5be26310d19b249d5a70a577447db3",
-      "app/lib/refresh/klaviyo-raw-server.server.js": "cf0a06c75227522938bb0521d57fee8e9939ed0318b8443af0d52a4b557f5597",
+      "app/lib/refresh/klaviyo-raw-server.server.js": "05a454310f9deb8626221df17d409259a6193afbcdaee34f215a930bba8ee16c",
       "app/lib/refresh/maturity-policy.server.js": "ffc386489d0b9124b5108fd2a03c4915eab4a93ec909d510902be3a5e237c537",
       "app/lib/refresh/meta-background-owner.server.js": "5779163cc59163e70de6f00009f9ea02da01e6634acc5f35c0767e4c38556383",
       "app/lib/refresh/meta-private-request.server.js": "c873549c6581cc867877044b1f16759a2245930a992584a8513f897f0e7f543f",
@@ -932,7 +932,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "368e39823889e4e5c836d4ba1c36e6181c4457eb5c284d06835cf786cd6442c7",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "d5316611fd005b9475b693e53c87f3e6f1dc6cd3b57ea38755418e829c2b3fb1",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1208,7 +1208,7 @@
       "tests/eo-04d-klaviyo-oauth-hardening-contract.test.js": "85b57d1cb657090faef4fc78d7a1ff21e34bd53b5111ec2a79e4adc6f653c0aa",
       "tests/eo-04d-klaviyo-reauthorization-truth.test.js": "ffbb98f03db2fd769ba1405df4f2fe762c107541d703e327195b9899185504ec",
       "tests/eo-04d-klaviyo-reporting-authority-contract.test.js": "24d1a7996406397259123bd2dcdf6571f77a43c9482cea8adf53f5e8f7a9e2dc",
-      "tests/eo-04d-klaviyo-reporting-authority.test.js": "7eeb581eb4018cd69fffae589a7bbf5e87c53775c3332f905ee4821efb1cd9bd",
+      "tests/eo-04d-klaviyo-reporting-authority.test.js": "61b66aa23d4ee2053b5cb9d2fad5556ae9787ddb0e565a32356ba484729aaf32",
       "tests/eo-04d-klaviyo-reporting-runtime-contract.test.js": "a33305dea7ae12de78096466e30f50308da7060a54008bcb77d14563f3d71881",
       "tests/eo-04d-klaviyo-reporting-runtime.test.js": "97ff0b56e1cd55893106b1743eb5953680199513d59b12258e486e927511abd2",
       "tests/eo-04d-klaviyo-spend-ledger.test.js": "45b83c735a99ea74af2e43d85988a8de0a776c4940b2e6fae62ff35515a24933",
@@ -1343,7 +1343,7 @@
       "tests/klaviyo-pd-funnel.test.js": "ed59bb43b1bc27c1f93ae6692b7795c36470e78e9012e9df2b26a9e7b9bd5e35",
       "tests/klaviyo-pd-orchestration.test.js": "fb4ab3431ca37476a54aa93336844d79510979a0b6eb4332b1b786ac32df91a3",
       "tests/klaviyo-product-identity.test.js": "e4bed7a28de3dc288d9ecc93025e71ae544fd62e59dc1f4d7a1efef1502fbb7f",
-      "tests/klaviyo-raw-datasets-permission.test.js": "abe52e171c75f8ccde8ee40b395ef076958f11f296578c4b3f88ac40a6c0e8fc",
+      "tests/klaviyo-raw-datasets-permission.test.js": "270cf89582b847f65d3a41a90480ea94e2091aa6664d91741748998b456de8e1",
       "tests/klaviyo-raw-request-permission.test.js": "fcab9af13b95da38f692e0e861036f6c25d66e0a58ec833a30b5d005c4949da9",
       "tests/klaviyo-scope-provenance.test.js": "906f66f45992c9069887371870e1f1e2aeb63c2596ab33c6850b125b49e26de6",
       "tests/maturity-policy.test.js": "98957a94d5fbdee4df4e8d8b7dc5545a9ff6fbd8e9ee1e5d74f054ca9e011634",
@@ -10855,6 +10855,43 @@
         "tests/fixtures/google-acceptance-fixture.js",
         "tests/google-acceptance.test.js",
         "tests/google-raw-datasets-permission.test.js"
+      ]
+    },
+    {
+      "id": "d01-f-klaviyo-access-denied-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local F02.19 and F02.20 access denial correction, reconnect guidance, prevention of further reads and preservation of spend history."
+      },
+      "rationale": "Use existing reauthorization state when Klaviyo denies reporting access. Bind denial to the credential in use and preserve the provider stop and existing spend periods.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": false
+      },
+      "tests": [
+        "node --test tests/eo-04d-klaviyo-reporting-authority.test.js tests/eo-04d-klaviyo-oauth-foundation.test.js tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "Isolated D01 F02.19 and F02.20 PostgreSQL fixtures with synthetic HTTP"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+        "app/lib/providers/klaviyo-reporting-authority.server.js",
+        "app/lib/refresh/klaviyo-raw-server.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-04d-klaviyo-reporting-authority.test.js",
+        "tests/klaviyo-raw-datasets-permission.test.js"
       ]
     }
   ],

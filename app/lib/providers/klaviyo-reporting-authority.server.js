@@ -239,7 +239,7 @@ export function createKlaviyoReportingAuthorityRuntime({
       connectionId: context.connection.connectionId,
       provider: PROVIDER,
     });
-    if (!current || current.status !== "connected") return;
+    if (!current || current.status !== "connected" || current.credentialId !== context.credentialId) return;
     await lifecycle.markReauthorizationRequired({
       installationAuthority: context.installation,
       connectionId: context.connection.connectionId,
@@ -267,6 +267,7 @@ export function createKlaviyoReportingAuthorityRuntime({
       installation,
       connection,
       account,
+      credentialId: prepared.credentialId ?? connection.credentialId,
       accessToken: text(prepared?.tokenSet?.access_token, "KLAVIYO_ACCESS_TOKEN_REQUIRED", 16384),
     });
   }
@@ -285,7 +286,7 @@ export function createKlaviyoReportingAuthorityRuntime({
     }
     const payload = await readPayload(response, family);
     if (!response.ok) {
-      if (response.status === 401) await markReauthorizationRequired(context);
+      if (response.status === 401 || response.status === 403) await markReauthorizationRequired(context);
       const code = response.status === 401
         ? "KLAVIYO_REAUTHORIZATION_REQUIRED"
         : response.status === 403

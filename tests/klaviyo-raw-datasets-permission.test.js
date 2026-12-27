@@ -275,7 +275,19 @@ test("expired/insufficient credential stops before Klaviyo data HTTP without tok
 });
 test("failure of account reports preserves the already verified configuration receipt",async()=>{
  const x=klaviyoRawDatasetsFixture();x.hooks.fetch=u=>u.pathname.includes("values-reports")?Response.json({errors:[]},{status:403}):undefined;
- const r=await createKlaviyoRawCaptureExecution(x.options).run();assert.equal(r.datasets.configuration.status,"stored");assert.equal(r.datasets.configuration.contentVerified,true);assert.equal(r.datasets.account_performance.status,"failed");
+ const transitions=[];
+ x.hooks.runtime=(sql,args)=>{
+  if(!sql.includes("integrations.transition_provider_connection_lifecycle"))return;
+  transitions.push(args);
+  return {rows:[{connection_id:args[1],connection_version:args[5]+1,lifecycle_status:args[6]}]};
+ };
+ const r=await createKlaviyoRawCaptureExecution(x.options).run();
+ assert.equal(r.datasets.configuration.status,"stored");assert.equal(r.datasets.configuration.contentVerified,true);assert.equal(r.datasets.account_performance.status,"failed");
+ assert.equal(r.reason,"provider_permission_denied");
+ assert.equal(transitions.length,1);
+ assert.equal(transitions[0][1],x.plan.target.connectionId);
+ assert.equal(transitions[0][5],x.plan.target.connectionVersion);
+ assert.equal(transitions[0][6],"reauthorization_required");
 });
 test("cursor rebuild retains fixed request and stores all metric pages without cursor URLs",async()=>{
  const x=klaviyoRawDatasetsFixture();let n=0;x.hooks.fetch=u=>{if(u.pathname!=="/api/metrics")return;n++;if(n===1)return Response.json({data:[],links:{next:"https://a.klaviyo.com/api/metrics?page%5Bcursor%5D=opaque"}});};

@@ -221,7 +221,7 @@ export function createKlaviyoCredentialAuthority({
       }).catch(() => undefined);
       throw error;
     }
-    return Object.freeze({tokenSet: refreshed.tokenSet, pending});
+    return Object.freeze({tokenSet: refreshed.tokenSet, credentialId: replacement.credentialId, pending});
   }
 
   async function prepareCredential({
@@ -255,6 +255,7 @@ export function createKlaviyoCredentialAuthority({
     });
     return Object.freeze({
       tokenSet: refreshed.tokenSet,
+      credentialId: refreshed.credentialId,
       scopes: refreshed.tokenSet.scopes ?? grantedScopes ?? refreshed.tokenSet.scope,
       pending: refreshed.pending,
     });

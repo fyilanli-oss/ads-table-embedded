@@ -1,0 +1,243 @@
+# D01 · F grubu · İlk bağımsız sonuç ve düzeltme kaydı
+
+27 Aralık 2026 · [#529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529) · [F V1](D01-F-V1.md) · **Faz 1 açık.** 170 kontrolde 141 başarılı, 23 başarısız, 6 çalıştırılamadı. [Faz 2](D02-REFRESH.md#f-grubu) için 8 tam kimlik ve F09’un 15 otomasyon kontrolü açık. Bu sayılar ürün düzeltmesi öncesine aittir.
+
+Ürün f40423998a84d82ee45fa5fed3a8585f7f81570f, senaryolar b5ff375b8327f0936e7446114cc658eb020a18c0. Gerçek izole PostgreSQL ve sentetik dış yanıtlar kullanıldı. Canlı işlem ve görsel kabul yok. Betikler ayrı çalıştırıldı. Tek komutla tekrar ayrıca sınanmadı ve 27 Aralık 2026 tarihine bağlı. Yerel arşiv D01-F-V1-f4042399.zip · SHA-256 33dfb537697f48384870c5461bc351fc70a561657e7fdd16c15f47d5bd0db3ed. Kanıt adları arşiv içindeki kayıtlara işaret eder. Ham çıktılar bu belgeye eklenmedi.
+
+## Destek ve değişiklik geçmişi
+
+Fırat’ın onayladığı çalışma sırası aşağıdadır. Her kimlik kendi sonucunu korur. Aynı kök nedenin tekrarları ayrı hata sayılmaz. Her değişiklikte önceki sonucu koruyup tarih, etkilenen kimlikler, kullanıcı belirtisi ve etkisi, doğrulanmış kök neden ve kod konumu, onay, uygulanan çözüm ve sürüm, tekrar koşulu, beklenen ve gözlenen sonuç, kanıt ile açık kalanları ekle. Öneri, uygulama ve bağımsız doğrulamayı ayrı kaydet. Henüz ürün düzeltmesi ve düzeltme sonrası test yok.
+
+## 1 · Products izni ve günlük işlemin durması
+
+**Kullanıcı etkisi.** Products kaldırılınca Settings üzerinde Refresh paused görünse bile elle başlatılan günlük işlem veri topladı. İzole provada ilk Shopify izin okumasından önce şu işlemler gözlendi.
+
+| Sağlayıcı | Sentetik kaynak isteği | PostgreSQL ham paketi | Dataset yazımı | İş durumu |
+|---|---:|---:|---|---|
+| Meta | 3 | 2 | Yok | running |
+| Google Ads | 23 | 3 | Yok | paused |
+| Klaviyo | 20 | 3 | Yok | running |
+
+- F02.1 · İzin kaybı sonrasında kartın duraklatılmış görünmesi veri alımını engellemedi.
+- F06.8 · İzin zaten yokken yeni çağrı ve ham yazım yapılabildi.
+- F08.10 · Ortak Shopify önkoşulu üç sağlayıcıda da geç denetlendi. Meta ve Klaviyo çalışıyor göründü. Bu durum sonraki işlemlerin beklemesine yol açabilir.
+- Üç kimlik aynı üç revoked kanıtını paylaşır. Sayıları üç kez toplama. Çalışan işin ortasında izin kaybı veya otomatik zamanlama bu ölçümden çıkarılamaz.
+
+### Kök neden · f4042399
+
+Konumlar app/lib/refresh altındadır. daily-refresh.server.js:19–34,52–61 ham okuyucuyu başlatır ve hazır paketleri teslim alır. Teslim noktasına eklenecek kontrol ilk isteği durduramaz. entitlement-check.server.js:93–99 kullanım hakkını denetler. Shopify Products izni ayrıca shopify-background-products.server.js:73–98 içinde okunur.
+
+| Yol | İlk okuma ve izin sırası | Duruş |
+|---|---|---|
+| meta-raw-server.server.js | 112–126 iş yetkisi ve kullanım hakkı, ardından reader.run. 144–156 ürün erişimini Dataset hazırlığında açar. | 188 genel hata kolu stopped döndürür. 91–94 içindeki stop ve recordStop çağrılmaz. |
+| google-raw-server.server.js | 135–156 okuyucu önce çalışır. 183–191 ürün eşlemesini sonra hazırlar. | Eşleme hatası stop("validation_failed_after_request") üzerinden 114–117 içindeki recordStop yoluna girer. |
+| klaviyo-raw-server.server.js | 101–114 okuyucu önce çalışır. 132–144 ve klaviyo-daily-refresh.server.js:11–19 ürün erişimini Dataset hazırlığında açar. | 176 genel hata kolu stopped döndürür. 80–83 içindeki stop ve recordStop çağrılmaz. |
+
+app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.record_refresh_work_stop ile kaydeder. supabase/migrations/20261020100851_eo05a_refresh_stop_records.sql:66–116 güncel sahipliği ve sürümü kontrol eder, kabul edildiğinde işi paused yapar. Üç sağlayıcıdaki stop dönüşü kayıt başarısını denetlemiyor. Kayıt başarısızsa işin durduğu varsayılamaz.
+
+### Çözüm önerisi · henüz uygulanmadı
+
+- Mevcut Products doğrulamasını günlük işin yetki ve kullanım hakkı denetiminden sonra, ilk sağlayıcı okumasından önce ortak bir yordamla çağır. Üç girişte de uygula. Shopify erişimi iş kimliği ve kullanım hakkı kaydına bağlıdır (quota-authority-binding.server.js:108–140, 164). Salt dış sarmalayıcı bu bilgileri henüz almamıştır.
+- Aynı işte doğrulanmış erişimi ürün eşlemesinde yeniden kullanmayı hedefle. Oturum, kurulum, kota, iş sahipliği ve güncellik denetimlerini koru. İşler arasında izin sonucu paylaşma. Oturum veya API hatasını kesin izin iptali olarak etiketleme.
+- Doğrulama yoksa sağlayıcıya gitmeden dur. Mevcut duruş kaydının kabul edildiğini doğrula. Belirsiz yazma hatalarını otomatik olarak başarılı duruşa çevirme.
+- Tekrar kabulü her sağlayıcı için ayrı yap. İzin yokken sıfır kaynak isteği, sıfır yeni ham paket, sıfır Dataset ve Shopify gönderimi ile PostgreSQL’de doğrulanmış duruş ara. Geçerli izinde normal iş ve ürün eşlemesi korunmalı. İlk ölçümle yeni çağrı sayısını karşılaştır. Otomasyon D02’de kalır.
+
+## Onaylı sıra · 29 açık kayıt
+
+| Sıra | Konu | Kimlikler | Durum |
+|---|---|---|---|
+| 1 | Products ve günlük işlemin durması | F02.1, F06.8, F08.10 | İncelendi, öneri onay bekliyor |
+| 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Açık |
+| 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Açık |
+| 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Açık |
+| 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | Açık |
+| 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
+| 7 | Settings bağlantı durumu | F02.26 | Açık |
+| 8 | Meta doğrulama sorgularının gerekliliği | F02.23 | Açık |
+| 9 | Klaviyo FX girdisi | F10.11 | Açık |
+| 10 | Tamamlanamayan koşulların tekrar kurulması | F05.15, F06.10, F09.7, F09.11, F09.12, F09.13 | Açık |
+
+## İlk ölçüm · 178 kimlik
+
+Kimliğe tıklayınca ilk koşul ve beklenen sonuç açılır. Faz 2 sütunu ilk denetimde çalıştırılmayan bölümü gösterir.
+
+| Kimlik | İlk sonuç | Faz 2 | Bulgu | Gözlem veya sınır | Kanıt |
+|---|---|---|---|---|---|
+| [F01.1](D01-F-V1.md#L18) | Başarılı | — | — | — | proof/F01.1.json |
+| [F01.2](D01-F-V1.md#L19) | Başarılı | — | — | — | proof/F01.2.json |
+| [F01.3](D01-F-V1.md#L20) | Başarılı | — | — | — | proof/F01.3.json |
+| [F01.4](D01-F-V1.md#L21) | Başarılı | — | — | — | proof/F01.4.json |
+| [F01.5](D01-F-V1.md#L22) | Başarılı | — | — | — | proof/F01.5.json |
+| [F01.6](D01-F-V1.md#L23) | Başarılı | — | — | — | proof/F01.6.json |
+| [F01.7](D01-F-V1.md#L24) | Başarılı | — | — | — | proof/F01.7.json |
+| [F01.8](D01-F-V1.md#L25) | Başarılı | — | — | — | proof/F01.8.json |
+| [F01.9](D01-F-V1.md#L26) | Başarılı | — | — | — | proof/F01.9.json<br>proof/F01.9_3.json |
+| [F01.10](D01-F-V1.md#L27) | Başarılı | — | — | — | proof/F01.10.json |
+| [F01.11](D01-F-V1.md#L28) | Başarılı | — | — | — | proof/F01.11.json |
+| [F01.12](D01-F-V1.md#L29) | Başarılı | — | — | — | proof/F01.12.json |
+| [F01.13](D01-F-V1.md#L30) | Başarılı | — | — | — | proof/F01.13.json |
+| [F01.14](D01-F-V1.md#L31) | Başarılı | — | — | — | proof/F01.14.json |
+| [F01.15](D01-F-V1.md#L32) | Başarılı | — | — | — | proof/F01.15.json |
+| [F01.16](D01-F-V1.md#L33) | Başarılı | — | — | — | proof/F01.16.json |
+| [F01.17](D01-F-V1.md#L34) | Başarılı | — | — | — | proof/F01.17.json |
+| [F01.18](D01-F-V1.md#L35) | Başarılı | — | — | — | proof/F01.18.json |
+| [F01.19](D01-F-V1.md#L36) | Başarılı | — | — | — | proof/F01.19.json |
+| [F01.20](D01-F-V1.md#L37) | Başarılı | — | — | — | proof/F01.20.json |
+| [F01.21](D01-F-V1.md#L38) | Başarılı | — | — | — | proof/F01.21.json |
+| [F01.22](D01-F-V1.md#L39) | Başarılı | — | — | — | proof/F01.22.json |
+| [F01.23](D01-F-V1.md#L40) | Başarılı | — | — | — | proof/F01.23.json |
+| [F01.24](D01-F-V1.md#L41) | Başarılı | — | — | — | proof/F01.24.json |
+| [F01.25](D01-F-V1.md#L42) | Başarılı | — | — | — | proof/F01.25.json<br>proof/F01.25_verified.json |
+| [F01.26](D01-F-V1.md#L43) | Başarılı | — | — | — | proof/F01.26.json<br>proof/shopifyScreenbefore.json |
+| [F02.1](D01-F-V1.md#L49) | Başarısız | — | F-LATE | Elle başlatılan günlük işte Shopify kapsam okumasından önce sağlayıcı isteği ve ham kayıt var. Dataset yazımı gözlenmedi. Otomasyon sınanmadı. | proof/F02.1.json<br>proof/revoked-meta.json<br>proof/revoked-google_ads.json<br>proof/revoked-klaviyo.json |
+| [F02.2](D01-F-V1.md#L50) | Başarılı | — | — | — | proof/F02.2.json |
+| [F02.3](D01-F-V1.md#L51) | Başarılı | — | — | — | proof/F02.3.json |
+| [F02.4](D01-F-V1.md#L52) | Başarılı | — | — | — | proof/F02.4.json<br>proof/F02.4_verified.json |
+| [F02.5](D01-F-V1.md#L53) | Başarılı | — | — | — | proof/F02.5.json |
+| [F02.6](D01-F-V1.md#L54) | Başarısız | — | F-ACCESS | Erişim veya izin sorunu için düzeltme yönlendirmesi eksik. | proof/F02.6.json<br>proof/F02.6_precise.json |
+| [F02.7](D01-F-V1.md#L55) | Başarısız | — | F-ACCESS | Erişim veya izin sorunu için düzeltme yönlendirmesi eksik. | proof/F02.7.json<br>proof/F02.7_precise.json |
+| [F02.8](D01-F-V1.md#L56) | Başarısız | — | F-TEMP | Kalıcı bağlantı ve görünür Connected durumu ayrı incelendi. SQL connected, ekran denetimi META_GRAPH_REQUEST_FAILED. | proof/F02.8.json |
+| [F02.9](D01-F-V1.md#L57) | Başarısız | — | F-TEMP | Kalıcı bağlantı ve görünür Connected durumu ayrı incelendi. SQL connected, ekran denetimi META_GRAPH_REQUEST_FAILED. | proof/F02.9.json |
+| [F02.10](D01-F-V1.md#L58) | Başarılı | — | — | — | proof/F02.10.json<br>proof/F02.10_expiry.json |
+| [F02.11](D01-F-V1.md#L59) | Başarısız | — | F-ACCESS | Yenileme veya belirteç hatası ve kart sonucu karşılaştırıldı. | proof/F02.11.json |
+| [F02.12](D01-F-V1.md#L60) | Başarısız | — | F-ACCESS | Erişim veya izin sorunu için düzeltme yönlendirmesi eksik. | proof/F02.12.json |
+| [F02.13](D01-F-V1.md#L61) | Başarısız | — | F-MERCHANT | Okuyucu hatası veya bağ kaldırılması sonrası Settings yönlendirmesi eksik. | proof/F02.13.json |
+| [F02.14](D01-F-V1.md#L62) | Başarısız | — | F-MERCHANT | Okuyucu hatası veya bağ kaldırılması sonrası Settings yönlendirmesi eksik. | proof/F02.14.json |
+| [F02.15](D01-F-V1.md#L63) | Başarılı | — | — | — | proof/F02.15.json |
+| [F02.16](D01-F-V1.md#L64) | Başarılı | — | — | — | proof/F02.16.json |
+| [F02.17](D01-F-V1.md#L65) | Başarılı | — | — | — | proof/F02.17.json |
+| [F02.18](D01-F-V1.md#L66) | Başarılı | — | — | — | proof/F02.18.json |
+| [F02.19](D01-F-V1.md#L67) | Başarısız | — | F-ACCESS | Erişim veya izin sorunu için düzeltme yönlendirmesi eksik. | proof/F02.19.json |
+| [F02.20](D01-F-V1.md#L68) | Başarısız | — | F-ACCESS | Erişim veya izin sorunu için düzeltme yönlendirmesi eksik. | proof/F02.20.json |
+| [F02.21](D01-F-V1.md#L69) | Başarılı | — | — | — | proof/F02.21.json |
+| [F02.22](D01-F-V1.md#L70) | Başarılı | — | — | — | proof/F02.22.json |
+| [F02.23](D01-F-V1.md#L71) | Başarısız | — | F-RECHECK | Meta debug_token her açılışta çalıştı. Her seferinde gerekliliğini doğrulayan sözleşme gösterilmedi. | proof/F02.23.json |
+| [F02.24](D01-F-V1.md#L72) | Başarılı | — | — | — | proof/F02.24_G.json<br>proof/F02.24_K.json<br>proof/F02.24_M.json |
+| [F02.25](D01-F-V1.md#L73) | Başarılı | — | — | — | proof/F02.25_G.json<br>proof/F02.25_K.json<br>proof/F02.25_M.json |
+| [F02.26](D01-F-V1.md#L74) | Başarısız | — | F-ACCESS | Kesin erişim hatası sonrasında bazı kartlar hâlâ bağlı. | proof/F02.26_G.json<br>proof/F02.26_K.json<br>proof/F02.26_M.json |
+| [F02.27](D01-F-V1.md#L75) | Başarılı | — | — | — | proof/F02.27_G.json<br>proof/F02.27_K.json<br>proof/F02.27_M.json |
+| [F02.28](D01-F-V1.md#L76) | Başarılı | — | — | — | proof/F02.28_G.json<br>proof/F02.28_G_db.json<br>proof/F02.28_K.json<br>proof/F02.28_K_db.json<br>proof/F02.28_M.json<br>proof/F02.28_M_db.json |
+| [F02.29](D01-F-V1.md#L77) | Başarılı | — | — | — | proof/F02.29_G_actual.json<br>proof/F02.29_K_actual.json<br>proof/F02.29_M_actual.json |
+| [F03.1](D01-F-V1.md#L83) | Başarılı | — | — | — | proof/F03.1.json |
+| [F03.2](D01-F-V1.md#L84) | Başarılı | — | — | — | proof/F03.2.json |
+| [F03.3](D01-F-V1.md#L85) | Başarılı | — | — | — | proof/F03.3.json |
+| [F03.4](D01-F-V1.md#L86) | Başarılı | — | — | — | proof/F03.4.json |
+| [F03.5](D01-F-V1.md#L87) | Başarısız | — | F-PRODUCTS | Sunucu işleminde Products yeniden doğrulanmadığı için kayıt tamamlanabildi. | proof/F03.5.json |
+| [F03.6](D01-F-V1.md#L88) | Başarılı | — | — | — | proof/F03.6.json |
+| [F03.7](D01-F-V1.md#L89) | Başarısız | — | F-PRODUCTS | Sunucu işleminde Products yeniden doğrulanmadığı için kayıt tamamlanabildi. | proof/F03.7.json |
+| [F03.8](D01-F-V1.md#L90) | Başarılı | — | — | — | proof/F03.8.json |
+| [F03.9](D01-F-V1.md#L91) | Başarılı | — | — | — | proof/F03.9.json |
+| [F03.10](D01-F-V1.md#L92) | Başarılı | — | — | — | proof/F03.10.json<br>proof/F03.10_verified.json |
+| [F04.1](D01-F-V1.md#L98) | Başarılı | — | — | — | proof/F04.1.json |
+| [F04.2](D01-F-V1.md#L99) | Başarılı | — | — | — | proof/F04.2.json |
+| [F04.3](D01-F-V1.md#L100) | Başarılı | — | — | — | proof/F04.3.json |
+| [F04.4](D01-F-V1.md#L101) | Başarılı | — | — | — | proof/work-meta.json |
+| [F04.5](D01-F-V1.md#L102) | Başarılı | — | — | — | proof/work-google_ads.json |
+| [F04.6](D01-F-V1.md#L103) | Başarılı | — | — | — | proof/work-klaviyo.json |
+| [F04.7](D01-F-V1.md#L104) | Başarılı | — | — | — | proof/F04.7.json |
+| [F04.8](D01-F-V1.md#L105) | Başarılı | — | — | — | proof/F04.8.json<br>proof/work-meta.json<br>proof/work-google_ads.json<br>proof/work-klaviyo.json |
+| [F04.9](D01-F-V1.md#L106) | Başarılı | — | — | — | proof/F04.9.json<br>proof/work-meta.json<br>proof/work-google_ads.json<br>proof/work-klaviyo.json<br>proof/joint-google_ads.json |
+| [F04.10](D01-F-V1.md#L107) | Başarılı | — | — | — | proof/work-meta.json<br>proof/work-google_ads.json<br>proof/work-klaviyo.json<br>proof/offline.json |
+| [F05.1](D01-F-V1.md#L113) | Başarılı | — | — | — | proof/F05.1.json |
+| [F05.2](D01-F-V1.md#L114) | Başarılı | — | — | — | proof/F05.2.json |
+| [F05.3](D01-F-V1.md#L115) | Başarılı | — | — | — | proof/F05.3.json |
+| [F05.4](D01-F-V1.md#L116) | Başarılı | — | — | — | proof/F05.4.json |
+| [F05.5](D01-F-V1.md#L117) | Başarılı | — | — | — | proof/F05.5.json |
+| [F05.6](D01-F-V1.md#L118) | Başarılı | — | — | — | proof/F05.6.json |
+| [F05.7](D01-F-V1.md#L119) | Başarılı | — | — | — | proof/F05.7.json |
+| [F05.8](D01-F-V1.md#L120) | Başarılı | — | — | — | proof/F05.8.json |
+| [F05.9](D01-F-V1.md#L121) | Başarılı | — | — | — | proof/F05.9.json |
+| [F05.10](D01-F-V1.md#L122) | Başarılı | — | — | — | proof/F05.10.json |
+| [F05.11](D01-F-V1.md#L123) | Başarılı | — | — | — | proof/F05.11.json |
+| [F05.12](D01-F-V1.md#L124) | Başarılı | — | — | — | proof/F05.12.json |
+| [F05.13](D01-F-V1.md#L125) | Başarılı | — | — | — | proof/F05.13.json |
+| [F05.14](D01-F-V1.md#L126) | Başarılı | — | — | — | proof/F05.14.json |
+| [F05.15](D01-F-V1.md#L127) | Çalıştırılamadı | — | — | Yeni dönem 27 Aralık’tan başlıyor. 26 Aralık maliyetine uygulanması doğrulanamadı. | proof/F05.15.json |
+| [F05.16](D01-F-V1.md#L128) | Başarılı | — | — | — | proof/F05.16.json |
+| [F05.17](D01-F-V1.md#L129) | Başarılı | — | — | — | proof/F05.17.json |
+| [F05.18](D01-F-V1.md#L130) | Başarılı | — | — | — | proof/F05.18_G.json<br>proof/F05.18_G_db.json<br>proof/F05.18_K.json<br>proof/F05.18_K_db.json<br>proof/F05.18_M.json<br>proof/F05.18_M_db.json |
+| [F05.19](D01-F-V1.md#L131) | Başarılı | — | — | — | proof/F05.19_G.json<br>proof/F05.19_G_ticket.json<br>proof/F05.19_K.json<br>proof/F05.19_K_ticket.json<br>proof/F05.19_M.json<br>proof/F05.19_M_ticket.json |
+| [F05.20](D01-F-V1.md#L132) | Başarılı | — | — | — | proof/work-meta.json<br>proof/work-google_ads.json<br>proof/work-klaviyo.json |
+| [F06.1](D01-F-V1.md#L138) | Başarılı | — | — | — | proof/F06.1.json |
+| [F06.2](D01-F-V1.md#L139) | Başarılı | — | — | — | proof/F06.2.json |
+| [F06.3](D01-F-V1.md#L140) | Başarılı | — | — | — | proof/F06.3.json |
+| [F06.4](D01-F-V1.md#L141) | Başarılı | — | — | — | proof/F06.4.json |
+| [F06.5](D01-F-V1.md#L142) | Başarılı | — | — | — | proof/F06.5.json |
+| [F06.6](D01-F-V1.md#L143) | Başarılı | — | — | — | proof/F06.6_G.json<br>proof/F06.6_K.json<br>proof/F06.6_M.json |
+| [F06.7](D01-F-V1.md#L144) | Başarısız | — | F-QUEUE | Bekleyen hesapta ortak hazırlık 23514 ile kesildi. Sağlayıcı bazlı neden kaydedilemedi. | proof/F06.7_G.json<br>proof/F06.7_K.json<br>proof/F06.7_M.json<br>proof/F06.7_check.json |
+| [F06.8](D01-F-V1.md#L145) | Başarısız | — | F-LATE | Elle başlatılan günlük işte Shopify kapsam okumasından önce sağlayıcı isteği ve ham kayıt var. Dataset yazımı gözlenmedi. Otomasyon sınanmadı. | proof/F06.8.json<br>proof/revoked-meta.json<br>proof/revoked-google_ads.json<br>proof/revoked-klaviyo.json |
+| [F06.9](D01-F-V1.md#L146) | Başarılı | — | — | — | proof/F06.9.json<br>proof/F06.9_G.json<br>proof/F06.9_K.json<br>proof/F06.9_M.json |
+| [F06.10](D01-F-V1.md#L147) | Çalıştırılamadı | — | — | Bağlantı değişti. Günlük eksik işin hazırlanması gerçek adayla gösterilemedi. | proof/F06.10_G.json<br>proof/F06.10_K.json<br>proof/F06.10_M.json |
+| [F06.11](D01-F-V1.md#L148) | Başarılı | — | — | — | proof/F06.11.json<br>proof/normal.json<br>proof/offline.json<br>proof/work-meta.json<br>proof/work-google_ads.json<br>proof/work-klaviyo.json |
+| [F06.12](D01-F-V1.md#L149) | Faz 2 açık | Açık | — | — | — |
+| [F07.1](D01-F-V1.md#L155) | Başarılı | — | — | — | proof/F07.1.json |
+| [F07.2](D01-F-V1.md#L156) | Başarılı | — | — | — | proof/F07.2.json<br>proof/offline.json |
+| [F07.3](D01-F-V1.md#L157) | Başarılı | — | — | — | proof/F07.3.json |
+| [F07.4](D01-F-V1.md#L158) | Başarılı | — | — | — | proof/F07.4.json |
+| [F07.5](D01-F-V1.md#L159) | Başarılı | — | — | — | proof/F07.5.json |
+| [F07.6](D01-F-V1.md#L160) | Başarılı | — | — | — | proof/F07.6.json |
+| [F07.7](D01-F-V1.md#L161) | Başarılı | — | — | — | proof/F07.7.json |
+| [F07.8](D01-F-V1.md#L162) | Başarılı | — | — | — | proof/F07.8.json |
+| [F07.9](D01-F-V1.md#L163) | Başarılı | — | — | — | proof/F07.9.json |
+| [F07.10](D01-F-V1.md#L164) | Başarılı | — | — | — | proof/F07.10.json |
+| [F07.11](D01-F-V1.md#L165) | Başarılı | — | — | — | proof/F07.11.json |
+| [F07.12](D01-F-V1.md#L166) | Başarılı | — | — | — | proof/F07.12.json |
+| [F07.13](D01-F-V1.md#L167) | Başarılı | — | — | — | proof/F07.13.json |
+| [F07.14](D01-F-V1.md#L168) | Başarılı | — | — | — | proof/F07.14.json |
+| [F07.15](D01-F-V1.md#L169) | Başarılı | — | — | — | proof/F07.15.json |
+| [F07.16](D01-F-V1.md#L170) | Başarılı | — | — | — | proof/F07.16.json |
+| [F07.17](D01-F-V1.md#L171) | Başarılı | — | — | — | proof/F07.17.json |
+| [F07.18](D01-F-V1.md#L172) | Başarılı | — | — | — | proof/F07.18.json<br>proof/F07.18_day.json |
+| [F07.19](D01-F-V1.md#L173) | Başarılı | — | — | — | proof/F07.19_C.json<br>proof/F07.19_U.json |
+| [F07.20](D01-F-V1.md#L174) | Başarılı | — | — | — | proof/F07.20.json |
+| [F07.21](D01-F-V1.md#L175) | Başarılı | — | — | — | proof/F07.21.json |
+| [F07.22](D01-F-V1.md#L176) | Başarılı | — | — | — | proof/F07.22.json |
+| [F07.23](D01-F-V1.md#L177) | Başarılı | — | — | — | proof/F07.23_G.json<br>proof/F07.23_K.json<br>proof/F07.23_M.json |
+| [F07.24](D01-F-V1.md#L178) | Başarılı | — | — | — | proof/F07.24_G.json<br>proof/F07.24_K.json<br>proof/F07.24_M.json |
+| [F07.25](D01-F-V1.md#L179) | Başarılı | — | — | — | proof/F07.25.json<br>proof/normal.json<br>proof/offline.json<br>proof/work-meta.json<br>proof/work-google_ads.json<br>proof/work-klaviyo.json |
+| [F07.26](D01-F-V1.md#L180) | Başarısız | — | F-QUEUE | Bekleyen hesapta ortak hazırlık 23514 ile kesildi. Sağlayıcı bazlı neden kaydedilemedi. | proof/F07.26_G.json<br>proof/F07.26_K.json<br>proof/F07.26_M.json |
+| [F08.1](D01-F-V1.md#L186) | Başarılı | — | — | — | proof/F08.1.json |
+| [F08.2](D01-F-V1.md#L187) | Başarılı | — | — | — | proof/F08.2.json |
+| [F08.3](D01-F-V1.md#L188) | Başarılı | — | — | — | proof/F08.3.json |
+| [F08.4](D01-F-V1.md#L189) | Başarılı | — | — | — | proof/F08.4.json |
+| [F08.5](D01-F-V1.md#L190) | Başarılı | — | — | — | proof/F08.5_G.json<br>proof/F08.5_K.json<br>proof/F08.5_M.json |
+| [F08.6](D01-F-V1.md#L191) | Faz 2 açık | Açık | — | — | — |
+| [F08.7](D01-F-V1.md#L192) | Faz 2 açık | Açık | — | — | — |
+| [F08.8](D01-F-V1.md#L193) | Başarılı | — | — | — | proof/F08.8_G.json<br>proof/F08.8_K.json<br>proof/F08.8_M.json |
+| [F08.9](D01-F-V1.md#L194) | Başarılı | — | — | — | proof/F08.9_G.json<br>proof/F08.9_K.json<br>proof/F08.9_M.json |
+| [F08.10](D01-F-V1.md#L195) | Başarısız | — | F-LATE | Elle başlatılan günlük işte Shopify kapsam okumasından önce sağlayıcı isteği ve ham kayıt var. Dataset yazımı gözlenmedi. Otomasyon sınanmadı. | proof/F08.10.json<br>proof/revoked-meta.json<br>proof/revoked-google_ads.json<br>proof/revoked-klaviyo.json |
+| [F08.11](D01-F-V1.md#L196) | Başarılı | — | — | — | proof/F08.11.json |
+| [F08.12](D01-F-V1.md#L197) | Başarılı | — | — | — | proof/F08.12.json<br>proof/expired-meta.json<br>proof/expired-google_ads.json<br>proof/expired-klaviyo.json |
+| [F08.13](D01-F-V1.md#L198) | Başarısız | — | F-QUEUE | Bekleyen hesap diğer iki geçerli hesabın ortak hazırlığını da durdurdu. | proof/F08.13_G.json<br>proof/F08.13_K.json<br>proof/F08.13_M.json<br>proof/F08.13_check.json |
+| [F08.14](D01-F-V1.md#L199) | Faz 2 açık | Açık | — | — | — |
+| [F08.15](D01-F-V1.md#L200) | Faz 2 açık | Açık | — | — | — |
+| [F08.16](D01-F-V1.md#L201) | Faz 2 açık | Açık | — | — | — |
+| [F08.17](D01-F-V1.md#L202) | Faz 2 açık | Açık | — | — | — |
+| [F08.18](D01-F-V1.md#L203) | Faz 2 açık | Açık | — | — | — |
+| [F09.1](D01-F-V1.md#L209) | Başarılı | Açık | — | — | proof/F09.1.json |
+| [F09.2](D01-F-V1.md#L210) | Başarılı | Açık | — | — | proof/F09.2.json |
+| [F09.3](D01-F-V1.md#L211) | Başarısız | Açık | F-QUEUE | Hesap henüz hazır değil. Uygunluk işlemi 23514 ile kesildi. | proof/F09.3.json |
+| [F09.4](D01-F-V1.md#L212) | Başarılı | Açık | — | — | proof/F09.4.json |
+| [F09.5](D01-F-V1.md#L213) | Başarısız | Açık | F-QUEUE | Hesap henüz hazır değil. Uygunluk işlemi 23514 ile kesildi. | proof/F09.5.json |
+| [F09.6](D01-F-V1.md#L214) | Başarılı | Açık | — | — | proof/F09.6.json |
+| [F09.7](D01-F-V1.md#L215) | Çalıştırılamadı | Açık | — | Tamamlanma anları ayrı, gerçek saatleri farklı değildi. | proof/F09.7.json |
+| [F09.8](D01-F-V1.md#L216) | Başarılı | Açık | — | — | proof/F09.8_G.json<br>proof/F09.8_K.json<br>proof/F09.8_M.json |
+| [F09.9](D01-F-V1.md#L217) | Başarılı | Açık | — | — | proof/F09.9_G.json<br>proof/F09.9_K.json<br>proof/F09.9_M.json |
+| [F09.10](D01-F-V1.md#L218) | Başarılı | Açık | — | — | proof/F09.10_G.json<br>proof/F09.10_K.json<br>proof/F09.10_M.json |
+| [F09.11](D01-F-V1.md#L219) | Çalıştırılamadı | Açık | — | 11 Aralık planlama girdisiyle 10 Aralık hedeflendi. PG kurulumu 27 Aralık. İstenen tarihsel kurulum zamanları doğrulanmadı. | proof/F09.11_G.json<br>proof/F09.11_K.json<br>proof/F09.11_M.json |
+| [F09.12](D01-F-V1.md#L220) | Çalıştırılamadı | Açık | — | 11 Aralık planlama girdisiyle 10 Aralık hedeflendi. PG kurulumu 27 Aralık. İstenen tarihsel kurulum zamanları doğrulanmadı. | proof/F09.12_G.json<br>proof/F09.12_K.json<br>proof/F09.12_M.json |
+| [F09.13](D01-F-V1.md#L221) | Çalıştırılamadı | Açık | — | Yeni bağlantıdaki aynı iş anahtarı ölçüldü. Önceden tamamlanmış iş aynı kurulumda üretilmedi. | proof/F09.13_G.json<br>proof/F09.13_K.json<br>proof/F09.13_M.json |
+| [F09.14](D01-F-V1.md#L222) | Başarılı | Açık | — | — | proof/F09.14.json |
+| [F09.15](D01-F-V1.md#L223) | Başarılı | Açık | — | — | proof/F09.15.json |
+| [F10.1](D01-F-V1.md#L229) | Başarılı | — | — | — | proof/F10.1.json<br>proof/offline.json |
+| [F10.2](D01-F-V1.md#L230) | Başarılı | — | — | — | proof/F10.2.json<br>proof/F10.2_reader.json |
+| [F10.3](D01-F-V1.md#L231) | Başarılı | — | — | — | proof/F10.3.json |
+| [F10.4](D01-F-V1.md#L232) | Başarılı | — | — | — | proof/F10.4.json |
+| [F10.5](D01-F-V1.md#L233) | Başarılı | — | — | — | proof/F10.5.json |
+| [F10.6](D01-F-V1.md#L234) | Başarılı | — | — | — | proof/F10.6.json |
+| [F10.7](D01-F-V1.md#L235) | Başarılı | — | — | — | proof/F10.7.json |
+| [F10.8](D01-F-V1.md#L236) | Başarılı | — | — | — | proof/F10.8.json |
+| [F10.9](D01-F-V1.md#L237) | Başarılı | — | — | — | proof/savedK.json |
+| [F10.10](D01-F-V1.md#L238) | Başarılı | — | — | — | proof/F10.10.json |
+| [F10.11](D01-F-V1.md#L239) | Başarısız | — | F-FX | 90 USD ve 90 CAD kayıtları korundu. EUR analizde her iki tutar rapor girdisinde boş. Kur dönüşümü denenmedi. | proof/F10.11_C.json<br>proof/F10.11_U.json |
+| [F10.12](D01-F-V1.md#L240) | Başarılı | — | — | — | proof/F10.12.json<br>proof/F10.12_reader.json<br>proof/savedK.json<br>proof/F10.3.json<br>proof/F10.4.json<br>proof/F10.5.json<br>proof/F10.6.json<br>proof/F10.7.json<br>proof/F10.8.json<br>proof/F10.10.json |

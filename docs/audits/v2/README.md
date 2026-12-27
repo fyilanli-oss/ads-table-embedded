@@ -157,3 +157,7 @@ Yerel düzeltme 30791f17, ilk kurulum testinin USD beklentisi e4027147. İlgili 
 ### 27 Aralık 2026 · F grubu
 
 [Onaylı 178 kimlik](D01-F-V1.md) · F02.29 dahil. Faz 1’de 170 kimlik incelenir. [Faz 2’ye](D02-REFRESH.md#f-grubu) bütünüyle devredilen 8 kimlik ve F09’un 15 çalışma kontrolü açık. Bu sayılar test sonucu değildir.
+
+### 27 Aralık 2026 · F grubu ilk denetim ve düzeltme geçmişi
+
+[178 sonuç, 29 açık kayıt ve ilk kök neden incelemesi](D01-F-V1-SONUCLAR.md). Faz 1 açık. 141 başarılı, 23 başarısız, 6 çalıştırılamadı. D02 kontrol sayısı 23. Ürün değişikliği yapılmadı.

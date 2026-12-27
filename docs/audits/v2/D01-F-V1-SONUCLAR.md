@@ -50,7 +50,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Yerelde 11/11 geçti. Bağımsız tekrar açık. |
 | 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Yerelde 5/5. F03.6 genişletildi. Bağımsız tekrar açık. |
 | 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Faz 1 bağımsız yerel kabulü geçti. 503 sonrası running işin güvenli kapanışı D02 §2 kapsamında açık. |
-| 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11–13 yerel test ve bağımsız kod incelemesi geçti. F02.14 durdurma, uyarı ve erişim sonrası yeni refresh yerelde geçti. Bağımsız tekrar yapılmadı. |
+| 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11–13 yerel test ve bağımsız kod incelemesi geçti. F02.14 durdurma, uyarı ve erişim sonrası yeni refresh bağımsız yerel tekrarda geçti. |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
 | 7 | Settings bağlantı durumu | F02.26 | Açık |
 | 8 | Meta doğrulama sorgularının gerekliliği | F02.23 | Açık |
@@ -557,3 +557,15 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **İzole sonuç.** PostgreSQL 17.11, 180 migration, pg_cron zamanlaması hariç. Reporting Account 123, Merchant 99. İzin yokken Check status sonrasında uyarı ve duraklama korundu. İzin döndüğünde aynı seçimde uyarı kalktı, ilgili durma kaydı çözüldü. İki kontrolün her birinde tek ürün listeleme çağrısı yapıldı. Google kota harcama kayıtları aynı kaldı. Aynı gün için ayrıca başlatılan yeni iş completed oldu. Dört eşleme, iki performans ve iki satış kaydı doğrulandı. ads1.log ayrı Reporting Account reddinde Merchant kontrolüyle engelin kaldırılamadığını gösterdi. Kanıtlar proof/daily-stop-recovery.json ve proof/daily-stop-ads.json.
 
 **Sınırlar.** 218 yerel test, migration kaydı, OAuth ve ham kayıt korumaları geçti. npm komutu bulunamadı, eşdeğer yerel React Router typegen ve TypeScript --noEmit doğrudan Node ile geçti. Settings sunucu çıktısı ve form işlemi sınandı. Google ve Shopify yanıtları sentetik, teslim işlevi simülasyondu. Canlı ekran, bağımsız tekrar, zamanlayıcı, ortak DB, CI, merge ve yayın kapsam dışı.
+
+### F02.14 — Bağımsız doğrulama · 27 Aralık 2026
+
+**Sonuç.** fa921af80f9f8b41001bc6966605e3ee62775856 üzerinde ayrı PostgreSQL 17.11 veritabanlarında 180 migration ile (pg_cron zamanlaması hariç) recovery ve ads denemeleri geçti. Denetçi sonuçları elde ettikten sonra yukarıdaki kayıtla karşılaştırdı. Engelleyici bulgu yok.
+
+- Merchant 99 ürün isteği 403 alınca iş paused, dönüş unconfirmed oldu. İki ham paket ve 20 sayfa korundu. Eşleme, Dataset yazımı ve teslim yapılmadı. Settings yeniden okunduğunda uyarı vardı.
+- Ret devam ederken Check status engeli korudu. İzin geri gelince ilgili duraklama ve kota engeli kalktı. Her kontrolde tek ürün listeleme çağrısı yapıldı. Mevcut Google kota harcama kayıtları değişmedi. Ayrı başlatılan yeni iş completed oldu. Dört eşleme, ikişer performans, satış ve PD kaydı görüldü.
+- Ads 123 erişimi reddedildiğinde Merchant kontrolü PERMISSION_OPERATION_UNCONFIRMED döndürdü. Reporting Account uyarısı ve iş duraklaması korundu.
+
+**Düşük önem.** Ürün isteği ayrımını Google okuyucusu ile koordinatör yapıyor. SQL işlem anahtarı, durma zamanı, bağlantı, seçim ve iş sürümünü denetliyor. İsteğin ürün listeleme yoluna ait olduğunu ayrıca doğrulamıyor. Eski seçim, eşzamanlı ikinci engel ve değişen sürüm korumaları yalnız koddan incelendi.
+
+**Kapsam.** Settings sunucu çıktısı ve form işlemi çalıştırıldı. Tarayıcı tıklaması, canlı Google ve Shopify, gerçek teslim, tam rapor matrisi, CI ve zamanlayıcı sınanmadı. İzole sunucu kapandı. Yerel kanıtlar audit0214private/proof/daily-stop-recovery.json ve daily-stop-ads.json.

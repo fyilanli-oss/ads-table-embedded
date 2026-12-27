@@ -930,3 +930,41 @@ Fırat’ın onayıyla F04 Faz 1 kapsamında kapatıldı. bdeb2553 sürümünde 
 ### F05 · Reporting Account ve günlük veri kaynağı · Başlangıç
 
 [20 senaryonun](D01-F-V1.md#L113) f4042399 sürümündeki ilk ölçümünde 19 başarılı, F05.15 çalıştırılamadı. Yeni Klaviyo hesabının maliyet dönemi 27 Aralık’ta başladı, sorgulanan gün 26 Aralık’tı. Yeni maliyetin geçerli olduğu bir gün ve önceki dönemin korunması ayrı kontrol edilecek. Güncel sürüm için henüz tekrar sonucu yok.
+
+### F05 bağımsız yerel tekrar · 27 Aralık 2026
+
+bdeb2553c4f5ca90a8b5ec46c95de20f71ed1982, izole PostgreSQL 17.11, 182 migration, pg_cron ve bağlı iki zamanlama hariç. HTTP sentetik. Canlı sağlayıcı, ortak DB, gerçek zamanlayıcı, UI görsel kabulü ve CI kapsam dışı. Ölçümler (measured5.json) ve hesaplama (measure5.cjs). Günlük yürütücüler yerel planla çağrıldı. Doğrudan okuma satırları kendi başına günlük iş kanıtı sağlamaz.
+
+| Madde | Karar | Gözlem ve kanıt |
+|---|---|---|
+| F05.1 (proof/F05.1.json) | Geçti | Tek hesapta Insights yalnız act_123. |
+| F05.2 (proof/F05.2.json) | Geçti | İki hesapta Insights yalnız act_123. |
+| F05.3 (proof/F05.3.json) | Geçti | Üç hesapta Insights yalnız act_123. |
+| F05.4 (proof/F05.4.json) | Günlük geçiş başarısız | Doğrudan act_99000555. İlk iş (proof/switch-4.json) ve iki bütçe, altı etkin rota (../D01-F-F05B-59729/proof/prepared-4.json) ile Settings yeni hesapta. Kota bağlamı act_123 kaldı. Günlük iş ön kontrolde authority_required, sıfır HTTP. |
+| F05.5 (proof/F05.5.json) | Geçti | Seçim yokken CONNECTED_META_CONNECTION_REQUIRED, veri çağrısı yok. |
+| F05.6 (proof/F05.6.json) | Geçti | Tek hesapta 123 ve Merchant 970000001. |
+| F05.7 (proof/F05.7.json) | Geçti | İki hesapta 123 ve Merchant 970000001. |
+| F05.8 (proof/F05.8.json) | Geçti | Üç hesapta 123 ve Merchant 970000001. |
+| F05.9 (proof/F05.9.json) | Günlük geçiş başarısız | Doğrudan 9900022222 ve doğrulanmış 970000001. İlk iş (proof/switch-9.json) ve iki bütçe, sekiz etkin rota (../D01-F-F05B-59729/proof/prepared-9.json) ile Settings 9900022222 ve 97, bağlam 123 ve 99. prepare_google_merchant_refresh sonrası authority_required, sıfır HTTP. |
+| F05.10 (proof/F05.10.json) | Hazır kotayla geçti | Doğrudan 123 ve 970000002. Hazır rotalı günlük iş (proof/prepared-10.json) 123 korunarak 99’dan 97’ye geçti, iki /products/v1/accounts/97/products, 8 parti ve 6 satır. Hazır rota yokken (proof/switch-10.json) sıfır HTTP. |
+| F05.11 (proof/F05.11.json) | Geçti | Merchant tamamlanmadan CONNECTED_GOOGLE_CONNECTION_REQUIRED, veri çağrısı yok. |
+| F05.12 (proof/F05.12.json) | Geçti | Yönetici başlığı 9800000001, sorgu 123. |
+| F05.13 (proof/F05.13.json) | Geçti | AbC123 kullanıldı. |
+| F05.14 (proof/F05.14.json) | Geçti | Campaign ve Flow aynı AbC123 yetkisini kullandı. |
+| F05.15 (proof/F05.15.json) | Günlük geçiş başarısız | Doğrudan QwF456. USD/USD (proof/F05.15_USD.json) 27 Aralık 2026 geçerli dönemlerinde AbC123 90 USD → 3, QwF456 120 USD → 4, Product ve Channel. İki dönem saklandı. EUR/USD (proof/F05.15_period.json) boş, kur ayrı. Yeni plan (proof/F05.19_K_effective.json) sürüm 6, authority_required, sıfır HTTP. |
+| F05.16 (proof/F05.16.json) | Geçti | Çıkış sonrası doğrudan kayıtlı üç hesap. Ayrı çevrimdışı günlük koşumlarda F05.20’deki seçimler, Shopify read_products ve tamamlanmış işler. |
+| F05.17 (proof/F05.17_overlap.json) | Hesap ayrımı geçti | Aynı mağazada doğrudan ortak HTTP aralığı 111,66 ms. Günlük 1 (proof/overlap.json) ve günlük 2 (proof/overlap-two.json) ortak iş aralığı 23,965 ve 28,451 saniye. Üç sağlayıcı kendi hesabını kullandı. Google iki koşumda da tamamlanamadı. |
+| F05.18 | Geçti | Meta (proof/F05.18_M_db.json), Google (proof/F05.18_G_db.json), Klaviyo (proof/F05.18_K_db.json) için birer sentetik geçmiş PD kaydının kimliği, özeti, parti bağı ve eski hesabı değişmedi. |
+| F05.19 | Geçti | Meta (proof/F05.19_M_entry.json), Google (proof/F05.19_G_entry.json), Klaviyo (proof/F05.19_K_entry.json) eski bilet authority_changed, günlük giriş authority_required, sıfır çağrı. Klaviyo eski planı için değişmeden kaydedilen bilet (proof/F05.19_K_ticket.json). |
+| F05.20 | Ayrı koşumlarda geçti | Meta (proof/daily-meta.json) act_123 Insights 2 parti 5 satır. Google (proof/solo-google_ads.json) 123 Ads search 8 parti 6 satır. Klaviyo (proof/daily-klaviyo.json) account-123 accounts, Campaign, Flow 3 parti 20 satır. Tüm iş emirleri completed. |
+
+#### Sınırlar ve yeniden kontrol
+
+- F05.4 ve .9 için ikinci koşumda normal seçimden sonra hiçbir kota müdahalesi yapılmadı. operations.refresh_quota_contexts anahtarı workspace_id, install_generation ve provider içeriyor. İki etkin bağlam aynı anda kurulamıyor. İki hedefe ait bütçeler ve rotalar önceden hazırlandı. Harici kota yenileme süreci sınanmadı.
+- F05.15 maliyet hesabı sentetik rapor satırlarının analytics.read_conversions_facts ve projectOtherConversionFacts yolunda ölçüldü. Dönem tarihleri SQL ile değiştirilmedi. provider_accounts eski hesabı pasif işaretledi ancak load_provider_identity_authority iki hesabı taşıdı. klaviyo-raw-server.server.js tek hesap bekliyor. Yeni günlük iş ön kontrolü geçmedi.
+- F05.17 proof/concurrent- ve proof/parallel- önekli üçer JSON içinde Meta ile Klaviyo iki defa tamamlandı. Klaviyo her seferinde account-123, 3 parti, 20 satır. Google 123 hedefine gitti ancak PG günlüğünde (private-pg.log) commit_google_dataset_source sırasında refresh_control kilidi beklerken 57014 oluştu. Sırasıyla 1 ve 0 parti, sıfır Dataset satırı. Üç işin başarıyla bitmesi kanıtlanmadı. Günlük ortak iş zamanı tekil HTTP çakışması anlamına gelmez.
+- F05.19 Klaviyo entry dosyasında planned nesnesi sonraki yeni hesap denemesinde bellekte değişti. İlk girişin eski hesabı oldK ve ticket dosyasında AbC123 olarak görülebilir. entry.mjs içinde staleDaily çağrısı yeni hedef atamasından önce yapıldı.
+- F05.20 seçili provider_account_id, iş account_id, HTTP hedefi veya Klaviyo hesap yanıtı, ham authority.accountId, Dataset platform_account_id eşleşti. Her source_batch_id kendi ham partisine bağlandı. Google ilk ayrı denemede ön kontrolde kaldı, solo-google_ads ayrı tamamlanan örnek.
+- Her iki klasörde postgres.json ve private-pg.log bulunur. Yeni boş özel klasörde start.cjs --hold ve samples.cjs ardından doğrudan okumalar sources.mjs, stale.mjs, past.mjs, entry.mjs, switch.mjs, timed.mjs, period.mjs, usd.mjs, effective.mjs. Günlükler concurrent.mjs, parallel.mjs, chain.mjs, solo.mjs ve merch97.mjs 10. İkinci klasörde generate.cjs ve dual.mjs 4 9. İki özel PG çalışması da kapatıldı.
+
+F05 açık. 17 madde kendi kabul ölçütünü karşıladı. F05.4, F05.9 ve F05.15 için hesap değişikliğinden sonra günlük veri alınamadı. Bu denetimde düzeltme uygulanmadı. F05.10 için hazır kota şartı ve F05.17 için eşzamanlı tamamlanma sorunu ayrıca korunuyor. Kanıt adları yerel D01-F-F05-59729 klasörüne göredir.

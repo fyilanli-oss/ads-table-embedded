@@ -1438,7 +1438,7 @@
       "app/lib/providers/google-product-sales.server.js": "5c1654bfcc737d053a1cc29eac0d8e50cecd18c7443912c64fd97b681b0ec94d",
       "app/lib/providers/google-raw-projection.server.js": "984280183586bb4260679cf60ff90a5dea54c50412d4469b83e78ef20534a483",
       "app/lib/providers/google-reporting-authority.server.d.ts": "70107ae21296bcdb87561efadf2ea79316eacfb4e5a3d60275836cb18cc8a828",
-      "app/lib/providers/google-reporting-authority.server.js": "f0c73d5c6acdf3cf418dd38d6f0c554140f7fed40b57ad1e29d34228e164b5d0",
+      "app/lib/providers/google-reporting-authority.server.js": "2c9bdce395822a13e449aea94c19505f747720f6c4a2ce774976da4b531b0caf",
       "app/lib/providers/google-reporting.server.d.ts": "b4eb70e3df19c82481f5a4e6d906807ccedff9fa5400d22f855c7ea4eda30c72",
       "app/lib/providers/google-reporting.server.js": "9b4a1142b88e87a63e44a3e187ad18f162543eee1b48ee3b331da39d479abaad",
       "app/lib/providers/google-source-candidates.server.js": "9b9e01a77651439c3f090f2bf222886ddc63b7991c8252997141f511ea3b0cf7",
@@ -11372,6 +11372,38 @@
         "app/lib/refresh/meta-raw-server.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261227220000_d01_reporting_access_resume.sql"
+      ]
+    },
+    {
+      "id": "d01-f0227-google-report-only-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved correcting premature Google Ads reporting recovery locally for F02.27."
+      },
+      "rationale": "Require a known daily Google Ads report family before confirming access. Metadata and identity reads cannot release the pause. Search, Shopping and PMax assert exact request order.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": false
+      },
+      "tests": [
+        "node --test --test-name-pattern=F02.27 tests/eo-04b-meta-reporting-authority.test.js tests/eo-04c-google-reporting-authority.test.js",
+        "Isolated PostgreSQL F02.27 daily denial, Settings reload, reporting verification and same-day retry with simulated HTTP"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/providers/google-reporting-authority.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

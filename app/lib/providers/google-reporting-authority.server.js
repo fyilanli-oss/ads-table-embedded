@@ -9,7 +9,7 @@ import {
   readGoogleAdsOAuthConfig,
   refreshGoogleAdsAccessToken, isGoogleRefreshGrantRejected, isGoogleReportingAccessDenied,
 } from "./google-ads-rest.server.js";
-import {buildGoogleReportingQueries, fetchGoogleReportingPage, GoogleReportingError} from "./google-reporting.server.js";
+import {buildGoogleReportingQueries, fetchGoogleReportingPage, GOOGLE_REPORTING_QUERY_FAMILIES, GoogleReportingError} from "./google-reporting.server.js";
 import {buildGoogleSearchSourceLinks, buildGoogleShoppingSourceLinks} from "./google-source-links.server.js";
 import {GOOGLE_PD_FLOW_FAMILIES} from "./google-pd-orchestration.server.js";
 import {readGooglePdNativeMetadata} from "./google-pd-native-metadata.server.js";
@@ -17,6 +17,8 @@ import {buildGooglePmaxSourceLinks} from "./google-pmax-source-links.server.js";
 import {runIdentityReadDeadline} from "./identity-read-deadline.server.js";
 
 const PROVIDER = "google_ads";
+// Metadata clients have no report family and cannot confirm reporting access.
+const DAILY_REPORTS = new Set(GOOGLE_REPORTING_QUERY_FAMILIES.filter(name => name.endsWith("_daily")));
 const CUSTOMER_ID_PATTERN = /^[0-9]+$/;
 
 function owner(value) {
@@ -156,7 +158,7 @@ export function createGoogleReportingAuthorityRuntime({
         throw error;
       }
       if (input.customerId === context.reportingAccount.id &&
-          !["account_identity", "campaign_context", "pmax_listing_tree_current"].includes(queryFamily)) await record(false);
+          DAILY_REPORTS.has(queryFamily)) await record(false);
       return page;
     }});
   }

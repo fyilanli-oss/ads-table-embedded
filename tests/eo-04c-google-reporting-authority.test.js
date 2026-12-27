@@ -491,3 +491,38 @@ test("F02.27 google_ads: confirm only the captured reporting stop after report a
   }
   assert.deepEqual(steps, ["report", "report", "report", "resume", "report"]);
 });
+
+for (const flow of ["search", "shopping", "retail_pmax"]) {
+  test("F02.27 " + flow + ": metadata cannot resume a paused report", async () => {
+    const account = databaseRow({reporting_pause: "42", binding_id: "8", denied: true});
+    const steps = [];
+    const runtime = createGoogleReportingAuthorityRuntime({
+      environment,
+      database: {async query(sql, values) {
+        if (sql.includes("load_provider_account_authority")) return database(account).query(sql, values);
+        assert.match(sql, /integrations[.]resume_reporting_access/);
+        steps.push("resume");
+        return {rows: [{resumed: true}]};
+      }},
+      tokenVault: {async loadProviderTokenSet() {return {refresh_token: "synthetic-token"};}},
+      async fetchFn(url, init) {
+        if (new URL(url).hostname === "oauth2.googleapis.com") {
+          return json({access_token: "synthetic", expires_in: 3600, token_type: "Bearer"});
+        }
+        const {query} = JSON.parse(init.body);
+        const resource = /FROM (\w+)/.exec(query)[1];
+        steps.push(resource);
+        const results = resource === "customer" ?
+          [{customer: {id: "200", currencyCode: "ISK", timeZone: "Atlantic/Reykjavik"}}] : [];
+        return json({results}, 200, {"request-id": "synthetic-request"});
+      },
+    });
+    await runtime.readPdEvidenceSnapshot({
+      installationAuthority, flow, nativeMetadata: true,
+      dateWindow: {start: "2026-10-15", end: "2026-10-15"},
+      limits: {maxPages: 10, maxRows: 200, maxBytes: 1000000},
+    });
+    const report = {search: "ad_group_ad", shopping: "ad_group", retail_pmax: "asset_group"}[flow];
+    assert.deepEqual(steps, ["customer", "conversion_action", report, "resume", report, "customer", "conversion_action"]);
+  });
+}

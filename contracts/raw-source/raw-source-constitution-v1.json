@@ -577,7 +577,7 @@
       "app/lib/providers/google-product-sales.server.js": "5c1654bfcc737d053a1cc29eac0d8e50cecd18c7443912c64fd97b681b0ec94d",
       "app/lib/providers/google-raw-projection.server.js": "984280183586bb4260679cf60ff90a5dea54c50412d4469b83e78ef20534a483",
       "app/lib/providers/google-reporting-authority.server.d.ts": "70107ae21296bcdb87561efadf2ea79316eacfb4e5a3d60275836cb18cc8a828",
-      "app/lib/providers/google-reporting-authority.server.js": "f0c73d5c6acdf3cf418dd38d6f0c554140f7fed40b57ad1e29d34228e164b5d0",
+      "app/lib/providers/google-reporting-authority.server.js": "2c9bdce395822a13e449aea94c19505f747720f6c4a2ce774976da4b531b0caf",
       "app/lib/providers/google-reporting.server.d.ts": "b4eb70e3df19c82481f5a4e6d906807ccedff9fa5400d22f855c7ea4eda30c72",
       "app/lib/providers/google-reporting.server.js": "9b4a1142b88e87a63e44a3e187ad18f162543eee1b48ee3b331da39d479abaad",
       "app/lib/providers/google-source-candidates.server.js": "9b9e01a77651439c3f090f2bf222886ddc63b7991c8252997141f511ea3b0cf7",
@@ -932,7 +932,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "3f1b2978fa8f425b8ba6055196a37f95c715e29187c0c9f79ac136d225aa252b",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "fb1a933637accb84e6f5981506de47735cfcbf220158c7f716cde902f93d6f38",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1197,7 +1197,7 @@
       "tests/eo-04c-google-2026-access-review-corrective.test.js": "e7029fdddaee2127415c7387cc26778d274e25d85b8b73a3d1e23c3d288939e7",
       "tests/eo-04c-google-live-evidence-trigger.test.js": "dded311b949ab136d85461bd78bfb362af663fc16e154fab204f5d00fb96e75e",
       "tests/eo-04c-google-oauth-corrective-rebuild.test.js": "0b7286b3ce4b0f4a98aac6512d8cdc4e07c7a1f07a96e5eba4853d0c96eadd7f",
-      "tests/eo-04c-google-reporting-authority.test.js": "6060b5ed290561d8dcbeb45f68e292461e1c994f20e57068cf9021c4e869c62e",
+      "tests/eo-04c-google-reporting-authority.test.js": "5f73fafc6daeab6c61e44ec0259bca96aaff33350cc690acf00497d65cd4adea",
       "tests/eo-04c-google-reporting-runtime-contract.test.js": "d7cdc919dfb5cc13a53d2105e17793b3eb32b019e1e3792c7435fb4c004d940e",
       "tests/eo-04c-google-reporting-runtime.test.js": "5b9cbeca3735df2d0b2be28cffa7213d344bc33fd595f5cdf491ce5e1c942afc",
       "tests/eo-04d-klaviyo-attribution-resolution-contract.test.js": "112e2d28789e672c5ff19040f3e2df6a0848da0f6edfe01a6a9aed5275053fa9",
@@ -11045,6 +11045,40 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261227220000_d01_reporting_access_resume.sql",
         "tests/eo-04b-meta-reporting-authority.test.js",
+        "tests/eo-04c-google-reporting-authority.test.js"
+      ]
+    },
+    {
+      "id": "d01-f0227-google-report-only-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved correcting premature Google Ads reporting recovery locally for F02.27."
+      },
+      "rationale": "Require a known daily Google Ads report family before confirming access. Metadata and identity reads cannot release the pause. Search, Shopping and PMax assert exact request order.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": false
+      },
+      "tests": [
+        "node --test --test-name-pattern=F02.27 tests/eo-04b-meta-reporting-authority.test.js tests/eo-04c-google-reporting-authority.test.js",
+        "Isolated PostgreSQL F02.27 daily denial, Settings reload, reporting verification and same-day retry with simulated HTTP"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/providers/google-reporting-authority.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-04c-google-reporting-authority.test.js"
       ]
     }

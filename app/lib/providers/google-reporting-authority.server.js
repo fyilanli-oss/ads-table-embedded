@@ -1,7 +1,7 @@
 import {createProviderConnectionLifecycle} from "../oauth/provider-connection-lifecycle.server.js";
 import {oauthInstallationAuthority} from "../oauth/oauth-transaction.server.js";
 import {
-  createProviderAccountAuthorityRepository, saveGoogleReportingAccess,
+  createProviderAccountAuthorityRepository, saveGoogleReportingAccess, resumeReportingAccess,
 } from "../database/provider-account-authority-repository.server.js";
 import {
   createGoogleAdsRestClient,
@@ -71,7 +71,7 @@ export function createGoogleReportingAuthorityRuntime({
   if (typeof fetchFn !== "function") throw new TypeError("fetchFn is required");
   const config = readGoogleAdsOAuthConfig(environment);
   const accountAuthority = createProviderAccountAuthorityRepository(database);
-  let accessOwner, accessDenied;
+  let accessOwner, accessDenied, recovery;
   let preparedAuthorityPromise = null;
   let preparedInstallationKey = null;
 
@@ -134,10 +134,16 @@ export function createGoogleReportingAuthorityRuntime({
     return preparedAuthorityPromise;
   }
 
-  function clientFor(context) {
+  function clientFor(context, queryFamily) {
     const client = createGoogleAdsRestClient({accessToken: context.accessToken, developerToken: config.developerToken,
       loginCustomerId: context.reportingAccount.loginAccountId, fetchFn});
     async function record(denied) {
+      if (!denied && context.connection.reportingPause && !recovery) {
+        // Multiple report clients share the same pre-request authority snapshot.
+        recovery = resumeReportingAccess(database, accessOwner, PROVIDER, context.connection)
+          .then(() => { accessDenied = false; });
+      }
+      if (recovery) await recovery;
       if (accessDenied === denied || !context.connection.googleBindingId) return;
       if (await saveGoogleReportingAccess(database, accessOwner, context.connection, denied)) accessDenied = denied;
     }
@@ -149,13 +155,14 @@ export function createGoogleReportingAuthorityRuntime({
         if (input.customerId === context.reportingAccount.id && isGoogleReportingAccessDenied(error)) await record(true);
         throw error;
       }
-      if (input.customerId === context.reportingAccount.id) await record(false);
+      if (input.customerId === context.reportingAccount.id &&
+          !["account_identity", "campaign_context", "pmax_listing_tree_current"].includes(queryFamily)) await record(false);
       return page;
     }});
   }
 
   async function collect(context, queryFamily, dateWindow, bounds = null, nativeMetadata = false, check = () => {}) {
-    const client = clientFor(context);
+    const client = clientFor(context, queryFamily);
     const rows = [];
     const pdMetricRows = [];
     const requestIds = [];
@@ -362,7 +369,7 @@ export function createGoogleReportingAuthorityRuntime({
     }) {
       const context = await prepareEvidenceExecution({installationAuthority});
       const {connection, reportingAccount} = context;
-      const client = clientFor(context);
+      const client = clientFor(context, queryFamily);
       const page = await fetchGoogleReportingPage({
         client,
         customerId: reportingAccount.id,

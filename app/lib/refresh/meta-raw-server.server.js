@@ -90,12 +90,12 @@ function createMetaCapture({environment,operationId,signal,now=Date.now,fetchFn=
   const sourceMatches=s=>s?.workspaceId===p.workspaceId&&s.installGeneration===p.installGeneration&&s.provider==="meta"
    &&s.accountId===p.accountId&&s.connectionId===p.connectionId&&s.connectionVersion===p.connectionVersion&&s.selectionId===p.selectionId;
   const context=()=>({claim,window:p.window});
-  async function stop(reason,sourceReason=reason){
+  async function stop(reason,sourceReason=reason,deniedAttempt){
    if(!claim)return stopped(sourceReason);
    let receipt;
    try{
     const snapshot=await work.readAdmissionSnapshot();
-    receipt=await work.recordStop({job:claim,reason,expectedRevision:snapshot.state.revision});
+    receipt=await work.recordStop({job:claim,reason,deniedAttempt,expectedRevision:snapshot.state.revision});
    }catch{return stopped("closure_unconfirmed");}
    if(receipt?.recorded!==true)return stopped("closure_unconfirmed");
    // An uncertain stop is recorded, but the job still holds its reservation.
@@ -150,7 +150,7 @@ function createMetaCapture({environment,operationId,signal,now=Date.now,fetchFn=
    captured=await reader.run();await reader.close();
    if(captured.status!=="stored"){
     const reason=["provider_permission_denied","provider_throttled"].includes(captured.reason)?captured.reason:"request_outcome_unknown";
-    return {...await stop(reason,captured.reason),datasets:captured.datasets};
+    return {...await stop(reason,captured.reason,captured.deniedAttempt),datasets:captured.datasets};
    }
    for(const dataset of Object.values(captured.datasets))validateMetaRawEligibility(dataset.eligibility,{window:p.window,source});
    if(!current()||deadline-now()<10000)return stop("authority_check_failed_after_request");

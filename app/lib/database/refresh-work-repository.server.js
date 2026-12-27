@@ -120,7 +120,11 @@ export function createRefreshWorkRepository(database) {
       return result("select operations.read_refresh_work_stage($1::uuid,$2::bigint,$3::text,$4::text,$5::text,$6::bigint) as result",
         refreshWorkIdentity(claim,{claimRequired:true}));
     },
-    async recordStop(input) {
+    async recordStop({deniedAttempt,...input}) {
+      if (deniedAttempt && input.reason === "provider_permission_denied") {
+        return result("select operations.record_reporting_access_stop($1,$2,$3,$4,$5,$6,$7,$8,$9) as result",
+          [...refreshStopInput(input), deniedAttempt]);
+      }
       return result("select operations.record_refresh_work_stop($1::uuid,$2::bigint,$3::text,$4::text,$5::text,$6::bigint,$7::text,$8::bigint) as result", refreshStopInput(input));
     },
     async readStop({job}) {

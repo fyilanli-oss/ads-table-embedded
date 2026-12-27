@@ -394,3 +394,31 @@ test("Meta App Role acceptance snapshot fails closed on an opaque cursor loop", 
   );
   assert.equal(providerCalls, 2);
 });
+
+test("F02.27 meta: confirm only the captured reporting stop after report access", async () => {
+  const account = databaseRow({reporting_pause: "42", });
+  const steps = [];
+  const runtime = createMetaReportingAuthorityRuntime({
+    appSecret: "test-secret",
+    database: {async query(sql, values) {
+      if (sql.includes("load_provider_account_authority")) {
+        assert.match(sql, /integrations[.]reporting_pause/);
+        return database(account).query(sql, values);
+      }
+      assert.match(sql, /integrations[.]resume_reporting_access/);
+      assert.deepEqual(values, [installationAuthority.workspaceId, 2, "meta",
+        account.connection_id, account.credential_id, account.reporting_account_id, "42"]);
+      steps.push("resume");
+      return {rows: [{resumed: true}]};
+    }},
+    tokenVault: {async loadProviderTokenSet() {return {access_token: "synthetic-token"};}},
+    async fetchFn(url) {
+      assert.match(new URL(url).pathname, /act_123456[/]insights$/);
+      steps.push("report");
+      return json({data: []});
+    },
+  });
+  const dateWindow = {start: "2026-10-15", end: "2026-10-15"};
+  await runtime.readDailyEvidenceSnapshot({installationAuthority, dateWindow});
+  assert.deepEqual(steps, ["report", "report", "resume"]);
+});

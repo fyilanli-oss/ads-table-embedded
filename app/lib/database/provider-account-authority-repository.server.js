@@ -47,6 +47,7 @@ function connectionAuthority(row) {
     lastVerifiedAt: timestamp(row.last_verified_at),
     accounts: Object.freeze(accounts.map((account) => Object.freeze({...account}))),
     reportingAccountId: row.reporting_account_id ?? null,
+    ...(row.reporting_pause ? {reportingPause: String(row.reporting_pause)} : {}),
     ...(row.binding_id ? {googleBindingId: row.binding_id, googleAccessDenied: row.denied === true} : {}),
   });
 }
@@ -119,15 +120,18 @@ export function createProviderAccountAuthorityRepository(database) {
       });
     },
 
-    async load({workspaceId, installGeneration, provider, googleAccess = false}) {
+    async load({workspaceId, installGeneration, provider, googleAccess = false, reportingRecovery = false}) {
       const row = optionalOneRow(
         await query(
           googleAccess && provider === "google_ads"
-            ? `select a.*, s.binding_id, s.denied from integrations.load_provider_account_authority(
+            ? `select a.*, s.binding_id, s.denied, integrations.reporting_pause($1,$2,$3,a.connection_id,a.credential_id,a.reporting_account_id) as reporting_pause from integrations.load_provider_account_authority(
                 $1::uuid, $2::bigint, $3::text
               ) a left join lateral integrations.google_reporting_access(
                 $1,$2,a.connection_id,a.credential_id,a.reporting_account_id
               ) s on true`
+            : reportingRecovery && provider === "meta"
+            ? `select a.*, integrations.reporting_pause($1,$2,$3,a.connection_id,a.credential_id,a.reporting_account_id) as reporting_pause
+               from integrations.load_provider_account_authority($1::uuid,$2::bigint,$3::text) a`
             : `select * from integrations.load_provider_account_authority(
             $1::uuid, $2::bigint, $3::text
           )`,
@@ -138,4 +142,13 @@ export function createProviderAccountAuthorityRepository(database) {
       return connectionAuthority(row);
     },
   });
+}
+
+export async function resumeReportingAccess(database, owner, provider, connection) {
+  const {rows} = await database.query(
+    "select integrations.resume_reporting_access($1,$2,$3,$4,$5,$6,$7) as resumed",
+    [owner.workspaceId, owner.installGeneration, provider, connection.connectionId,
+      connection.credentialId, connection.reportingAccountId, connection.reportingPause],
+  );
+  if (rows?.length !== 1 || rows[0].resumed !== true) throw new Error("REPORTING_RECOVERY_UNCONFIRMED");
 }

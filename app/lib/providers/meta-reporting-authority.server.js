@@ -1,6 +1,6 @@
 import {oauthInstallationAuthority} from "../oauth/oauth-transaction.server.js";
 import {
-  createProviderAccountAuthorityRepository,
+  createProviderAccountAuthorityRepository, resumeReportingAccess,
 } from "../database/provider-account-authority-repository.server.js";
 import {
   createProviderConnectionLifecycle,
@@ -77,7 +77,7 @@ export function createMetaReportingAuthorityRuntime({
     const connection = await accountAuthority.load({
       workspaceId: installation.workspaceId,
       installGeneration: installation.installGeneration,
-      provider: PROVIDER,
+      reportingRecovery: true, provider: PROVIDER,
     });
     const reportingAccountId = connectedReportingAccount(connection);
     const stored = await tokenVault.loadProviderTokenSet({
@@ -216,6 +216,9 @@ export function createMetaReportingAuthorityRuntime({
         productAfter,
       });
 
+      if (context.connection.reportingPause) {
+        await resumeReportingAccess(database, context.installation, PROVIDER, context.connection);
+      }
       return Object.freeze({
         provider: PROVIDER,
         authority: Object.freeze({
@@ -273,6 +276,9 @@ export function createMetaReportingAuthorityRuntime({
         channelRows: channel.rows,
         productRows: product.rows,
       });
+      if (context.connection.reportingPause) {
+        await resumeReportingAccess(database, context.installation, PROVIDER, context.connection);
+      }
       return Object.freeze({
         provider: PROVIDER,
         authority: Object.freeze({

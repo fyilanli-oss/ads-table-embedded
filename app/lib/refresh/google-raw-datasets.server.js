@@ -37,7 +37,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
  return Object.freeze({async run(){
   if(used||closed)fail("GOOGLE_RAW_DATASET_EXECUTION_USED");used=true;running=true;
   const datasets=Object.fromEntries(Object.keys(GOOGLE_RAW_DATASETS).map(k=>[k,{status:"not_attempted",recordCount:null,empty:null}]));
-  let bytes=0,requests=0,totalRows=0,writeSent=false,writeKnown=false,activeDataset=null,httpFailure=null,merchantProductsDenied=false,stoppedOperation;
+  let bytes=0,requests=0,totalRows=0,writeSent=false,writeKnown=false,activeDataset=null,httpFailure=null,merchantProductsDenied=false,stoppedOperation,deniedAttempt;
   try{return await runIdentityReadDeadline({signal,timeoutMs:l.maxElapsedMs,run:async child=>{
    const started=now();
    const capability=(dailyReport||includeProductIntent)?(await database.query(GOOGLE_PRODUCT_INTENT_READY_SQL)).rows?.[0]:null;
@@ -48,7 +48,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
    const transport=createRefreshGoogleRawTransport({workStore,quotaStore:{...quotaStore,
     async stop(input){
      const recorded=await quotaStore.stop(input);
-     if(recorded===true && input.connectionFailure && input.knownResponse)stoppedOperation=input.operationKey;
+     if(recorded===true && input.connectionFailure && input.knownResponse){stoppedOperation=input.operationKey;deniedAttempt=input.attemptId;}
      return recorded;
     }},...scope,now,fetchFn:async(url,init)=>{
     check();if(++requests>l.maxRequests)fail("request_limit");
@@ -173,7 +173,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
    if(activeDataset&&datasets[activeDataset].status==="not_attempted")datasets[activeDataset]={status:writeSent?"unconfirmed":"failed",reason,recordCount:null,empty:null};
    return {status:writeSent&&!writeKnown?"unconfirmed":"stopped",reason,
     ...(merchantProductsDenied?{merchantProductsDenied:true,stoppedOperation}:{}),
-    ...(isGoogleReportingAccessDenied(error)?{googleAccessDenied:true}:{}),
+    ...(isGoogleReportingAccessDenied(error)?{googleAccessDenied:true,deniedAttempt}:{}),
     sourceStored:writeSent&&!writeKnown?null:writeSent&&writeKnown||Object.values(datasets).some(v=>v.status==="stored"||v.status==="unavailable"),
     receiptVerified:false,contentVerified:false,recordCount:null,empty:null,datasets,...boundary};
   }finally{running=false;}

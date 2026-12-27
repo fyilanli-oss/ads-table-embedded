@@ -461,3 +461,33 @@ test("12 Search first rejection or cursor loop returns no partial snapshot and n
     assert.equal(calls, 2);
   }
 });
+
+test("F02.27 google_ads: confirm only the captured reporting stop after report access", async () => {
+  const account = databaseRow({reporting_pause: "42", binding_id: "8", denied: true,});
+  const steps = [];
+  const runtime = createGoogleReportingAuthorityRuntime({
+    environment,
+    database: {async query(sql, values) {
+      if (sql.includes("load_provider_account_authority")) {
+        assert.match(sql, /integrations[.]reporting_pause/);
+        return database(account).query(sql, values);
+      }
+      assert.match(sql, /integrations[.]resume_reporting_access/);
+      assert.deepEqual(values, [installationAuthority.workspaceId, 2, "google_ads",
+        account.connection_id, account.credential_id, account.reporting_account_id, "42"]);
+      steps.push("resume");
+      return {rows: [{resumed: true}]};
+    }},
+    tokenVault: {async loadProviderTokenSet() {return {refresh_token: "synthetic-token"};}},
+    async fetchFn(url) {
+      if (new URL(url).hostname === "oauth2.googleapis.com") return json({access_token: "synthetic", expires_in: 3600, token_type: "Bearer"});
+      steps.push("report");
+      return json({results: []}, 200, {"request-id": "synthetic-request"});
+    },
+  });
+  const dateWindow = {start: "2026-10-15", end: "2026-10-15"};
+  for (const queryFamily of ["account_identity", "campaign_context", "pmax_product_daily", "cart_data_product_sales_daily"]) {
+    await runtime.readEvidencePage({installationAuthority, dateWindow, queryFamily});
+  }
+  assert.deepEqual(steps, ["report", "report", "report", "resume", "report"]);
+});

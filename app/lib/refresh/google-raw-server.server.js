@@ -189,7 +189,7 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
     const denied=captured.googleAccessDenied===true;
     if(denied){
      const snapshot=await work.readAdmissionSnapshot();
-     const receipt=await work.recordStop({job:claim,reason:"provider_permission_denied",expectedRevision:snapshot.state.revision});
+     const receipt=await work.recordStop({job:claim,reason:"provider_permission_denied",deniedAttempt:captured.deniedAttempt,expectedRevision:snapshot.state.revision});
      if(receipt?.recorded!==true||receipt.state!=="paused")return stopped("closure_unconfirmed");
      paused=true;
     }

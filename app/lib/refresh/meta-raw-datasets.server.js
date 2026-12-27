@@ -26,16 +26,21 @@ export function createMetaRawDatasetReader({environment,verified,tokenVault,exec
  return Object.freeze({async run(){
   if(used||closed)fail("META_RAW_EXECUTION_USED");used=true;running=true;
   const datasets=Object.fromEntries(Object.keys(META_RAW_DATASETS).map(k=>[k,{status:"not_attempted",recordCount:null,empty:null}]));
-  let bytes=0,requests=0,rows=0,active=null,writeSent=false,writeKnown=false,providerFailure=null;
+  let bytes=0,requests=0,rows=0,active=null,writeSent=false,writeKnown=false,providerFailure=null,insightsDenied=false,deniedAttempt;
   try{return await runIdentityReadDeadline({signal,timeoutMs:l.maxElapsedMs,run:async child=>{
    const started=now(),check=()=>{if(child.aborted)fail("read_aborted");};
    const loader=createIdentityRuntimeAuthorityLoader({verified,database,tokenVault,provider:"meta",signal:child,now:()=>new Date(now())});
    const current=await loader.loadCurrent(),initial=await workStore.loadQuotaContext({...scope,provider:"meta"});check();
    if(!initial||initial.accountId!==current.account.id||current.account.id!==scope.claim.accountId||initial.apiVersion!==META_GRAPH_VERSION)fail("authority_changed");
    const guard=async()=>{check();await loader.loadCurrent();if(JSON.stringify(await workStore.loadQuotaContext({...scope,provider:"meta"}))!==JSON.stringify(initial))fail("authority_changed");check();};
-   const transport=createRefreshMetaRawTransport({workStore,quotaStore,...scope,now,fetchFn:async(url,init)=>{
+   const transport=createRefreshMetaRawTransport({workStore,quotaStore:{...quotaStore,async stop(input){
+    const recorded=await quotaStore.stop(input);
+    if(insightsDenied && recorded===true && input.connectionFailure && input.knownResponse)deniedAttempt=input.attemptId;
+    return recorded;
+   }},...scope,now,fetchFn:async(url,init)=>{
     check();if(++requests>l.maxRequests)fail("request_limit");
     const response=await fetchFn(url,{...init,signal:child,redirect:"error"});check();
+    insightsDenied=response.status===403 && new URL(url).pathname.endsWith("/insights");
     if(!response.ok)providerFailure=[401,403].includes(response.status)?"provider_permission_denied":response.status===429?"provider_throttled":"provider_http_error";
     const stream=response.body?.getReader();if(!stream)fail("response_invalid");const chunks=[];
     const cancel=()=>{void stream.cancel().catch(()=>{});};child.addEventListener("abort",cancel,{once:true});
@@ -105,7 +110,7 @@ export function createMetaRawDatasetReader({environment,verified,tokenVault,exec
    const reason=providerFailure??(missingScope?"provider_permission_denied":error?.code==="IDENTITY_READ_DEADLINE_EXCEEDED"?"read_deadline_exceeded":error?.code==="IDENTITY_READ_ABORTED"?"read_aborted":permitted.has(error?.message)?error.message:
     ["GOOGLE_RAW_RESPONSE_INVALID","META_RAW_RESPONSE_INVALID"].includes(error?.message)?"response_invalid":"capture_unconfirmed");
    if(active)datasets[active]={status:writeSent?"unconfirmed":"failed",reason,recordCount:null,empty:null};
-   return {status:writeSent&&!writeKnown?"unconfirmed":"stopped",reason,sourceStored:writeSent&&!writeKnown?null:writeKnown||Object.values(datasets).some(v=>v.status==="stored"),
+   return {status:writeSent&&!writeKnown?"unconfirmed":"stopped",reason,deniedAttempt,sourceStored:writeSent&&!writeKnown?null:writeKnown||Object.values(datasets).some(v=>v.status==="stored"),
     receiptVerified:false,contentVerified:false,recordCount:null,empty:null,datasets,...boundary};
   }finally{running=false;}
  },async close(){if(running)fail("META_RAW_BUSY");if(closed)return;closed=true;await database.close();}});

@@ -1349,7 +1349,7 @@
       "app/lib/database/dataset-source-values.server.js": "a8c10fcd26223597d7d1ae6c6c5e3f3a6304022c171159f34a2585357342f8c4",
       "app/lib/database/dataset-storage.server.js": "5bb0bd3e67a421c4b07995d9d5a5fb5976cd3d3baf6c6609c13e0659b21cb91f",
       "app/lib/database/development-conversions-postgres.server.js": "8efb2171fc91d182a33f3aa767dcfcb51343a7e35037ac03e22916d164cb34a7",
-      "app/lib/database/google-acceptance-coordinator-postgres.server.js": "1980521ed680263c3b6913c8a72b4200c60c8625df5b04e060cf21e63bddb279",
+      "app/lib/database/google-acceptance-coordinator-postgres.server.js": "09c7c1b470592b7c36e9443018b90756d7c0809aa9099a8402fc6e9b3c46cfaa",
       "app/lib/database/google-account-selection-repository.server.js": "c49cd8608219797c796ff942aebcfa924bcb498c0a410ab012dfff2514852313",
       "app/lib/database/google-daily-product-mapping.server.js": "c7d9768aa6812d863b774e4c4a30cca3f09291d903a1d1f769e49eeac5ab1506",
       "app/lib/database/google-dataset-source-store.server.js": "255d13f9e40197a80cc9b8341283e6cc17c1e9e528d25697f6c55e460debacb6",
@@ -1368,15 +1368,15 @@
       "app/lib/database/meta-account-selection-repository.server.js": "4139b9a5fd828f1a47b306e79fed67700c6d487257a61ac9e49db80736785100",
       "app/lib/database/meta-dataset-source-store.server.js": "ff528543b710feb997601db0a9f8b80a817204c5b20c8bbe117db8e57dc00bbc",
       "app/lib/database/meta-intent-product-binding.server.js": "3d1a963a683f2b2853acc7c22566ef040cae2323ca617aa2dec01efe2208ce5f",
-      "app/lib/database/meta-raw-coordinator-postgres.server.js": "e6b8abc2db0c2d84bc4e8690a396a8a8a1523ed53be85fa00322bf641f76a058",
+      "app/lib/database/meta-raw-coordinator-postgres.server.js": "5ac7df072ce0984c69d78a4f0e20af032d211684f905a68a9a1cf4859081d7de",
       "app/lib/database/meta-source-postgres.server.js": "e2d6f36be9e4a7daa1accea1ca920fb08136bc76fb086d5403de318f5905f296",
       "app/lib/database/oauth-transaction-repository.server.js": "82bfe602c1ff028c3669ac2c82c60ceae9aebe6285ae593a28d170c56b4e1898",
       "app/lib/database/privacy-lifecycle-repository.server.js": "1d9346d8a47c49a972e344c3b72547516d68077e5d5ff384b996aeb77ef0570f",
       "app/lib/database/privacy-source-postgres.server.js": "23885879353398705823bcae4825c2e19cdd922b22f773f9f99c544d8da58b98",
-      "app/lib/database/provider-account-authority-repository.server.js": "02e481214b27e54439539eb8d2fa2c2d764fc0ad993722c5b44b3237c4b2f4d5",
+      "app/lib/database/provider-account-authority-repository.server.js": "99c2c9ea357812a88dc7464adbf20d61290230c4fdc37e84713570e7907d7825",
       "app/lib/database/provider-connection-lifecycle-repository.server.js": "edcc6eb4a3fb0d9329b55ec9122a5ff1838103f8ec8e341fc2cef4951a382310",
       "app/lib/database/refresh-queue-postgres.server.js": "bbdd98410a5af2bcbded4eb5f396f01574d5609a03d82e39571561f1f9a7e0be",
-      "app/lib/database/refresh-work-repository.server.js": "689ec8fd69b179f101846c3a875185df908f0c853de147ee347bd572c0f5db2c",
+      "app/lib/database/refresh-work-repository.server.js": "a00976533b6e7275985c9dbfb804c1422f2a408c2388c946f19c8898617c2079",
       "app/lib/database/report-retention-policy.server.js": "50700992adaaa1529e9b074744babcd507abc9fdb2deadf3613be7b5631b153d",
       "app/lib/database/reporting-currency.server.js": "7595178b57397bab9e187341421489e84555e80af196d635992b9e7a3fabe640",
       "app/lib/database/runtime-postgres.server.js": "3be986f9f0ebfea4c6baf251ad8d436fe0bf2a33f4ac3ac101a982d3074fff41",
@@ -1438,7 +1438,7 @@
       "app/lib/providers/google-product-sales.server.js": "5c1654bfcc737d053a1cc29eac0d8e50cecd18c7443912c64fd97b681b0ec94d",
       "app/lib/providers/google-raw-projection.server.js": "984280183586bb4260679cf60ff90a5dea54c50412d4469b83e78ef20534a483",
       "app/lib/providers/google-reporting-authority.server.d.ts": "70107ae21296bcdb87561efadf2ea79316eacfb4e5a3d60275836cb18cc8a828",
-      "app/lib/providers/google-reporting-authority.server.js": "bc66f6bbc6971b00af5fb33aa645cc94256e3b5670e59e53f889a8960e334b7a",
+      "app/lib/providers/google-reporting-authority.server.js": "f0c73d5c6acdf3cf418dd38d6f0c554140f7fed40b57ad1e29d34228e164b5d0",
       "app/lib/providers/google-reporting.server.d.ts": "b4eb70e3df19c82481f5a4e6d906807ccedff9fa5400d22f855c7ea4eda30c72",
       "app/lib/providers/google-reporting.server.js": "9b4a1142b88e87a63e44a3e187ad18f162543eee1b48ee3b331da39d479abaad",
       "app/lib/providers/google-source-candidates.server.js": "9b9e01a77651439c3f090f2bf222886ddc63b7991c8252997141f511ea3b0cf7",
@@ -1485,7 +1485,7 @@
       "app/lib/providers/meta-raw-projection.server.js": "d8f9687df63389424036dfa021536807b9012d2b2596236daead06154b0caa75",
       "app/lib/providers/meta-report-candidates.server.js": "21470d23dd5e84b7c6384de6541a421da877ac3a4d5b6c13af191025253f25e2",
       "app/lib/providers/meta-reporting-authority.server.d.ts": "a54ef94982c91d49e4a9b2efdc3b71eb8258f6522ed0bf41ad2080ff4e3a272e",
-      "app/lib/providers/meta-reporting-authority.server.js": "a5b5473f6c7861ecee5c57944e34aec65a5a75f033a5fc8cb656f24fa4d2131f",
+      "app/lib/providers/meta-reporting-authority.server.js": "86457dbdef6dd4fb69c4729937c66e1e9452960ccf56da7ad94f8819f132bc19",
       "app/lib/providers/meta-reporting.server.d.ts": "5d55daa59fabdbe8659489dab962326201a82bc81a28b1517e3f7b03921d1902",
       "app/lib/providers/meta-reporting.server.js": "546c62166bad524bb71612fbd6fb8047dd4224968770ee03c7155edbf8775913",
       "app/lib/providers/meta-source-candidates.server.js": "fa690aba3b5affed6b3df44e998719e563ac76470bd49eefa5670fac04f20b19",
@@ -1536,11 +1536,11 @@
       "app/lib/refresh/google-private-request.server.js": "7b0478039ba92f5edf5c885ff73f7d8c47b68372114f1b095b4454cc11bf4dfd",
       "app/lib/refresh/google-quota-observation.server.js": "9eb32e1a3139ee0308e3cf5f47978f680bda37685321f6bdd81b26975e424f2a",
       "app/lib/refresh/google-raw-dataset-plan.server.js": "45c00b5234c519f134342360932a40dc482aba4201dc90f46801e40889ea17ba",
-      "app/lib/refresh/google-raw-datasets.server.js": "4e44a88d2ba92acb4902226ef67e4c8e86b452da0e2b07602e8771fdd18aaa21",
+      "app/lib/refresh/google-raw-datasets.server.js": "b1ffd01ccd45a541f8ccef68a1e25e7165c794bcf47c6925f56efee0f4a608d4",
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
-      "app/lib/refresh/google-raw-server.server.js": "50413fc67a6f0501409a091559eccb2125da80187ed4a34e16982df3c6725049",
+      "app/lib/refresh/google-raw-server.server.js": "377e2518a042c92036df73e51af131475eabfd1c1b15b5d2661806e6e99aa922",
       "app/lib/refresh/google-read-runner.server.js": "062c18a85b675190e2847fe7129132b0852f5643923419a001cc5504153d80d4",
       "app/lib/refresh/google-refresh-credential.server.js": "b6cbd4b836cd9a5aa2c904ce651928017ac18122bcaeace3aa651f2c68f03b1c",
       "app/lib/refresh/google-server-runtime.server.js": "e6d28533aa6ed11badaef879bfada59b29249ad6b033c7f304b6c48e4750fd4a",
@@ -1562,11 +1562,11 @@
       "app/lib/refresh/meta-background-owner.server.js": "5779163cc59163e70de6f00009f9ea02da01e6634acc5f35c0767e4c38556383",
       "app/lib/refresh/meta-private-request.server.js": "c873549c6581cc867877044b1f16759a2245930a992584a8513f897f0e7f543f",
       "app/lib/refresh/meta-raw-dataset-plan.server.js": "1346a224eb62ed07bf0db1ec4abfe706f6a3b379f83613a35120c0b90ab44ee5",
-      "app/lib/refresh/meta-raw-datasets.server.js": "475e5858d43e21e881d0d9a573c1dc0a930666e334da0feed1166472d4990ac3",
+      "app/lib/refresh/meta-raw-datasets.server.js": "9d073f80fbf136a9b2d379d5841367a5b017da84300dd0c8e8f18a71a12f9e8c",
       "app/lib/refresh/meta-raw-eligibility.server.js": "0eadc811fe4059e2b4645973ac74880a38fb07ce87f10a4650c8021286e3365e",
       "app/lib/refresh/meta-raw-request.server.d.ts": "cbf1b45cb026662fc2f7736f9bb82dee4877d34d1b7974909451b877c5943d4a",
       "app/lib/refresh/meta-raw-request.server.js": "eb26d86a1f40682ff0797f66cd7b25cf45ae91422c2e94a1c966313d17a70458",
-      "app/lib/refresh/meta-raw-server.server.js": "c55bb0a602a99775ba232e3c28660c79d60bc19ecdbb7b946b9b1dd18bb78aef",
+      "app/lib/refresh/meta-raw-server.server.js": "9aa9d79bfd05b8af6b1b0ebaf52f4045117007aff7702cea2f861ac087a72d14",
       "app/lib/refresh/native-inventory.server.js": "5d67e8642f4032b90c154b12c43da8c92945d8b223c0494e1c82974739b8b5c6",
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
@@ -2017,7 +2017,8 @@
       "supabase/migrations/20261227160000_d01_google_reporting_access.sql": "73ba784c7f8378c3630502b84c2efad3860fbd2f83c920621299d2c4375c5abb",
       "supabase/migrations/20261227180000_d01_google_merchant_product_access.sql": "0c42ad52890da584357c82d2a30d01ccb30a3c3d4b68dbfefd7c01c875c29f88",
       "supabase/migrations/20261227190000_d01_google_merchant_product_resume.sql": "784bf7c8cb84e6fc8b45ca60cb58b402a19aff485abbf2b053929cea37a3b781",
-      "supabase/migrations/20261227203000_d01_klaviyo_access_resume.sql": "d1e9d717832950959c9b78d37877e6078786817ac5472e996b7c0dcb9db568df"
+      "supabase/migrations/20261227203000_d01_klaviyo_access_resume.sql": "d1e9d717832950959c9b78d37877e6078786817ac5472e996b7c0dcb9db568df",
+      "supabase/migrations/20261227220000_d01_reporting_access_resume.sql": "f8cc7afbbad644e39cb112cb7288482518462b0c7e09f8416e043230cfbb3b73"
     }
   },
   "revisions": [
@@ -11329,6 +11330,48 @@
         "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/google-meta-settings-flow.test.js"
+      ]
+    },
+    {
+      "id": "d01-f0227-reporting-recovery-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Google Ads and Meta recovery code, SQL, protection records and isolated PostgreSQL tests."
+      },
+      "rationale": "Bind settled reporting denials to the exact job, account selection and quota attempt. Release only this pause after successful report access for the same authority. Preserve the usage ledger and unrelated holds.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": true
+      },
+      "tests": [
+        "node --test --test-name-pattern=F02.27 tests/eo-04b-meta-reporting-authority.test.js tests/eo-04c-google-reporting-authority.test.js",
+        "Isolated PostgreSQL F02.27 daily denial, Settings reload, reporting verification and same-day retry with simulated HTTP"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/database/google-acceptance-coordinator-postgres.server.js",
+        "app/lib/database/meta-raw-coordinator-postgres.server.js",
+        "app/lib/database/provider-account-authority-repository.server.js",
+        "app/lib/database/refresh-work-repository.server.js",
+        "app/lib/providers/google-reporting-authority.server.js",
+        "app/lib/providers/meta-reporting-authority.server.js",
+        "app/lib/refresh/google-raw-datasets.server.js",
+        "app/lib/refresh/google-raw-server.server.js",
+        "app/lib/refresh/meta-raw-datasets.server.js",
+        "app/lib/refresh/meta-raw-server.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261227220000_d01_reporting_access_resume.sql"
       ]
     }
   ],

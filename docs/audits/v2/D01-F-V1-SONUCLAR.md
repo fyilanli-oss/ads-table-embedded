@@ -113,7 +113,7 @@ Kimliğe tıklayınca ilk koşul ve beklenen sonuç açılır. Faz 2 sütunu ilk
 | [F02.22](D01-F-V1.md#L70) | Başarılı | — | — | — | proof/F02.22.json |
 | [F02.23](D01-F-V1.md#L71) | Başarısız | — | F-RECHECK | Meta debug_token her açılışta çalıştı. Her seferinde gerekliliğini doğrulayan sözleşme gösterilmedi. | proof/F02.23.json |
 | [F02.24](D01-F-V1.md#L72) | Başarılı | — | — | — | proof/F02.24_G.json<br>proof/F02.24_K.json<br>proof/F02.24_M.json |
-| [F02.25](D01-F-V1.md#L73) | Başarılı | — | — | — | proof/F02.25_G.json<br>proof/F02.25_K.json<br>proof/F02.25_M.json |
+| [F02.25](D01-F-V1.md#L73) | Okuyucu başarılı | Günlük iş başarısız | D02 §2 | 503 sonrası aynı günün yeni denemesi 0/3. | proof/F02.25_G.json<br>proof/F02.25_K.json<br>proof/F02.25_M.json |
 | [F02.26](D01-F-V1.md#L74) | Başarısız | — | F-ACCESS | Kesin erişim hatası sonrasında bazı kartlar hâlâ bağlı. | proof/F02.26_G.json<br>proof/F02.26_K.json<br>proof/F02.26_M.json |
 | [F02.27](D01-F-V1.md#L75) | Başarılı | — | — | — | proof/F02.27_G.json<br>proof/F02.27_K.json<br>proof/F02.27_M.json |
 | [F02.28](D01-F-V1.md#L76) | Başarılı | — | — | — | proof/F02.28_G.json<br>proof/F02.28_G_db.json<br>proof/F02.28_K.json<br>proof/F02.28_K_db.json<br>proof/F02.28_M.json<br>proof/F02.28_M_db.json |
@@ -740,3 +740,19 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Geri okuma.** Normal çalışmadaki üç iş ve retlerden sonraki altı iş için Dataset sonucu ile SQL geri okuması consumed, kapanış işlevi true, iş emri completed döndü. Her koşulun sonunda da normal çalışmayla karşılaştırıldı. Sağlıklı sağlayıcıların günlük kayıt sayıları Meta 2, Google Ads 2, Klaviyo 11 idi. Ürün performansı ve ürün satışı tablolarında sırasıyla Meta 3/0, Google Ads 2/2, Klaviyo 0/9 satır vardı. Ürün ve kanal kimlikleri, gün, tıklama, gösterim, harcama, satış adedi, tutarı ve rolü mevcut satırlarda referansla eşleşti. Bu sayılar test verisinin satır sayılarıdır.
 
 **Kapsam.** Günlük çalıştırıcılar sırayla elle başlatıldı. Shopify ve sağlayıcı HTTP yanıtları sentetikti, teslim yerel olarak taklit edildi. Cron, eşzamanlı çalıştırma ve canlı rapor sınanmadı. Yerel prova D01-F-F0224-1798394614745 altında run24.mjs, setup24.mjs, verify24.cjs, products24.cjs ve proof klasöründeki 12 çalışma kaydıyla yapıldı.
+
+### F02.25 — 503 sonrasında aynı günün yeni günlük işi · 27 Aralık 2026
+
+**Günlük iş başarısız, 0/3.** İlk ölçümdeki başarı yalnız kaynak okuyucusuna aittir. F02.24 normal kontrolü aynı yerel sürümde üç işin tamamlandığını gösterdi. Burada her sağlayıcı için temiz bir veritabanında aynı mağazaya üç bağlantı kuruldu. Önce üçü de kuyruktaydı. Bir sağlayıcıya tek HTTP 503 verildi. Hata kaldırıldı, aynı hesap ve gün için yeni işlem kimliğiyle kuyruk ve günlük iş tekrar çalıştırıldı. Manuel kilit kaldırma ve yeniden yetkilendirme yapılmadı.
+
+| 503 verilen istek | İlk iş sonucu | İkinci deneme | Dış istek | Dataset satırı |
+|---|---|---|---:|---:|
+| Meta Insights | unconfirmed | authority_required | 0 | 0 |
+| Google Ads search | stopped | authority_required | 0 | 0 |
+| Klaviyo metrics | stopped | authority_required | 0 | 0 |
+
+**Neden ve etki.** Üçünde de provider_http_error sonrasında request_outcome_unknown / uncertain kaydı oluştu. Veritabanında ilk iş running kaldı. İlgili hesap held olduğundan yeni aday listesinde yalnız diğer iki sağlayıcı vardı. Bağlantı connected kaldığı halde günlük veri gelmedi. Bu sonuç yeni OAuth gerektiğini göstermiyor.
+
+**Takip.** Kod değişmedi. Aynı sorun [D02 §2](D02-REFRESH.md) altında açık. Kabul için hizmet düzeldikten sonra kullanıcı müdahalesi olmadan yeni işin Dataset yazımı, geri okuması ve kapanışı tamamlanmalı. Gerçekten yanıtsız kalan işlemlerin güvenli duruşu korunmalı.
+
+**Sınır.** b32f2acc1ca3bf5269ff835eed282c5329e35041, izole PostgreSQL 17.11, 26 Aralık 2026 veri günü, sentetik HTTP. Günlük çalıştırıcı elle çağrıldı. Cron, uzun bekleme ve sonraki takvim günü sınanmadı. Yerel D01-F-F0225-1798395360112/run25.mjs ve proof altında altı kayıt.

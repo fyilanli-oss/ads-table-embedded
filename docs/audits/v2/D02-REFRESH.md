@@ -42,6 +42,8 @@ D02, eski işlemin artık yazamayacağı nasıl doğrulanır ve saklanan paketle
 
 **Klaviyo · 27 Aralık 2026 · [F02.21 ve F02.25](D01-F-V1-SONUCLAR.md).** 503 sonrasında bağlantı korundu. Günlük iş running ve kuyruk held kaldı. Hata kalkınca yeni deneme dış istek yapamadı. Bu madde kapsamında 503 alan işi güvenle kapatmayı ve sonraki işin kullanıcı müdahalesi olmadan tamamlanmasını doğrulayın. Diğer engelleri ve harcanmış kotayı koruyun.
 
+**F02.25 · 27 Aralık 2026 · [Günlük tekrar](D01-F-V1-SONUCLAR.md).** Meta dahil üç sağlayıcıda da 503 kaldırıldıktan sonra aynı hesap ve günün yeni denemesi dış istekten önce authority_required ile durdu. Ortak kabul ölçütü üçünde de bağlantıyı yenilemeden ve elle kilit kaldırmadan tek Dataset yazımı, doğrulanmış geri okuma ve tamamlanan iş emridir.
+
 ## İlk iki kaydın ölçüm sınırı
 
 Yerel çalıştırıcı 1dda6b2d, önceki günlük kontrol kayıtları 2318f278 ve b4abbdbc. Kanıtlar `D01-exec/D01-A09-start-1798112348055-ordered/` içindeki `full.mjs`, `check-final.cjs` ve `A09-local.txt`. Dış ağ kapalıydı. Yerel rol sırası kullanıldı, pg_cron çalıştırılmadı. Deneme kopyasında kullanılmayan readDailyProgress yardımcı yöntemi ve bir tip bildirimi güncel değildi. Sıfırdan Google rol kurulumundaki iki fonksiyon sürümü uyuşmazlığı bu iki bulgudan ayrı ve çözülmedi.

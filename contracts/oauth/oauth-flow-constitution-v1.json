@@ -1540,7 +1540,7 @@
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
-      "app/lib/refresh/google-raw-server.server.js": "e45eeb666c4bb63ed68f93cf63f04237fbf6c37b7a87b8cfebda8a523d007e84",
+      "app/lib/refresh/google-raw-server.server.js": "81e1d67ec281fb7599977311e22fde6add71a05143e6c91708d0144201844ed1",
       "app/lib/refresh/google-read-runner.server.js": "062c18a85b675190e2847fe7129132b0852f5643923419a001cc5504153d80d4",
       "app/lib/refresh/google-refresh-credential.server.js": "b6cbd4b836cd9a5aa2c904ce651928017ac18122bcaeace3aa651f2c68f03b1c",
       "app/lib/refresh/google-server-runtime.server.js": "e6d28533aa6ed11badaef879bfada59b29249ad6b033c7f304b6c48e4750fd4a",
@@ -1877,7 +1877,7 @@
       "tests/google-meta-settings-flow.test.js": "e399ca63df99a8205f083b5edbb43c422127055115ca64427af69d70fe5abcdb",
       "tests/google-partial-permission-return.test.js": "438bce0193edd38cd3e7aafbf2f5007d86535254d41d1acc52126733196b2e63",
       "tests/google-pd-normal-scope.test.js": "832db70497b9143b1053bb86dc9a92e56f2a157fe34c899ff9c89dc0276c340a",
-      "tests/google-raw-datasets-permission.test.js": "2821ca4351fcdd21135c1f9640ba9813d2c75871338c76402e375ff568d9c774",
+      "tests/google-raw-datasets-permission.test.js": "d1a3792aea5e8c8de866a19083be41c283ad2c1c0a3f351753376b4c39a47ed8",
       "tests/google-raw-duration-permission.test.js": "b7301f5715d047aca658b7569d57a303501876289ac930ea082039fb0ffd1507",
       "tests/google-raw-request-permission.test.js": "dc68dee80c52dedb248990525b7b6fac4138586f5aa08835facc08d4c0dee799",
       "tests/google-raw-server-permission.test.js": "cec80a7eda5c83cf88fc65a8c0bbefc6f885b52ec1c6142e007817db5ad08c40",
@@ -11073,6 +11073,40 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261227160000_d01_google_reporting_access.sql",
         "tests/google-meta-settings-flow.test.js"
+      ]
+    },
+    {
+      "id": "d01-f-google-merchant-unlinked-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved Google F02.13 confirmed Merchant unlink pause, guard records and isolated PostgreSQL verification of manual Merchant selection."
+      },
+      "rationale": "Use the settled authority check stop after a complete Ads product_link result excludes the selected Merchant. Require the database pause receipt before reporting release. Keep missing-link Settings guidance, OAuth and Reporting Account unchanged. No SQL or unknown outcome policy changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": false
+      },
+      "tests": [
+        "D01-F harness: d01-f-google-merchant-unlinked.mjs replacement and empty on isolated PostgreSQL 17.11, 178 migrations with pg_cron scheduling excluded, synthetic HTTP",
+        "node --test tests/eo-04c-google-reporting-authority.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/google-identity-credential-lifecycle.test.js tests/google-merchant-reconnect-oauth.test.js tests/google-meta-settings-flow.test.js tests/permission-setup-selection.test.js tests/google-raw-datasets-permission.test.js tests/eo-07a-google-daily-refresh.test.js tests/d01-google-daily-products.test.js",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/google-raw-server.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/google-raw-datasets-permission.test.js"
       ]
     }
   ],

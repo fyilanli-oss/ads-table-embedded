@@ -679,7 +679,7 @@
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
-      "app/lib/refresh/google-raw-server.server.js": "e45eeb666c4bb63ed68f93cf63f04237fbf6c37b7a87b8cfebda8a523d007e84",
+      "app/lib/refresh/google-raw-server.server.js": "81e1d67ec281fb7599977311e22fde6add71a05143e6c91708d0144201844ed1",
       "app/lib/refresh/google-read-runner.server.js": "062c18a85b675190e2847fe7129132b0852f5643923419a001cc5504153d80d4",
       "app/lib/refresh/google-refresh-credential.server.js": "b6cbd4b836cd9a5aa2c904ce651928017ac18122bcaeace3aa651f2c68f03b1c",
       "app/lib/refresh/google-server-runtime.server.js": "e6d28533aa6ed11badaef879bfada59b29249ad6b033c7f304b6c48e4750fd4a",
@@ -932,7 +932,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "c0571023953047a65d89d6ecf5fee56b022b89477013e9f177723b3c4fd723a2",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "242ea26d3e1253909dd94a2fbb782a5fe51804cb95e1af274764ede3d19c7047",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1266,7 +1266,7 @@
       "tests/fixtures/dataset-source-binding-fixture.js": "9966054ad985ac68595955e51acfb1d07242b84fd004dac985b8c85eac514e09",
       "tests/fixtures/dataset-storage-fixture.js": "33592e181bc429d3032548b6b27fff70f802323699ca1d9dfcd2d3606e33761e",
       "tests/fixtures/eo05-klaviyo-bulk-writer-378.sql": "9f91643d8c11d61318bf108dc81f217f348d404b218e0f749c360bcfeb513659",
-      "tests/fixtures/google-acceptance-fixture.js": "e7bf9aa5faf8094f87366f197bfdbbf0ca65f13e9c7909be0473d96c6460cf2c",
+      "tests/fixtures/google-acceptance-fixture.js": "c6137d1d3c9caddcd301fecfacd89129bb4ba834949350e27dc6157476cf31b9",
       "tests/fixtures/google-contribution-placements.mjs": "bef384471b1768b392ff65dcc066a1a4084ff201d6d5ec6684980fc33d1548fc",
       "tests/fixtures/google-merchant-reconnect.js": "e64bc8a0ea9b9d735631647647b81b24cd0f50cc7d24d6b6a5e2b69ae738e251",
       "tests/fixtures/google-quota-concurrent-stop.js": "5695ea8c5cc64758bdd4487174f0d2703b9f2ef0656d2fe4780620a62aa1b9e8",
@@ -1310,7 +1310,7 @@
       "tests/google-pmax-source-links.test.js": "51fd3b43f077dea809ca5930a4208635fa3832e58296174f047a3fce7ae07c6b",
       "tests/google-product-identity-reader.test.js": "ee549faceb249a2ec5774b3de9b4a7c0137790aaaaec53fe952c3d1435faa56c",
       "tests/google-product-query-split.test.js": "94c4c7e20325757e6a3b8ae741952e4035862797f0c7e0ddab9db79fad7e0a8c",
-      "tests/google-raw-datasets-permission.test.js": "2821ca4351fcdd21135c1f9640ba9813d2c75871338c76402e375ff568d9c774",
+      "tests/google-raw-datasets-permission.test.js": "d1a3792aea5e8c8de866a19083be41c283ad2c1c0a3f351753376b4c39a47ed8",
       "tests/google-raw-duration-permission.test.js": "b7301f5715d047aca658b7569d57a303501876289ac930ea082039fb0ffd1507",
       "tests/google-raw-request-permission.test.js": "dc68dee80c52dedb248990525b7b6fac4138586f5aa08835facc08d4c0dee799",
       "tests/google-raw-server-permission.test.js": "cec80a7eda5c83cf88fc65a8c0bbefc6f885b52ec1c6142e007817db5ad08c40",
@@ -1548,7 +1548,8 @@
       "tests/fixtures/d01-f-google-reconnect-reporting.mjs": "6268599a367833739feb271201cbac504fb8d16075c80f1afac2dc27f81a038e",
       "supabase/migrations/20261227160000_d01_google_reporting_access.sql": "73ba784c7f8378c3630502b84c2efad3860fbd2f83c920621299d2c4375c5abb",
       "tests/fixtures/d01-f-google-access-daily.mjs": "ff2fc4b9be75d3db7897a4169d8995a3ac6b2d36ba608b18b259f1c01971c228",
-      "tests/fixtures/d01-f-google-access-reporting.mjs": "6d11443d74aeb5f4bfdebec61ef12665a7d2e84c9365fd1f884cf4baf060353f"
+      "tests/fixtures/d01-f-google-access-reporting.mjs": "6d11443d74aeb5f4bfdebec61ef12665a7d2e84c9365fd1f884cf4baf060353f",
+      "tests/fixtures/d01-f-google-merchant-unlinked.mjs": "a039136ebd98c23bcfa72ec1b58de76abd9bc609c28202d3344e960faf724b62"
     }
   },
   "revisions": [
@@ -10724,6 +10725,43 @@
         "tests/fixtures/d01-f-google-access-daily.mjs",
         "tests/fixtures/d01-f-google-access-reporting.mjs",
         "tests/google-meta-settings-flow.test.js"
+      ]
+    },
+    {
+      "id": "d01-f-google-merchant-unlinked-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved Google F02.13 confirmed Merchant unlink pause, guard records and isolated PostgreSQL verification of manual Merchant selection."
+      },
+      "rationale": "Use the settled authority check stop after a complete Ads product_link result excludes the selected Merchant. Require the database pause receipt before reporting release. Keep missing-link Settings guidance, OAuth and Reporting Account unchanged. No SQL or unknown outcome policy changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": false
+      },
+      "tests": [
+        "D01-F harness: d01-f-google-merchant-unlinked.mjs replacement and empty on isolated PostgreSQL 17.11, 178 migrations with pg_cron scheduling excluded, synthetic HTTP",
+        "node --test tests/eo-04c-google-reporting-authority.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/google-identity-credential-lifecycle.test.js tests/google-merchant-reconnect-oauth.test.js tests/google-meta-settings-flow.test.js tests/permission-setup-selection.test.js tests/google-raw-datasets-permission.test.js tests/eo-07a-google-daily-refresh.test.js tests/d01-google-daily-products.test.js",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/google-raw-server.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/fixtures/d01-f-google-merchant-unlinked.mjs",
+        "tests/fixtures/google-acceptance-fixture.js",
+        "tests/google-raw-datasets-permission.test.js"
       ]
     }
   ],

@@ -43,7 +43,8 @@ export function googleAcceptanceFixture(){
   if(sql.includes("reserve_shared_api_quota"))return result({status:"reserved",operationKey:args[0],attemptId:args[1],dispatchBeforeMs:now+10000,dispatchBudgetMs:10000});
   if(/settle_shared_api_quota|record_shared_api_quota_feedback|stop_shared_api_quota/.test(sql))return result(true);
   if(sql.includes("read_refresh_admission_snapshot"))return result({state:{revision:state.revision},budget,bounds:{maxCandidates:4,maxClaims:4,maxAdmissions:1,maxWorkspaces:4}});
-  if(sql.includes("record_refresh_work_stop")){state.stops++;return result({recorded:true});}
+  if(sql.includes("record_refresh_work_stop")){state.stops++;state.stopReason=args[6];
+    return result({recorded:true,...args[6]==="authority_check_failed_after_request"?{state:"paused"}:{}});}
   if(sql.includes("finish_refresh_work")){if(state.phase!=="response_received"||args[6]!=="paused")return result(false);state.paused++;state.claims=[];return result(true);}
   throw Error("Unexpected coordinator SQL");
  }};}});

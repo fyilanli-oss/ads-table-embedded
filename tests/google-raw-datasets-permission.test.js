@@ -344,7 +344,7 @@ async function merchantCapture({selected,planned=selected,links,automatic=false,
     }
   };
   const result=await createGoogleRawCaptureExecution(x.options).run();
-  return {result,queries,products,writes:x.writes,saves,preparations};
+  return {result,queries,products,writes:x.writes,saves,preparations,stopReason:x.f.state.stopReason};
 }
 
 test("C07.31 removing an unrelated Merchant before or during capture preserves the selected link",async()=>{
@@ -372,7 +372,10 @@ test("C07.32 a fresh authorised plan uses the new Merchant, an obsolete job neve
 
 test("C07.30 a missing selected link stops before Ads data and storage, even if another Merchant remains",async()=>{
   for(const remaining of [["97"],[]]){
-    const {result,queries,products,writes,saves}=await merchantCapture({selected:"99",links:[remaining]});
+    const {result,queries,products,writes,saves,stopReason}=await merchantCapture({selected:"99",links:[remaining]});
+    assert.equal(stopReason,"authority_check_failed_after_request");
+    assert.equal(result.jobPaused,true);
+    assert.equal(result.reservationMayExist,false);
     assert.equal(result.status,"stopped");
     assert.equal(result.reason,"merchant_target_not_linked");
     assert.equal(result.sourceStored,false);

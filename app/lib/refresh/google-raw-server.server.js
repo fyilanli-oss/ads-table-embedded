@@ -200,9 +200,21 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
     }
     if(denied)return {...stopped("provider_permission_denied"),datasets:captured.datasets};
    }
+   // A complete Ads link list excluded the selected Merchant. The request
+   // settled, so release the claim before the owner corrects the selection.
+   if(datasetMode&&captured.reason==="merchant_target_not_linked"){
+    const snapshot=await work.readAdmissionSnapshot();
+    const receipt=await work.recordStop({job:claim,reason:"authority_check_failed_after_request",expectedRevision:snapshot.state.revision});
+    if(receipt?.recorded!==true||receipt.state!=="paused")return stopped("closure_unconfirmed");
+    paused=true;
+    if(!current()||!merchantSelection)return stopped("authority_required");
+    if(merchantWarning!==captured.reason
+     &&!await selections.saveMerchantWarning(owner,{connectionId:p.connectionId,version:renewal?.version??p.connectionVersion},
+       p.accountId,merchantSelection,captured.reason))return stopped("authority_required");
+    return {...stopped(captured.reason),datasets:captured.datasets,jobPaused:true};
+   }
    if(datasetMode&&merchantSelection&&current()){
-    const warning=captured.reason==="merchant_target_not_linked" ? captured.reason
-     : captured.datasets?.merchant_identity?.status==="stored" ? null : undefined;
+    const warning=captured.datasets?.merchant_identity?.status==="stored" ? null : undefined;
     if(warning!==undefined&&warning!==(merchantWarning??null)
      &&!await selections.saveMerchantWarning(owner,{connectionId:p.connectionId,version:renewal?.version??p.connectionVersion},
        p.accountId,merchantSelection,warning))return stop("authority_required");

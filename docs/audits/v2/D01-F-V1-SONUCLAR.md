@@ -50,7 +50,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Yerelde 11/11 geçti. Bağımsız tekrar açık. |
 | 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Yerelde 5/5. F03.6 genişletildi. Bağımsız tekrar açık. |
 | 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Faz 1 bağımsız yerel kabulü geçti. 503 sonrası running işin güvenli kapanışı D02 §2 kapsamında açık. |
-| 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11–13 yerel test ve bağımsız kod incelemesi geçti. F02.14 açık. |
+| 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11–13 yerel test ve bağımsız kod incelemesi geçti. F02.14 durdurma ve uyarı geçti. Erişim sonrası yeniden başlatma açık. |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
 | 7 | Settings bağlantı durumu | F02.26 | Açık |
 | 8 | Meta doğrulama sorgularının gerekliliği | F02.23 | Açık |
@@ -535,3 +535,13 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **İlk denemeler.** baseline.log eski running davranışını gösterdi. İlk Settings provasında sentetik hesap ağacı 9900011111, iş hesabı 123 olduğu için seçim reddedildi. Aynı hesapla tekrar geçti. Boş liste ilk denemesinde Google çağrısından önce commit_refresh_preflight sırasında PostgreSQL zaman aşımı oluştu. Süre değiştirilmeden tek başına tekrar geçti. Süre incelemesi Faz 2 kapsamında.
 
 **Kanıt ve sınır.** D01-F-GOOGLE-F0213-1798383655575 içinde replace2.log, empty.log, empty2.log ve proof/daily-stop-{replacement,empty}.json. 178 yerel test geçti. Bağımsız denetçi kodu ve alternatif Merchant bulunan prova kanıtını inceledi, testleri ayrıca çalıştırmadı. 97 ile sonraki refresh ve canlı ekran sınanmadı. Ortak DB, CI ve yayın işlemi yapılmadı.
+
+### F02.14 — Merchant ürün okuma erişimi · 27 Aralık 2026
+
+**Etki ve kök neden.** Ürün listeleme 403 aldığında günlük iş duruyor ancak eski SQL ve Settings yalnız bağlantı ve kota uyarılarını tanıyordu. Kullanıcı hangi erişimi düzelteceğini göremiyordu.
+
+**Yerel değişiklik.** ed45d4b93864dab76f46a520058990b9b078fdc8. Ürün isteğine özel 403 uyarısı, doğrulanmış duraklama sonrası mevcut seçimde saklanıyor. SQL izinleri değişmedi. F02.12 ve F02.14 migration takip kayıtları yerel hazırlık olarak eklendi. Takip ve iki koruma denetimi geçti.
+
+**Deneme kayıtları.** İlk birim testinde taklit duraklama makbuzunda state yoktu. İzole PostgreSQL paused döndürünce taklit bu sonuca uyarlandı. İlk izole başlatmada eksik samples klasörü tamamlandı. 192 yerel test geçti. İzole PostgreSQL 17.11, 179 migration, pg_cron zamanlaması hariç. D01-F-GOOGLE-F0214-1798384967076 altında merchant-final.log, ads-final.log, proof/daily-stop-merchant.json ve proof/daily-stop-ads.json. Sağlayıcı yanıtları sentetik. Merchant 99 ürün isteği bir kez reddedildi. İki Ads ham paketi ve 20 sayfa korundu. Eşleme, Dataset ve teslim yok. Settings sunucu çıktısında tekrar açılışta uyarı görüldü. Reporting Account 123, bağlantı ve Merchant korundu. Ads reddi ayrı uyarı verdi.
+
+**Açık kalan yeniden başlatma.** Birim testinde yeni bir işe izin verilince başarılı ürün okuması uyarıyı temizliyor. Aynı hesapta izole tekrar başarısız oldu (recovery.log, authority_required). Duraklatılmış hesap ön kontrolde eleniyor. resolveStop uygulamadan çağrılmıyor. İş durdurma nedeni Reporting Account ile ortak olduğu için yalnız neden üzerinden kaldırılmamalı. Yeniden başlatma kodu değişmedi. Bu deneme 192 teste dahil değil. Canlı işlem, ortak veritabanı ve yayın yok.

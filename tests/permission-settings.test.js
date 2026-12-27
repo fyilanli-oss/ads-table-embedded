@@ -524,3 +524,35 @@ for (const path of ["merchant", "reporting"]) {
     assert.equal(retry.connection.reportingAccountId,next.reportingAccountId);
   });
 }
+
+test("F03.5–7 stale setup forms cannot write when Products is missing or cannot be verified", async () => {
+  const release = readPermissionSetupRelease({...productFlags, ADSTABLE_GOOGLE_IDENTITY_OAUTH_ENABLED: "true",
+    ADSTABLE_META_IDENTITY_OAUTH_ENABLED: "true"});
+  for (const missing of [true, false]) {
+    let reads = 0, runtimes = 0;
+    const route = loadRoute({release, shopify: {afterReturn: async ({verified: authority}) => {
+      assert.equal(authority, verified);
+      reads++;
+      if (!missing) throw new Error("SHOPIFY_TEMPORARY");
+      return {basePermissionState: "resume_setup"};
+    }}, providerRuntime: () => { runtimes++; throw new Error("UNEXPECTED_RUNTIME"); }});
+    for (const feature of ["meta", "google_ads"]) {
+      const steps = ["permission_select_accounts", "permission_select_reporting"];
+      if (feature === "google_ads") steps.push("permission_select_merchant");
+      for (const intent of steps) {
+        const reply = await route.action({request: formRequest({intent, feature, requestId})});
+        assert.deepEqual(reply, missing ? {kind: "status", feature, stage: "products_required", requestId}
+          : {kind: "unknown", feature, requestId});
+      }
+      for (const intent of ["select", "finish_reporting"]) {
+        const reply = await route.action({request: formRequest({intent, provider: feature})});
+        assert.deepEqual(reply, {ok: false, provider: feature, code: "SHOPIFY_PRODUCTS_REQUIRED"});
+      }
+    }
+    const reply = await route.action({request: formRequest({intent: "complete_klaviyo", provider: "klaviyo",
+      estimatedSpend: "90", billingCurrency: "USD"})});
+    assert.deepEqual(reply, {ok: false, provider: "klaviyo", code: "SHOPIFY_PRODUCTS_REQUIRED"});
+    assert.equal(reads, 10);
+    assert.equal(runtimes, 0);
+  }
+});

@@ -824,7 +824,7 @@
       "app/routes.ts": "c224011fc0a9fa9450365be79e9808db696688fa2185af4743ff993451cf5c30",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "2ff896e67775bafbdd1e5326696d25727bdeae3cc1ad4fc96da85c2c4e9d9fee",
+      "app/routes/_admin.settings.tsx": "9a6c84a23260eafd0d802123142615ed3b32d57ad068bb8c2bc02e1649ba3679",
       "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -932,7 +932,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "786c53a5fe5b75ac1f60e5132b78ed4f5fdaaae66f26876f877a1e563732a127",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "b1e7c3bacc1ee5076d5f297672362c9d3471a341dc9bc8a2cfbd8c7443e7ab23",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1378,7 +1378,7 @@
       "tests/permission-error-log.test.js": "61726f8c201b8b7f9ab4c4ce39c0affe94b83f20434b839999862da2ebc17d22",
       "tests/permission-explanation-flow.test.js": "67d67b1e452d37b726d38a58168fa2941debc000730db87401ead6fafb2cf6d0",
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
-      "tests/permission-settings.test.js": "578a2f54d27d6903798496543bea380e0320718fdb3f2c97083ee0644847472e",
+      "tests/permission-settings.test.js": "d4b52e5b46a509d77ec94c840624534bb0e04df8b2e57fcb731c01df07fcb353",
       "tests/permission-setup-selection.test.js": "b0511407f3f21e6f44930fc9cb5ca28e9e953124cba0bf830ee59d851a8a3de0",
       "tests/pre23-oauth-route-dependency-compatibility.test.js": "76520658c6d8bbe0726326746760a56dff00e21045e24a01dd8f0712819f6884",
       "tests/queue-observer-canary.test.js": "baa8ab2bf40c5e51470c7e12626c99061f3dc68e5f527a1efd9b01888ce8b51b",
@@ -1429,7 +1429,7 @@
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
       "tests/source-retention.test.js": "0fa43b2050984eec011923225341846ca7af8753a2d753abd90ff921b037f532",
       "tests/source-rule-store.test.js": "63b6ba585102e416682e0e6b6d08187707ef6982dafc20b885f2e25208d218a1",
-      "tests/step07-settings-corrections.test.js": "0b40264d275a7fc1ac59028697095b3786814cc2d667c589ee981bbf05a9b8eb",
+      "tests/step07-settings-corrections.test.js": "07049d13710224654b1c80b8aad79337176164956b7715bea6b564df90a7ede3",
       "tests/verified-mapping-store.test.js": "02cd11c50353248e30a92ff7f6691bd26bfe4791f5ae5be909b69cd956f81f8f",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
@@ -1536,7 +1536,8 @@
       "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e",
       "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql": "942d44c8574f4eb885680554e3d72cd21b816a7928ebc027a8cca922d32f9181",
       "tests/d01-f-queue.test.js": "54adf6d75def0f77569badf930cd8e9ff50418e51e604a621b50efd1b3826738",
-      "tests/fixtures/d01-f-queue.mjs": "aaac1fece4ab8d7b6729fe18e1db15092d8b1303910c7990a9dc165d082f60ef"
+      "tests/fixtures/d01-f-queue.mjs": "aaac1fece4ab8d7b6729fe18e1db15092d8b1303910c7990a9dc165d082f60ef",
+      "tests/fixtures/d01-f-products-setup.mjs": "1ee25aacebb543deb9038ba1027454c9e86b458308a5cf4c1553c2c6aea40ad1"
     }
   },
   "revisions": [
@@ -10294,6 +10295,42 @@
         "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql",
         "tests/d01-f-queue.test.js",
         "tests/fixtures/d01-f-queue.mjs"
+      ]
+    },
+    {
+      "id": "d01-f-products-setup-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Shopify Products rechecks on Meta and Google account and reporting selections and Klaviyo initial spend, preserving disconnect and checking F03.5 through F03.7."
+      },
+      "rationale": "Reject stale setup submissions before provider setup writes when Shopify Products is missing or unconfirmed. Keep existing Google Merchant checks.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/permission-settings.test.js tests/step07-settings-corrections.test.js tests/eo-04d-klaviyo-spend-ledger.test.js (81 passed, pre-existing unauthorized form read assertion fails on base and head)",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js",
+        "Isolated D01-F-V1 PostgreSQL 17.11 with simulated HTTP: tests/fixtures/d01-f-products-setup.mjs, five setup cases and three disconnects."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/fixtures/d01-f-products-setup.mjs",
+        "tests/permission-settings.test.js",
+        "tests/step07-settings-corrections.test.js"
       ]
     }
   ],

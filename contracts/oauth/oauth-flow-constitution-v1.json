@@ -1650,7 +1650,7 @@
       "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "2ff896e67775bafbdd1e5326696d25727bdeae3cc1ad4fc96da85c2c4e9d9fee",
+      "app/routes/_admin.settings.tsx": "9a6c84a23260eafd0d802123142615ed3b32d57ad068bb8c2bc02e1649ba3679",
       "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -1899,7 +1899,7 @@
       "tests/permission-error-log.test.js": "61726f8c201b8b7f9ab4c4ce39c0affe94b83f20434b839999862da2ebc17d22",
       "tests/permission-explanation-flow.test.js": "67d67b1e452d37b726d38a58168fa2941debc000730db87401ead6fafb2cf6d0",
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
-      "tests/permission-settings.test.js": "578a2f54d27d6903798496543bea380e0320718fdb3f2c97083ee0644847472e",
+      "tests/permission-settings.test.js": "d4b52e5b46a509d77ec94c840624534bb0e04df8b2e57fcb731c01df07fcb353",
       "tests/permission-setup-selection.test.js": "b0511407f3f21e6f44930fc9cb5ca28e9e953124cba0bf830ee59d851a8a3de0",
       "tests/pre23-oauth-route-dependency-compatibility.test.js": "76520658c6d8bbe0726326746760a56dff00e21045e24a01dd8f0712819f6884",
       "tests/raw-fixture-calendar-permission.test.js": "352a2467a5f724d13e08dd873d3c397521bbd301be9e1f2cc9fbbedb2d54f9e6",
@@ -1909,7 +1909,7 @@
       "tests/shopify-products-completion.test.js": "8e9b80a7c02aec37ea7528f14b94cc69fa29c25bc0750fea2e1cfa50733bda00",
       "tests/shopify-progressive-permissions.test.js": "305e8df5eaa5f4f96a9c9b6e8da0006989d6cd7792fbc7a6d0b299c88caa72c0",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
-      "tests/step07-settings-corrections.test.js": "0b40264d275a7fc1ac59028697095b3786814cc2d667c589ee981bbf05a9b8eb",
+      "tests/step07-settings-corrections.test.js": "07049d13710224654b1c80b8aad79337176164956b7715bea6b564df90a7ede3",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
       "tools/check-raw-source-constitution.mjs": "2428a853b224795c9454f440ff8f7830665ff938176754d8f4b28f78a6ed9bc5",
@@ -10678,6 +10678,40 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql"
+      ]
+    },
+    {
+      "id": "d01-f-products-setup-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Shopify Products rechecks on Meta and Google account and reporting selections and Klaviyo initial spend, preserving disconnect and checking F03.5 through F03.7."
+      },
+      "rationale": "Reject stale setup submissions before provider setup writes when Shopify Products is missing or unconfirmed. Keep existing Google Merchant checks.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/permission-settings.test.js tests/step07-settings-corrections.test.js tests/eo-04d-klaviyo-spend-ledger.test.js (81 passed, pre-existing unauthorized form read assertion fails on base and head)",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js",
+        "Isolated D01-F-V1 PostgreSQL 17.11 with simulated HTTP: tests/fixtures/d01-f-products-setup.mjs, five setup cases and three disconnects."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/permission-settings.test.js",
+        "tests/step07-settings-corrections.test.js"
       ]
     }
   ],

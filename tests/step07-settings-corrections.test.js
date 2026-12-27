@@ -36,7 +36,7 @@ test("Settings places permission feedback inside its own provider section, never
 
 // Execute the actual Settings component and handlers with deterministic hooks.
 // This is a logic test, not a native custom-element or visual acceptance test.
-function harness({accounts = [account], providerRuntime = () => assert.fail("unexpected runtime")} = {}) {
+function harness({productsGranted = false, accounts = [account], providerRuntime = () => assert.fail("unexpected runtime")} = {}) {
   const h = {cells: [], dirty: false, pendingEffects: [], navigation: {state: "idle"},
     revalidator: {state: "idle", revalidate() { this.state = "loading"; h.dirty = true; }},
     fetcher: {state: "idle", data: undefined, submit(form) {
@@ -76,7 +76,9 @@ function harness({accounts = [account], providerRuntime = () => assert.fail("une
     if (id === "../components/adstable-navigation") return {AdsTableNavigation: "AdsTableNavigation"};
     if (id === "../components/product-access-removal") return {ProductAccessRemoval: "ProductAccessRemoval"};
     if (id === "../components/order-access-removal") return {OrderAccessRemoval: "OrderAccessRemoval"};
-    if (id === "../shopify.server") return {authenticate: {admin: async () => verified}, database: {}, providerTokenVault: {}};
+    if (id === "../shopify.server") return {authenticate: {admin: async () => verified}, database: {}, providerTokenVault: {},
+      permissionRelease: {availability: {shopify_products: productsGranted}},
+      permissionSetup: {afterReturn: async () => ({basePermissionState: productsGranted ? "permission_ready" : "resume_setup"})}};
     if (id.endsWith("/shopify-route-authority.server.js")) return {resolveShopifyRouteAuthority: async options => h.authority ? h.authority(options) : verified};
     if (id.endsWith("/klaviyo-oauth-runtime.server.js")) return {createKlaviyoOAuthRuntime: providerRuntime, normalizeKlaviyoEstimatedSpend};
     return require(id);
@@ -242,7 +244,7 @@ test("server field errors preserve the entered value; unknown failures require a
 
 test("direct invalid submissions are rejected before completing setup; zero reaches the unchanged runtime", async () => {
   let writes = 0, runtimes = 0;
-  const h = harness({providerRuntime: () => { runtimes++; return {complete: async input => {
+  const h = harness({productsGranted: true, providerRuntime: () => { runtimes++; return {complete: async input => {
     writes++; assert.equal(input.estimatedSpend, "0");
   }}; }});
   const base = {intent: "complete_klaviyo", provider: "klaviyo", accountId: account.id};

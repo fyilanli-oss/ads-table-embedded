@@ -502,7 +502,9 @@ export const action = async ({request}: ActionFunctionArgs) => {
       return new Response("Invalid permission action.", {status: 400});
     }
     const feature = featureValue as PermissionFeature;
-    if ((intent === "permission_connect" || intent === "permission_select_merchant" || intent === "permission_list_merchants" || intent === "permission_change_merchant" || (intent === "permission_change_reporting" && feature === "google_ads")) && feature !== "shopify_products" && feature !== "shopify_orders"
+    // A setup modal can outlive the Products grant. Check each submit, including automatic Merchant completion.
+    if ((intent === "permission_connect" || intent === "permission_select_accounts" || intent === "permission_select_reporting"
+      || intent === "permission_select_merchant" || intent === "permission_list_merchants" || intent === "permission_change_merchant" || (intent === "permission_change_reporting" && feature === "google_ads")) && feature !== "shopify_products" && feature !== "shopify_orders"
       && (permissionRelease?.availability ?? PERMISSION_SETTINGS_AVAILABILITY)[feature]) {
       const products = await providerProductAccess(verified);
       if (products === "missing") return {kind: "status" as const, feature, stage: "products_required", requestId};
@@ -584,7 +586,9 @@ export const action = async ({request}: ActionFunctionArgs) => {
     return {ok: true, provider, intent, snapshot} satisfies SpendStatus;
   }
 
-  if (intent === "begin" && await providerProductAccess(verified) !== "ready") {
+  if ((intent === "begin" || intent === "select" || intent === "finish_reporting"
+    || (provider === "klaviyo" && intent === "complete_klaviyo"))
+    && await providerProductAccess(verified) !== "ready") {
     return {ok: false, provider, code: "SHOPIFY_PRODUCTS_REQUIRED"} satisfies ActionData;
   }
 

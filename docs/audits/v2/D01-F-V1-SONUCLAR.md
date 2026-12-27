@@ -315,3 +315,15 @@ Yerel ürün commit’i 028bbd18aad5aa7be94e38d1e548d5bc4c25c190. İlk denetim s
 **Test kaydı.** Eski Klaviyo tutar doğrulama testinde Products izni tanımlı değildi. İzinli kurulum tanımlanarak geçersiz tutar ve sıfır tutar beklentileri korundu. Settings ve maliyet testleri 81/82. Anayasa testleri 19/19. İki koruma kontrolü, React Router typegen, tsc --noEmit ve git diff --cached --check geçti. İzole veritabanı kapatıldı.
 
 **Ayrı açık bulgu.** tests/permission-settings.test.js içindeki “actual Settings action authenticates before reading form or constructing provider runtimes” testi hem 4314c441 hem bu sürümde başarısız. Kimlik doğrulama Response dışında bir hata verdiğinde Settings hata yakalayıcısı Klaviyo maliyet durum sorgusunu ayırt etmek için formu okuyor. Test formun okunmamasını istiyor. Bu sonuç yetkisiz kayıt yapıldığını göstermiyor. Bu adımda kimlik doğrulama ve hata yönetimi değiştirilmedi.
+
+### Adım 3 ek bulgu · Form okuma ve E10.10 · 27 Aralık 2026
+
+Yerel ürün commit’i 2725f3ce583e8eb8822f1e7f291909c2a4c24e19. Bir önceki bölümdeki form okuma hatası yerelde giderildi. Bağımsız tekrar ve Shopify Admin görsel kabulü yapılmadı.
+
+**Neden ve etki.** 30791f171 ile gelen hata yakalayıcısı oturum sorgusu kesildiğinde Klaviyo Check status isteğini ayırmak için Settings formunu okumayı başlatıyordu. Bu davranış dört bağlantının ortak yolunu etkiliyordu. Önceki test yetkisiz veri yazımını göstermedi.
+
+**Düzeltme.** Shopify kimliği doğrulanmadan hata alınırsa Settings formu ayrıştırılmaz. Shopify Response yanıtları korunur. Check status düğmesi POST hedefinde ?check_klaviyo_spend=1 taşır. Bu işaret yalnızca hesap verisi içermeyen doğrulanamadı yanıtını seçebilir. Yetki sağlamaz. Doğrulama sonrasında başlamış form okuması varsa aynı sonuç kullanılır. Eski, işaretsiz sekmede oturum sorgusu baştan kesilirse genel hataya gidilir. Destek için Settings yeniden açılıp güncel maliyet doğrulanmalı, kaydı kontrol etmeden tutar tekrar gönderilmemelidir.
+
+**Yerel kontrol.** Shopify Products, Meta, Google Ads ve Klaviyo girişlerinde doğrulama başarısızken form okuma ve sağlayıcı oluşturma sayıları sıfır. Sahte işaretli güncelleme veri vermedi. Shopify 401 aynen iletildi. Önceki başarısız test dahil 98/98 uygulama testi ve 19/19 anayasa testi geçti. OAuth ve ham kayıt korumaları, React Router typegen, tsc --noEmit ve git diff --cached --check geçti.
+
+**E10.10 tekrarı.** D01-E-V2 status.mjs yerel kopyası, güncel Settings dosyası, Check status isteğinde düğmenin gönderdiği sorgu parametresi ve 176 migration ile çalıştı. PostgreSQL 17.11 izole, dış HTTP sentetik. Her iki durumda da 90 USD yerine 120 USD kaydedildi. Yazma yanıtı gelmeyince eski tutar gizlendi. statuslost ilk kontrolde 120 USD gösterdi. statusblind bağlantı kesikken iki tutarı da gizleyip Check status seçeneğini korudu, bağlantı dönünce 120 USD gösterdi. Her iki durumda da kontrol öncesi ve sonrası K.periods birebir aynı, yalnız 90 ve 120 kayıtları var. Yerel D01-F-E1010-1 dizininde proof/statuslost.json, proof/statusblind.json, route.log, suite.log ve types.log bulunur. İzole sunucu kapatıldı. Ortak veritabanı ve canlı sağlayıcı işlemi yok.

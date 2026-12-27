@@ -245,6 +245,7 @@ async function loadGoogleState(
     const inspected = await runtime.inspect({
       installationAuthority: verified.installationAuthority,
     });
+    if (inspected.state === "reauthorization_required") return {view: "reauthorization"};
     if (inspected.state === "pending_merchant") return {view:"combined",permission:providerStatus("google_ads", {
       setupResumeAction:inspected.draft.stage, connectionId:inspected.pending.connectionId,
       connectionVersion:inspected.pending.version, reportingAccountId:inspected.draft.advertiser_id,

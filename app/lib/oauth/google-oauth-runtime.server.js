@@ -317,7 +317,10 @@ export function createGoogleOAuthRuntime({
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
       });
-      if (!pending) return Object.freeze({state: "disconnected"});
+      if (!pending) {
+        const current = await lifecycle.loadCurrent({installationAuthority, provider: PROVIDER});
+        return Object.freeze({state: current?.status === "reauthorization_required" ? "reauthorization_required" : "disconnected"});
+      }
       const draft = await selections.merchantDraft(installationAuthority,pending);
       if (draft) return {state:"pending_merchant",pending,draft,accounts:draft.choices};
 

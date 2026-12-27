@@ -1,6 +1,6 @@
 import {randomUUID} from "node:crypto";
 import {googleMerchantQuery,buildGooglePmaxProductPurchaseQuery,GOOGLE_DAILY_PRODUCT_PURCHASE_PLAN,GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY,buildGoogleProductIntentQueries,GOOGLE_PRODUCT_INTENT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_INTENT_PLAN,buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY,buildGoogleReportingQueries,GOOGLE_REPORTING_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_QUERY_FAMILIES,GOOGLE_DAILY_PRODUCT_REPORT_PLAN} from "../providers/google-reporting.server.js";
-import {createGoogleAdsRestClient} from "../providers/google-ads-rest.server.js";
+import {createGoogleAdsRestClient,isGoogleRefreshGrantRejected} from "../providers/google-ads-rest.server.js";
 import {GOOGLE_MERCHANT_LINK_QUERY} from "../providers/google-merchant-account-link.server.js";
 import {readMerchantProductSourceSnapshot,takeMerchantSourcePages} from "../providers/google-product-identity-reader.server.js";
 import {parseGoogleRawJson,projectGoogleRawPage,googleRawScalar} from "../providers/google-raw-projection.server.js";
@@ -162,7 +162,7 @@ export function createGoogleRawDatasetReader({environment,verified,tokenVault,ex
    return {status:complete?"stored":"partial",sourceStored:true,receiptVerified:true,contentVerified:true,datasets,
     recordCount:complete?totalRows:null,empty:complete?totalRows===0:null,responseBytes:bytes,...boundary};
   }});}catch(error){
-   const reason=httpFailure??(error?.code==="IDENTITY_READ_DEADLINE_EXCEEDED"?"read_deadline_exceeded"
+   const reason=isGoogleRefreshGrantRejected(error)?"reauthorization_required":httpFailure??(error?.code==="IDENTITY_READ_DEADLINE_EXCEEDED"?"read_deadline_exceeded"
     :error?.code==="IDENTITY_READ_ABORTED"?"read_aborted"
     :safeReasons.has(error?.message)?error.message:error?.message==="GOOGLE_RAW_RESPONSE_INVALID"?"response_invalid":"capture_unconfirmed");
    if(activeDataset&&datasets[activeDataset].status==="not_attempted")datasets[activeDataset]={status:writeSent?"unconfirmed":"failed",reason,recordCount:null,empty:null};

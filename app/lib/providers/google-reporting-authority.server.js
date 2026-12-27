@@ -1,3 +1,4 @@
+import {createProviderConnectionLifecycle} from "../oauth/provider-connection-lifecycle.server.js";
 import {oauthInstallationAuthority} from "../oauth/oauth-transaction.server.js";
 import {
   createProviderAccountAuthorityRepository,
@@ -6,7 +7,7 @@ import {
   createGoogleAdsRestClient,
   GoogleAdsRestError,
   readGoogleAdsOAuthConfig,
-  refreshGoogleAdsAccessToken,
+  refreshGoogleAdsAccessToken, isGoogleRefreshGrantRejected,
 } from "./google-ads-rest.server.js";
 import {buildGoogleReportingQueries, fetchGoogleReportingPage, GoogleReportingError} from "./google-reporting.server.js";
 import {buildGoogleSearchSourceLinks, buildGoogleShoppingSourceLinks} from "./google-source-links.server.js";
@@ -108,6 +109,17 @@ export function createGoogleReportingAuthorityRuntime({
         config,
         refreshToken: stored.refresh_token,
         fetchFn,
+      }).catch(async error => {
+        if (isGoogleRefreshGrantRejected(error)) {
+          const lifecycle = createProviderConnectionLifecycle({database});
+          const target = {installationAuthority: installation, provider: PROVIDER, connectionId: connection.connectionId};
+          const current = await lifecycle.load(target);
+          if (current?.status === "connected" && current.credentialId === connection.credentialId) {
+            await lifecycle.markReauthorizationRequired({...target, expectedVersion: current.version,
+              reason: "google_refresh_grant_rejected"});
+          }
+        }
+        throw error;
       });
       return Object.freeze({
         connection,

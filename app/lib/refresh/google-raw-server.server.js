@@ -3,6 +3,7 @@ import {openGoogleDailyProducts} from "./quota-authority-binding.server.js";
 import {bindGoogleDailyIdentity} from "./google-development-identity.server.js";
 import {prepareGoogleDailyProductIdentity} from "./google-daily-product-identity.server.js";
 import pg from "pg";
+import {createProviderConnectionLifecycle} from "../oauth/provider-connection-lifecycle.server.js";
 import {createGoogleAccountSelectionRepository} from "../database/google-account-selection-repository.server.js";
 import {createHash} from "node:crypto";
 import {readGoogleAcceptancePlan,GOOGLE_ACCEPTANCE_WORK_COST} from "./google-acceptance-server.server.js";
@@ -169,6 +170,19 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
     limits:configuration.limits,storageLimits:configuration.storageLimits,sourcePolicy:configuration.sourcePolicy},
     signal:controller.signal,now,fetchFn,poolFactory:readerPoolFactory});
    captured=await reader.run();await reader.close();
+   if(datasetMode&&captured.reason==="reauthorization_required"){
+    if(!current()||!bound(await readIdentity())||!current())return stop("authority_check_failed_after_request");
+    const snapshot=await work.readAdmissionSnapshot();
+    const receipt=await work.recordStop({job:claim,reason:"reauthorization_required",expectedRevision:snapshot.state.revision});
+    if(receipt?.recorded!==true||receipt.state!=="blocked")return stopped("closure_unconfirmed");
+    paused=true;
+    if(!current())return stopped("authority_check_failed_after_request");
+    const lifecycle=createProviderConnectionLifecycle({database:runtime});
+    await lifecycle.markReauthorizationRequired({installationAuthority:verified.installationAuthority,
+     provider:"google_ads",connectionId:p.connectionId,expectedVersion:p.connectionVersion,
+     reason:"google_refresh_grant_rejected"});
+    return stopped("reauthorization_required");
+   }
    if(datasetMode&&merchantSelection&&current()){
     const warning=captured.reason==="merchant_target_not_linked" ? captured.reason
      : captured.datasets?.merchant_identity?.status==="stored" ? null : undefined;

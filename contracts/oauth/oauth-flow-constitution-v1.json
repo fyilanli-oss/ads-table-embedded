@@ -1334,7 +1334,7 @@
       "app/components/permission-setup-selection.tsx": "7c80ecdf8f91d7196791acb7ccfda6c849f501d687a2af7c832f71cfec8bc32a",
       "app/components/preview-shell.tsx": "f1830825f5094cc1262c4945f95bc5f1cbcec699733433ea8179e9b1e85ec11a",
       "app/components/product-access-removal.tsx": "d3910cf122e4e5bb88723d1c10b1561c5d1ee76d4aa8df36f8f4840041be1012",
-      "app/components/use-permission-settings.tsx": "915aafd0d494be6f51fe922ff9aea379add739f8fa6cf553aea04aa46bb73dab",
+      "app/components/use-permission-settings.tsx": "2bd315fcb7485832551d3c5a073ff2c4968190f35644250ec52c6e3dfe63c12a",
       "app/lib/database/customer-source-non-order.server.js": "62cd8fdcd09b1fe29d157ebc666aef7839fe2b9e70d7af1a0245e3fc78582e98",
       "app/lib/database/customer-source-privacy.server.js": "07c9445cf9e4440b995a7f2dc5665229dd17794015e2c06518bcb33931e317ea",
       "app/lib/database/dataset-catalog-evidence.server.js": "b88d41ff6c25d46378dd481fa275af6377290eb2d13f027e6841613de5c00b7c",
@@ -1398,7 +1398,7 @@
       "app/lib/oauth/google-identity-credential.server.js": "f4f7cab88f9ae1d55f6fc6c1dfe0b1d63a613039d583c2aa50aa259529b7def2",
       "app/lib/oauth/google-merchant-setup.server.js": "432ca32c4b1f2b31204f6770dbbd2453f6fbb754eb36271dfa45b63ff6f45d52",
       "app/lib/oauth/google-oauth-runtime.server.d.ts": "204ac6443fdd86405fb6228deb4b382df7d47016a0a4372c441606bee1f0b374",
-      "app/lib/oauth/google-oauth-runtime.server.js": "ff63ae8b0beb536c56a79a8b2eea8f56d0252ba51cebc61fc8ca47cc86b9432e",
+      "app/lib/oauth/google-oauth-runtime.server.js": "69d744ee07517c5e8fe2ee449f62c9184c1bb07133ef265406f9f1e6723e395e",
       "app/lib/oauth/identity-oauth-authorization.server.js": "ae2aa20b0fc33be01fcbf022a400a49cbf8a1d022662bcd5d5ce1819d31db0aa",
       "app/lib/oauth/identity-permission-preflight.server.d.ts": "d60ccb2f4ed4a0d7ce0f62c59549271d8a9cdca616c8bcccf3683f873e9dbb87",
       "app/lib/oauth/identity-permission-preflight.server.js": "43e71ce2965d9cfdf84ef6edccd81f5fa603b6dba83481af76a0b5eb0af2d056",
@@ -1419,7 +1419,7 @@
       "app/lib/providers/common-adapter.server.js": "b7647ac8f124d0ac6fa7682fe3ab61040c71939bb19a3eb6a1c1cf3f9644f1dc",
       "app/lib/providers/google-account-discovery.server.js": "9f445243ea1824a7da547df78b536b14a78abbc4e5be1ea677d5dedcead009d2",
       "app/lib/providers/google-ads-rest.server.d.ts": "128c4d6eda59dcae254979a004880d52df4f1cef8694dd70b5ddbc95776377cb",
-      "app/lib/providers/google-ads-rest.server.js": "7aec3436f5c24f568b86be309ab412e1834f3057212b628f62e1133bbdbc0c06",
+      "app/lib/providers/google-ads-rest.server.js": "f82c2f945727112f4e998d94999853a0fe122e8792da7f16e1019868e3f8f23c",
       "app/lib/providers/google-identity-collection.server.js": "221d31691fc3a1699ae771466ac13f28cffe154f9d05e84c7cb48b0d69d7d135",
       "app/lib/providers/google-live-evidence.server.d.ts": "64f2a324870f819b7f9416eb5d51cc6b1929c124694d1be49c72cafce01b8ae7",
       "app/lib/providers/google-live-evidence.server.js": "d6e7435b922636ec956e22d7699b0a93573817170c557b1755167d1c72056c52",
@@ -1438,7 +1438,7 @@
       "app/lib/providers/google-product-sales.server.js": "5c1654bfcc737d053a1cc29eac0d8e50cecd18c7443912c64fd97b681b0ec94d",
       "app/lib/providers/google-raw-projection.server.js": "984280183586bb4260679cf60ff90a5dea54c50412d4469b83e78ef20534a483",
       "app/lib/providers/google-reporting-authority.server.d.ts": "70107ae21296bcdb87561efadf2ea79316eacfb4e5a3d60275836cb18cc8a828",
-      "app/lib/providers/google-reporting-authority.server.js": "580024dd12f72c21291c7483810cd564d524e1c2b69edc6f60582b9038e9492d",
+      "app/lib/providers/google-reporting-authority.server.js": "c425e9549ea2a37599368fa7034ca0870d25617e7085c1960388f9bad341e187",
       "app/lib/providers/google-reporting.server.d.ts": "b4eb70e3df19c82481f5a4e6d906807ccedff9fa5400d22f855c7ea4eda30c72",
       "app/lib/providers/google-reporting.server.js": "9b4a1142b88e87a63e44a3e187ad18f162543eee1b48ee3b331da39d479abaad",
       "app/lib/providers/google-source-candidates.server.js": "9b9e01a77651439c3f090f2bf222886ddc63b7991c8252997141f511ea3b0cf7",
@@ -1536,11 +1536,11 @@
       "app/lib/refresh/google-private-request.server.js": "7b0478039ba92f5edf5c885ff73f7d8c47b68372114f1b095b4454cc11bf4dfd",
       "app/lib/refresh/google-quota-observation.server.js": "9eb32e1a3139ee0308e3cf5f47978f680bda37685321f6bdd81b26975e424f2a",
       "app/lib/refresh/google-raw-dataset-plan.server.js": "45c00b5234c519f134342360932a40dc482aba4201dc90f46801e40889ea17ba",
-      "app/lib/refresh/google-raw-datasets.server.js": "eab2650fe58a2728cee572ce49976fc0f105723ec81a19b2019f3f5f5a0f0b4f",
+      "app/lib/refresh/google-raw-datasets.server.js": "d64feb8954d4148bba1898f0c4d84721caf2e04d7945a009407f56a7a83a4044",
       "app/lib/refresh/google-raw-reader.server.js": "6c9a848346cd759cda862f74f2894c95671f1544d02fcf33e67b5856b96d8578",
       "app/lib/refresh/google-raw-request.server.d.ts": "40a61ee0a5d38fe8f35b942073215641702826d76ba7fac375bd014445e80f7f",
       "app/lib/refresh/google-raw-request.server.js": "cf4d8ec140f409815c16d46580c59474629edeba54344c662ca1b12134bc95f1",
-      "app/lib/refresh/google-raw-server.server.js": "d2ffd92cafd460902732d183872a8d22b3b1bcfa8b9658ce5d66fc46907d0120",
+      "app/lib/refresh/google-raw-server.server.js": "4e5ca314579e20742c3527b4ff0398513efd63577757f06b87bb202af14bf68a",
       "app/lib/refresh/google-read-runner.server.js": "062c18a85b675190e2847fe7129132b0852f5643923419a001cc5504153d80d4",
       "app/lib/refresh/google-refresh-credential.server.js": "b6cbd4b836cd9a5aa2c904ce651928017ac18122bcaeace3aa651f2c68f03b1c",
       "app/lib/refresh/google-server-runtime.server.js": "e6d28533aa6ed11badaef879bfada59b29249ad6b033c7f304b6c48e4750fd4a",
@@ -1650,7 +1650,7 @@
       "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "c7c5f740f09a2d416783f0a9dcaee878577b9973273dde12ee6bc4d7dfcbd5f6",
+      "app/routes/_admin.settings.tsx": "bec397d10613a585a68d8053e9db0dd41efe5976fd8d6c5eb39d3857d8139a19",
       "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -10990,6 +10990,45 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/google-meta-settings-flow.test.js",
         "tests/permission-setup-selection.test.js"
+      ]
+    },
+    {
+      "id": "d01-f-google-refresh-reauthorization-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved Google F02.11 permanent refresh denial handling, Settings reconnect and isolated tests, retaining connection on temporary errors."
+      },
+      "rationale": "Only Google token endpoint HTTP 400 invalid_grant during refresh requires reconnect. Stop the daily job before data collection and use the existing lifecycle version check. Preserve reporting and Merchant selections. Temporary failures do not revoke access.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "D01-F harness: d01-f-google-reconnect-reporting.mjs and d01-f-google-reconnect-daily.mjs invalid / temp on isolated PostgreSQL 17.11, 177 migrations with pg_cron scheduling excluded, synthetic HTTP",
+        "node --test tests/eo-04c-google-reporting-authority.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/google-identity-credential-lifecycle.test.js tests/google-merchant-reconnect-oauth.test.js tests/google-meta-settings-flow.test.js tests/permission-setup-selection.test.js tests/google-raw-datasets-permission.test.js tests/eo-07a-google-daily-refresh.test.js tests/d01-google-daily-products.test.js",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js",
+        "react-router typegen and tsc --noEmit"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/components/use-permission-settings.tsx",
+        "app/lib/oauth/google-oauth-runtime.server.js",
+        "app/lib/providers/google-ads-rest.server.js",
+        "app/lib/providers/google-reporting-authority.server.js",
+        "app/lib/refresh/google-raw-datasets.server.js",
+        "app/lib/refresh/google-raw-server.server.js",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

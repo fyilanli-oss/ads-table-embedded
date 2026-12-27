@@ -483,6 +483,13 @@ export function usePermissionSettings({productsReady, availability, unavailableR
           ? "Merchant Center access is missing. Your selection has not changed."
           : "No Merchant Center account is linked to the requested Google Ads account. Link one in Google Ads. Your selection has not changed."} />;
       if (connected && !unknown) return null;
+      if (feature === "google_ads" && !reply && !unknown && base?.view === "reauthorization") {
+        return <s-stack direction="block" gap="base">
+          <s-badge tone="warning">Reauthorization required</s-badge>
+          <s-paragraph>Google Ads authorization is no longer valid. Reconnect to resume data refreshes.</s-paragraph>
+          <s-button disabled={busy || !productsReady ? true : undefined} onClick={() => open("google_ads")}>Reconnect Google Ads</s-button>
+        </s-stack>;
+      }
       if (feature === "meta" && !reply && !unknown && base?.view === "reauthorization" && base.missingScopes?.length) {
         return <s-stack direction="block" gap="base">
           <s-badge tone="warning">Reauthorization required</s-badge>

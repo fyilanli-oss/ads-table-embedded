@@ -268,8 +268,22 @@ test("first Google provider error stops without automatic retry", async () => {
 
 test("refresh failure stops before the first Google Ads query and is not retried", async () => {
   const calls = [];
+  let transitions = 0;
   const runtime = createGoogleReportingAuthorityRuntime({
-    database: database(),
+    database: {async query(sql, values) {
+      const row = databaseRow();
+      if (sql.includes("integrations.load_provider_connection_lifecycle(")) {
+        assert.deepEqual(values, [row.connection_id, installationAuthority.workspaceId, 2, "google_ads"]);
+        return {rows: [{...row, lifecycle_status: "connected", connection_version: 3}]};
+      }
+      if (sql.includes("integrations.transition_provider_connection_lifecycle(")) {
+        assert.deepEqual(values.slice(1,8), [row.connection_id, installationAuthority.workspaceId, 2,
+          "google_ads", 3, "reauthorization_required", "google_refresh_grant_rejected"]);
+        transitions++;
+        return {rows: [{...row, lifecycle_status: "reauthorization_required", connection_version: 4}]};
+      }
+      return database().query(sql, values);
+    }},
     tokenVault: {
       async loadProviderTokenSet() {
         return {access_token: "stale-access-token", refresh_token: "vault-refresh-token"};
@@ -290,6 +304,7 @@ test("refresh failure stops before the first Google Ads query and is not retried
     runtime.prepareEvidenceExecution({installationAuthority}),
     (error) => error.code === "GOOGLE_ADS_OAUTH_TOKEN_EXCHANGE_FAILED",
   );
+  assert.equal(transitions, 1);
   assert.deepEqual(calls, ["oauth2.googleapis.com"]);
 });
 

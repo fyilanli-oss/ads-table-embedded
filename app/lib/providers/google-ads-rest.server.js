@@ -14,6 +14,11 @@ export const GOOGLE_ADS_REST_VERSION = "v25";
 
 const CUSTOMER_RESOURCE_PATTERN = /^customers\/([0-9]+)$/;
 const TOKEN_TYPE_PATTERN = /^Bearer$/i;
+// Only a rejected refresh grant at the token endpoint can invalidate a connection.
+const rejectedRefreshGrants = new WeakSet();
+export function isGoogleRefreshGrantRejected(error) {
+  return rejectedRefreshGrants.has(error);
+}
 const restFailureMetadata = new WeakMap();
 const customerNotEnabledFailures = new WeakSet();
 const accountDiscoveryExclusionFailures = new WeakSet();
@@ -205,7 +210,7 @@ async function postTokenForm({ form, fetchFn }) {
   });
   const payload = await jsonResponse(response);
   if (!response.ok) {
-    throw new GoogleAdsRestError(
+    const failure = new GoogleAdsRestError(
       "GOOGLE_ADS_OAUTH_TOKEN_EXCHANGE_FAILED",
       "Google OAuth token endpoint rejected the request",
       {
@@ -214,6 +219,10 @@ async function postTokenForm({ form, fetchFn }) {
         request_id: responseHeader(response, "x-guploader-uploadid"),
       },
     );
+    if (form.grant_type === "refresh_token" && response.status === 400 && payload?.error === "invalid_grant") {
+      rejectedRefreshGrants.add(failure);
+    }
+    throw failure;
   }
   return payload;
 }

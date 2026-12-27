@@ -100,3 +100,13 @@ Yerel entegrasyon tabanı `da5a351a`, üzerine yerel `20261225080000_d01_google_
 - F09.1–15 · Faz 1’deki kurulum ve uygunluk kontrolünü koru. İlk kurulum tamamlanır tamamlanmaz ilgili sağlayıcının yalnız dünkü verisini otomatik çek. Kullanıcının ayrılması, yeniden açılış, zamanlanmış iş ile çakışma ve yeniden bağlanma koşullarını ayrı kanıtla. A09.25–28 ve üç B10.8 ile birlikte değerlendir. Tamamlanmış işi yineleme.
 
 Elle başlatılan sonuç otomasyonu doğrulamaz. Bu kayıt D02 geliştirme veya çalıştırma izni vermez.
+
+### F09.2, F09.4, F09.6 ve F09.10–15 — İlk çekim ve yeniden bağlantı · 27 Aralık 2026
+
+**Açık.** [F02.19–20](D01-F-V1-SONUCLAR.md) erişim engelini çözüyor. Yeni işin zamanında başlaması ve dünkü işin tamamlanması F09 kapsamındadır. Kuyruk saati (20261020120802) ile veri günü uygunluğunu ayrı kontrol et. Mevcut günlük ön kontroller bağlantı öncesindeki günü reddedebiliyor.
+
+- Klaviyo F09.6, F09.11–13. UTC provasında 27 Aralık 16.54 bağlantısından sonra 26 Aralık işi not_due kaldı, ilk saat 17.06 idi. Sonraki saat çalıştırılmadı. 20261104181254 satır 35 önceki günü ayrıca reddediyor.
+- Meta F09.2, F09.11–13. 20261104161732 satır 35 aynı tarih kontrolünü içeriyor. Kod incelemesi, uygulamalı tekrar açık.
+- Google F09.4, F09.11–13. google-raw-server.server.js satır 139, commit_refresh_preflight_with_deadline ve 20261020143838 satır 71 üzerinden gün başlangıcını uygunluk anıyla karşılaştırıyor. Kod incelemesi, uygulamalı tekrar açık.
+
+Her sağlayıcı için kurulumu tamamlanınca dünü beklemeden başlatma, yeniden bağlantıda yalnız eksik dünü alma, tamamlanan günü ve eşzamanlı işi yinelememe, Dataset yazımı, geri okuma ve iş kapanışı ayrı doğrulanacak. Daha eski günlere açılma yok. Shopify Products geri dönüşü F09.14 ile birlikte ele alınacak. Zamanlama veya veri erişimi kuralları bu kayıtta değiştirilmedi.

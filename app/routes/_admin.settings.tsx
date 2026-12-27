@@ -1339,9 +1339,14 @@ export default function Settings() {
               {permissions.providerContent("google_ads")}
               {!googleWorking && state.view === "connected" ? (
                 <>
-                  {providerConnectionStatus}
+                  {state.googleAccessDenied ? (
+                    <>
+                      <s-badge tone="warning">Refresh paused</s-badge>
+                      {productAccess === "missing" ? <s-paragraph>Connect Shopify Products to resume data refreshes.</s-paragraph> : null}
+                    </>
+                  ) : providerConnectionStatus}
                   <s-paragraph>
-                    {state.accounts.length} Google Ads advertiser account(s) connected.
+                    {state.accounts.length} Google Ads advertiser account(s) {state.googleAccessDenied ? "saved" : "connected"}.
                   </s-paragraph>
                   <s-paragraph>
                     Reporting Account: {state.accounts.find(

@@ -328,7 +328,7 @@ for(const feature of ["google_ads","meta"]){
   });
 }
 
-test("A09.20: Products removal pauses all three connected cards until access returns", () => {
+function connectedSettingsFixture() {
   const route = new URL("../app/routes/_admin.settings.tsx", import.meta.url);
   const require = createRequire(route);
   const {createElement} = require("react");
@@ -353,9 +353,37 @@ test("A09.20: Products removal pauses all three connected cards until access ret
     if (id.includes(".server") || id.endsWith("/server")) return {};
     return require(id);
   }, mod);
+  return {loaded, render: () => renderToStaticMarkup(createElement(mod.default))};
+}
+
+test("F02.26: denied Google Ads access shows Refresh paused on reopen and keeps account management", () => {
+  const {loaded, render} = connectedSettingsFixture();
+  loaded.shopifyProductAccess = "ready";
+  const google = () => render().split('heading="Google Ads"')[1].split("</s-section>")[0];
+  assert.match(google(), /tone="success">Connected/);
+  loaded.googleAccessDenied = true;
+  for (const access of ["ready", "ready", "missing"]) {
+    loaded.shopifyProductAccess = access;
+    const card = google();
+    assert.match(card, /tone="warning">Refresh paused/);
+    assert.doesNotMatch(card, /Connected|account\(s\) connected/);
+    assert.match(card, /Google Ads access denied/);
+    assert.match(card, /Check access to your Reporting Account/);
+    assert.match(card, /Reporting Account: First/);
+    assert.match(card, />Reporting Account<\/s-button>/);
+    assert.equal(card.includes("Connect Shopify Products to resume data refreshes."), access === "missing");
+  }
+  loaded.shopifyProductAccess = "ready";
+  loaded.googleAccessDenied = false;
+  assert.match(google(), /tone="success">Connected/);
+  assert.doesNotMatch(google(), /Google Ads access denied|Refresh paused/);
+});
+
+test("A09.20: Products removal pauses all three connected cards until access returns", () => {
+  const {loaded, render} = connectedSettingsFixture();
   for (const access of ["ready", "missing", "ready"]) {
     loaded.shopifyProductAccess = access;
-    const html = renderToStaticMarkup(createElement(mod.default));
+    const html = render();
     const paused = access === "missing";
     if (paused) assert.match(html, /Not connected/);
     for (const name of ["Meta", "Google Ads", "Klaviyo"]) {

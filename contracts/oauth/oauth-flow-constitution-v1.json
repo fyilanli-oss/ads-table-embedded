@@ -1650,7 +1650,7 @@
       "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "a2b494a4f0b5fa9a770addfb62303bdc89700f1ab5ccef1fb1bf4c68116c9938",
+      "app/routes/_admin.settings.tsx": "b8d13f7de1af928d45c59427d8d8ca0e6226b1f80c640ef56cd56cf4e42086e5",
       "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -1874,7 +1874,7 @@
       "tests/google-merchant-discovery-permission.test.js": "faf0d9680de34d5ffd3c54be340da0af8418b71e7bd20b357100c8057cd10251",
       "tests/google-merchant-reconnect-oauth.test.js": "c4f63b3dc451db843f3340c40ab7151b9637ea428fac6f8741b4797d697b937f",
       "tests/google-merchant-server-permission.test.js": "07a7f62b0cbea9a0cbd792858b1c0ae1be3c9897670a6f6bd2d45059739632ab",
-      "tests/google-meta-settings-flow.test.js": "e399ca63df99a8205f083b5edbb43c422127055115ca64427af69d70fe5abcdb",
+      "tests/google-meta-settings-flow.test.js": "d5ffcaebefc8a830446acb2597996fc3d8687f4de2c5083d046ce28ffbee27ce",
       "tests/google-partial-permission-return.test.js": "438bce0193edd38cd3e7aafbf2f5007d86535254d41d1acc52126733196b2e63",
       "tests/google-pd-normal-scope.test.js": "832db70497b9143b1053bb86dc9a92e56f2a157fe34c899ff9c89dc0276c340a",
       "tests/google-raw-datasets-permission.test.js": "0b4b88318c3733ec1f36a926b16aa3a86ad650ccd528781100ddb244ff6ac34c",
@@ -11297,6 +11297,38 @@
         "app/routes/_admin.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/d01-settings-bootstrap.test.js"
+      ]
+    },
+    {
+      "id": "d01-f0226-google-access-badge-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved showing Refresh paused instead of Connected on Google Ads access denial while retaining guidance and account selection."
+      },
+      "rationale": "Show the paused status and saved account count for the selected Google Ads account with an access warning. Retain the Products reminder and account management. No provider or lifecycle changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/google-meta-settings-flow.test.js tests/permission-settings.test.js tests/d01-settings-bootstrap.test.js",
+        "D01 F02.26 Meta, Google Ads and Klaviyo daily access denial, Settings reload on isolated PostgreSQL"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/google-meta-settings-flow.test.js"
       ]
     }
   ],

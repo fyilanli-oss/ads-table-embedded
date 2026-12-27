@@ -470,3 +470,14 @@ F02.8 ve F02.9 tekrar geçti. 416 uygulama ve 19 koruma testi, iki anayasa kontr
 **Doğrulama.** İzole PostgreSQL 17.11, 177 migration ve sentetik HTTP. tests/fixtures/d01-f-meta-reporting-access.mjs ile üç hesap, bir erişim kaybı, seçim değişikliği, eski hesaba kaydetme reddi, tüm hesaplara erişim kaybı, geri dönüş ve genel 403 sınandı. D01-F-META-STOP-7/lost-list.mjs ile günlük refresh'in 403 sonrası durması, önce ve sonra liste kontrolü, kalan hesaba geçiş ve erişimin geri gelmesi geçti. Modal işaretlemesi ve kullanıcı işlemleri ayrı bileşen testleriyle doğrulandı. 469/469 uygulama, 19/19 koruma testi, iki anayasa kontrolü, typegen, tsc --noEmit ve git diff --cached --check geçti. Yerel proof/reporting.log, proof/daily.log, suite.log, guards.log, types.log. İzole sunucu kapatıldı. Yeni izin, ortak DB, canlı çağrı, CI, merge veya yayın yok.
 
 27 Aralık 2026 kontrolü · [Meta hesap erişimi](https://developers.facebook.com/docs/business-management-apis/business-asset-management/guides/ad-accounts/) · [Shopify seçenek listesi](https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/option-list)
+
+### F02.6 · Son hesap seçimi değişikliğinin bağımsız tekrarı · 27 Aralık 2026
+
+**Faz 1 yerel teknik kabulü geçti.** Denetçi 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 arşivinde önceki sonuçlar paylaşılmadan çalıştı. Değişen 11 dosyanın içeriği kontrol edildi. İzole PostgreSQL 17.11, 177 migration, sentetik HTTP. Ürün kodu değişmedi.
+
+- Seçili act_123 için tek Insights 403 sonrası iş ve durdurma kaydı paused, neden provider_permission_denied. Ham kayıt ve teslim yok. Bağlantı ve iki kayıtlı hesap korundu. Otomatik seçim olmadı.
+- Erişimi kaybedilen hesap Access lost metniyle görünür, seçilemez. Seçilebilir hesap yoksa Save selection kapalı. Kullanıcı eylemini temsil eden act_99000555 seçimi kaydedildi. Eski kayıt korunarak uyarı kalktı. Erişim geri gelince kayıp etiketi kalktı.
+- Genel 403 ile hesap kontrolü tamamlanamadığında hesaplar kayıp olarak işaretlenmedi ve seçim ekranı açılmadı.
+- Ayrı zamanlama provasında aynı PostgreSQL oturumunda liste açılırken act_99000555 erişilebilirdi. Kaydetmeden önce sentetik Meta listesinden kaldırıldı. Sunucu kaydı metaAccessError=lost ile reddetti. Mevcut act_99000444 değişmedi. Liste yeniden açıldığında yalnız act_99000555 kayıp işaretlendi. React hook testinde ret yanıtı başarı olarak uygulanmadı ve uyarı gösterildi.
+
+**Kanıt.** Üç PostgreSQL provası ve 46/46 Node testi geçti. D01-F-META-STOP-8 yerel kayıtları f026-fixture.log, f026-list.log, f026-node.log, f026-mid-save.mjs, f026-mid-save.log, proof/F026_MetaMidSave.json, proof/F02_MetaReportingAccess.json ve proof/daily-stop-lost-account.json. PostgreSQL kapatıldı. Bileşenler statik çıktı ve benzetilmiş React/fetcher ortamında sınandı. Canlı Meta ve Shopify görsel kabulü yapılmadı. Seçim sonrası yeni hesabın ilk günlük işinin tamamlanması [D02 · C07.42](D02-REFRESH.md#kota) kapsamında açık.

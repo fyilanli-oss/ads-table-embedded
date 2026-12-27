@@ -556,3 +556,35 @@ test("F03.5–7 stale setup forms cannot write when Products is missing or canno
     assert.equal(runtimes, 0);
   }
 });
+
+test("F03 and E10.10 never parse a Settings form after failed authentication", async () => {
+  let reads = 0, runtimes = 0;
+  const failure = new Error("session unavailable");
+  const route = loadRoute({authenticate: async () => { throw failure; },
+    providerRuntime: () => { runtimes++; throw new Error("unexpected runtime"); }});
+  function submission(fields, search = "") {
+    const request = formRequest(fields);
+    const post = new Request(request.url + search, request);
+    const parse = post.formData.bind(post);
+    post.formData = () => { reads++; return parse(); };
+    return post;
+  }
+  for (const feature of ["shopify_products", "meta", "google_ads", "klaviyo"]) {
+    const request = submission({intent: "permission_connect", feature, requestId});
+    await assert.rejects(route.action({request}), err => err === failure);
+    assert.equal(request.bodyUsed, false);
+  }
+  const status = {provider: "klaviyo", intent: "check_klaviyo_spend"};
+  const hint = "?check_klaviyo_spend=1";
+  for (const fields of [status, {provider: "klaviyo", intent: "update_klaviyo_spend", estimatedSpend: "120"}]) {
+    const request = submission(fields, hint);
+    assert.deepEqual(await route.action({request}),
+      {ok: false, provider: "klaviyo", code: "KLAVIYO_SPEND_UPDATE_UNCONFIRMED"});
+    assert.equal(request.bodyUsed, false);
+  }
+  const native = new Response(null, {status: 401});
+  const expired = loadRoute({authenticate: async () => { throw native; }});
+  await assert.rejects(expired.action({request: submission(status, hint)}), err => err === native);
+  assert.equal(reads, 0);
+  assert.equal(runtimes, 0);
+});

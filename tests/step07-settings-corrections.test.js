@@ -86,7 +86,7 @@ function harness({productsGranted = false, accounts = [account], providerRuntime
   const exports = {};
   new Function("require", "exports", compiled)(imported, exports);
   h.shouldRevalidate = exports.shouldRevalidate;
-  h.action = fields => exports.action({request: new Request("https://example.test/settings", {
+  h.action = (fields, target = "") => exports.action({request: new Request(new URL(target, "https://example.test/settings"), {
     method: "POST", body: new URLSearchParams(fields),
   })});
   h.render = () => {
@@ -424,16 +424,21 @@ test("E10.10 Klaviyo Update spend separates a normal save, validation and unknow
     assert.equal(h.find("s-button","Update spend"),undefined);
   };
   unknown(await h.action(update));
-  let submitted;
-  h.navigate = (form,options) => {assert.equal(options.method,"post");submitted=Object.fromEntries(form);};
+  let submitted, target;
+  h.navigate = (form,options) => {
+    assert.equal(options.method,"post");
+    target = options.action;
+    assert.equal(target, "?check_klaviyo_spend=1");
+    submitted=Object.fromEntries(form);
+  };
   check().props.onClick();
   assert.deepEqual(submitted,status);
   h.authority=async()=>{throw Error("LOCAL_INTERRUPTION");};
-  unknown(await h.action(submitted));
+  unknown(await h.action(submitted, target));
   assert.equal(reads,0);
   h.authority=undefined;
-  unknown(await h.action(submitted));
-  h.actionData=await h.action(submitted);
+  unknown(await h.action(submitted, target));
+  h.actionData=await h.action(submitted, target);
   h.render();
   assert.match(text(card()),/120 USD/);
   assert.doesNotMatch(text(card()),/90 USD|couldn't verify|could not be connected/);

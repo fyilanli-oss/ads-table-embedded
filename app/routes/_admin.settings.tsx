@@ -473,6 +473,8 @@ function providerProductAccess(verified: Awaited<ReturnType<typeof routeAuthorit
     available: permissionRelease?.availability.shopify_products === true});
 }
 
+const spendStatusSearch = "?check_klaviyo_spend=1";
+
 export const action = async ({request}: ActionFunctionArgs) => {
   let fields: Promise<FormData> | undefined;
   const readForm = () => fields ??= request.formData();
@@ -485,11 +487,15 @@ export const action = async ({request}: ActionFunctionArgs) => {
       return checkingSpend(input) || input.get("intent") === "permission_revoke_products";
     });
   } catch (error) {
-    // A database outage can also prevent session lookup, before the callback.
-    // Forward authentication responses. Never return account data on failure.
+    // Never start parsing a form on an authentication failure. The URL hint
+    // can only select a data-free failure response, never authorize an action.
     if (error instanceof Response) throw error;
-    const input = await readForm().catch(() => null);
-    if (!input || !checkingSpend(input)) throw error;
+    if (fields) {
+      const input = await fields.catch(() => null);
+      if (!input || !checkingSpend(input)) throw error;
+    } else if (!request.url || new URL(request.url).searchParams.get("check_klaviyo_spend") !== "1") {
+      throw error;
+    }
     return {ok: false, provider: "klaviyo", code: "KLAVIYO_SPEND_UPDATE_UNCONFIRMED"} satisfies ActionData;
   }
   const form = await readForm();
@@ -1379,7 +1385,7 @@ export default function Settings() {
                     const form = new FormData();
                     form.set("provider", "klaviyo");
                     form.set("intent", "check_klaviyo_spend");
-                    submit(form, {method: "post"});
+                    submit(form, {method: "post", action: spendStatusSearch, replace: true});
                   }}>Check status</s-button>
                 </>
               ) : null}

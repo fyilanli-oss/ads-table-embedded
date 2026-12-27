@@ -2012,7 +2012,8 @@
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
       "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05",
-      "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql": "942d44c8574f4eb885680554e3d72cd21b816a7928ebc027a8cca922d32f9181"
+      "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql": "942d44c8574f4eb885680554e3d72cd21b816a7928ebc027a8cca922d32f9181",
+      "supabase/migrations/20261227133000_d01_meta_permission_stop.sql": "1ab7419f9e615602c785875fcd99b8fb93724f5aeb997c0b157836538627208b"
     }
   },
   "revisions": [
@@ -10852,6 +10853,38 @@
       "changed_paths": [
         "app/lib/refresh/meta-raw-server.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "d01-f-meta-permission-stop-reader-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved the local SQL step to read Meta refresh access stops for the current store, connection and reporting account with isolated tests."
+      },
+      "rationale": "Expose only an active Meta permission stop for the current identity and selection, matched to the exact job fence. No direct table reads by runtime.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "Isolated PostgreSQL 17.11, D01-F-V1 harness, tests/fixtures/d01-f-meta-permission-stop.mjs",
+        "node tools/check-migration-lineage.mjs",
+        "node --test tests/a6-tech-01-f01-migration-lineage.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261227133000_d01_meta_permission_stop.sql"
       ]
     }
   ],

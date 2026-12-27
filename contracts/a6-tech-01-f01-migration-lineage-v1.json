@@ -1842,6 +1842,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261227133000",
+      "name": "d01_meta_permission_stop",
+      "file": "supabase/migrations/20261227133000_d01_meta_permission_stop.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "5c58ffac80b50c89721399fae28b6781beba5d8b3d3ac13abff285280b383384",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

@@ -832,3 +832,45 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Risk ve sonuç.** Eski bağlantının gecikmiş hatası kullanıcıyı tekrar bağlantı kurmaya zorlayabilir. Meta, Google Ads ve Klaviyo istekleri bekletildi. Bağlantı kesilip aynı hesaba yeniden bağlanıldı. Bağlantı ID'si korundu, kimlik bilgileri ve sürüm değişti. Sonra eski istek 403 döndürdü. Yeni izinler, seçimler, Merchant bağı, Klaviyo maliyeti ve Settings değişmedi, erişim uyarısı oluşmadı. Farklı hesaba geçiş kapsam dışı. Ürün düzeltmesi gerekmedi. Kanıt D01-F-F0229-59729/audit-summary.json ve proof.
 
 İki kabul de izole PostgreSQL 17.11, 182 migration, pg_cron hariç, sentetik HTTP ile yapıldı. Canlı sağlayıcı, gerçek Shopify gönderimi ve görsel kabul yok. Bu iki sonuç F02'nin tamamının aynı sürümde tekrarlandığı anlamına gelmez. F02.25 geçici 503 sonrası otomatik devam üç sağlayıcıda da D02-REFRESH §2 kapsamında açık.
+
+### F02 — 29 maddenin bağımsız yerel tekrarı · 27 Aralık 2026
+
+**Sürüm ve yöntem.** Ürün bdeb2553c4f5ca90a8b5ec46c95de20f71ed1982. [F02.1–29 koşulları](D01-F-V1.md#L49). Üç denetçi görevleri paylaştı. PostgreSQL 17.11 ortamları sırayla çalıştı. 182 migration, pg_cron ve iki zamanlama hariç. Dış servis HTTP yanıtları sentetikti. Settings sunucu çıktısı kullanıldı. Canlı sağlayıcı, ortak DB, gerçek Shopify gönderimi, tarayıcı, rapor ekranı ve CI kapsam dışı. Ürün kodu değişmedi.
+
+**Kanıt dizinleri.** A = D01-F-FINAL-59729, B = auditF02finalB/cases, C = F02final-K17-22-28-29-bdeb2553. A için final-measurements.json ve proof klasörü. B için alt dizinler aşağıda. İlk sonuçlar ve düzeltme geçmişi yukarıda korunur.
+
+| Madde | Faz 1 | Bu sürümde gözlenen davranış | Kanıt |
+|---|---|---|---|
+| F02.1 | Geçti | Products kaldırıldığında üç okuyucu durdu. Üç sağlayıcıya sıfır veri isteği, Dataset yazımı yok. | A F02.1, revoked-* |
+| F02.2 | Geçti | Yalnız Orders kapandı. Products ve bağlantılar korundu. | A F02.2 |
+| F02.3 | Geçti | Geçici Shopify hatasında kalıcı bağlantılar değişmedi. Settings o istekte yüklenmedi. | A F02.3 |
+| F02.4 | Geçti | Products geri verilince üç bağlantı doğrulandı. Bekletilen hesap yok. Kuyruk not_due olduğundan yeni veri çekimi görülmedi. | A F02.4 |
+| F02.5 | Geçti | 401 ve Meta kod 190 sonrası yeniden yetkilendirme istendi. Kartta Not connected ve Connect Meta göründü. | A F02.5 |
+| F02.6 | Geçti | 403 işi duraklattı. Settings hesap düzeltmesi istedi, erişimi kaybedilen hesap seçilemedi. | A daily-stop-access, F02_MetaReportingAccess |
+| F02.7 | Geçti | ads_read, business_management, catalog_management ayrı ayrı eksik izin adıyla bildirildi. Reconnect Meta ve yeniden bağlantı doğrulandı. | A F02.7_*, scope-unit.log |
+| F02.8 | Geçti | Meta 503 sonrası bağlantı korundu. İş running kaldı, sonraki iş F02.25'te başarısız. | A daily-stop-F02.8 |
+| F02.9 | Geçti | Meta 429 sonrası bağlantı korundu, iş durakladı. | A daily-stop-F02.9 |
+| F02.10 | Geçti | Süresi dolmuş Google anahtarı bir kez yenilendi, yeni anahtar kullanıldı. Hesap 123 ve Merchant 99 korundu. Sürüm 1 → 2. commit_google_refresh_renewal gerçek adstable_runtime rolüyle bir satır döndürdü. İş tamamlandı ve Dataset yazıldı. | B 10, 10role/renewal-role.ndjson |
+| F02.11 | Geçti | Google invalid_grant sonrası yeniden bağlantı istedi. | B 11 |
+| F02.12 | Geçti | Google Ads hesap uyarısı verildi. Merchant kontrolü Ads engelini kaldırmadı. | B 12 |
+| F02.13 | Geçti | Merchant bağlantısı kaybolunca uyarı ve yeni seçim doğrulandı. Boş liste de sınandı. | B 13, 13empty |
+| F02.14 | Geçti | Merchant ürün okuma reddinde durdu. Ret sürerken açılmadı. Erişim gelince yeni iş tamamlandı. | B 14 |
+| F02.15 | Geçti | Google 503 sonrası bağlantı korundu. Sonraki iş F02.25'te başarısız. | B 15 |
+| F02.16 | Geçti | Google 429 sonrası bağlantı korundu. Ek testte kota süresi dolduğunda bile hesap beklemede kaldı, yeni iş başlayamadı. | B 16 |
+| F02.17 | Geçti | Klaviyo süresi dolan anahtarı yeniledi. İkinci okuma başarılı. Sürüm 2 → 3 değişirken 90 USD dönem satırı aynen korundu. | C F02.17 |
+| F02.18 | Geçti | invalid_grant sonrası yeniden bağlantı istendi. Sonraki okumada istek yok. | C F02.18 |
+| F02.19 | Geçti | Klaviyo metrics 403 sonrası yeniden bağlantı istendi. Yeni dış istek yok. | C F02.19 |
+| F02.20 | Geçti | Eksik metrics:read ve kaynak 403 ayrı sınandı. İkisinde de yeniden yetkilendirme istendi. | C F02.20-refresh, F02.20-403 |
+| F02.21 | Geçti | 503 sonrası bağlantı korundu. Yeni iş F02.25'te başarısız. | C daily21 |
+| F02.22 | Geçti | 429 sonrası bağlantı korundu. Duraklama kaydı kesinleşti. | C daily22 |
+| F02.23 | Geçti | Beş açılışın her birinde Shopify kimlik okuması bir, onaylı Meta debug_token bir, Google ve Klaviyo sıfır. | A F02.23 |
+| F02.24 | Geçti | Aynı mağazada sırayla bir sağlayıcı reddedildi. Diğer ikisi üç durumda da Dataset yazdı. Altı iş tamamlandı. | B 24G, 24M, 24K |
+| F02.25 | Başarısız | Üç sağlayıcıda 503 kaldırıldıktan sonra aynı hesap ve gün için yeni iş dış isteğe çıkamadan authority_required ile durdu. Dataset ve teslim yok. | B 25G, 25M, 25K |
+| F02.26 | Geçti | İki Settings okumasında Google ve Meta Refresh paused, Klaviyo Reauthorization required gösterdi. | B 26-27G, 26-27M, 26-27K |
+| F02.27 | Geçti | Doğrulama sonrası iki okumada üç kart Connected. Google ve Meta yeni işleri tamamladı. Klaviyo engeli kalktı, kuyruk not_due. | B 26-27G, 26-27M, 26-27K |
+| F02.28 | Geçti | 25 Aralık geçmişi korundu. Google ve Meta için birer PD, ürün performansı ve ürün satışı, Klaviyo için iki PD ve iki ürün satışı. 26 Aralık 403 sonrası yeni satır veya teslim yok. Ek Klaviyo tekrarında aynı gün 11 PD ve 9 satış satırı değişmedi. | C independent-summary.json, proof |
+| F02.29 | Geçti | Eski 403 yanıtları aynı hesaplara yeniden bağlanıldıktan sonra geldi. Yeni yetkiler, seçimler ve Settings üç sağlayıcıda korundu. | C audit-summary.json |
+
+**Toplam.** 29 ayrı kimlik sınandı. Faz 1 ölçütlerine göre 28 geçti, F02.25 başarısız. Kartın Connected kalması otomatik devam anlamına gelmiyor. Geçici hatada önceki iş running, durma sonucu request_outcome_unknown / uncertain ve hesap beklemede kaldı. Yeni iş kullanıcı müdahalesi olmaksızın veri alamadı. [D02 §2](D02-REFRESH.md) altında takip ediliyor. Google kota engeli ayrı olarak §3 kapsamında. Meta ve Klaviyo otomatik kota dönüşü bu deneyde ölçülmedi. Klaviyo yeniden bağlantı zamanlaması F09 kapsamında. F02.10 rol ölçümü D02 §4 için kullanılabilir. Faz 2 maddeleri kapatılmadı.
+
+**Prova notları.** İlk günlük Products denemesi eksik örnek dosya yüzünden uygulamaya ulaşmadı. Dosya özel test klasöründe tamamlanıp tekrar edildi. F02.17'de tüm bağlantı nesnesinin karşılaştırması sürüm değişimini de içeriyordu. Maliyet dönemine ait satır ayrıca karşılaştırıldı. F02.15–16 ek iş beklentileri başarısız, kart koşulu geçti. F02.25 sonucunda test aracının çıkış kodu yerine iş ve veritabanı sonuçları esas alındı.

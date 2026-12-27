@@ -456,3 +456,17 @@ F02.8 ve F02.9 tekrar geçti. 416 uygulama ve 19 koruma testi, iki anayasa kontr
 - İki hesaba da baştan iş bütçesi ayrıldığında yeni iş açıldı. Meta kota kaydı hâlâ act_123 için tanımlıydı. Shopify Partner kontrolü sonrası operations.load_refresh_quota_context eşleşmedi. Yeni iş configuration_missing ile durdu. Meta çağrısı, veri yazımı ve teslim yok. Eski hesabın kotası kullanılmadı. Kanıt proof/budget.log ve proof/budget-lost-account.json.
 
 **Bağımlılık.** [D02 · C07.42](D02-REFRESH.md#kota) kapsamında hesap değişiminden sonra yeni hesabın iş bütçesi, kota kaydı ve rotaları elle müdahale olmadan hazırlanmalı. Yeni hesapla ilk uygun günlük işin tamamlanması ayrıca doğrulanmalı. Bu, kota miktarının az olduğu anlamına gelmiyor. Canlı mağaza, gerçek ekran ve ortak DB kullanılmadı. İzole sunucu kapatıldı.
+
+### F02.6 · Meta Reporting Account listesinde Access lost · 27 Aralık 2026
+
+**Yerel ürün değişikliği.** 6f29aac6b5785bfca89ff05d0830f82b4c7ab505. Önceki bağımsız tekrardan sonraki ek düzenlemedir. Bu sürüm için bağımsız denetim ve canlı görsel kabul yapılmadı.
+
+**Neden ve etki.** Settings kayıtlı hesap listesini gösteriyordu. Meta erişimi kaybedilen hesap seçilebilir görünüyordu ve kaydetme reddi genel bir belirsizlik mesajına dönüşüyordu.
+
+**Çözüm.** Kullanıcı Meta Reporting Account seçicisini açınca mevcut izin ve sayfalı hesap keşfi akışı çalışır. Normal Settings yüklemesinde yeni envanter sorgusu yoktur. Bağlantı ve seçim tekrar kontrol edilir. Başarıyla okunan listede olmayan kayıtlar Access lost metniyle görünür, seçim kontrolüne alınmaz. Seçilebilir hesap yoksa kaydetme kapalıdır. Liste doğrulanamazsa hesap kaybı iddia edilmez ve seçim açılmaz. Kaydetmede yeniden doğrulama korunur. Bu sırada erişim kaybedilmişse kullanıcıya mevcut seçimin değişmediği bildirilir. Erişim geri gelince liste yeniden açıldığında etiket kalkar. Kayıtlar silinmez, hesap otomatik değiştirilmez.
+
+**Destek.** Kullanıcı Reporting Account üzerinden erişebildiği bir hesabı seçebilir veya erişimi Meta'da düzelterek listeyi yeniden açabilir. Bağlantı kaydetme başarılı olsa bile yeni hesabın ilk günlük işi için [D02 kota bağımlılığı](D02-REFRESH.md#kota) açıktır.
+
+**Doğrulama.** İzole PostgreSQL 17.11, 177 migration ve sentetik HTTP. tests/fixtures/d01-f-meta-reporting-access.mjs ile üç hesap, bir erişim kaybı, seçim değişikliği, eski hesaba kaydetme reddi, tüm hesaplara erişim kaybı, geri dönüş ve genel 403 sınandı. D01-F-META-STOP-7/lost-list.mjs ile günlük refresh'in 403 sonrası durması, önce ve sonra liste kontrolü, kalan hesaba geçiş ve erişimin geri gelmesi geçti. Modal işaretlemesi ve kullanıcı işlemleri ayrı bileşen testleriyle doğrulandı. 469/469 uygulama, 19/19 koruma testi, iki anayasa kontrolü, typegen, tsc --noEmit ve git diff --cached --check geçti. Yerel proof/reporting.log, proof/daily.log, suite.log, guards.log, types.log. İzole sunucu kapatıldı. Yeni izin, ortak DB, canlı çağrı, CI, merge veya yayın yok.
+
+27 Aralık 2026 kontrolü · [Meta hesap erişimi](https://developers.facebook.com/docs/business-management-apis/business-asset-management/guides/ad-accounts/) · [Shopify seçenek listesi](https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/option-list)

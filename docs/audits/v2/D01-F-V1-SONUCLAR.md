@@ -685,3 +685,12 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **İşlem.** Ürün kodu değişmedi. [D02 madde 2](D02-REFRESH.md) kapsamında yanıt alınan 503 ile sonucu bilinmeyen isteği ayırıp sonraki günlük işi tekrar doğrulayın. F02.25 günlük kabulü açık.
 
 **Ortam.** 83c5a2090a69c910554d9d21ddf84e463a028754, 26 Aralık veri günü, izole PostgreSQL 17.11, sentetik HTTP yanıtları ve yerel gönderim. Günlük iş elle tetiklendi. Zamanlayıcı ve canlı servisler çalıştırılmadı.
+
+
+### F02.22 — Klaviyo kota aşımı · 27 Aralık 2026
+
+**Geçti.** Normal okumada beş veri grubu tamamlandı. Sentetik GET /api/metrics yanıtı HTTP 429 ve Retry-After 60 saniye olduğunda doğrudan okuyucu veri yayımlamadan durdu. Settings iki okumada Connected kaldı ve önceki ekran metni değişmedi.
+
+**Günlük iş.** Aynı bağlantı sürümü, seçili account-123 ve 90 USD korundu. İş provider_throttled gerekçesiyle paused, çağrı settled, kuyruk held oldu. Bu çalışmada metrik isteği yalnız bir kez yapıldı. Paket yazılmadı. 503 denemesinden farklı olarak iş running kalmadı. Kullanıcıdan bağlantıyı yenilemesi istenmedi. Kod değişikliği gerekmedi.
+
+**Sınır.** 83c5a2090a69c910554d9d21ddf84e463a028754, izole PostgreSQL 17.11, 181 migration, yerel HTTP yanıtları. İlk günlük prova eksik örnek dosyası nedeniyle başlamadı. Mevcut örnekler kopyalanıp yeniden çalıştırıldı. Zamanlayıcı, 60 saniyenin tamamı ve kota açılınca otomatik devam bu testte sınanmadı. [Klaviyo kota belgesi](https://developers.klaviyo.com/en/docs/rate_limits_and_error_handling).

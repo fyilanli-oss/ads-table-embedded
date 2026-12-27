@@ -818,3 +818,17 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **İzole tekrar.** PostgreSQL 17.11, 182 migration, pg_cron hariç, sağlayıcı yanıtları sentetik. Google Ads 123 için 403 sonrası Settings yeniden açıldığında uyarı korundu. Başarılı rapor sonrası iki okumada Connected, engelli kota satırı 3 → 0, üç harcama kaydı aynı. Eski iş paused olarak saklandı. 26 Aralık için ayrı başlatılan yeni iş completed, Dataset consumed, DatasetWritePerformed=true. Dört eşleme, sekiz ham paket, 29 sayfa, ikişer performans, satış ve PD kaydı.
 
 **Kapsam.** 3172888e ile bdeb2553 arasındaki uygulama değişikliği yalnız Google raporlama yetkisi modülünde. Meta ve Klaviyo için önceki bağımsız sonuçlar geçerli, bu son tekrarda yeniden çalıştırılmadılar. Canlı sağlayıcı, tarayıcı, gerçek teslim, tam rapor matrisi ve CI kapsam dışı. İzole sunucu kapatıldı. Yerel kanıt dizini audit0227googlefinal altında metadata.log, search.log, shopping.log, retail_pmax.log, google_ads.log ve proof/restored-google_ads.json.
+
+### F02.28 — Bağımsız yerel kabul · bdeb2553 · 27 Aralık 2026
+
+**Risk ve sonuç.** Erişim reddi satışsız gün olarak kaydedilirse kullanıcı geçmiş satışını kaybedebilir veya sıfır görebilir. İlk ölçümde eksik kalan günlük iş şimdi 403 ile çalıştırıldı. Üç sağlayıcıda da erişim reddinden sonra Dataset'e yeni satır yazılmadı ve teslim çağrısı yapılmadı. İncelenen geçmiş kayıtların tüm alanları ve özetleri aynı kaldı. Ürün düzeltmesi gerekmedi.
+
+- Google Ads ve Meta için 25 Aralık'ta uygulamanın depolama katmanıyla sağlayıcı başına birer PD, ürün performansı ve ürün satışı kaydı hazırlandı. Her birinde 10 USD harcama, 500 gösterim, 25 tıklama, 35 USD satış. Google 1 adet. Meta satış adedi desteklenmediğinden boş, 1 Purchase ayrı. 26 Aralık günlük işleri durakladı. Altı kayıt korundu. 26 Aralık üç tabloda da satır yok. Önceki günün sağlayıcıdan çekimi sınanmadı. Kanıt audit0228gmfull/proof ve iki verify.log.
+- Klaviyo ilk denemede 25 Aralık SMS Campaign ve Flow PD kayıtları korunurken 26 Aralık /api/metrics 403 sonrasında üç tabloda yeni gün kaydı oluşmadı. Ek denemede 26 Aralık normal günlük işinin yazdığı 11 PD ve 9 ürün satış satırı aynı gün ikinci işte 403 alınca korundu. 9 adet, 205 USD aynı kaldı. Ürün performansı tablosuna Klaviyo yazımı desteklenmiyor. Kanıt F0228-K-independent-bdeb2553/proof ve F0228-K-real-history-bdeb2553/proof.
+- İlk Google denemesi ve Klaviyo normal kontrolü sağlayıcıdan önce SQL 57014 ile durdu. Bunlar erişim reddi kanıtı sayılmadı. Süreler değiştirilmeden ayrı tekrarlar geçti. Google ve Meta'daki ActiveSubscription okumasını teslim sayan ilk test beklentisi düzeltildi. Süreler Faz 2 konusudur.
+
+### F02.29 — Bağımsız yerel kabul · bdeb2553 · 27 Aralık 2026
+
+**Risk ve sonuç.** Eski bağlantının gecikmiş hatası kullanıcıyı tekrar bağlantı kurmaya zorlayabilir. Meta, Google Ads ve Klaviyo istekleri bekletildi. Bağlantı kesilip aynı hesaba yeniden bağlanıldı. Bağlantı ID'si korundu, kimlik bilgileri ve sürüm değişti. Sonra eski istek 403 döndürdü. Yeni izinler, seçimler, Merchant bağı, Klaviyo maliyeti ve Settings değişmedi, erişim uyarısı oluşmadı. Farklı hesaba geçiş kapsam dışı. Ürün düzeltmesi gerekmedi. Kanıt D01-F-F0229-59729/audit-summary.json ve proof.
+
+İki kabul de izole PostgreSQL 17.11, 182 migration, pg_cron hariç, sentetik HTTP ile yapıldı. Canlı sağlayıcı, gerçek Shopify gönderimi ve görsel kabul yok. Bu iki sonuç F02'nin tamamının aynı sürümde tekrarlandığı anlamına gelmez. F02.25 geçici 503 sonrası otomatik devam üç sağlayıcıda da D02-REFRESH §2 kapsamında açık.

@@ -47,7 +47,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | Sıra | Konu | Kimlikler | Durum |
 |---|---|---|---|
 | 1 | Products ve günlük işlemin durması | F02.1, F06.8, F08.10 | Yerelde düzeltildi ve doğrulandı. Bağımsız tekrar açık. |
-| 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | İncelendi, öneri onay bekliyor |
+| 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Yerelde 11/11 geçti. Bağımsız tekrar açık. |
 | 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Açık |
 | 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Açık |
 | 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | Açık |
@@ -271,3 +271,25 @@ Fırat yerel düzeltmeyi, ilgili testleri ve iki koruma kaydını onayladı. Ür
 **Neden.** supabase/migrations/20261011181612_eo04c_canonical_google_account_selection.sql:12–16 bağlantıda pending_account_selection değerine izin verir. 20261020124834_eo05a_refresh_native_inventory.sql:54 bu değeri doğrudan neden alanına aktarır. Aynı dosyada 11–13 arasındaki izinli nedenler arasında bu değer yoktur. 113–118 ortak işlemde kuyruk sonucundan sonra nedenleri yazar. Tek reddedilen kayıt işlemi geri alır. Bağlantı durumlarından eksik tek değer budur.
 
 **Öneri.** Yeni migration ile yalnız refresh_inventory_status_reason_check listesine pending_account_selection ekle. Önceki değerleri, hazır olma kurallarını ve yetkileri koru. Bu ortak neden hangi ekranın eksik olduğunu tek başına belirtmez. Onay sonrası her kimliği izole PostgreSQL ile ayrı doğrula. Bekleyen sağlayıcıya iş verilmemesini, neden kaydını, diğer iki sağlayıcının hazırlanabilmesini ve kurulum tamamlandıktan sonra uygunluk kontrolünün normale dönmesini izle. Faz 2 otomasyonu ayrı kalır.
+
+### Adım 2 · Yerel düzeltme ve tekrar · 27 Aralık 2026
+
+Ürün dalı codex/d01-eo07a-integration, yerel commit 4314c441bf0f789af841125463087fd3ef0983ac. İlk denetim sonuçları korunmuştur. Bağımsız tekrar yapılmadı.
+
+**Çözüm.** 20261227121000_d01_refresh_pending_account_selection.sql yalnızca refresh_inventory_status_reason_check listesine pending_account_selection ekler. Önceki 15 neden korunur. İzinler, hazır olma koşulu, zamanlayıcı ve sağlayıcı çağrıları değişmez. Takip kaydı yalnız izole uygulamaya izin verir.
+
+**Yöntem.** D01-F-V1 yerel test ortamı, ürün tabanı 10b1bed4da8c6829ff31de6cd19dc1a8675c5685, PostgreSQL 17.11, 175 önceki migration, zamanlama kapalı, Shopify ve sağlayıcı HTTP yanıtları sentetik. tests/fixtures/d01-f-queue.mjs ve yeni SQL dosyası common.mjs yanına kopyalanarak node d01-f-queue.mjs çalıştırıldı. Her denemede ayrı veritabanı kullanıldı. Önce 23514 ve boş envanter doğrulandı. Aynı kurulum korunarak migration uygulandı ve gerçek koordinatör rolüyle tekrar denendi.
+
+| Kimlik | Yerel sonuç | Doğrulanan davranış |
+|---|---|---|
+| F06.7 | 3/3 | Meta, Google Ads ve Klaviyo ayrı ayrı yarım bırakıldı. Bekleyen hesap kuyrukta yok. İş ve ham paket oluşmadı. |
+| F07.26 | 3/3 | Her sağlayıcı için pending_account_selection kalıcı olarak okundu. |
+| F08.13 | 3/3 | Her sağlayıcı sırayla beklerken diğer iki sağlayıcı hazır kaldı ve her biri için açık kuyruk kaydı okundu. |
+| F09.3 | 1/1 | Google Reporting Account seçildi, Merchant beklerken iş ve ham paket oluşmadı. Merchant seçilince uygunluk kontrolüne döndü. |
+| F09.5 | 1/1 | Klaviyo hesabı seçildi, maliyet beklerken iş ve ham paket oluşmadı. Maliyet kaydedilince uygunluk kontrolüne döndü. |
+
+11/11 denemede kurulum tamamlandıktan sonra her bağlı sağlayıcı için ready_for_entitlement_check ve tek açık hesap kaydı doğrulandı. Bu değer veri çekiminin başladığını göstermez. Faz 2 otomasyonu, ortak DB, canlı servisler ve F grubunun tamamı çalıştırılmadı.
+
+**Destek.** Bekleme nedeni ortak. Eksik adımı Settings üzerinden kontrol edin. Meta hesap seçimi, Google hesap ve Merchant seçimi, Klaviyo hesap ve maliyet adımlarına bakın. Kurulum tamamlandığı halde 23514 sürüyorsa hatadaki kısıt adını ve ilgili ortamda migration uygulanma durumunu kontrol edin.
+
+**Ek kontroller.** Yerel işlem klasörü D01-F-QUEUE-1 içinde proof dizininde 11 kayıt, queue.log ve suite.log. 37/37 Node testi geçti, atlanan yok. OAuth ve ham kayıt korumaları, migration takip kontrolü ve git diff --cached --check geçti. İzole PostgreSQL kapatıldı.

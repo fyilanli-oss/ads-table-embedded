@@ -897,3 +897,7 @@ Fırat’ın onayıyla F02’nin Faz 1 çalışması kapatıldı. bdeb2553 sür�
 | F03.10 | İzin geri verildiğinde mevcut bağlar korundu, üç kart Connected oldu ve üç sağlayıcıda doğrulama okuması yapıldı. | F03.10.json, F03.10_verified.json |
 
 **Kanıt ve sınırlar.** D01-F-F03-59729/measured.json ve proof klasöründe 13 çıktı. F03.5–7 kapsamındaki sekiz engellenmiş adımda karşılaştırılan kalıcı alanlarda fark yok. İzole PostgreSQL 17.11, 182 migration, pg_cron hariç. Dış HTTP yanıtları sentetik. Settings sunucu çıktısı incelendi. Tarayıcı görsel kabulü, otomatik zamanlama, Dataset yazımı, gerçek Shopify gönderimi ve CI bu sonuçtan çıkarılamaz. Özel veritabanı kapatıldı.
+
+### F03 · Faz 1 kapanış kararı · 27 Aralık 2026
+
+Fırat’ın onayıyla F03 Faz 1 kapsamında kapatıldı. bdeb2553 üzerindeki bağımsız tekrarda 10/10 koşul sağlandı. Önceki F03.5 ve F03.7 bulguları kapandı. Ayrıntılı yerel rapor D01-F-F03-59729/F03.md. Sıradaki grup [F04 · Ürün doğrulama hazırlığı](D01-F-V1.md#L98). F04’ün ilk ölçümü f4042399 sürümüne aittir.

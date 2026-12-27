@@ -633,3 +633,15 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Yalnız 403.** V1 provasındaki gibi sağlayıcı taklidinin izin listesinden accounts:read çıkarıldı. Yeni liste uygulamaya gönderilmedi. İlk metrik isteğine 403 permission_denied verildi. Bu kurgu hangi iznin reddi tetiklediğini kanıtlamaz. İlk ve sonraki doğrudan okuma birer çağrıyla failed / KLAVIYO_PERMISSION_DENIED, publishable false döndü. Veritabanı ve yeniden açılan Settings connected kaldı. Kullanıcı kesintiyi göremiyor.
 
 **Neden ve öneri.** klaviyo-reporting-authority.server.js:287–296, 403 için kalıcı yönlendirme oluşturmuyor. [Klaviyo hata belgesine](https://developers.klaviyo.com/en/docs/rate_limits_and_error_handling) göre 403 tek başına ret nedenini ayırt ettirmez (27 Aralık 2026). F02.19 ile ortak erişim uyarısı ve yeniden yetkilendirme yolu değerlendirilmeli. Yenilemedeki mevcut koruma sürmeli. Zamanlanmış iş, tarayıcı, canlı servis, Dataset ve teslim sınanmadı. Yerel kanıtlar D01-F-KLAVIYO-F0220-1798388665621 altında F0220.mjs, audit.log ve proof/F02.20-{refresh,403}.json.
+
+### F02.19 ve F02.20 — Yerel düzeltme ve tekrar · 27 Aralık 2026
+
+**Durum.** F-ACCESS için Klaviyo yerel kontrolleri geçti. İlk denetim sonuçları tarihsel olarak korundu. Bağımsız tekrar yapılmadı. Ürün kodu yerel 2051620409cb884d8fce5ae8215e44166612f207 kaydında.
+
+**Neden ve etki.** Kaynak okuyucusu 403 reddini kalıcı duruma taşımıyordu. Günlük iş ayrıca duraklatılıyor ancak Settings Connected gösterebiliyordu. Kullanıcı veri kesintisini göremiyordu. 403 hangi iznin eksik olduğunu kanıtlamaz.
+
+**Çözüm.** Kaynak okuyucusunda isteği yapan kimlik, günlük işte kurulum, hesap, seçim, bağlantı sürümü ve kimlik denetlenerek mevcut reauthorization_required durumu kullanıldı. Günlük işin provider_permission_denied sınıfı 401 ve 403 içerir. Settings mevcut Reconnect Klaviyo eylemini gösterir. Yeni izin veya SQL eklenmedi.
+
+**Doğrulama.** İzole PostgreSQL 17.11, 180 migration, dış ağ kapalı, sentetik HTTP. Her provada önce normal akış tamamlandı. F02.19 erişim reddi, F02.20 izin reddi ve yenilemede eksik metrics:read ayrı çalıştırıldı. Üçünde de Settings tekrar açıldığında Reconnect Klaviyo görüldü. İkinci doğrudan okuma dış çağrı yapmadı. Maliyet dönemleri korundu, Meta ve Google kartları connected kaldı. Ayrı günlük iş normalde completed (3 paket, 23 sayfa, 9 satış ve 11 PD kaydı). İlk metrikte 403 alan iş paused, bağlantı reauthorization_required, paket ve Dataset satırı sıfır.
+
+**Regresyon.** İlk turda 124/125 geçti. Sentetik SQL yeni durum yazımını tanımadı ve hata yolunda önceki paket makbuzu sonuçtan düştü. Teste geçiş doğrulaması eklendi, hata sonucunda paket bilgileri korundu. Son tur 125/125, atlanan yok. Geç aşama 403 makbuz testi ve iki koruma denetimi geçti. Yerel kanıtlar D01-F-KLAVIYO-FIX-1798389188528 altında F0219.mjs, F0220.mjs, dailyK.mjs, proof ve tests.log. Canlı servis, gerçek cron tetiklemesi, Shopify teslimi, tarayıcı kabulü ve yeniden bağlantı sonrası duraklamanın çözülmesi bu tekrarda sınanmadı.

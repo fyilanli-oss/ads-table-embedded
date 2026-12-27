@@ -1,3 +1,4 @@
+import {openDailyProductsGate,stopBeforeDailyRead} from "./daily-products-gate.server.js";
 import pg from "pg";
 import {createHash} from "node:crypto";
 import {readRuntimeDatabaseConfig} from "../database/runtime-postgres.server.js";
@@ -76,6 +77,7 @@ function createMetaCapture({environment,operationId,signal,now=Date.now,fetchFn=
    rows:configuration.limits.maxRows+2*configuration.storageLimits.maxRows,
    bytes:configuration.limits.maxBytes+2*configuration.storageLimits.maxBytes,
    dbWrites:64+4*configuration.storageLimits.maxRows+4};
+  let products;
   let claim,phase=null,admissionSent=false,paused=false,captured=null;
   const current=()=>{const t=now();return !controller.signal.aborted&&Number.isSafeInteger(t)&&t>=start&&t<deadline;};
   const stopped=(reason)=>Object.freeze({status:captured?.status==="unconfirmed"||captured?.sourceStored===true?"unconfirmed":"stopped",reason,sourceStored:captured?captured.sourceStored:false,
@@ -119,6 +121,18 @@ function createMetaCapture({environment,operationId,signal,now=Date.now,fetchFn=
    const execution={...context(),entitlementReceipt:entitlement.receipt},q=await work.loadQuotaContext({...execution,provider:"meta"});
    if(!q||q.accountId!==p.accountId)return stop("configuration_missing");
    if(!current()||deadline-now()<70000||!bound(await readIdentity())||!current())return stop("authority_required");
+   if(dailyDatasetHandoff){
+    try{
+     products=await openDailyProductsGate({
+      environment:env,database:runtime,verified,execution,signal:controller.signal,now,fetchFn,
+      sourceClient:createMetaSourcePostgresClient,poolFactory:readerPoolFactory,openProducts:openMetaDailyProducts,
+     });
+     if(!current()||!bound(await readIdentity())||!current())throw Error("DAILY_AUTHORITY_CHANGED");
+    }catch{
+     paused=await stopBeforeDailyRead(work,claim);
+     return stopped(paused?"authority_required":"closure_unconfirmed");
+    }
+   }
    const tokenVault=Object.freeze({loadProviderTokenSet:v=>vault.loadProviderTokenSet(v)});
    const batches=[];
    reader=createMetaRawDatasetReader({environment:env,onStoredBatch:batch=>batches.push(batch),verified,tokenVault,execution,configuration:{...configuration,operationId:p.operationId},
@@ -143,20 +157,7 @@ function createMetaCapture({environment,operationId,signal,now=Date.now,fetchFn=
     const result=await dailyDatasetHandoff({
      async withProducts(prepare){
       if(!current()||phase!=="request_intent")throw Error("META_PRODUCT_AUTHORITY_REQUIRED");
-      const {createShopifyAppRuntime}=await import("../shopify/shopify-app-runtime.server.js");
-      await import("@shopify/shopify-api/adapters/node");
-      const {initializeShopifyAdminRefreshSdk}=await import("./shopify-admin-sdk-bootstrap.server.js");
-      initializeShopifyAdminRefreshSdk();
-      const sdk=(await createShopifyAppRuntime({environment:env,database:runtime})).shopify;
-      const db=createMetaSourcePostgresClient({environment:env,poolFactory:readerPoolFactory,datasetMode:true});
-      let access;
-      try{
-       access=await openMetaDailyProducts({verified,database:runtime,shopify:sdk,...execution,
-        signal:controller.signal,workStore:createRefreshWorkRepository(db),quotaStore:createSharedQuotaRepository(db),now,fetchFn});
-       return await prepare(access);
-      }finally{
-       try{await access?.close();}finally{await db.close();}
-      }
+      return prepare(products.access);
      },
      async markReady(){
       if(ready||!current()||!bound(await readIdentity())||!await work.loadBoundAuthority(context())
@@ -185,7 +186,7 @@ function createMetaCapture({environment,operationId,signal,now=Date.now,fetchFn=
    return Object.freeze({...captured,operationId:p.operationId,jobPaused:true,reservationMayExist:false,...boundary});
   }
   let result;
-  try{result=await execute();}catch{result=stopped(claim?"execution_unconfirmed":"admission_unconfirmed");}
+  try{try{result=await execute();}finally{await products?.close();}}catch{result=stopped(claim?"execution_unconfirmed":"admission_unconfirmed");}
   finally{clearTimeout(timer);signal?.removeEventListener("abort",forward);controller.abort();running=false;}
   try{await close();}catch{return Object.freeze({...result,status:"unconfirmed",reason:"close_unconfirmed",recordCount:null,empty:null});}
   return result;

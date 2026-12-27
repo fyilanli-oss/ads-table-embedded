@@ -1,3 +1,4 @@
+import {installDailyProductsFixture} from "./fixtures/daily-products-fixture.js";
 import {LOOKUP_GOOGLE_REFRESH_MAPPING_SQL, REGISTER_GOOGLE_REFRESH_PRODUCT_SQL} from "../app/lib/database/google-report-product-registration.server.js";
 import {randomUUID} from "node:crypto";
 import {verifiedMappingFixture} from "./fixtures/verified-mapping-fixture.js";
@@ -82,6 +83,7 @@ function fixture({lostClose = false, merchant = false} = {}) {
 
 test("single Google start carries the original claim through Dataset close and then calls delivery", async () => {
   const {x, steps, rows, datasetPoolFactory} = fixture();
+  await installDailyProductsFixture({x,options:x.options});
   const execution = createGoogleDailyRefreshExecution({...x.options, datasetPoolFactory,
     async deliver({owner, receipt}) {
       assert.equal(owner.accountId, x.writes[0].owner.accountId);
@@ -109,6 +111,7 @@ test("incomplete raw capture does not enter Dataset or delivery; separate raw co
       return Response.json({error: {}}, {status: 403});
     }
   };
+  await installDailyProductsFixture({x,options:x.options});
   const result = await createGoogleDailyRefreshExecution({...x.options,
     datasetPoolFactory() {assert.fail("no Dataset connection");}, deliver() {assert.fail("no delivery");},
   }).run();
@@ -120,6 +123,7 @@ test("incomplete raw capture does not enter Dataset or delivery; separate raw co
 
 test("an unconfirmed Shopify delivery leaves the Google job closed", async () => {
   const {x, steps, datasetPoolFactory} = fixture();
+  await installDailyProductsFixture({x,options:x.options});
   const result = await createGoogleDailyRefreshExecution({...x.options, datasetPoolFactory, async deliver() {
     steps.push("deliver");
     throw Error("synthetic transport failure");
@@ -132,6 +136,7 @@ test("an unconfirmed Shopify delivery leaves the Google job closed", async () =>
 
 test("unknown Dataset close is neither delivered nor replayed", async () => {
   const {x, steps, datasetPoolFactory} = fixture({lostClose: true});
+  await installDailyProductsFixture({x,options:x.options});
   const result = await createGoogleDailyRefreshExecution({...x.options, datasetPoolFactory, async deliver() {
     steps.push("deliver");
   }}).run();
@@ -149,6 +154,7 @@ test("Google raw collection proceeds while a different provider holds the Datase
   x.f.hooks.sql = (sql, args) => {
     if (sql.includes("advance_refresh_work_stage") && args[7] === "ready_for_dataset") ready.resolve();
   };
+  await installDailyProductsFixture({x,options:x.options});
   const execution = createGoogleDailyRefreshExecution({...x.options, datasetPoolFactory, deliver: async () => true});
   const run = execution.run();
   try {
@@ -204,6 +210,7 @@ test("daily PMax verifies one product and one Asset Group across all four Intent
     if (query.includes("campaign.advertising_channel_type = 'SHOPPING'")
       && /FROM (shopping_performance_view|cart_data_sales_view)/.test(query)) return Response.json({results: []});
   };
+  await installDailyProductsFixture({x,options:x.options});
   const execution = createGoogleDailyRefreshExecution({...x.options, datasetPoolFactory, async deliver() {
     assert.ok(steps.includes("close"));
     return true;
@@ -368,6 +375,7 @@ async function selectedMerchantDay({crossSell = false, dailyPolicy = false} = {}
     planFor(){assert.fail("Current mappings must be reused");},
     readDecision({kind}){externalRequests.push(kind);assert.fail("Already verified source");},
   };
+  await installDailyProductsFixture({x,options:x.options});
   const result=await createGoogleDailyRefreshExecution({...x.options,...dailyPolicy?{googleIdentity}:{productIdentity},
     datasetPoolFactory,async deliver(){return true;}}).run();
   assert.deepEqual(externalRequests,[]);
@@ -518,6 +526,7 @@ test("Google normal daily Conversions collect both Search types and deliver only
   };
   const sent=[], snapshots=new Map(), claims=new Map();
   let deliveryError, summary;
+  await installDailyProductsFixture({x,options:x.options});
   const result=await createGoogleDailyRefreshExecution({...x.options,datasetPoolFactory,async deliver({owner,receipt}){
     try {
       assert.deepEqual(steps,["stage","publish","readback","close","disconnect"]);

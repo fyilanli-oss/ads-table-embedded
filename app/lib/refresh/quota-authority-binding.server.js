@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from "node:util";
 import {createShopifyInstallationOwnerRepository} from "../database/shopify-installation-owner-repository.server.js";
 import {createScopeResolvedQuotaClients} from "../providers/quota-managed-clients.server.js";
 import {refreshWorkIdentity} from "./work-stop-policy.server.js";
@@ -123,6 +124,22 @@ async function openCandidateAccess({verified,backgroundProducts,sdkBridge,signal
   return access;
 }
 
+// The background owner is created afresh for each capture. Only that capture's
+// Google candidate reader may borrow its live, quota-managed Admin client.
+const googleDailyAccess = new WeakMap();
+export async function openGoogleDailyProducts(options) {
+  const {verified,claim,window,entitlementReceipt,signal} = options;
+  const scope = structuredClone({claim,window,entitlementReceipt});
+  const access = await openDailyProducts(options, "google_ads", isGoogleBackgroundOwner);
+  googleDailyAccess.set(verified, {access, scope, signal});
+  return {
+    close() {
+      googleDailyAccess.delete(verified);
+      access.close();
+    },
+  };
+}
+
 export function openKlaviyoDailyProducts(options) {
   return openDailyProducts(options, "klaviyo", isKlaviyoBackgroundOwner);
 }
@@ -161,7 +178,12 @@ function backgroundCandidate(options,provider,create) {
   const reader=Object.freeze({async readEvidence(...args){
     if(used||args.length)throw Error("REFRESH_BACKGROUND_JOB_INVALID");
     used=true;
-    const access=await openCandidateAccess(host,binding,execution);
+    const daily = provider === "google_ads" && googleDailyAccess.get(verified);
+    if (daily && (daily.signal.aborted || signal?.aborted ||
+        !isDeepStrictEqual(daily.scope, {claim,window,entitlementReceipt}))) {
+      throw Error("REFRESH_BACKGROUND_JOB_INVALID");
+    }
+    const access=daily ? daily.access : await openCandidateAccess(host,binding,execution);
     try {
       const caller={...verified,context:{admin:access.admin}};
       const inner=create({...rest,claim,window,entitlementReceipt,signal,sdkBridge,verified:caller},{caller,binding,execution});
@@ -169,7 +191,7 @@ function backgroundCandidate(options,provider,create) {
       const stored=googleSourceStorageContexts.get(inner);
       if(stored)googleSourceStorageContexts.set(reader,stored);
       return result;
-    }finally{access.close();}
+    }finally{if(!daily)access.close();}
   }});
   return reader;
 }

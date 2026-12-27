@@ -1,3 +1,4 @@
+import {installDailyProductsFixture} from "./fixtures/daily-products-fixture.js";
 import "@shopify/shopify-app-react-router/adapters/node";
 import "@shopify/shopify-api/adapters/node";
 import {Session} from "@shopify/shopify-api";
@@ -373,6 +374,7 @@ test("E01.5 Klaviyo verifies Campaign and Flow clicks and sales with offline Sho
 
 test("single Klaviyo start writes Campaign and Flow and delivers both Conversions reports after closure", async () => {
   const f = fixture();
+  await installDailyProductsFixture(f);
   const result = await createKlaviyoDailyRefreshExecution(f.options).run();
   assert.equal(result.status,"completed",JSON.stringify(result));
   if(f.deliveryError)throw f.deliveryError;
@@ -402,6 +404,7 @@ test("single Klaviyo start writes Campaign and Flow and delivers both Conversion
 
 test("Klaviyo daily Campaign and Flow share product costs across email and mobile message reports", async () => {
   const f=fixture({mobileReady:true,maxRequests:20});
+  await installDailyProductsFixture(f);
   const result=await createKlaviyoDailyRefreshExecution(f.options).run();
   assert.equal(result.status,"completed",JSON.stringify(result));
   if(f.deliveryError)throw f.deliveryError;
@@ -438,6 +441,7 @@ test("Klaviyo daily Campaign and Flow share product costs across email and mobil
 
 test("Klaviyo Campaign and Flow deliver email and mobile conversions and intent in the same refresh", async () => {
   const f=fixture({mobileReady:true,productIntentReady:true,channelIntentReady:true,maxRequests:20});
+  await installDailyProductsFixture(f);
   const result=await createKlaviyoDailyRefreshExecution(f.options).run();
   assert.equal(result.status,"completed",JSON.stringify(result));
   if(f.deliveryError)throw f.deliveryError;
@@ -467,6 +471,7 @@ test("Klaviyo Campaign and Flow deliver email and mobile conversions and intent 
 test("Klaviyo connection-day records with pre-connection hours stay out of Dataset and delivery", async () => {
   const f=fixture();
   f.x.f.source.eligibleFromMs=Date.parse(f.day+"T05:00:00Z");
+  await installDailyProductsFixture(f);
   const result=await createKlaviyoDailyRefreshExecution(f.options).run();
   assert.equal(result.datasetReason,"klaviyo_day_contains_preconnection_hours");
   assert.equal(result.delivery,"waiting_for_dataset");
@@ -475,6 +480,7 @@ test("Klaviyo connection-day records with pre-connection hours stay out of Datas
 
 test("Klaviyo Campaign and Flow carry all Product and Channel Intent counters within the 20-request plan", async () => {
   const f = fixture({productIntentReady:true, channelIntentReady:true, maxRequests:20});
+  await installDailyProductsFixture(f);
   const result = await createKlaviyoDailyRefreshExecution(f.options).run();
   assert.equal(result.status,"completed",JSON.stringify(result));
   assert.deepEqual(f.steps,["write","readback","closed","load"]);
@@ -556,6 +562,7 @@ async function verifyMessageIntent({crossDay=false,kind="flow",withOpen=false}={
   if(prior){
     source(prior);
     prior.x.hooks.source=sql=>sql===KLAVIYO_CHANNEL_INTENT_READY_SQL?{rows:[{enabled:true,link_clicks_enabled:true,product_intent_enabled:true,click_history_enabled:true}]}:undefined;
+    await installDailyProductsFixture(prior);
     const result=await createKlaviyoDailyRefreshExecution(prior.options).run();
     assert.equal(result.status,"completed",JSON.stringify(result));
     const batch=prior.x.writes.find(write=>write.read.dataset==="account_performance");
@@ -571,6 +578,7 @@ async function verifyMessageIntent({crossDay=false,kind="flow",withOpen=false}={
     };
   }
   source(f);
+  await installDailyProductsFixture(f);
   const result=await createKlaviyoDailyRefreshExecution(f.options).run();
   assert.equal(result.status,"completed",JSON.stringify(result));
   assert.equal(historyReads,prior?(withOpen?2:1):0);
@@ -639,6 +647,7 @@ for (const kind of ["campaign","flow"]) {
 test("Klaviyo normal TRY Campaign and Flow unit sales bind the verified Shopify main product before the Dataset receipt", async () => {
   const f=fixture({maxRequests:20,productIntentReady:true,channelIntentReady:true,mobileReady:true,contributionProof:true});
   let publication;
+  await installDailyProductsFixture(f);
   const result=await createKlaviyoDailyRefreshExecution({...f.options,async deliver(args){publication=args;return false;}}).run();
   assert.equal(result.status,"completed",JSON.stringify(result));
   assert.equal(result.delivery,"unconfirmed");
@@ -671,6 +680,7 @@ test("Klaviyo normal TRY Campaign and Flow unit sales bind the verified Shopify 
 test("Klaviyo Campaign opens reconcile once and store-only sales stay outside both Conversions levels", async () => {
   const f=fixture({maxRequests:20,productIntentReady:true,channelIntentReady:true,mobileReady:true,
     contributionProof:true,proofCurrency:"USD",organicOrder:true});
+  await installDailyProductsFixture(f);
   const result=await createKlaviyoDailyRefreshExecution(f.options).run();
   assert.equal(result.status,"completed",JSON.stringify(result));
   if(f.deliveryError)throw f.deliveryError;
@@ -690,6 +700,7 @@ test("Klaviyo Campaign opens reconcile once and store-only sales stay outside bo
 test("Klaviyo Campaign and Flow A/B messages allocate clicks and spend once at both Conversions levels", async () => {
   const f = fixture({maxRequests:20, productIntentReady:true, channelIntentReady:true, mobileReady:true,
     contributionProof:true, proofCurrency:"USD", emailVariations:true});
+  await installDailyProductsFixture(f);
   const result = await createKlaviyoDailyRefreshExecution(f.options).run();
   assert.equal(result.status, "completed", JSON.stringify(result));
   if (f.deliveryError) throw f.deliveryError;
@@ -815,6 +826,7 @@ test("Klaviyo Campaign and Flow A/B messages allocate clicks and spend once at b
 test("Klaviyo Campaign and Flow split SMS spend once across products when both variations receive clicks", async () => {
   const f = fixture({maxRequests:20, productIntentReady:true, channelIntentReady:true, mobileReady:true,
     contributionProof:true, proofCurrency:"USD", emailVariations:true, smsVariations:true, maxRows:200});
+  await installDailyProductsFixture(f);
   const result = await createKlaviyoDailyRefreshExecution(f.options).run();
   assert.equal(result.status, "completed", JSON.stringify(result));
   if (f.deliveryError) throw f.deliveryError;
@@ -859,6 +871,7 @@ test("Klaviyo distinct Campaign and Flow orders retain quantity without Purchase
 async function checkKlaviyoOrders(separateOrders) {
   const f = fixture({maxRequests:20, maxRows:200, productIntentReady:true, channelIntentReady:true,
     mobileReady:true, contributionProof:true, proofCurrency:"USD", multiProduct:true, separateOrders});
+  await installDailyProductsFixture(f);
   const result = await createKlaviyoDailyRefreshExecution(f.options).run();
   if (f.deliveryError) throw f.deliveryError;
   assert.equal(result.status, "completed", JSON.stringify(result));
@@ -927,6 +940,7 @@ test("Klaviyo email estimate is shared once by activity-day clicks across Campai
   for (const [campaignOpen,emailVariations] of [[false,false],[true,false],[false,true],[true,true]]) {
     const f = fixture({maxRequests:20,maxRows:200,productIntentReady:true,channelIntentReady:true,
       mobileReady:true,contributionProof:true,proofCurrency:"USD",multiProduct:true,weightedEmail:true,campaignOpen,emailVariations});
+    await installDailyProductsFixture(f);
     const result = await createKlaviyoDailyRefreshExecution(f.options).run();
     if (f.deliveryError) throw f.deliveryError;
     assert.equal(result.status,"completed",JSON.stringify(result));
@@ -996,6 +1010,7 @@ test("Klaviyo mobile spend follows each Campaign and Flow message through both C
   for (const smsVariations of [false,true]) {
     const f = fixture({maxRequests:20,maxRows:200,productIntentReady:true,channelIntentReady:true,
       mobileReady:true,contributionProof:true,proofCurrency:"USD",multiProduct:true,distinctMobile:true,smsVariations});
+    await installDailyProductsFixture(f);
     const result = await createKlaviyoDailyRefreshExecution(f.options).run();
     if (f.deliveryError) throw f.deliveryError;
     assert.equal(result.status,"completed",JSON.stringify(result));
@@ -1057,6 +1072,7 @@ test("Klaviyo mobile spend follows each Campaign and Flow message through both C
 test("Klaviyo zero order day retains true zeros and every product cost for Campaign and Flow", async () => {
   const f = fixture({maxRequests:20,maxRows:200,productIntentReady:true,channelIntentReady:true,
     mobileReady:true,contributionProof:true,proofCurrency:"USD",multiProduct:true,noOrders:true});
+  await installDailyProductsFixture(f);
   const result = await createKlaviyoDailyRefreshExecution(f.options).run();
   if (f.deliveryError) throw f.deliveryError;
   assert.equal(result.status,"completed",JSON.stringify(result));

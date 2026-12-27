@@ -1,3 +1,4 @@
+import {openDailyProductsGate,stopBeforeDailyRead} from "./daily-products-gate.server.js";
 import pg from "pg";
 import {createHash} from "node:crypto";
 import {readRuntimeDatabaseConfig} from "../database/runtime-postgres.server.js";
@@ -65,6 +66,7 @@ export function createKlaviyoRawCaptureExecution({environment,operationId,signal
    rows:configuration.limits.maxRows+3*configuration.storageLimits.maxRows,
    bytes:configuration.limits.maxBytes+3*configuration.storageLimits.maxBytes,
    dbWrites:96+6*configuration.storageLimits.maxRows+6};
+  let products;
   let claim,phase=null,admissionSent=false,paused=false,captured=null;
   const current=()=>{const t=now();return !controller.signal.aborted&&Number.isSafeInteger(t)&&t>=start&&t<deadline;};
   const stopped=(reason)=>Object.freeze({status:captured?.status==="unconfirmed"||captured?.sourceStored===true?"unconfirmed":"stopped",reason,sourceStored:captured?captured.sourceStored:false,
@@ -108,6 +110,18 @@ export function createKlaviyoRawCaptureExecution({environment,operationId,signal
    const execution={...context(),entitlementReceipt:entitlement.receipt},q=await work.loadQuotaContext({...execution,provider:"klaviyo"});
    if(!q||q.accountId!==p.accountId)return stop("configuration_missing");
    if(!current()||deadline-now()<130000||!bound(await readIdentity())||!current())return stop("authority_required");
+   if(dailyDatasetHandoff){
+    try{
+     products=await openDailyProductsGate({
+      environment:env,database:runtime,verified,execution,signal:controller.signal,now,fetchFn,
+      sourceClient:createKlaviyoSourcePostgresClient,poolFactory:readerPoolFactory,openProducts:openKlaviyoDailyProducts,
+     });
+     if(!current()||!bound(await readIdentity())||!current())throw Error("DAILY_AUTHORITY_CHANGED");
+    }catch{
+     paused=await stopBeforeDailyRead(work,claim);
+     return stopped(paused?"authority_required":"closure_unconfirmed");
+    }
+   }
    const tokenVault=Object.freeze({loadProviderTokenSet:v=>vault.loadProviderTokenSet(v)});
    reader=createKlaviyoRawDatasetReader({environment:env,verified,tokenVault,execution,configuration:{...configuration,operationId:p.operationId,source},
     signal:controller.signal,now,fetchFn,poolFactory:readerPoolFactory,delay,pacerFactory});
@@ -131,20 +145,7 @@ export function createKlaviyoRawCaptureExecution({environment,operationId,signal
     const result=await dailyDatasetHandoff({
      async withProducts(prepare){
       if(!current()||phase!=="request_intent")throw Error("KLAVIYO_PRODUCT_AUTHORITY_REQUIRED");
-      const {createShopifyAppRuntime}=await import("../shopify/shopify-app-runtime.server.js");
-      await import("@shopify/shopify-api/adapters/node");
-      const {initializeShopifyAdminRefreshSdk}=await import("./shopify-admin-sdk-bootstrap.server.js");
-      initializeShopifyAdminRefreshSdk();
-      const sdk=(await createShopifyAppRuntime({environment:env,database:runtime})).shopify;
-      const db=createKlaviyoSourcePostgresClient({environment:env,poolFactory:readerPoolFactory,datasetMode:true});
-      let access;
-      try{
-       access=await openKlaviyoDailyProducts({verified,database:runtime,shopify:sdk,...execution,
-        signal:controller.signal,workStore:createRefreshWorkRepository(db),quotaStore:createSharedQuotaRepository(db),now,fetchFn});
-       return await prepare(access);
-      }finally{
-       try{await access?.close();}finally{await db.close();}
-      }
+      return prepare(products.access);
      },
      async markReady(){
       if(ready||!current()||!bound(await readIdentity())||!await work.loadBoundAuthority(context())
@@ -173,7 +174,7 @@ export function createKlaviyoRawCaptureExecution({environment,operationId,signal
    return Object.freeze({...captured,operationId:p.operationId,jobPaused:true,reservationMayExist:false,...boundary});
   }
   let result;
-  try{result=await execute();}catch{result=stopped(claim?"execution_unconfirmed":"admission_unconfirmed");}
+  try{try{result=await execute();}finally{await products?.close();}}catch{result=stopped(claim?"execution_unconfirmed":"admission_unconfirmed");}
   finally{clearTimeout(timer);signal?.removeEventListener("abort",forward);controller.abort();running=false;}
   try{await close();}catch{return Object.freeze({...result,status:"unconfirmed",reason:"close_unconfirmed",recordCount:null,empty:null});}
   return result;

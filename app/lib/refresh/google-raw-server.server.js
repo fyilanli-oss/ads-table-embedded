@@ -1,3 +1,5 @@
+import {openDailyProductsGate,stopBeforeDailyRead} from "./daily-products-gate.server.js";
+import {openGoogleDailyProducts} from "./quota-authority-binding.server.js";
 import {bindGoogleDailyIdentity} from "./google-development-identity.server.js";
 import {prepareGoogleDailyProductIdentity} from "./google-daily-product-identity.server.js";
 import pg from "pg";
@@ -7,7 +9,7 @@ import {readGoogleAcceptancePlan,GOOGLE_ACCEPTANCE_WORK_COST} from "./google-acc
 import {readRuntimeDatabaseConfig} from "../database/runtime-postgres.server.js";
 import {createGoogleServerRuntime} from "./google-server-runtime.server.js";
 import {createGoogleAcceptanceCoordinatorPostgresClient} from "../database/google-acceptance-coordinator-postgres.server.js";
-import {readGoogleSourceDatabaseConfig} from "../database/google-source-postgres.server.js";
+import {createGoogleSourcePostgresClient,readGoogleSourceDatabaseConfig} from "../database/google-source-postgres.server.js";
 import {createIdentityAuthorityRepository} from "../database/identity-authority-repository.server.js";
 import {createRefreshWorkRepository} from "../database/refresh-work-repository.server.js";
 import {createSharedQuotaRepository} from "../database/shared-quota-repository.server.js";
@@ -78,6 +80,7 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
    rows:configuration.limits.maxRows+2*configuration.limits.maxLinks+(datasetMode?3:1)*configuration.storageLimits.maxRows,
    bytes:configuration.limits.maxBytes+(datasetMode?3:1)*configuration.storageLimits.maxBytes,
    dbWrites:GOOGLE_ACCEPTANCE_WORK_COST.dbWrites+(datasetMode?6:2)*configuration.storageLimits.maxRows+(datasetMode?6:2)};
+  let products;
   let claim,phase=null,admissionSent=false,paused=false,captured=null,renewal=null;
   const current=()=>{const t=now();return !controller.signal.aborted&&Number.isSafeInteger(t)&&t>=start&&t<deadline;};
   const stopped=(reason)=>Object.freeze({status:captured?.status==="unconfirmed"||captured?.sourceStored===true?"unconfirmed":"stopped",reason,sourceStored:captured?captured.sourceStored:false,
@@ -144,6 +147,18 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
    else if(q?.merchant?.targetAccountId!==p.merchantId||q.merchant.quotaAccountId!==p.merchantQuotaAccountId
     ||q.merchant.bindingEpoch!==p.merchantBindingEpoch||q.merchant.apiVersion!=="products/v1")return stop("configuration_missing");
    if(!current()||deadline-now()<70000||!bound(await readIdentity())||!current())return stop("authority_required");
+   if(dailyDatasetHandoff){
+    try{
+     products=await openDailyProductsGate({
+      environment:env,database:runtime,verified,execution,signal:controller.signal,now,fetchFn,
+      sourceClient:createGoogleSourcePostgresClient,poolFactory:readerPoolFactory,openProducts:openGoogleDailyProducts,
+     });
+     if(!current()||!bound(await readIdentity())||!current())throw Error("DAILY_AUTHORITY_CHANGED");
+    }catch{
+     paused=await stopBeforeDailyRead(work,claim);
+     return stopped(paused?"authority_required":"closure_unconfirmed");
+    }
+   }
    const tokenVault=Object.freeze({loadProviderTokenSet:v=>vault.loadProviderTokenSet(v),async renewGoogleIdentityCredential(v){
     if(renewal||!current()||v.connectionId!==p.connectionId||v.expectedVersion!==p.connectionVersion||v.expectedCredentialId!==p.credentialId)
      throw Error("GOOGLE_RAW_CAPTURE_RENEWAL_UNCONFIRMED");
@@ -206,7 +221,7 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
    return Object.freeze({...captured,operationId:p.operationId,jobPaused:true,reservationMayExist:false,...boundary});
   }
   let result;
-  try{result=await execute();}catch{result=stopped(claim?"execution_unconfirmed":"admission_unconfirmed");}
+  try{try{result=await execute();}finally{await products?.close();}}catch{result=stopped(claim?"execution_unconfirmed":"admission_unconfirmed");}
   finally{clearTimeout(timer);signal?.removeEventListener("abort",forward);controller.abort();running=false;}
   try{await close();}catch{return Object.freeze({...result,status:"unconfirmed",reason:"close_unconfirmed",recordCount:null,empty:null});}
   return result;

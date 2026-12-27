@@ -52,7 +52,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Faz 1 bağımsız yerel kabulü geçti. 503 sonrası running işin güvenli kapanışı D02 §2 kapsamında açık. |
 | 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11–13 yerel test ve bağımsız kod incelemesi geçti. F02.14 durdurma, uyarı ve erişim sonrası yeni refresh bağımsız yerel tekrarda geçti. |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
-| 7 | Settings bağlantı durumu | F02.26 | Açık |
+| 7 | Settings bağlantı durumu | F02.26 | Yerel uyarı gösterimi 3/3. Google durum etiketi açık. |
 | 8 | Meta doğrulama sorgularının gerekliliği | F02.23 | Faz 1 kararı tamamlandı. Settings doğrulaması korunur. Kota değerlendirmesi D02 §3. |
 | 9 | Klaviyo FX girdisi | F10.11 | Açık |
 | 10 | Tamamlanamayan koşulların tekrar kurulması | F05.15, F06.10, F09.7, F09.11, F09.12, F09.13 | Açık |
@@ -756,3 +756,17 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Takip.** Kod değişmedi. Aynı sorun [D02 §2](D02-REFRESH.md) altında açık. Kabul için hizmet düzeldikten sonra kullanıcı müdahalesi olmadan yeni işin Dataset yazımı, geri okuması ve kapanışı tamamlanmalı. Gerçekten yanıtsız kalan işlemlerin güvenli duruşu korunmalı.
 
 **Sınır.** b32f2acc1ca3bf5269ff835eed282c5329e35041, izole PostgreSQL 17.11, 26 Aralık 2026 veri günü, sentetik HTTP. Günlük çalıştırıcı elle çağrıldı. Cron, uzun bekleme ve sonraki takvim günü sınanmadı. Yerel D01-F-F0225-1798395360112/run25.mjs ve proof altında altı kayıt.
+
+### F02.26 — Erişim reddinden sonra Settings’in yeniden açılması · 27 Aralık 2026
+
+**Uyarı gösterimi 3/3 geçti. Google durum etiketi değerlendirmeye açık.** İlk denetimde kartların bağlı görünmesi sorunu vardı. Günlük işin oluşturduğu durma kaydını ve kullanıcıya sunulan düzeltme yolunu aynı veritabanından kontrol ettik. Her koşulda ilk açılışta Products izni hazır ve üç sağlayıcı bağlıydı. HTTP 403 sonrasında provider_permission_denied oluştu, yalnız ilgili iş paused oldu ve Dataset satırı yazılmadı. İki yeni Settings açılışında da metin ve uyarı aynı kaldı. Diğer iki sağlayıcı Connected kaldı.
+
+| Reddedilen işlem | Görünen etiket | Kullanıcıya gösterilen yol |
+|---|---|---|
+| Meta Insights | Refresh paused | Meta Reporting Account ve izinlerini kontrol et. |
+| Google Ads search USER_PERMISSION_DENIED | Connected ve erişim uyarısı | Google Ads erişimini kontrol et veya Reporting Account üzerinden başka hesap seç. |
+| Klaviyo metrics | Reauthorization required | Reconnect Klaviyo ile yeniden yetkilendir. |
+
+**Google.** _admin.settings.tsx içinde bağlı hesap için genel durum etiketi her zaman gösteriliyor. googleAccessDenied ayrıca uyarı ekliyor. OAuth bağlantısı korunurken günlük iş durmuş olsa da Connected etiketi kullanıcıya yenilemenin sürdüğünü düşündürebilir. Etiket değişmedi, ürün kararı bekleniyor. Bu provada tek reklam hesabı kayıtlıydı, başka hesaba geçiş yapılmadı.
+
+**Ortam ve sınır.** b32f2acc1ca3bf5269ff835eed282c5329e35041, izole PostgreSQL 17.11, 181 migration, 26 Aralık veri günü. Sentetik HTTP, elle başlatılan günlük çalıştırıcı ve Settings sunucu çıktısı. İlk kurulumda Settings test aracında sentetik Meta anahtarı tanımlı olmadığı için erişim reddinden önce duruldu. Aynı test anahtarı tanıtıldı ve üçü de temiz veritabanlarında tekrar başlatıldı. Ürün kodu değişmedi. Canlı tarayıcı, tıklama ve erişimin geri kazanılması sınanmadı. Yerel D01-F-F0226-1798395576469/run26.mjs ve proof kayıtları.

@@ -36,6 +36,8 @@ Google Ads ve Klaviyo için durdurma kaydı `request_outcome_unknown / uncertain
 
 D02, eski işlemin artık yazamayacağı nasıl doğrulanır ve saklanan paketlerle nasıl devam edilir sorularını yanıtlasın. Aktif iş korunmalı. Güvenli duruş doğrulandığında kapasite ve Products kilidi gereksiz yere tutulmamalı. Eksik gün tamamlanmış sayılmamalı, aynı kayıt ikinci kez yazılmamalı. Üç sağlayıcıda ve normal zamanlanmış akışta kontrol edilsin. Sadece saat geçtiği için kilit kaldırılmasın.
 
+**Meta · 27 Aralık 2026 · [F02.8](D01-F-V1-SONUCLAR.md).** Insights HTTP 503 yanıtı alındı. Bağlantı korundu, kayıt request_outcome_unknown / uncertain, iş running kaldı. Aynı kontrol kapsamında yanıt alınan geçici hata ile cevapsız isteği ayırın. Güvenli kapanışı ve sonraki işin davranışını doğrulayın. F02.9 HTTP 429 ise paused oldu.
+
 ## İlk iki kaydın ölçüm sınırı
 
 Yerel çalıştırıcı 1dda6b2d, önceki günlük kontrol kayıtları 2318f278 ve b4abbdbc. Kanıtlar `D01-exec/D01-A09-start-1798112348055-ordered/` içindeki `full.mjs`, `check-final.cjs` ve `A09-local.txt`. Dış ağ kapalıydı. Yerel rol sırası kullanıldı, pg_cron çalıştırılmadı. Deneme kopyasında kullanılmayan readDailyProgress yardımcı yöntemi ve bir tip bildirimi güncel değildi. Sıfırdan Google rol kurulumundaki iki fonksiyon sürümü uyuşmazlığı bu iki bulgudan ayrı ve çözülmedi.

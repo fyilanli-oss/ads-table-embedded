@@ -49,7 +49,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | 1 | Products ve günlük işlemin durması | F02.1, F06.8, F08.10 | Yerelde düzeltildi ve doğrulandı. Bağımsız tekrar açık. |
 | 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Yerelde 11/11 geçti. Bağımsız tekrar açık. |
 | 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Yerelde 5/5. F03.6 genişletildi. Bağımsız tekrar açık. |
-| 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | F02.8 ve F02.9 yerelde geçti. F02.7 izin listesi okunabildiğinde 3/3 geçti. Genel 403 ayrımı, F02.6 ve bağımsız tekrar açık. |
+| 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Faz 1 bağımsız yerel kabulü geçti. 503 sonrası running işin güvenli kapanışı D02 §2 kapsamında açık. |
 | 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | Açık |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
 | 7 | Settings bağlantı durumu | F02.26 | Açık |
@@ -481,3 +481,18 @@ F02.8 ve F02.9 tekrar geçti. 416 uygulama ve 19 koruma testi, iki anayasa kontr
 - Ayrı zamanlama provasında aynı PostgreSQL oturumunda liste açılırken act_99000555 erişilebilirdi. Kaydetmeden önce sentetik Meta listesinden kaldırıldı. Sunucu kaydı metaAccessError=lost ile reddetti. Mevcut act_99000444 değişmedi. Liste yeniden açıldığında yalnız act_99000555 kayıp işaretlendi. React hook testinde ret yanıtı başarı olarak uygulanmadı ve uyarı gösterildi.
 
 **Kanıt.** Üç PostgreSQL provası ve 46/46 Node testi geçti. D01-F-META-STOP-8 yerel kayıtları f026-fixture.log, f026-list.log, f026-node.log, f026-mid-save.mjs, f026-mid-save.log, proof/F026_MetaMidSave.json, proof/F02_MetaReportingAccess.json ve proof/daily-stop-lost-account.json. PostgreSQL kapatıldı. Bileşenler statik çıktı ve benzetilmiş React/fetcher ortamında sınandı. Canlı Meta ve Shopify görsel kabulü yapılmadı. Seçim sonrası yeni hesabın ilk günlük işinin tamamlanması [D02 · C07.42](D02-REFRESH.md#kota) kapsamında açık.
+
+### F02.8 ve F02.9 · Bağımsız doğrulama · 27 Aralık 2026
+
+**Faz 1 kabulü.** Her iki kimliğin ölçütü Connected durumunun korunmasıdır. İkisi de geçti. Bu sonuç günlük işin başarıyla bitmesi veya otomatik toparlanma anlamına gelmez. Önceki Settings bulgusu güncel ürün sürümünde tekrarlanmadı. 4. adımın F02.6–9 bağlantı kontrolleri bağımsız yerel tekrardan geçti.
+
+Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 arşivinde izole PostgreSQL 17.11, 177 migration ve sentetik HTTP ile çalıştı. Her durum için kayıtlı hesaplar ve Reporting Account değişmedi. İki Settings yüklemesinde de Connected korundu. Günlük iş ayrı sınandı. Durum başına bir Insights çağrısı, sıfır tekrar, ham kayıt, eşleme, Dataset yazımı ve teslim.
+
+| Kimlik | Sentetik Meta yanıtı | Günlük iş gözlemi | Faz 1 |
+|---|---|---|---|
+| F02.8 | 503, kod 2 | provider_http_error → unconfirmed. Durdurma request_outcome_unknown / uncertain. İş running, rezervasyon korundu. | Connected geçti |
+| F02.9 | 429, kod 4 | provider_throttled → stopped. Durdurma ve iş paused. Rezervasyon korunmadı. | Connected geçti |
+
+**Açık bulgu ve destek.** Meta 503 yanıtı alınmasına rağmen meta-raw-server.server.js yalnız provider_permission_denied ve provider_throttled nedenlerini ayrı tutuyor, kalanları request_outcome_unknown olarak kaydediyor. 503 sonrası sonraki iş ve güvenli kapanış doğrulanmadı. [D02 §2](D02-REFRESH.md) altında Google ve Klaviyo ile birlikte incelenecek. 429 sonrasında otomatik devam da bu testin kapsamında yok. Kullanıcıdan yeniden bağlantı istemeyin. Connected günlük verinin geldiğini göstermez.
+
+**Kanıt.** D01-F-META-META89-AUDIT yerel dizini. node --require ./guard.cjs access.mjs '^F02[.](8|9)$' ve daily89.mjs. proof/F02.8.json, proof/F02.9.json, proof/daily-stop-F02.8.json, proof/daily-stop-F02.9.json, proof/independent89.json. İzole sunucu kapatıldı. Ürün değişikliği, canlı Meta, gerçek Shopify görsel kabulü, ortak DB, CI, merge veya yayın yok.

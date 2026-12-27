@@ -83,3 +83,14 @@ Yerel entegrasyon tabanı `da5a351a`, üzerine yerel `20261225080000_d01_google_
 ## 4. Google günlük işinde belirteç yenileme
 
 25 Aralık 2026 · [D01 E06.13](README.md#e0613) · Açık. Geçerli Google günlük işinde erişim belirtecinin yenilenmesi gereken doğal durumu izole PostgreSQL ve sentetik dış yanıtla çalıştır. integrations.commit_google_refresh_renewal çağrısını adstable_runtime rolüyle, aynı mağaza, bağlantı ve iş bağlamında doğrula. Yeni şifreli kaydın etkinleştiğini, bağlantı sürümünü ve işin doğru hesapla devam ettiğini gizli değerleri kaydetmeden raporla. Yenileme gerektirmeyen koşum bu kabulü karşılamaz. Sonucu E06.13 ve E03.6’ya bağla.
+
+<a id="f-grubu"></a>
+## F grubu · Günlük çalışmanın kabulü
+
+27 Aralık 2026 · [D01 F V1](D01-F-V1.md) · #529. Aşağıdaki 23 kontrol açıktır. Kimlikler F belgesinde korunur.
+
+- F06.12 · Kota ve görev hazırlığından ilk otomatik çalışmaya kadar elle kayıt eklemeden doğrula. C07.42 ve E08.4 ile aynı çalışmanın kanıtını paylaş.
+- F08.6, F08.7, F08.14, F08.15, F08.16, F08.17, F08.18 · Aynı mağazada kota, geçici hata ve eksik kayıt durumlarında diğer işlerin ilerlemesini, ham kaydı, Dataset yazımını ve kapanışı izle.
+- F09.1–15 · Faz 1’deki kurulum ve uygunluk kontrolünü koru. İlk kurulum tamamlanır tamamlanmaz ilgili sağlayıcının yalnız dünkü verisini otomatik çek. Kullanıcının ayrılması, yeniden açılış, zamanlanmış iş ile çakışma ve yeniden bağlanma koşullarını ayrı kanıtla. A09.25–28 ve üç B10.8 ile birlikte değerlendir. Tamamlanmış işi yineleme.
+
+Elle başlatılan sonuç otomasyonu doğrulamaz. Bu kayıt D02 geliştirme veya çalıştırma izni vermez.

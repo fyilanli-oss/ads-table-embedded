@@ -349,6 +349,8 @@ D01’in A ve B grupları [Shopify kurulumu ve başlangıç · A01–A08 · V2](
 
 [Bağlantı ve veritabanı bütünlüğü · E01–E10 · V1](D01-E-V1.md) 116 kimlik ekler. D01 A–E toplamı 647 kalıcı senaryodur. Alt kontroller ve önceki sürümler ikinci kez sayılmaz. Bu bir kapsam sayısıdır.
 
+[Bağlantı ve günlük veri çekimi · F01–F10 · V1](D01-F-V1.md) 178 kimlik ekler. D01 A–F toplamı 825 kimliktir. F02.29 dahildir. İki fazda sınanan F09 kimlikleri tek sayılır.
+
 Bu kurallar D01–D08 için geçerlidir. Denetim sürümü, senaryo sürümü ve çalıştırılan kod sürümü ayrı kaydedilir. Senaryo onayı, çalıştırma veya geliştirme yetkisi vermez.
 
 1. Fırat ürün davranışını belirler. Codex geliştirmeden önce etkilenen senaryo kimliklerini ve korunacak davranışları belirler. Yeni veya değişen her senaryonun başlangıç durumunu, işlemini ve beklenen sonucunu sunar.

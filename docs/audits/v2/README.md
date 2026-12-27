@@ -153,3 +153,7 @@ Yerel düzeltme 30791f17, ilk kurulum testinin USD beklentisi e4027147. İlgili 
 ### 25 Aralık 2026 · E grubu kapandı
 
 [116 senaryo, sonuçları ve dört istisnanın takibi](D01-E-V2-SONUCLAR.md). Son bağımsız turda 112 başarılı, 2 başarısız, 2 tamamlanamadı. E10.10 dört platformda geçti. E03.7, E08.4, E03.6 ve E06.13 başarı sayılmadı.
+
+### 27 Aralık 2026 · F grubu
+
+[Onaylı 178 kimlik](D01-F-V1.md) · F02.29 dahil. Faz 1’de 170 kimlik incelenir. [Faz 2’ye](D02-REFRESH.md#f-grubu) bütünüyle devredilen 8 kimlik ve F09’un 15 çalışma kontrolü açık. Bu sayılar test sonucu değildir.

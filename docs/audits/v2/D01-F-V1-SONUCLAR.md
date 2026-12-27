@@ -47,7 +47,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | Sıra | Konu | Kimlikler | Durum |
 |---|---|---|---|
 | 1 | Products ve günlük işlemin durması | F02.1, F06.8, F08.10 | Yerelde düzeltildi ve doğrulandı. Bağımsız tekrar açık. |
-| 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Açık |
+| 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | İncelendi, öneri onay bekliyor |
 | 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Açık |
 | 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Açık |
 | 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | Açık |
@@ -261,3 +261,13 @@ Fırat yerel düzeltmeyi, ilgili testleri ve iki koruma kaydını onayladı. Ür
 **Kanıt.** D01-F-LATE-1 klasöründe work.mjs ve gates.mjs, guard.cjs ile meta google_ads klaviyo girdileriyle çalıştırıldı. 175 migration uygulandı, yerel ortamda bulunmayan pg_cron zamanlamaları hariç tutuldu. İzole PostgreSQL 17.11, sentetik dış servisler, yerel teslim taklidi. verify.cjs dokuz JSON sonucunu ve çalıştırılan beş uygulama dosyasını kontrol etti. validated.json SHA-256 a2731f8130080bf335ce08d3192ed51fee3d576b1ea2287ba265ea617e398bca. Canlı mağaza, zamanlanmış iş ve devam eden işin ortasında izin kaybı sınanmadı.
 
 İlk 32 yerel testte izinli oturum hazırlığı eksik 29 test durdu. Beklentiler korunarak Google ve Klaviyo oturumları eklendi, 32/32 geçti. Üç sağlayıcıya kalıcı izin kaybı testi eklendi. Geniş koşumda eksik OAuth inceleme kaydı nedeniyle 171/174 geçti. Zorunlu inceleme alanı tamamlanınca 174/174 geçti. suite-final.log SHA-256 49b20f2a6c5db312c453d65507629702a815699bb1f2c720cb7b34631f43b297. İki anayasa denetimi f4042399 tabanına karşı geçti. Yerel denemeler F grubunun tamamının yeniden denetlenmesi yerine geçmez.
+
+## Adım 2 · Ortak kuyruk · 27 Aralık 2026
+
+Ürün 10b1bed4. Kaynak kodu ve ilk bağımsız denetimin beş kimliğine ait 13 kanıt kaydı incelendi. Beşinde de operations.check_refresh_queue_from_authority sırasında SQLSTATE 23514 var. Yeni uygulama veya test yapılmadı.
+
+**Etki.** F06.7 yarım kurulumu atlayamıyor. F07.26 ilgili sağlayıcının neden beklediğini kaydedemiyor. F08.13 hazır iki hesabın ortak hazırlığı da geri alınıyor. F09.3 Google Merchant ve F09.5 Klaviyo maliyet adımında beklemek doğru, ortak sorgunun hata vermesi yanlış. Bu bulgu başlamış bağımsız işlerin durduğunu göstermez.
+
+**Neden.** supabase/migrations/20261011181612_eo04c_canonical_google_account_selection.sql:12–16 bağlantıda pending_account_selection değerine izin verir. 20261020124834_eo05a_refresh_native_inventory.sql:54 bu değeri doğrudan neden alanına aktarır. Aynı dosyada 11–13 arasındaki izinli nedenler arasında bu değer yoktur. 113–118 ortak işlemde kuyruk sonucundan sonra nedenleri yazar. Tek reddedilen kayıt işlemi geri alır. Bağlantı durumlarından eksik tek değer budur.
+
+**Öneri.** Yeni migration ile yalnız refresh_inventory_status_reason_check listesine pending_account_selection ekle. Önceki değerleri, hazır olma kurallarını ve yetkileri koru. Bu ortak neden hangi ekranın eksik olduğunu tek başına belirtmez. Onay sonrası her kimliği izole PostgreSQL ile ayrı doğrula. Bekleyen sağlayıcıya iş verilmemesini, neden kaydını, diğer iki sağlayıcının hazırlanabilmesini ve kurulum tamamlandıktan sonra uygunluk kontrolünün normale dönmesini izle. Faz 2 otomasyonu ayrı kalır.

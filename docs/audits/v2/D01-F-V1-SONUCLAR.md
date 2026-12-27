@@ -694,3 +694,14 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Günlük iş.** Aynı bağlantı sürümü, seçili account-123 ve 90 USD korundu. İş provider_throttled gerekçesiyle paused, çağrı settled, kuyruk held oldu. Bu çalışmada metrik isteği yalnız bir kez yapıldı. Paket yazılmadı. 503 denemesinden farklı olarak iş running kalmadı. Kullanıcıdan bağlantıyı yenilemesi istenmedi. Kod değişikliği gerekmedi.
 
 **Sınır.** 83c5a2090a69c910554d9d21ddf84e463a028754, izole PostgreSQL 17.11, 181 migration, yerel HTTP yanıtları. İlk günlük prova eksik örnek dosyası nedeniyle başlamadı. Mevcut örnekler kopyalanıp yeniden çalıştırıldı. Zamanlayıcı, 60 saniyenin tamamı ve kota açılınca otomatik devam bu testte sınanmadı. [Klaviyo kota belgesi](https://developers.klaviyo.com/en/docs/rate_limits_and_error_handling).
+
+
+### F02.23 — Settings art arda beş kez açıldı · 27 Aralık 2026
+
+**Sonuç açık.** Tek mağaza, Products ve Orders izinleri, üç bağlı sağlayıcı ve aynı kullanıcıyla kurulum tamamlandıktan sonra her açılış için sayaç farkı alındı. Beşinde de üç kart Connected kaldı. Google Ads ve Klaviyo sıfır istek yaptı. Meta her seferinde bir debug_token çağrısı yaptı. Shopify tarafında 10 mağaza kimliği, 5 abonelik ve 5 izin okuması gözlendi.
+
+**Neden ve etki.** _admin.settings.tsx:349 ve meta-oauth-runtime.server.js:179 bağlı hesapta görüntüleme için de geçerlilik ve izin kontrolü yapıyor. EO-04b token kabulünde bu kontrolü istiyor. Her sayfa açılışında tekrarlanması gerektiği doğrulanmadı. _admin.tsx ile Settings’in shopify-route-authority.server.js üzerinden çağırdığı okuyucu aynı açılışta ayrı ayrı mağaza kimliğini okuyor. Ortak kurulum kaydı bu iki GraphQL okumasını tekilleştirmiyor. Bu istekler ekran yükünü artırıyor. Canlı gecikme ve kota etkisi ölçülmedi.
+
+**Karar bekleyen işlem.** Aynı açılıştaki Shopify kimlik okumasının aynı doğrulanmış oturum ve istek kapsamında paylaşılmasını ve Meta için görüntüleme ile işlem öncesi doğrulamayı ayrı değerlendirin. Mevcut izin kaybı ve oturum güvenliği kontrolleri değişmedi. Ürün koduna müdahale edilmedi.
+
+**Tekrar koşulu.** 83c5a2090a69c910554d9d21ddf84e463a028754, izole PostgreSQL 17.11, sentetik API yanıtları. Her turda üst sayfa ve Settings sunucu yükleyicileri aynı istek bağlamında paralel çalıştı. Sonuç sunucuda oluşturulan görünümü kapsar. Canlı tarayıcı ve kullanıcı etkileşimi sınanmadı.

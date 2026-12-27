@@ -901,3 +901,24 @@ Fırat’ın onayıyla F02’nin Faz 1 çalışması kapatıldı. bdeb2553 sür�
 ### F03 · Faz 1 kapanış kararı · 27 Aralık 2026
 
 Fırat’ın onayıyla F03 Faz 1 kapsamında kapatıldı. bdeb2553 üzerindeki bağımsız tekrarda 10/10 koşul sağlandı. Önceki F03.5 ve F03.7 bulguları kapandı. Ayrıntılı yerel rapor D01-F-F03-59729/F03.md. Sıradaki grup [F04 · Ürün doğrulama hazırlığı](D01-F-V1.md#L98). F04’ün ilk ölçümü f4042399 sürümüne aittir.
+
+### F04 · Ürün doğrulama hazırlığı — bağımsız yerel tekrar · 27 Aralık 2026
+
+**Sonuç.** [F04.1–10](D01-F-V1.md#L98) kapsamında 10/10 senaryo, 18/18 kontrol geçti. Ürün bdeb2553c4f5ca90a8b5ec46c95de20f71ed1982. Ürün kodu değişmedi. D01-F-F04-59729 klasöründe F04.md, measured4.json, final-checks.json ve aşağıdaki proof kayıtları korunur.
+
+| Madde | Beklenen ve ölçülen | Kanıt |
+|---|---|---|
+| F04.1 | Meta Connected oldu. Otomatik ürün eşlemesi oluşmadı. | F04.1.json |
+| F04.2 | Merchant dahil Google Ads Connected oldu. Otomatik ürün eşlemesi oluşmadı. | F04.2.json |
+| F04.3 | Klaviyo hesap ve maliyet kaydı tamamlandı. Otomatik ürün eşlemesi oluşmadı. | F04.3.json |
+| F04.4 | Meta ilk günlük işinde 101 doğrudan, 202 varyantı ana ürün 102 olarak doğrulandı. Kimlik üç performans kaydında saklandı. | work-meta.json |
+| F04.5 | Google Merchant 99 ürünleri Shopify üzerinden doğrulandı. İki ürün için doğrulanmış eşlemeler performans ve satış satırlarına bağlandı. | work-google_ads.json |
+| F04.6 | Klaviyo katalog ve iki ürün sorgusu yaptı. 101 ve 102 kimlikleri dokuz satışa yazıldı. | ordinary-klaviyo.json |
+| F04.7 | Ürün bulunamadığında üç bağlantı da korundu. Doğrulanmış ürün yoktu. Dataset satırı bulunması ürün doğrulama sayılmadı. | missing-* |
+| F04.8 | 25–26 Aralık aynı bağlantıda yeni ana ürün Meta 101, Google 123, Klaviyo 101 doğrulandı. Google mevcut 124 eşlemesini tekrar sorgulamadı. Klaviyo 18 satış olayının kimliği Dataset ile eşleşti. | new-previous-*, new-following-*, twoday-previous-klaviyo.json, twoday-following-klaviyo.json |
+| F04.9 | Aynı mağaza ve veritabanında üç sağlayıcı aynı ana ürün 101’e ulaştı. İşler sırayla, her iş öncesi uygulamanın kuyruk kontrolüyle çalıştı. | together-* |
+| F04.10 | Üç sağlayıcı da kullanıcı oturumu olmadan mağazanın çevrimdışı yetkisini kullandı. Alan adı, mağaza kimliği ve read_products denetlendi. | F04.4–6 kayıtları, work.mjs |
+
+**İlk denemeler.** Klaviyo 19 sayfadan sonra okuma süresini aştı. Ortak provada ön kontrol ve Meta zaman aşımı, Klaviyo iş kabulü sorunu görüldü. Süreler değiştirilmeden ayrı tekrarlarda tamamlandı. İlk Klaviyo iki günlük örneği aynı satış olay kimliklerini tekrar kullanınca DATASET_RECONCILIATION_KEY_CONFLICT verdi. Önceki çıktılar saklandı. Yeni iki günlük girdide 86 ayrı olay ve 12 sipariş baştan kontrol edildi. Gün başına 43 olayın 37’si okundu, altı Viewed Product sözleşme gereği hariç tutuldu.
+
+**Kapsam.** İzole PostgreSQL 17.11, 182 migration, pg_cron hariç. Dış HTTP sentetik. F04.1–3 uygulama kurulum yolundan geçti. F04.4–10 için bağlantı, oturum, yetki ve kota girdileri önceden hazırlandı, ürün eşlemesi ve Dataset boş başladı. Canlı sağlayıcı, gerçek Shopify gönderimi, rapor ekranı, zamanlayıcı, eşzamanlı çalışma ve performans garantisi doğrulanmadı. Özel veritabanı kapatıldı.

@@ -115,7 +115,7 @@ Kimliğe tıklayınca ilk koşul ve beklenen sonuç açılır. Faz 2 sütunu ilk
 | [F02.24](D01-F-V1.md#L72) | Başarılı | — | — | — | proof/F02.24_G.json<br>proof/F02.24_K.json<br>proof/F02.24_M.json |
 | [F02.25](D01-F-V1.md#L73) | Okuyucu başarılı | Günlük iş başarısız | D02 §2 | 503 sonrası aynı günün yeni denemesi 0/3. | proof/F02.25_G.json<br>proof/F02.25_K.json<br>proof/F02.25_M.json |
 | [F02.26](D01-F-V1.md#L74) | Başarısız | — | F-ACCESS | Kesin erişim hatası sonrasında bazı kartlar hâlâ bağlı. | proof/F02.26_G.json<br>proof/F02.26_K.json<br>proof/F02.26_M.json |
-| [F02.27](D01-F-V1.md#L75) | Başarılı | — | — | — | proof/F02.27_G.json<br>proof/F02.27_K.json<br>proof/F02.27_M.json |
+| [F02.27](D01-F-V1.md#L75) | İlk ölçüm başarılı | Günlük işte açık | F-ACCESS | Meta ve Google engeli sürüyor. Klaviyo engeli kalktı. | proof/F02.27_G.json<br>proof/F02.27_K.json<br>proof/F02.27_M.json |
 | [F02.28](D01-F-V1.md#L76) | Başarılı | — | — | — | proof/F02.28_G.json<br>proof/F02.28_G_db.json<br>proof/F02.28_K.json<br>proof/F02.28_K_db.json<br>proof/F02.28_M.json<br>proof/F02.28_M_db.json |
 | [F02.29](D01-F-V1.md#L77) | Başarılı | — | — | — | proof/F02.29_G_actual.json<br>proof/F02.29_K_actual.json<br>proof/F02.29_M_actual.json |
 | [F03.1](D01-F-V1.md#L83) | Başarılı | — | — | — | proof/F03.1.json |
@@ -778,3 +778,17 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Test.** Yeni F02.26 testi önce mevcut hatayı gösterdi. Düzeltme sonrası 92/92 yerel test ve iki anayasa kontrolü geçti. Aynı mağazada üç bağlı sağlayıcıyla başlayan üç ayrı izole PostgreSQL denemesinde günlük işin 403 yanıtı sonrasında iki Settings açılışında Meta ve Google Ads için Refresh paused, Klaviyo için Reauthorization required görüldü. Her seferinde diğer iki kart Connected kaldı. Erişim uyarısının kalktığı görünüm bileşen testinde kontrol edildi. Gerçek yeniden bağlantı F02.27 kapsamındadır.
 
 **Prova notu.** İlk Google denemesinde operations.read_refresh_preflight_snapshot SQL 57014 zaman aşımı nedeniyle dış isteğe ulaşamadı. Bu deneme başarı sayılmadı. Süreler değiştirilmeden ayrı tekrarda geçti. Zaman aşımının nedeni belirlenmedi. Yerel D01-F-F0226R-1798395970720 altında preflight-timeout.log, preflight-timeout.json ve proof kayıtları. Sentetik HTTP ve sunucuda oluşturulan Settings çıktısı kullanıldı. Canlı görsel kabul, CI, merge ve yayın yapılmadı.
+
+### F02.27 — Aynı hesabın erişimi geri geldiğinde · 27 Aralık 2026
+
+**Açık.** İlk ölçümdeki başarılı sonuç günlük işin durdurma kaydını kapsamıyordu. 38b3c4fa27a5e7ffc21f0d64389a4bd0d78dc520 üzerinde izole PostgreSQL 17.11, 181 migration ve sentetik HTTP ile her denemede tek mağazaya üç sağlayıcı bağlandı. 26 Aralık günlük işinde 403 üretildi. Settings iki kez açıldı, doğrulama yapıldı ve iki kez daha okundu. İşin durma kaydı, hesabın kuyruk engeli ve kota engeli ayrı kontrol edildi.
+
+| Sağlayıcı | Aynı hesapta gerçekleştirilen işlem | Settings | Günlük iş engeli |
+|---|---|---|---|
+| Meta | Hesap erişilebilir listede yeniden görüldü. Ayrı tekrarda aynı hesap tekrar kaydedildi. | Refresh paused | paused ve held kaldı. |
+| Google Ads | Başarılı performans ve dönüşüm sorgusu. Ayrı tekrarda aynı hesap tekrar kaydedildi. | Connected | paused ve held kaldı. |
+| Klaviyo | Yeniden yetkilendirme ve aynı hesabın seçimi | Connected | resolved, held false. Kota engeli kalktı. Hesap not_due. |
+
+**Kullanıcı etkisi ve neden.** Meta hesap listesini okuyup seçimi kabul etti. Bu, Insights erişiminin döndüğünü tek başına kanıtlamaz. Settings hâlâ mevcut duraklamayı okuyor. Google reporting authority başarılı sorguda set_google_reporting_access ile uyarıyı temizliyor. Bu işlem günlük işin erişim duraklamasını kaldırmıyor. Tekrar seçim de yeni Google isteği üretmedi. Her iki sağlayıcıda ilgili kota engeli sürdü. Google kartı veri çekimi başlayabilecek izlenimi veriyor.
+
+**Takip.** Google ve Meta için aynı hesap ve işlemde erişimi doğrulayan akış ve yalnız ilgili engeli kaldırma birlikte değerlendirilecek. Sadece hesap seçimini başarı saymayın. Klaviyo için engel kalktı ancak yeni günlük iş çalıştırılmadı. Ürün kodu değişmedi. Canlı işlem yapılmadı. Yerel D01-F-F0227-1798396270893 altında run27.mjs, resave27.mjs, proof ve selection kayıtları.

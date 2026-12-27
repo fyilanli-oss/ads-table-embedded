@@ -673,3 +673,15 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Kanıt.** Ürün 83c5a209, izole PostgreSQL 17.11, 181 migration, pg_cron hariç, sentetik HTTP. Denetçi sonuçları karşılaştırmadan önce ayrı kaydetti. Normal günlük iş 3 paket, 23 sayfa, 9 satış ve 11 PD kaydıyla tamamlandı. Doğrudan okuma beş aileyi tamamladı. İki metrik reddi 403 verdi. Yenilemede metrics:read eksikken yalnız token isteği yapıldı. Üçünde de Settings yeniden açıldığında Reconnect Klaviyo görüldü, sonraki doğrudan okumada dış istek yoktu. Maliyet dönemleri korundu, Google ve Meta bağlı kaldı. 403 tek başına ret nedenlerini ayırt ettirmez.
 
 **Günlük iş.** 403 sonrasında veri yazılmadı. Aynı UTC hesabı yeniden doğrulanınca engel resolved, hesap held false, bağlantı kotası serbest. Dört kota kaydının tüm alanları ve 13 birim korundu. Eski iş paused kaldı. Bağımsız diğer engellerin korunması yalnız koddan incelendi. Yeni günlük iş, zamanlama, Conversions hücreleri, Shopify teslimi, tarayıcı ve canlı sağlayıcı bu denetimin dışında. Yerel kanıt F021920-independent-83c5a209/independent.json ve proof/utc-denied-klaviyo.json.
+
+### F02.21 ve F02.25 — Klaviyo geçici API hatası · 27 Aralık 2026
+
+**F02.21 geçti.** Metrik isteğinde HTTP 503 alınınca Settings iki okumada da Connected gösterdi. Aynı hesap, bağlantı sürümü ve 90 USD maliyet korundu. Yeni OAuth gerekmedi.
+
+**F02.25 Klaviyo günlük işinde başarısız.** Hata kaldırıldığında doğrudan okuyucu beş veri grubunu tekrar aldı. Önceki okuyucu sonucu günlük işin toparlandığını göstermiyor. Normal günlük kontrol tamamlandı. Ayrı veritabanında aynı günün günlük işine 503 verildiğinde hiçbir paket yazılmadı. Hata kaldırıldıktan sonra aynı hesap ve gün için yeni denemede aday sayısı 0, sonuç authority_required, dış istek sayısı 0 oldu. Kullanıcı Connected görse de veri güncellenmedi.
+
+**Neden.** app/lib/refresh/klaviyo-raw-datasets.server.js:90 yanıtı provider_http_error olarak tanıyor. klaviyo-raw-server.server.js:132 iş durdurulurken bunu request_outcome_unknown olarak iletiyor. PostgreSQL kaydında iş running, durma durumu uncertain ve kuyruk held kaldı. İlgili kota işlemi rejected, domain_stop false. Kota işleminin tek başına engel oluşturduğu gösterilmedi.
+
+**İşlem.** Ürün kodu değişmedi. [D02 madde 2](D02-REFRESH.md) kapsamında yanıt alınan 503 ile sonucu bilinmeyen isteği ayırıp sonraki günlük işi tekrar doğrulayın. F02.25 günlük kabulü açık.
+
+**Ortam.** 83c5a2090a69c910554d9d21ddf84e463a028754, 26 Aralık veri günü, izole PostgreSQL 17.11, sentetik HTTP yanıtları ve yerel gönderim. Günlük iş elle tetiklendi. Zamanlayıcı ve canlı servisler çalıştırılmadı.

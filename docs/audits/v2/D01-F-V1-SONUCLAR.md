@@ -49,7 +49,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | 1 | Products ve günlük işlemin durması | F02.1, F06.8, F08.10 | Yerelde düzeltildi ve doğrulandı. Bağımsız tekrar açık. |
 | 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Yerelde 11/11 geçti. Bağımsız tekrar açık. |
 | 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Yerelde 5/5. F03.6 genişletildi. Bağımsız tekrar açık. |
-| 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Açık |
+| 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | F02.8 ve F02.9 yerelde geçti. F02.6, F02.7 ve bağımsız tekrar açık. |
 | 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | Açık |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
 | 7 | Settings bağlantı durumu | F02.26 | Açık |
@@ -327,3 +327,24 @@ Yerel ürün commit’i 2725f3ce583e8eb8822f1e7f291909c2a4c24e19. Bir önceki b�
 **Yerel kontrol.** Shopify Products, Meta, Google Ads ve Klaviyo girişlerinde doğrulama başarısızken form okuma ve sağlayıcı oluşturma sayıları sıfır. Sahte işaretli güncelleme veri vermedi. Shopify 401 aynen iletildi. Önceki başarısız test dahil 98/98 uygulama testi ve 19/19 anayasa testi geçti. OAuth ve ham kayıt korumaları, React Router typegen, tsc --noEmit ve git diff --cached --check geçti.
 
 **E10.10 tekrarı.** D01-E-V2 status.mjs yerel kopyası, güncel Settings dosyası, Check status isteğinde düğmenin gönderdiği sorgu parametresi ve 176 migration ile çalıştı. PostgreSQL 17.11 izole, dış HTTP sentetik. Her iki durumda da 90 USD yerine 120 USD kaydedildi. Yazma yanıtı gelmeyince eski tutar gizlendi. statuslost ilk kontrolde 120 USD gösterdi. statusblind bağlantı kesikken iki tutarı da gizleyip Check status seçeneğini korudu, bağlantı dönünce 120 USD gösterdi. Her iki durumda da kontrol öncesi ve sonrası K.periods birebir aynı, yalnız 90 ve 120 kayıtları var. Yerel D01-F-E1010-1 dizininde proof/statuslost.json, proof/statusblind.json, route.log, suite.log ve types.log bulunur. İzole sunucu kapatıldı. Ortak veritabanı ve canlı sağlayıcı işlemi yok.
+
+## Adım 4 · Meta F02.8 ve F02.9 · 27 Aralık 2026
+
+Yerel ürün commit’i 8924f8a3495f8b148b202e3ed4acf84ba90ec707. F02.6 ve F02.7 açık. İlk denetim sonuçları korunmuştur.
+
+**Kök neden ve etki.** Settings yüklenirken mevcut Meta bağlantısının debug_token sorgusu geçici servis veya kota hatası verince META_GRAPH_REQUEST_FAILED ortak hata görünümüne düşüyordu. Veritabanında bağlantı korunmasına rağmen kullanıcı Resume setup görüyordu.
+
+**Çözüm.** Yalnız Settings yükleyicisi settingsDisplayOnly seçeneğini etkinleştirir. Mevcut bağlantı ve kayıtlı token kontrolleri sonrasında geçici servis veya kota hatası mevcut sınıflandırıcı ile tanınırsa kayıtlı hesap gösterilir. İzin, oturum ve token hataları için bu yol kullanılmaz. Bekleyen kurulum ve genel inspect işlemi aynı hatalarda durmaya devam eder. OAuth izinleri, kota, veri çekimi ve yeniden deneme davranışı değiştirilmedi.
+
+**Yerel tekrar.** D01-F-V1 access.mjs yalnız F02.8 ve F02.9 için güncel iki ürün dosyasıyla çalıştırıldı. İzole PostgreSQL 17.11, 176 migration, zamanlama kapalı, dış HTTP sentetik. Her iki durumda da bir Insights çağrısı META_REPORTING_REQUEST_FAILED ile durdu. İki ayrı Settings yüklemesinin her birinde bir debug_token çağrısı yapıldı. Her iki yüklemede de Connected, üç reklam hesabı ve önceki Reporting Account korundu. Öncesi ve sonrası Meta, Google ve Klaviyo bağlantı kayıtları birebir eşleşti.
+
+| Kimlik | Sentetik yanıt | Yerel sonuç |
+|---|---|---|
+| F02.8 | HTTP 503, Meta 2 | Geçti |
+| F02.9 | HTTP 429, Meta 4 | Geçti |
+
+**Destek.** Connected bağlantının kayıtlı olduğunu gösterir. İlgili günün verisinin başarıyla çekildiğini göstermez. Geçici kesinti veya kota için kullanıcıya yeni kurulum yaptırmayın. Günün veri durumunu ayrıca kontrol edin.
+
+378 uygulama ve 19 anayasa testi geçti. İki koruma kontrolü, typegen, tsc --noEmit ve git diff --cached --check geçti. Yerel D01-F-META-4 klasöründe proof/F02.8.json, proof/F02.9.json, tests.log, suite.log ve types.log bulunur. İzole sunucu kapatıldı. Bağımsız tekrar, gerçek Shopify Admin ekran kabulü, canlı hizmet ve ortak veritabanı işlemi yapılmadı.
+
+27 Aralık 2026 kaynakları [Meta hata kodları](https://developers.facebook.com/docs/graph-api/guides/error-handling/) ve [kota kuralları](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/).

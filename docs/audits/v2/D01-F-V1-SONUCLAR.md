@@ -705,3 +705,10 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Karar bekleyen işlem.** Aynı açılıştaki Shopify kimlik okumasının aynı doğrulanmış oturum ve istek kapsamında paylaşılmasını ve Meta için görüntüleme ile işlem öncesi doğrulamayı ayrı değerlendirin. Mevcut izin kaybı ve oturum güvenliği kontrolleri değişmedi. Ürün koduna müdahale edilmedi.
 
 **Tekrar koşulu.** 83c5a2090a69c910554d9d21ddf84e463a028754, izole PostgreSQL 17.11, sentetik API yanıtları. Her turda üst sayfa ve Settings sunucu yükleyicileri aynı istek bağlamında paralel çalıştı. Sonuç sunucuda oluşturulan görünümü kapsar. Canlı tarayıcı ve kullanıcı etkileşimi sınanmadı.
+
+
+### F02.23 — Shopify mükerrer kimlik okuması · 27 Aralık 2026
+
+**Yerel düzeltme b32f2acc1ca3bf5269ff835eed282c5329e35041.** Üst sayfa ve Settings oturum doğrulamasını ayrı yürütür. Aynı istek bağlamı, mağaza, kullanıcı ve oturum için kimlik sorgusu paylaşılır. Kullanıcı bilgisi veya bağlam yoksa paylaşım yapılmaz. Sonraki istekte yeniden okunur.
+
+**Doğrulama.** İzole PostgreSQL ve sentetik HTTP ile beş açılışta kimlik okuması 10’dan 5’e, ölçülen Shopify çağrıları 20’den 15’e indi. Abonelik ve izin okumaları beşer kez sürdü. Tüm kartlar Connected kaldı. Google Ads ve Klaviyo sıfır, Meta beş debug_token isteği yaptı. 14 yerel test ve iki koruma kontrolü geçti. Ürün dalı yerel. Meta değerlendirmesi açık, F02.23 bütünü kapanmadı.

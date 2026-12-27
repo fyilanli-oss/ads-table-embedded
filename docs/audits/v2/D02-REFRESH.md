@@ -50,6 +50,8 @@ Yerel çalıştırıcı 1dda6b2d, önceki günlük kontrol kayıtları 2318f278 
 
 **25 Aralık 2026 · Açık · Kaynak [D01 C07.42](D01-C-V2.md#c0742).** D01 bağlantının kime ait olduğunu ve eski yetkinin kullanılamadığını doğrular. D02, doğrulanmış bağlantıyı doğru kota kurallarıyla otomatik eşler ve ilk veri çekimini sınar. Bu devir geliştirme veya canlı işlem onayı içermez.
 
+**Google Ads · 27 Aralık 2026 · [F02.16](D01-F-V1-SONUCLAR.md).** 429 sonrasında bağlantı korundu. Yerel kota süresi dolup kuyruk yenilense de paused hesap adaylara dönmedi. Diğer engelleri koruyarak güvenli yeniden başlatma ve durma onayının doğru bildirilmesi açık.
+
 <a id="e084"></a>
 
 ### E08.4 · C07.42 ile ortak kabul

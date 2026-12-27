@@ -53,7 +53,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11–13 yerel test ve bağımsız kod incelemesi geçti. F02.14 durdurma, uyarı ve erişim sonrası yeni refresh bağımsız yerel tekrarda geçti. |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
 | 7 | Settings bağlantı durumu | F02.26 | Açık |
-| 8 | Meta doğrulama sorgularının gerekliliği | F02.23 | Açık |
+| 8 | Meta doğrulama sorgularının gerekliliği | F02.23 | Faz 1 kararı tamamlandı. Settings doğrulaması korunur. Kota değerlendirmesi D02 §3. |
 | 9 | Klaviyo FX girdisi | F10.11 | Açık |
 | 10 | Tamamlanamayan koşulların tekrar kurulması | F05.15, F06.10, F09.7, F09.11, F09.12, F09.13 | Açık |
 
@@ -712,3 +712,13 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Yerel düzeltme b32f2acc1ca3bf5269ff835eed282c5329e35041.** Üst sayfa ve Settings oturum doğrulamasını ayrı yürütür. Aynı istek bağlamı, mağaza, kullanıcı ve oturum için kimlik sorgusu paylaşılır. Kullanıcı bilgisi veya bağlam yoksa paylaşım yapılmaz. Sonraki istekte yeniden okunur.
 
 **Doğrulama.** İzole PostgreSQL ve sentetik HTTP ile beş açılışta kimlik okuması 10’dan 5’e, ölçülen Shopify çağrıları 20’den 15’e indi. Abonelik ve izin okumaları beşer kez sürdü. Tüm kartlar Connected kaldı. Google Ads ve Klaviyo sıfır, Meta beş debug_token isteği yaptı. 14 yerel test ve iki koruma kontrolü geçti. Ürün dalı yerel. Meta değerlendirmesi açık, F02.23 bütünü kapanmadı.
+
+### F02.23 — Meta doğrulamasını koruma kararı · 27 Aralık 2026
+
+**Faz 1 kararı.** Fırat, bağlı Meta identity_v1 hesabında Settings açılırken yapılan debug_token sorgusunun korunmasını onayladı. Beş açılışta beş çağrı beklenir. Bu bir AdsTable ürün kararıdır. Shopify kimlik okumasındaki tekrar yerelde giderildi. İlk ölçüm tarihsel olarak korundu.
+
+**Gerekçe.** F02.5 için yerel son geçerlilik tarihinden önce geçersizleşen token fark edilmelidir. F02.7 için kullanıcı kaldırılan iznin adını ve yeniden bağlantı talebini görmelidir. Settings’in okuduğu refresh durdurma bilgisi yalnızca duraklama durumunu bildirir. Eksik iznin adını vermez. Meta kodu değişmedi. Önceki yerel ölçüm ve kod incelemesi esas alındı. Bu kararda yeni bağımsız test yapılmadı. Faz 2 maliyet incelemesi D02 §3’te.
+
+### F02.24 — İlk testin kapsamı · 27 Aralık 2026
+
+İlk rapordaki başarılı sonuç doğrudan kaynak okumaları içindir. D01-F-V1-f4042399/access.mjs ve proof/F02.24_M.json, F02.24_G.json, F02.24_K.json incelendi. Her seferinde bir sağlayıcı reddedildi, diğer iki okuyucu veri alabildi. Aynı mağazanın ortak günlük kuyruğunda diğer iki işin Dataset yazımı, geri okuması ve kapanışı bu üç kayıtta sınanmadı. Günlük iş düzeyinde sonuç açık. Yeni bir kod hatası saptanmadı.

@@ -722,3 +722,21 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 ### F02.24 — İlk testin kapsamı · 27 Aralık 2026
 
 İlk rapordaki başarılı sonuç doğrudan kaynak okumaları içindir. D01-F-V1-f4042399/access.mjs ve proof/F02.24_M.json, F02.24_G.json, F02.24_K.json incelendi. Her seferinde bir sağlayıcı reddedildi, diğer iki okuyucu veri alabildi. Aynı mağazanın ortak günlük kuyruğunda diğer iki işin Dataset yazımı, geri okuması ve kapanışı bu üç kayıtta sınanmadı. Günlük iş düzeyinde sonuç açık. Yeni bir kod hatası saptanmadı.
+
+
+### F02.24 — Aynı mağazanın günlük işlerinde erişim kaybı · 27 Aralık 2026
+
+**Yerel sonuç geçti.** Ürün sürümü b32f2acc1ca3bf5269ff835eed282c5329e35041. Veri günü 26 Aralık 2026. İzole PostgreSQL 17.11, 181 migration, her koşul için temiz veritabanı. Her koşulda tek Shopify kurulumuna üç sağlayıcı bağlandı. Products izni açık kaldı. Koordinatörün ortak kuyruğunda önce üç aday görüldü. Erişimi reddedilen sağlayıcı ilk çalıştı. Sonraki her işten önce kuyruk ve adaylar tekrar okundu. Durdurma kaydı elle kaldırılmadı.
+
+| İlk ret | Meta | Google Ads | Klaviyo | Hesap engeli |
+|---|---|---|---|---|
+| Yok | completed | completed | completed | Yok |
+| Meta Insights 403 | paused | completed | completed | Yalnız Meta |
+| Google Ads search 403 USER_PERMISSION_DENIED | completed | paused | completed | Yalnız Google Ads |
+| Klaviyo metrics 403 | completed | completed | paused | Yalnız Klaviyo |
+
+**Etki.** Üç ret de provider_permission_denied üretti. Reddedilen hesap için ham paket ve Dataset satırı oluşmadı. Diğer iki hesap her seferinde bağlı kaldı ve günlük verileri güncellendi. Klaviyo reddinde hesap ineligible, Meta ve Google reddinde ilgili hesap held göründü. Her üçünde de yalnız reddedilen hesabın engel kontrolü true döndü. Ürün kodunda düzeltme gerekmedi.
+
+**Geri okuma.** Normal çalışmadaki üç iş ve retlerden sonraki altı iş için Dataset sonucu ile SQL geri okuması consumed, kapanış işlevi true, iş emri completed döndü. Her koşulun sonunda da normal çalışmayla karşılaştırıldı. Sağlıklı sağlayıcıların günlük kayıt sayıları Meta 2, Google Ads 2, Klaviyo 11 idi. Ürün performansı ve ürün satışı tablolarında sırasıyla Meta 3/0, Google Ads 2/2, Klaviyo 0/9 satır vardı. Ürün ve kanal kimlikleri, gün, tıklama, gösterim, harcama, satış adedi, tutarı ve rolü mevcut satırlarda referansla eşleşti. Bu sayılar test verisinin satır sayılarıdır.
+
+**Kapsam.** Günlük çalıştırıcılar sırayla elle başlatıldı. Shopify ve sağlayıcı HTTP yanıtları sentetikti, teslim yerel olarak taklit edildi. Cron, eşzamanlı çalıştırma ve canlı rapor sınanmadı. Yerel prova D01-F-F0224-1798394614745 altında run24.mjs, setup24.mjs, verify24.cjs, products24.cjs ve proof klasöründeki 12 çalışma kaydıyla yapıldı.

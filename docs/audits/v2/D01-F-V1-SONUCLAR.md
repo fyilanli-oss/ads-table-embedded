@@ -6,7 +6,7 @@
 
 ## Destek ve değişiklik geçmişi
 
-Fırat’ın onayladığı çalışma sırası aşağıdadır. Her kimlik kendi sonucunu korur. Aynı kök nedenin tekrarları ayrı hata sayılmaz. Her değişiklikte önceki sonucu koruyup tarih, etkilenen kimlikler, kullanıcı belirtisi ve etkisi, doğrulanmış kök neden ve kod konumu, onay, uygulanan çözüm ve sürüm, tekrar koşulu, beklenen ve gözlenen sonuç, kanıt ile açık kalanları ekle. Öneri, uygulama ve bağımsız doğrulamayı ayrı kaydet. Henüz ürün düzeltmesi ve düzeltme sonrası test yok.
+Fırat’ın onayladığı çalışma sırası aşağıdadır. Her kimlik kendi sonucunu korur. Aynı kök nedenin tekrarları ayrı hata sayılmaz. Her değişiklikte önceki sonucu koruyup tarih, etkilenen kimlikler, kullanıcı belirtisi ve etkisi, doğrulanmış kök neden ve kod konumu, onay, uygulanan çözüm ve sürüm, tekrar koşulu, beklenen ve gözlenen sonuç, kanıt ile açık kalanları ekle. Öneri, uygulama ve bağımsız doğrulamayı ayrı kaydet. İlk ölçüm korunur. Aşağıdaki değişiklik geçmişi sonraki yerel sonuçları gösterir.
 
 ## 1 · Products izni ve günlük işlemin durması
 
@@ -35,7 +35,7 @@ Konumlar app/lib/refresh altındadır. daily-refresh.server.js:19–34,52–61 h
 
 app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.record_refresh_work_stop ile kaydeder. supabase/migrations/20261020100851_eo05a_refresh_stop_records.sql:66–116 güncel sahipliği ve sürümü kontrol eder, kabul edildiğinde işi paused yapar. Üç sağlayıcıdaki stop dönüşü kayıt başarısını denetlemiyor. Kayıt başarısızsa işin durduğu varsayılamaz.
 
-### Çözüm önerisi · henüz uygulanmadı
+### İlk çözüm önerisi · uygulama öncesi
 
 - Mevcut Products doğrulamasını günlük işin yetki ve kullanım hakkı denetiminden sonra, ilk sağlayıcı okumasından önce ortak bir yordamla çağır. Üç girişte de uygula. Shopify erişimi iş kimliği ve kullanım hakkı kaydına bağlıdır (quota-authority-binding.server.js:108–140, 164). Salt dış sarmalayıcı bu bilgileri henüz almamıştır.
 - Aynı işte doğrulanmış erişimi ürün eşlemesinde yeniden kullanmayı hedefle. Oturum, kurulum, kota, iş sahipliği ve güncellik denetimlerini koru. İşler arasında izin sonucu paylaşma. Oturum veya API hatasını kesin izin iptali olarak etiketleme.
@@ -46,7 +46,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 
 | Sıra | Konu | Kimlikler | Durum |
 |---|---|---|---|
-| 1 | Products ve günlük işlemin durması | F02.1, F06.8, F08.10 | İncelendi, öneri onay bekliyor |
+| 1 | Products ve günlük işlemin durması | F02.1, F06.8, F08.10 | Yerelde düzeltildi ve doğrulandı. Bağımsız tekrar açık. |
 | 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Açık |
 | 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Açık |
 | 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Açık |
@@ -241,3 +241,23 @@ Kimliğe tıklayınca ilk koşul ve beklenen sonuç açılır. Faz 2 sütunu ilk
 | [F10.10](D01-F-V1.md#L238) | Başarılı | — | — | — | proof/F10.10.json |
 | [F10.11](D01-F-V1.md#L239) | Başarısız | — | F-FX | 90 USD ve 90 CAD kayıtları korundu. EUR analizde her iki tutar rapor girdisinde boş. Kur dönüşümü denenmedi. | proof/F10.11_C.json<br>proof/F10.11_U.json |
 | [F10.12](D01-F-V1.md#L240) | Başarılı | — | — | — | proof/F10.12.json<br>proof/F10.12_reader.json<br>proof/savedK.json<br>proof/F10.3.json<br>proof/F10.4.json<br>proof/F10.5.json<br>proof/F10.6.json<br>proof/F10.7.json<br>proof/F10.8.json<br>proof/F10.10.json |
+
+## Değişiklik geçmişi · 27 Aralık 2026 · Adım 1
+
+Fırat yerel düzeltmeyi, ilgili testleri ve iki koruma kaydını onayladı. Ürün f4042399 → yerel 10b1bed4da8c6829ff31de6cd19dc1a8675c5685. Ürün dalı yayımlanmadı. İlk denetçinin başarısız kararları korunur. Toplu bağımsız tekrar ve D02 otomasyonu açık.
+
+**Destek belirtisi ve neden.** Kart duraklama gösterdiği halde elle başlatılan günlük okuyucular ham veri topluyordu. İzin yalnız ürün eşlemesinde okunuyordu. Meta ve Klaviyo genel hata yolu duruşu kaydetmiyordu. Adım 1’deki kod incelemesi başlangıç sürümüne aittir.
+
+**Uygulama.** app/lib/refresh altında üç raw-server günlük girişinde daily-products-gate.server.js ile iş ve abonelik yetkisinden sonra, ilk kaynak isteğinden önce Shopify izni okunur. Aynı işe ait erişim eşlemede kullanılır. Google için quota-authority-binding.server.js içinde aynı yetkili nesne, iş, dönem ve abonelik kaydı kontrol edilir. İş bitince erişim kapatılır. Erişim doğrulanamıyorsa veri çekilmez. Duruş yazımı onaylanmazsa closure_unconfirmed döner. Mevcut izinler ve veritabanı şeması korundu.
+
+| Kimlik | Kullanıcı açısından sonuç | Yerel doğrulama |
+|---|---|---|
+| F02.1 | Products kaldırıldıktan sonra günlük okuyucular kaynak verisi almadı. | Üç sağlayıcıda da sıfır veri isteği ve sıfır yeni ham paket. |
+| F06.8 | Products yokken elle başlatma veri akışına geçmedi. | Üçünde de authority_required, Dataset yazımı ve gönderim çağrısı yok. |
+| F08.10 | İşler çalışıyor görünerek açık kalmadı. | Üçünde de PostgreSQL refresh_runs durumu paused, reservationMayExist false. |
+
+**Karşılaştırma.** İzinli Meta, Google Ads ve Klaviyo tamamlandı. Dataset satır sayıları sırasıyla 5, 6, 20. Başlangıç ve son sürümde iş başına bir Products sorgusu. Kullanım hakkı sona erdiğinde üçü de sıfır veri isteğiyle paused kaldı. Bu ayrı yolda reservationMayExist true kalıyor. Eski kanıtta da aynı. Tek başına açık iş kanıtı değildir. Bu davranış değiştirilmedi.
+
+**Kanıt.** D01-F-LATE-1 klasöründe work.mjs ve gates.mjs, guard.cjs ile meta google_ads klaviyo girdileriyle çalıştırıldı. 175 migration uygulandı, yerel ortamda bulunmayan pg_cron zamanlamaları hariç tutuldu. İzole PostgreSQL 17.11, sentetik dış servisler, yerel teslim taklidi. verify.cjs dokuz JSON sonucunu ve çalıştırılan beş uygulama dosyasını kontrol etti. validated.json SHA-256 a2731f8130080bf335ce08d3192ed51fee3d576b1ea2287ba265ea617e398bca. Canlı mağaza, zamanlanmış iş ve devam eden işin ortasında izin kaybı sınanmadı.
+
+İlk 32 yerel testte izinli oturum hazırlığı eksik 29 test durdu. Beklentiler korunarak Google ve Klaviyo oturumları eklendi, 32/32 geçti. Üç sağlayıcıya kalıcı izin kaybı testi eklendi. Geniş koşumda eksik OAuth inceleme kaydı nedeniyle 171/174 geçti. Zorunlu inceleme alanı tamamlanınca 174/174 geçti. suite-final.log SHA-256 49b20f2a6c5db312c453d65507629702a815699bb1f2c720cb7b34631f43b297. İki anayasa denetimi f4042399 tabanına karşı geçti. Yerel denemeler F grubunun tamamının yeniden denetlenmesi yerine geçmez.

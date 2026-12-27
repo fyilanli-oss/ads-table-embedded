@@ -601,3 +601,13 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Gözlem.** Tek yenileme isteğiyle yeni erişim ve yenileme belirteçleri saklandı. Metrikler, Campaign, Flow ve sipariş olayları yeni belirteçle okundu. Ürün satışlarının çözümlenmesi dahil beş adım completed. Aynı günün ikinci okuması dört çağrıda kayıtlı yeni erişim belirtecini kullandı. Yeniden yenileme yapılmadı. İki okumada da aynı bağlantı, AbC123 hesabı, izinler ve tek şifreli kimlik kaydı doğrulandı.
 
 **Kontrol ayrıntısı.** İlk araçta cost false tüm nesnenin karşılaştırma sonucudur. Maliyet okuyucusu bağlantı sürümü ve credentialId alanlarını da döndürüyor. Sürüm 2’den 3’e çıktı, kimlik kaydı değişti. Üç ayrı PostgreSQL görüntüsündeki hesap ve maliyet satırlarının birebir karşılaştırması geçti. 90 USD, kayıt kimliği, tarih ve revizyon korundu. Yerel kanıtlar D01-F-KLAVIYO-F0217-1798387936114 altında F0217.mjs, audit.log ve proof/F02.17.json. Canlı servis, tarayıcı, zamanlayıcı, Dataset yazımı ve Shopify teslimi bu kontrolün dışında.
+
+### F02.18 — Klaviyo yenileme yetkisinin kalıcı iptali · 27 Aralık 2026
+
+**Sonuç.** Geçti. Günlük kaynak okuması durdu. Settings tekrar açıldığında da yeniden bağlantı istedi. Kullanıcı Reconnect Klaviyo ile yeniden yetki vermeli. Ürün kodunda değişiklik gerekmedi.
+
+**Ortam ve neden.** fa921af80f9f8b41001bc6966605e3ee62775856, izole PostgreSQL 17.11, 180 migration, pg_cron zamanlaması hariç. Dış ağ kapalı. [Klaviyo OAuth belgesi](https://developers.klaviyo.com/en/docs/set_up_oauth) 27 Aralık 2026 tarihinde kontrol edildi. Başlangıç durumu connected. Sentetik belirtecin 80 saniyelik süresi dolduktan 1215 ms sonra günlük okuma başlatıldı. Tek yenileme isteğine simüle edilmiş HTTP 400 invalid_grant yanıtı verildi. Canlı yetki iptal edilmedi.
+
+**Gözlem ve etki.** İlk işlem KLAVIYO_REAUTHORIZATION_REQUIRED ile durdu. Veritabanında reauthorization_required kaydedildi. Sonraki kaynak okuması CONNECTED_KLAVIYO_CONNECTION_REQUIRED ile dış çağrı yapmadan durdu. Her iki adımda Settings iki kez okundu ve dört okumada da reauthorization döndü. Bu durumun Reconnect Klaviyo eylemine bağlandığı _admin.settings.tsx içinde kontrol edildi. Maliyet dönemleri değişmedi.
+
+**Sınır.** Yerel kaynak okuması ve Settings sunucu çıktısı kontrol edildi. Tarayıcıda görsel kabul, yeniden bağlanma, zamanlayıcı, Dataset yazımı ve Shopify teslimi sınanmadı. Yerel kanıtlar D01-F-KLAVIYO-F0218-1798388440737 altında F0218.mjs, audit.log ve proof/F02.18.json.

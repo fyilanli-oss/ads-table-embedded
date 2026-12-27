@@ -38,3 +38,33 @@ for (const mode of ["paused","throttled","state_changed","claim_not_current","ac
   assert.doesNotMatch(JSON.stringify(r),/PRIVATE_/);
  });
 }
+
+const scopes=["ads_read","business_management","catalog_management"];
+for(const missing of scopes){
+ test("Meta daily permission stop before Insights: "+missing,async()=>{
+  const x=metaRawDatasetsFixture();
+  let inspections=0,insights=0;
+  const reasons=[];
+  x.hooks.fetch=u=>{
+   if(u.pathname.endsWith("/insights"))insights++;
+   if(!u.pathname.endsWith("/debug_token"))return;
+   inspections++;
+   return Response.json({data:{is_valid:true,app_id:x.environment.META_APP_ID,
+    scopes:scopes.filter(s=>s!==missing),expires_at:Math.floor(x.options.now()/1000)+3600}});
+  };
+  x.hooks.coordinator=(sql,args)=>{
+   if(!sql.includes("record_refresh_work_stop"))return;
+   reasons.push(args[6]);
+   return {rows:[{result:{recorded:true,state:args[6]==="provider_permission_denied"?"paused":"uncertain",version:2}}]};
+  };
+  const result=await createMetaRawCaptureExecution(x.options).run();
+  assert.equal(inspections,1);
+  assert.equal(insights,0);
+  assert.deepEqual(reasons,["provider_permission_denied"]);
+  assert.equal(result.status,"stopped");
+  assert.equal(result.reason,"provider_permission_denied");
+  assert.equal(result.reservationMayExist,false);
+  assert.equal(result.DatasetWritePerformed,false);
+  assert.equal(x.writes.length,0);
+ });
+}

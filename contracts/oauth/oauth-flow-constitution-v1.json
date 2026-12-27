@@ -1562,7 +1562,7 @@
       "app/lib/refresh/meta-background-owner.server.js": "5779163cc59163e70de6f00009f9ea02da01e6634acc5f35c0767e4c38556383",
       "app/lib/refresh/meta-private-request.server.js": "c873549c6581cc867877044b1f16759a2245930a992584a8513f897f0e7f543f",
       "app/lib/refresh/meta-raw-dataset-plan.server.js": "1346a224eb62ed07bf0db1ec4abfe706f6a3b379f83613a35120c0b90ab44ee5",
-      "app/lib/refresh/meta-raw-datasets.server.js": "7077f6c84e51b420f8844ccff6d0ea6173a7e04850f36449a9037c90a3493685",
+      "app/lib/refresh/meta-raw-datasets.server.js": "475e5858d43e21e881d0d9a573c1dc0a930666e334da0feed1166472d4990ac3",
       "app/lib/refresh/meta-raw-eligibility.server.js": "0eadc811fe4059e2b4645973ac74880a38fb07ce87f10a4650c8021286e3365e",
       "app/lib/refresh/meta-raw-request.server.d.ts": "cbf1b45cb026662fc2f7736f9bb82dee4877d34d1b7974909451b877c5943d4a",
       "app/lib/refresh/meta-raw-request.server.js": "eb26d86a1f40682ff0797f66cd7b25cf45ae91422c2e94a1c966313d17a70458",
@@ -10917,6 +10917,38 @@
       ],
       "changed_paths": [
         "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "d01-f-meta-confirmed-missing-scope-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Meta F02.7 classification fix and F02.6 removed account retest."
+      },
+      "rationale": "Treat a typed, verified missing identity permission as provider permission denial before reading Insights. Leave unknown and transport failures unchanged.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "Isolated PostgreSQL 17.11, D01-F-V1 harness, D01-F-META-STOP-5 daily-scope.mjs (three required scopes), stop-daily.mjs and account-loss.mjs",
+        "node --test tests/meta-identity-credential-reinspection.test.js tests/eo-04b-meta-oauth-account-selection.test.js tests/combined-setup-accounts.test.js tests/combined-setup-assets.test.js tests/permission-settings.test.js tests/identity-oauth-start-binding.test.js tests/oauth-identity-scope-binding.test.js tests/step07-settings-corrections.test.js tests/google-meta-settings-flow.test.js tests/d01-meta-stop-receipt.test.js tests/meta-raw-datasets-permission.test.js tests/d01-f-daily-products.test.js",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/meta-raw-datasets.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }

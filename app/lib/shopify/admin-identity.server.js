@@ -21,7 +21,11 @@ function idTokenShopDomain(sessionToken) {
   return normalizeShopDomain(hostname);
 }
 
+// Only authenticated loaders of one request can share a shop read.
+const loaderIdentities = new WeakMap();
+
 export async function readVerifiedShopifyAdminIdentity({
+  loaderContext,
   sessionToken,
   admin,
 }) {
@@ -30,6 +34,23 @@ export async function readVerifiedShopifyAdminIdentity({
   }
 
   const shopDomain = idTokenShopDomain(sessionToken);
+  const {sub, sid} = sessionToken;
+  if (!loaderContext || typeof loaderContext !== "object" || typeof sub !== "string" || !sub.trim()) {
+    return queryShopIdentity(admin, shopDomain);
+  }
+  const pending = loaderIdentities.get(loaderContext);
+  if (pending) {
+    if (pending.shopDomain === shopDomain && pending.sub === sub && pending.sid === sid) {
+      return pending.result;
+    }
+    return queryShopIdentity(admin, shopDomain);
+  }
+  const result = queryShopIdentity(admin, shopDomain);
+  loaderIdentities.set(loaderContext, {shopDomain, sub, sid, result});
+  return result;
+}
+
+async function queryShopIdentity(admin, shopDomain) {
   const response = await admin.graphql(`#graphql
     query AdsTableVerifiedShopIdentity {
       shop {

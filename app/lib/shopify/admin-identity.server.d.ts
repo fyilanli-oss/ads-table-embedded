@@ -11,6 +11,7 @@ export interface VerifiedShopifyAdminIdentity {
 }
 
 export function readVerifiedShopifyAdminIdentity(args: {
+  loaderContext?: object;
   admin: {graphql(query: string): Promise<{json(): Promise<unknown>}>};
-  sessionToken: {dest?: string} | undefined;
+  sessionToken: {dest?: string; sub?: string; sid?: string} | undefined;
 }): Promise<VerifiedShopifyAdminIdentity>;

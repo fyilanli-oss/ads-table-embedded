@@ -25,6 +25,7 @@ export async function resolveShopifyRouteAuthority({
   const identity = await readVerifiedShopifyAdminIdentity({
     admin: context.admin,
     sessionToken: context.sessionToken,
+    loaderContext,
   });
   // Removal must never queue behind a refresh's installation write.
   if (await readOnlyAfterAuthentication?.()) {

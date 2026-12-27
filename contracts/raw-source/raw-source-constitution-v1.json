@@ -771,8 +771,8 @@
       "app/lib/reporting/shopify-reread-report-delivery.server.js": "b0faf27e2b49b30c3be0a38f5dbbde9d40d492d23f20989f06e134e2b8d879a7",
       "app/lib/server-error-log.server.d.ts": "88c8ecd0f839ab09c65ab0ec1095b696285f593335d4dd7ceba15b09747d2045",
       "app/lib/server-error-log.server.js": "ceab5fb8d2009bfbe99904c976c1e3b8ed1b71ca831b1f3c216e91da03765817",
-      "app/lib/shopify/admin-identity.server.d.ts": "e389f358e688f0ed713c0249a624c049c942250e2f5916e209fb7f0de9195a60",
-      "app/lib/shopify/admin-identity.server.js": "5d2c84795293607c4f863f34bead4bdd8fa3828379476fb349e438aea460fb7a",
+      "app/lib/shopify/admin-identity.server.d.ts": "ff337322989d8db59542a90d51458f11a772393df491ec1a64e2533381e66c3b",
+      "app/lib/shopify/admin-identity.server.js": "2aa8653e3306b7db32aedb4b81fb186134fda06d650adb7c7c27a05e86c8b725",
       "app/lib/shopify/app-pricing-entitlement.server.js": "76e44f7f64d46a049900babb56aef3898ae5bca8c26a9fd33fe0973d8362e069",
       "app/lib/shopify/encrypted-session-storage.server.js": "1a76f7138224a42a7ae6711fb8c9e768218feee6f2b924a65e8e8024d67894e0",
       "app/lib/shopify/entitlement-runtime.server.d.ts": "2d19459b3ea55a1cd6038f75f5b25ba05ca363c5ea6e72a6239edd904a208a15",
@@ -809,7 +809,7 @@
       "app/lib/shopify/shopify-app-runtime.server.d.ts": "60ec35ecedf9e5a20a2929b078a198a08479921db1676ed463d415ddf455414b",
       "app/lib/shopify/shopify-app-runtime.server.js": "3f11540ed3c93ef47cb852b9542281cdd7cf83b833083d3cb742bff4393a70e6",
       "app/lib/shopify/shopify-route-authority.server.d.ts": "55467e8e426131868151068b2bbdc06ddabc793b1555096338ed89f9d710e49d",
-      "app/lib/shopify/shopify-route-authority.server.js": "60b494722a32f538f5db0abe97f96d5d637d842f48228b3249f2395b926f6e32",
+      "app/lib/shopify/shopify-route-authority.server.js": "a501d12f3579f429813d66238e7bb0a502e07e4ea3d2b95d22bc50ea8e20881b",
       "app/lib/ui/klaviyo-setup-state.d.ts": "d68d76189d4badbcbd4989d8244b5c29ee700b6c398cc7d76cba59a975f2cb19",
       "app/lib/ui/klaviyo-setup-state.js": "74d6e66c793e94f64162a6aa15e6ce9315b6f230ee93b0ecb3aaddf2e9c84fda",
       "app/lib/ui/permission-explanation-copy.d.ts": "ba96695839e97b495b08f0ab6c6b6e77fc7ea9374b863a21bce2591889dbe1fa",
@@ -825,7 +825,7 @@
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
       "app/routes/_admin.settings.tsx": "a2b494a4f0b5fa9a770addfb62303bdc89700f1ab5ccef1fb1bf4c68116c9938",
-      "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
+      "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
       "app/routes/api.reports.conversions.google.ts": "ab7483062b51817ab4caeeef9d65f093b94a5bf9ab61282e584de96df1b8b4ce",
@@ -932,7 +932,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "3b371499b3758d4f03cda3ec841afa38804a49782f362409778757e7f5fdb27f",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "b4fe7e435739e32bb73ea87f082a9aee5e12f3dd7d772d08d180d820fa9a1662",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1160,7 +1160,7 @@
       "tests/d01-meta-daily-products.test.js": "300f69433e8ca0ad560220a1bc5ac11806db0775ec900588c8a76b192f5ef6c1",
       "tests/d01-products-reconnect-day.sql": "fa4322cb7d1f9345c4d0041ea056724f571282e3183281b50ab269c99256c0db",
       "tests/d01-products-resume-worker.test.js": "f803e0caab4ff924da21ffa51eef570d880cae5fd6287e971983719dc0f6f71e",
-      "tests/d01-settings-bootstrap.test.js": "a675676128b12e17d94da37996ed2fa273a0c2013b52f752b31d91da879bc28e",
+      "tests/d01-settings-bootstrap.test.js": "1ccb69b18ce092f181a14b100f32c32d40e9a8d145d993fc326d065db4cd4dd0",
       "tests/dataset-bootstrap.test.js": "ce02047764e17ee5b5f6f49bcaf9d13a003256ab85c67f7b638a08dd348abd43",
       "tests/dataset-column-dictionary-design.test.js": "7e5abe51b1aec4ffbbcae2f9ad902260a97c6663c023af1c6b2641bbd4d1a441",
       "tests/dataset-fx.test.js": "7bbe4c8db5f22f2082d743d5dedc8da08c4a96e394dc0e391399529cce702bd0",
@@ -10931,6 +10931,42 @@
         "supabase/migrations/20261227203000_d01_klaviyo_access_resume.sql",
         "tests/fixtures/d01-f-klaviyo-access-reconnect.mjs",
         "tests/klaviyo-raw-datasets-permission.test.js"
+      ]
+    },
+    {
+      "id": "d01-f0223-settings-shop-read-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved sharing one Shopify shop identity read for the same authenticated user and shop in one Settings request, retaining separate authentication and local tests."
+      },
+      "rationale": "Deduplicate the verified Admin shop query per loader context, shop domain, subject and session. No cross-request caching. Keep billing and scopes separate.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-settings-bootstrap.test.js tests/eo-02c-shopify-runtime-auth-bridge.test.js",
+        "D01 F02.23 five Settings loads on isolated PostgreSQL"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/shopify/admin-identity.server.d.ts",
+        "app/lib/shopify/admin-identity.server.js",
+        "app/lib/shopify/shopify-route-authority.server.js",
+        "app/routes/_admin.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/d01-settings-bootstrap.test.js"
       ]
     }
   ],

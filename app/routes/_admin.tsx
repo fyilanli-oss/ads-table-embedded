@@ -19,6 +19,7 @@ export const loader = async ({request, context}: LoaderFunctionArgs) => {
   const identity = await readVerifiedShopifyAdminIdentity({
     admin,
     sessionToken,
+    loaderContext: context,
   });
   await createProductionShopifyEntitlementRuntime({database}).reconcile(identity, context);
 

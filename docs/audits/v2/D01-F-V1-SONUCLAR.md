@@ -621,3 +621,15 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Gözlem.** İlk ret ve sonraki doğrudan okuma birer metrik çağrısıyla failed / KLAVIYO_PERMISSION_DENIED döndü. Campaign, Flow ve olay çağrıları yapılmadı. Her ikisinde de bağlantı veritabanında connected kaldı. Settings ve tekrar açılışında Klaviyo kartı değişmedi, uyarı yoktu. 90 USD maliyet dönemi korundu. Meta ve Google kartları connected kaldı.
 
 **Neden ve öneri.** klaviyo-reporting-authority.server.js:287–296 yalnız 401 için yeniden yetkilendirme durumunu kaydediyor. 403 hata kodu döndürüyor. _admin.settings.tsx:421–443 kayıtlı bağlantı durumunu gösteriyor. Erişim uyarısını ilgili bağlantıya bağlamak ve doğrulama sonrası kaldırmak değerlendirilmeli. F02.20 ile ayrımı kontrol edilmeli. Zamanlanmış yol klaviyo-raw-server.server.js:83,129 üzerinden ayrıca recordStop çağırabiliyor. Sonraki doğrudan okuma zamanlayıcının yeniden denediğini göstermez. İş emri, Dataset, Shopify teslimi, canlı servis ve tarayıcı bu provada sınanmadı. Yerel kanıtlar D01-F-KLAVIYO-F0219-1798388665621 altında F0219.mjs, audit.log ve proof/F02.19.json.
+
+### F02.20 — Klaviyo zorunlu izin kaybı · 27 Aralık 2026
+
+**Sonuç.** F-ACCESS açık. Güncel izin listesiyle yenileme kontrolü geçti. Yalnız 403 dönen kaynak okumasında F02.19 ile aynı uyarı eksikliği tekrarlandı. Ürün kodunda değişiklik yapılmadı.
+
+**Ortam.** fa921af80f9f8b41001bc6966605e3ee62775856, izole PostgreSQL 17.11, 180 migration, pg_cron hariç. Ayrı veritabanlarında Shopify, Meta, Google ve Klaviyo yerelde bağlandı. Dış ağ kapalı. Her iki koşuda da önce aynı günün beş Klaviyo kaynak adımı tamamlandı. Maliyet dönemleri korundu.
+
+**Yenileme.** İlk belirtecin süresinin dolmasından 1221 ms sonra sentetik yenileme yanıtında metrics:read eksikti. klaviyo-oauth-runtime.server.js zorunlu izinleri denetledi. KLAVIYO_REAUTHORIZATION_REQUIRED döndü. Veritabanında durum reauthorization_required oldu, önceki beş izin kaydı yeni yetki olarak kullanılmadı. Settings tekrar açıldığında da Reconnect Klaviyo gösterdi. Sonraki kaynak denemesinde dış çağrı yoktu.
+
+**Yalnız 403.** V1 provasındaki gibi sağlayıcı taklidinin izin listesinden accounts:read çıkarıldı. Yeni liste uygulamaya gönderilmedi. İlk metrik isteğine 403 permission_denied verildi. Bu kurgu hangi iznin reddi tetiklediğini kanıtlamaz. İlk ve sonraki doğrudan okuma birer çağrıyla failed / KLAVIYO_PERMISSION_DENIED, publishable false döndü. Veritabanı ve yeniden açılan Settings connected kaldı. Kullanıcı kesintiyi göremiyor.
+
+**Neden ve öneri.** klaviyo-reporting-authority.server.js:287–296, 403 için kalıcı yönlendirme oluşturmuyor. [Klaviyo hata belgesine](https://developers.klaviyo.com/en/docs/rate_limits_and_error_handling) göre 403 tek başına ret nedenini ayırt ettirmez (27 Aralık 2026). F02.19 ile ortak erişim uyarısı ve yeniden yetkilendirme yolu değerlendirilmeli. Yenilemedeki mevcut koruma sürmeli. Zamanlanmış iş, tarayıcı, canlı servis, Dataset ve teslim sınanmadı. Yerel kanıtlar D01-F-KLAVIYO-F0220-1798388665621 altında F0220.mjs, audit.log ve proof/F02.20-{refresh,403}.json.

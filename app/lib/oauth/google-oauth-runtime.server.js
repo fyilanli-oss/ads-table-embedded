@@ -240,7 +240,7 @@ export function createGoogleOAuthRuntime({
     return selections.saveMerchant(owner,pending,account.id,single ? selectionRow(account) : null,result,nowIso(now));
   }
 
-  async function manageMerchant({verified,connection,choice}) {
+  async function manageMerchant({verified,connection,choice,checkProducts=false}) {
     if (!identityAuthorizationEnabled || !connection.merchant) throw new Error("GOOGLE_MERCHANT_SETUP_REQUIRED");
     if (choice !== undefined && await selections.merchantRefreshBusy(verified.installationAuthority,connection))
       return {stage:"refresh_in_progress"};
@@ -248,6 +248,10 @@ export function createGoogleOAuthRuntime({
     const current = await authority.loadCurrent();
     if (current.connectionId !== connection.connectionId || current.connectionVersion !== connection.connectionVersion
       || current.account.id !== connection.reportingAccountId) throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+    const owner=verified.installationAuthority;
+    const pause=checkProducts ? await selections.productPause(owner,connection) : null;
+    if (checkProducts && (!pause || choice !== connection.merchant.id))
+      throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
     const result = await checkGoogleMerchant({
       account:{id:current.account.id,loginAccountId:current.account.login_account_id},
       accessToken:current.tokenSet.access_token,developerToken:config.developerToken,
@@ -255,6 +259,11 @@ export function createGoogleOAuthRuntime({
     });
     await authority.loadCurrent();
     if (choice === undefined || result.stage !== "verified") return result;
+    if (checkProducts) {
+      if (result.id !== choice || !await selections.resumeProducts(owner,connection,pause))
+        throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+      return {stage:"verified",selectionId:connection.merchant.selectionId};
+    }
     const selectionId = await selections.changeMerchant(verified.installationAuthority,connection,result);
     if (selectionId === "refresh_in_progress") return {stage:selectionId};
     return {stage:"verified",selectionId};

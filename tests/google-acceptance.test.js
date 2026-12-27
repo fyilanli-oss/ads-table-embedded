@@ -64,7 +64,7 @@ test("authenticated HTTP mode uses the real read-only Shopify authority resolver
  assert.equal(response.status,200,await response.clone().text());assert.equal(auth,1);assert.equal(admin,1);assert.equal((await response.json()).recordCount,0);
 });
 test("coordinator adapter exposes only17 existing RPCs and refuses raw SQL and wrong role URL",async()=>{
- const f=googleAcceptanceFixture();assert.equal(GOOGLE_ACCEPTANCE_COORDINATOR_RPC.length,17);
+ const f=googleAcceptanceFixture();assert.equal(GOOGLE_ACCEPTANCE_COORDINATOR_RPC.length,18);
  const db=createGoogleAcceptanceCoordinatorPostgresClient({environment:f.options.environment,poolFactory:f.options.coordinatorPoolFactory});
  await assert.rejects(db.query("select * from integrations.provider_credential_envelopes"),/UNAVAILABLE/);assert.equal(f.calls.length,0);await db.close();
  assert.throws(()=>createGoogleAcceptanceCoordinatorPostgresClient({environment:{...f.options.environment,ADSTABLE_GOOGLE_ACCEPTANCE_COORDINATOR_DATABASE_URL:f.options.environment.ADSTABLE_GOOGLE_SOURCE_DATABASE_URL}}),/CONFIGURATION_REQUIRED/);

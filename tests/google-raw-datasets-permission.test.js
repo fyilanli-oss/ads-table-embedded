@@ -345,7 +345,7 @@ async function merchantCapture({selected,planned=selected,links,automatic=false,
     }
   };
   const result=await createGoogleRawCaptureExecution(x.options).run();
-  return {result,queries,products,writes:x.writes,saves,preparations,stopReason:x.f.state.stopReason};
+  return {result,queries,products,writes:x.writes,saves,preparations,productPause:x.f.state.productPause,stopReason:x.f.state.stopReason};
 }
 
 test("C07.31 removing an unrelated Merchant before or during capture preserves the selected link",async()=>{
@@ -395,7 +395,8 @@ test("F02.14 Merchant product access denial pauses the job and a verified read c
   assert.equal(failed.stopReason,"provider_permission_denied");
   assert.equal(failed.result.jobPaused,true);
   assert.equal(failed.result.reservationMayExist,false);
-  assert.deepEqual(failed.saves,[["8","merchant_products_access_denied"]]);
+  assert.equal(failed.productPause[5],"8");
+  assert.deepEqual(failed.saves,[]);
   const restored=await merchantCapture({...args,warning:"merchant_products_access_denied"});
   assert.equal(restored.result.datasets.merchant_identity.status,"stored");
   assert.deepEqual(restored.saves,[["8",null]]);

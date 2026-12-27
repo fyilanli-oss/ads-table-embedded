@@ -88,7 +88,7 @@ export function usePermissionSettings({productsReady, availability, unavailableR
   const disconnectIntent = useRef(false);
   const selectionIntent = useRef<{owner: string | null | undefined; model: SelectionModel; input: SelectionInput | null; failed: boolean} | null>(null);
   const [selectionActivity, setSelectionActivity] = useState<string | null>(null);
-  const execute = useCallback((intent: "permission_connect" | "permission_status" | "permission_reconcile" | "permission_change_reporting" | "permission_disconnect" | "permission_revoke_products" | "permission_revoke_orders" | "permission_select_accounts" | "permission_select_reporting" | "permission_select_merchant" | "permission_list_merchants" | "permission_change_merchant", feature: PermissionFeature, fields: Record<string, string> = {}) => {
+  const execute = useCallback((intent: "permission_connect" | "permission_status" | "permission_reconcile" | "permission_change_reporting" | "permission_disconnect" | "permission_revoke_products" | "permission_revoke_orders" | "permission_select_accounts" | "permission_select_reporting" | "permission_select_merchant" | "permission_list_merchants" | "permission_change_merchant" | "permission_check_merchant_products", feature: PermissionFeature, fields: Record<string, string> = {}) => {
     if (pending.current) return Promise.reject(new Error("PERMISSION_ACTION_PENDING"));
     return new Promise<Reply>((resolve, reject) => {
       const requestId = crypto.randomUUID();
@@ -233,14 +233,17 @@ export function usePermissionSettings({productsReady, availability, unavailableR
     setChecking(false); setCheckingFeature(null); setSelectionActivity(null);
     setSnapshot(controller.invalidate());
   }, [productOwner, controller]);
-  const checkStatus = async (feature: PermissionFeature, openNext = false) => {
+  const checkStatus = async (feature: PermissionFeature, openNext = false, merchant?: Record<string,string>) => {
     if (pending.current || selectionIntent.current || disconnectSession.current || ["explaining", "hiding_for_cancel", "hiding_for_connect", "starting"].includes(controller.snapshot.phase)) return;
     setChecking(true);
     setCheckingFeature(feature);
     const requestOwner = callbacks.current.productOwner;
     try {
-      const reply = await execute("permission_status", feature);
+      const reply = merchant ? await execute("permission_check_merchant_products", feature, merchant)
+        : await execute("permission_status", feature);
       if (!activeView.current || requestOwner !== callbacks.current.productOwner) return;
+      if (merchant && feature === "google_ads" && reply.kind === "status" && reply.stage === "reporting_selected" && reply.connection)
+        callbacks.current.onConnection?.(feature,reply.connection);
       productReply(reply);
       orderReply(reply);
       setFeedback(reply);

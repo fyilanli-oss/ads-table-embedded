@@ -113,6 +113,18 @@ export function createGoogleAccountSelectionRepository(database) {
       ), "GOOGLE_SAVE_MERCHANT_WARNING").saved===true;
     },
 
+    async productPause(owner,connection) {
+      return one(await query("select integrations.google_product_pause($1,$2,$3,$4,$5,$6) as version",
+        [owner.workspaceId,owner.installGeneration,connection.connectionId,connection.connectionVersion,
+          connection.reportingAccountId,connection.merchant.selectionId]),"GOOGLE_PRODUCT_PAUSE").version;
+    },
+
+    async resumeProducts(owner,connection,version) {
+      return one(await query("select integrations.resume_google_merchant_products($1,$2,$3,$4,$5,$6,$7) as resumed",
+        [owner.workspaceId,owner.installGeneration,connection.connectionId,connection.connectionVersion,
+          connection.reportingAccountId,connection.merchant.selectionId,version]),"GOOGLE_RESUME_PRODUCTS").resumed===true;
+    },
+
     async merchantRefreshBusy(owner,connection) {
       const row = one(await query(
         "select integrations.google_merchant_refresh_busy($1,$2,$3,$4,$5) as busy",

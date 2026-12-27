@@ -5,6 +5,10 @@ import {SUPABASE_ROOT_CA_2021} from "./supabase-root-ca-2021.server.js";
 export const GOOGLE_ACCEPTANCE_COORDINATOR_ROLE="adstable_refresh_coordinator";
 export const GOOGLE_ACCEPTANCE_COORDINATOR_RPC=Object.freeze([
  [
+  "select operations.pause_google_merchant_products($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) as result",
+  "operations.pause_google_merchant_products(uuid,bigint,uuid,bigint,text,bigint,text,bigint,bigint,text)"
+ ],
+ [
   "select operations.read_refresh_preflight_snapshot() as result",
   "operations.read_refresh_preflight_snapshot()"
  ],

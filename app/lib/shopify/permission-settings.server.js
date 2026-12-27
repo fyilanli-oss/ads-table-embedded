@@ -82,7 +82,7 @@ export function createPermissionSettings({shopify, providerRuntime, availability
     return enabled[feature];
   }
   return Object.freeze({
-    async merchant({feature,verified,merchantId,selectionId,expected}) {
+    async merchant({feature,verified,merchantId,selectionId,expected,checkProducts=false}) {
       if (feature !== "google_ads" || !check(feature,verified)) return unavailable(feature);
       const runtime = providerRuntime(feature);
       const read = () => runtime.combinedSetup.reconcile({installationAuthority:verified.installationAuthority});
@@ -95,7 +95,9 @@ export function createPermissionSettings({shopify, providerRuntime, availability
           || before.connectionVersion !== binding.version || before.merchant.selectionId !== selectionId)
           throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
       }
-      const result = await runtime.manageMerchant({verified,connection:before,choice:merchantId});
+      if (checkProducts && (before.merchant.id !== merchantId || before.merchant.warning !== "merchant_products_access_denied"))
+        throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+      const result = await runtime.manageMerchant({verified,connection:before,choice:merchantId,checkProducts});
       const after = await read();
       if (after.connectionId !== before.connectionId || after.connectionVersion !== before.connectionVersion
         || after.reportingAccountId !== before.reportingAccountId || !after.merchant

@@ -1872,6 +1872,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261227190000",
+      "name": "d01_google_merchant_product_resume",
+      "file": "supabase/migrations/20261227190000_d01_google_merchant_product_resume.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "8a44c1580e2aea4d0bbca510c3ff62d4e9d7d66a35201e8d7669e850cf81cd5c",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

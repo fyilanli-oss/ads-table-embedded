@@ -203,13 +203,17 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
    // Only a settled link or product-read failure can pause for Merchant correction.
    const productsDenied=captured.merchantProductsDenied===true&&captured.reason==="provider_permission_denied";
    if(datasetMode&&(productsDenied||captured.reason==="merchant_target_not_linked")){
-    const warning=productsDenied?"merchant_products_access_denied":captured.reason;
+    const warning=captured.reason;
     const snapshot=await work.readAdmissionSnapshot();
-    const receipt=await work.recordStop({job:claim,reason:productsDenied?"provider_permission_denied":"authority_check_failed_after_request",expectedRevision:snapshot.state.revision});
+    const receipt=productsDenied
+     ? (await coordinator.query("select operations.pause_google_merchant_products($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) as result",
+        [p.workspaceId,p.installGeneration,p.connectionId,renewal?.version??p.connectionVersion,
+         p.accountId,merchantSelection,claim.id,claim.fence,snapshot.state.revision,captured.stoppedOperation])).rows[0]?.result
+     : await work.recordStop({job:claim,reason:"authority_check_failed_after_request",expectedRevision:snapshot.state.revision});
     if(receipt?.recorded!==true||receipt.state!=="paused")return stopped("closure_unconfirmed");
     paused=true;
     if(!current()||!merchantSelection)return stopped("authority_required");
-    if(merchantWarning!==warning
+    if(!productsDenied&&merchantWarning!==warning
      &&!await selections.saveMerchantWarning(owner,{connectionId:p.connectionId,version:renewal?.version??p.connectionVersion},
        p.accountId,merchantSelection,warning))return stopped("authority_required");
     return {...stopped(captured.reason),datasets:captured.datasets,jobPaused:true};

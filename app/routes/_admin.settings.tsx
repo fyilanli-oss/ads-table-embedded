@@ -490,7 +490,7 @@ export const loader = async ({request, context}: LoaderFunctionArgs): Promise<Lo
 // headers export alone cannot forward the SDK reauthorization header on .data.
 export const headers: HeadersFunction = (args) => boundary.headers(args);
 
-const permissionIntents = new Set(["permission_connect", "permission_status", "permission_reconcile", "permission_change_reporting", "permission_disconnect", "permission_revoke_products", "permission_revoke_orders", "permission_select_accounts", "permission_select_reporting", "permission_select_merchant", "permission_list_merchants", "permission_change_merchant"]);
+const permissionIntents = new Set(["permission_connect", "permission_status", "permission_reconcile", "permission_change_reporting", "permission_disconnect", "permission_revoke_products", "permission_revoke_orders", "permission_select_accounts", "permission_select_reporting", "permission_select_merchant", "permission_list_merchants", "permission_change_merchant", "permission_check_merchant_products"]);
 
 export function shouldRevalidate({formData, actionResult, defaultShouldRevalidate}: ShouldRevalidateFunctionArgs) {
   const intent = formData?.get("intent");
@@ -546,7 +546,7 @@ export const action = async ({request}: ActionFunctionArgs) => {
     const feature = featureValue as PermissionFeature;
     // A setup modal can outlive the Products grant. Check each submit, including automatic Merchant completion.
     if ((intent === "permission_connect" || intent === "permission_select_accounts" || intent === "permission_select_reporting"
-      || intent === "permission_select_merchant" || intent === "permission_list_merchants" || intent === "permission_change_merchant" || (intent === "permission_change_reporting" && feature === "google_ads")) && feature !== "shopify_products" && feature !== "shopify_orders"
+      || intent === "permission_select_merchant" || intent === "permission_list_merchants" || intent === "permission_change_merchant" || intent === "permission_check_merchant_products" || (intent === "permission_change_reporting" && feature === "google_ads")) && feature !== "shopify_products" && feature !== "shopify_orders"
       && (permissionRelease?.availability ?? PERMISSION_SETTINGS_AVAILABILITY)[feature]) {
       const products = await providerProductAccess(verified);
       if (products === "missing") return {kind: "status" as const, feature, stage: "products_required", requestId};
@@ -566,10 +566,10 @@ export const action = async ({request}: ActionFunctionArgs) => {
       if (intent === "permission_connect") result = await settings.connect({feature, verified, action: "connect",
         rerequest: feature === "meta" && form.get("rerequest") === "1"});
       else if (intent === "permission_list_merchants") result = await settings.merchant({feature,verified});
-      else if (intent === "permission_change_merchant") {
+      else if (intent === "permission_change_merchant" || intent === "permission_check_merchant_products") {
         if (form.getAll("merchantId").length !== 1 || form.getAll("selectionId").length !== 1)
           throw new Error("PERMISSION_SETTINGS_MERCHANT_INVALID");
-        result = await settings.merchant({feature,verified,merchantId:String(form.get("merchantId")),
+        result = await settings.merchant({feature,verified,checkProducts:intent === "permission_check_merchant_products",merchantId:String(form.get("merchantId")),
           selectionId:String(form.get("selectionId")),
           expected:{connectionId:String(form.get("connectionId") ?? ""),version:Number(form.get("version"))}});
       }
@@ -1364,6 +1364,16 @@ export default function Settings() {
                           ? "Google denied access to products. Check product access in the selected Merchant Center."
                           : "The quota account for this Merchant Center has not been verified."}
                     </s-banner>
+                  ) : null}
+                  {state.connectionBinding?.merchant?.warning === "merchant_products_access_denied" ? (
+                    <s-button disabled={permissions.busy || productAccess !== "ready" ? true : undefined}
+                      onClick={() => {
+                        const binding = state.connectionBinding;
+                        if (binding?.merchant) void permissions.checkStatus("google_ads", false, {
+                          connectionId:binding.connectionId,version:String(binding.version),
+                          merchantId:binding.merchant.id,selectionId:binding.merchant.selectionId,
+                        });
+                      }}>Check status</s-button>
                   ) : null}
                   <s-button
                     loading={googleEvidenceStatus === "loading"}

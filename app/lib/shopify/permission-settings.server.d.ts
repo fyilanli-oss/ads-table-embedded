@@ -19,7 +19,7 @@ export function createPermissionSettings(args: {
   revokeProducts(args: {feature: "shopify_products"; verified: any; action: "revoke"}): Promise<PermissionSettingsResult>;
   revokeOrders(args: {feature: "shopify_orders"; verified: any; action: "revoke"}): Promise<PermissionSettingsResult>;
   connect(args: {feature: PermissionFeature; verified: any; action: "connect"; rerequest?: boolean}): Promise<PermissionSettingsResult>;
-  merchant(args: {feature:PermissionFeature; verified:any; merchantId?:string; selectionId?:string;
+  merchant(args: {checkProducts?:boolean; feature:PermissionFeature; verified:any; merchantId?:string; selectionId?:string;
     expected?: {connectionId:string; version:number}}): Promise<PermissionSettingsResult>;
   manage(args: {feature: PermissionFeature; verified: any; expected: {connectionId: string; version: number}; operation: "reporting" | "disconnect"; reportingAccountId?: string; merchantId?: string; selectionId?: string}): Promise<PermissionSettingsResult>;
   reconcile(args: {feature: PermissionFeature; verified: any; reportingAccess?: boolean}): Promise<PermissionSettingsResult>;

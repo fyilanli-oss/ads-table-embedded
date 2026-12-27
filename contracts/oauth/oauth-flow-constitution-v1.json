@@ -1553,11 +1553,11 @@
       "app/lib/refresh/klaviyo-private-request.server.js": "34240888886b864f79f862e5260ef3dc2dadfe2eb1207653dcf372162e39aedb",
       "app/lib/refresh/klaviyo-raw-collection.server.js": "43c07f3ddcba15c46bdec6dd2b9dfb8328a0293133893acecc1f0a354796a34e",
       "app/lib/refresh/klaviyo-raw-dataset-plan.server.js": "d0336c61f9b2512a3a4db2f98b36e92141ea4e98bc07d35c659f077cd77f9012",
-      "app/lib/refresh/klaviyo-raw-datasets.server.js": "fc868c5f72073474a4c910a14afd9c7f9c03766addf506f93ca3e12f7cf09330",
+      "app/lib/refresh/klaviyo-raw-datasets.server.js": "7a75c2663fc966d22acbdfc29b2d3459c654f217605a8e2a8b925cb9a1c555ca",
       "app/lib/refresh/klaviyo-raw-eligibility.server.js": "8514e9c26dbc4e6872d14e820c8e0d7d5084b20884438774448cabed130a1f56",
       "app/lib/refresh/klaviyo-raw-request.server.d.ts": "12e920d2c5403b280caa7ae3629d72409a48ea14ab6fb6137efc93f182fe1c98",
       "app/lib/refresh/klaviyo-raw-request.server.js": "c7f64c95300428a8dbaad35d9fe7bc787e5be26310d19b249d5a70a577447db3",
-      "app/lib/refresh/klaviyo-raw-server.server.js": "05a454310f9deb8626221df17d409259a6193afbcdaee34f215a930bba8ee16c",
+      "app/lib/refresh/klaviyo-raw-server.server.js": "0c178b79a937075b82fba8478c200815878b8ff2393dba125cf99de4225f7a27",
       "app/lib/refresh/maturity-policy.server.js": "ffc386489d0b9124b5108fd2a03c4915eab4a93ec909d510902be3a5e237c537",
       "app/lib/refresh/meta-background-owner.server.js": "5779163cc59163e70de6f00009f9ea02da01e6634acc5f35c0767e4c38556383",
       "app/lib/refresh/meta-private-request.server.js": "c873549c6581cc867877044b1f16759a2245930a992584a8513f897f0e7f543f",
@@ -1886,7 +1886,7 @@
       "tests/identity-oauth-atomic-stage.test.js": "cd5ec28338c463b08c0e5e9902e84a2d9fcb09e93d244353ed650a383ff23750",
       "tests/identity-oauth-start-binding.test.js": "53da46cab2b38e9f58650545d97ffdfa7cee5d7989a99479d1f5c3ef26306b3d",
       "tests/identity-permission-preflight.test.js": "6ea7b1e1789cacf79c59b2cff17b94d909e73c000219a3099a0e4573f73e8f10",
-      "tests/klaviyo-raw-datasets-permission.test.js": "270cf89582b847f65d3a41a90480ea94e2091aa6664d91741748998b456de8e1",
+      "tests/klaviyo-raw-datasets-permission.test.js": "9be3aa603711029167c45e846e5bfba69b169095cb4ff23c0f581d27c5b75193",
       "tests/klaviyo-raw-request-permission.test.js": "fcab9af13b95da38f692e0e861036f6c25d66e0a58ec833a30b5d005c4949da9",
       "tests/klaviyo-scope-provenance.test.js": "906f66f45992c9069887371870e1f1e2aeb63c2596ab33c6850b125b49e26de6",
       "tests/meta-first-day-permission.test.js": "904e0513a7651e9184eb6818a233e0b3c4a953e3b3e670f765e8f972a3d68faa",
@@ -2016,7 +2016,8 @@
       "supabase/migrations/20261227133000_d01_meta_permission_stop.sql": "1ab7419f9e615602c785875fcd99b8fb93724f5aeb997c0b157836538627208b",
       "supabase/migrations/20261227160000_d01_google_reporting_access.sql": "73ba784c7f8378c3630502b84c2efad3860fbd2f83c920621299d2c4375c5abb",
       "supabase/migrations/20261227180000_d01_google_merchant_product_access.sql": "0c42ad52890da584357c82d2a30d01ccb30a3c3d4b68dbfefd7c01c875c29f88",
-      "supabase/migrations/20261227190000_d01_google_merchant_product_resume.sql": "784bf7c8cb84e6fc8b45ca60cb58b402a19aff485abbf2b053929cea37a3b781"
+      "supabase/migrations/20261227190000_d01_google_merchant_product_resume.sql": "784bf7c8cb84e6fc8b45ca60cb58b402a19aff485abbf2b053929cea37a3b781",
+      "supabase/migrations/20261227203000_d01_klaviyo_access_resume.sql": "d1e9d717832950959c9b78d37877e6078786817ac5472e996b7c0dcb9db568df"
     }
   },
   "revisions": [
@@ -11225,6 +11226,41 @@
         "app/lib/providers/klaviyo-reporting-authority.server.js",
         "app/lib/refresh/klaviyo-raw-server.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/klaviyo-raw-datasets-permission.test.js"
+      ]
+    },
+    {
+      "id": "d01-f-klaviyo-access-resume-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local SQL, code, guard records and isolated PostgreSQL tests for Klaviyo same-account access pause and matching quota recovery."
+      },
+      "rationale": "Capture the settled attempt on the exact Klaviyo access pause and release only the matching operation and domain after verified account selection. Preserve debits, independent stops and eligibility dates.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": true
+      },
+      "tests": [
+        "node --test tests/klaviyo-raw-datasets-permission.test.js tests/eo-07a-klaviyo-daily-refresh.test.js",
+        "Isolated PostgreSQL D01 F02.19-20 reconnect with tests/fixtures/d01-f-klaviyo-access-reconnect.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/klaviyo-raw-datasets.server.js",
+        "app/lib/refresh/klaviyo-raw-server.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261227203000_d01_klaviyo_access_resume.sql",
         "tests/klaviyo-raw-datasets-permission.test.js"
       ]
     }

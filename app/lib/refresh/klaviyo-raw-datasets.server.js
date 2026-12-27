@@ -55,7 +55,13 @@ export function createKlaviyoClickHistory({database,cipher,owner,guard,businessD
 export function createKlaviyoRawDatasetReader({environment,verified,tokenVault,execution,configuration,signal,now=Date.now,poolFactory,delay,pacerFactory,fetchFn=globalThis.fetch}){
  if(!isKlaviyoBackgroundOwner(verified)||execution?.claim?.provider!=="klaviyo")fail("KLAVIYO_RAW_OWNER_REQUIRED");
  const env={...environment},c=structuredClone(configuration),scope=structuredClone(execution),l=c.limits;
- const database=createKlaviyoSourcePostgresClient({environment:env,poolFactory,datasetMode:true}),workStore=createRefreshWorkRepository(database),quotaStore=createSharedQuotaRepository(database);
+ const database=createKlaviyoSourcePostgresClient({environment:env,poolFactory,datasetMode:true}),workStore=createRefreshWorkRepository(database),quota=createSharedQuotaRepository(database);
+ let deniedAttempt;
+ const quotaStore=Object.freeze({...quota,async stop(input){
+  const confirmed=await quota.stop(input);
+  if(confirmed&&input.connectionFailure)deniedAttempt=input.attemptId;
+  return confirmed;
+ }});
  const cipher=createConfiguredSourceEvidenceCipher(env);
  let used=false,running=false,closed=false;
  return Object.freeze({async run(){
@@ -123,7 +129,7 @@ export function createKlaviyoRawDatasetReader({environment,verified,tokenVault,e
    const reason=providerFailure??(error?.code==="IDENTITY_RUNTIME_CREDENTIAL_REFRESH_REQUIRED"?"credential_refresh_required":error?.code==="IDENTITY_READ_DEADLINE_EXCEEDED"?"read_deadline_exceeded":error?.code==="IDENTITY_READ_ABORTED"?"read_aborted":permitted.has(error?.message)?error.message:
     ["GOOGLE_RAW_RESPONSE_INVALID","KLAVIYO_RAW_RESPONSE_INVALID"].includes(error?.message)?"response_invalid":"capture_unconfirmed");
    if(active)datasets[active]={status:writeSent?"unconfirmed":"failed",reason,recordCount:null,empty:null};
-   return {status:writeSent&&!writeKnown?"unconfirmed":"stopped",reason,sourceStored:writeSent&&!writeKnown?null:writeKnown||Object.values(datasets).some(v=>v.receiptVerified===true),
+   return {...(deniedAttempt?{deniedAttempt}:{}),status:writeSent&&!writeKnown?"unconfirmed":"stopped",reason,sourceStored:writeSent&&!writeKnown?null:writeKnown||Object.values(datasets).some(v=>v.receiptVerified===true),
     receiptVerified:false,contentVerified:false,recordCount:null,empty:null,datasets,...boundary};
   }finally{running=false;}
  },async close(){if(running)fail("KLAVIYO_RAW_BUSY");if(closed)return;closed=true;await database.close();}});

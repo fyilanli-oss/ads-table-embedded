@@ -285,6 +285,9 @@ test("failure of account reports preserves the already verified configuration re
  assert.equal(r.datasets.configuration.status,"stored");assert.equal(r.datasets.configuration.contentVerified,true);assert.equal(r.datasets.account_performance.status,"failed");
  assert.equal(r.reason,"provider_permission_denied");
  assert.equal(transitions.length,1);
+ const denial=x.calls.filter(c=>c.sql.includes("operations.stop_shared_api_quota_scoped")&&c.args[3]===true);
+ assert.equal(denial.length,1);
+ assert.equal(transitions[0][0],denial[0].args[1]);
  assert.equal(transitions[0][1],x.plan.target.connectionId);
  assert.equal(transitions[0][5],x.plan.target.connectionVersion);
  assert.equal(transitions[0][6],"reauthorization_required");

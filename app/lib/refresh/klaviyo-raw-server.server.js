@@ -133,7 +133,7 @@ export function createKlaviyoRawCaptureExecution({environment,operationId,signal
     if(denial&&bound(await readIdentity())){
      await createProviderConnectionLifecycle({database:runtime,now:()=>new Date(now())}).markReauthorizationRequired({
       installationAuthority:verified.installationAuthority,connectionId:p.connectionId,provider:"klaviyo",
-      expectedVersion:p.connectionVersion,reason:"klaviyo_reporting_authorization_rejected",
+      eventId:captured.deniedAttempt,expectedVersion:p.connectionVersion,reason:"klaviyo_reporting_authorization_rejected",
      });
     }
     return {...result,datasets:captured.datasets,reason:captured.reason};

@@ -80,7 +80,7 @@ function createMetaCapture({environment,operationId,signal,now=Date.now,fetchFn=
   let products;
   let claim,phase=null,admissionSent=false,paused=false,captured=null;
   const current=()=>{const t=now();return !controller.signal.aborted&&Number.isSafeInteger(t)&&t>=start&&t<deadline;};
-  const stopped=(reason)=>Object.freeze({status:captured?.status==="unconfirmed"||captured?.sourceStored===true?"unconfirmed":"stopped",reason,sourceStored:captured?captured.sourceStored:false,
+  const stopped=(reason)=>Object.freeze({status:reason==="closure_unconfirmed"||captured?.status==="unconfirmed"||captured?.sourceStored===true?"unconfirmed":"stopped",reason,sourceStored:captured?captured.sourceStored:false,
    receiptVerified:captured?.receiptVerified??false,recordCount:null,empty:null,reservationMayExist:admissionSent&&!paused,...boundary});
   const owner={workspaceId:p.workspaceId,installGeneration:Number(p.installGeneration),shopId:p.shopId,shopDomain:p.shopDomain};
   const readIdentity=()=>identity.load({...owner,provider:"meta"});
@@ -90,9 +90,19 @@ function createMetaCapture({environment,operationId,signal,now=Date.now,fetchFn=
   const sourceMatches=s=>s?.workspaceId===p.workspaceId&&s.installGeneration===p.installGeneration&&s.provider==="meta"
    &&s.accountId===p.accountId&&s.connectionId===p.connectionId&&s.connectionVersion===p.connectionVersion&&s.selectionId===p.selectionId;
   const context=()=>({claim,window:p.window});
-  async function stop(reason){
-   if(claim){try{const snapshot=await work.readAdmissionSnapshot();await work.recordStop({job:claim,reason,expectedRevision:snapshot.state.revision});}catch{}}
-   return stopped(reason);
+  async function stop(reason,sourceReason=reason){
+   if(!claim)return stopped(sourceReason);
+   let receipt;
+   try{
+    const snapshot=await work.readAdmissionSnapshot();
+    receipt=await work.recordStop({job:claim,reason,expectedRevision:snapshot.state.revision});
+   }catch{return stopped("closure_unconfirmed");}
+   if(receipt?.recorded!==true)return stopped("closure_unconfirmed");
+   // An uncertain stop is recorded, but the job still holds its reservation.
+   if(receipt.state==="uncertain")return Object.freeze({...stopped(sourceReason),status:"unconfirmed"});
+   if(!["paused","blocked"].includes(receipt.state))return stopped("closure_unconfirmed");
+   paused=true;
+   return stopped(sourceReason);
   }
   async function advance(stage){if(!current()||await work.advanceStage({...context(),expectedStage:phase,stage})!==true)throw Error("META_RAW_CAPTURE_STAGE_UNCONFIRMED");phase=stage;}
   async function execute(){
@@ -138,7 +148,10 @@ function createMetaCapture({environment,operationId,signal,now=Date.now,fetchFn=
    reader=createMetaRawDatasetReader({environment:env,onStoredBatch:batch=>batches.push(batch),verified,tokenVault,execution,configuration:{...configuration,operationId:p.operationId},
     signal:controller.signal,now,fetchFn,collectCatalogUsage,poolFactory:readerPoolFactory});
    captured=await reader.run();await reader.close();
-   if(captured.status!=="stored")return {...await stop(["provider_permission_denied","provider_throttled"].includes(captured.reason)?captured.reason:"request_outcome_unknown"),datasets:captured.datasets,reason:captured.reason};
+   if(captured.status!=="stored"){
+    const reason=["provider_permission_denied","provider_throttled"].includes(captured.reason)?captured.reason:"request_outcome_unknown";
+    return {...await stop(reason,captured.reason),datasets:captured.datasets};
+   }
    for(const dataset of Object.values(captured.datasets))validateMetaRawEligibility(dataset.eligibility,{window:p.window,source});
    if(!current()||deadline-now()<10000)return stop("authority_check_failed_after_request");
    const currentIdentity=await readIdentity();

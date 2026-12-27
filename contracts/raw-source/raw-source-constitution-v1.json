@@ -705,7 +705,7 @@
       "app/lib/refresh/meta-raw-eligibility.server.js": "0eadc811fe4059e2b4645973ac74880a38fb07ce87f10a4650c8021286e3365e",
       "app/lib/refresh/meta-raw-request.server.d.ts": "cbf1b45cb026662fc2f7736f9bb82dee4877d34d1b7974909451b877c5943d4a",
       "app/lib/refresh/meta-raw-request.server.js": "eb26d86a1f40682ff0797f66cd7b25cf45ae91422c2e94a1c966313d17a70458",
-      "app/lib/refresh/meta-raw-server.server.js": "df04f18157f8f4f766af8da34cecb9fa8b6a8c48d3d5e139139f20beceeb1fb7",
+      "app/lib/refresh/meta-raw-server.server.js": "c55bb0a602a99775ba232e3c28660c79d60bc19ecdbb7b946b9b1dd18bb78aef",
       "app/lib/refresh/native-inventory.server.js": "5d67e8642f4032b90c154b12c43da8c92945d8b223c0494e1c82974739b8b5c6",
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
@@ -932,7 +932,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "f92f18a86419737b0ac18d4732f6535a9f5baa5bfccbcfb99ba5b84bda6a1e56",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "73dbb96fbfb74fa4f45d68caae6b1358d767b6a94d2ef87f3075b3339e607eca",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1538,7 +1538,8 @@
       "tests/d01-f-queue.test.js": "54adf6d75def0f77569badf930cd8e9ff50418e51e604a621b50efd1b3826738",
       "tests/fixtures/d01-f-queue.mjs": "aaac1fece4ab8d7b6729fe18e1db15092d8b1303910c7990a9dc165d082f60ef",
       "tests/fixtures/d01-f-products-setup.mjs": "1ee25aacebb543deb9038ba1027454c9e86b458308a5cf4c1553c2c6aea40ad1",
-      "tests/fixtures/d01-f-meta-reauthorization.mjs": "04245c5f0f2a8d1bd47199d5e780f9a8070f01678e62cc302ad8772df7c2a7be"
+      "tests/fixtures/d01-f-meta-reauthorization.mjs": "04245c5f0f2a8d1bd47199d5e780f9a8070f01678e62cc302ad8772df7c2a7be",
+      "tests/d01-meta-stop-receipt.test.js": "9ee9e38d3ee829b2976a8755b2b8e259c39eb7ddc8efdc68b169807de80df73b"
     }
   },
   "revisions": [
@@ -10447,6 +10448,38 @@
         "tests/fixtures/d01-f-meta-reauthorization.mjs",
         "tests/google-meta-settings-flow.test.js",
         "tests/meta-identity-credential-reinspection.test.js"
+      ]
+    },
+    {
+      "id": "d01-f-meta-stop-receipt-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Meta refresh stop acknowledgement handling and tests for step one of F02.6 and F02.7."
+      },
+      "rationale": "Require positive stop acknowledgement before reporting a paused job. Preserve uncertain reservations and prevent capture reasons overwriting unconfirmed closure.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-stop-receipt.test.js tests/meta-raw-datasets-permission.test.js tests/d01-f-daily-products.test.js",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/meta-raw-server.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/d01-meta-stop-receipt.test.js"
       ]
     }
   ],

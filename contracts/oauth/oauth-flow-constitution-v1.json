@@ -1566,7 +1566,7 @@
       "app/lib/refresh/meta-raw-eligibility.server.js": "0eadc811fe4059e2b4645973ac74880a38fb07ce87f10a4650c8021286e3365e",
       "app/lib/refresh/meta-raw-request.server.d.ts": "cbf1b45cb026662fc2f7736f9bb82dee4877d34d1b7974909451b877c5943d4a",
       "app/lib/refresh/meta-raw-request.server.js": "eb26d86a1f40682ff0797f66cd7b25cf45ae91422c2e94a1c966313d17a70458",
-      "app/lib/refresh/meta-raw-server.server.js": "df04f18157f8f4f766af8da34cecb9fa8b6a8c48d3d5e139139f20beceeb1fb7",
+      "app/lib/refresh/meta-raw-server.server.js": "c55bb0a602a99775ba232e3c28660c79d60bc19ecdbb7b946b9b1dd18bb78aef",
       "app/lib/refresh/native-inventory.server.js": "5d67e8642f4032b90c154b12c43da8c92945d8b223c0494e1c82974739b8b5c6",
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
@@ -10821,6 +10821,37 @@
         "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/google-meta-settings-flow.test.js"
+      ]
+    },
+    {
+      "id": "d01-f-meta-stop-receipt-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Meta refresh stop acknowledgement handling and tests for step one of F02.6 and F02.7."
+      },
+      "rationale": "Require positive stop acknowledgement before reporting a paused job. Preserve uncertain reservations and prevent capture reasons overwriting unconfirmed closure.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-stop-receipt.test.js tests/meta-raw-datasets-permission.test.js tests/d01-f-daily-products.test.js",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/meta-raw-server.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

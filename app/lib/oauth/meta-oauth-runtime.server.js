@@ -385,6 +385,21 @@ export function createMetaOAuthRuntime({
       });
     },
 
+    async reportingAccess({installationAuthority, connectionId}) {
+      const current = await accountAuthority.load({
+        workspaceId: installationAuthority.workspaceId, installGeneration: installationAuthority.installGeneration,
+        provider: PROVIDER,
+      });
+      if (!current || current.connectionId !== connectionId) throw new Error("CONNECTED_META_CONNECTION_REQUIRED");
+      try {
+        const evidence = await discoverWithCredential({installationAuthority, credentialId: current.credentialId});
+        return evidence.accounts.map(account => account.id);
+      } catch (error) {
+        if (error instanceof MetaGraphError && error.code === "META_AD_ACCOUNTS_EMPTY") return [];
+        throw error;
+      }
+    },
+
     async changeReporting({installationAuthority, reportingAccountId}) {
       const connected = await accountAuthority.load({
         workspaceId: installationAuthority.workspaceId,

@@ -428,3 +428,24 @@ test("F02.7 Meta rerequests only from the confirmed missing-permission explanati
     await done;
   }
 });
+
+test("F02.6 Meta account check and selection do not confirm an inaccessible account", async () => {
+  const h = harness("meta", {view:"connected"});
+  const connection = {...selection, reportingAccountId:"one"};
+  const opening = h.result.manageProvider("meta", "reporting");
+  assert.equal(h.requests[0].reportingAccess, "1");
+  await h.reply(status("meta", "reporting_selected", {connection, metaAccessError:"unavailable"}));
+  await opening;
+  assert.equal(h.modal(), undefined);
+  assert.match(renderToStaticMarkup(h.result.providerContent("meta")), /could not be verified/);
+  const retry = h.result.manageProvider("meta", "reporting");
+  await h.reply(status("meta", "reporting_selected", {connection}));
+  await retry;
+  const modal = h.modal().props;
+  modal.onConfirm(modal.model.key, {accountIds:["two"]}, () => {});
+  const saving = modal.onAfterHide(modal.model.key);
+  await h.reply(status("meta", "reporting_selected", {connection, metaAccessError:"lost"}));
+  await saving;
+  assert.deepEqual(h.connections, []);
+  assert.match(renderToStaticMarkup(h.result.providerContent("meta")), /Access lost/);
+});

@@ -571,7 +571,8 @@ export const action = async ({request}: ActionFunctionArgs) => {
           selectionId:String(form.get("selectionId")),
           expected:{connectionId:String(form.get("connectionId") ?? ""),version:Number(form.get("version"))}});
       }
-      else if (intent === "permission_reconcile") result = await settings.reconcile({feature, verified});
+      else if (intent === "permission_reconcile") result = await settings.reconcile({feature, verified,
+        reportingAccess: feature === "meta" && form.get("reportingAccess") === "1"});
       else if (intent === "permission_change_reporting" || intent === "permission_disconnect") {
         if (intent === "permission_change_reporting" && feature === "google_ads" &&
           (form.getAll("merchantId").length > 1 || form.getAll("selectionId").length > 1 || form.getAll("reportingAccountId").length !== 1))
@@ -1282,7 +1283,7 @@ export default function Settings() {
                   ) : providerConnectionStatus}
                   {state.meta.metaRefresh && productAccess === "missing" ? <s-paragraph>Connect Shopify Products to resume data refreshes.</s-paragraph> : null}
                   <s-paragraph>
-                    {state.meta.accounts.length} Meta advertiser account(s) connected.
+                    {state.meta.accounts.length} Meta advertiser account(s) saved.
                   </s-paragraph>
                   <s-paragraph>
                     Reporting Account: {reportingAccountName(state.meta)}

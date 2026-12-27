@@ -21,7 +21,9 @@ export function PermissionSetupSelection({model, busy, onConfirm, onAfterHide}: 
   const shown = useRef<string | null>(null);
   const [invalid, setInvalid] = useState(false);
   const multiple = model.stage === "select_account";
-  const visible = model.selection.accounts;
+  const checkingMeta = model.feature === "meta" && model.stage === "change_reporting";
+  const lost = checkingMeta ? model.selection.accounts.filter(account => account.accessLost) : [];
+  const visible = checkingMeta ? model.selection.accounts.filter(account => !account.accessLost) : model.selection.accounts;
   useEffect(() => {
     const element = modal.current;
     if (!element) return;
@@ -54,7 +56,10 @@ export function PermissionSetupSelection({model, busy, onConfirm, onAfterHide}: 
           && !visible.some(account => account.id === model.selection.merchant?.id)
           ? <s-banner tone="warning" heading="The selected Merchant Center account is no longer linked. Google refresh is paused. Select a linked account or restore the link in Google Ads." />
           : null}
-        {empty ? <s-banner tone="warning" heading="No selectable advertiser accounts were returned. Resume setup to check the current connection status." /> : null}
+        {lost.map(account => <s-paragraph key={account.id}>{account.name} ({account.id}) · Access lost</s-paragraph>)}
+        {empty ? <s-banner tone="warning" heading={lost.length
+          ? "Restore access in Meta, then reopen Reporting Account."
+          : "No selectable advertiser accounts were returned. Resume setup to check the current connection status."} /> : null}
         <s-choice-list ref={choices} label={merchant ? "Merchant Center" : multiple ? "Advertiser accounts" : "Reporting Account"}
           multiple={multiple ? true : undefined}>
           {visible.map(account => <s-choice key={account.id} value={account.id}

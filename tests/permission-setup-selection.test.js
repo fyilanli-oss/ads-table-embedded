@@ -69,6 +69,17 @@ test("actual selection component renders only account choices, preserves escapin
   const exports = {};
   new Function("require", "exports", output)(createRequire(sourceLocation), exports);
   const selection={...expected,accounts:["777","888"].map(id=>({id,name:"Silver Jewelry"}))};
+  const metaList = accounts => renderToStaticMarkup(createElement(exports.PermissionSetupSelection, {
+    model:{key:"meta",feature:"meta",stage:"change_reporting",selection:{...selection,accounts}},busy:false}));
+  const lost = {...selection.accounts[0],accessLost:true};
+  const partial = metaList([lost,selection.accounts[1]]);
+  assert.match(partial,/Silver Jewelry \(777\) · Access lost/);
+  assert.doesNotMatch(partial,/value="777"/);
+  assert.match(partial,/value="888"/);
+  const none = metaList([lost]);
+  assert.match(none,/Restore access in Meta/);
+  assert.match(none,/<s-button [^>]*disabled/);
+  assert.doesNotMatch(none,/<s-choice /);
   const merchantModel={key:"merchant",feature:"google_ads",stage:"select_merchant",selection};
   const markup=renderToStaticMarkup(createElement(exports.PermissionSetupSelection,{model:merchantModel,busy:false}));
   assert.match(markup,/Select Merchant Center/);

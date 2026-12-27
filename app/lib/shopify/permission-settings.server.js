@@ -125,8 +125,16 @@ export function createPermissionSettings({shopify, providerRuntime, availability
         if (paired && (selectionId !== before.merchant.selectionId || (merchantId !== undefined
           && !/^[1-9][0-9]{0,18}$/.test(merchantId)))) throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
         if (paired && reportingAccountId === before.reportingAccountId) return providerStatus(feature,before);
-        receipt = await runtime.changeReporting({installationAuthority: verified.installationAuthority, reportingAccountId,
-          ...(paired ? {previous:before,merchantId} : {})});
+        try {
+          receipt = await runtime.changeReporting({installationAuthority: verified.installationAuthority, reportingAccountId,
+            ...(paired ? {previous:before,merchantId} : {})});
+        } catch (error) {
+          if (feature === "meta" && (error?.message === "REPORTING_ACCOUNT_NOT_PROVIDER_VERIFIED"
+            || error?.code === "META_AD_ACCOUNTS_EMPTY")) {
+            return {...providerStatus(feature, before), metaAccessError: "lost"};
+          }
+          throw error;
+        }
         if (paired && receipt?.stage) {
           const active = await runtime.combinedSetup.reconcile({installationAuthority:verified.installationAuthority});
           if (active.connectionId !== binding.connectionId || active.reportingAccountId !== before.reportingAccountId
@@ -150,10 +158,26 @@ export function createPermissionSettings({shopify, providerRuntime, availability
         || operation === "disconnect" && after.connectionState !== "disconnected") throw new Error("PERMISSION_SETTINGS_SELECTION_UNCONFIRMED");
       return providerStatus(feature, after);
     },
-    async reconcile({feature, verified}) {
+    async reconcile({feature, verified, reportingAccess = false}) {
       if (!["google_ads", "meta"].includes(feature)) throw new Error("PERMISSION_SETTINGS_FEATURE_INVALID");
       if (!check(feature, verified)) return unavailable(feature);
-      return providerStatus(feature, await providerRuntime(feature).combinedSetup.reconcile({installationAuthority: verified.installationAuthority}));
+      const runtime = providerRuntime(feature);
+      const installationAuthority = verified.installationAuthority;
+      const status = providerStatus(feature, await runtime.combinedSetup.reconcile({installationAuthority}));
+      if (feature !== "meta" || !reportingAccess || !status.connection) return status;
+      const {connectionId, version, reportingAccountId} = status.connection;
+      let ids;
+      try {
+        ids = new Set(await runtime.reportingAccess({installationAuthority, connectionId}));
+      } catch {
+        return {...status, metaAccessError: "unavailable"};
+      }
+      const current = providerStatus(feature, await runtime.combinedSetup.reconcile({installationAuthority}));
+      const active = current.connection;
+      if (!active || active.connectionId !== connectionId || active.version !== version
+        || active.reportingAccountId !== reportingAccountId) throw new Error("PERMISSION_SETTINGS_BINDING_INVALID");
+      return {...current, connection: {...active, accounts: active.accounts.map(account =>
+        ids.has(account.id) ? account : {...account, accessLost: true})}};
     },
     async revokeProducts({feature, verified, action}) {
       if (feature !== "shopify_products" || action !== "revoke") throw new Error("PERMISSION_SETTINGS_EXPLICIT_PRODUCTS_REVOKE_REQUIRED");

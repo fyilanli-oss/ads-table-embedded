@@ -302,6 +302,7 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       const reply = await execute(intent, model.feature, fields);
       if (!activeView.current || owner !== callbacks.current.productOwner) return;
       setFeedback(reply);
+      if (reply.kind === "status" && reply.metaAccessError) return;
       if (reply.kind === "status" && reply.stage === "reporting_selected" && reply.connection) callbacks.current.onConnection?.(model.feature, reply.connection);
       else if (model.feature === "google_ads" && reply.kind === "status" && reply.stage === "request_permissions") {
         // The selection modal has finished hiding. Only the user can start consent.
@@ -417,7 +418,8 @@ export function usePermissionSettings({productsReady, availability, unavailableR
     }
     setChecking(true); setCheckingFeature(feature);
     try {
-      const reply = await execute(operation === "merchant" ? "permission_list_merchants" : "permission_reconcile", feature);
+      const reply = await execute(operation === "merchant" ? "permission_list_merchants" : "permission_reconcile", feature,
+        feature === "meta" && operation === "reporting" ? {reportingAccess: "1"} : {});
       if (!activeView.current || owner !== callbacks.current.productOwner) return;
       if (operation === "merchant") {
         if (reply.kind !== "status" || reply.stage !== "change_merchant" || !reply.selection) {
@@ -429,7 +431,7 @@ export function usePermissionSettings({productsReady, availability, unavailableR
         return;
       }
       setFeedback(reply);
-      if (reply.kind !== "status" || reply.stage !== "reporting_selected" || !reply.connection) return;
+      if (reply.kind !== "status" || reply.stage !== "reporting_selected" || !reply.connection || reply.metaAccessError) return;
       const model: SelectionModel = {key: crypto.randomUUID(), feature, stage: "change_reporting", selection: reply.connection};
       selectionIntent.current = {owner, model, input: null, failed: false}; setSelectionModel(model);
     } catch {if (activeView.current && owner === callbacks.current.productOwner) setFeedback({kind: "unknown", feature});}
@@ -470,6 +472,10 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       if (reply?.kind === "unavailable") return <s-banner tone="warning" heading="Connection setup is not available yet." />;
       const unknown = reply?.kind === "unknown" || phase === "unknown" || base?.view === "error" && !reply;
       const connected = reply?.kind === "status" && reply.stage === "reporting_selected" || !reply && base?.view === "connected";
+      if (feature === "meta" && reply?.kind === "status" && reply.metaAccessError)
+        return <s-banner tone="warning" heading={reply.metaAccessError === "lost"
+          ? "Access lost. Your selection has not changed. Open Reporting Account to select an accessible account."
+          : "Meta account access could not be verified. Open Reporting Account to try again."} />;
       if (connected && !unknown && reply?.kind === "status" && reply.merchantError)
         return <s-banner tone="warning" heading={reply.merchantError === "refresh_in_progress"
           ? "A data refresh is currently in progress. Please try again in 5 minutes."

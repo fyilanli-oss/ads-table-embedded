@@ -370,3 +370,15 @@ Yerel ürün commit’i 211342307463cd2a5b05c5cb6d65e89567576e0c. Bu değişikli
 F02.8 ve F02.9 tekrar geçti. 416 uygulama ve 19 koruma testi, iki anayasa kontrolü, typegen, tsc --noEmit ve git diff --cached --check geçti. Yerel D01-F-META-7 klasöründe proof/F02.7*.json, proof/F02.8.json, proof/F02.9.json, f7.log, access.log, tests.log, suite.log ve types.log bulunur. İzole sunucu kapatıldı. Bağımsız tekrar ve canlı Shopify masaüstü/mobil kabulü yapılmadı.
 
 27 Aralık 2026 kontrolü · [Meta izin listesi](https://developers.facebook.com/docs/graph-api/reference/debug_token/) · [Meta yeniden izin isteme](https://developers.facebook.com/docs/facebook-login/guides/advanced/manual-flow/) · [Shopify düğme](https://shopify.dev/docs/api/app-home/latest/web-components/actions/button)
+
+### F02.6 ve F02.7 · Meta refresh durdurma kaydı · 27 Aralık 2026
+
+**Kapsam ve durum.** İlk adım yerelde doğrulandı. İki senaryo açık. Ürün dalı codex/d01-eo07a-integration, yerel commit ded245a0ba21db47e87e102116f31017e990d1da. Bu belge ürün değişikliğini yayımlamaz.
+
+**Kök neden ve kullanıcı etkisi.** meta-raw-server.server.js, record_refresh_work_stop yanıtını denetlemiyor, kayıt hatalarını sessizce geçiyordu. Kaynak hatası kapanışın doğrulanamadığı bilgisini de örtebiliyordu. İş hâlâ yer tutarken durmuş sanılabilirdi.
+
+**Çözüm.** Kaydın kabul edildiği ve işin paused veya blocked olduğu doğrulanırsa yer tutulmadığı bildirilir. uncertain kaydında sonuç unconfirmed kalır ve rezervasyon korunur. Ret, eksik yanıt, revizyon okuma hatası ve kayıp yanıtta closure_unconfirmed döner. Otomatik tekrar yapılmaz. Kaynak sonuçları datasets içinde korunur. Genel 403 belirli bir iznin veya hesap erişiminin kaybı olarak yorumlanmaz.
+
+**Yerel doğrulama.** Meta ve SQL yanıtları kontrollü test verisidir. Gerçek uygulama işleyicisinde ilk koşuda 9 yeni test başarısız, 32 mevcut test başarılıydı. Düzeltmeden sonra 41/41 geçti. 403, 429, state_changed, claim_not_current, account_held, kayıp yanıt, revizyon okunamaması, boş yanıt ve uncertain ayrı ayrı denendi. Her birinde tek Insights çağrısı, kaynak ve Dataset yazımı yok. Komut: node --test tests/d01-meta-stop-receipt.test.js tests/meta-raw-datasets-permission.test.js tests/d01-f-daily-products.test.js. İlk koruma kontrolünde zorunlu görsel kabul şartı eksikti. Eklenince ham kayıt sözleşmesinin OAuth özeti de güncellendi. İki koruma kontrolü, 19/19 sözleşme testi ve git diff --cached --check geçti. Yerel kayıtlar D01-F-META-STOP-1/suite.log ve guards.log.
+
+**Destek ve devam.** closure_unconfirmed halinde işin kapandığını varsaymayın. Aktif bağlantı ve hesapla eşleşen durdurma kaydını PostgreSQL üzerinden okuma, Settings ve bağımsız tekrar henüz doğrulanmadı. Google ve Klaviyo raw-server stop fonksiyonlarında da yanıt kontrolü bulunmuyor. Bu gözlem bu iki sağlayıcıda sınanmadı ve kodları değiştirilmedi. Canlı işlem, ortak veritabanı, CI, merge ve yayın yok.

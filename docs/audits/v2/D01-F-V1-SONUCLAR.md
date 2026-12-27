@@ -611,3 +611,13 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Gözlem ve etki.** İlk işlem KLAVIYO_REAUTHORIZATION_REQUIRED ile durdu. Veritabanında reauthorization_required kaydedildi. Sonraki kaynak okuması CONNECTED_KLAVIYO_CONNECTION_REQUIRED ile dış çağrı yapmadan durdu. Her iki adımda Settings iki kez okundu ve dört okumada da reauthorization döndü. Bu durumun Reconnect Klaviyo eylemine bağlandığı _admin.settings.tsx içinde kontrol edildi. Maliyet dönemleri değişmedi.
 
 **Sınır.** Yerel kaynak okuması ve Settings sunucu çıktısı kontrol edildi. Tarayıcıda görsel kabul, yeniden bağlanma, zamanlayıcı, Dataset yazımı ve Shopify teslimi sınanmadı. Yerel kanıtlar D01-F-KLAVIYO-F0218-1798388440737 altında F0218.mjs, audit.log ve proof/F02.18.json.
+
+### F02.19 — Klaviyo hesap erişimi reddedildi · 27 Aralık 2026
+
+**Sonuç.** F-ACCESS açık. Günlük kaynak okuması durdu, Settings erişim sorununu bildirmedi. Kullanıcı Connected görürken güncel veri alamayabilir. Ürün kodu değişmedi.
+
+**Ortam ve yöntem.** fa921af80f9f8b41001bc6966605e3ee62775856, izole PostgreSQL 17.11, 180 migration, pg_cron hariç. Dış ağ kapalı. Shopify, Meta, Google ve Klaviyo bağlantıları yerelde hazırlandı. İlk Klaviyo okumasında beş adım tamamlandı. Önceki F02.19 ile aynı sentetik GET /api/metrics yanıtı kullanıldı (403 permission_denied, detail access). [Klaviyo hata belgesi](https://developers.klaviyo.com/en/docs/rate_limits_and_error_handling) 27 Aralık 2026 kontrolü. 403 tek başına hesap kaybı ile eksik işlem iznini ayırt ettirmez.
+
+**Gözlem.** İlk ret ve sonraki doğrudan okuma birer metrik çağrısıyla failed / KLAVIYO_PERMISSION_DENIED döndü. Campaign, Flow ve olay çağrıları yapılmadı. Her ikisinde de bağlantı veritabanında connected kaldı. Settings ve tekrar açılışında Klaviyo kartı değişmedi, uyarı yoktu. 90 USD maliyet dönemi korundu. Meta ve Google kartları connected kaldı.
+
+**Neden ve öneri.** klaviyo-reporting-authority.server.js:287–296 yalnız 401 için yeniden yetkilendirme durumunu kaydediyor. 403 hata kodu döndürüyor. _admin.settings.tsx:421–443 kayıtlı bağlantı durumunu gösteriyor. Erişim uyarısını ilgili bağlantıya bağlamak ve doğrulama sonrası kaldırmak değerlendirilmeli. F02.20 ile ayrımı kontrol edilmeli. Zamanlanmış yol klaviyo-raw-server.server.js:83,129 üzerinden ayrıca recordStop çağırabiliyor. Sonraki doğrudan okuma zamanlayıcının yeniden denediğini göstermez. İş emri, Dataset, Shopify teslimi, canlı servis ve tarayıcı bu provada sınanmadı. Yerel kanıtlar D01-F-KLAVIYO-F0219-1798388665621 altında F0219.mjs, audit.log ve proof/F02.19.json.

@@ -320,6 +320,7 @@ async function loadMetaState(
     identityAuthorizationEnabled: permissionRelease?.availability.meta === true,
     });
     const inspected = await runtime.inspect({
+      settingsDisplayOnly: true,
       installationAuthority: verified.installationAuthority,
     });
     if (requiresCombinedSelection(inspected)) return {view: "combined", permission: providerStatus("meta", {

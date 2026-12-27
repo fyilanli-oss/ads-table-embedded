@@ -69,7 +69,7 @@ test("identity callback stores its bound purpose and inspection time without cha
   }
 });
 
-function harness({mode = "pending", token = stored, native = valid, status = 200, failAds = false, advanceClock = false,
+function harness({mode = "pending", token = stored, native = valid, status = 200, errorCode, failAds = false, advanceClock = false,
   ledger = scopes} = {}) {
   const calls = [], sqlCalls = [], vaultCalls = [];
   let advanced = false;
@@ -94,7 +94,7 @@ function harness({mode = "pending", token = stored, native = valid, status = 200
     now: () => advanced ? new Date("2026-10-27T12:11:00.000Z") : now(),
     fetchFn: async (address, options) => {
       calls.push({address, options});
-      if (address.includes("/debug_token")) return json({data: native}, status);
+      if (address.includes("/debug_token")) return json(errorCode ? {error: {code: errorCode}} : {data: native}, status);
       if (failAds) return json({error: {code: 190}}, 401);
       if (advanceClock) advanced = true;
       return json({data: [{id: "act_1", name: "Shop"}]});
@@ -165,3 +165,24 @@ test("historical extra permissions cannot upgrade an unmarked reporting token in
   assert.equal(h.calls.length, 0); assert.equal(result.state, "connected");
   assert.equal("identityReady" in result, false);
 });
+
+for (const [scenario, status, code, category] of [
+  ["F02.8", 503, 2, "transient_provider_failure"],
+  ["F02.9", 429, 4, "rate_limited"],
+]) {
+  test(scenario + " only the Settings display keeps the existing Meta binding", async () => {
+    const h = harness({mode: "connected", status, errorCode: code});
+    const result = await h.runtime.inspect({installationAuthority: owner, settingsDisplayOnly: true});
+    assert.equal(result.state, "connected");
+    assert.equal(result.inspection, category);
+    assert.equal(result.connection.reportingAccountId, "act_1");
+    assert.equal(h.calls.length, 1);
+    assert.equal(h.sqlCalls.length, 1);
+    assert.match(h.sqlCalls[0].sql, /load_provider_account_authority/);
+    const strict = harness({mode: "connected", status, errorCode: code});
+    await assert.rejects(strict.runtime.inspect({installationAuthority: owner}), {code: "META_GRAPH_REQUEST_FAILED"});
+    const pending = harness({mode: "pending", status, errorCode: code});
+    await assert.rejects(pending.runtime.inspect({installationAuthority: owner, settingsDisplayOnly: true}),
+      {code: "META_GRAPH_REQUEST_FAILED"});
+  });
+}

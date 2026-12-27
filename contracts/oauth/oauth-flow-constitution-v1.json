@@ -1405,7 +1405,7 @@
       "app/lib/oauth/klaviyo-oauth-runtime.server.d.ts": "d6dfb992babd90059b53a42b94df9aa84880efd48b6cefebfb03a04edd1a38f8",
       "app/lib/oauth/klaviyo-oauth-runtime.server.js": "1172c9f0c0365e4b3ae30f62f495f7ab5e320a98a5998860c3fe9e1011904ed1",
       "app/lib/oauth/meta-oauth-runtime.server.d.ts": "f9f24553e3d73740075fb09891f4550737ec9e4d2a774dc35d450558a5cdc8a8",
-      "app/lib/oauth/meta-oauth-runtime.server.js": "39e2f8759dfe04d518503fb6ab844e958efed7c7bd89aeb4186b777ccf7005dd",
+      "app/lib/oauth/meta-oauth-runtime.server.js": "e86660f6442107471131dd7ad879603f0b708303726a9da5d5ced7cd84496db6",
       "app/lib/oauth/oauth-permission-profile.server.d.ts": "ddf2763acda232644d7d9bfc1a8c58cc05d5ccb74db4f10ec478057744c02947",
       "app/lib/oauth/oauth-permission-profile.server.js": "84e0c665f97d3f718f8693c4efe5d64a4bb4319e7b2e9de42023361ddffd30ea",
       "app/lib/oauth/oauth-transaction.server.js": "abc7094b849e7efbfe89019c9abd53c559aa23a4e25d9cc5a8edb95e346f825d",
@@ -1650,7 +1650,7 @@
       "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "f2f092548ff7de3c08ffd0bb7df82030a2a3f9dc2b9de34d03ef3eaa3951cc22",
+      "app/routes/_admin.settings.tsx": "472f6a7cd008d1b6354d65ec62274046a4f2c6dbf4a5d532e234d28f5b11d83c",
       "app/routes/_admin.tsx": "63973e41d5cf36a593c12969411617b6d09996bdbb80349ccda71bd705866a25",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -10747,6 +10747,39 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/permission-settings.test.js",
         "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-f-meta-settings-transient-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved F02.8 and F02.9 local Meta Settings display corrections and regression tests including protection records."
+      },
+      "rationale": "Retain the existing connected display only for transient Graph API or throttling responses during Meta Settings load. Keep strict provider checks for pending setups and all operational paths.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/meta-identity-credential-reinspection.test.js tests/eo-04b-meta-oauth-account-selection.test.js tests/combined-setup-accounts.test.js tests/combined-setup-assets.test.js tests/permission-settings.test.js tests/identity-oauth-start-binding.test.js tests/oauth-identity-scope-binding.test.js tests/step07-settings-corrections.test.js",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js",
+        "Isolated PostgreSQL 17.11 D01-F-V1 access.mjs F02.8 and F02.9 with simulated HTTP 503 code 2 and 429 code 4. One failed source request, two Settings loads, unchanged account states."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/meta-oauth-runtime.server.js",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

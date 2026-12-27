@@ -1,3 +1,4 @@
+import {classifyMetaReportingError} from "../providers/meta-reporting.server.js";
 import {createCombinedSetupAssetAccess} from "./combined-setup-assets.server.js";
 import {createCombinedSetupAccounts, assertCombinedSetupAccountBinding} from "./combined-setup-accounts.server.js";
 import {randomUUID} from "node:crypto";
@@ -136,7 +137,7 @@ export function createMetaOAuthRuntime({
       return selections.callbackReturn({workspaceId, installGeneration});
     },
 
-    async inspect({installationAuthority}) {
+    async inspect({installationAuthority, settingsDisplayOnly = false}) {
       const connected = await accountAuthority.load({
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
@@ -174,7 +175,20 @@ export function createMetaOAuthRuntime({
             "Meta authorization is expired",
           );
         }
-        await inspectIdentityCredential(stored);
+        try {
+          await inspectIdentityCredential(stored);
+        } catch (error) {
+          // A temporary debug_token failure cannot authorize work. Only the
+          // Settings loader may display the existing installation's binding.
+          if (settingsDisplayOnly !== true || !(error instanceof MetaGraphError)
+            || error.code !== "META_GRAPH_REQUEST_FAILED") throw error;
+          const {status, provider_error_code: code} = error.details;
+          if (status === 401 || status === 403 || code === 102 || code === 190
+            || code === 3 || code === 10 || (code >= 200 && code <= 299)) throw error;
+          const category = classifyMetaReportingError(error).class;
+          if (category !== "transient_provider_failure" && category !== "rate_limited") throw error;
+          return Object.freeze({state: "connected", connection: connected, inspection: category});
+        }
         return Object.freeze({state: "connected", connection: connected});
       }
 

@@ -49,7 +49,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | 1 | Products ve günlük işlemin durması | F02.1, F06.8, F08.10 | Yerelde düzeltildi ve doğrulandı. Bağımsız tekrar açık. |
 | 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Yerelde 11/11 geçti. Bağımsız tekrar açık. |
 | 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Yerelde 5/5. F03.6 genişletildi. Bağımsız tekrar açık. |
-| 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | F02.8 ve F02.9 yerelde geçti. F02.6, F02.7 ve bağımsız tekrar açık. |
+| 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | F02.8 ve F02.9 yerelde geçti. F02.7 izin listesi okunabildiğinde 3/3 geçti. Genel 403 ayrımı, F02.6 ve bağımsız tekrar açık. |
 | 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | Açık |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
 | 7 | Settings bağlantı durumu | F02.26 | Açık |
@@ -348,3 +348,25 @@ Yerel ürün commit’i 8924f8a3495f8b148b202e3ed4acf84ba90ec707. F02.6 ve F02.7
 378 uygulama ve 19 anayasa testi geçti. İki koruma kontrolü, typegen, tsc --noEmit ve git diff --cached --check geçti. Yerel D01-F-META-4 klasöründe proof/F02.8.json, proof/F02.9.json, tests.log, suite.log ve types.log bulunur. İzole sunucu kapatıldı. Bağımsız tekrar, gerçek Shopify Admin ekran kabulü, canlı hizmet ve ortak veritabanı işlemi yapılmadı.
 
 27 Aralık 2026 kaynakları [Meta hata kodları](https://developers.facebook.com/docs/graph-api/guides/error-handling/) ve [kota kuralları](https://developers.facebook.com/docs/graph-api/overview/rate-limiting/).
+
+### Adım 4 · Meta F02.7 · 27 Aralık 2026
+
+Yerel ürün commit’i 211342307463cd2a5b05c5cb6d65e89567576e0c. Bu değişiklik mevcut Meta bağlantısının Settings kontrolüne aittir. F02.6 hesap erişimi, ortak veritabanı ve günlük refresh kuralları değişmedi.
+
+**Kök neden ve etki.** Geçerli debug_token yanıtında zorunlu izin eksikse doğrulayıcı OAUTH_IDENTITY_SCOPE_NOT_GRANTED üretiyordu. Eksik iznin adı ve yeniden yetkilendirme eylemi kartta gösterilmiyordu. Kullanıcı yalnız Resume setup görüyordu.
+
+**Çözüm.** AdsTable zorunlu izin listesinden doğrulanmış eksikler gösterilir. Reauthorization required ve Missing Meta permissions metni ile Reconnect Meta düğmesi mevcut Shopify bileşenlerini kullanır. Düğme mevcut açıklamayı açar. Kullanıcı onayından ve pencerenin kapanmasından sonra mevcut Products kontrolü ve Meta OAuth akışı çalışır. İzin listesi değişmez. İlk bağlantıda rerequest eklenmez. Yalnız yeniden izin talebinde auth_type=rerequest gönderilir. Kaydedilmiş bağlantı tek başına otomatik silinmez.
+
+**İzole PostgreSQL 17.11, 176 migration, sentetik HTTP.** D01-F-V1 kopyasında tests/fixtures/d01-f-meta-reauthorization.mjs common.mjs yanına alınarak çalıştırıldı. Her denemede ayrı mağaza kurulumu, Shopify Products, Meta, Google Ads ve Klaviyo bağlantıları kullanıldı. Insights reddedildi. Sonraki Settings sorgusunda Meta güncel izinleri bildirdi. Kullanıcı onayı simüle edildi. OAuth dönüşünde yeni yetki kaydı ve aynı Reporting Account doğrulandı.
+
+| Kaldırılan izin | Settings | Yeniden izin verildikten sonra |
+|---|---|---|
+| ads_read | İzin adı ve Reconnect Meta | Connected |
+| catalog_management | İzin adı ve Reconnect Meta | Connected |
+| business_management | İzin adı ve Reconnect Meta | Connected |
+
+**İlk denetimin ayrı sonucu.** access.mjs F02.7 genel 403 yanıtını hem Insights hem debug_token için gönderiyor. İzin listesi alınamıyor. META_GRAPH_REQUEST_FAILED ve Resume setup devam ediyor. Bu deneme eksik iznin gösterildiği başarılı bir test olarak sayılmadı. 403 tek başına reklam hesabının kaybedildiğini veya belirli bir iznin kaldırıldığını kanıtlamaz. Destekte izin listesi doğrulanmadan belirli bir izin veya hesap değişikliği önerilmemeli. İlk senaryonun değerlendirmesi bağımsız tekrarda ayrı tutulmalı.
+
+F02.8 ve F02.9 tekrar geçti. 416 uygulama ve 19 koruma testi, iki anayasa kontrolü, typegen, tsc --noEmit ve git diff --cached --check geçti. Yerel D01-F-META-7 klasöründe proof/F02.7*.json, proof/F02.8.json, proof/F02.9.json, f7.log, access.log, tests.log, suite.log ve types.log bulunur. İzole sunucu kapatıldı. Bağımsız tekrar ve canlı Shopify masaüstü/mobil kabulü yapılmadı.
+
+27 Aralık 2026 kontrolü · [Meta izin listesi](https://developers.facebook.com/docs/graph-api/reference/debug_token/) · [Meta yeniden izin isteme](https://developers.facebook.com/docs/facebook-login/guides/advanced/manual-flow/) · [Shopify düğme](https://shopify.dev/docs/api/app-home/latest/web-components/actions/button)

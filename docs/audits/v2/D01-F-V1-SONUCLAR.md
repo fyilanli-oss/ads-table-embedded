@@ -922,3 +922,11 @@ Fırat’ın onayıyla F03 Faz 1 kapsamında kapatıldı. bdeb2553 üzerindeki b
 **İlk denemeler.** Klaviyo 19 sayfadan sonra okuma süresini aştı. Ortak provada ön kontrol ve Meta zaman aşımı, Klaviyo iş kabulü sorunu görüldü. Süreler değiştirilmeden ayrı tekrarlarda tamamlandı. İlk Klaviyo iki günlük örneği aynı satış olay kimliklerini tekrar kullanınca DATASET_RECONCILIATION_KEY_CONFLICT verdi. Önceki çıktılar saklandı. Yeni iki günlük girdide 86 ayrı olay ve 12 sipariş baştan kontrol edildi. Gün başına 43 olayın 37’si okundu, altı Viewed Product sözleşme gereği hariç tutuldu.
 
 **Kapsam.** İzole PostgreSQL 17.11, 182 migration, pg_cron hariç. Dış HTTP sentetik. F04.1–3 uygulama kurulum yolundan geçti. F04.4–10 için bağlantı, oturum, yetki ve kota girdileri önceden hazırlandı, ürün eşlemesi ve Dataset boş başladı. Canlı sağlayıcı, gerçek Shopify gönderimi, rapor ekranı, zamanlayıcı, eşzamanlı çalışma ve performans garantisi doğrulanmadı. Özel veritabanı kapatıldı.
+
+### F04 · Faz 1 kapanış kararı · 27 Aralık 2026
+
+Fırat’ın onayıyla F04 Faz 1 kapsamında kapatıldı. bdeb2553 sürümünde 10 senaryonun 18 kontrolü bağımsız yerel tekrarda geçti. İlk zaman aşımları, test verisindeki olay kimliği çakışması ve doğrulama sınırları yukarıdaki kayıtta korundu. Bu karar Faz 2 performans ve zamanlama kabulünü kapsamaz.
+
+### F05 · Reporting Account ve günlük veri kaynağı · Başlangıç
+
+[20 senaryonun](D01-F-V1.md#L113) f4042399 sürümündeki ilk ölçümünde 19 başarılı, F05.15 çalıştırılamadı. Yeni Klaviyo hesabının maliyet dönemi 27 Aralık’ta başladı, sorgulanan gün 26 Aralık’tı. Yeni maliyetin geçerli olduğu bir gün ve önceki dönemin korunması ayrı kontrol edilecek. Güncel sürüm için henüz tekrar sonucu yok.

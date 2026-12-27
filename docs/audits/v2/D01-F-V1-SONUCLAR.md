@@ -50,7 +50,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Yerelde 11/11 geçti. Bağımsız tekrar açık. |
 | 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Yerelde 5/5. F03.6 genişletildi. Bağımsız tekrar açık. |
 | 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Faz 1 bağımsız yerel kabulü geçti. 503 sonrası running işin güvenli kapanışı D02 §2 kapsamında açık. |
-| 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11 yerel test ve bağımsız kod incelemesi geçti. F02.12–14 açık. |
+| 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11 ve F02.12 yerel test ve bağımsız kod incelemesi geçti. F02.13 ve F02.14 açık. |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
 | 7 | Settings bağlantı durumu | F02.26 | Açık |
 | 8 | Meta doğrulama sorgularının gerekliliği | F02.23 | Açık |
@@ -508,3 +508,15 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Geçici hata.** Yenileme HTTP 503 döndüğünde Connected korundu. Veri yazılmadı. İş running, kayıt uncertain kaldı. Güvenli kapanış ve sonraki iş [D02 §2](D02-REFRESH.md) kapsamında açık. Başarılı token yenileme [D02 §4](D02-REFRESH.md) kapsamındadır.
 
 **Kanıt.** D01-F-GOOGLE-F0211-1798382018192, proof/F02_11_reporting.json, proof/daily-stop-invalid.json, proof/daily-stop-temp.json. D01 F yerel test ortamında tests/fixtures/d01-f-google-reconnect-reporting.mjs ve d01-f-google-reconnect-daily.mjs invalid / temp. 177 regresyon ve koruma testi geçti. TypeScript ve iki koruma kaydının değişen yolları doğrulandı. Bağımsız denetçi kodu ve kanıtı inceledi, testi yeniden çalıştırmadı. Gerçek Shopify görsel kabulü, yeniden OAuth tamamlama, canlı işlem, ürün dalı gönderimi, CI ve merge yok.
+
+## F02.12 · Google Ads Reporting Account erişimi · 27 Aralık 2026
+
+**Kök neden ve etki.** Rapor okuyucusu hatayı çağırana döndürüyordu. Günlük iş HTTP 401 ve 403 için genel durma kaydı bırakıyordu. Settings bu kaydı hesaba bağlayamıyor, kullanıcı veri çekiminin neden durduğunu göremiyordu.
+
+**Çözüm.** Yerel ürün commit’i 79c375d5786294843ae6feb5a044848d686945d9. Google Ads Search isteğinde 403 PERMISSION_DENIED ayrıntısızsa veya yalnız USER_PERMISSION_DENIED bildiriyorsa mevcut Reporting Account için erişim kontrolü istenir. Bu yanıt iznin kim tarafından kaldırıldığını kanıtlamaz. Kullanıcı Google Ads erişimini kontrol edebilir veya Reporting Account üzerinden erişebildiği bir hesabı seçebilir. Otomatik hesap değişimi veya OAuth iptali yok. Uyarı mağaza, kurulum, bağlantı, yetki kaydı, hesap ve etkin seçimle sınırlıdır. Aynı hesapta Merchant değişikliği uyarıyı düşürmez. Başka hesaba geçişte eski uyarı taşınmaz.
+
+**Yerel gözlem.** İlk Ads sorgusuna izin verilmediğinde bir istekten sonra iş ve durma kaydı paused oldu. Ham kayıt, Dataset, Shopify teslimi yok. Üç hesaplı rapor okumasında Google Türkiye erişimi düzeldiğinde uyarı kalktı. Yeniden reddedildiğinde uyarı geri geldi. Kullanıcı Google Europe seçtiğinde sonraki rapor sorguları yalnız o hesaba gitti. Yeni hesapta tam günlük iş bu son kontrolün kapsamı dışında. Meta ve Klaviyo bağlantıları korundu.
+
+**Merchant ayrımı.** Merchant ürün isteğine verilen 403, Reporting Account uyarısı üretmedi. Öncesinde iki Ads ham paketi, 20 sayfa yazıldı. İş paused, sonuç unconfirmed. Dataset ve teslim yok. Merchant erişim mesajı F02.14’te ayrıca değerlendirilecek. F02.11 kalıcı ve geçici hata kontrolleri tekrar geçti.
+
+**Kanıt.** D01-F-GOOGLE-F0212-1798382899381. İzole PostgreSQL 17.11, 178 migration, pg_cron zamanlaması hariç. Dış yanıtlar sentetik. D01 F ortamında tests/fixtures/d01-f-google-access-reporting.mjs ve d01-f-google-access-daily.mjs ads / merchant. proof/F02_12_reporting.json, proof/daily-stop-ads.json, proof/daily-stop-merchant.json. Bağımsız denetçi kodu ve kanıtları inceledi, ayrı test koşusu yapmadı. 178 test, TypeScript ve iki koruma kaydı kontrolü geçti. Ekrandaki yerel durum birleştirmesi için ek regresyon testi uygulandı. Gerçek Shopify arayüzü, ortak DB, ürün dalı gönderimi, CI, merge ve yayın yok.

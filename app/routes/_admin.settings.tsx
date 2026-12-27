@@ -53,7 +53,7 @@ type State =
   | {view: "pending"; accounts: Advertiser[]}
   | {view: "pending_reporting"; accounts: Advertiser[]}
   | {view: "connected"; accounts: Advertiser[]; reportingAccountId: string; connectionBinding?: {connectionId: string; version: number; merchant?: {id:string;name:string|null;selectionId:string; warning?:"merchant_target_not_linked"|"merchant_quota_missing"}}}
-  | {view: "reauthorization"}
+  | {view: "reauthorization"; missingScopes?: readonly string[]}
   | {view: "error"; code: string; retry: "oauth" | "reload"};
 
 type SpendStatus = {ok: true; intent: "check_klaviyo_spend"; provider: "klaviyo"; snapshot: KlaviyoState};
@@ -323,6 +323,9 @@ async function loadMetaState(
       settingsDisplayOnly: true,
       installationAuthority: verified.installationAuthority,
     });
+    if (inspected.state === "reauthorization_required") {
+      return {view: "reauthorization", missingScopes: inspected.missingScopes};
+    }
     if (requiresCombinedSelection(inspected)) return {view: "combined", permission: providerStatus("meta", {
       setupResumeAction: inspected.state === "pending_reporting_account_selection" ? "select_reporting_account" : "select_account",
       connectionId: inspected.pending.connectionId, connectionVersion: inspected.pending.version,
@@ -528,7 +531,8 @@ export const action = async ({request}: ActionFunctionArgs) => {
     });
     try {
       let result;
-      if (intent === "permission_connect") result = await settings.connect({feature, verified, action: "connect"});
+      if (intent === "permission_connect") result = await settings.connect({feature, verified, action: "connect",
+        rerequest: feature === "meta" && form.get("rerequest") === "1"});
       else if (intent === "permission_list_merchants") result = await settings.merchant({feature,verified});
       else if (intent === "permission_change_merchant") {
         if (form.getAll("merchantId").length !== 1 || form.getAll("selectionId").length !== 1)

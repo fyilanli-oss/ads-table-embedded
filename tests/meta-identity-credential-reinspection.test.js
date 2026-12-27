@@ -186,3 +186,19 @@ for (const [scenario, status, code, category] of [
       {code: "META_GRAPH_REQUEST_FAILED"});
   });
 }
+
+test("F02.7 identifies only confirmed missing Meta permissions for the Settings display", async () => {
+  for (const missing of scopes) {
+    const native = {...valid, scopes: scopes.filter(s => s !== missing)};
+    const h = harness({mode:"connected", native});
+    assert.deepEqual(await h.runtime.inspect({installationAuthority: owner, settingsDisplayOnly: true}),
+      {state:"reauthorization_required", missingScopes:[missing]});
+    assert.equal(h.calls.length, 1);
+    assert.equal(h.sqlCalls.length, 1);
+    const strict = harness({mode:"connected", native});
+    await assert.rejects(strict.runtime.inspect({installationAuthority: owner}), {code:"OAUTH_IDENTITY_SCOPE_NOT_GRANTED"});
+  }
+  const denied = harness({mode:"connected", status:403, errorCode:200});
+  await assert.rejects(denied.runtime.inspect({installationAuthority: owner, settingsDisplayOnly: true}),
+    {code:"META_GRAPH_REQUEST_FAILED"});
+});

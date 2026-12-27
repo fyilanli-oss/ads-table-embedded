@@ -167,7 +167,7 @@ export function createPermissionSettings({shopify, providerRuntime, availability
       if (result?.ordersScopeState === "not_connected") return Object.freeze({kind: "status", feature, stage: "request_permissions"});
       return Object.freeze({kind: "unknown", feature});
     },
-    async connect({feature, verified, action}) {
+    async connect({feature, verified, action, rerequest = false}) {
       if (action !== "connect") throw new Error("PERMISSION_SETTINGS_EXPLICIT_CONNECT_REQUIRED");
       if (!check(feature, verified)) return unavailable(feature);
       if (feature === "shopify_products" || feature === "shopify_orders") {
@@ -183,7 +183,8 @@ export function createPermissionSettings({shopify, providerRuntime, availability
       }
       const runtime = providerRuntime(feature);
       if (feature !== "klaviyo") {
-        const result = await runtime.beginCombinedSetup({installationAuthority: verified.installationAuthority});
+        const result = await runtime.beginCombinedSetup({installationAuthority: verified.installationAuthority,
+          ...(feature === "meta" && rerequest === true ? {rerequest: true} : {})});
         if (result?.permissionProfile !== "identity_v1" || typeof result.authorizationUrl !== "string") {
           throw new Error("PERMISSION_SETTINGS_START_UNCONFIRMED");
         }

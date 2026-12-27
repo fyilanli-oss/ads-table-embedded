@@ -21,7 +21,7 @@ type Props = {
   shopifyShopId?: string | null;
   onProductStatus?(value: ProductPermissionStatus): void;
   onOrderStatus?(value: ProductPermissionStatus): void;
-  initialProviders?: Partial<Record<"google_ads" | "meta", {view: string; notice?: string | null; permission?: PermissionSettingsResult; connectionBinding?: {connectionId: string; version: number}}>>;
+  initialProviders?: Partial<Record<"google_ads" | "meta", {view: string; missingScopes?: readonly string[]; notice?: string | null; permission?: PermissionSettingsResult; connectionBinding?: {connectionId: string; version: number}}>>;
   onDisconnected?(feature: "google_ads" | "meta"): void;
   onConnection?(feature: "google_ads" | "meta", connection: import("../lib/shopify/permission-settings.server.js").PermissionSelection): void;
   onResume(feature: PermissionFeature, stage: string): void;
@@ -129,7 +129,9 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       let failureCode = "SHOPIFY_CONNECT_PREPARATION_UNCONFIRMED";
       if (isShopifyPermission(feature)) setShopifyFailure(null);
       try {
-        let reply = await execute("permission_connect", feature);
+        const meta = callbacks.current.initialProviders?.meta;
+        const rerequest = feature === "meta" && meta?.view === "reauthorization" && meta.missingScopes?.length;
+        let reply = await execute("permission_connect", feature, rerequest ? {rerequest: "1"} : {});
         if (!current()) throw new Error("PERMISSION_VIEW_CHANGED");
         if (reply.kind === "scope_request") {
           const binding = {...reply.binding};
@@ -475,6 +477,13 @@ export function usePermissionSettings({productsReady, availability, unavailableR
           ? "Merchant Center access is missing. Your selection has not changed."
           : "No Merchant Center account is linked to the requested Google Ads account. Link one in Google Ads. Your selection has not changed."} />;
       if (connected && !unknown) return null;
+      if (feature === "meta" && !reply && !unknown && base?.view === "reauthorization" && base.missingScopes?.length) {
+        return <s-stack direction="block" gap="base">
+          <s-badge tone="warning">Reauthorization required</s-badge>
+          <s-paragraph>Missing Meta permissions: {base.missingScopes.join(", ")}. Reconnect Meta to grant access.</s-paragraph>
+          <s-button disabled={busy || !productsReady ? true : undefined} onClick={() => open("meta")}>Reconnect Meta</s-button>
+        </s-stack>;
+      }
       const disconnected = !reply && base?.view === "disconnected";
       const stage = reply?.kind === "status" ? reply.stage
         : base?.permission?.kind === "status" ? base.permission.stage

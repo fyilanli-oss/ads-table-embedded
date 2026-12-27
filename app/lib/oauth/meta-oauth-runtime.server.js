@@ -128,9 +128,9 @@ export function createMetaOAuthRuntime({
     oauthBoundary,
 
     // Prepared entry: current routes do not call it; the server gate defaults closed.
-    async beginCombinedSetup({installationAuthority}) {
+    async beginCombinedSetup({installationAuthority, rerequest = false}) {
       const started = await oauthBoundary.begin({installationAuthority, provider: PROVIDER, permissionProfile: "identity_v1"});
-      return Object.freeze({permissionProfile: "identity_v1", authorizationUrl: buildMetaAuthorizationUrl({config, state: started.state})});
+      return Object.freeze({permissionProfile: "identity_v1", authorizationUrl: buildMetaAuthorizationUrl({config, state: started.state, rerequest})});
     },
 
     async callbackReturn({workspaceId, installGeneration}) {
@@ -178,6 +178,10 @@ export function createMetaOAuthRuntime({
         try {
           await inspectIdentityCredential(stored);
         } catch (error) {
+          if (settingsDisplayOnly === true && error instanceof OAuthPermissionProfileError
+            && error.code === "OAUTH_IDENTITY_SCOPE_NOT_GRANTED" && error.missingScopes?.length) {
+            return Object.freeze({state: "reauthorization_required", missingScopes: error.missingScopes});
+          }
           // A temporary debug_token failure cannot authorize work. Only the
           // Settings loader may display the existing installation's binding.
           if (settingsDisplayOnly !== true || !(error instanceof MetaGraphError)

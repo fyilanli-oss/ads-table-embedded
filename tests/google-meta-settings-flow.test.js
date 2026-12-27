@@ -403,3 +403,28 @@ for (const count of [1,2,0]) test("D01 C07.20-25 Reporting Account switch with "
   assert.equal(response.connection.merchant.id,count===1?"888":"999");
   assert.deepEqual(response.connection.accounts,accounts);
 });
+
+test("F02.7 Meta rerequests only from the confirmed missing-permission explanation", async () => {
+  for (const initial of [{view:"reauthorization", missingScopes:["ads_read"]}, {view:"disconnected"}]) {
+    const h = harness("meta", initial);
+    h.props.productsReady = true;
+    h.render();
+    const card = h.result.providerContent("meta");
+    const button = card.props.children.find(child => child?.type === "s-button");
+    assert.equal(button.props.children, initial.missingScopes ? "Reconnect Meta" : "Connect Meta");
+    button.props.onClick();
+    h.render();
+    const modal = h.result.content.props.children.find(child => child?.type === "PermissionExplanation").props;
+    assert.equal(modal.snapshot.phase, "explaining");
+    assert.equal(h.requests.length, 0);
+    modal.onConnect(modal.snapshot.session, () => {});
+    assert.equal(h.requests.length, 0);
+    const done = modal.onAfterHide(modal.snapshot.session);
+    await h.flush();
+    assert.equal(h.requests.length, 1);
+    assert.equal(h.requests[0].intent, "permission_connect");
+    assert.equal(h.requests[0].rerequest, initial.missingScopes ? "1" : undefined);
+    await h.reply({kind:"status", feature:"meta", stage:"products_required"});
+    await done;
+  }
+});

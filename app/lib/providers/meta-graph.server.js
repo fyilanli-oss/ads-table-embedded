@@ -105,13 +105,14 @@ export function readMetaOAuthConfig(environment = process.env) {
   });
 }
 
-export function buildMetaAuthorizationUrl({config, state}) {
+export function buildMetaAuthorizationUrl({config, state, rerequest = false}) {
   const version = exactVersion(config?.graphVersion);
   const url = new URL(`/${version}/dialog/oauth`, META_AUTHORIZATION_ORIGIN);
   url.searchParams.set("client_id", nonEmpty(config?.appId, "META_APP_ID_REQUIRED", 256));
   url.searchParams.set("redirect_uri", exactRedirect(config?.redirectUri));
   url.searchParams.set("state", nonEmpty(state, "META_OAUTH_STATE_REQUIRED", 128));
   url.searchParams.set("response_type", "code");
+  if (rerequest === true) url.searchParams.set("auth_type", "rerequest");
   url.searchParams.set("scope", oauthPermissionScopes("meta", oauthPermissionProfileFromState("meta", state)).join(","));
   return url.toString();
 }

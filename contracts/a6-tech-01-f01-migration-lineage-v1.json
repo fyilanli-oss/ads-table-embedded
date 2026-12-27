@@ -1832,6 +1832,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261227121000",
+      "name": "d01_refresh_pending_account_selection",
+      "file": "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "e6cac7ec5ffb0dff04e9cd3374fdb7072d59b23b72c7dc1588ccdd456b443f4a",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

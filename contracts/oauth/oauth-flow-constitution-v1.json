@@ -2011,7 +2011,8 @@
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
-      "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05"
+      "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05",
+      "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql": "942d44c8574f4eb885680554e3d72cd21b816a7928ebc027a8cca922d32f9181"
     }
   },
   "revisions": [
@@ -10645,6 +10646,38 @@
         "app/lib/refresh/meta-raw-server.server.js",
         "app/lib/refresh/quota-authority-binding.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "d01-f-queue-pending-selection-2026-12-27",
+      "date": "2026-12-27",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved the local refresh inventory migration, protection records and isolated PostgreSQL tests for F06.7 F07.26 F08.13 F09.3 F09.5."
+      },
+      "rationale": "Allow pending_account_selection as an inventory reason without making it eligible or rolling back ready peers.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-f-queue.test.js tests/eo-05a-refresh-native-inventory.test.js tests/a6-tech-01-f01-migration-lineage.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js",
+        "node tools/check-migration-lineage.mjs",
+        "D01-F-V1 isolated PostgreSQL 17.11 before/after migration: tests/fixtures/d01-f-queue.mjs with simulated external services, 11 provider cases."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql"
       ]
     }
   ],

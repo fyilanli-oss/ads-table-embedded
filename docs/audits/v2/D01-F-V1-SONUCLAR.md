@@ -52,7 +52,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Faz 1 bağımsız yerel kabulü geçti. 503 sonrası running işin güvenli kapanışı D02 §2 kapsamında açık. |
 | 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11–13 yerel test ve bağımsız kod incelemesi geçti. F02.14 durdurma, uyarı ve erişim sonrası yeni refresh bağımsız yerel tekrarda geçti. |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
-| 7 | Settings bağlantı durumu | F02.26 | Yerel uyarı gösterimi 3/3. Google durum etiketi açık. |
+| 7 | Settings bağlantı durumu | F02.26 | Google etiketi düzeltildi. Yerel tekrar 3/3 geçti. |
 | 8 | Meta doğrulama sorgularının gerekliliği | F02.23 | Faz 1 kararı tamamlandı. Settings doğrulaması korunur. Kota değerlendirmesi D02 §3. |
 | 9 | Klaviyo FX girdisi | F10.11 | Açık |
 | 10 | Tamamlanamayan koşulların tekrar kurulması | F05.15, F06.10, F09.7, F09.11, F09.12, F09.13 | Açık |
@@ -770,3 +770,11 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Google.** _admin.settings.tsx içinde bağlı hesap için genel durum etiketi her zaman gösteriliyor. googleAccessDenied ayrıca uyarı ekliyor. OAuth bağlantısı korunurken günlük iş durmuş olsa da Connected etiketi kullanıcıya yenilemenin sürdüğünü düşündürebilir. Etiket değişmedi, ürün kararı bekleniyor. Bu provada tek reklam hesabı kayıtlıydı, başka hesaba geçiş yapılmadı.
 
 **Ortam ve sınır.** b32f2acc1ca3bf5269ff835eed282c5329e35041, izole PostgreSQL 17.11, 181 migration, 26 Aralık veri günü. Sentetik HTTP, elle başlatılan günlük çalıştırıcı ve Settings sunucu çıktısı. İlk kurulumda Settings test aracında sentetik Meta anahtarı tanımlı olmadığı için erişim reddinden önce duruldu. Aynı test anahtarı tanıtıldı ve üçü de temiz veritabanlarında tekrar başlatıldı. Ürün kodu değişmedi. Canlı tarayıcı, tıklama ve erişimin geri kazanılması sınanmadı. Yerel D01-F-F0226-1798395576469/run26.mjs ve proof kayıtları.
+
+### F02.26 — Google Ads durum etiketi düzeltmesi · 27 Aralık 2026
+
+**Yerel doğrulama 3/3.** Ürün commit’i 38b3c4fa27a5e7ffc21f0d64389a4bd0d78dc520. Bağlantı açık kaldığında genel Connected etiketi, seçili reklam hesabı erişimi reddedilse bile gösteriliyordu. Kullanıcı günlük işin sürdüğünü düşünebilirdi. Google Ads kartı artık googleAccessDenied halinde Refresh paused gösteriyor ve kayıtlı hesap sayısını saved olarak niteliyor. Erişim uyarısı, Reporting Account seçeneği ve Products eksikliği yönlendirmesi korundu. Bağlantı ve kota davranışı değişmedi.
+
+**Test.** Yeni F02.26 testi önce mevcut hatayı gösterdi. Düzeltme sonrası 92/92 yerel test ve iki anayasa kontrolü geçti. Aynı mağazada üç bağlı sağlayıcıyla başlayan üç ayrı izole PostgreSQL denemesinde günlük işin 403 yanıtı sonrasında iki Settings açılışında Meta ve Google Ads için Refresh paused, Klaviyo için Reauthorization required görüldü. Her seferinde diğer iki kart Connected kaldı. Erişim uyarısının kalktığı görünüm bileşen testinde kontrol edildi. Gerçek yeniden bağlantı F02.27 kapsamındadır.
+
+**Prova notu.** İlk Google denemesinde operations.read_refresh_preflight_snapshot SQL 57014 zaman aşımı nedeniyle dış isteğe ulaşamadı. Bu deneme başarı sayılmadı. Süreler değiştirilmeden ayrı tekrarda geçti. Zaman aşımının nedeni belirlenmedi. Yerel D01-F-F0226R-1798395970720 altında preflight-timeout.log, preflight-timeout.json ve proof kayıtları. Sentetik HTTP ve sunucuda oluşturulan Settings çıktısı kullanıldı. Canlı görsel kabul, CI, merge ve yayın yapılmadı.

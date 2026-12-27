@@ -48,7 +48,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 |---|---|---|---|
 | 1 | Products ve günlük işlemin durması | F02.1, F06.8, F08.10 | Yerelde düzeltildi ve doğrulandı. Bağımsız tekrar açık. |
 | 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Yerelde 11/11 geçti. Bağımsız tekrar açık. |
-| 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Açık |
+| 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Yerelde 5/5. F03.6 genişletildi. Bağımsız tekrar açık. |
 | 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Açık |
 | 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | Açık |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
@@ -293,3 +293,25 @@ Fırat yerel düzeltmeyi, ilgili testleri ve iki koruma kaydını onayladı. Ür
 **Destek.** Bekleme nedeni ortak. Eksik adımı Settings üzerinden kontrol edin. Meta hesap seçimi, Google hesap ve Merchant seçimi, Klaviyo hesap ve maliyet adımlarına bakın. Kurulum tamamlandığı halde 23514 sürüyorsa hatadaki kısıt adını ve ilgili ortamda migration uygulanma durumunu kontrol edin.
 
 **Ek kontroller.** Yerel işlem klasörü D01-F-QUEUE-1 içinde proof dizininde 11 kayıt, queue.log ve suite.log. 37/37 Node testi geçti, atlanan yok. OAuth ve ham kayıt korumaları, migration takip kontrolü ve git diff --cached --check geçti. İzole PostgreSQL kapatıldı.
+
+## Adım 3 · Kurulum sonundaki Products kontrolü · 27 Aralık 2026
+
+Yerel ürün commit’i 028bbd18aad5aa7be94e38d1e548d5bc4c25c190. İlk denetim sonuçları korunmuştur. Bağımsız tekrar ve canlı kabul yapılmadı.
+
+**Neden ve etki.** Settings açıldıktan sonra Shopify Products kaldırılırsa başlangıçtaki izin bilgisi eskir. Hesap seçimi, Reporting Account ve Klaviyo ilk maliyet gönderimi bu izni tekrar okumadan ilerleyebiliyordu. F03.6 yalnız açık Merchant seçimini kapsıyordu. Google tek hesap ve otomatik Merchant yolunda bu adım ekranda görünmeyebilir.
+
+**Çözüm.** _admin.settings.tsx içinde mevcut providerProductAccess sorgusu hesap ve Reporting Account seçimi için her iki işlem yolunda ve complete_klaviyo öncesinde çalışır. İzin yoksa veya doğrulanamazsa kurulum kaydı durur. Merchant kontrolü, bağlantıyı kesme, mevcut maliyeti güncelleme ve yetki kapsamları değişmedi. Shopify currentAppInstallation kaynağı 27 Aralık 2026 tarihinde kontrol edildi. https://shopify.dev/docs/api/admin-graphql/latest/queries/currentAppInstallation
+
+**Yerel tekrar.** D01-F-V1 ortamında PostgreSQL 17.11, 176 migration, zamanlama kapalı, dış HTTP sentetik. İlk araç önceki 175 dosyayı beklediği için kurulumda durdu. Ayrı klasörde sayı 176 olarak doğrulandı. Güncel Settings dosyasıyla tests/fixtures/d01-f-products-setup.mjs common.mjs yanında çalıştırıldı. D01-F-PRODUCTS-3b dizininde f3.log, proof, base.log, route.log, suite.log ve types.log tutuldu.
+
+| Kimlik | Sonuç |
+|---|---|
+| F03.5 | Meta tek ve üç hesap. Hesap seçimi ve çoklu hesapta Reporting Account gönderiminde izinsiz kayıt engellendi. İzin geri gelince devam etti. |
+| F03.6 | Google tek hesap otomatik Merchant ve üç hesap açık Merchant. Hesap, Reporting Account ve Merchant adımlarında izin kaldırıldığında kayıt engellendi. İzin geri gelince devam etti. |
+| F03.7 | Klaviyo ilk maliyeti izin yokken kaydedilmedi. İzin geri gelince tamamlandı. |
+
+5/5 kurulumda engellenen adım öncesi ve sonrası sağlayıcı durumu aynı kaldı. Üç sağlayıcıda Products yokken Disconnect başarılı. İzin okuma hatası ayrıca Settings işlem testinde simüle edildi. 10 işlem yolu için hem eksik izin hem okuma hatasında sağlayıcı çalışma nesnesi oluşturulmadı. Destek için önce Shopify Products durumunu doğrulayın, sonra yarım kalan adımı yeniden gönderin.
+
+**Test kaydı.** Eski Klaviyo tutar doğrulama testinde Products izni tanımlı değildi. İzinli kurulum tanımlanarak geçersiz tutar ve sıfır tutar beklentileri korundu. Settings ve maliyet testleri 81/82. Anayasa testleri 19/19. İki koruma kontrolü, React Router typegen, tsc --noEmit ve git diff --cached --check geçti. İzole veritabanı kapatıldı.
+
+**Ayrı açık bulgu.** tests/permission-settings.test.js içindeki “actual Settings action authenticates before reading form or constructing provider runtimes” testi hem 4314c441 hem bu sürümde başarısız. Kimlik doğrulama Response dışında bir hata verdiğinde Settings hata yakalayıcısı Klaviyo maliyet durum sorgusunu ayırt etmek için formu okuyor. Test formun okunmamasını istiyor. Bu sonuç yetkisiz kayıt yapıldığını göstermiyor. Bu adımda kimlik doğrulama ve hata yönetimi değiştirilmedi.

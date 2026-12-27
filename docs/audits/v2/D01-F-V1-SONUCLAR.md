@@ -569,3 +569,13 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Düşük önem.** Ürün isteği ayrımını Google okuyucusu ile koordinatör yapıyor. SQL işlem anahtarı, durma zamanı, bağlantı, seçim ve iş sürümünü denetliyor. İsteğin ürün listeleme yoluna ait olduğunu ayrıca doğrulamıyor. Eski seçim, eşzamanlı ikinci engel ve değişen sürüm korumaları yalnız koddan incelendi.
 
 **Kapsam.** Settings sunucu çıktısı ve form işlemi çalıştırıldı. Tarayıcı tıklaması, canlı Google ve Shopify, gerçek teslim, tam rapor matrisi, CI ve zamanlayıcı sınanmadı. İzole sunucu kapandı. Yerel kanıtlar audit0214private/proof/daily-stop-recovery.json ve daily-stop-ads.json.
+
+### F02.15 — Google Ads geçici hata ve sonraki iş · 27 Aralık 2026
+
+**Sonuç.** F02.15 Connected koşulu geçti. Aynı gün için ayrıca başlatılan yeni iş başarısız oldu. [D02 §2](D02-REFRESH.md) açık. Ürün kodu değişmedi.
+
+**Ortam ve karşılaştırma.** fa921af80f9f8b41001bc6966605e3ee62775856, izole PostgreSQL 17.11, 180 migration, pg_cron zamanlaması hariç. Dış ağ kapalı. Sentetik Shopify ve Google yanıtları, yerel teslim taklidi. 26 Aralık verisi, Reporting Account 123, Merchant 99. Hatasız koşu ayrı veritabanında tamamlandı. Dört eşleme, iki performans, iki satış ve iki PD kaydı görüldü. İlk denemede test aracı Settings başlangıcı yerine sayaç nesnesini okudu. Başlangıç kartına referans düzeltildi ve iki koşu temiz veritabanlarında tekrarlandı.
+
+**Gözlem.** İlk Google Ads search çağrısında tek 503 UNAVAILABLE alındı. Uygulama stopped / provider_http_error döndürdü. Veritabanında durma kaydı request_outcome_unknown / uncertain, iş running ve hesap beklemede kaldı. İlgili kota işlemi rejected olarak durdu, bağlantının tamamı durmadı. Hata kaldırıldıktan sonra aynı hesap ve gün için yeni işlem kimliğiyle denendi. İkinci çalışma authority_required ile dış çağrıdan önce durdu. İki adımda da Connected, hesap ve Merchant seçimi korundu. Ham paket, eşleme, Dataset ve teslim yoktu.
+
+**Neden ve etki.** google-raw-datasets.server.js HTTP hatasını tanıyor. google-raw-server.server.js:227 bu sonucu yanıtsız istekle aynı sınıfa gönderiyor. Ön kontrol, bekletilen hesabı çalışmaya almıyor. authority_required yeni bir izin kaybını kanıtlamıyor. Kullanıcı bağlantıyı açık görürken veri yenilenmeyebilir. Yerel kanıtlar D01-F-GOOGLE-F0215-1798387033529 altında F0215.mjs, normal-final.log, temp-final.log, proof/F02.15-normal.json ve proof/F02.15-temp.json. Canlı servis, tarayıcı ve zamanlayıcı sınanmadı.

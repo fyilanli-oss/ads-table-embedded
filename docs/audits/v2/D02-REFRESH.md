@@ -38,6 +38,8 @@ D02, eski işlemin artık yazamayacağı nasıl doğrulanır ve saklanan paketle
 
 **Meta · 27 Aralık 2026 · [F02.8](D01-F-V1-SONUCLAR.md).** Insights HTTP 503 yanıtı alındı. Bağlantı korundu, kayıt request_outcome_unknown / uncertain, iş running kaldı. Aynı kontrol kapsamında yanıt alınan geçici hata ile cevapsız isteği ayırın. Güvenli kapanışı ve sonraki işin davranışını doğrulayın. F02.9 HTTP 429 ise paused oldu.
 
+**Google Ads · 27 Aralık 2026 · [F02.15](D01-F-V1-SONUCLAR.md).** 503 yanıtından sonra Connected korundu ancak iş running, durma kaydı uncertain kaldı. Hata kalkınca yeni iş Google’a ulaşmadan authority_required döndü. Bu madde kapsamında 503 ile yanıtsız isteği ayırın. Hem işin güvenli kapanışını hem de rejected kalan ilgili kota işleminin sonraki çalışmaya etkisini doğrulayın. Diğer engelleri ve harcanmış kotayı koruyun.
+
 ## İlk iki kaydın ölçüm sınırı
 
 Yerel çalıştırıcı 1dda6b2d, önceki günlük kontrol kayıtları 2318f278 ve b4abbdbc. Kanıtlar `D01-exec/D01-A09-start-1798112348055-ordered/` içindeki `full.mjs`, `check-final.cjs` ve `A09-local.txt`. Dış ağ kapalıydı. Yerel rol sırası kullanıldı, pg_cron çalıştırılmadı. Deneme kopyasında kullanılmayan readDailyProgress yardımcı yöntemi ve bir tip bildirimi güncel değildi. Sıfırdan Google rol kurulumundaki iki fonksiyon sürümü uyuşmazlığı bu iki bulgudan ayrı ve çözülmedi.

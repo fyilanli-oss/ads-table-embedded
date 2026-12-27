@@ -50,7 +50,7 @@ app/lib/database/refresh-work-repository.server.js:123–125 duruşu operations.
 | 2 | Ortak kuyruk ve veritabanı | F06.7, F07.26, F08.13, F09.3, F09.5 | Yerelde 11/11 geçti. Bağımsız tekrar açık. |
 | 3 | Kurulum sonundaki Products kontrolü | F03.5, F03.7 | Yerelde 5/5. F03.6 genişletildi. Bağımsız tekrar açık. |
 | 4 | Meta erişimi ve geçici hatalar | F02.6, F02.7, F02.8, F02.9 | Faz 1 bağımsız yerel kabulü geçti. 503 sonrası running işin güvenli kapanışı D02 §2 kapsamında açık. |
-| 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11 ve F02.12 yerel test ve bağımsız kod incelemesi geçti. F02.13 ve F02.14 açık. |
+| 5 | Google erişimi ve Merchant | F02.11, F02.12, F02.13, F02.14 | F02.11–13 yerel test ve bağımsız kod incelemesi geçti. F02.14 açık. |
 | 6 | Klaviyo erişimi ve izinleri | F02.19, F02.20 | Açık |
 | 7 | Settings bağlantı durumu | F02.26 | Açık |
 | 8 | Meta doğrulama sorgularının gerekliliği | F02.23 | Açık |
@@ -520,3 +520,18 @@ Bağımsız denetçi ürün commit’i 6f29aac6b5785bfca89ff05d0830f82b4c7ab505 
 **Merchant ayrımı.** Merchant ürün isteğine verilen 403, Reporting Account uyarısı üretmedi. Öncesinde iki Ads ham paketi, 20 sayfa yazıldı. İş paused, sonuç unconfirmed. Dataset ve teslim yok. Merchant erişim mesajı F02.14’te ayrıca değerlendirilecek. F02.11 kalıcı ve geçici hata kontrolleri tekrar geçti.
 
 **Kanıt.** D01-F-GOOGLE-F0212-1798382899381. İzole PostgreSQL 17.11, 178 migration, pg_cron zamanlaması hariç. Dış yanıtlar sentetik. D01 F ortamında tests/fixtures/d01-f-google-access-reporting.mjs ve d01-f-google-access-daily.mjs ads / merchant. proof/F02_12_reporting.json, proof/daily-stop-ads.json, proof/daily-stop-merchant.json. Bağımsız denetçi kodu ve kanıtları inceledi, ayrı test koşusu yapmadı. 178 test, TypeScript ve iki koruma kaydı kontrolü geçti. Ekrandaki yerel durum birleştirmesi için ek regresyon testi uygulandı. Gerçek Shopify arayüzü, ortak DB, ürün dalı gönderimi, CI, merge ve yayın yok.
+
+### F02.13 — Seçilen Merchant bağlantısının kaldırılması · 27 Aralık 2026
+
+**Neden ve etki.** Google Ads bağlantı listesinin tamamında seçili Merchant 99 bulunmadığında uyarı kaydedilse de iş running kalıyordu. Kullanıcı seçimini düzeltse bile önceki iş yeni çalışmayı engelleyebilirdi.
+
+**Yerel düzeltme.** d4b8fda01ae63c4529cd2f77b24a93365aeb6b58. Kesinleşmiş merchant_target_not_linked sonucu mevcut authority_check_failed_after_request yoluyla işi duraklatıyor. İşin bırakıldığı ancak paused makbuzuyla bildiriliyor. Belirsiz sonuçlar ve SQL değişmedi.
+
+**Doğrulama.** İzole PostgreSQL 17.11, 178 migration, pg_cron zamanlaması hariç. Google yanıtları sentetik. Her iki çalışmada tek bağlantı sorgusundan sonra iş paused oldu. Ham kayıt, eşleme, Dataset ve Shopify gönderimi başlamadı. OAuth ve Reporting Account 123 korundu. Settings sunucu çıktısında uyarı tekrar görüldü.
+
+- Yalnız 97 bağlıyken otomatik geçiş olmadı. Kullanıcı 97’yi seçince uyarı kalktı.
+- Liste boşken seçim merchant_missing döndürdü. Eski seçim korundu. 97 bağlanıp elle seçilince uyarı kalktı.
+
+**İlk denemeler.** baseline.log eski running davranışını gösterdi. İlk Settings provasında sentetik hesap ağacı 9900011111, iş hesabı 123 olduğu için seçim reddedildi. Aynı hesapla tekrar geçti. Boş liste ilk denemesinde Google çağrısından önce commit_refresh_preflight sırasında PostgreSQL zaman aşımı oluştu. Süre değiştirilmeden tek başına tekrar geçti. Süre incelemesi Faz 2 kapsamında.
+
+**Kanıt ve sınır.** D01-F-GOOGLE-F0213-1798383655575 içinde replace2.log, empty.log, empty2.log ve proof/daily-stop-{replacement,empty}.json. 178 yerel test geçti. Bağımsız denetçi kodu ve alternatif Merchant bulunan prova kanıtını inceledi, testleri ayrıca çalıştırmadı. 97 ile sonraki refresh ve canlı ekran sınanmadı. Ortak DB, CI ve yayın işlemi yapılmadı.

@@ -1,5 +1,7 @@
 # AdsTable — Teknik Denetim V2
 
+[G03 · Sağlayıcı tarafında erişimin kaldırılması](D01-G03-V1.md) · [EO-07-F · Meta kimlik eşleşmesi](EO-07-F-G03-META.md) · Açık, çalıştırılmadı.
+
 **Güncel B1, B2, B3 ve F senaryoları** · [G04–G05 kararı](D01-G04-G05.md) · 28 Aralık 2026. Aşağıdaki eski sürüm sonuçları tarihsel kayıttır.
 
 22 Aralık 2026 · Denetim öncesi sürüm kaydı · D01–D08 henüz başlamadı.

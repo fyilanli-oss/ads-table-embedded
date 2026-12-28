@@ -1143,3 +1143,11 @@ F07 Faz 1 kabulü [26/26](D01-F07-52e11ff8.json). Ürün 52e11ff8. F07.25 kota k
 [F08 sağlayıcı bağımsızlığı](D01-F-V1.md#L182) ilk denetiminde Faz 1 kapsamındaki 11 senaryonun 9’u geçti. F08.10 için Products izni kaldırıldığında üç sağlayıcıda da kaynak isteği ve yeni ham kayıt olmadan işin durakladığı yerelde görüldü. F08.13 için bir hesap seçimi beklerken diğer iki sağlayıcının kuyruk hazırlığının korunduğu üç ayrı yerel denemede doğrulandı. Bu iki düzeltmenin F08 kapsamında bağımsız tekrarı açık. Güncel sürüm için henüz F08 sonucu verilmedi.
 
 [Faz 2’ye devredilen yedi senaryo](D02-REFRESH.md#L105) F08.6, F08.7 ve F08.14–18. Faz 1 başarı sayısına dahil edilmez.
+
+### 28 Aralık 2026 · F08 Faz 1 bağımsız tekrar · 52e11ff8
+
+[11 ayrı sonuç ve kanıt yolları](D01-F08-52e11ff8.json). 11/11 kabul koşulu sağlandı. Aynı denetçi izole PostgreSQL 17.11, 187 migration ve sentetik HTTP ile 19 ana varyantı çalıştırdı. 18 günlük iş tamamlandı. Yerel F08-independent-52e11ff8 dizininde 76 farklı JSON kanıtı okundu. Kalıcı listedeki 11 kimlik, işlem ve beklenti eşleşti. Shopify teslimi sentetik. Canlı işlem, otomatik zamanlama ve D02’ye ayrılmış yedi senaryo kapsam dışı.
+
+F08.10 ilk denetimde Products kontrolü geç yapıldığı için veri alınıyordu. Tekrarda üç iş veri isteği olmadan authority_required ile durakladı. F08.13 ilk denetimde eksik hesap diğerlerinin de hazırlığını durduruyordu. Üç ayrı tekrarda eksik hesap kaydedildi, kalan iki hesap aday oldu. Bu maddede günlük iş başlatılmadı. F08.5 ve F08.9 üçer varyantta okuyuculara kadar, ayrıca Klaviyo yetki reddi ve Google yarım kurulumunda diğer iki sağlayıcının günlük iş kapanışına kadar sınandı.
+
+F08.10 üç sağlayıcıda ve F08.12 Meta’da ilk ortak ön kontrolde 57014 zaman aşımı gözlendi. Bu dört deneme izin ve abonelik kontrolü için başarı sayılmadı. Yeni izole veritabanlarında aynı ayarlarla tekrarlandı. Beklenen izin ve abonelik duraklamaları doğrulandı. Zaman aşımının nedeni giderilmiş sayılmıyor.

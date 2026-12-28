@@ -991,3 +991,9 @@ Aynı hesapta yeni maliyet dönemi açılması günlük işi durdurdu. Bu bulgu 
 | İş emri | completed | paused, configuration_missing |
 
 createKlaviyoSpendRepository.append ile integrations.append_klaviyo_spend_period çalıştı. Her iki maliyet dönemi korundu. Yeni kayıt bağlantı sürümünü artırdı, kota kaydı eski sürümde kaldı. İş yetki ve abonelik adımlarını geçti. operations.load_refresh_quota_context sürüm eşleşmesi gerektirdiği için Klaviyo isteğinden önce durdu. Kullanıcı yalnız maliyeti güncellerse önceki güne ait veri çekimi de aksayabiliyor. Düzeltme uygulanmadı. Settings ekranı, Change value, gerçek zamanlayıcı, canlı sağlayıcı ve Shopify teslimi sınanmadı. Yerel kanıtlar F0515-cost-59729/proof altında control.json, control-daily.json, changed.json, changed-daily.json.
+
+### F05.15 ile ilişkili kontrol · 28 Aralık 2026 · Klaviyo Change value
+
+419dd899 sürümü, izole PostgreSQL 17.11, önceki kontrolle aynı 183 migration ve yerel sağlayıcı yanıtları. 1 Aralık başlangıçlı tek USD döneminde createKlaviyoSpendRepository.correct ve integrations.correct_klaviyo_spend_period ile 90 USD yerine 120 USD kaydedildi. Dönem kimliği ve başlangıcı korundu, düzeltme sürümü 1’den 2’ye çıktı. Bağlantı ve kota kaydındaki bağlantı sürümleri 1 olarak kaldı.
+
+27 Aralık için önceki 90 USD kontrolünde ve Change value sonrasında 20 Klaviyo isteği, üç consumed parti, 11 PD ve 9 satış satırı, completed iş emri doğrulandı. Bu işlemde Update spend hatası tekrarlanmadı. 120 USD’nin geçmiş rapor satırlarına yansıması, Settings ekranı, gerçek zamanlayıcı ve canlı teslim sınanmadı. Kanıtlar F0515-correct-59729/proof/correct.json, correct-daily.json ve önceki F0515-cost-59729/proof/control.json, control-daily.json. Ürün kodu değişmedi.

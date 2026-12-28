@@ -2018,7 +2018,8 @@
       "supabase/migrations/20261227180000_d01_google_merchant_product_access.sql": "0c42ad52890da584357c82d2a30d01ccb30a3c3d4b68dbfefd7c01c875c29f88",
       "supabase/migrations/20261227190000_d01_google_merchant_product_resume.sql": "784bf7c8cb84e6fc8b45ca60cb58b402a19aff485abbf2b053929cea37a3b781",
       "supabase/migrations/20261227203000_d01_klaviyo_access_resume.sql": "d1e9d717832950959c9b78d37877e6078786817ac5472e996b7c0dcb9db568df",
-      "supabase/migrations/20261227220000_d01_reporting_access_resume.sql": "f8cc7afbbad644e39cb112cb7288482518462b0c7e09f8416e043230cfbb3b73"
+      "supabase/migrations/20261227220000_d01_reporting_access_resume.sql": "f8cc7afbbad644e39cb112cb7288482518462b0c7e09f8416e043230cfbb3b73",
+      "supabase/migrations/20261228124500_d01_active_identity_accounts.sql": "e14c739c754e571d25cf194b62c17639a9fd160640a857e4f0e9aa681fc4b978"
     }
   },
   "revisions": [
@@ -11404,6 +11405,38 @@
       "changed_paths": [
         "app/lib/providers/google-reporting-authority.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "d01-f0515-active-identity-2026-12-28",
+      "date": "2026-12-28",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local active-account SQL, protection records, isolated tests and independent F05.15 verification."
+      },
+      "rationale": "Exclude inactive accounts and stale advertiser selections from current identity authority. Preserve historical accounts, spend, existing roles and single-account checks.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": true
+      },
+      "tests": [
+        "Isolated PostgreSQL 17 D01-F harness: d01-f-active-identity.mjs, F05.1-3, F05.6-8, F05.12-13, F05.15 and USD history. Same-day Products reconnection excludes yesterday.",
+        "Independent F05.15 current identity and cost replay. Daily completion still open (not_due)."
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261228124500_d01_active_identity_accounts.sql"
       ]
     }
   ],

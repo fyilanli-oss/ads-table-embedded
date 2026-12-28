@@ -2023,7 +2023,8 @@
       "supabase/migrations/20261228131500_d01_refresh_account_binding.sql": "65a76ffa4957f5d463ae756faf36f52c2c6e333811900fb2397c9c0110b959ac",
       "supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql": "edbe64711aea7f380a1bb83982343dcf341535a165e4311f28ecb28fd68e4365",
       "app/lib/refresh/reporting-account-worker.server.js": "ee0ecf64621b5572640cabf1f9a214cff0c3850ea5d1c823ed4503fa310da069",
-      "supabase/migrations/20261228152000_d01_reporting_switch_yesterday.sql": "6326c17410c7cd2006dbcce1a9719220bcd4ca982fcc10228591908efdfde970"
+      "supabase/migrations/20261228152000_d01_reporting_switch_yesterday.sql": "6326c17410c7cd2006dbcce1a9719220bcd4ca982fcc10228591908efdfde970",
+      "supabase/migrations/20261228160000_d01_same_account_reconnect.sql": "c528aa1d925673320a74dda3ec8cb382983d850ef6c86368c9d49aaf72bd64ec"
     }
   },
   "revisions": [
@@ -11549,6 +11550,39 @@
         "app/lib/refresh/reporting-account-worker.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261228152000_d01_reporting_switch_yesterday.sql"
+      ]
+    },
+    {
+      "id": "d01-f06-same-account-reconnect-2026-12-28",
+      "date": "2026-12-28",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved F06.10 local same-account reconnect for Meta, Google Ads and Klaviyo, local SQL migration, guard records and isolated PostgreSQL tests."
+      },
+      "rationale": "Reuse the scoped yesterday and completion rules after verified reconnection to the same account. Prepare work independently of quota setup and preserve access, daily admission and deployment boundaries.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": true
+      },
+      "tests": [
+        "node --test tests/d01-daily-progress.test.js tests/d01-products-resume-worker.test.js tests/d01-f-daily-products.test.js",
+        "Isolated PostgreSQL 17.11, tests/fixtures/d01-same-account-reconnect.mjs with Settings, coordinator, synthetic HTTP and delivery adapter.",
+        "node tools/check-migration-lineage.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261228160000_d01_same_account_reconnect.sql"
       ]
     }
   ],

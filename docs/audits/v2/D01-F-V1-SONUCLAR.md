@@ -1179,3 +1179,10 @@ F09.3 ve 5’te 23514 tekrarlanmadı. F09.7’de farklı yerel saatler ve ayrı 
 **Kontrol.** Sekiz yerel kurulum kontrolü, 19 regresyon testi, OAuth, ham kayıt ve migration takibi geçti. Bağımsız denetimde 54 ölçümde yerel gün başlangıcı, kaynak, kuyruk ve aday tarihi eşleşti. Eski prova bağlantı saatini plan girdisi yapıyordu. Gerçek yetkili adayın eligibleFromMs alanı esas alındı. F09.8–10 adayın korunduğunu gösterir. Gerçek zamanlı çakışma, otomatik ilk çalışma ve kota üretimi D02’de açık.
 
 **Ek kayıt.** F09.14 Klaviyo tamamlanmış gün hazırlığında ilk okuma zaman aşımı, aynı koşullarla yeni veritabanında başarılı tekrar. Zaman aşımının nedeni giderilmiş sayılmıyor. Google 6 pending paket G-RET-01 kapsamında. Ortak DB, canlı servis, CI, merge ve yayın yok.
+
+<a id="f09-kapanis"></a>
+### 28 Aralık 2026 · F09 Faz 1 kapandı · F10 başladı
+
+Fırat’ın onayıyla F09 Faz 1 [15/15 bağımsız sonuç](D01-F09-a979e70d/F09-summary.json) üzerinden kapandı. Ürün a979e70d. [F09.1–15 otomatik çalışma](D02-REFRESH.md#L106) Faz 2’de açık. F09.14 Klaviyo hazırlığındaki ilk zaman aşımı ve başarılı tekrar yukarıda korunuyor.
+
+[F10 kullanıcı işlemlerinin gerekliliği](D01-F-V1.md#L225) kapsamında 12 senaryonun tamamı Faz 1’de. İlk denetimde 11 başarılı, F10.11 başarısız. 90 USD ve 90 CAD kayıtları korunmuş, EUR analiz hesabında rapor girdisinde tutar görülmemiş. FX girdisine tutar ve fatura dövizinin aktarımı ayrıca izlenecek. [Gerçek kur dönüşümü ve Shopify raporlama dövizi](D01-B3-FX.md) ayrı kabulde kalıyor. Güncel sürüm için F10 tekrarı henüz yapılmadı.

@@ -187,3 +187,7 @@ F07 Faz 1 kabulü 26/26. F08 sağlayıcı bağımsızlığı kapsamında 11 sena
 ### 28 Aralık 2026 · [F08 Faz 1 kapandı, F09 başladı](D01-F-V1-SONUCLAR.md#f08-kapanis)
 
 F08 Faz 1 kabulü 11/11. Yedi senaryo D02’de açık. F09’daki 15 senaryonun her birinde kurulum uygunluğu ve otomatik çalışma ayrı değerlendirilir.
+
+### 28 Aralık 2026 · [F09 Faz 1 kapandı, F10 başladı](D01-F-V1-SONUCLAR.md#f09-kapanis)
+
+F09 Faz 1 kabulü 15/15. Otomatik çalışma D02’de açık. F10 kapsamında 12 senaryo bulunuyor.

@@ -1186,3 +1186,11 @@ F09.3 ve 5’te 23514 tekrarlanmadı. F09.7’de farklı yerel saatler ve ayrı 
 Fırat’ın onayıyla F09 Faz 1 [15/15 bağımsız sonuç](D01-F09-a979e70d/F09-summary.json) üzerinden kapandı. Ürün a979e70d. [F09.1–15 otomatik çalışma](D02-REFRESH.md#L106) Faz 2’de açık. F09.14 Klaviyo hazırlığındaki ilk zaman aşımı ve başarılı tekrar yukarıda korunuyor.
 
 [F10 kullanıcı işlemlerinin gerekliliği](D01-F-V1.md#L225) kapsamında 12 senaryonun tamamı Faz 1’de. İlk denetimde 11 başarılı, F10.11 başarısız. 90 USD ve 90 CAD kayıtları korunmuş, EUR analiz hesabında rapor girdisinde tutar görülmemiş. FX girdisine tutar ve fatura dövizinin aktarımı ayrıca izlenecek. [Gerçek kur dönüşümü ve Shopify raporlama dövizi](D01-B3-FX.md) ayrı kabulde kalıyor. Güncel sürüm için F10 tekrarı henüz yapılmadı.
+
+### 28 Aralık 2026 · F10 Faz 1 bağımsız tekrar · a979e70d · Açık
+
+[12 sonuç](D01-F10-a979e70d/F10-summary.json) · [Yöntem ve sınırlar](D01-F10-a979e70d/F10-method.txt) · [Kullanıcı işlemleri](D01-F10-a979e70d/F10-actions.txt). Kalıcı listedeki 12 kimlik, işlem ve beklenti eşleşti. 25 ayrı kanıt dosyası F10-independent-a979e70d altında okundu. İzole PostgreSQL ve sentetik HTTP. 11 başarılı, F10.11 başarısız.
+
+F10.11 · EUR analiz hesabında 90 USD ve 90 CAD ayrı ayrı doğru kaydedildi. Geçerli maliyet dönemi olan ayrı USD hesap örneklerinde aynı dövizde 90 USD günlük 1+2 USD olarak dağıtıldı. CAD için iki kanal boş kaldı. Doğal günlük yolda FX çözücüsü yoktu. Ek denemelerde gerçek FX işlevine giren iki e-posta satırında hem USD hem CAD örneklerinde maliyet ve fatura dövizi eksikti. Girişten sonra execution_unconfirmed. Kök neden ve çözüm henüz belirlenmedi. [Gerçek kur dönüşümü](D01-B3-FX.md) ayrı kabul.
+
+F10.2 · Orders okuma işlevi izni kullanıyor. Otomatik çağrı ve nihai rapor tüketimi sınanmadı. F10.12 · Gereksiz zorunlu kurulum işlemi görülmedi. Tek seçenekli üç yeniden kayıt ve üç teknik kanıt düğmesi normal kurulum için gerekmiyor. Ürün değişikliği yapılmadı.

@@ -1,0 +1,25 @@
+F10 Faz 1 • 28 Aralık 2026
+Ürün a979e70d63d7d3043dbff98064d654434b4246a0. Denetim 34ade05414be432c27226ec23d0e72d5aad1e959. Senaryolar cases.txt. F10-summary.json her vaka için ayrı gözlem, yöntem ve kanıt yollarını içerir. F10-actions.txt adımları ve amaçlarını ayırır.
+Gerçek PostgreSQL 17.11, 127.0.0.1 port 59898. Yeni dizinde 188 migration, embedded sürümde pg_cron yok, extension ve iki schedule uygulanmadı. server-proof.json ve postgres.json kurulum kaydı. Gerçek uygulama Settings ve OAuth işleyicileri, adstable_runtime ve günlük koşularda ilgili sağlayıcı, veri kümesi ve koordinatör rolleri kullanıldı. Yönetici yetkisi yalnız izole hazırlık ve gözlem. HTTP sentetik. Canlı sağlayıcı, ortak DB, işletim sistemi saati, ürün kodu ve CI değişikliği yok. PostgreSQL durduruldu, geçici anahtar ve PID bulunmuyor.
+Aynı sürüm ve bağımlılıklarla boş geçici dizin, main ve node_modules bağlantıları, komşu D01-sql ikilileri ve aynı prova dosyalarıyla tekrar için PowerShell komutları aşağıda. İlk komut ayrı pencerede, diğerleri postgres.json hazır olduğunda ve data_directory doğrulandığında. Tarihler bu kayıt gününe özgüdür.
+node start.cjs --hold
+$env:F_LOCAL_BATCH='1'
+node audit10.mjs 1 2 3 4 4_alternate 5 6 6_alternate 7 8 8_other 9 12
+node cost10.mjs
+node same10.mjs
+Remove-Item Env:F_LOCAL_BATCH
+node controls10.mjs
+$env:BILL='CAD'
+node natural.mjs K
+node optional.mjs K
+$env:BILL='USD'
+node natural.mjs K
+node optional.mjs K
+Remove-Item Env:BILL
+node summary.cjs
+New-Item stop.private -ItemType File
+
+Ortak prova sürücüsü tablo satır sayılarını sıfırlar ve denetler. Günlük işler bağımsız DB’lerde. F10.1–9 ve 12 için Settings eylemleri, sunucu render metni, günlük okuyucular ve sentetik HTTP istek hedefleri kaydedildi. Aktif reklam hesabı ve Merchant alternatifleri ayrı çalıştırıldı. Orders okuyucusu tests/helpers/shopify-order-fixture.js üzerinden elle çağrıldı. Arka plan sevki kanıtı değildir. F10.9 seçim onayı gerçek arayüz durum işleviyle verildi, tarayıcı görsel kabulü yok.
+F10.10–11 Settings üzerinden gerçek 90 birim maliyet kaydı 28 Aralık’tan geçerli. Fatura dövizinin hesap dövizinden ayrı saklandığı EUR hesapta USD ve CAD seçimleri ile doğrulandı. Dünkü raporda bugünkü tutarı kullanmadım. Dönem içi deneylerde ayrı önceki kurulum, USD hesap, 1 Aralık’tan geçerli 90 USD veya 90 CAD billing_confirmed=true, hazır yetki, kota ve bütçe başlangıç verisi olarak sağlandı. Bunlar bugünkü Settings kaydıyla aynı DB satırı değildir. 27 Aralık için ham kaynaklar gerçek ürün işçisiyle sentetik HTTP üzerinden işlendi, şifreli saklama ve günlük Dataset gerçek, teslim adaptörü sentetik. analytics.read_conversions_facts ve projectOtherConversionFacts üretim işlevleriyle aylık ve günlük toplamlar okundu. İlk fx-USD.json denemesi yalnız FX işlevi girişini izledi, tekrarlar karar noktasını da izledi.
+Doğal koşu natural.mjs gerçek createKlaviyoDailyRefreshExecution işlevini kullandı. fxWatch2.mjs Node inspector yerel oturumunda iki salt gözlem noktası kurdu. dataset-reconciliation.server.js 164. satırda fxResolver türü ve satır sayısı, dataset-fx-resolver.server.js 72. satırda gerçek giriş izlenir. İki doğal koşuda da çözücü verilmediği için ikinci konum çalışmadı. 11 pd_facts satırında fx_state missing. Rapor sorgusunda USD maliyet günlük 3, CAD tutarı eşleşmedi. 20261225120000_d01_klaviyo_spend_history.sql içindeki basis para birimi eşitliği arar.
+İsteğe bağlı deney optional.mjs aynı gerçek createDailyRefreshExecution, createKlaviyoRawCaptureExecution ve prepareKlaviyoDailyWrite akışında açık prepareDataset parametresinden ürünün createDatasetFxResolver işlevini ayrıca sağladı. Kaynak satırlarını ürün oluşturdu. Girişe elle tutar, döviz veya satır eklenmedi. fxWatch3.mjs iki gözlem noktasını okuyarak 20 satırın kaynak, tarih, spend_value, klaviyo_monthly_estimate, billing_currency ve kanal alanlarını kaydetti. Eksik ve null alanlar gözlemde null olarak gösterildi. Girişteki iki email satırına aylık tutar ve fatura dövizi ulaşmadı. Döviz kuru alınmadı. Gözlemden sonra her iki isteğe bağlı iş execution_unconfirmed döndü, veritabanındaki iş running kaldı. Sonraki hata nedeni veya çevrim sonucu çıkarılmadı. Bu ayrı bileşim ürünün doğal FX çağrısı olarak sayılmadı.

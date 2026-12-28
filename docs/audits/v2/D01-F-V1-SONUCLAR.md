@@ -977,3 +977,17 @@ F05 açık. 17 madde kendi kabul ölçütünü karşıladı. F05.4, F05.9 ve F05
 - Products kaldırılıp yeniden verildi. İlk test dün için hesap kimliği bekledi ve başarısız oldu. Üç bağlantı da bugün kuruldu. Tarihler değiştirilmeden yapılan tekrarda dünkü günün uygunluk başlangıcından önce olduğu ve ineligible sonucu doğrulandı. Uygun bir günde yeniden başlama doğrulanmadı.
 - Bağımsız tekrar D01-F-F0515R-59739/results.json. Bütçesiz tabanda configuration_missing. İki bütçe ve 18 rota önceden hazırken kimlik geçti, QwF456 sürüm 6 kuyrukta not_due, aday yok, authority_required, günlük HTTP ve Dataset yazımı yok. Kota bağlamı AbC123 sürüm 2 kaldı. İş o aşamaya ulaşmadığından kota engeli henüz kanıtlanmadı.
 - F0515-active-59729 altında before.log ve unit.log. bdeb2553 ve düzeltme ile aynı 806 testte aynı 795 başarı ve 11 hata. Google 5 ve Meta 6 integrated prewrite testi. Ayrı değerlendirme gerekiyor. İzole sunucular kapatıldı. Ortak DB, canlı, CI ve yayın yok.
+
+### F05.15 ile ilişkili kontrol · 28 Aralık 2026 · Klaviyo Update spend
+
+Aynı hesapta yeni maliyet dönemi açılması günlük işi durdurdu. Bu bulgu farklı hesapla yeniden bağlantıdan ayrı izlendi. Ürün sürümü 419dd899, izole PostgreSQL 17.11, 183 migration, pg_cron ve bağlı iki zamanlama hariç. Ayrı iki temiz veritabanında 1 Aralık’tan beri bağlı account-123 (UTC, USD), 27 Aralık günlük verisi, aynı başlangıç bütçe ve kota ayarları. Yerel günlük yürütücü ve gerçek SQL, sentetik Shopify ve Klaviyo yanıtları.
+
+| Ölçüm | 90 USD korundu | 28 Aralık’ta 120 USD kaydedildi |
+|---|---|---|
+| Bağlantı / kota kaydındaki bağlantı sürümü | 1 / 1 | 2 / 1 |
+| Kuyruk adayı | account-123 v1 | account-123 v2 |
+| Klaviyo isteği | 20 | 0 |
+| Ham parti / Dataset | 3 / 11 PD + 9 satış | 0 / 0 |
+| İş emri | completed | paused, configuration_missing |
+
+createKlaviyoSpendRepository.append ile integrations.append_klaviyo_spend_period çalıştı. Her iki maliyet dönemi korundu. Yeni kayıt bağlantı sürümünü artırdı, kota kaydı eski sürümde kaldı. İş yetki ve abonelik adımlarını geçti. operations.load_refresh_quota_context sürüm eşleşmesi gerektirdiği için Klaviyo isteğinden önce durdu. Kullanıcı yalnız maliyeti güncellerse önceki güne ait veri çekimi de aksayabiliyor. Düzeltme uygulanmadı. Settings ekranı, Change value, gerçek zamanlayıcı, canlı sağlayıcı ve Shopify teslimi sınanmadı. Yerel kanıtlar F0515-cost-59729/proof altında control.json, control-daily.json, changed.json, changed-daily.json.

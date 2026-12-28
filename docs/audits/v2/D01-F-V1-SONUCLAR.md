@@ -1119,3 +1119,12 @@ Yerel prova dizini F06-independent-c3bc07b3/proof. Çalıştırılan araçlar pl
 Önceki hatanın nedeni, etkisi ve düzeltmesi yukarıdaki iki kayıtta. Aynı denetçi izole PostgreSQL’de 187 migration ile 6/6 yerel kontrolü doğruladı. Aynı hesaba dönüşte 27 Aralık eksikse hesap saat diliminde yalnız dün için 1 bekleyen kayıt ve 1 aday oluştu. Meta bağlantısı 3→8, Google Ads 4→10, Klaviyo 2→6. Ayrı tamamlanmış gün provalarında üçünde de finished/previously_stored, claim=null görüldü. Tek işin kimliği, günü, fence ve kaynak kayıtları korundu.
 
 Google’da 8 kaynak grubunun 6’sı dönüş öncesinde ve sonrasında pending kaldı. Bunların tüketimi doğrulanmadı. Meta ve Google paralel hazırlıkta PostgreSQL 57014 aldı, süreler değişmeden yeni veritabanlarında seri tekrar geçti. Uzun kesinti sınanmadı. HTTP ve Shopify teslimi sentetik. Otomatik başlatma F06.12 ile D02’de. Kanıt dizini F0610-independent-52e11ff8/proof ve postgres.json. F06.10 kabulü iş hazırlığı ve mükerrer iş kontrolüyle sınırlıdır.
+
+<a id="f06-kapanis"></a>
+### 28 Aralık 2026 · F06.10 kapandı · F07 başladı
+
+Fırat’ın onayıyla F06.10 kapandı. Yukarıdaki ilk hata, yerel düzeltme ve bağımsız tekrar birlikte geçerlidir. F06.1–11 için Faz 1 kabulü 11/11. [F06.12 otomatik başlatma](D02-REFRESH.md#L104) D02’de açık.
+
+**Ayrı bulgu G-RET-01.** 52e11ff8 üzerinde izole PostgreSQL 17.11, 187 migration, sentetik HTTP. 27 Aralık işi tamamlandı. Yeniden bağlantı öncesi ve sonrası sekiz grubun durumu aynı kaldı. 1 hesap performansı ve 2 ürün performansı consumed. 3 Merchant bağlantısı ve ürünleri, 4 ürün adayı doğrulaması, 5 ve 7 kaynak kuralı incelemeleri, 6 ve 8 kabul edilen ürün eşlemeleri complete ve pending. Tüm gruplarda bağımlılık var. Üçüncü grubun saklama tarihi 28 Mart 2027, diğer beş bekleyen grubunki 28 Aralık 2029. Tarihler bu provaya özgü. Süre sonu fiilen çalıştırılmadı. Bekleyen durumun satış kaybı veya mükerrer iş yarattığı görülmedi. Yerel kanıt F0610-retention-52e11ff8/proof/retention.json ve completed-google_ads.json. [D03 tüketim incelemesi](D03-HAM-KAYIT.md#g-ret-01) ve [D04 saklama incelemesi](D04-VERITABANI.md#g-ret-01) açık.
+
+**F07 giriş durumu.** [26 senaryo](D01-F-V1.md#L151). İlk bağımsız denetimde F07.1–25 geçti. F07.26 için ortak hazırlık 23514 ile kesildi. 4314c441 sonrası yerel tekrar 3/3 geçti (satır 286). Güncel sürümde bağımsız F07 tekrarı yapılmadı.

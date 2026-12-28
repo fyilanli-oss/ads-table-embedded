@@ -175,3 +175,7 @@ Yerel düzeltme 30791f17, ilk kurulum testinin USD beklentisi e4027147. İlgili 
 ### 28 Aralık 2026 · [F05 kapandı, F06 başladı](D01-F-V1-SONUCLAR.md#f05-kapanis)
 
 F05 Faz 1 kabulü 20/20. [F05.17 eşzamanlı işlerin tamamlanması](D02-REFRESH.md#f05-17-kilit) D02’de açık.
+
+### 28 Aralık 2026 · [F06.10 kapandı, F07 başladı](D01-F-V1-SONUCLAR.md#f06-kapanis)
+
+F06 Faz 1 kabulü 11/11. F06.12 D02’de. G-RET-01 açık · [D03 ham kayıt](D03-HAM-KAYIT.md#g-ret-01) · [D04 veritabanı](D04-VERITABANI.md#g-ret-01).

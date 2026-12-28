@@ -1075,3 +1075,27 @@ F05.17’de üç sağlayıcı kendi hesabını kullandı. [Eşzamanlı işlerin 
 ### F06 · Günlük iş oluşturma · Başlangıç
 
 [12 senaryo](D01-F-V1.md#L134). Önceki kanıtlara göre F06.1–6, F06.9 ve F06.11 geçti. F06.7 ve F06.8 yerelde düzeltildi, bağımsız tekrar açık. F06.10’da yeniden bağlantı sonrası eksik dünkü işin gerçek adayla hazırlanması doğrulanacak. F06.12 bütünüyle D02’ye ait. Bu geçişte test çalıştırılmadı.
+
+### 28 Aralık 2026 · F06.1–11 bağımsız tekrarı · F06 açık
+
+Ürün c3bc07b3. 10 kabul koşulu karşılandı, F06.10 başarısız. 17.11 izole PostgreSQL, 186 migration, pg_cron hariç. HTTP yanıtları sentetik. Canlı servis, rapor ekranı ve CI kapsam dışı. İlk bağlantı ve 1 Aralık’tan beri bağlı hazır hesaplar ayrı kurulumlardır.
+
+| Madde | Gözlem | Yerel kanıt |
+|---|---|---|
+| F06.1 | Shopify ürün ve varyant kontrolü candidate_verified_in_shop döndü. | F06.1.json |
+| F06.2 | Hazır Meta act_123 için 1 aday. | eligible-2_M.json |
+| F06.3 | Hazır Google Ads 123 için 1 aday. Merchant seçimi ve kota hedefi 99. | eligible-3_G.json |
+| F06.4 | Hazır Klaviyo account-123 için 1 aday. | eligible-4_K.json |
+| F06.5 | Bir mağazada üç ayrı hesap için 3 aday. | eligible-5_MGK.json |
+| F06.6 | Tek bağlı sağlayıcıyla ayrı ayrı yalnız doğru aday. | eligible-6_M.json, eligible-6_G.json, eligible-6_K.json |
+| F06.7 | Üç sağlayıcıda hesap seçimi beklerken 0 aday. Önceki hatanın yerel düzeltmesi doğrulandı. | F06.7_*.json |
+| F06.8 | Products erişimi kaldırılınca her sağlayıcı authority_required ile durdu. İş paused, sağlayıcı veri isteği ve yeni ham kayıt sayısı 0. | revoked-*.json |
+| F06.9 | 27 Aralık için ilk iş kabul edildi, tekrar reddedildi. Üç sağlayıcıda hesap başına 1 iş kaldı. | duplicate-*.json |
+| F06.10 | Aynı hesaba yeniden bağlanınca 27 Aralık eksikti. Meta v8, Google Ads v10, Klaviyo v6 için source, not_due, 0 aday, 0 devam kaydı ve 0 iş. | verify-10_M.json, verify-10_G.json, verify-10_K.json |
+| F06.11 | İlk bağlantıda uygulama 0 kota bağlamı, işlem ve rota oluşturdu. Ayrı hazırlıkta prova aracı Shopify dahil sağlayıcı başına 3 bağlam ve Meta 9, Google 8, Klaviyo 15 rota ekledi. | F06.11.json, verify-11.json, eligible-*.json |
+
+F06.2–6 yeni bağlantıların ilk kontrolünde not_due görüldü. Aynı yeni hesabın bekleyerek uygun hale gelmesi sınanmadı. F06.12 çalıştırılmadı ve D02’de açık.
+
+**F06.10 etkisi ve kod izi.** Aynı hesaba yeniden bağlanan kullanıcı için eksik dünün işi hazırlanmadı. 20261228131500 içindeki sync_refresh_account aynı hesapta erken dönüyor. 20261228152000 tetikleyicisi etkin kota bağında hesap kimliği değişimine bağlı. Yeniden bağlantı seçim değişiminden ayrı incelenmeli. Hazır kota bağlamı ve eksik kota bağlamı arasındaki farkı düzeltmeden önce ayır. Henüz ürün değişikliği yapılmadı. Otomatik başlatma F06.12’de ayrı kalır.
+
+Yerel prova dizini F06-independent-c3bc07b3/proof. Çalıştırılan araçlar plan.mjs, independent.mjs, products.mjs, repeat.mjs, duplicate.mjs, eligible.mjs. Eski şablonun base/change alanları yerine çalışan çalışma ağacı ve uygulanan migration listesi f06-runtime.json ile doğrulandı.

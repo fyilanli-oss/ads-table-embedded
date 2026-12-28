@@ -1,5 +1,7 @@
 # D01 · Shopify A grubu · Ara durum
 
+28 Aralık 2026 · [A01.7 ilk kurulum uyarısı ve G08–G09 güncel kararı](D01-G08-G09-V2.md). Henüz sınanmadı.
+
 24 Aralık 2026 · [PR #529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529) · [D02’ye devredilen iki konu](D02-REFRESH.md)
 
 [A01–A08 V2](D01-A-V2.md) ve [A09 V1](D01-A09-V1.md) beklentileri korunuyor. Bu belge farklı sürümlerdeki son kanıtları bir araya getirir. 99 senaryonun güncel kodda bağımsız tekrarı ve nihai kabul yapılmadı.

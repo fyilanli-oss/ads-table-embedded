@@ -74,7 +74,7 @@ Yerel entegrasyon tabanı `da5a351a`, üzerine yerel `20261225080000_d01_google_
 
 | İlişkili D01 kaydı | D02’de doğrulanacak davranış |
 |---|---|
-| [Shopify A01–A08](D01-A-V2.md), [A09.17, 20–21, 25–28](D01-A09-V1.md), [G08–G09](D01-G08-G09.md) | İlk kurulumda Partner ve Admin kapsamlarını ayrı kur. Products yokken üç sağlayıcının çekimi durur. İzin geri geldiğinde yalnız eksik işleri başlat. Yeniden kurulumda eski kurulumun yetkisini taşıma. |
+| [Shopify A01–A08](D01-A-V2.md), [A09.17, 20–21, 25–28](D01-A09-V1.md), [G08–G09](D01-G08-G09-V2.md) | İlk kurulumda Partner ve Admin kapsamlarını ayrı kur. Products yokken üç sağlayıcının çekimi durur. İzin geri geldiğinde yalnız eksik işleri başlat. Yeniden kurulumda eski yetkileri veya işleri taşıma. G05 gibi yalnız dünü yeni kurulumla işle. |
 | [Meta B1](D01-B1-Meta-V2.md) B04, B07–B10 ve [C01–C04](D01-C-V2.md) | İlk bağlantı, Reporting Account değişimi, kesme ve yeniden bağlantıda doğru reklam hesabını ve ortak kullanım kapsamını doğrula. |
 | [Google B2](D01-B2-Google-V3.md) B04, B07–B10 ve [C05–C08](D01-C-V2.md) | Google Ads projesi, müşteri, seçilen Merchant ve kotayı tüketen hesabı ayrı doğrula. Otomatik token yenilemesini kullanıcı yeniden bağlantısından ayrı sına. |
 | [Google C07.20–44](D01-C-V2.md#c0742) | Hesap ve Merchant değişimi, yarım kalan seçim, süren iş ve geçmiş eşlemeleri koru. C07.40–41’de seçilmeyen veya kesilmiş hedefe ürün isteği gitmesin. C07.42’de aynı hedef yeniden doğrulansın. C07.43’te erişilemeyen hedef, C07.44’te eski hesap taşınmasın. |

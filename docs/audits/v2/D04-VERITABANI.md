@@ -8,3 +8,8 @@
 Google’da gözlenen altı grubun durumu değişmezse normal temizlikte consumed koşulu sağlanmıyor. Bu durum zaman içinde kayıt birikmesine yol açabilir. Süre dolumunda gerçek silme sonucu henüz ölçülmedi.
 
 D03’ün Google, Meta ve Klaviyo kayıtlarıyla Shopify ürün doğrulama bağlarını kullan. İzole PostgreSQL’de süre sonrasında hangi kayıtların hangi nedenle tutulduğunu göster. evidence.retention_ready, evidence.cleanup_source_retention, evidence.purge_expired_source_pages ve ilişkili analytics.cleanup_dataset_retention koşullarını ayrı değerlendir. Süre, aktif bağımlılık, rapor saklama yükümlülüğü ve tüketim makbuzu engellerini ayır. Bağımlılık kalktıktan sonra kalan kayıtları ve normal temizliğin tekrarında sonucu doğrula. Aktif eşlemeler ve rapor geçmişi korunmalı. Zorunlu gizlilik silmesi ayrı süreçtir. Bu kayıt silme veya korumaları değiştirme izni vermez.
+
+<a id="g-ret-02"></a>
+## [G-RET-02 · Açık](https://github.com/fyilanli-oss/ads-table-embedded/pull/529#issuecomment-8161223734) · 28 Aralık 2026
+
+Rapora bağlı olmayan metaverilerin 365 günlük süresini ve D03 ile birlikte raporların gerekli ham kayıtlarla üç yıl saklanmasını yeniden değerlendir. Otomatik temizliği ve D06 ile yedekten dönüşte silmelerin korunmasını doğrula. G-RET-01 ayrı kalır.

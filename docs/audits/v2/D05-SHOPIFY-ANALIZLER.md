@@ -38,3 +38,8 @@ D05 bağımsız incelemede aşağıdaki ürün kurallarını kullanır. Önceki 
 Aynı mağaza, kurulum, sağlayıcı, hesap ve iş günü için kaynak çekimi, Dataset yazımı ve Shopify teslimini ayrı değerlendir. Aynı gün iki ayrı hesabın geçerli satışlarını birbirinin tekrarı sayma. Tamamlanmış aşamayı yineleme. Eksik teslimde yalnız eksik kısmı tamamla. Sonucu belirsiz teslimde önce önceki gönderimi doğrula. Sağlayıcı kaynaklı gerçek düzeltmeleri mükerrer işlemle karıştırma.
 
 Her satırda ilgili sağlayıcı, iş günü, önceki ve sonraki değerler, gönderim sayısı, makbuz ve ekran sonucunu kaydet. Ortak kanıtı tekrar kullanabilirsin ancak her kimliğe ayrı sonuç ver. Simüle edilmiş teslim veya Dataset makbuzu Shopify ekran kabulünü kapatmaz. Gerçek ekran kontrolü için ilgili erişim ve kullanıcı kabulü gerekir.
+
+<a id="g-ret-02"></a>
+## [G-RET-02 · Açık](https://github.com/fyilanli-oss/ads-table-embedded/pull/529#issuecomment-8161223734) · 28 Aralık 2026
+
+D06 ile sağlayıcı verisinin Shopify’a aktarım yetkisini, ilk bağlantı ve Disconnect bilgilendirmesini, gönderilmiş App Events kayıtlarının silme sınırlarını doğrula. Sorgulama süresini fiziksel silme kanıtı sayma.

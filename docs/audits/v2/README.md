@@ -191,3 +191,8 @@ F08 Faz 1 kabulü 11/11. Yedi senaryo D02’de açık. F09’daki 15 senaryonun 
 ### 28 Aralık 2026 · [F09 Faz 1 kapandı, F10 başladı](D01-F-V1-SONUCLAR.md#f09-kapanis)
 
 F09 Faz 1 kabulü 15/15. Otomatik çalışma D02’de açık. F10 kapsamında 12 senaryo bulunuyor.
+
+<a id="g-ret-02"></a>
+## [G-RET-02 · Açık](https://github.com/fyilanli-oss/ads-table-embedded/pull/529#issuecomment-8161223734) · 28 Aralık 2026
+
+[D03](D03-HAM-KAYIT.md#g-ret-02), [D04](D04-VERITABANI.md#g-ret-02) ve [D06](D06-VERI-YASAM-DONGUSU.md#g-ret-02) aktif bağlantı sürelerini yeniden değerlendirecek. G03, G04 ve G08 silme koşulları Faz 1 kapsamında kalır.

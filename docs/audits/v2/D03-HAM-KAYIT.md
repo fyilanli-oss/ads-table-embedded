@@ -13,3 +13,8 @@ Google, Meta ve Klaviyo için Shopify ürün doğrulaması dahil kaynak türü, 
 ### F10.11 · Klaviyo Email Plan Cost girdisi · Açık
 
 [F10.11 bulgusu](D01-F-V1-SONUCLAR.md#f1011-devir). Ürün a979e70d üzerinde geçerli maliyet dönemi rapor okunurken seçiliyor. FX girişindeki e-posta satırlarında tutar ve fatura dövizi boştu. Dönemin doğru mağaza, hesap ve günle eşleştiğini, 90 USD ve 90 CAD tutarlarının kendi fatura dövizleriyle FX girdisine ulaştığını ve mükerrer maliyet oluşmadığını doğrula. Analiz dövizini fatura dövizi yerine koyma. [D02 günlük bağlantı](D02-REFRESH.md#f1011-fx) ve [kur kabulü](D01-B3-FX.md#f1011-fx).
+
+<a id="g-ret-02"></a>
+## [G-RET-02 · Açık](https://github.com/fyilanli-oss/ads-table-embedded/pull/529#issuecomment-8161223734) · 28 Aralık 2026
+
+Rapora bağlı olmayan ham kayıtların 90 günlük süresini ve üç yıllık rapor geçmişi için hangi kaynakların gerekli olduğunu Shopify, Meta, Google ve Klaviyo için ayrı incele.

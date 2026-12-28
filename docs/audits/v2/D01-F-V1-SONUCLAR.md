@@ -1151,3 +1151,13 @@ F07 Faz 1 kabulü [26/26](D01-F07-52e11ff8.json). Ürün 52e11ff8. F07.25 kota k
 F08.10 ilk denetimde Products kontrolü geç yapıldığı için veri alınıyordu. Tekrarda üç iş veri isteği olmadan authority_required ile durakladı. F08.13 ilk denetimde eksik hesap diğerlerinin de hazırlığını durduruyordu. Üç ayrı tekrarda eksik hesap kaydedildi, kalan iki hesap aday oldu. Bu maddede günlük iş başlatılmadı. F08.5 ve F08.9 üçer varyantta okuyuculara kadar, ayrıca Klaviyo yetki reddi ve Google yarım kurulumunda diğer iki sağlayıcının günlük iş kapanışına kadar sınandı.
 
 F08.10 üç sağlayıcıda ve F08.12 Meta’da ilk ortak ön kontrolde 57014 zaman aşımı gözlendi. Bu dört deneme izin ve abonelik kontrolü için başarı sayılmadı. Yeni izole veritabanlarında aynı ayarlarla tekrarlandı. Beklenen izin ve abonelik duraklamaları doğrulandı. Zaman aşımının nedeni giderilmiş sayılmıyor.
+
+<a id="f08-kapanis"></a>
+### 28 Aralık 2026 · F08 Faz 1 kapandı · F09 başladı
+
+Fırat’ın onayıyla F08 Faz 1 [11/11 bağımsız sonuç](D01-F08-52e11ff8.json) üzerinden kapandı. F08.10 ve F08.12 ilk denemelerindeki dört 57014 zaman aşımı performans açısından çözülmüş sayılmadı. [D02’deki yedi senaryo](D02-REFRESH.md#L105) açık.
+
+[F09’un 15 senaryosunun](D01-F-V1.md#L205) her biri iki fazlı. Faz 1 kurulum ve iş uygunluğunu, [D02](D02-REFRESH.md#L106) otomatik başlamayı ve çalışmayı sınar. İlk bağımsız Faz 1 incelemesinde 9 başarılı, 2 başarısız, 4 çalıştırılamadı. Güncel sürüm için henüz F09 tekrarı yok.
+
+- F09.3 ve F09.5 ilk denetimde 23514 ile durdu. Google Merchant ve Klaviyo maliyeti bekleme adımları düzeltmeden sonra yerelde geçti. Bağımsız tekrar gerekli.
+- F09.7 üç ayrı kurulum saati, F09.11 kurulumun önceki günü, F09.12 on günlük kesinti sonrasındaki tek günlük hedef ve F09.13 tamamlanmış işin aynı hesapta korunması ayrı doğrulanacak. F06.10’un aynı gün yeniden bağlantı kanıtı F09.13 için ilgili, F09.12 için yetersiz.

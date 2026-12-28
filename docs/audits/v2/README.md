@@ -183,3 +183,7 @@ F06 Faz 1 kabulü 11/11. F06.12 D02’de. G-RET-01 açık · [D03 ham kayıt](D0
 ### 28 Aralık 2026 · [F07 kapandı, F08 başladı](D01-F-V1-SONUCLAR.md#f07-kapanis)
 
 F07 Faz 1 kabulü 26/26. F08 sağlayıcı bağımsızlığı kapsamında 11 senaryo Faz 1’de, 7 senaryo D02’de.
+
+### 28 Aralık 2026 · [F08 Faz 1 kapandı, F09 başladı](D01-F-V1-SONUCLAR.md#f08-kapanis)
+
+F08 Faz 1 kabulü 11/11. Yedi senaryo D02’de açık. F09’daki 15 senaryonun her birinde kurulum uygunluğu ve otomatik çalışma ayrı değerlendirilir.

@@ -997,3 +997,20 @@ createKlaviyoSpendRepository.append ile integrations.append_klaviyo_spend_period
 419dd899 sürümü, izole PostgreSQL 17.11, önceki kontrolle aynı 183 migration ve yerel sağlayıcı yanıtları. 1 Aralık başlangıçlı tek USD döneminde createKlaviyoSpendRepository.correct ve integrations.correct_klaviyo_spend_period ile 90 USD yerine 120 USD kaydedildi. Dönem kimliği ve başlangıcı korundu, düzeltme sürümü 1’den 2’ye çıktı. Bağlantı ve kota kaydındaki bağlantı sürümleri 1 olarak kaldı.
 
 27 Aralık için önceki 90 USD kontrolünde ve Change value sonrasında 20 Klaviyo isteği, üç consumed parti, 11 PD ve 9 satış satırı, completed iş emri doğrulandı. Bu işlemde Update spend hatası tekrarlanmadı. 120 USD’nin geçmiş rapor satırlarına yansıması, Settings ekranı, gerçek zamanlayıcı ve canlı teslim sınanmadı. Kanıtlar F0515-correct-59729/proof/correct.json, correct-daily.json ve önceki F0515-cost-59729/proof/control.json, control-daily.json. Ürün kodu değişmedi.
+
+### F05 · Kota bağlantısı · 28 Aralık 2026 · cf0f6908
+
+Hesap veya maliyet kaydı değişirken günlük işin kullandığı kota kaydı eski hesapta ya da sürümde kalıyordu. Yeni SQL, doğrulanmış kayıt işleminin içinde aynı kurulum ve bağlantıdaki mevcut etkin kota kaydını günceller. Yeni kota, limit, yetki ve otomatik tekrar oluşturmaz. Önceki iş ve duraklamaları değiştirmez. Google için seçilen hesaba, kimlik bilgisine ve Merchant’a bağlı önceden onaylanmış rota gerekir. Eksik kota hazırlığı Faz 2 konusudur.
+
+| Madde | Yerel ölçüm | Günlük sonuç |
+|---|---|---|
+| F05.4 Meta | act_123 yerine act_99000555 seçildi. Yeni Insights rotası çözüldü. Eski hesap ön kontrolde kaynak olamadı. | not_due, aday yok. Tamamlanma açık. |
+| F05.9 Google | 123 ve Merchant 99 yerine 9900022222 ve Merchant 97 seçildi. Reklam ve Merchant rotaları doğrulandı. Merchant sürümü bir arttı. Eski hesap ön kontrolde kaynak olamadı. | not_due, aday yok. Tamamlanma açık. |
+| F05.15 Klaviyo | AbC123 v2 yerine QwF456 v6 seçildi. Yeni hesap rotası doğrulandı. Eski iş istek yapamadı. | not_due, aday yok. Tamamlanma açık. |
+| F05.15 Update spend | Aynı account-123 hesabında 90 ve 120 USD dönemleri korundu. Bağlantı ve kota sürümleri 1’den 2’ye birlikte geçti. | 27 Aralık için 20 istek, 3 consumed parti, 11 PD ve 9 satış satırı, completed. |
+
+Yeni hesaplar için hazırlanan işlerin ön kontrolü authority_required döndü. Üçünde de kuyrukta yeni hesap not_due olduğundan aday oluşmadı. Kuyruk saati, seçimin tarihi ve eski işler değiştirilmedi. Bu durum eski kota kaydının önceki üç duruşun tek sebebi olduğunu göstermez. Uygun zamanda yeni hesapların iş emri, sağlayıcı isteği, ham kayıt ve Dataset kimliği doğrulanmalı. F05.10 ve F05.17 önceki sınırları devam ediyor.
+
+İzole PostgreSQL 17.11, 184 migration, pg_cron ve iki zamanlama hariç. Önceden hazırlanmış kota rotaları ve yerel sağlayıcı yanıtları kullanıldı. Dört işlemde de önceki kesinleşmiş kota tüketimi aynı kaldı. Runtime ortak yardımcıyı doğrudan çağıramıyor. Dört hazırlık kaydı eklendi (20261227203000, 20261227220000, 20261228124500, 20261228131500). Migration takibi, OAuth ve ham kayıt korumaları, 18 hedefli test geçti. Geniş test paketindeki önceden kaydedilmiş 11 hata bu kapsamda ele alınmadı. CI, canlı işlemler ve görsel kabul yok.
+
+Yerel prova klasörü F05-binding-59729. dual-binding.mjs 4 9, prepared-binding.mjs ve compare-binding.mjs changed ile proof/prepared-4.json, prepared-9.json, F05.15_K_prepared.json, changed.json, changed-daily.json üretildi. PostgreSQL kapatıldı.

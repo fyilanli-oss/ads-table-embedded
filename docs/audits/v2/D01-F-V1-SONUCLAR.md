@@ -1048,3 +1048,15 @@ Yerel ürün sürümü `c3bc07b3`. Migration `20261228152000`. Önceki denetim k
   - F05.15 Klaviyo — Bağlantı kesme ve farklı hesaba bağlanma üzerinden 3 ham paket, 23 sayfa, 11 PD satırı, 9 ürün satış satırı.
 - **Prova notları** — İlk sentetik yanıtlarda eski hesap bilgileri, ilk Klaviyo hazırlığında eksik iptal tokenı, Google dönüşünde 99 yerine 97 kota yolu vardı. Hazırlıklar düzeltildi. Kuyruk SQL takma adı çakışması giderildi. Örtüşen iki yerel koşuda Google 57014 ve Klaviyo request_outcome_unknown görüldü. Ayrı koşular mevcut sürelerle geçti. Eşzamanlı yük doğrulanmadı. 4 mevcut Products işçi testi ve OAuth, ham kayıt, migration kayıt kontrolleri geçti.
 - **Kapsam** — Seçim için etkin kota bağlamı, Google için doğru Merchant yolu, çalışan özel işçi ve hesap/gün için onaylı sunucu planı gerekir. Otomatik kota hazırlığı ve süreç aktivasyonu yapılmadı. Kota yolu yokken Settings seçimi başarılı görünebilir ama yeni hesaba iş açılmaz. İlk kurulum, üç hafta bekleyip dönüş, ayrı bir zamanlayıcı yarışı, geçmiş eksik teslimin telafisi ve canlı Shopify ekranı bu provayla doğrulanmadı. Ortak DB, canlı sağlayıcı, CI, merge ve yayın yok.
+
+### 28 Aralık 2026 · F05 hesap değişimi bağımsız tekrar denetimi
+
+Denetçi c3bc07b3 sürümünü yeni PostgreSQL 17.11 ortamında 186 migration ile çalıştırdı. Yerel pg_cron yoktu. Üç ayrı Settings provası 0 çıkış koduyla bitti. HTTP yanıtları ve Shopify teslimi simüle edildi.
+
+- F05.4 Meta — 2 paket, 4 sayfa, 2 PD satırı.
+- F05.9 Google Ads — 8 paket, 29 sayfa, 2 PD satırı. A ve B farklı Merchant hesaplarına bağlıydı.
+- F05.15 Klaviyo — 3 paket, 23 sayfa, 11 PD satırı.
+
+Üçünde 28 Aralık UTC tarihinde B hesabının yalnız 27 Aralık verisi Dataset'e yazıldı ve tek iş kapandı. A'ya dönünce yalnız 27 Aralık kuyruğa girdi. A'nın bekleyen işi çalıştırılmadı. B'ye tekrar dönünce previously_stored görüldü ve ikinci iş alınmadı. UTC dışındaki New York, Tokyo ve Kiritimati kontrolleri yalnız tarih fonksiyonunu kapsadı.
+
+**Otomatik çalıştırma açık.** Denetçi uygulamada veya araçlarda işçiyi başlatan çağrı bulamadı. Mevcut provada dinleyiciyi test başlatıyor ve geçerli planı sağlıyor. Bu süreç çalışmadan hesap seçimi tek başına anında veri çekimini garanti etmiyor. Üç haftalık dönüş ve canlı teslim bu sonuçla kapanmaz.

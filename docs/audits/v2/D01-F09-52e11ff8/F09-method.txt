@@ -1,0 +1,26 @@
+D01 F09 • 28 Aralık 2026 • Bağımsız Faz 1
+Ürün 52e11ff82591427776ebed097182c8ef0d3da800, denetim df84d1608e033d19d6161b6549b21d828bedeb97.
+Yeni yerel PostgreSQL 17.11, 127.0.0.1 port 59896, 187 migration. pg_cron yok, ilgili üç satır kapsam dışında. postgres.json ve server-proof.json. İzinli yerel Settings ve uygulama sorguları adstable_runtime, kuyruk ve günlük gözlem adstable_refresh_coordinator. PostgreSQL yönetici hesabı başlangıç, gözlem ve prova bütçesi için kullanıldı. Dış HTTP sentetik. Canlı işlem, ürün değişikliği, CI, işletim sistemi saati değişikliği yok.
+Tekrar için aynı bağımlılıklarla boş geçici dizin, main ve node_modules bağlantıları gerekir. Önce ayrı pencerede node start.cjs --hold çalıştırılır. Yeni DB yolu doğrulandıktan sonra bağımsız PowerShell komutları aşağıdaki gibidir. Sonunda yeni dizinde stop.private oluşturulur. Geçmiş veri klasörü yeniden kullanılmaz.
+$env:F_LOCAL_BATCH='1'
+node audit09.mjs 2 11 1 3 4 5 6 7 8 9 10 12 14 15
+Remove-Item Env:F_LOCAL_BATCH
+node hoursChecked.mjs
+node gapChecked.mjs M G K
+node dailyID.mjs 4 7
+node daily90.mjs K
+node sameDay14.mjs
+node restore09MG.mjs 4 7
+node restore09K.mjs K
+$env:F09_STORED='1'
+node restore09MG.mjs 4 7
+node restore09K.mjs K
+Remove-Item Env:F09_STORED
+node classify14.mjs
+node summary.cjs
+
+audit09 başlangıcı her vakada boş tablo ve kontrol durumu doğrulanarak sıfırlandı. Ham ürün önkoşulları initial ve natural adımlarında okundu. Sonra yalnız kuyruk incelemesi için bütçe ve sınırlar sağlandı. Kota bağlamı, işlem, fiş veya aday eklenmedi. common.mjs planındaki saat alt sınırına hiçbir vakada ihtiyaç olmadı, clockFixture false doğrulandı. Faz 1 için her ilgili maddede ilk işe uygunluk arandı. 8–10'daki anahtarın korunması ayrıca olumlu. 10'da ardışık iki okuma yapıldı. Gerçek yarış, otomatik başlangıç, mükerrer ağ çağrısı, zamanlama ve kota üretimi Faz 2.
+7'de üç gerçek tamamlama aynı UTC saatinde farklı dakikalar/saniyelerde. Ek tekrarda gerçek hesap yerel saatleri farklı. 7 ve 11'de ayrı planDatasetBootstrap girdileri ve SQL products_reconnect_day tarih işlevi çalıştırıldı. 11 Aralık PostgreSQL saati olarak atanmadı.
+12'de gerçek Settings kopuşu ayrı boş DB için başlangıç örneği sağladı. İzinli kurulum aşamasında sadece bağlantı kopuk başlangıç tablosu ve bağımlılıkları, tarih alanları 10 gün geçmişe kaydırılarak yeni DB'ye ilk kez eklendi. Kurulumda seri dizileri mevcut kimliklere eşlendi. Olaylar sonradan güncellenmedi. Trigger, kısıt ve ürün saati değiştirilmedi. Canlı olmayan gerçek uygulama dönüşü 28 Aralık, ilk kopuş 18 Aralık, dün 27 Aralık. Örnek takvim 11 Aralık girişi ve 10 Aralık çıkışı ayrı tutuldu. audit09.12 ek koşulu aynı gün kopuş dönüşü.
+13 ve 14 eski uygun kurulum için kontrollü başlangıç, hazır yetki, kota, ürün planı, 1 Aralık hesap bağlanma geçmişi, sentetik HTTP ve teslim adaptörü kullanıldı. Gerçek günlük yürütme, kaynak paketleri ve ilerleme DB kayıtları. 13 için dailyID ve daily90 esas. Google'ın eski ve yeni bağında aynı Merchant kimliği 99 görülüyor. Klaviyo 90 USD. 14 için altı DB ve aynı gün ek deney. Yeniden izin sonrası pending için kaydedilen resume_products_progress çıktısı değiştirilmeden classifyDailyProgress işlevine verildi. İşçi başlatılmadı. 14'te dünü eksik olan ve tamamlanan eski kurulumlar ayrı DB'lerde.
+Ön denemeler korunuyor. gap10_M ve gap10_G başlangıç dizisi çakışması, hours7 sentetik Google bağlantı listesi eksikliği nedeniyle kabul kanıtı değildir. completed-klaviyo ön denemesi dönüş maliyeti 120, esas kanıt günlük 90 USD ile tekrarlandı. Denemeler ayrı DB'lerde uygulandı. Yeni PG durduruldu, geçici anahtar ve PID yok.

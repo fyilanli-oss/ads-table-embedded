@@ -1161,3 +1161,11 @@ Fırat’ın onayıyla F08 Faz 1 [11/11 bağımsız sonuç](D01-F08-52e11ff8.jso
 
 - F09.3 ve F09.5 ilk denetimde 23514 ile durdu. Google Merchant ve Klaviyo maliyeti bekleme adımları düzeltmeden sonra yerelde geçti. Bağımsız tekrar gerekli.
 - F09.7 üç ayrı kurulum saati, F09.11 kurulumun önceki günü, F09.12 on günlük kesinti sonrasındaki tek günlük hedef ve F09.13 tamamlanmış işin aynı hesapta korunması ayrı doğrulanacak. F06.10’un aynı gün yeniden bağlantı kanıtı F09.13 için ilgili, F09.12 için yetersiz.
+
+### 28 Aralık 2026 · F09 bağımsız Faz 1 tekrarı · 52e11ff8 · Açık
+
+[15 ayrı sonuç](D01-F09-52e11ff8/F09-summary.json) · [Yöntem ve sınırlar](D01-F09-52e11ff8/F09-method.txt). Kalıcı 15 kimlik, işlem ve beklenti eşleşti. F09-independent-52e11ff8 altında 39 farklı JSON kanıtı okundu. Ürün değişikliği yapılmadı. İzole PostgreSQL ve sentetik HTTP. Faz 2 otomasyonu çalıştırılmadı.
+
+Denetçi kararı 5 başarılı (1, 3, 5, 12, 13), 10 başarısız (2, 4, 6–11, 14, 15). İlk denetimden farklı olarak dünün ilk işe uygunluğu ilgili her maddede zorunlu tutuldu. Bu sonuç on bağımsız hata veya gerileme göstermiyor. Üç sağlayıcıda da yeni kurulumda dün hesaplanıyor ancak plan unavailable_eligibility_boundary ve kuyruk not_due. Bu iki kontrolü ayrı incele. [D02’deki önceki bulgu](D02-REFRESH.md#L110) ile ilişkili. F09.8–10’da günlük anahtar korundu. Başlamış bir işin devamı veya zamanlanmış iş ile çakışma kanıtlanmadı.
+
+F09.3 ve 5’te 23514 tekrarlanmadı. F09.7’de farklı yerel saatler ve ayrı planlama girdileri kullanıldı, kurulumlar arasında gerçek saatler geçmedi. F09.12’de geçmiş başlangıç verisiyle 18–28 Aralık dönüşü yalnız 27 Aralık için aday verdi. F09.13’te yeni iş açılmadı. F09.14’te önceden uygun hesaplarda tamamlanmış güne ait bekleyen kayıt yeni kaynak isteğine yönelmedi. İlk gün kurulan hesaplarda eksik dün için aday oluşmadı.

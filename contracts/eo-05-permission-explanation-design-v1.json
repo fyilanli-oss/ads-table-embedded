@@ -157,8 +157,7 @@
       "remove": "Standalone Currency/Timezone card paragraph only",
       "management_actions_in_order": [
         "Disconnect",
-        "Update spend",
-        "Change value"
+        "Update spend"
       ],
       "label_semantics": "Owner-requested advertiser wording is display copy only, not new provider authority."
     },

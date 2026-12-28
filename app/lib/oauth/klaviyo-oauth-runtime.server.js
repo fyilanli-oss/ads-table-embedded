@@ -616,35 +616,6 @@ export function createKlaviyoOAuthRuntime({
       });
     },
 
-    async changeValue({
-      installationAuthority,
-      periodId,
-      expectedCorrectionVersion,
-      estimatedSpend,
-    }) {
-      const configuration = await spend.load({
-        workspaceId: installationAuthority.workspaceId,
-        installGeneration: installationAuthority.installGeneration,
-      });
-      if (!configuration) throw new Error("CONNECTED_KLAVIYO_CONNECTION_REQUIRED");
-      const selected = configuration.periods.find(
-        (period) => period.id === periodId,
-      );
-      if (!selected || selected.correctionVersion !== expectedCorrectionVersion) {
-        throw new Error("KLAVIYO_SPEND_PERIOD_SELECTION_INVALID");
-      }
-      return spend.correct({
-        connectionId: configuration.connectionId,
-        workspaceId: installationAuthority.workspaceId,
-        installGeneration: installationAuthority.installGeneration,
-        periodId: selected.id,
-        billingCurrency: selected.currency,
-        billingConfirmed: selected.billingConfirmed,
-        expectedCorrectionVersion: selected.correctionVersion,
-        amount: normalizeKlaviyoEstimatedSpend(estimatedSpend),
-      });
-    },
-
     async disconnect({installationAuthority}) {
       const connected = await accountAuthority.load({
         workspaceId: installationAuthority.workspaceId,

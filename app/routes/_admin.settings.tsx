@@ -112,7 +112,6 @@ type KlaviyoSpendPeriod = {
   amount: string;
   currency: string;
   effectiveFrom: string;
-  correctionVersion: number;
 };
 
 type KlaviyoState =
@@ -125,7 +124,6 @@ type KlaviyoState =
       connectionVersion: number;
       account: KlaviyoAccount;
       current: KlaviyoSpendPeriod;
-      periods: KlaviyoSpendPeriod[];
     }
   | {view: "reauthorization"}
   | {view: "error"; code: string; retry: "oauth" | "reload"};
@@ -177,7 +175,6 @@ function klaviyoPeriod(value: Record<string, unknown>): KlaviyoSpendPeriod {
     currency: String(value.currency),
     billingConfirmed: value.billingConfirmed === true,
     effectiveFrom: String(value.effectiveFrom),
-    correctionVersion: Number(value.correctionVersion),
   };
 }
 
@@ -430,7 +427,6 @@ async function loadKlaviyoState(
         connectionVersion: inspected.spend.connectionVersion,
         account: klaviyoAccount(inspected.spend.account),
         current: klaviyoPeriod(inspected.spend.current),
-        periods: inspected.spend.periods.map(klaviyoPeriod),
       };
     }
     if (inspected.state === "pending_account_selection") {
@@ -707,16 +703,6 @@ export const action = async ({request}: ActionFunctionArgs) => {
       return verified.context.redirect("/settings");
     }
 
-    if (provider === "klaviyo" && intent === "change_klaviyo_value") {
-      await runtime.changeValue({
-        installationAuthority: verified.installationAuthority,
-        periodId: String(form.get("periodId") ?? ""),
-        expectedCorrectionVersion: Number(form.get("correctionVersion")),
-        estimatedSpend: String(form.get("estimatedSpend") ?? ""),
-      });
-      return verified.context.redirect("/settings");
-    }
-
     if (intent === "select") {
       const selected = form.getAll("accountIds")
         .filter((value): value is string => typeof value === "string");
@@ -866,10 +852,6 @@ export default function Settings() {
   const [selectedKlaviyoAccountId, setSelectedKlaviyoAccountId] =
     useState<string | null>(null);
   const klaviyoUpdatedSpend = useRef<any>(null);
-  const klaviyoCorrectedSpend = useRef<any>(null);
-  const klaviyoSpendHistoryChoice = useRef<any>(null);
-  const [selectedKlaviyoPeriod, setSelectedKlaviyoPeriod] =
-    useState<KlaviyoSpendPeriod | null>(null);
   const pending = navigation.state !== "idle";
   const actionProvider = navigation.formData?.get("provider");
   const revalidating = revalidator.state !== "idle";
@@ -880,10 +862,6 @@ export default function Settings() {
   const klaviyoConnectedModalsVisible = state.klaviyo.view === "connected" && !klaviyoWorking && !spendUnknown;
   const pendingKlaviyoAccount = state.klaviyo.view === "pending"
     ? klaviyoSetupAccount(state.klaviyo.accounts, selectedKlaviyoAccountId) : null;
-  const klaviyoPeriods = state.klaviyo.view === "connected"
-    ? state.klaviyo.periods
-    : [];
-
   const refreshConnection = (provider: Provider) => {
     if (revalidator.state !== "idle") return;
     setRefreshProvider(provider);
@@ -1196,37 +1174,6 @@ export default function Settings() {
       klaviyoAccountTransition.current = null;
       setKlaviyoAccountError("Select one Klaviyo account to continue.");
     }
-  };
-
-  const correctKlaviyoSpend = () => {
-    const form = new FormData();
-    form.set("intent", "change_klaviyo_value");
-    form.set("provider", "klaviyo");
-    form.set("periodId", selectedKlaviyoPeriod?.id ?? "");
-    form.set(
-      "correctionVersion",
-      String(selectedKlaviyoPeriod?.correctionVersion ?? ""),
-    );
-    form.set("estimatedSpend", String(klaviyoCorrectedSpend.current?.value ?? ""));
-    submit(form, {method: "post"});
-  };
-
-  const selectKlaviyoPeriod = (periodId: string) => {
-    if (state.klaviyo.view !== "connected") return;
-    const period = state.klaviyo.periods.find(
-      (candidate) => candidate.id === periodId,
-    ) ?? null;
-    setSelectedKlaviyoPeriod(period);
-    globalThis.queueMicrotask(() => {
-      if (klaviyoCorrectedSpend.current) {
-        klaviyoCorrectedSpend.current.value = period?.amount ?? "";
-      }
-    });
-  };
-
-  const prepareKlaviyoCorrection = () => {
-    const [period] = klaviyoPeriods;
-    if (period) selectKlaviyoPeriod(period.id);
   };
 
   return (
@@ -1692,15 +1639,6 @@ export default function Settings() {
                     >
                       Update spend
                     </s-button>
-                    <s-button
-                      variant="secondary"
-                      commandFor="klaviyo-change-value-modal"
-                      command="--show"
-                      onClick={prepareKlaviyoCorrection}
-                      disabled={permissions.busy || (klaviyoPeriods.length === 0)}
-                    >
-                      Change value
-                    </s-button>
                   </s-stack>
 
                   <s-modal
@@ -1714,6 +1652,7 @@ export default function Settings() {
                         Enter your estimated monthly Klaviyo email cost. Daily cost is
                         calculated by dividing this amount by 30. It remains in effect
                         until you update it. Mobile messaging costs are excluded.
+                        Changes apply from today. Previous reporting periods remain unchanged.
                       </s-paragraph>
                       {!state.klaviyo.current.billingConfirmed && billingCurrencySelect}
                       <s-number-field
@@ -1736,71 +1675,6 @@ export default function Settings() {
                     <s-button
                       slot="secondary-actions"
                       commandFor="klaviyo-update-spend-modal"
-                      command="--hide"
-                    >
-                      Cancel
-                    </s-button>
-                  </s-modal>
-
-                  <s-modal
-                    id="klaviyo-change-value-modal"
-                    heading="Change Klaviyo email spend"
-                    size="small-100"
-                  >
-                    <s-stack direction="block" gap="base">
-                      <s-paragraph>
-                        Change a previously saved amount. Its original start date will
-                        not change.
-                      </s-paragraph>
-                      <s-select
-                        ref={klaviyoSpendHistoryChoice}
-                        label="Saved period"
-                        value={selectedKlaviyoPeriod?.id ?? ""}
-                        onChange={(event: any) => selectKlaviyoPeriod(event.currentTarget.value)}
-                      >
-                        {klaviyoPeriods.map((period, index) => {
-                          const sameDateWasSuperseded = klaviyoPeriods
-                            .slice(0, index)
-                            .some((candidate) => candidate.effectiveFrom === period.effectiveFrom);
-                          const nextPeriod = klaviyoPeriods
-                            .slice(0, index)
-                            .find((candidate) => candidate.effectiveFrom > period.effectiveFrom) ?? null;
-                          const effectiveTo = nextPeriod
-                            ? new Date(`${nextPeriod.effectiveFrom}T00:00:00.000Z`)
-                            : null;
-                          if (effectiveTo) effectiveTo.setUTCDate(effectiveTo.getUTCDate() - 1);
-                          return (
-                            <s-option key={period.id} value={period.id}>
-                              {period.effectiveFrom} / {sameDateWasSuperseded
-                                ? "Superseded same day"
-                                : effectiveTo
-                                ? effectiveTo.toISOString().slice(0, 10)
-                                : "Present"} · {period.amount} {period.currency}
-                            </s-option>
-                          );
-                        })}
-                      </s-select>
-                      <s-number-field
-                        ref={klaviyoCorrectedSpend}
-                        suffix={selectedKlaviyoPeriod?.currency}
-                        label="Updated 30-Day Klaviyo Email Spend"
-                        min={0}
-                        max={99999999.99}
-                        step={0.01}
-                        required
-                      />
-                    </s-stack>
-                    <s-button
-                      slot="primary-action"
-                      variant="primary"
-                      onClick={correctKlaviyoSpend}
-                      disabled={!selectedKlaviyoPeriod}
-                    >
-                      Save change
-                    </s-button>
-                    <s-button
-                      slot="secondary-actions"
-                      commandFor="klaviyo-change-value-modal"
                       command="--hide"
                     >
                       Cancel

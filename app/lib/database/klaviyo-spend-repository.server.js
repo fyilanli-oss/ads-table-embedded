@@ -114,19 +114,6 @@ export function createKlaviyoSpendRepository(database) {
       return period({...row, amount: value.amount, currency: value.billingCurrency, billingConfirmed: true});
     },
 
-    async correct(value) {
-      const row = one(await query(
-        `select * from integrations.correct_klaviyo_spend_period(
-          $1::uuid, $2::uuid, $3::bigint, $4::uuid, $5::bigint, $6::numeric
-        )`,
-        [
-          value.connectionId, value.workspaceId, value.installGeneration,
-          value.periodId, value.expectedCorrectionVersion, value.amount,
-        ],
-      ), "KLAVIYO_SPEND_CORRECT");
-      return period({...row, amount: value.amount, currency: value.billingCurrency ?? row.currency, billingConfirmed: value.billingConfirmed});
-    },
-
     async load(value) {
       return configuration(optional(await query(
         `select * from integrations.load_klaviyo_spend_configuration(

@@ -455,3 +455,21 @@ test("E10.10 Klaviyo Update spend separates a normal save, validation and unknow
   assert.match(text(card()),/130 USD/);
   assert.doesNotMatch(text(card()),/120 USD/);
 });
+
+test("Klaviyo only offers Update spend and rejects a previously opened Change value form", async () => {
+  const writes = [];
+  const h = harness({providerRuntime: () => ({
+    changeValue() { writes.push("correct"); },
+    updateSpend() { writes.push("append"); },
+  })});
+  const current = {id:"period", amount:"90", currency:"USD", billingConfirmed:true,
+    effectiveFrom:"2026-12-25", correctionVersion:1};
+  h.state.klaviyo = {view:"connected", account, current, periods:[current]};
+  h.render();
+  assert.ok(h.find("s-button","Update spend"));
+  assert.equal(h.find("s-button","Change value"), undefined);
+  const result = await h.action({provider:"klaviyo", intent:"change_klaviyo_value",
+    periodId:"period", correctionVersion:"1", estimatedSpend:"120"});
+  assert.equal(result.code, "KLAVIYO_SETUP_ACTION_INVALID");
+  assert.deepEqual(writes, []);
+});

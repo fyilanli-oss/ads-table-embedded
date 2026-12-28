@@ -16,7 +16,7 @@
     "initial_estimated_spend",
     "atomic_save_and_connect",
     "connected",
-    "update_spend_or_change_value",
+    "update_spend",
     "revoke_first_disconnect"
   ],
   "provider": {
@@ -74,7 +74,7 @@
     "default_billing_currency": "USD",
     "account_currency_source": "verified_klaviyo_account",
     "legacy_periods": "unchanged_until_new_period_with_explicit_billing_selection",
-    "preserve_confirmed_currency_on_update_and_correction": true,
+    "preserve_confirmed_currency_on_update": true,
     "effective_date_source": "server_business_date_in_verified_account_timezone",
     "provenance": "user_estimated",
     "unique_period_key": [
@@ -92,12 +92,8 @@
     "optimistic_connection_version_required": true
   },
   "change_value": {
-    "updates_existing_period_only": true,
-    "selection_key": "immutable_spend_period_id",
-    "changes_effective_date": false,
-    "changes_account_or_currency": false,
-    "increments_correction_version": true,
-    "missing_entry_error": "SPEND_HISTORY_ENTRY_NOT_FOUND"
+    "enabled": false,
+    "preserve_periods_and_revisions": true
   },
   "excluded_cost_channels": [
     "sms",
@@ -167,7 +163,7 @@
     "private_spend_ledger_migration": true,
     "atomic_save_and_connect": true,
     "update_spend": true,
-    "change_value": true,
+    "change_value": false,
     "revoke_first_disconnect": true,
     "oauth_hardening_contract": "contracts/eo-04d-klaviyo-oauth-hardening-v1.json",
     "live_database_applied": true,

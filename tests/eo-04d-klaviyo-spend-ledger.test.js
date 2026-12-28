@@ -170,30 +170,19 @@ test("reconnect completion preserves provider verification timestamp ordering", 
   assert.match(sql, /grant execute on function integrations\.complete_klaviyo_setup_with_spend/);
 });
 
-test("repository corrects the exact selected spend event instead of a shared date", async () => {
-  const calls = [];
-  const repository = createKlaviyoSpendRepository({
-    query: async (sql, values) => {
-      calls.push({sql, values});
-      return {rows: [{
-        spend_period_id: "00000000-0000-4000-8000-000000000010",
-        effective_from: "2026-10-13",
-        correction_version: 2,
-        amount: "32.00",
-        currency: "USD",
-      }]};
-    },
-  });
-  await repository.correct({
-    connectionId: "00000000-0000-4000-8000-000000000001",
-    workspaceId: "00000000-0000-4000-8000-000000000003",
-    installGeneration: 1,
-    periodId: "00000000-0000-4000-8000-000000000010",
-    expectedCorrectionVersion: 1,
-    amount: "32.00",
-  });
-  assert.match(calls[0].sql, /\$4::uuid/);
-  assert.equal(calls[0].values[3], "00000000-0000-4000-8000-000000000010");
+test("Klaviyo spend is append-only for Settings and both former SQL signatures", () => {
+  const repository = createKlaviyoSpendRepository({query: assert.fail});
+  assert.equal(repository.correct, undefined);
+  assert.equal(typeof repository.append, "function");
+  assert.equal(typeof repository.load, "function");
+  const runtime = read("app/lib/oauth/klaviyo-oauth-runtime.server.js");
+  assert.doesNotMatch(runtime, /changeValue|spend\.correct/);
+  const migration = read("supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql")
+    .replace(/\s+/g, " ");
+  for (const selector of ["date", "uuid"]) {
+    assert.ok(migration.includes("revoke execute on function integrations.correct_klaviyo_spend_period( "
+      + "uuid, uuid, bigint, " + selector + ", bigint, numeric ) from adstable_runtime;"));
+  }
 });
 
 test("Settings uses accepted Shopify components and keeps Resume separate from OAuth", () => {
@@ -208,28 +197,15 @@ test("Settings uses accepted Shopify components and keeps Resume separate from O
   assert.match(klaviyo, /<s-number-field/);
   assert.match(klaviyo, /Save and connect/);
   assert.match(klaviyo, /Update spend/);
-  assert.match(klaviyo, /Change value/);
+  assert.doesNotMatch(route, /Change value|change_klaviyo_value|klaviyo-change-value-modal|prepareKlaviyoCorrection/);
   assert.match(klaviyo, /heading="Update Klaviyo email spend"/);
   assert.match(klaviyo, /Save new value/);
-  assert.match(klaviyo, /heading="Change Klaviyo email spend"/);
-  assert.match(klaviyo, /label="Saved period"/);
-  assert.match(klaviyo, /Updated 30-Day Klaviyo Email Spend/);
-  assert.match(klaviyo, /Save change/);
-  assert.match(klaviyo, /value=\{period\.id\}/);
-  assert.match(klaviyo, /Superseded same day/);
-  assert.doesNotMatch(
-    klaviyo,
-    /Spend history — choose Change value beside the period/,
-  );
+  assert.doesNotMatch(klaviyo, /Change Klaviyo email spend|Saved period|Save change/);
   assert.doesNotMatch(klaviyo, /<input|<button|<style|style=/i);
   assert.match(klaviyo, /onClick=\{resumeKlaviyoSetup\}/);
   assert.match(klaviyo, /id="klaviyo-initial-spend-modal"/);
   assert.match(route, /addEventListener\("afterhide", afterHide\)/);
   assert.match(route, /form\.set\("accountId", pendingKlaviyoAccount\.id\)/);
-  assert.match(
-    klaviyo,
-    /commandFor="klaviyo-change-value-modal"[\s\S]*onClick=\{prepareKlaviyoCorrection\}/,
-  );
   // Owner-approved connected-card copy now calls the existing account
   // "Reporting Account". This must not add an advertiser/reporting selector.
   assert.doesNotMatch(klaviyo, /label="Reporting Account"|name="reportingAccountId"|Ad Account/);

@@ -126,15 +126,12 @@ test("estimated spend has one private effective-dated authority", () => {
   );
 });
 
-test("Update spend and Change value remain different operations", () => {
+test("Update spend starts a new period and past values are read-only", () => {
+  assert.equal(contract.change_value.enabled, false);
+  assert.equal(contract.change_value.preserve_periods_and_revisions, true);
   assert.equal(contract.update_spend.creates_new_period, true);
   assert.equal(contract.update_spend.provider_revalidation_required, true);
   assert.equal(contract.update_spend.allows_multiple_updates_on_same_business_date, true);
-  assert.equal(contract.change_value.updates_existing_period_only, true);
-  assert.equal(contract.change_value.selection_key, "immutable_spend_period_id");
-  assert.equal(contract.change_value.changes_effective_date, false);
-  assert.equal(contract.change_value.changes_account_or_currency, false);
-  assert.equal(contract.change_value.increments_correction_version, true);
 });
 
 test("the start brief excludes reporting and allocation behavior", () => {

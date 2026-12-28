@@ -1922,6 +1922,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261228143000",
+      "name": "d01_klaviyo_forward_only_spend",
+      "file": "supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "2f7a2887872575a057d4f79b430c7d470471b0fe8ba8df1b705df88e92478a16",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

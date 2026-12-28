@@ -499,7 +499,7 @@
       "app/lib/database/klaviyo-raw-coordinator-postgres.server.js": "e16cbf3c5d0570706d60577f5d1c39683b4e83a7229b5bff5d7af925f8362344",
       "app/lib/database/klaviyo-setup-repository.server.js": "91886512d89d098ff42030805f81b38c4875e37ddc2786940b699df3703da546",
       "app/lib/database/klaviyo-source-postgres.server.js": "614e961b10fb9810290beab36fe363b5662cbb4b24ba3e7a4a129d1268e16eaf",
-      "app/lib/database/klaviyo-spend-repository.server.js": "9b854cee8dffb7da670d15b03240cbb50241fd10021bf70a8e4bbdbc2694f143",
+      "app/lib/database/klaviyo-spend-repository.server.js": "cb5ebeddefd55ccb30776e1e6af232cea8af754a672d3ed21a4a1599af4639f9",
       "app/lib/database/maturity-store.server.js": "2546b703d43fc48eb3f83038aed4d09699fbbff6c6a9d0a6d57d3d18c9e3cad5",
       "app/lib/database/meta-account-selection-repository.server.js": "4139b9a5fd828f1a47b306e79fed67700c6d487257a61ac9e49db80736785100",
       "app/lib/database/meta-dataset-source-store.server.js": "ff528543b710feb997601db0a9f8b80a817204c5b20c8bbe117db8e57dc00bbc",
@@ -539,7 +539,7 @@
       "app/lib/oauth/identity-permission-preflight.server.d.ts": "d60ccb2f4ed4a0d7ce0f62c59549271d8a9cdca616c8bcccf3683f873e9dbb87",
       "app/lib/oauth/identity-permission-preflight.server.js": "43e71ce2965d9cfdf84ef6edccd81f5fa603b6dba83481af76a0b5eb0af2d056",
       "app/lib/oauth/klaviyo-oauth-runtime.server.d.ts": "d6dfb992babd90059b53a42b94df9aa84880efd48b6cefebfb03a04edd1a38f8",
-      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "8dbb25aa98300b1a56a53a1ca01259dc4dc6412b32e19210bcf0c1b7b005764a",
+      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "d52074cc8dd4fdd81119425ee04d59a694a1a00ca6e45549dc55085a1fe5c8dd",
       "app/lib/oauth/meta-oauth-runtime.server.d.ts": "f9f24553e3d73740075fb09891f4550737ec9e4d2a774dc35d450558a5cdc8a8",
       "app/lib/oauth/meta-oauth-runtime.server.js": "0027ac6077468401335b146d3d2c8942368f0011013bbf7f559bbec239ff2a76",
       "app/lib/oauth/oauth-permission-profile.server.d.ts": "8031b421bdce5f3dc2c76d631207eb5cc51cde29a96d198ae40e1335660e2dcb",
@@ -824,7 +824,7 @@
       "app/routes.ts": "c224011fc0a9fa9450365be79e9808db696688fa2185af4743ff993451cf5c30",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "b8d13f7de1af928d45c59427d8d8ca0e6226b1f80c640ef56cd56cf4e42086e5",
+      "app/routes/_admin.settings.tsx": "0a8562b33fd9eb7a77b246e26e3a4278531f46d2b5f8dea9e5facabb57218792",
       "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -860,7 +860,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "ca1e275063a34e398504e7e1febe25cbe6acbd8b4ebfcca7ea1b68b9925f01a9",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "7cf2a7e115dbccc12244d2db8582ceb5064c54dc0cce4ab2ec5f510e7da88f57",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -895,7 +895,7 @@
       "contracts/eo-04c-google-reporting-runtime-v1.json": "2bdfbcdc9ac8836c1d7dff353c58fbe2580bfc6b41b8359e137dce6bddb1fcaa",
       "contracts/eo-04d-klaviyo-attribution-resolution-v1.json": "43df2abd8cde2f4933ece3255b4ae615afb5b5b9e4b9b169a2ad9cfd6f9833a8",
       "contracts/eo-04d-klaviyo-live-evidence-trigger-v1.json": "3ce425b9ba6442d1e5c98a6b16e07a6c29237ed47b92c7314da3f5bd9962643d",
-      "contracts/eo-04d-klaviyo-oauth-estimated-spend-v1.json": "f8c8c90c9748cf6a3399203833d4e43f9c56baf895e080a39a778e4a414d4988",
+      "contracts/eo-04d-klaviyo-oauth-estimated-spend-v1.json": "d5d726d0e3fdd3f34f837ba7927b9919f78543b943d4e36a187a2a4213677f78",
       "contracts/eo-04d-klaviyo-oauth-hardening-v1.json": "471c9bc42c3deb1c374a7f31fb4ecab409ef28234c123e33ab7e5f1fd1cfcf1b",
       "contracts/eo-04d-klaviyo-reauthorization-truth-v1.json": "b1e5f4e18438300135979f3dcc207a5be62f7c217d8ccecf3e8eb8951a0d52f3",
       "contracts/eo-04d-klaviyo-reporting-authority-v1.json": "b39aaf47e8393dd2ce7ea032945d09f7a5cd9ecabcd5d461d89a694c077411c9",
@@ -903,7 +903,7 @@
       "contracts/eo-04e-three-provider-channel-product-economics-v1.json": "2913c8541d897366e63f1f3b85d3246f973627a494682b6ba0260fe8a53122ef",
       "contracts/eo-05-immediate-technical-work-plan-v1.json": "6fdecceeecef584a649908dfd3e8d1433455be0d3dbfd7b7012e06c02c448f35",
       "contracts/eo-05-oauth-setup-permission-policy-v1.json": "a0fe736100f780be18819cd4c892c71f7ce5606746d8ac6117d61d8e83c60dc3",
-      "contracts/eo-05-permission-explanation-design-v1.json": "f4c9c68e5207d37ea5c159d7eb822771175615e4d6dcc63ba007605400dc13cb",
+      "contracts/eo-05-permission-explanation-design-v1.json": "69478e9ba279f6d7ae663b0627366c66cd9284213f76887c2e7ab0ff12bc21a8",
       "contracts/eo-05-refresh-alarm-matrix-v1.json": "b64a023a1e4927e39590989a3115e0b8eead0bfea53331031ae2f1d6c878b251",
       "contracts/eo-05-start-brief-v1.json": "1f77d556946ca19bbbebeb43b856c5d961c63c4a308ef2060380108220f31518",
       "contracts/eo-05-step15-google-live-acceptance-v1.json": "1444654b503858b047b2bd1dc0a1c41d0e7bca2e192023a63c7ebb5c95e4dbd5",
@@ -932,7 +932,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "3c6171fa87cf848581743a9722429bd0ed7476003baf13fd853019481ab046c0",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "424057042e852958cd59f09182e22edf07b6b99f6f74a4a896efcbc7421144f6",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1203,7 +1203,7 @@
       "tests/eo-04d-klaviyo-attribution-resolution-contract.test.js": "112e2d28789e672c5ff19040f3e2df6a0848da0f6edfe01a6a9aed5275053fa9",
       "tests/eo-04d-klaviyo-attribution-resolution.test.js": "a3aad7914bc194ee5fe7f30cef6dcb5cada59d6427e6bd4f8e16938a2e407936",
       "tests/eo-04d-klaviyo-live-evidence-trigger.test.js": "f0f3aebfa2e939d2d6f81eea7bacb230f18538a7caf58f919722794954d66545",
-      "tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js": "337c901b69d5d7f6e9df636d67d4332ba76e5e37143a6980fda7bef08769f399",
+      "tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js": "148b148d524daf1f1ffd488a269d5d450566c8fb022a568cec55d14f2bc3d8a2",
       "tests/eo-04d-klaviyo-oauth-foundation.test.js": "83b3fbc4a066cf49291d6ccdf86e5810a1ba35ef573615e5d6a4c7a47de58fdd",
       "tests/eo-04d-klaviyo-oauth-hardening-contract.test.js": "85b57d1cb657090faef4fc78d7a1ff21e34bd53b5111ec2a79e4adc6f653c0aa",
       "tests/eo-04d-klaviyo-reauthorization-truth.test.js": "ffbb98f03db2fd769ba1405df4f2fe762c107541d703e327195b9899185504ec",
@@ -1211,7 +1211,7 @@
       "tests/eo-04d-klaviyo-reporting-authority.test.js": "61b66aa23d4ee2053b5cb9d2fad5556ae9787ddb0e565a32356ba484729aaf32",
       "tests/eo-04d-klaviyo-reporting-runtime-contract.test.js": "a33305dea7ae12de78096466e30f50308da7060a54008bcb77d14563f3d71881",
       "tests/eo-04d-klaviyo-reporting-runtime.test.js": "97ff0b56e1cd55893106b1743eb5953680199513d59b12258e486e927511abd2",
-      "tests/eo-04d-klaviyo-spend-ledger.test.js": "45b83c735a99ea74af2e43d85988a8de0a776c4940b2e6fae62ff35515a24933",
+      "tests/eo-04d-klaviyo-spend-ledger.test.js": "c0fafd150f2e307720507c0b2409b99000d4a6fb9562918f2824aee8fc12953f",
       "tests/eo-04e-three-provider-channel-product-economics.test.js": "88c7a1ddee6b74d08d398413ce8494672b3d0dcb9e5011bc2a1419470ef98644",
       "tests/eo-05-refresh-alarm-matrix.test.js": "aa339abdf95ff3ca3b0d929cd5ad42dd5144fa7263daa8ae2a5aae0ed8c56ef8",
       "tests/eo-05-start-brief.test.js": "744167309617b29d84ef3d24bb42915598b807d8875380082eb1668720aefd23",
@@ -1429,7 +1429,7 @@
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
       "tests/source-retention.test.js": "0fa43b2050984eec011923225341846ca7af8753a2d753abd90ff921b037f532",
       "tests/source-rule-store.test.js": "63b6ba585102e416682e0e6b6d08187707ef6982dafc20b885f2e25208d218a1",
-      "tests/step07-settings-corrections.test.js": "cba9673c697af5adc4054e8a2d5b52c5951d37a5a651132dbe97a92896aa4562",
+      "tests/step07-settings-corrections.test.js": "5c2090c8623546c2a55a3a9e1db8c9d927602834fbc4b18ad27fc40c73ee66b2",
       "tests/verified-mapping-store.test.js": "02cd11c50353248e30a92ff7f6691bd26bfe4791f5ae5be909b69cd956f81f8f",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
@@ -1558,7 +1558,9 @@
       "supabase/migrations/20261228124500_d01_active_identity_accounts.sql": "e14c739c754e571d25cf194b62c17639a9fd160640a857e4f0e9aa681fc4b978",
       "tests/fixtures/d01-f-active-identity.mjs": "f9f211357f1d03a925981d14a01b238e6abde26f7b125aa099cc38cfdce1280d",
       "supabase/migrations/20261228131500_d01_refresh_account_binding.sql": "65a76ffa4957f5d463ae756faf36f52c2c6e333811900fb2397c9c0110b959ac",
-      "tests/fixtures/d01-f-quota-binding.mjs": "7cd23df9005de42e6dcbbcddf27527e454e140ecc994ade509a2c1c7075427c8"
+      "tests/fixtures/d01-f-quota-binding.mjs": "7cd23df9005de42e6dcbbcddf27527e454e140ecc994ade509a2c1c7075427c8",
+      "supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql": "edbe64711aea7f380a1bb83982343dcf341535a165e4311f28ecb28fd68e4365",
+      "tests/fixtures/d01-klaviyo-forward-only.mjs": "a925ac6ae840ecc0687220c7c9e234535ee6e2d3b5e2ff70bff2a68685eab181"
     }
   },
   "revisions": [
@@ -11154,6 +11156,50 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261228131500_d01_refresh_account_binding.sql",
         "tests/fixtures/d01-f-quota-binding.mjs"
+      ]
+    },
+    {
+      "id": "d01-f05-forward-only-spend-2026-12-28",
+      "date": "2026-12-28",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local removal of Klaviyo Change value in Settings, server and SQL privileges, contract and audit revisions, isolated PostgreSQL and regression tests."
+      },
+      "rationale": "Only Update spend may start a new effective period. Preserve existing ledger and correction history and provider reporting corrections. Reject stale forms and revoke both legacy function grants from runtime.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": true
+      },
+      "tests": [
+        "node --test tests/eo-04d-klaviyo*.test.js tests/step07-settings-corrections.test.js",
+        "Isolated PostgreSQL 17.11, tests/fixtures/d01-klaviyo-forward-only.mjs: date and UUID correction denied, historical 90 USD retained, same-day 120 then 150 USD.",
+        "node tools/check-migration-lineage.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/database/klaviyo-spend-repository.server.js",
+        "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+        "app/routes/_admin.settings.tsx",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/eo-04d-klaviyo-oauth-estimated-spend-v1.json",
+        "contracts/eo-05-permission-explanation-design-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql",
+        "tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js",
+        "tests/eo-04d-klaviyo-spend-ledger.test.js",
+        "tests/fixtures/d01-klaviyo-forward-only.mjs",
+        "tests/step07-settings-corrections.test.js"
       ]
     }
   ],

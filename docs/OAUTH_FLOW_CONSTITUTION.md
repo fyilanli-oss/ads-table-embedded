@@ -108,12 +108,13 @@ negatif veya biçimsiz değer validation hatasıdır. SMS dahil değildir. Tarih
 fatura dövizi ayrı seçilir (USD varsayılan, CAD alternatif). Eski dönemlerin
 tutarları ve dövizleri korunur. Fatura dövizi seçilmemiş eski hesaplarda
 ilk yeni dönem için seçim alınır. Update spend seçilmiş dövizi korur.
-Change value yalnız ilgili tutarı değiştirir.
+28 Aralık 2026 · Fırat onayıyla Change value kaldırıldı. İlk maliyet ve Update spend
+hesabın yerel gününden itibaren geçerlidir. Aynı gün son kayıt geçerlidir.
+Uygulama önceki tutarları değiştiremez. Mevcut dönemler ve düzeltme geçmişi okunabilir.
 
 Hesap seçilmezse account_required; maliyet girilmezse spend_required. Maliyet Resume
 OAuth'ı yeniden başlatmaz. Belirsiz kayıt sonrası otomatik write tekrarı yoktur;
-önce explicit status kontrolü gerekir. Update spend ve Change value ayrı mevcut
-anlamlarını korur. Bağlantı/izin, input veya geçmiş maliyet keyfî biçimde temizlenmez.
+önce explicit status kontrolü gerekir. Bağlantı/izin, input veya geçmiş maliyet keyfî biçimde temizlenmez.
 
 İşlem bitene kadar kilit korunur; Connected sonrası refresh olmadan serbest kalır.
 Modal DOM'dan kalktığında cleanup yalnız o modal setinin lock'unu bırakır; farklı

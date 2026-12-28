@@ -1,5 +1,8 @@
 # A6-EO-04-D — Klaviyo bağlantısı ve tahmini e-posta harcaması başlangıç brief'i
 
+> 28 Aralık 2026 · D01 F05 · Fırat onayı. Aşağıdaki Change value açıklamaları geçmiş sürüme aittir. Settings yalnız Update spend ile hesabın yerel gününden başlayan yeni dönem açar. Eski tutarlar korunur. [Güncel kural](OAUTH_FLOW_CONSTITUTION.md).
+
+
 **Tarihsel durum:** Kabul edildi — uygulama sürüyordu.
 
 **Kaynak kontrol tarihi:** 13 Ekim 2026

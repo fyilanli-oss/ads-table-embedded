@@ -2021,7 +2021,9 @@
       "supabase/migrations/20261227220000_d01_reporting_access_resume.sql": "f8cc7afbbad644e39cb112cb7288482518462b0c7e09f8416e043230cfbb3b73",
       "supabase/migrations/20261228124500_d01_active_identity_accounts.sql": "e14c739c754e571d25cf194b62c17639a9fd160640a857e4f0e9aa681fc4b978",
       "supabase/migrations/20261228131500_d01_refresh_account_binding.sql": "65a76ffa4957f5d463ae756faf36f52c2c6e333811900fb2397c9c0110b959ac",
-      "supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql": "edbe64711aea7f380a1bb83982343dcf341535a165e4311f28ecb28fd68e4365"
+      "supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql": "edbe64711aea7f380a1bb83982343dcf341535a165e4311f28ecb28fd68e4365",
+      "app/lib/refresh/reporting-account-worker.server.js": "ee0ecf64621b5572640cabf1f9a214cff0c3850ea5d1c823ed4503fa310da069",
+      "supabase/migrations/20261228152000_d01_reporting_switch_yesterday.sql": "6326c17410c7cd2006dbcce1a9719220bcd4ca982fcc10228591908efdfde970"
     }
   },
   "revisions": [
@@ -11513,6 +11515,40 @@
         "supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql",
         "tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js",
         "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-f05-reporting-switch-2026-12-28",
+      "date": "2026-12-28",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Meta, Google Ads and Klaviyo reporting account changes, immediate yesterday-only coverage, previous account completion checks, resume worker wiring, SQL, guard records and isolated PostgreSQL tests."
+      },
+      "rationale": "Queue only a changed prepared account after commit, use the account calendar in inventory and admission and skip previously consumed days across selections. Do not recast source completion as Shopify delivery.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": true
+      },
+      "tests": [
+        "node --test tests/d01-products-resume-worker.test.js",
+        "Isolated PostgreSQL 17.11, tests/fixtures/d01-reporting-switch.mjs with Settings, coordinator, synthetic HTTP and delivery adapter.",
+        "node tools/check-migration-lineage.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/reporting-account-worker.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261228152000_d01_reporting_switch_yesterday.sql"
       ]
     }
   ],

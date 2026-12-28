@@ -1932,6 +1932,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261228152000",
+      "name": "d01_reporting_switch_yesterday",
+      "file": "supabase/migrations/20261228152000_d01_reporting_switch_yesterday.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "4e60c72c6fad1aa1f3f2f59f21ec022f3c1c81840768cb61716f1e5bc60ad39c",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

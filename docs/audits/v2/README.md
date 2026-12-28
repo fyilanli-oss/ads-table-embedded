@@ -165,3 +165,5 @@ Yerel düzeltme 30791f17, ilk kurulum testinin USD beklentisi e4027147. İlgili 
 ### 28 Aralık 2026 · D01 ürün kararları · #529
 
 [Hesap ve Merchant geçmişi, Klaviyo Change value ve eksik dünkü iş](D01-F-V1-SONUCLAR.md#f05-kararlar). B3, C12, D ve E için eski düzeltme beklentileri yeni geliştirmeden önce gözden geçirilecek. F05 açık.
+
+[28 Aralık 2026 · Klaviyo maliyeti · B3, C12, D, E ve F05.15 için güncel kabul eki](D01-KLAVIYO-MALIYET-V1.md)

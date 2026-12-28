@@ -1064,3 +1064,14 @@ Denetçi c3bc07b3 sürümünü yeni PostgreSQL 17.11 ortamında 186 migration il
 ### 28 Aralık 2026 · A–F devir kaydı
 
 [Hesap ve geçmiş kararlarının](#f05-kararlar) otomatik başlatma bölümü [D02’ye](D02-REFRESH.md#d01-baslatma), Shopify gönderimi ve rapor ekranı bölümü [D05’e](D05-SHOPIFY-ANALIZLER.md) devredildi. Her kaynak kimliği için karşılık gelen sonuç ilgili denetimde kaydedilecek. Bu devir uygulama veya test sonucu değildir.
+
+<a id="f05-kapanis"></a>
+### 28 Aralık 2026 · F05 kapandı · F06 başladı
+
+Fırat’ın onayıyla F05’in Faz 1 kapsamındaki 20 kabul koşulu karşılandı. 27 Aralık’taki 17 sonuca, c3bc07b3 üzerinde bağımsız tekrar edilen F05.4, F05.9 ve F05.15 eklendi. Önceki açık kayıtlar o tarihteki durumu gösterir. 20 maddenin tamamı son sürümde yeniden çalıştırılmadı.
+
+F05.17’de üç sağlayıcı kendi hesabını kullandı. [Eşzamanlı işlerin tamamlanması](D02-REFRESH.md#f05-17-kilit) D02’de açık. F05.10 hazır kota ile geçti. [Kota hazırlığı ve otomatik başlatma](D02-REFRESH.md#d01-baslatma) D02’de, [Shopify geçmişi ve mükerrer teslim](D05-SHOPIFY-ANALIZLER.md) D05’te izlenir.
+
+### F06 · Günlük iş oluşturma · Başlangıç
+
+[12 senaryo](D01-F-V1.md#L134). Önceki kanıtlara göre F06.1–6, F06.9 ve F06.11 geçti. F06.7 ve F06.8 yerelde düzeltildi, bağımsız tekrar açık. F06.10’da yeniden bağlantı sonrası eksik dünkü işin gerçek adayla hazırlanması doğrulanacak. F06.12 bütünüyle D02’ye ait. Bu geçişte test çalıştırılmadı.

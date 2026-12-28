@@ -127,3 +127,10 @@ Her sağlayıcı için kurulumu tamamlanınca dünü beklemeden başlatma, yenid
 Mevcut F09 ve F06.9–10 denetiminde, test aracının işçiyi elle başlatmasına veya hazır plan vermesine gerek kalmadan ilk kurulum, hesap değişimi ve yeniden bağlantıda günlük işin başladığını doğrula. A09.25–28, Meta B10.8, Google Ads B10.8 ve Klaviyo B10.8 için ayrı sonuç kaydet. F05.4, F05.9 ve F05.15 için aynı hesabın dünü eksikse yalnız o gün işlenmeli. Tamamlanmışsa zamanlayıcı ikinci kez başlatmamalı. F05.10’da Merchant değişimi tek başına aynı satışı tekrarlatmamalı.
 
 Bu çalışma Faz 2’ye aittir. Aynı bağımlılığı D01’de her karşılaşmada yeni bulgu olarak açma. İş ve gün kimliklerini [D05’in teslim kontrollerine](D05-SHOPIFY-ANALIZLER.md) aktar. D02 sonucu Shopify ekran kabulünü kapatmaz.
+
+<a id="f05-17-kilit"></a>
+### F05.17 · Eşzamanlı günlük işlerde veritabanı kilidi · Açık
+
+28 Aralık 2026 · [F05 kapanışı](D01-F-V1-SONUCLAR.md#f05-kapanis). Aynı mağazada Meta, Google Ads ve Klaviyo doğru hesapları kullandı. İki örtüşen koşuda Google, commit_google_dataset_source sırasında refresh_control kilidini beklerken 57014 ile durdu. Google için Dataset’e satır yazılmadı. Kaynak kanıtlar F05.17 satırı, proof/overlap.json, proof/overlap-two.json ve private-pg.log.
+
+D02’de üç günlük işi aynı mağazada örtüşen zamanlarda çalıştır. Hangi işlemin kilidi tuttuğunu, bekleme süresini ve her sağlayıcının iş sonucunu kaydet. Aynı çalışmada üç sağlayıcının da kendi hesabıyla Dataset yazımını ve iş kapanışını tamamladığını doğrula. Ayrı koşumlardaki başarı bu maddeyi kapatmaz.

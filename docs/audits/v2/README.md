@@ -171,3 +171,7 @@ Yerel düzeltme 30791f17, ilk kurulum testinin USD beklentisi e4027147. İlgili 
 ### 28 Aralık 2026 · A–F geçmiş rapor etkilerinin devri · #529
 
 [Otomatik başlatma ve eksik gün · D02](D02-REFRESH.md#d01-baslatma) ve [Shopify gönderimi, geçmiş ve mükerrerlik · D05](D05-SHOPIFY-ANALIZLER.md) açık. D01 sonuçları ve sayıları korunur. [Klaviyo maliyet kararları](D01-KLAVIYO-MALIYET-V1.md) yürürlüktedir.
+
+### 28 Aralık 2026 · [F05 kapandı, F06 başladı](D01-F-V1-SONUCLAR.md#f05-kapanis)
+
+F05 Faz 1 kabulü 20/20. [F05.17 eşzamanlı işlerin tamamlanması](D02-REFRESH.md#f05-17-kilit) D02’de açık.

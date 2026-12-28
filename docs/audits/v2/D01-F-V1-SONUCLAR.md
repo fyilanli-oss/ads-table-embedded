@@ -1134,3 +1134,12 @@ Fırat’ın onayıyla F06.10 kapandı. Yukarıdaki ilk hata, yerel düzeltme ve
 [26 ayrı sonuç ve kanıt dizini](D01-F07-52e11ff8.json) · Yerel Faz 1 sonucu 26/26. İlk denetim kaydı korunur. Aynı denetçi izole PostgreSQL 17.11, 187 migration ve sentetik HTTP ile çalıştı. Yerel F07-independent-52e11ff8 dizinindeki 33 ana varyant ve 6 ek kanıt dosyası okunabildi. Senaryo kimliği, işlem ve beklenti 26/26 eşleşti. pg_cron, canlı sağlayıcılar, gerçek ekran, tüm rapor hesapları ve FX kapsam dışı.
 
 F07.26 ilk koşumda 23514 nedeniyle hesap seçimi bekleme nedeni yazılamıyordu. 4314c441 düzeltmesi sonrası bağımsız tekrarda Meta, Google Ads ve Klaviyo için pending_account_selection kalıcı olarak okundu. İş ve kaynak isteği oluşmadı. F07.18 geçmiş maliyeti olan ayrı hesapta sınandı. F07.25 kota kayıtlarının kaynağını doğrular. Otomatik hazırlık D02 kapsamında kalır.
+
+<a id="f07-kapanis"></a>
+### 28 Aralık 2026 · F07 kapandı · F08 başladı
+
+F07 Faz 1 kabulü [26/26](D01-F07-52e11ff8.json). Ürün 52e11ff8. F07.25 kota kayıtlarının kaynağını doğruladı. Otomatik kota hazırlığı D02’de kalır.
+
+[F08 sağlayıcı bağımsızlığı](D01-F-V1.md#L182) ilk denetiminde Faz 1 kapsamındaki 11 senaryonun 9’u geçti. F08.10 için Products izni kaldırıldığında üç sağlayıcıda da kaynak isteği ve yeni ham kayıt olmadan işin durakladığı yerelde görüldü. F08.13 için bir hesap seçimi beklerken diğer iki sağlayıcının kuyruk hazırlığının korunduğu üç ayrı yerel denemede doğrulandı. Bu iki düzeltmenin F08 kapsamında bağımsız tekrarı açık. Güncel sürüm için henüz F08 sonucu verilmedi.
+
+[Faz 2’ye devredilen yedi senaryo](D02-REFRESH.md#L105) F08.6, F08.7 ve F08.14–18. Faz 1 başarı sayısına dahil edilmez.

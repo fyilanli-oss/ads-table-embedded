@@ -179,3 +179,7 @@ F05 Faz 1 kabulü 20/20. [F05.17 eşzamanlı işlerin tamamlanması](D02-REFRESH
 ### 28 Aralık 2026 · [F06.10 kapandı, F07 başladı](D01-F-V1-SONUCLAR.md#f06-kapanis)
 
 F06 Faz 1 kabulü 11/11. F06.12 D02’de. G-RET-01 açık · [D03 ham kayıt](D03-HAM-KAYIT.md#g-ret-01) · [D04 veritabanı](D04-VERITABANI.md#g-ret-01).
+
+### 28 Aralık 2026 · [F07 kapandı, F08 başladı](D01-F-V1-SONUCLAR.md#f07-kapanis)
+
+F07 Faz 1 kabulü 26/26. F08 sağlayıcı bağımsızlığı kapsamında 11 senaryo Faz 1’de, 7 senaryo D02’de.

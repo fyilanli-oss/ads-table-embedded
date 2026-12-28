@@ -1099,3 +1099,17 @@ F06.2–6 yeni bağlantıların ilk kontrolünde not_due görüldü. Aynı yeni 
 **F06.10 etkisi ve kod izi.** Aynı hesaba yeniden bağlanan kullanıcı için eksik dünün işi hazırlanmadı. 20261228131500 içindeki sync_refresh_account aynı hesapta erken dönüyor. 20261228152000 tetikleyicisi etkin kota bağında hesap kimliği değişimine bağlı. Yeniden bağlantı seçim değişiminden ayrı incelenmeli. Hazır kota bağlamı ve eksik kota bağlamı arasındaki farkı düzeltmeden önce ayır. Henüz ürün değişikliği yapılmadı. Otomatik başlatma F06.12’de ayrı kalır.
 
 Yerel prova dizini F06-independent-c3bc07b3/proof. Çalıştırılan araçlar plan.mjs, independent.mjs, products.mjs, repeat.mjs, duplicate.mjs, eligible.mjs. Eski şablonun base/change alanları yerine çalışan çalışma ağacı ve uygulanan migration listesi f06-runtime.json ile doğrulandı.
+
+### 28 Aralık 2026 · F06.10 yerel düzeltme · 52e11ff8 · Bağımsız tekrar açık
+
+**Kök neden ve etki.** F05 iş hazırlığı, etkin kota kaydında hesap kimliği değişimine bağlıydı. Aynı hesaba dönüşte önceki günün verisi eksik olsa da yeniden bağlantı zamanı dünü dışarıda bırakıyor, iş oluşmuyordu. İlk provada kota bağlamı da yoktu.
+
+**Değişiklik.** 20261228160000 geçişi, tamamlanan bağlantı işlemi sonunda son kopuşta kullanılan hesabı güncel seçimle karşılaştırır. Google Merchant bağını ve Klaviyo kurulum maliyet kaydını kontrol eder. F05 ile ortak tarih ve makbuz kontrolü yalnız hesap saat diliminde dünü hazırlar. Kota üretmez, izin veya harcama geçmişi değiştirmez. Otomatik çalıştırma D02 / F06.12’de kalır.
+
+| Sağlayıcı | Dün eksik, kota bağlamı yok | Dün tamamlanmış, aynı hesap yeniden bağlandı |
+|---|---|---|
+| Meta | act_123 için 27 Aralık tek pending kayıt ve 1 aday | act_99000555 için previously_stored, yeni iş yok |
+| Google Ads | 123 için 27 Aralık tek pending kayıt ve 1 aday | 9900022222 için previously_stored, yeni iş yok |
+| Klaviyo | AbC123 için 27 Aralık tek pending kayıt ve 1 aday | QwF456 için previously_stored, yeni iş yok |
+
+**Kanıt.** İzole PostgreSQL 17.11, 186 migration üzerine her kopyada yeni migration, pg_cron yok. tests/fixtures/d01-same-account-reconnect.mjs, yerel F0610-local-59875 içinde missing.log, m.log, g.log, k.log. Eksik gün bileti kuyruk kontrolünden önce doğrulandı. Aday okuması için prova bütçesi ve kuyruk sınırları kullanıldı. Tam gün için önce hazır hesapla gerçek Dataset yazımı ve iş kapanışı yapıldı. Sonra aynı gün bağlantı kesilip aynı hesaba dönüldü. Sağlayıcı HTTP ve Shopify teslimi sentetik. 19 regresyon testi, migration takibi, OAuth ve ham kayıt korumaları geçti. Üç haftalık kesinti, otomatik çalıştırma, canlı Shopify teslimi, ortak DB ve CI bu çalışmanın dışında.

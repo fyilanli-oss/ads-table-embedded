@@ -1882,6 +1882,46 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261227203000",
+      "name": "d01_klaviyo_access_resume",
+      "file": "supabase/migrations/20261227203000_d01_klaviyo_access_resume.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "486ba5ea1a236f842be12d1633af4b1e2ecfd93646bee911d5a3d3adc80ff733",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261227220000",
+      "name": "d01_reporting_access_resume",
+      "file": "supabase/migrations/20261227220000_d01_reporting_access_resume.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "8b000860713402da739cefa4bd8320b00b3f739efa338362c87af05180149328",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261228124500",
+      "name": "d01_active_identity_accounts",
+      "file": "supabase/migrations/20261228124500_d01_active_identity_accounts.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "b07d0351ba85df5676b9d919ce23e13998043dd3282f736f1f7d00f55d62d280",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261228131500",
+      "name": "d01_refresh_account_binding",
+      "file": "supabase/migrations/20261228131500_d01_refresh_account_binding.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "6c31a22e012d90400406f9a00aa47a6be6bcaf49b9d973b5c129067501f1dae8",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

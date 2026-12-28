@@ -2019,7 +2019,8 @@
       "supabase/migrations/20261227190000_d01_google_merchant_product_resume.sql": "784bf7c8cb84e6fc8b45ca60cb58b402a19aff485abbf2b053929cea37a3b781",
       "supabase/migrations/20261227203000_d01_klaviyo_access_resume.sql": "d1e9d717832950959c9b78d37877e6078786817ac5472e996b7c0dcb9db568df",
       "supabase/migrations/20261227220000_d01_reporting_access_resume.sql": "f8cc7afbbad644e39cb112cb7288482518462b0c7e09f8416e043230cfbb3b73",
-      "supabase/migrations/20261228124500_d01_active_identity_accounts.sql": "e14c739c754e571d25cf194b62c17639a9fd160640a857e4f0e9aa681fc4b978"
+      "supabase/migrations/20261228124500_d01_active_identity_accounts.sql": "e14c739c754e571d25cf194b62c17639a9fd160640a857e4f0e9aa681fc4b978",
+      "supabase/migrations/20261228131500_d01_refresh_account_binding.sql": "65a76ffa4957f5d463ae756faf36f52c2c6e333811900fb2397c9c0110b959ac"
     }
   },
   "revisions": [
@@ -11437,6 +11438,39 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261228124500_d01_active_identity_accounts.sql"
+      ]
+    },
+    {
+      "id": "d01-f05-account-quota-2026-12-28",
+      "date": "2026-12-28",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local SQL, protection records and isolated PostgreSQL tests for Meta reporting change, Google advertiser and Merchant switch, Klaviyo account replacement and Update spend."
+      },
+      "rationale": "Synchronize existing quota context at verified account changes and same-account spend updates. Retain route authorization, debits and job fences. Register four local migrations as prepared only.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": true
+      },
+      "tests": [
+        "Isolated PostgreSQL 17 D01-F: watchQuota around F05.4, F05.9 and F05.15, including settled debits, selected route and old preflight identity. Newly selected accounts not_due, full daily handoff not asserted.",
+        "Klaviyo 90 to 120 USD via Update spend and daily runner on 2026-12-27.",
+        "node tools/check-migration-lineage.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261228131500_d01_refresh_account_binding.sql"
       ]
     }
   ],

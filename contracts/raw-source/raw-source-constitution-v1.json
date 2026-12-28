@@ -860,7 +860,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "a60cb13c9faca78bbb460250ab72ec4b810236d4c078274c58a158a2050c4f19",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "ca1e275063a34e398504e7e1febe25cbe6acbd8b4ebfcca7ea1b68b9925f01a9",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -932,7 +932,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "9d5d77bfa7a6111dd5346bb61b58d338248d5bd38e7a1eb86533f4920effe24e",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "3c6171fa87cf848581743a9722429bd0ed7476003baf13fd853019481ab046c0",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1556,7 +1556,9 @@
       "tests/fixtures/d01-f-klaviyo-access-reconnect.mjs": "05c1f335f26203945241dcaa5f495cc5dcd2d2d92a54602a466d19977428a982",
       "supabase/migrations/20261227220000_d01_reporting_access_resume.sql": "f8cc7afbbad644e39cb112cb7288482518462b0c7e09f8416e043230cfbb3b73",
       "supabase/migrations/20261228124500_d01_active_identity_accounts.sql": "e14c739c754e571d25cf194b62c17639a9fd160640a857e4f0e9aa681fc4b978",
-      "tests/fixtures/d01-f-active-identity.mjs": "f9f211357f1d03a925981d14a01b238e6abde26f7b125aa099cc38cfdce1280d"
+      "tests/fixtures/d01-f-active-identity.mjs": "f9f211357f1d03a925981d14a01b238e6abde26f7b125aa099cc38cfdce1280d",
+      "supabase/migrations/20261228131500_d01_refresh_account_binding.sql": "65a76ffa4957f5d463ae756faf36f52c2c6e333811900fb2397c9c0110b959ac",
+      "tests/fixtures/d01-f-quota-binding.mjs": "7cd23df9005de42e6dcbbcddf27527e454e140ecc994ade509a2c1c7075427c8"
     }
   },
   "revisions": [
@@ -11116,6 +11118,42 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261228124500_d01_active_identity_accounts.sql",
         "tests/fixtures/d01-f-active-identity.mjs"
+      ]
+    },
+    {
+      "id": "d01-f05-account-quota-2026-12-28",
+      "date": "2026-12-28",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local SQL, protection records and isolated PostgreSQL tests for Meta reporting change, Google advertiser and Merchant switch, Klaviyo account replacement and Update spend."
+      },
+      "rationale": "Synchronize existing quota context at verified account changes and same-account spend updates. Retain route authorization, debits and job fences. Register four local migrations as prepared only.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": true
+      },
+      "tests": [
+        "Isolated PostgreSQL 17 D01-F: watchQuota around F05.4, F05.9 and F05.15, including settled debits, selected route and old preflight identity. Newly selected accounts not_due, full daily handoff not asserted.",
+        "Klaviyo 90 to 120 USD via Update spend and daily runner on 2026-12-27.",
+        "node tools/check-migration-lineage.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261228131500_d01_refresh_account_binding.sql",
+        "tests/fixtures/d01-f-quota-binding.mjs"
       ]
     }
   ],

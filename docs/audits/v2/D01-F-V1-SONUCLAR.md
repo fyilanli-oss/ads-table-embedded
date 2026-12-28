@@ -1014,3 +1014,24 @@ Yeni hesaplar için hazırlanan işlerin ön kontrolü authority_required dönd�
 İzole PostgreSQL 17.11, 184 migration, pg_cron ve iki zamanlama hariç. Önceden hazırlanmış kota rotaları ve yerel sağlayıcı yanıtları kullanıldı. Dört işlemde de önceki kesinleşmiş kota tüketimi aynı kaldı. Runtime ortak yardımcıyı doğrudan çağıramıyor. Dört hazırlık kaydı eklendi (20261227203000, 20261227220000, 20261228124500, 20261228131500). Migration takibi, OAuth ve ham kayıt korumaları, 18 hedefli test geçti. Geniş test paketindeki önceden kaydedilmiş 11 hata bu kapsamda ele alınmadı. CI, canlı işlemler ve görsel kabul yok.
 
 Yerel prova klasörü F05-binding-59729. dual-binding.mjs 4 9, prepared-binding.mjs ve compare-binding.mjs changed ile proof/prepared-4.json, prepared-9.json, F05.15_K_prepared.json, changed.json, changed-daily.json üretildi. PostgreSQL kapatıldı.
+
+<a id="f05-kararlar"></a>
+
+### 28 Aralık 2026 · F05 hesap, geçmiş ve maliyet kararları
+
+**#529 · Fırat onayladı.** Karar kaydıdır. Uygulama ve bağımsız doğrulama açık. Önceki sürümlerin sonuçları kendi koşullarında saklanır. Bu kayıt test sayısını ve durumlarını değiştirmez.
+
+**1. Hesap ve Merchant değişimi.** Reporting Account hangi hesaptan veri alınacağını belirler. Eski kampanyalar Shopify raporlarında görünmeye devam eder. Seçim değişince geçmiş kayıtlar silinmez, yeni hesaba veya Merchant’a aktarılmaz, yalnız güncel hesabı göstermek için gizlenmez. A ve B hesaplarının aynı gün için farklı kampanyaları birlikte yer alabilir. Kullanıcı raporu özelleştirmeden önce Campaign ID ile ayrım, ilgili Shopify raporlama denetiminde kontrol edilecek.
+
+- [F05.4, F05.9, F05.10, F05.15, F05.18–19](D01-F-V1.md) · Meta, Google Ads ve Klaviyo. Yalnız Merchant değişmesi aynı satışların tekrar gönderilmesine gerekçe oluşturmaz.
+- Önceki kontroller [C02.1, C07.24, C07.34–39](D01-C-V2.md), [D04.6](D01-D-V3.md) ve [E09.6–7](D01-E-V2.md) kapsamındadır. Yerel kaynak ve geçmiş kontrolleri Shopify ekran kabulünü karşılamaz.
+
+**2. Klaviyo Email maliyeti.** Kullanıcının geçmiş dönemleri yeniden hesaplatmasını önlemek için Change value kaldırılacak. İlk kayıt ve Update spend, Klaviyo hesabının yerel kayıt gününden itibaren geçerli olacak. Aynı gün birden fazla güncellemede son tutar esas alınacak. Geçmiş dönemler ve önceki düzeltme kayıtları korunacak. İlk kayıttan önceki güne bugünün tutarı uygulanmayacak (D07.5). Sağlayıcı kaynaklı geçmiş satış ve performans düzeltmeleri korunacak.
+
+- Sonraki senaryo revizyonunda eski düzeltme beklentilerini gözden geçir. [B3 B04.18–20, B06.6, B08.13, B10.7](D01-B3-Klaviyo-V1.md), [C12](D01-C-V2.md), [D03.6, D04.7, D06.2–6, D08.7, D12.5](D01-D-V3.md), [E05.11, E06.7](D01-E-V2.md) ve F05.15 ek Change value kontrolü etkilenir. Hesap ayrımı, yetki, maliyet geçmişi ve izlenebilirlik korunur. Eski test kimlikleri başka davranışlara verilmez.
+
+**3. İlk seçim ve geri dönüş.** Meta, Google Ads ve Klaviyo için seçilen hesabın saat diliminde yalnız dün kontrol edilecek. İlk kez seçilen hesap da üç hafta sonra geri dönülen hesap da aynı kurala tabi. Dün eksikse zamanlayıcıyı beklemeden ilgili iş başlatılacak. Yetki, Products ve kota kontrolleri korunacak. Aradaki günler doldurulmayacak. Normal zamanlayıcı düzeni değişmeyecek.
+
+- Tamamlanan aşama tekrarlanmaz. Veri alınmış fakat Shopify teslimi eksikse kaynak yeniden çekilmez. Teslim sonucu belirsizse tekrar göndermeden önce önceki gönderim doğrulanır. Aynı gün geri dönüş veya zamanlayıcı, tamamlanmış işi ikinci kez çalıştırmaz.
+- A hesabının dününü gönderdikten sonra B hesabına geçilirse B’nin dünü ayrıca kontrol edilir. A’ya geri dönüldüğünde A’nın tamamlanmış dünü yeniden gönderilmez. Mağaza, sağlayıcı ve gün tek başına yeterli değildir.
+- [A09.23, A09.25–28](D01-A09-V1.md), üç sağlayıcının B10.8 kaydı, [F06.9–10 ve F09](D01-F-V1.md) ile [D02 günlük çalışma kontrolü](D02-REFRESH.md) aynı kuralı esas alır. F05’te hesap seçimi tek başına günlük işin veya Shopify tesliminin tamamlandığını göstermez.

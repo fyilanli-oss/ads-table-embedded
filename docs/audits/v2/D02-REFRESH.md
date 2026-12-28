@@ -116,3 +116,7 @@ Elle başlatılan sonuç otomasyonu doğrulamaz. Bu kayıt D02 geliştirme veya 
 - Google F09.4, F09.11–13. google-raw-server.server.js satır 139, commit_refresh_preflight_with_deadline ve 20261020143838 satır 71 üzerinden gün başlangıcını uygunluk anıyla karşılaştırıyor. Kod incelemesi, uygulamalı tekrar açık.
 
 Her sağlayıcı için kurulumu tamamlanınca dünü beklemeden başlatma, yeniden bağlantıda yalnız eksik dünü alma, tamamlanan günü ve eşzamanlı işi yinelememe, Dataset yazımı, geri okuma ve iş kapanışı ayrı doğrulanacak. Daha eski günlere açılma yok. Shopify Products geri dönüşü F09.14 ile birlikte ele alınacak. Zamanlama veya veri erişimi kuralları bu kayıtta değiştirilmedi.
+
+### 28 Aralık 2026 · F05 ve F09 · #529
+
+[Onaylanan günlük çalışma kuralı](D01-F-V1-SONUCLAR.md#f05-kararlar) ilk seçim, hesap değişimi, yeniden bağlantı ve zamanlayıcı için ortaktır. F05.4, F05.9, F05.15 ve F06.9–10 ile birlikte izle. F05.10 için Merchant değişiminde geçmiş ve mükerrer gönderim kuralı korunur. Bu kayıt çalışma kanıtı değildir.

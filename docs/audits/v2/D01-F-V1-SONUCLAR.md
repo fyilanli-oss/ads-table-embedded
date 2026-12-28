@@ -1169,3 +1169,13 @@ Fırat’ın onayıyla F08 Faz 1 [11/11 bağımsız sonuç](D01-F08-52e11ff8.jso
 Denetçi kararı 5 başarılı (1, 3, 5, 12, 13), 10 başarısız (2, 4, 6–11, 14, 15). İlk denetimden farklı olarak dünün ilk işe uygunluğu ilgili her maddede zorunlu tutuldu. Bu sonuç on bağımsız hata veya gerileme göstermiyor. Üç sağlayıcıda da yeni kurulumda dün hesaplanıyor ancak plan unavailable_eligibility_boundary ve kuyruk not_due. Bu iki kontrolü ayrı incele. [D02’deki önceki bulgu](D02-REFRESH.md#L110) ile ilişkili. F09.8–10’da günlük anahtar korundu. Başlamış bir işin devamı veya zamanlanmış iş ile çakışma kanıtlanmadı.
 
 F09.3 ve 5’te 23514 tekrarlanmadı. F09.7’de farklı yerel saatler ve ayrı planlama girdileri kullanıldı, kurulumlar arasında gerçek saatler geçmedi. F09.12’de geçmiş başlangıç verisiyle 18–28 Aralık dönüşü yalnız 27 Aralık için aday verdi. F09.13’te yeni iş açılmadı. F09.14’te önceden uygun hesaplarda tamamlanmış güne ait bekleyen kayıt yeni kaynak isteğine yönelmedi. İlk gün kurulan hesaplarda eksik dün için aday oluşmadı.
+
+### 28 Aralık 2026 · F09 Faz 1 bağımsız tekrar · a979e70d
+
+[15 ayrı sonuç](D01-F09-a979e70d/F09-summary.json) · [Yöntem ve sınırlar](D01-F09-a979e70d/F09-method.txt). Kalıcı 15 kimlik, işlem ve beklenti eşleşti. 15/15 başarılı. F09-independent-a979e70d altında 42 JSON kanıtı açıldı. PostgreSQL 17.11, 188 migration, sentetik HTTP. İlk denetim saklandı.
+
+**Neden ve etki.** İlk bağlantıda veri okuma sınırı seçim anıydı. Dün hesaplanıyordu ancak işe uygun bulunmuyordu. Yerel SQL, ilk doğrulanmış kurulumda yeniden bağlantıyla aynı takvim kuralını kullanıyor. OAuth tarihini ve maliyet tarihini değiştirmiyor. İlk kurulum otomatik bildirim, kota veya başlatma eklemiyor. Google Merchant ve Klaviyo maliyeti tamamlanmadan aday oluşmadı.
+
+**Kontrol.** Sekiz yerel kurulum kontrolü, 19 regresyon testi, OAuth, ham kayıt ve migration takibi geçti. Bağımsız denetimde 54 ölçümde yerel gün başlangıcı, kaynak, kuyruk ve aday tarihi eşleşti. Eski prova bağlantı saatini plan girdisi yapıyordu. Gerçek yetkili adayın eligibleFromMs alanı esas alındı. F09.8–10 adayın korunduğunu gösterir. Gerçek zamanlı çakışma, otomatik ilk çalışma ve kota üretimi D02’de açık.
+
+**Ek kayıt.** F09.14 Klaviyo tamamlanmış gün hazırlığında ilk okuma zaman aşımı, aynı koşullarla yeni veritabanında başarılı tekrar. Zaman aşımının nedeni giderilmiş sayılmıyor. Google 6 pending paket G-RET-01 kapsamında. Ortak DB, canlı servis, CI, merge ve yayın yok.

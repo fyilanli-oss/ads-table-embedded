@@ -1,0 +1,268 @@
+{
+  "head": "a979e70d63d7d3043dbff98064d654434b4246a0",
+  "audit": "33848beaf1a159ac8822962867d4721a707a9378",
+  "scope": "F09 Faz 1. Sonuçlar dünün iş uygunluğu, günlük anahtar ve önkoşullarla sınırlı. Beklenen metin onaylı tam senaryodur. Faz 2 otomatik tetik, zamanlama, kota üretimi ve mükerrerlik kabulü yok. Yöntem ve sınırlar F09-method.txt.",
+  "cases": [
+    {
+      "id": "F09.1",
+      "action": "Yalnız Shopify Products bağlanır",
+      "expected": "Sağlayıcı veri çekimi başlamaz.",
+      "observed": "Products izni etkin. Üç sağlayıcı not_connected. Kapsam, fiş, aday ve iş yok.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs"
+      ],
+      "evidence": [
+        "proof/F09.1.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.2",
+      "action": "Meta kurulumu tamamlanır",
+      "expected": "İlk Meta veri çekimi hemen otomatik başlar.",
+      "observed": "Meta tamamlandı. act_123 için 1 pending aday. UTC yerel gün başlangıcı, SQL kaynağı ve aday 1798329600000 ms. 27 Aralık için requires_current_admission. İş veya otomatik tetik kanıtı yok.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs"
+      ],
+      "evidence": [
+        "proof/F09.2.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.3",
+      "action": "Google hesabı seçilir, Merchant kurulumu tamamlanmaz",
+      "expected": "Veri çekimi başlamaz.",
+      "observed": "Google 123 seçiminden sonra select_merchant bekleniyor. Yetkili kaynak, kapsam, aday ve iş yok.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs"
+      ],
+      "evidence": [
+        "proof/F09.3.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.4",
+      "action": "Google Merchant kurulumu tamamlanır",
+      "expected": "İlk Google veri çekimi hemen otomatik başlar.",
+      "observed": "Google Merchant 970000001 tamamlandı. 123 için 1 pending aday. UTC yerel gün başlangıcı, SQL kaynağı ve aday 1798329600000 ms. 27 Aralık için requires_current_admission. İş veya otomatik tetik kanıtı yok.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs"
+      ],
+      "evidence": [
+        "proof/F09.4.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.5",
+      "action": "Klaviyo hesabı seçilir, maliyet kaydedilmez",
+      "expected": "Veri çekimi başlamaz.",
+      "observed": "AbC123 arayüzde seçildi. Maliyet girişi yapılmadı. Seçim beklemede, yetkili kaynak, kapsam, aday ve iş yok.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs"
+      ],
+      "evidence": [
+        "proof/F09.5.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.6",
+      "action": "Klaviyo maliyeti kaydedilir ve kurulum tamamlanır",
+      "expected": "İlk Klaviyo veri çekimi hemen otomatik başlar.",
+      "observed": "Klaviyo 90 USD tamamlandı. AbC123 için 1 pending aday. Europe/Istanbul yerel gün başlangıcı, SQL kaynağı ve aday 1798318800000 ms. 27 Aralık için requires_current_admission. İş veya otomatik tetik kanıtı yok.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs"
+      ],
+      "evidence": [
+        "proof/F09.6.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.7",
+      "action": "Üç sağlayıcı farklı saatlerde bağlanır",
+      "expected": "Her sağlayıcı kendi kurulumu tamamlandığında başlar.",
+      "observed": "Üç gerçek kurulum adımında sırasıyla 1, 2 ve 3 aday. Ek gerçek kurulumda UTC, Paris ve İstanbul yerel saatleri 17:56:11, 18:56:18, 20:56:32. Her yeni aday kendi gün başlangıcıyla eşleşti. Kurulumlar aynı UTC saati içinde gerçekleşti.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs",
+        "hoursChecked.mjs",
+        "Ghours.mjs"
+      ],
+      "evidence": [
+        "proof/F09.7.json",
+        "proof/hoursChecked7.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.8",
+      "action": "Kullanıcı Settings ekranından çıkar",
+      "expected": "İlk veri çekimi devam eder.",
+      "observed": "Üç ayrı oturum kapanınca oturum sayısı 1’den 0’a indi. Her birinde önce ve sonra aynı kurulum, hesap ve 27 Aralık anahtarı için tek aday, aynı uygunluk zamanı ve source aşaması. Gerçek iş yürütme ve mükerrerlik Faz 2.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs"
+      ],
+      "evidence": [
+        "proof/F09.8_M.json",
+        "proof/F09.8_G.json",
+        "proof/F09.8_K.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.9",
+      "action": "Kullanıcı Settings ekranını yeniden açar",
+      "expected": "Mükerrer veri çekimi başlamaz.",
+      "observed": "Üç ayrı Settings yeniden açılışında önceki hesap bulundu. Her birinde önce ve sonra aynı kurulum, hesap ve 27 Aralık anahtarı için tek aday, aynı uygunluk zamanı ve source aşaması. Gerçek iş yürütme ve mükerrerlik Faz 2.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs"
+      ],
+      "evidence": [
+        "proof/F09.9_M.json",
+        "proof/F09.9_G.json",
+        "proof/F09.9_K.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.10",
+      "action": "İlk çekim zamanlanmış refresh ile çakışır",
+      "expected": "Aynı sağlayıcı ve gün için tek işlem yürütülür.",
+      "observed": "Her sağlayıcı için ardışık iki yetkili kuyruk ve günlük ilerleme okuması yapıldı. Her birinde önce ve sonra aynı kurulum, hesap ve 27 Aralık anahtarı için tek aday, aynı uygunluk zamanı ve source aşaması. Gerçek iş yürütme ve mükerrerlik Faz 2.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs"
+      ],
+      "evidence": [
+        "proof/F09.10_M.json",
+        "proof/F09.10_G.json",
+        "proof/F09.10_K.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.11",
+      "action": "İlk kurulum 11 Aralık’ta tamamlanır",
+      "expected": "Yalnızca 10 Aralık verisi çekilir.",
+      "observed": "11 Aralık tarihini alan SQL işlevi üç sağlayıcıda 10 Aralık döndürdü. Ayrı gerçek 28 Aralık kurulumlarında üç hesap kendi yerel 27 Aralık başlangıcından uygun. Planın ilk günü 27 Aralık ve requires_current_admission. Plan 28 Aralık’ı da listeliyor. Yalnız dünün yürütülmesi sınanmadı.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs"
+      ],
+      "evidence": [
+        "proof/F09.11_M.json",
+        "proof/F09.11_G.json",
+        "proof/F09.11_K.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.12",
+      "action": "Sağlayıcı 1 Aralık’ta kesilir, 11 Aralık’ta yeniden bağlanır",
+      "expected": "Yalnızca 10 Aralık’ın eksik verisi çekilir.",
+      "observed": "Üç ayrı 18 Aralık kopuş başlangıcından 28 Aralık’ta aynı hesaba dönüş. Her birinde tek pending fiş ve tek aday, yalnız 27 Aralık kapsamı. Aynı gün kopuş ve dönüşte de tek aday. 11 Aralık SQL girdisi 10 Aralık verdi. 1–11 Aralık birebir işletilmedi.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs",
+        "gapChecked.mjs"
+      ],
+      "evidence": [
+        "proof/F09.12_M.json",
+        "proof/F09.12_G.json",
+        "proof/F09.12_K.json",
+        "proof/gap_checked_M.json",
+        "proof/gap_checked_G.json",
+        "proof/gap_checked_K.json",
+        "comparison.json"
+      ]
+    },
+    {
+      "id": "F09.13",
+      "action": "Dünün verisi tamamlandıktan sonra aynı hesap yeniden bağlanır",
+      "expected": "Tamamlanmış işlem tekrarlanmaz.",
+      "observed": "Üç ayrı 27 Aralık günlük işi completed. Aynı mağaza, kurulum nesli, bağlantı ve hesapla dönüşte aynı tek iş kimliği ve 2/8/3 committed paket korundu. finished/previously_stored, yeni iş talebi null. Google paketlerinin 2’si consumed, 6’sı pending. Merchant 99, Klaviyo 90 USD.",
+      "result": "Başarılı",
+      "method": [
+        "dailyID.mjs",
+        "daily90.mjs",
+        "main/tests/fixtures/d01-same-account-reconnect.mjs",
+        "dailycheck.cjs"
+      ],
+      "evidence": [
+        "proof/dailyID-meta.json",
+        "proof/dailyID-google_ads.json",
+        "proof/daily90-klaviyo.json",
+        "daily-comparison.json"
+      ]
+    },
+    {
+      "id": "F09.14",
+      "action": "Shopify Products yeniden bağlanır",
+      "expected": "Yalnız dünün eksik sağlayıcı işlemleri hemen başlatılır.",
+      "observed": "Settings Products kaldırma ve geri bağlamada üç sağlayıcının her biri için yalnız 27 Aralık fişi ve birer uygun aday. Eski uygun kurulumlarda eksik dün source. Tamamlanmış gün de pending fiş aldı, fakat yeniden kaynak çekimi kararı yok. Meta, Google Ads ve Klaviyo sırasıyla delivery_unavailable, delivery, delivery. Klaviyo tamamlanmış gün ilk hazırlığı read_deadline_exceeded ile durdu. Aşama ayrı boş DB’de tekrarlandı.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs",
+        "sameDay14.mjs",
+        "restore09MG.mjs",
+        "restore09K.mjs",
+        "classify14.mjs",
+        "dailycheck.cjs"
+      ],
+      "evidence": [
+        "proof/F09.14.json",
+        "proof/attempt1-restore09-stored-klaviyo.json",
+        "proof/sameDay14.json",
+        "proof/decisions14.json",
+        "proof/restore09-missing-meta.json",
+        "proof/restore09-stored-meta.json",
+        "proof/restore09-missing-google_ads.json",
+        "proof/restore09-stored-google_ads.json",
+        "proof/restore09-missing-klaviyo.json",
+        "proof/restore09-stored-klaviyo.json",
+        "comparison.json",
+        "daily-comparison.json"
+      ]
+    },
+    {
+      "id": "F09.15",
+      "action": "İlk veri çekimi gerçekleştirilir",
+      "expected": "Prova aracından elle kayıt veya komut eklenmeden çalışır.",
+      "observed": "Ürün, üç kurulumun sonunda elle iş veya aday eklenmeden dünün üç kapsam kaydını oluşturdu. Doğal kota bağlamı, rota, fiş ve iş 0. Denetim bütçesi ve sınırları girilerek elle çağrılan koordinatör üç uygun aday okudu. Tam otomatik başlangıç ve kota üretimi sınanmadı.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "verify.mjs"
+      ],
+      "evidence": [
+        "proof/F09.15.json",
+        "comparison.json"
+      ]
+    }
+  ]
+}

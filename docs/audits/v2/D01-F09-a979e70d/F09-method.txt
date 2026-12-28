@@ -1,0 +1,35 @@
+D01 F09 • Bağımsız Faz 1 doğrulaması • 28 Aralık 2026
+Ürün codex/d01-eo07a-integration a979e70d63d7d3043dbff98064d654434b4246a0. Denetim 33848beaf1a159ac8822962867d4721a707a9378. Kapsam D01-F-V1.md F09.1–15 ve ORTAK-TALIMAT.md. Her maddenin expected alanı onaylı tablo metnidir. Sonuç ve observed yalnız Faz 1 için geçerlidir.
+Yerel PostgreSQL 17.11, 127.0.0.1 port 59897. Yeni dizin, 188 migration, son dosya 20261228180000_d01_initial_reporting_day.sql. Embedded sürümde pg_cron yok, ilgili extension ve iki schedule uygulanmadı. server-proof.json ve postgres.json kurulum kayıtlarıdır. Gerçek uygulama Settings ve OAuth girişleri adstable_runtime, kuyruk ve günlük gözlem adstable_refresh_coordinator. Yönetici yalnız izole başlangıç, gözlem ve prova bütçesi. Sentetik HTTP, Silver Jewelry mağazası ve etkin hak. Canlı işlem, sistem saati veya ürün değişikliği yok.
+Yeni, boş bir denetim dizininde aynı sürüm, main ve node_modules bağlantıları, komşu D01-sql PostgreSQL ikilileri ve aynı prova dosyalarıyla tekrar için PowerShell komutları aşağıda. İlk komut ayrı pencerede, diğerleri postgres.json oluşup data_directory doğrulandıktan sonra. Kanıtlar bu koşunun takvimine aittir.
+node start.cjs --hold
+$env:F_LOCAL_BATCH='1'
+node audit09.mjs 2 4 6 1 3 5 7 11 8 9 10 12 14 15
+Remove-Item Env:F_LOCAL_BATCH
+node sameDay14.mjs
+node hoursChecked.mjs
+node gapChecked.mjs M G K
+node dailyID.mjs 4 7
+node daily90.mjs K
+node restore09MG.mjs 4 7
+node restore09K.mjs K
+$env:F09_STORED='1'
+node restore09MG.mjs 4 7
+node restore09K.mjs K
+Remove-Item Env:F09_STORED
+node classify14.mjs
+node verify.mjs
+node dailycheck.cjs
+node summary.cjs
+New-Item stop.private -ItemType File
+
+audit09.mjs her vakada önce tablo sayılarını ve kuyruk başlangıç durumunu doğrular. Önceki bütçe ve sınırlar her vaka sonunda geri yüklenir. Ayrı sürücüler sıfırdan oluşturulan DB’lerle çalışır. Doğal koşullar initial ve natural adımlarında kaydedilir. Koordinatör için açıkça girilenler queue_control ve refresh_control denetim sınırları ile bütçe. İlk kurulumlarda kota bağlamı, işlem rotası, fiş veya aday eklenmedi. Aday ancak checkQueueFromAuthority ve readPreflightSnapshot sonuçlarından okunur. Kaynak için operations.refresh_preflight_source ve yerel gece yarısı için SQL tarih işlemi bağımsızdır. comparison.json her gözlemde kaynak, aday, kuyruk, SQL yerel gece yarısı ve planın ham zamanlarını içerir. verify.mjs her bağımsız eşliği denetler, ilk kurulumlarda ayrıca ürünün verifyInitialReportingDay yordamını çağırır.
+Planın girdileri adayın eligibleFromMs ve timezone alanları ile kuyruk kontrolünün lastSuccessAtMs zamanıdır. Bağlantı zamanı bu değerin yerine konulmadı. Plan dünden sonra bugünü de listeler, authorizesDispatch false. Uygunluk, fiş, iş kaydı, kaynak çekimi, tüketim ve teslim farklı aşamalardır. Yalnız dünün ilk işe uygunluğu değerlendirildi. Bugünün verisinin çekilip çekilmediği, otomatik başlangıç, saatli gerçek yarış, iş süresi, kota üretimi ve ağda mükerrerlik Faz 2.
+F09.7 üç ayrı gerçek tamamlanma anına ek olarak UTC, Europe/Paris ve Europe/Istanbul hesap yerel saatleriyle ikinci deneme. Aradan tam saatler geçmedi. F09.7, 11 ve 12 örnek 11 Aralık tarihini operations.products_reconnect_day girdisiyle sınar. Örnek takvim kontrolü kuyruk zamanı değildir. Gerçek Settings 28 Aralık, iş günü 27 Aralık.
+F09.8 çıkış şifreli çevrimiçi oturumun kapatılmasıyla sınandı. F09.9 sunucu Settings yeniden açılışı. F09.10 birbirini izleyen iki yetkili kontrol ve günlük anahtar okuması. Görsel kullanıcı kabulü veya zamanlanmış iş yürütme sınanmadı.
+F09.12 gerçek kopuş örneği ayrı boş bir DB için ilk veri şablonudur. Yalnız gerekli bağlantı kopuk başlangıcı ve bağımlılıkları, tarih alanları 10 gün geçmişe kaydırılarak yeni DB’ye ilk kez eklendi. Seri dizileri ilk yüklenen kimliklerle eşlendi. Kısıt, tetikleyici ve ürün saati değiştirilmedi. Yeni DB’de gözlenen kayıtlar sonradan güncellenmedi. Başlangıç 18 Aralık, gerçek Settings yeniden bağlantısı 28 Aralık. Ayrıca aynı gün gerçek kopuş ve dönüş çalıştırıldı. 1–11 Aralık örneği tam akış olarak çalıştırılmadı.
+F09.13 ve 14 eski uygun kurulumlarında 1 Aralık geçmişi, hazır yetki, kota ve bütçe prova girdisidir. Gerçek günlük yürütme ve depolama sentetik sağlayıcı ve teslim yanıtlarıyla sınandı. F09.13 günlük iş ve fiş anahtarlarıyla eşleşen hesap seçildi. İlk satır sırası hesap kimliği değildir. Google aynı Merchant kimliği 99, Klaviyo 90 USD. Google için sekiz committed paketin tamamı korunur, ikisi consumed ve altısı pending. Hepsinin tüketilmiş olduğu sonucu çıkarılmadı. daily-comparison.json hesap, kurulum, iş, fiş ve aktarım durumlarını ayrı listeler.
+F09.14 bugünkü üçlü kurulumda açık Settings permission_revoke_products ve izin geri verme sameDay14.mjs ile uygulandı. Ek F09.14.json sentetik kapsam kaybı ve geri verme. Altı bağımsız eski uygun DB eksik ve tamamlanmış dünü ayrı sınar. Yeniden izin sonrasında ürünün resume_products_progress kaydı classifyDailyProgress işlevine değiştirilmeden verilir. Bekleyen fişin karar aşaması ölçülür. Otomatik işçi çalıştırılmaz.
+Ek deneme kaydı
+F09.14 önceden tamamlanmış Klaviyo günü için ilk hazırlıkta ürünün günlük işi read_deadline_exceeded ve unconfirmed döndürdü. Veritabanında durum running idi. Bu deneme Products kaldırma veya geri verme aşamasına ulaşmadı. proof/attempt1-restore09-stored-klaviyo.json saklandı. Diğer yerel denetimler bittikten sonra ayrı boş DB'de aynı restore09K.mjs K komutu ve aynı süre korumaları kullanılır. İlk zaman aşımının nedeni belirlenmedi. Bu durum hatasız günlük çalışma kanıtı verilmesini engeller. İlk güne uygunluk kontrolü ayrıca yapılır.
+Ayrı boş DB üzerindeki tekrar completed verdi. İzin gerçek Settings üzerinden kaldırılıp geri verildi. Sonuç sınıflaması delivery oldu. Ön deneme ve tekrar ayrı tutuldu. İzole PostgreSQL durduruldu ve geçici anahtar ile PID dosyasının bulunmadığı doğrulandı.

@@ -2024,7 +2024,8 @@
       "supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql": "edbe64711aea7f380a1bb83982343dcf341535a165e4311f28ecb28fd68e4365",
       "app/lib/refresh/reporting-account-worker.server.js": "ee0ecf64621b5572640cabf1f9a214cff0c3850ea5d1c823ed4503fa310da069",
       "supabase/migrations/20261228152000_d01_reporting_switch_yesterday.sql": "6326c17410c7cd2006dbcce1a9719220bcd4ca982fcc10228591908efdfde970",
-      "supabase/migrations/20261228160000_d01_same_account_reconnect.sql": "c528aa1d925673320a74dda3ec8cb382983d850ef6c86368c9d49aaf72bd64ec"
+      "supabase/migrations/20261228160000_d01_same_account_reconnect.sql": "c528aa1d925673320a74dda3ec8cb382983d850ef6c86368c9d49aaf72bd64ec",
+      "supabase/migrations/20261228180000_d01_initial_reporting_day.sql": "775ad2296f9d819dc5c92b246126a92f953871f5a328806cd06cd9201b9cd74a"
     }
   },
   "revisions": [
@@ -11583,6 +11584,39 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261228160000_d01_same_account_reconnect.sql"
+      ]
+    },
+    {
+      "id": "d01-f09-initial-reporting-day-2026-12-28",
+      "date": "2026-12-28",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local SQL, guard records and isolated PostgreSQL tests for yesterday eligibility after initial Meta account, Google Merchant and Klaviyo spend setup."
+      },
+      "rationale": "Share only the verified account-day coverage with first setup. Do not trigger automatic dispatch or change connection time, spend history, quota, permissions or completed-day checks.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false,
+        "local_migration": true
+      },
+      "tests": [
+        "node --test tests/d01-daily-progress.test.js tests/d01-products-resume-worker.test.js tests/d01-f-daily-products.test.js",
+        "Isolated PostgreSQL 17.11, tests/fixtures/d01-initial-reporting-day.mjs against Settings and coordinator observations, synthetic HTTP.",
+        "node tools/check-migration-lineage.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261228180000_d01_initial_reporting_day.sql"
       ]
     }
   ],

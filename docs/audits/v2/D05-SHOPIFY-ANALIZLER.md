@@ -6,6 +6,8 @@ D05 bağımsız incelemede aşağıdaki ürün kurallarını kullanır. Önceki 
 
 ## Geçmiş ve yeniden bağlantı
 
+[G04–G05 kararı](D01-G04-G05.md) · G04 ile silme tamamlandıktan sonra Meta, Google Ads ve Klaviyo ayrı ayrı yeni kurulum sayılır. Aynı gün aynı hesapla dönülse bile yalnız dün işlenir. Önceki bağlantının Shopify gönderimi araştırılmaz. Yeni bağlantıdaki aynı işin teknik tekrarı önlenir. G05.13 için Shopify toplamlarını teslim öncesi ve sonrası karşılaştır. Önceki teslimin etkisini kaydet. Bu denetim uygulamaya geçmiş gönderim sorgusu eklemez.
+
 | D01 kaynağı | D05 kabul koşulu |
 |---|---|
 | A09.23 | Products izni kaldırılmadan önce ve sonra aynı tarih aralığını aç. Daha önce gönderilen kampanyaların kimlikleri, satırları ve toplamları değişmemeli. |
@@ -13,9 +15,9 @@ D05 bağımsız incelemede aşağıdaki ürün kurallarını kullanır. Önceki 
 | A09.26 | Üçü de başlamamışsa yeniden bağlantıdan sonra her sağlayıcının yalnız dünkü verisi bir kez görünmeli. |
 | A09.27 | Meta ve Google tamamlanmışsa yalnız Klaviyo’nun eksik dünü eklenmeli. Diğer ikisinin gönderim sayısı ve toplamları değişmemeli. |
 | A09.28 | Products 1 Aralık’ta kaldırılıp 11 Aralık’ta geri verilirse yalnız eksik 10 Aralık verisi eklenmeli. 1–9 Aralık doldurulmamalı, daha eski kayıtlar korunmalı. |
-| B1 Meta B10.8 | 1–11 Aralık bağlantı kesintisinden sonra güncel reklam hesabının yalnız eksik 10 Aralık verisini doğrula. Önceki kampanyalar korunmalı. |
-| B2 Google Ads B10.8 | Aynı kesintide güncel hesap ve Merchant ile yalnız eksik 10 Aralık verisini doğrula. Önceki kayıtlar yeni Merchant’a taşınmamalı. |
-| B3 Klaviyo B10.8 | Aynı kesintide bağlı hesabın yalnız eksik 10 Aralık verisini doğrula. Geçmiş kampanya, Flow ve maliyetler korunmalı. D04.6 gereği eski hesabın maliyeti yeni hesaba aktarılmamalı. |
+| B1 Meta B10.8 | 1 Aralık 2026’da iki onayla Disconnect ve silme tamamlanır. 11 Aralık’ta yeniden kurulum tamamlanır. Yalnız 10 Aralık işlenir. 1–9 Aralık doldurulmaz. Daha eski AdsTable geçmişi geri yüklenmez. Güncel Reporting Account ile gönder. |
+| B2 Google Ads B10.8 | 1 Aralık 2026’da iki onayla Disconnect ve silme tamamlanır. 11 Aralık’ta yeniden kurulum tamamlanır. Yalnız 10 Aralık işlenir. 1–9 Aralık doldurulmaz. Daha eski AdsTable geçmişi geri yüklenmez. Güncel Merchant ile gönder. |
+| B3 Klaviyo B10.8 | 1 Aralık 2026’da iki onayla Disconnect ve silme tamamlanır. 11 Aralık’ta yeniden kurulum tamamlanır. Yalnız 10 Aralık işlenir. 1–9 Aralık doldurulmaz. Daha eski AdsTable geçmişi geri yüklenmez. Eski maliyet dönemlerini kullanma. |
 
 ## Hesap ve Merchant ayrımı
 
@@ -35,7 +37,7 @@ D05 bağımsız incelemede aşağıdaki ürün kurallarını kullanır. Önceki 
 
 ## Teslim ve kapanış
 
-Aynı mağaza, kurulum, sağlayıcı, hesap ve iş günü için kaynak çekimi, Dataset yazımı ve Shopify teslimini ayrı değerlendir. Aynı gün iki ayrı hesabın geçerli satışlarını birbirinin tekrarı sayma. Tamamlanmış aşamayı yineleme. Eksik teslimde yalnız eksik kısmı tamamla. Sonucu belirsiz teslimde önce önceki gönderimi doğrula. Sağlayıcı kaynaklı gerçek düzeltmeleri mükerrer işlemle karıştırma.
+Aynı etkin bağlantı, mağaza, kurulum, sağlayıcı, hesap ve iş günü için kaynak çekimi, Dataset yazımı ve Shopify teslimini ayrı değerlendir. Aynı gün iki ayrı hesabın geçerli satışlarını birbirinin tekrarı sayma. Tamamlanmış aşamayı yineleme. Eksik teslimde yalnız eksik kısmı tamamla. Sonucu belirsiz teslimde önce önceki gönderimi doğrula. Sağlayıcı kaynaklı gerçek düzeltmeleri mükerrer işlemle karıştırma.
 
 Her satırda ilgili sağlayıcı, iş günü, önceki ve sonraki değerler, gönderim sayısı, makbuz ve ekran sonucunu kaydet. Ortak kanıtı tekrar kullanabilirsin ancak her kimliğe ayrı sonuç ver. Simüle edilmiş teslim veya Dataset makbuzu Shopify ekran kabulünü kapatmaz. Gerçek ekran kontrolü için ilgili erişim ve kullanıcı kabulü gerekir.
 

@@ -75,11 +75,11 @@ Yerel entegrasyon tabanı `da5a351a`, üzerine yerel `20261225080000_d01_google_
 | İlişkili D01 kaydı | D02’de doğrulanacak davranış |
 |---|---|
 | [Shopify A01–A08](D01-A-V2.md), [A09.17, 20–21, 25–28](D01-A09-V1.md), [G08–G09](D01-G08-G09.md) | İlk kurulumda Partner ve Admin kapsamlarını ayrı kur. Products yokken üç sağlayıcının çekimi durur. İzin geri geldiğinde yalnız eksik işleri başlat. Yeniden kurulumda eski kurulumun yetkisini taşıma. |
-| [Meta B1](D01-B1-Meta-V1.md) B04, B07–B10 ve [C01–C04](D01-C-V2.md) | İlk bağlantı, Reporting Account değişimi, kesme ve yeniden bağlantıda doğru reklam hesabını ve ortak kullanım kapsamını doğrula. |
-| [Google B2](D01-B2-Google-V1.md) B04, B07–B10 ve [C05–C08](D01-C-V2.md) | Google Ads projesi, müşteri, seçilen Merchant ve kotayı tüketen hesabı ayrı doğrula. Otomatik token yenilemesini kullanıcı yeniden bağlantısından ayrı sına. |
+| [Meta B1](D01-B1-Meta-V2.md) B04, B07–B10 ve [C01–C04](D01-C-V2.md) | İlk bağlantı, Reporting Account değişimi, kesme ve yeniden bağlantıda doğru reklam hesabını ve ortak kullanım kapsamını doğrula. |
+| [Google B2](D01-B2-Google-V3.md) B04, B07–B10 ve [C05–C08](D01-C-V2.md) | Google Ads projesi, müşteri, seçilen Merchant ve kotayı tüketen hesabı ayrı doğrula. Otomatik token yenilemesini kullanıcı yeniden bağlantısından ayrı sına. |
 | [Google C07.20–44](D01-C-V2.md#c0742) | Hesap ve Merchant değişimi, yarım kalan seçim, süren iş ve geçmiş eşlemeleri koru. C07.40–41’de seçilmeyen veya kesilmiş hedefe ürün isteği gitmesin. C07.42’de aynı hedef yeniden doğrulansın. C07.43’te erişilemeyen hedef, C07.44’te eski hesap taşınmasın. |
-| [Klaviyo B3](D01-B3-Klaviyo-V1.md) B04, B06–B10 ve [C09–C12](D01-C-V2.md) | İlk bağlantı, yeniden bağlantı ve Estimated Spend değişiminde güncel sürümü doğrula. Maliyet değişimi veri çekimini kesmesin, tüketimi sıfırlamasın. |
-| Üç sağlayıcıda B10.8 ve Shopify A09.25–28 | Yürürlükteki günlük kurala göre yalnız eksik sağlayıcıların dününü al. Bağlantısız dönemi geriye dönük doldurma. Tamamlanmış işi tekrarlama. Dönem kuralı değişirse ilişkili senaryoları birlikte gözden geçir. |
+| [Klaviyo B3](D01-B3-Klaviyo-V2.md) B04, B06–B10 ve [C09–C12](D01-C-V2.md) | İlk bağlantı, yeniden bağlantı ve Estimated Spend değişiminde güncel sürümü doğrula. Maliyet değişimi veri çekimini kesmesin, tüketimi sıfırlamasın. |
+| Üç sağlayıcıda B10.8 ve Shopify A09.25–28 | G04 ile silme tamamlandıktan sonra Meta, Google Ads ve Klaviyo ayrı ayrı yeni kurulum sayılır. Aynı gün aynı hesapla dönülse bile yalnız dün işlenir. Önceki bağlantının Shopify gönderimi araştırılmaz. Yeni bağlantıdaki aynı işin teknik tekrarı önlenir. Products geri dönüşünde yalnız eksik dünü tamamla. Ara günleri doldurma. |
 
 **Meta Settings · F02.23 · 27 Aralık 2026.** Bağlı identity_v1 hesabının her Settings açılışında yaptığı debug_token çağrısının kota ve süre etkisini refresh çağrılarından ayrı ölçün. Mevcut doğrulama korunur. Değişiklik önerilirse F02.5 geçersiz token ve F02.7 eksik izin adının Settings açılışında gösterilmesi ile F02.8–9 geçici hata ve kota davranışlarını birlikte doğrulayın.
 
@@ -99,7 +99,7 @@ Yerel entegrasyon tabanı `da5a351a`, üzerine yerel `20261225080000_d01_google_
 <a id="f-grubu"></a>
 ## F grubu · Günlük çalışmanın kabulü
 
-27 Aralık 2026 · [D01 F V1](D01-F-V1.md) · #529. Aşağıdaki 23 kontrol açıktır. Kimlikler F belgesinde korunur.
+27 Aralık 2026 · [D01 F V1](D01-F-V2.md) · #529. Aşağıdaki 23 kontrol açıktır. Kimlikler F belgesinde korunur.
 
 - F06.12 · Kota ve görev hazırlığından ilk otomatik çalışmaya kadar elle kayıt eklemeden doğrula. C07.42 ve E08.4 ile aynı çalışmanın kanıtını paylaş.
 - F08.6, F08.7, F08.14, F08.15, F08.16, F08.17, F08.18 · Aynı mağazada kota, geçici hata ve eksik kayıt durumlarında diğer işlerin ilerlemesini, ham kaydı, Dataset yazımını ve kapanışı izle.
@@ -115,11 +115,11 @@ Elle başlatılan sonuç otomasyonu doğrulamaz. Bu kayıt D02 geliştirme veya 
 - Meta F09.2, F09.11–13. 20261104161732 satır 35 aynı tarih kontrolünü içeriyor. Kod incelemesi, uygulamalı tekrar açık.
 - Google F09.4, F09.11–13. google-raw-server.server.js satır 139, commit_refresh_preflight_with_deadline ve 20261020143838 satır 71 üzerinden gün başlangıcını uygunluk anıyla karşılaştırıyor. Kod incelemesi, uygulamalı tekrar açık.
 
-Her sağlayıcı için kurulumu tamamlanınca dünü beklemeden başlatma, yeniden bağlantıda yalnız eksik dünü alma, tamamlanan günü ve eşzamanlı işi yinelememe, Dataset yazımı, geri okuma ve iş kapanışı ayrı doğrulanacak. Daha eski günlere açılma yok. Shopify Products geri dönüşü F09.14 ile birlikte ele alınacak. Zamanlama veya veri erişimi kuralları bu kayıtta değiştirilmedi.
+Her sağlayıcı için kurulumu tamamlanınca dünü beklemeden başlatma, G04 sonrası eski teslimi aramadan dünü alma, aynı bağlantıdaki tamamlanan günü ve eşzamanlı işi yinelememe, Dataset yazımı, geri okuma ve iş kapanışı ayrı doğrulanacak. Daha eski günlere açılma yok. Shopify Products geri dönüşü F09.14 ile birlikte ele alınacak. Zamanlama veya veri erişimi kuralları bu kayıtta değiştirilmedi.
 
 ### 28 Aralık 2026 · F05 ve F09 · #529
 
-[Onaylanan günlük çalışma kuralı](D01-F-V1-SONUCLAR.md#f05-kararlar) ilk seçim, hesap değişimi, yeniden bağlantı ve zamanlayıcı için ortaktır. F05.4, F05.9, F05.15 ve F06.9–10 ile birlikte izle. F05.10 için Merchant değişiminde geçmiş ve mükerrer gönderim kuralı korunur. Bu kayıt çalışma kanıtı değildir.
+[Onaylanan günlük çalışma kuralı](D01-F-V1-SONUCLAR.md#f05-kararlar) aynı bağlantıdaki ilk seçim, hesap değişimi, izin yenilemesi ve zamanlayıcı için geçerlidir. F05.4, F05.9, F05.15 ve F06.9–10 ile birlikte izle. F05.10 için Merchant değişiminde geçmiş ve mükerrer gönderim kuralı korunur. Bu kayıt çalışma kanıtı değildir.
 
 <a id="d01-baslatma"></a>
 ### 28 Aralık 2026 · D01’den devralınan otomatik başlatma · Açık
@@ -139,3 +139,7 @@ D02’de üç günlük işi aynı mağazada örtüşen zamanlarda çalıştır. 
 ### F10.11 · Günlük refresh ve FX bağlantısı · Açık
 
 [F10.11 bulgusu](D01-F-V1-SONUCLAR.md#f1011-devir). Doğal günlük akışta FX çözücüsü verilmedi. D03 maliyet girdisini sağladığında günlük akışın gerekli döviz işlemini çağırdığını, kur veya raporlama dövizi eksikken yanlış etiketle tutar yazılmadığını ve bekleme nedenini doğrula. Bağlantı ve kota kontrollerini koru. [D03](D03-HAM-KAYIT.md#f1011-fx) ve [kur kabulü](D01-B3-FX.md#f1011-fx) ayrı izlenir.
+
+## G04 sonrası G05.13 · 28 Aralık 2026 · Fırat onayı · [#529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529)
+
+[G04–G05 kararı](D01-G04-G05.md) F06.10, F08.17 ve F09.12–13 için önceliklidir. G04 ile silme tamamlandıktan sonra Meta, Google Ads ve Klaviyo ayrı ayrı yeni kurulum sayılır. Aynı gün aynı hesapla dönülse bile yalnız dün işlenir. Önceki bağlantının Shopify gönderimi araştırılmaz. Yeni bağlantıdaki aynı işin teknik tekrarı önlenir.

@@ -1113,3 +1113,9 @@ Yerel prova dizini F06-independent-c3bc07b3/proof. Çalıştırılan araçlar pl
 | Klaviyo | AbC123 için 27 Aralık tek pending kayıt ve 1 aday | QwF456 için previously_stored, yeni iş yok |
 
 **Kanıt.** İzole PostgreSQL 17.11, 186 migration üzerine her kopyada yeni migration, pg_cron yok. tests/fixtures/d01-same-account-reconnect.mjs, yerel F0610-local-59875 içinde missing.log, m.log, g.log, k.log. Eksik gün bileti kuyruk kontrolünden önce doğrulandı. Aday okuması için prova bütçesi ve kuyruk sınırları kullanıldı. Tam gün için önce hazır hesapla gerçek Dataset yazımı ve iş kapanışı yapıldı. Sonra aynı gün bağlantı kesilip aynı hesaba dönüldü. Sağlayıcı HTTP ve Shopify teslimi sentetik. 19 regresyon testi, migration takibi, OAuth ve ham kayıt korumaları geçti. Üç haftalık kesinti, otomatik çalıştırma, canlı Shopify teslimi, ortak DB ve CI bu çalışmanın dışında.
+
+### 28 Aralık 2026 · F06.10 bağımsız tekrar · 52e11ff8
+
+Önceki hatanın nedeni, etkisi ve düzeltmesi yukarıdaki iki kayıtta. Aynı denetçi izole PostgreSQL’de 187 migration ile 6/6 yerel kontrolü doğruladı. Aynı hesaba dönüşte 27 Aralık eksikse hesap saat diliminde yalnız dün için 1 bekleyen kayıt ve 1 aday oluştu. Meta bağlantısı 3→8, Google Ads 4→10, Klaviyo 2→6. Ayrı tamamlanmış gün provalarında üçünde de finished/previously_stored, claim=null görüldü. Tek işin kimliği, günü, fence ve kaynak kayıtları korundu.
+
+Google’da 8 kaynak grubunun 6’sı dönüş öncesinde ve sonrasında pending kaldı. Bunların tüketimi doğrulanmadı. Meta ve Google paralel hazırlıkta PostgreSQL 57014 aldı, süreler değişmeden yeni veritabanlarında seri tekrar geçti. Uzun kesinti sınanmadı. HTTP ve Shopify teslimi sentetik. Otomatik başlatma F06.12 ile D02’de. Kanıt dizini F0610-independent-52e11ff8/proof ve postgres.json. F06.10 kabulü iş hazırlığı ve mükerrer iş kontrolüyle sınırlıdır.

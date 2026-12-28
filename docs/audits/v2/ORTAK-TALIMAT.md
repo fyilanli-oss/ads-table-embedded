@@ -24,10 +24,10 @@ Denetimin sonunda aşağıdaki soruların cevapları elde edilmelidir.
 | No | Denetçi | Uzmanlık alanı |
 |---:|---|---|
 | D01 | Kurulum ve OAuth | Shopify kurulumu, sağlayıcı bağlantıları, hesaplar ve maliyet tanımları |
-| D02 | Sınırlar ve kısıtlamalar | Limitler, kotalar, süreler, paketler ve durdurma koşulları |
+| D02 | Sınırlar ve kısıtlamalar | Limitler, kotalar, süreler, paketler ve durdurma koşulları. [D01 otomatik başlatma koşulları](D02-REFRESH.md#d01-baslatma) |
 | D03 | Ham kayıt ve Dataset | Sağlayıcı sorgularından Dataset yazımına kadar veri akışı. [Klaviyo C11](D01-C-V2.md#c11--email-ve-mobil-servisler-için-izinler) kapsamında RCS kanal değeri ve WhatsApp harcaması dahil. |
 | D04 | Veritabanı mimarisi | PostgreSQL, veri modeli, migration, bütünlük ve performans |
-| D05 | Shopify Analizler | Dataset okumasından Shopify rapor ekranına kadar bütün süreç |
+| D05 | Shopify Analizler | Dataset okumasından Shopify rapor ekranına kadar bütün süreç. [D01 geçmiş ve teslim kabul koşulları](D05-SHOPIFY-ANALIZLER.md) |
 | D06 | Yetkiler ve veri yaşam döngüsü | Veri izolasyonu, erişim yetkileri, gizlilik, saklama ve silme |
 | D07 | Rapor matematiği | Formüller, atıf, maliyet dağıtımı, ürün ilişkileri ve mutabakat |
 | D08 | Proje ve iş yönetimi | GitHub, geliştirme geçmişi, açık işler, mükerrerlik ve tamamlanma durumları |

@@ -1060,3 +1060,7 @@ Denetçi c3bc07b3 sürümünü yeni PostgreSQL 17.11 ortamında 186 migration il
 Üçünde 28 Aralık UTC tarihinde B hesabının yalnız 27 Aralık verisi Dataset'e yazıldı ve tek iş kapandı. A'ya dönünce yalnız 27 Aralık kuyruğa girdi. A'nın bekleyen işi çalıştırılmadı. B'ye tekrar dönünce previously_stored görüldü ve ikinci iş alınmadı. UTC dışındaki New York, Tokyo ve Kiritimati kontrolleri yalnız tarih fonksiyonunu kapsadı.
 
 **Otomatik çalıştırma açık.** Denetçi uygulamada veya araçlarda işçiyi başlatan çağrı bulamadı. Mevcut provada dinleyiciyi test başlatıyor ve geçerli planı sağlıyor. Bu süreç çalışmadan hesap seçimi tek başına anında veri çekimini garanti etmiyor. Üç haftalık dönüş ve canlı teslim bu sonuçla kapanmaz.
+
+### 28 Aralık 2026 · A–F devir kaydı
+
+[Hesap ve geçmiş kararlarının](#f05-kararlar) otomatik başlatma bölümü [D02’ye](D02-REFRESH.md#d01-baslatma), Shopify gönderimi ve rapor ekranı bölümü [D05’e](D05-SHOPIFY-ANALIZLER.md) devredildi. Her kaynak kimliği için karşılık gelen sonuç ilgili denetimde kaydedilecek. Bu devir uygulama veya test sonucu değildir.

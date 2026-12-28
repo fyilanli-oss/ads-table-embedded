@@ -167,3 +167,7 @@ Yerel düzeltme 30791f17, ilk kurulum testinin USD beklentisi e4027147. İlgili 
 [Hesap ve Merchant geçmişi, Klaviyo Change value ve eksik dünkü iş](D01-F-V1-SONUCLAR.md#f05-kararlar). B3, C12, D ve E için eski düzeltme beklentileri yeni geliştirmeden önce gözden geçirilecek. F05 açık.
 
 [28 Aralık 2026 · Klaviyo maliyeti · B3, C12, D, E ve F05.15 için güncel kabul eki](D01-KLAVIYO-MALIYET-V1.md)
+
+### 28 Aralık 2026 · A–F geçmiş rapor etkilerinin devri · #529
+
+[Otomatik başlatma ve eksik gün · D02](D02-REFRESH.md#d01-baslatma) ve [Shopify gönderimi, geçmiş ve mükerrerlik · D05](D05-SHOPIFY-ANALIZLER.md) açık. D01 sonuçları ve sayıları korunur. [Klaviyo maliyet kararları](D01-KLAVIYO-MALIYET-V1.md) yürürlüktedir.

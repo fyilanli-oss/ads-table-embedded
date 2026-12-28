@@ -120,3 +120,10 @@ Her sağlayıcı için kurulumu tamamlanınca dünü beklemeden başlatma, yenid
 ### 28 Aralık 2026 · F05 ve F09 · #529
 
 [Onaylanan günlük çalışma kuralı](D01-F-V1-SONUCLAR.md#f05-kararlar) ilk seçim, hesap değişimi, yeniden bağlantı ve zamanlayıcı için ortaktır. F05.4, F05.9, F05.15 ve F06.9–10 ile birlikte izle. F05.10 için Merchant değişiminde geçmiş ve mükerrer gönderim kuralı korunur. Bu kayıt çalışma kanıtı değildir.
+
+<a id="d01-baslatma"></a>
+### 28 Aralık 2026 · D01’den devralınan otomatik başlatma · Açık
+
+Mevcut F09 ve F06.9–10 denetiminde, test aracının işçiyi elle başlatmasına veya hazır plan vermesine gerek kalmadan ilk kurulum, hesap değişimi ve yeniden bağlantıda günlük işin başladığını doğrula. A09.25–28, Meta B10.8, Google Ads B10.8 ve Klaviyo B10.8 için ayrı sonuç kaydet. F05.4, F05.9 ve F05.15 için aynı hesabın dünü eksikse yalnız o gün işlenmeli. Tamamlanmışsa zamanlayıcı ikinci kez başlatmamalı. F05.10’da Merchant değişimi tek başına aynı satışı tekrarlatmamalı.
+
+Bu çalışma Faz 2’ye aittir. Aynı bağımlılığı D01’de her karşılaşmada yeni bulgu olarak açma. İş ve gün kimliklerini [D05’in teslim kontrollerine](D05-SHOPIFY-ANALIZLER.md) aktar. D02 sonucu Shopify ekran kabulünü kapatmaz.

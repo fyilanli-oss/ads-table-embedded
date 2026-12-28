@@ -13,3 +13,7 @@ D03’ün Google, Meta ve Klaviyo kayıtlarıyla Shopify ürün doğrulama bağl
 ## [G-RET-02 · Açık](https://github.com/fyilanli-oss/ads-table-embedded/pull/529#issuecomment-8161223734) · 28 Aralık 2026
 
 Rapora bağlı olmayan metaverilerin 365 günlük süresini ve D03 ile birlikte raporların gerekli ham kayıtlarla üç yıl saklanmasını yeniden değerlendir. Otomatik temizliği ve D06 ile yedekten dönüşte silmelerin korunmasını doğrula. G-RET-01 ayrı kalır.
+
+## D01 · G grubu devri · 28 Aralık 2026
+
+[G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık. Bu denetim için D04 satırlarını kullan.

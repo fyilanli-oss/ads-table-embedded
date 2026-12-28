@@ -143,3 +143,7 @@ D02’de üç günlük işi aynı mağazada örtüşen zamanlarda çalıştır. 
 ## G04 sonrası G05.13 · 28 Aralık 2026 · Fırat onayı · [#529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529)
 
 [G04–G05 kararı](D01-G04-G05.md) F06.10, F08.17 ve F09.12–13 için önceliklidir. G04 ile silme tamamlandıktan sonra Meta, Google Ads ve Klaviyo ayrı ayrı yeni kurulum sayılır. Aynı gün aynı hesapla dönülse bile yalnız dün işlenir. Önceki bağlantının Shopify gönderimi araştırılmaz. Yeni bağlantıdaki aynı işin teknik tekrarı önlenir.
+
+## D01 · G grubu devri · 28 Aralık 2026
+
+[G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık. Bu denetim için D02 satırlarını kullan.

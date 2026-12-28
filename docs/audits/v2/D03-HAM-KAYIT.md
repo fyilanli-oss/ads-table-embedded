@@ -18,3 +18,7 @@ Google, Meta ve Klaviyo için Shopify ürün doğrulaması dahil kaynak türü, 
 ## [G-RET-02 · Açık](https://github.com/fyilanli-oss/ads-table-embedded/pull/529#issuecomment-8161223734) · 28 Aralık 2026
 
 Rapora bağlı olmayan ham kayıtların 90 günlük süresini ve üç yıllık rapor geçmişi için hangi kaynakların gerekli olduğunu Shopify, Meta, Google ve Klaviyo için ayrı incele.
+
+## D01 · G grubu devri · 28 Aralık 2026
+
+[G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık. Bu denetim için D03 satırlarını kullan.

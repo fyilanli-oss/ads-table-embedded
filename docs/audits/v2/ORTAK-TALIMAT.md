@@ -339,7 +339,7 @@ Test çalıştırılması ayrıca onaylandığında:
 
 ### 15.1 Kalıcı regresyon testleri ve sürüm yönetimi
 
-D01 için [G08 kaldırma ve G09 yeniden kurulum kapsamı](D01-G08-G09.md) 24 Aralık 2026'da kaydedildi. Bu açık kontroller onaylı senaryo sayısına dahil değildir.
+[G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık. G08 ve G09 için önceki taslak kapsamı bu sürümle güncellendi.
 
 D01’in A ve B grupları [Shopify kurulumu ve başlangıç · A01–A08 · V2](D01-A-V2.md) (71), [Products izni ve sağlayıcı bağımlılığı · A09 · V1](D01-A09-V1.md) (28), [B1 Meta · B01–B10 · V1](D01-B1-Meta-V1.md) (96), [B2 Google Ads · B01–B10 · V2](D01-B2-Google-V2.md) (84) ve [B3 Klaviyo · B01–B10 · V1](D01-B3-Klaviyo-V1.md) (110) olmak üzere toplam 389 senaryodur.
 

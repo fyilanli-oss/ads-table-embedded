@@ -45,3 +45,7 @@ Her satırda ilgili sağlayıcı, iş günü, önceki ve sonraki değerler, gön
 ## [G-RET-02 · Açık](https://github.com/fyilanli-oss/ads-table-embedded/pull/529#issuecomment-8161223734) · 28 Aralık 2026
 
 D06 ile sağlayıcı verisinin Shopify’a aktarım yetkisini, ilk bağlantı ve Disconnect bilgilendirmesini, gönderilmiş App Events kayıtlarının silme sınırlarını doğrula. Sorgulama süresini fiziksel silme kanıtı sayma.
+
+## D01 · G grubu devri · 28 Aralık 2026
+
+[G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık. Bu denetim için D05 satırlarını kullan.

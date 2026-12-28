@@ -8,3 +8,7 @@ Shopify, Meta, Google ve Klaviyo için sürelerin gerekçesini, başlangıcını
 ## G03 · Dışarıdan kaldırma ve silme sınırı
 
 [G03 · Sağlayıcı tarafında erişimin kaldırılması](D01-G03-V1.md) · [EO-07-F · Meta kimlik eşleşmesi](EO-07-F-G03-META.md) · Açık, çalıştırılmadı. Erişim hatası, doğrulanmış kaldırma ve zorunlu silme talebini ayrı doğrula.
+
+## D01 · G grubu devri · 28 Aralık 2026
+
+[G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık. Bu denetim için D06 satırlarını kullan.

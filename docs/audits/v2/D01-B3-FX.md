@@ -23,3 +23,8 @@ Bu kayıt [#529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529) ka
 ## EO-07-A · Ortak raporlama dövizi seçimi
 
 25 Aralık 2026 · [D01 E06.13](README.md#e0613) · Açık. Bu seçim tüm mağazanın raporlama dövizidir. Klaviyo fatura dövizi ayrı tutulur. İlk denetimde uygulama rolünde app.select_reporting_currency çalıştırma yetkisi görülmedi. Raporlama dövizi geliştirmesinde yetkili uygulama yolunu belirle, kullanıcı seçimini o rol üzerinden kaydet ve aynı mağaza için geri oku. Yalnız okuma, önceden girilmiş değer veya yönetici provası yeterli değildir. E06.13 ve E03.6’ya sonucu bağla. Bu kayıt yetki değişikliği içermez.
+
+<a id="f1011-fx"></a>
+### F10.11 · İki kaynak dövizinden ortak raporlama dövizine · Açık
+
+[F10.11 bulgusu](D01-F-V1-SONUCLAR.md#f1011-devir). Analiz dövizi, e-posta fatura dövizi ve mağazanın raporlama dövizini ayrı doğrula. Satış ve maliyeti kendi kaynak dövizlerinden hedefe çevir. Aynı dövizde ikinci dönüşüm yapma. Kur bulunmadığında tutarı sıfır veya farklı dövizle gösterme. B04.17, B04.22 ve B04.23 ile birlikte tekrar sınanacak. [D03 girdisi](D03-HAM-KAYIT.md#f1011-fx) ve [D02 günlük akışı](D02-REFRESH.md#f1011-fx) tamamlanmadan uçtan uca kabul verilmez.

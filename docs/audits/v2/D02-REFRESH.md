@@ -134,3 +134,8 @@ Bu çalışma Faz 2’ye aittir. Aynı bağımlılığı D01’de her karşıla�
 28 Aralık 2026 · [F05 kapanışı](D01-F-V1-SONUCLAR.md#f05-kapanis). Aynı mağazada Meta, Google Ads ve Klaviyo doğru hesapları kullandı. İki örtüşen koşuda Google, commit_google_dataset_source sırasında refresh_control kilidini beklerken 57014 ile durdu. Google için Dataset’e satır yazılmadı. Kaynak kanıtlar F05.17 satırı, proof/overlap.json, proof/overlap-two.json ve private-pg.log.
 
 D02’de üç günlük işi aynı mağazada örtüşen zamanlarda çalıştır. Hangi işlemin kilidi tuttuğunu, bekleme süresini ve her sağlayıcının iş sonucunu kaydet. Aynı çalışmada üç sağlayıcının da kendi hesabıyla Dataset yazımını ve iş kapanışını tamamladığını doğrula. Ayrı koşumlardaki başarı bu maddeyi kapatmaz.
+
+<a id="f1011-fx"></a>
+### F10.11 · Günlük refresh ve FX bağlantısı · Açık
+
+[F10.11 bulgusu](D01-F-V1-SONUCLAR.md#f1011-devir). Doğal günlük akışta FX çözücüsü verilmedi. D03 maliyet girdisini sağladığında günlük akışın gerekli döviz işlemini çağırdığını, kur veya raporlama dövizi eksikken yanlış etiketle tutar yazılmadığını ve bekleme nedenini doğrula. Bağlantı ve kota kontrollerini koru. [D03](D03-HAM-KAYIT.md#f1011-fx) ve [kur kabulü](D01-B3-FX.md#f1011-fx) ayrı izlenir.

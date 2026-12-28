@@ -1194,3 +1194,8 @@ Fırat’ın onayıyla F09 Faz 1 [15/15 bağımsız sonuç](D01-F09-a979e70d/F09
 F10.11 · EUR analiz hesabında 90 USD ve 90 CAD ayrı ayrı doğru kaydedildi. Geçerli maliyet dönemi olan ayrı USD hesap örneklerinde aynı dövizde 90 USD günlük 1+2 USD olarak dağıtıldı. CAD için iki kanal boş kaldı. Doğal günlük yolda FX çözücüsü yoktu. Ek denemelerde gerçek FX işlevine giren iki e-posta satırında hem USD hem CAD örneklerinde maliyet ve fatura dövizi eksikti. Girişten sonra execution_unconfirmed. Kök neden ve çözüm henüz belirlenmedi. [Gerçek kur dönüşümü](D01-B3-FX.md) ayrı kabul.
 
 F10.2 · Orders okuma işlevi izni kullanıyor. Otomatik çağrı ve nihai rapor tüketimi sınanmadı. F10.12 · Gereksiz zorunlu kurulum işlemi görülmedi. Tek seçenekli üç yeniden kayıt ve üç teknik kanıt düğmesi normal kurulum için gerekmiyor. Ürün değişikliği yapılmadı.
+
+<a id="f1011-devir"></a>
+### F10.11 · Faz 1 değerlendirmesi ve devir
+
+Fırat ile mutabakat doğrultusunda fatura tutarı ve dövizinin Settings kaydı doğrulandı. [F10.11 ilk kapsamıyla başarısız ve açık](D01-F10-a979e70d/F10-summary.json). Eksik kısımlar [D03 Dataset girdisi](D03-HAM-KAYIT.md#f1011-fx), [D02 günlük refresh bağlantısı](D02-REFRESH.md#f1011-fx) ve [FX ve raporlama dövizi kabulü](D01-B3-FX.md#f1011-fx) altında takip edilecek. F02.25 de D02’de açık. Bu devir bir düzeltme veya yeni test sonucu değildir.

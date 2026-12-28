@@ -968,3 +968,12 @@ bdeb2553c4f5ca90a8b5ec46c95de20f71ed1982, izole PostgreSQL 17.11, 182 migration,
 - Her iki klasörde postgres.json ve private-pg.log bulunur. Yeni boş özel klasörde start.cjs --hold ve samples.cjs ardından doğrudan okumalar sources.mjs, stale.mjs, past.mjs, entry.mjs, switch.mjs, timed.mjs, period.mjs, usd.mjs, effective.mjs. Günlükler concurrent.mjs, parallel.mjs, chain.mjs, solo.mjs ve merch97.mjs 10. İkinci klasörde generate.cjs ve dual.mjs 4 9. İki özel PG çalışması da kapatıldı.
 
 F05 açık. 17 madde kendi kabul ölçütünü karşıladı. F05.4, F05.9 ve F05.15 için hesap değişikliğinden sonra günlük veri alınamadı. Bu denetimde düzeltme uygulanmadı. F05.10 için hazır kota şartı ve F05.17 için eşzamanlı tamamlanma sorunu ayrıca korunuyor. Kanıt adları yerel D01-F-F05-59729 klasörüne göredir.
+
+### F05.15 · 28 Aralık 2026 · Kimlik düzeltmesi geçti, günlük iş açık
+
+- Eski hesabın active=false kaydı güncel yetki listesine giriyor ve tek hesap bekleyen Klaviyo işi istek öncesi duruyordu. 419dd899 yalnız etkin hesapları ve etkin reklam hesabı seçimini okuyor. Geçmiş satırlar silinmedi. İki koruma kontrolü geçti.
+- İki izole PostgreSQL 17.11 ortamı, 183 migration, sentetik HTTP. pg_cron yok. Doğrudan Meta ve Google 1/2/3 hesap ve Google yönetici erişiminde seçilen hesap korundu. F05.4 ve F05.9 günlük geçişleri açık.
+- Klaviyo AbC123 pasif, yalnız QwF456 güncel. Eski geçmiş korundu. USD rapor provasında 90 ve 120 USD aylık maliyet Product ve Channel için sırasıyla 3 ve 4 USD. Kur dönüşümü denenmedi.
+- Products kaldırılıp yeniden verildi. İlk test dün için hesap kimliği bekledi ve başarısız oldu. Üç bağlantı da bugün kuruldu. Tarihler değiştirilmeden yapılan tekrarda dünkü günün uygunluk başlangıcından önce olduğu ve ineligible sonucu doğrulandı. Uygun bir günde yeniden başlama doğrulanmadı.
+- Bağımsız tekrar D01-F-F0515R-59739/results.json. Bütçesiz tabanda configuration_missing. İki bütçe ve 18 rota önceden hazırken kimlik geçti, QwF456 sürüm 6 kuyrukta not_due, aday yok, authority_required, günlük HTTP ve Dataset yazımı yok. Kota bağlamı AbC123 sürüm 2 kaldı. İş o aşamaya ulaşmadığından kota engeli henüz kanıtlanmadı.
+- F0515-active-59729 altında before.log ve unit.log. bdeb2553 ve düzeltme ile aynı 806 testte aynı 795 başarı ve 11 hata. Google 5 ve Meta 6 integrated prewrite testi. Ayrı değerlendirme gerekiyor. İzole sunucular kapatıldı. Ortak DB, canlı, CI ve yayın yok.

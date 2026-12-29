@@ -19,6 +19,14 @@ import "@shopify/shopify-api/adapters/node";
 import {shopifyApi,ApiVersion,LogSeverity,Session} from "@shopify/shopify-api";
 import {abstractFetch,setAbstractFetchFunc} from "@shopify/shopify-api/runtime";
 import {createShopifyAdminIdentitySdkBridge} from "../app/lib/refresh/shopify-admin-sdk-quota-bridge.server.js";
+import {assertBackgroundCandidate} from "./fixtures/shopify-background-candidate-permission.js";
+
+// Finish async SDK setup before registering tests so filtered runs cannot trigger early cleanup.
+const sdkRoot=import.meta.resolve("@shopify/shopify-app-react-router/server");
+const {graphqlClientFactory}=await import(new URL("./clients/admin/graphql.mjs",sdkRoot));
+const {handleClientErrorFactory}=await import(new URL("./authenticate/admin/helpers/handle-client-error.mjs",sdkRoot));
+const originalSdkFetch=abstractFetch;after(()=>setAbstractFetchFunc(originalSdkFetch));
+
 import {createRefreshWorkRepository} from "../app/lib/database/refresh-work-repository.server.js";
 import {quotaRouteIdentity} from "../app/lib/refresh/quota-scope-resolver.server.js";
 import {refreshQuotaWait} from "../app/lib/refresh/quota-work-wait.server.js";
@@ -583,11 +591,6 @@ test("bound constructor: pre-aborted caller does not read runtime or quota SQL",
   await assert.rejects(f.create().readEvidence(), /IDENTITY_READ_ABORTED/); assert.equal(f.loads.length, 0); assert.equal(f.queries.length, 0);
 });
 
-import {assertBackgroundCandidate} from "./fixtures/shopify-background-candidate-permission.js";
-const originalSdkFetch=abstractFetch;after(()=>setAbstractFetchFunc(originalSdkFetch));
-const sdkRoot=import.meta.resolve("@shopify/shopify-app-react-router/server");
-const {graphqlClientFactory}=await import(new URL("./clients/admin/graphql.mjs",sdkRoot));
-const {handleClientErrorFactory}=await import(new URL("./authenticate/admin/helpers/handle-client-error.mjs",sdkRoot));
 const sdkApi=shopifyApi({apiKey:"a".repeat(32),apiSecretKey:"b".repeat(32),hostName:"example.com",apiVersion:ApiVersion.October26,
   isEmbeddedApp:true,logger:{level:LogSeverity.Error,log:()=>{}}});
 test("E01.5 Klaviyo background job verifies the Shopify parent without a browser",async()=>{

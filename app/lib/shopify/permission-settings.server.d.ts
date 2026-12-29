@@ -1,5 +1,7 @@
 import type {PermissionFeature} from "../ui/permission-explanation-flow.js";
 export const PERMISSION_SETTINGS_AVAILABILITY: Readonly<Record<PermissionFeature, boolean>>;
+export function inspectDisconnect(database: unknown, installationAuthority: unknown,
+  provider: "meta" | "google_ads" | "klaviyo", pending: {connectionId: string; version: number}): Promise<boolean>;
 export function checkDisconnectRefresh(database: unknown, installationAuthority: unknown, feature: "meta" | "google_ads" | "klaviyo"): Promise<PermissionSettingsResult>;
 export type PermissionSelection = Readonly<{
   connectionId: string; version: number; reportingAccountId: string | null;

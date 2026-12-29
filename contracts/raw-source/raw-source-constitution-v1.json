@@ -546,7 +546,7 @@
       "app/lib/oauth/oauth-permission-profile.server.js": "d44969767b3f111d235b6ec28000aa269e0cf34a8f34f341e85313f411233375",
       "app/lib/oauth/oauth-transaction.server.js": "c2f9d4969380c7eb4a5d5f2da46bcdffde3a493e3c6d13ad23702a749d208923",
       "app/lib/oauth/provider-account-authority.server.js": "fd0bad91317e1ac5bf9a7be029edbec4e71786779c2226ebee53065302780c6e",
-      "app/lib/oauth/provider-connection-lifecycle.server.js": "4bf0bd8d2b6731f52784b5228e52364afc605181f3bdec35092b2d63941b20b2",
+      "app/lib/oauth/provider-connection-lifecycle.server.js": "ddb1ea28a13fd402c1fbd2dd0ce4983056607760177988602ac4bc2084aa21c7",
       "app/lib/oauth/token-envelope.server.js": "b06ef4f19c09c0315167808c355e771e61b07ff3ec86b43788e7ba4a07ff0277",
       "app/lib/oauth/token-vault.server.js": "79477d7a936a5cb2648d2f886e0b44b7a2ea35f4ecd7a94f2e6e3d33d90ac1b7",
       "app/lib/privacy/customer-source-private-request.server.js": "094f8cb5d8011ef19c7de33b72b8da7b81c2e4282f86bd6e21b83fd221aade02",
@@ -792,8 +792,8 @@
       "app/lib/shopify/permission-scope-protocol.server.js": "8eb764eaf4ab827937422d4825f02f1df231333cfb7facf8a8d629c39bc8b60b",
       "app/lib/shopify/permission-scopes.server.d.ts": "5148afc7a226a373cd69452e2acd96bfeec9315e659497e526012bf9e6d1675c",
       "app/lib/shopify/permission-scopes.server.js": "7481e5c7189c47ff911ed2a0e3ed36acc496d78e57f1e952b14235d639311cdc",
-      "app/lib/shopify/permission-settings.server.d.ts": "9c1cef50779181aab854bd665710f372d2748ddd5021b909eda0613ea994e1a0",
-      "app/lib/shopify/permission-settings.server.js": "44ccdcfb150661199729b08369311a7f71cf5252772af2f4067e581a51d45304",
+      "app/lib/shopify/permission-settings.server.d.ts": "edf9be3d8459d33a19ab3683eb9236029dc476aa780fa225fe5dbba8da780acf",
+      "app/lib/shopify/permission-settings.server.js": "1fe5e7e79d46bd11ccca4af1795c3b277108d6a3183878dbb080c9e4bd2dd169",
       "app/lib/shopify/privacy-lifecycle.server.d.ts": "e8f6385350b5401c7c5a8f4c8d5fdaa580f18e8e268923daf6bf5670939e4a91",
       "app/lib/shopify/privacy-lifecycle.server.js": "d3d36c37b76d004c1310cd8007f97f7af56e4caec29f362d057384bbeeed73a0",
       "app/lib/shopify/privacy-webhook.server.d.ts": "49587569d9acf4682d9a65639960720ed366ce31b460d2c9d12f78005a6e4d1c",
@@ -825,7 +825,7 @@
       "app/routes.ts": "c224011fc0a9fa9450365be79e9808db696688fa2185af4743ff993451cf5c30",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "2e415d147f98580b6df00356166f5ba8e42efbe7494b4837bbb10bcf175da9df",
+      "app/routes/_admin.settings.tsx": "a07f435fe99d00a9c7f01b70a75603b51875e1330e7a7d8f04116469792f679a",
       "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -861,7 +861,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "4250b4df926abd2e7e01666fe4c028881f67c617013e6035a941b350ad933c1f",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "c9695b2fd294550a1e603210ce2dea76ee33015976113c4bc969752946daf256",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "008b9b55ce26ceb4d9895a444fa2a63b63291356faabfe7f2c722a72cbf6027e",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "006873207482ad5bb93a0e84224298727c0694b183101558a398473d2e55be1f",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1469,7 +1469,7 @@
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
       "tests/source-retention.test.js": "0fa43b2050984eec011923225341846ca7af8753a2d753abd90ff921b037f532",
       "tests/source-rule-store.test.js": "63b6ba585102e416682e0e6b6d08187707ef6982dafc20b885f2e25208d218a1",
-      "tests/step07-settings-corrections.test.js": "60358c0cf3099af0dc904c03a34b9327220693406d68be034f0e9f0b587aee96",
+      "tests/step07-settings-corrections.test.js": "e953428b4d0d3e16946a83ba2ab83b226d89882eefd55bc58a67f0df4bd8bde5",
       "tests/verified-mapping-store.test.js": "02cd11c50353248e30a92ff7f6691bd26bfe4791f5ae5be909b69cd956f81f8f",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
@@ -1581,7 +1581,9 @@
       "supabase/migrations/20261229140000_d01_disconnect_erasure_request.sql": "20e33efcbdae373070f4e54a491cd32c9a8f8fce66a5df03e0e6bc54b6c06d5f",
       "tests/fixtures/d01-g0407-erasure-request.mjs": "6efe29406c3188e29a5b31c8147dfa920ab3685d128af185202bfe2d4956cb50",
       "supabase/migrations/20261229150000_d01_disconnect_provider_erasure.sql": "7e96dbfa884e683ff763b9f1308ee5cc723b61d6b79cf008afc4c96da5e1bda2",
-      "tests/fixtures/d01-g0407-provider-erasure.mjs": "ecd05dc8e46918fef3601e917c5b2bda746a964a426a22515adede6585e1d7b8"
+      "tests/fixtures/d01-g0407-provider-erasure.mjs": "ecd05dc8e46918fef3601e917c5b2bda746a964a426a22515adede6585e1d7b8",
+      "supabase/migrations/20261229160000_d01_disconnect_attempt.sql": "a15eaff64e0f67859d80c2f9616728444f563ea9b011a73e7b40b0973b61a9f8",
+      "tests/fixtures/d01-g0419-disconnect-settings.mjs": "fdd41d82c6c9716d3397824a54a145bf8cd00112e25e1bd8da0f665e5bac71f5"
     }
   },
   "revisions": [
@@ -11978,6 +11980,46 @@
         "supabase/migrations/20261229150000_d01_disconnect_provider_erasure.sql",
         "tests/fixtures/d01-g0407-erasure-request.mjs",
         "tests/fixtures/d01-g0407-provider-erasure.mjs"
+      ]
+    },
+    {
+      "id": "d01-g0419-disconnect-settings-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G04.19 Settings status, connection-version-bound attempt, local SQL migration, application code, protection records and isolated tests for Meta, Google Ads and Klaviyo."
+      },
+      "rationale": "Settings distinguishes active Disconnect from incomplete attempts. Maintain a server-side attempt across commits. Recheck under the existing provider guard, fence stale retries and release after failure. The one minute orphan recovery window never overrides an active transaction. Only adstable_runtime can invoke the scoped helper among application roles. No live operations, CI or release.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-03d-provider-connection-lifecycle.test.js tests/eo-04b-meta-oauth-account-selection.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/google-meta-settings-flow.test.js tests/step07-settings-corrections.test.js",
+        "node tools/check-migration-lineage.mjs",
+        "Isolated PostgreSQL 17 D01 verifyDisconnectSettings with synthetic provider responses, Settings reloads between commits and interrupted verification with retry in tests/fixtures/d01-g0419-disconnect-settings.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/provider-connection-lifecycle.server.js",
+        "app/lib/shopify/permission-settings.server.d.ts",
+        "app/lib/shopify/permission-settings.server.js",
+        "app/routes/_admin.settings.tsx",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261229160000_d01_disconnect_attempt.sql",
+        "tests/fixtures/d01-g0419-disconnect-settings.mjs",
+        "tests/step07-settings-corrections.test.js"
       ]
     }
   ],

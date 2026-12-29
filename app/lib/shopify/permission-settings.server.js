@@ -8,6 +8,10 @@ export async function checkDisconnectRefresh(database, installationAuthority, fe
   return {kind:"status", feature, stage:ready ? "disconnect_ready" : "refresh_in_progress"};
 }
 
+export async function inspectDisconnect(database, installationAuthority, provider, pending) {
+  return createProviderConnectionLifecycle({database}).canRetryDisconnect(installationAuthority, provider, pending);
+}
+
 // Deployment/readiness switches are server-owned. No browser field can open a
 // release gate. The Settings composition supplies the explicit
 // server release configuration. Klaviyo keeps its existing authorization path.

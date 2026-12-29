@@ -1,6 +1,6 @@
 import {usePermissionSettings} from "../components/use-permission-settings";
 import {logPermissionFailure} from "../lib/server-error-log.server.js";
-import {checkDisconnectRefresh, createPermissionSettings, providerStatus, PERMISSION_SETTINGS_AVAILABILITY} from "../lib/shopify/permission-settings.server.js";
+import {checkDisconnectRefresh, inspectDisconnect, createPermissionSettings, providerStatus, PERMISSION_SETTINGS_AVAILABILITY} from "../lib/shopify/permission-settings.server.js";
 import type {PermissionFeature} from "../lib/ui/permission-explanation-flow.js";
 import type {ActionFunctionArgs, HeadersFunction, LoaderFunctionArgs, ShouldRevalidateFunctionArgs} from "react-router";
 import {boundary} from "@shopify/shopify-app-react-router/server";
@@ -46,7 +46,7 @@ type Advertiser = {
   timezone: string | null;
 };
 
-type DisconnectPending = {view: "disconnect_pending"; connectionId: string; version: number};
+type DisconnectPending = {view: "disconnect_pending"; retryAvailable: boolean; connectionId: string; version: number};
 
 type State =
   | DisconnectPending
@@ -246,7 +246,10 @@ async function loadGoogleState(
     const inspected = await runtime.inspect({
       installationAuthority: verified.installationAuthority,
     });
-    if (inspected.state === "disconnect_pending") return {view: "disconnect_pending", connectionId: inspected.connectionId, version: inspected.version};
+    if (inspected.state === "disconnect_pending") return {
+      view: "disconnect_pending", connectionId: inspected.connectionId, version: inspected.version,
+      retryAvailable: await inspectDisconnect(database, verified.installationAuthority, "google_ads", inspected),
+    };
     if (inspected.state === "reauthorization_required") return {view: "reauthorization"};
     if (inspected.state === "pending_merchant") return {view:"combined",permission:providerStatus("google_ads", {
       setupResumeAction:inspected.draft.stage, connectionId:inspected.pending.connectionId,
@@ -352,7 +355,10 @@ async function loadMetaState(
       settingsDisplayOnly: true,
       installationAuthority: verified.installationAuthority,
     });
-    if (inspected.state === "disconnect_pending") return {view: "disconnect_pending", connectionId: inspected.connectionId, version: inspected.version};
+    if (inspected.state === "disconnect_pending") return {
+      view: "disconnect_pending", connectionId: inspected.connectionId, version: inspected.version,
+      retryAvailable: await inspectDisconnect(database, verified.installationAuthority, "meta", inspected),
+    };
     if (inspected.state === "reauthorization_required") {
       return {view: "reauthorization", missingScopes: inspected.missingScopes};
     }
@@ -425,7 +431,10 @@ async function loadKlaviyoState(
       connectedOnly,
       installationAuthority: verified.installationAuthority,
     });
-    if (inspected.state === "disconnect_pending") return {view: "disconnect_pending", connectionId: inspected.connectionId, version: inspected.version};
+    if (inspected.state === "disconnect_pending") return {
+      view: "disconnect_pending", connectionId: inspected.connectionId, version: inspected.version,
+      retryAvailable: await inspectDisconnect(database, verified.installationAuthority, "klaviyo", inspected),
+    };
     if (inspected.state === "connected") {
       return {
         view: "connected",
@@ -1127,10 +1136,10 @@ export default function Settings() {
     submit(form, {method: "post"});
   };
 
-  const retryDisconnect = (provider: Provider, target: DisconnectPending) => (
+  const disconnectStatus = (provider: Provider, target: DisconnectPending) => target.retryAvailable ? (
     <s-stack direction="block" gap="base">
       <s-banner tone="warning" heading="Disconnection incomplete">
-        We couldn't complete the disconnection. Data collection has been paused. Please try again.
+        Data collection has been paused. Retry to finish disconnecting.
       </s-banner>
       <s-button disabled={permissions.busy || pending ? true : undefined} onClick={() => {
         const form = new FormData();
@@ -1140,6 +1149,14 @@ export default function Settings() {
         form.set("version", String(target.version));
         submit(form, {method: "post"});
       }}>Retry</s-button>
+    </s-stack>
+  ) : (
+    <s-stack direction="block" gap="base">
+      <s-banner tone="info" heading="Disconnecting">
+        Data collection has been paused. Check the status again shortly.
+      </s-banner>
+      <s-button disabled={permissions.busy || pending || revalidating ? true : undefined}
+        onClick={() => refreshConnection(provider)}>Check status</s-button>
     </s-stack>
   );
 
@@ -1316,7 +1333,7 @@ export default function Settings() {
           </s-section>
           {permissions.content}
           <s-section heading="Meta">
-            {state.meta.view === "disconnect_pending" ? retryDisconnect("meta", state.meta) : <>
+            {state.meta.view === "disconnect_pending" ? disconnectStatus("meta", state.meta) : <>
             <s-stack direction="block" gap="base">
               {permissions.providerContent("meta")}
               {actionData?.ok === false && actionData.provider === "meta" && actionData.code === "REPORTING_REFRESH_IN_PROGRESS"
@@ -1386,7 +1403,7 @@ export default function Settings() {
             </>}
           </s-section>
           <s-section heading="Google Ads">
-            {state.view === "disconnect_pending" ? retryDisconnect("google_ads", state) : <>
+            {state.view === "disconnect_pending" ? disconnectStatus("google_ads", state) : <>
             <s-stack direction="block" gap="base">
               {permissions.providerContent("google_ads")}
               {actionData?.ok === false && actionData.provider === "google_ads" && actionData.code === "REPORTING_REFRESH_IN_PROGRESS"
@@ -1501,7 +1518,7 @@ export default function Settings() {
             </>}
           </s-section>
           <s-section heading="Klaviyo">
-            {state.klaviyo.view === "disconnect_pending" ? retryDisconnect("klaviyo", state.klaviyo) : <>
+            {state.klaviyo.view === "disconnect_pending" ? disconnectStatus("klaviyo", state.klaviyo) : <>
             <s-stack direction="block" gap="base">
               {!klaviyoWorking && !initialSpendSaving ? permissions.providerContent("klaviyo") : null}
               {actionData?.ok === false && actionData.provider === "klaviyo" &&

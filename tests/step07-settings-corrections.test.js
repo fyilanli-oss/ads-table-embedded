@@ -608,3 +608,31 @@ test("G04.7 Disconnect rejects missing, ambiguous or invalid selections before d
   }
   assert.equal(calls.length,2);
 });
+
+for (const provider of ["meta", "google_ads", "klaviyo"]) {
+  test("G04.19 " + provider + " checks status without retrying an active disconnect", () => {
+    const h = harness({productsGranted:true});
+    h.state = {...h.state, shopifyProductAccess:"ready", shopifyOrderAccess:"ready",
+      klaviyo:{view:"connected",account,current:{amount:"90",currency:"USD",effectiveFrom:"2026-12-01"},periods:[]}};
+    h.navigate = form => h.submissions.push(Object.fromEntries(form));
+    const show = retryAvailable => {
+      const card = {view:"disconnect_pending", connectionId:"connection", version:3, retryAvailable};
+      h.state = {...h.state, ...(provider === "google_ads" ? card : {[provider]:card})};
+      h.render();
+    };
+    show(false);
+    assert.ok(!h.find("s-button","Retry"));
+    assert.doesNotMatch(text(h.tree), /couldn't complete|was disconnected|Retry to finish/);
+    const check = h.find("s-button","Check status");
+    assert.ok(check && !check.props.disabled);
+    check.props.onClick();
+    assert.equal(h.revalidator.state,"loading");
+    assert.equal(h.submissions.length,0);
+    h.revalidator.state = "idle";
+    show(true);
+    assert.match(text(h.tree), /Retry to finish disconnecting/);
+    assert.doesNotMatch(text(h.tree), /was disconnected/);
+    h.find("s-button","Retry").props.onClick();
+    assert.deepEqual(h.submissions,[{intent:"retry_disconnect",provider,connectionId:"connection",version:"3"}]);
+  });
+}

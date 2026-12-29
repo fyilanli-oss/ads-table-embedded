@@ -1918,7 +1918,7 @@
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
       "tests/permission-settings.test.js": "0ef8700597f21dca77fc1240845d2a622c4fa6e4960ce7be301165b29b2172d9",
       "tests/permission-setup-selection.test.js": "d72cbdd5c80a35887f97df9c8dafbed81a492da37c85431d6b8174bff659a72f",
-      "tests/pre23-oauth-route-dependency-compatibility.test.js": "76520658c6d8bbe0726326746760a56dff00e21045e24a01dd8f0712819f6884",
+      "tests/pre23-oauth-route-dependency-compatibility.test.js": "a41fda6d891492c548a02aedcb042440c49e5c6b9ae3e1dd74385f631d019003",
       "tests/raw-fixture-calendar-permission.test.js": "352a2467a5f724d13e08dd873d3c397521bbd301be9e1f2cc9fbbedb2d54f9e6",
       "tests/shopify-background-products-permission.test.js": "aba2c0653ccf381e96b0fd86a0933c7cd6599074a63eba5d717b9d35bae15f5f",
       "tests/shopify-permission-readback.test.js": "2b7500dd9424aa324b2c9a61b5e3d57f1ce1a3fe37a1dc192e63c49fe3e6d21e",
@@ -2035,7 +2035,11 @@
       "supabase/migrations/20261229160000_d01_disconnect_attempt.sql": "a15eaff64e0f67859d80c2f9616728444f563ea9b011a73e7b40b0973b61a9f8",
       "supabase/migrations/20261229170000_d01_klaviyo_reconnect_day.sql": "b85a1440f4ed33a996317ce1c92656a28af526e7f4a0534b372090357fc2b4fc",
       "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql": "7940536bf983b3c2fd5f78e79f4588c44894c96fa4980aa57c868b9f6e8de139",
-      "tests/d01-meta-oauth-subject.test.js": "ed12c372db845727d522eac068b3d14682c6986c4cc1f991e1a72bae45a537b1"
+      "tests/d01-meta-oauth-subject.test.js": "ed12c372db845727d522eac068b3d14682c6986c4cc1f991e1a72bae45a537b1",
+      "app/lib/oauth/meta-deauthorize.server.js": "171dfb2e4a4693900536131f753b59d6b02469469d1dbe87c711e4d8edf30bab",
+      "app/lib/oauth/meta-deauthorize.server.d.ts": "3b1053b8bbd2184f018a1f2a32b437352ec405ac30cb88b3198c78a366f3665b",
+      "app/routes/webhooks.meta.deauthorize.ts": "180047a5082d70f4bbf5cb586188eca0c16dd821b22905de40c3d9f815f81f95",
+      "tests/d01-meta-oauth-deauthorize.test.js": "67c14556eb98b2f910c567f2d3c0fcbe7bd2c579e8fb745f6b4f1d5e3ab42c24"
     }
   },
   "revisions": [
@@ -12311,6 +12315,41 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql",
         "tests/d01-meta-oauth-subject.test.js"
+      ]
+    },
+    {
+      "id": "d01-g0306-meta-deauthorize-signature-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G03.6 Meta deauthorization source and signature validation and local tests. No provider, configuration, SQL, erasure, deployment or merge."
+      },
+      "rationale": "Reject unverifiable signed_request POSTs without data changes. Valid signed envelopes remain unacknowledged until processing. Official Meta signed request, Node crypto and React Router resource routes reviewed 2026-12-29.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
+        "Isolated PostgreSQL 17 Settings and daily Meta Dataset before and after the local callback"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/meta-deauthorize.server.d.ts",
+        "app/lib/oauth/meta-deauthorize.server.js",
+        "app/routes/webhooks.meta.deauthorize.ts",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/d01-meta-oauth-deauthorize.test.js",
+        "tests/pre23-oauth-route-dependency-compatibility.test.js"
       ]
     }
   ],

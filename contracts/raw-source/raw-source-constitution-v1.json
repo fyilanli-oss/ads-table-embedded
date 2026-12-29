@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "5f7757d7a104959e42aac3d64607e676c239faf2cfd84c3f4b3cd667a3b27bf5",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "ce54387a1c95f8e757e5bcce60479420561015501820cf9775d15409cef55974",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1420,7 +1420,7 @@
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
       "tests/permission-settings.test.js": "0ef8700597f21dca77fc1240845d2a622c4fa6e4960ce7be301165b29b2172d9",
       "tests/permission-setup-selection.test.js": "d72cbdd5c80a35887f97df9c8dafbed81a492da37c85431d6b8174bff659a72f",
-      "tests/pre23-oauth-route-dependency-compatibility.test.js": "76520658c6d8bbe0726326746760a56dff00e21045e24a01dd8f0712819f6884",
+      "tests/pre23-oauth-route-dependency-compatibility.test.js": "a41fda6d891492c548a02aedcb042440c49e5c6b9ae3e1dd74385f631d019003",
       "tests/queue-observer-canary.test.js": "baa8ab2bf40c5e51470c7e12626c99061f3dc68e5f527a1efd9b01888ce8b51b",
       "tests/raw-fixture-calendar-permission.test.js": "352a2467a5f724d13e08dd873d3c397521bbd301be9e1f2cc9fbbedb2d54f9e6",
       "tests/raw-source-constitution.test.js": "d90035e96f45ae5daec7c2beb13db25d44ce0aa00a80864a9215b2b2f5cb4c02",
@@ -1588,7 +1588,11 @@
       "tests/fixtures/d01-g0512-reconnect-day.mjs": "dd62a69570cacc6bac2999bc6e3f37e8ec7ea68b0ad2279664d5490e15e600f8",
       "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql": "7940536bf983b3c2fd5f78e79f4588c44894c96fa4980aa57c868b9f6e8de139",
       "tests/d01-meta-oauth-subject.test.js": "ed12c372db845727d522eac068b3d14682c6986c4cc1f991e1a72bae45a537b1",
-      "tests/fixtures/d01-meta-oauth-subject.mjs": "a59dac60da623c80165eec68e059b9168eacb862cd5b15413326648c17eb0920"
+      "tests/fixtures/d01-meta-oauth-subject.mjs": "a59dac60da623c80165eec68e059b9168eacb862cd5b15413326648c17eb0920",
+      "app/lib/oauth/meta-deauthorize.server.js": "171dfb2e4a4693900536131f753b59d6b02469469d1dbe87c711e4d8edf30bab",
+      "app/lib/oauth/meta-deauthorize.server.d.ts": "3b1053b8bbd2184f018a1f2a32b437352ec405ac30cb88b3198c78a366f3665b",
+      "app/routes/webhooks.meta.deauthorize.ts": "180047a5082d70f4bbf5cb586188eca0c16dd821b22905de40c3d9f815f81f95",
+      "tests/d01-meta-oauth-deauthorize.test.js": "67c14556eb98b2f910c567f2d3c0fcbe7bd2c579e8fb745f6b4f1d5e3ab42c24"
     }
   },
   "revisions": [
@@ -12101,6 +12105,42 @@
         "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql",
         "tests/d01-meta-oauth-subject.test.js",
         "tests/fixtures/d01-meta-oauth-subject.mjs"
+      ]
+    },
+    {
+      "id": "d01-g0306-meta-deauthorize-signature-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G03.6 Meta deauthorization source and signature validation and local tests. No provider, configuration, SQL, erasure, deployment or merge."
+      },
+      "rationale": "Reject unverifiable signed_request POSTs without data changes. Valid signed envelopes remain unacknowledged until processing. Official Meta signed request, Node crypto and React Router resource routes reviewed 2026-12-29.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
+        "Isolated PostgreSQL 17 Settings and daily Meta Dataset before and after the local callback"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/meta-deauthorize.server.d.ts",
+        "app/lib/oauth/meta-deauthorize.server.js",
+        "app/routes/webhooks.meta.deauthorize.ts",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/d01-meta-oauth-deauthorize.test.js",
+        "tests/pre23-oauth-route-dependency-compatibility.test.js"
       ]
     }
   ],

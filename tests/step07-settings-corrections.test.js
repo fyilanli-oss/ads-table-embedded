@@ -445,7 +445,11 @@ test("G04.4 Klaviyo waits for the first afterhide before asking for final confir
   const button=id=>nodes(nodes(h.tree).find(e=>e.props.id===id)).find(e=>e.props.slot==="primary-action");
   first.showOverlay();first.emitHidden();h.render();
   assert.equal(last.visible,false);
-  first.showOverlay();h.render();
+  h.state.klaviyo={...h.state.klaviyo,connectionId:"original",connectionVersion:3};
+  h.permissionResult={prepareDisconnect(feature,open){assert.equal(feature,"klaviyo");open();}};
+  h.render();
+  const card=nodes(h.tree).find(e=>e.type==="s-section"&&e.props.heading==="Klaviyo");
+  nodes(card).find(e=>e.type==="s-button"&&text(e)==="Disconnect").props.onClick();h.render();
   button(first.id).props.onClick();button(first.id).props.onClick();
   assert.equal(first.hideRequested,true);assert.equal(last.visible,false);
   first.emitHidden();h.render();
@@ -453,8 +457,11 @@ test("G04.4 Klaviyo waits for the first afterhide before asking for final confir
   assert.equal(h.submissions.length,0);
   const actions=[];
   h.navigate=form=>actions.push(Object.fromEntries(form));
+  h.state.klaviyo={...h.state.klaviyo,connectionId:"replacement",connectionVersion:4};
+  h.render();
   button(last.id).props.onClick();
-  assert.deepEqual(actions,[{intent:"disconnect",provider:"klaviyo"}]);
+  button(last.id).props.onClick();
+  assert.deepEqual(actions,[{intent:"disconnect",provider:"klaviyo",connectionId:"original",version:"3"}]);
 });
 
 test("G04.2 Klaviyo busy Disconnect warns without clearing the connected account", async () => {
@@ -463,7 +470,7 @@ test("G04.2 Klaviyo busy Disconnect warns without clearing the connected account
   })});
   h.state.klaviyo = {view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};
   h.render();
-  h.actionData = await h.action({provider:"klaviyo",intent:"disconnect"});
+  h.actionData = await h.action({provider:"klaviyo",intent:"disconnect",connectionId:"connection",version:"3"});
   h.render();
   assert.equal(h.actionData.code, "DISCONNECT_REFRESH_IN_PROGRESS");
   assert.ok(nodes(h.tree).some(e => e.type==="s-banner" && e.props.tone==="warning"
@@ -568,4 +575,36 @@ test("Klaviyo only offers Update spend and rejects a previously opened Change va
     periodId:"period", correctionVersion:"1", estimatedSpend:"120"});
   assert.equal(result.code, "KLAVIYO_SETUP_ACTION_INVALID");
   assert.deepEqual(writes, []);
+});
+
+test("G04.7 Disconnect rejects missing, ambiguous or invalid selections before dispatch", async () => {
+  const calls=[];
+  const h=harness({providerRuntime:()=>({async disconnect(input){calls.push(input);return {status:"disconnected"};}})});
+  const binding={connectionId:"original",version:"3"};
+  for(const provider of ["meta","google_ads","klaviyo"]){
+    for(const intent of ["disconnect","retry_disconnect","permission_disconnect"]){
+      const key=intent==="permission_disconnect"?"feature":"provider";
+      const fields={intent,[key]:provider,...binding};
+      for(const field of ["connectionId","version",key]){
+        const missing=new URLSearchParams(fields);missing.delete(field);
+        const duplicate=new URLSearchParams(fields);duplicate.append(field,fields[field]);
+        for(const form of [missing,duplicate]){
+          assert.equal((await h.action(form)).status,400);
+        }
+      }
+      for(const version of ["0","-1","1.5","3e0","9007199254740992"]){
+        assert.equal((await h.action({...fields,version})).status,400);
+      }
+      assert.equal((await h.action({...fields,[key]:"unknown"})).status,400);
+    }
+  }
+  assert.equal(calls.length,0);
+  for(const intent of ["disconnect","retry_disconnect"]){
+    const reply=await h.action({provider:"klaviyo",intent,...binding});
+    assert.equal(reply.status,302);
+    const input=calls.at(-1);
+    assert.deepEqual(input[intent==="disconnect"?"expected":"retry"],{connectionId:"original",version:3});
+    assert.equal(input[intent==="disconnect"?"retry":"expected"],undefined);
+  }
+  assert.equal(calls.length,2);
 });

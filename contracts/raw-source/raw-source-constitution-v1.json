@@ -546,7 +546,7 @@
       "app/lib/oauth/oauth-permission-profile.server.js": "d44969767b3f111d235b6ec28000aa269e0cf34a8f34f341e85313f411233375",
       "app/lib/oauth/oauth-transaction.server.js": "c2f9d4969380c7eb4a5d5f2da46bcdffde3a493e3c6d13ad23702a749d208923",
       "app/lib/oauth/provider-account-authority.server.js": "fd0bad91317e1ac5bf9a7be029edbec4e71786779c2226ebee53065302780c6e",
-      "app/lib/oauth/provider-connection-lifecycle.server.js": "1b2cf823acdca2640eb2da185d343dcf1d51e1b341c9dd5d056d3dc55c057aba",
+      "app/lib/oauth/provider-connection-lifecycle.server.js": "4bf0bd8d2b6731f52784b5228e52364afc605181f3bdec35092b2d63941b20b2",
       "app/lib/oauth/token-envelope.server.js": "b06ef4f19c09c0315167808c355e771e61b07ff3ec86b43788e7ba4a07ff0277",
       "app/lib/oauth/token-vault.server.js": "79477d7a936a5cb2648d2f886e0b44b7a2ea35f4ecd7a94f2e6e3d33d90ac1b7",
       "app/lib/privacy/customer-source-private-request.server.js": "094f8cb5d8011ef19c7de33b72b8da7b81c2e4282f86bd6e21b83fd221aade02",
@@ -825,7 +825,7 @@
       "app/routes.ts": "c224011fc0a9fa9450365be79e9808db696688fa2185af4743ff993451cf5c30",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "92bff04dde5791da68fec27edaf50d84e5add92f8c74056019a4b9947f1ef47d",
+      "app/routes/_admin.settings.tsx": "c39e38119e0114be63125c9104dc1d40e0e606456d37763f40e232edb7a059cf",
       "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "1854707ba9f16481a5cc87fde72e952dfbd136796a1abb95e417050d464c4dd3",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "c22dcd247ba4feca9e63eb8389161093758201f3f2027b67c38d38b11e034de5",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1203,14 +1203,14 @@
       "tests/eo-03a-oauth-transaction-boundary.test.js": "b364193460356370d1128000e6c0b61e975b2d79b896135d97ce648bc30a7747",
       "tests/eo-03b-token-envelope-startup-guard.test.js": "eaaa49b567183903547fb240dfc184222c1f5ab682c1d299e51f99ec078ca998",
       "tests/eo-03c-connection-account-authority.test.js": "6affbbfe5b1cce5976f66b1fae157738d8480f04ed3cc3f9dc740fe5d30f9e54",
-      "tests/eo-03d-provider-connection-lifecycle.test.js": "e9cea8b08e03d92f40866fe95b22fcb684f3f25cf315e3de789d51652c3c683d",
+      "tests/eo-03d-provider-connection-lifecycle.test.js": "1e11a32541a04d50e40071d976d6a6f8929bbdcd1d1a35cdafe27218e176f9b2",
       "tests/eo-04-canonical-scenario-matrix.test.js": "47d40df0bebf615197a6e655ce2705c84afbc2d6eeeee8d750286bb46e57b933",
       "tests/eo-04-meta-probe-button.test.js": "ff9916e5bfd04adfcf02e3413e0315231c98879e2529a8cfd14660bd75835138",
       "tests/eo-04-provider-live-acceptance.test.js": "74775539365a970d8f97ae4e6c4c15d527c7c29faa726f08a084008d18da00e8",
       "tests/eo-04a-common-adapter-start-brief.test.js": "17a57cd69690be68807bc31f172f9e282c6b3808c063201005acf9f6502fc79f",
       "tests/eo-04a-common-adapter.test.js": "52e2b8ff8c48226ac0dcfe85b8fe91f7a209e668db9b249502b15727b2b033f2",
       "tests/eo-04b-meta-app-role-readiness.test.js": "9c43c1f6a2055c400eb0f5c506c8cf1b3be6833abdbde5339d5ab2292d5fece2",
-      "tests/eo-04b-meta-oauth-account-selection.test.js": "a61eff9786ff0fe48d3eba7b3198aa87c28b1ba24b260b94de09ad4aca39d485",
+      "tests/eo-04b-meta-oauth-account-selection.test.js": "c15cd65cfaa11a6a2826691f0b107f66603d9084e08b8a734fe56a50624fe957",
       "tests/eo-04b-meta-reporting-authority.test.js": "9170f3393936092c9e06561d2353cc80f3076214bae20916c9e5c88a7d3295c2",
       "tests/eo-04b-meta-reporting-runtime.test.js": "c3e5c2382910e712644c263eff0a39a0cd9eeea9535abe9b3c420f45cb67b4f1",
       "tests/eo-04c-google-2026-access-review-corrective.test.js": "e7029fdddaee2127415c7387cc26778d274e25d85b8b73a3d1e23c3d288939e7",
@@ -1469,7 +1469,7 @@
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
       "tests/source-retention.test.js": "0fa43b2050984eec011923225341846ca7af8753a2d753abd90ff921b037f532",
       "tests/source-rule-store.test.js": "63b6ba585102e416682e0e6b6d08187707ef6982dafc20b885f2e25208d218a1",
-      "tests/step07-settings-corrections.test.js": "9f5bcc2124aef592566e38e680bf2e5796bcee43f91ccf410b0a6cd0bcf9ca44",
+      "tests/step07-settings-corrections.test.js": "60358c0cf3099af0dc904c03a34b9327220693406d68be034f0e9f0b587aee96",
       "tests/verified-mapping-store.test.js": "02cd11c50353248e30a92ff7f6691bd26bfe4791f5ae5be909b69cd956f81f8f",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
@@ -1576,7 +1576,8 @@
       "vite.config.ts": "c8e57e7abdc360d8c62d11ef85389c64bad29c9a75aa8289283dcc2c57e9ca1e",
       "supabase/migrations/20261229113000_d01_disconnect_receipt.sql": "32934bd67fe6de91ae8bbb1d82a25f7d6031d088f5bd221a9511ec6e1599517d",
       "tests/fixtures/d01-g0418-disconnect.mjs": "92ffb9f7dfa2d34871e3dccc9e12a63b31df13c922eb1adda35ea11b6a7a13c4",
-      "tests/fixtures/d01-g0511-pending-oauth.mjs": "2655a406021ab699db754cecd92cbae4520c7dbb4bec0fd67bd02642162e5730"
+      "tests/fixtures/d01-g0511-pending-oauth.mjs": "2655a406021ab699db754cecd92cbae4520c7dbb4bec0fd67bd02642162e5730",
+      "tests/fixtures/d01-g0407-disconnect-target.mjs": "dc0fc4c05970efa2c63ba4f6955cf863983d9b3fd75dee2ea82c18afe861bd5c"
     }
   },
   "revisions": [
@@ -11862,6 +11863,43 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/google-meta-settings-flow.test.js",
+        "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-g047-target-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G04.7 step one to verify the selected provider, connection and version before disconnect for Meta, Google Ads and Klaviyo."
+      },
+      "rationale": "Reject absent or ambiguous disconnect targets, capture Klaviyo selection before preflight, require a matching connection and version under the existing refresh guard. Verify separate provider buttons and the remaining non-disconnect Google fallback instead of the removed send helper default. No erasure, SQL or new access scopes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "Isolated PostgreSQL verifyDisconnectTarget in tests/fixtures/d01-g0407-disconnect-target.mjs",
+        "node --test tests/eo-03d-provider-connection-lifecycle.test.js tests/eo-04b-meta-oauth-account-selection.test.js tests/google-meta-settings-flow.test.js tests/step07-settings-corrections.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/provider-connection-lifecycle.server.js",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-03d-provider-connection-lifecycle.test.js",
+        "tests/eo-04b-meta-oauth-account-selection.test.js",
+        "tests/fixtures/d01-g0407-disconnect-target.mjs",
         "tests/step07-settings-corrections.test.js"
       ]
     }

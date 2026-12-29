@@ -1410,7 +1410,7 @@
       "app/lib/oauth/oauth-permission-profile.server.js": "d44969767b3f111d235b6ec28000aa269e0cf34a8f34f341e85313f411233375",
       "app/lib/oauth/oauth-transaction.server.js": "c2f9d4969380c7eb4a5d5f2da46bcdffde3a493e3c6d13ad23702a749d208923",
       "app/lib/oauth/provider-account-authority.server.js": "fd0bad91317e1ac5bf9a7be029edbec4e71786779c2226ebee53065302780c6e",
-      "app/lib/oauth/provider-connection-lifecycle.server.js": "1b2cf823acdca2640eb2da185d343dcf1d51e1b341c9dd5d056d3dc55c057aba",
+      "app/lib/oauth/provider-connection-lifecycle.server.js": "4bf0bd8d2b6731f52784b5228e52364afc605181f3bdec35092b2d63941b20b2",
       "app/lib/oauth/token-envelope.server.js": "b06ef4f19c09c0315167808c355e771e61b07ff3ec86b43788e7ba4a07ff0277",
       "app/lib/oauth/token-vault.server.js": "79477d7a936a5cb2648d2f886e0b44b7a2ea35f4ecd7a94f2e6e3d33d90ac1b7",
       "app/lib/providers/candidate-prewrite.server.js": "bcec7feb677d1a8a86dbd6530871c381c12f595bef58398bfabe5f32e1c17687",
@@ -1651,7 +1651,7 @@
       "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "92bff04dde5791da68fec27edaf50d84e5add92f8c74056019a4b9947f1ef47d",
+      "app/routes/_admin.settings.tsx": "c39e38119e0114be63125c9104dc1d40e0e606456d37763f40e232edb7a059cf",
       "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -1880,8 +1880,8 @@
       "tests/eo-03a-oauth-transaction-boundary.test.js": "b364193460356370d1128000e6c0b61e975b2d79b896135d97ce648bc30a7747",
       "tests/eo-03b-token-envelope-startup-guard.test.js": "eaaa49b567183903547fb240dfc184222c1f5ab682c1d299e51f99ec078ca998",
       "tests/eo-03c-connection-account-authority.test.js": "6affbbfe5b1cce5976f66b1fae157738d8480f04ed3cc3f9dc740fe5d30f9e54",
-      "tests/eo-03d-provider-connection-lifecycle.test.js": "e9cea8b08e03d92f40866fe95b22fcb684f3f25cf315e3de789d51652c3c683d",
-      "tests/eo-04b-meta-oauth-account-selection.test.js": "a61eff9786ff0fe48d3eba7b3198aa87c28b1ba24b260b94de09ad4aca39d485",
+      "tests/eo-03d-provider-connection-lifecycle.test.js": "1e11a32541a04d50e40071d976d6a6f8929bbdcd1d1a35cdafe27218e176f9b2",
+      "tests/eo-04b-meta-oauth-account-selection.test.js": "c15cd65cfaa11a6a2826691f0b107f66603d9084e08b8a734fe56a50624fe957",
       "tests/eo-04c-google-oauth-corrective-rebuild.test.js": "3edf68582323911408aa402741846098843f7098578f547625a570567b954bde",
       "tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js": "148b148d524daf1f1ffd488a269d5d450566c8fb022a568cec55d14f2bc3d8a2",
       "tests/eo-04d-klaviyo-oauth-foundation.test.js": "83b3fbc4a066cf49291d6ccdf86e5810a1ba35ef573615e5d6a4c7a47de58fdd",
@@ -1926,7 +1926,7 @@
       "tests/shopify-products-completion.test.js": "8e9b80a7c02aec37ea7528f14b94cc69fa29c25bc0750fea2e1cfa50733bda00",
       "tests/shopify-progressive-permissions.test.js": "305e8df5eaa5f4f96a9c9b6e8da0006989d6cd7792fbc7a6d0b299c88caa72c0",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
-      "tests/step07-settings-corrections.test.js": "9f5bcc2124aef592566e38e680bf2e5796bcee43f91ccf410b0a6cd0bcf9ca44",
+      "tests/step07-settings-corrections.test.js": "60358c0cf3099af0dc904c03a34b9327220693406d68be034f0e9f0b587aee96",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
       "tools/check-raw-source-constitution.mjs": "2428a853b224795c9454f440ff8f7830665ff938176754d8f4b28f78a6ed9bc5",
@@ -12096,6 +12096,41 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/google-meta-settings-flow.test.js",
+        "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-g047-target-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G04.7 step one to verify the selected provider, connection and version before disconnect for Meta, Google Ads and Klaviyo."
+      },
+      "rationale": "Reject absent or ambiguous disconnect targets, capture Klaviyo selection before preflight, require a matching connection and version under the existing refresh guard. Verify separate provider buttons and the remaining non-disconnect Google fallback instead of the removed send helper default. No erasure, SQL or new access scopes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "Isolated PostgreSQL verifyDisconnectTarget in tests/fixtures/d01-g0407-disconnect-target.mjs",
+        "node --test tests/eo-03d-provider-connection-lifecycle.test.js tests/eo-04b-meta-oauth-account-selection.test.js tests/google-meta-settings-flow.test.js tests/step07-settings-corrections.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/provider-connection-lifecycle.server.js",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/eo-03d-provider-connection-lifecycle.test.js",
+        "tests/eo-04b-meta-oauth-account-selection.test.js",
         "tests/step07-settings-corrections.test.js"
       ]
     }

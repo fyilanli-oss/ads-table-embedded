@@ -541,6 +541,20 @@ export const action = async ({request}: ActionFunctionArgs) => {
   }
   const form = await readForm();
   const intent = form.get("intent");
+  if (intent === "disconnect" || intent === "retry_disconnect" || intent === "permission_disconnect") {
+    const permission = intent === "permission_disconnect";
+    const field = permission ? "feature" : "provider";
+    const selected = form.get(field);
+    const id = form.get("connectionId");
+    const version = form.get("version");
+    const validProvider = selected === "meta" || selected === "google_ads" || (!permission && selected === "klaviyo");
+    if (!validProvider || form.has(permission ? "provider" : "feature")
+      || ["intent", field, "connectionId", "version"].some(key => form.getAll(key).length !== 1)
+      || typeof id !== "string" || !id || id.trim() !== id || id.length > 128
+      || typeof version !== "string" || !/^[1-9][0-9]*$/.test(version) || !Number.isSafeInteger(Number(version))) {
+      return new Response("Invalid disconnect selection.", {status: 400});
+    }
+  }
   if (typeof intent === "string" && permissionIntents.has(intent)) {
     const featureValue = form.get("feature");
     const requestId = form.get("requestId");
@@ -756,10 +770,9 @@ export const action = async ({request}: ActionFunctionArgs) => {
     }
 
     if (intent === "disconnect" || intent === "retry_disconnect") {
-      if (intent === "retry_disconnect" && (providerValue !== provider || form.getAll("provider").length !== 1))
-        throw new Error("DISCONNECT_RETRY_INVALID");
+      const binding = {connectionId: String(form.get("connectionId")), version: Number(form.get("version"))};
       const result = await runtime.disconnect({
-        ...(intent === "retry_disconnect" ? {retry: {connectionId: String(form.get("connectionId")), version: Number(form.get("version"))}} : {}),
+        ...(intent === "retry_disconnect" ? {retry: binding} : {expected: binding}),
         installationAuthority: verified.installationAuthority,
       });
       if (result?.status === "refresh_in_progress") {
@@ -868,6 +881,7 @@ export default function Settings() {
   const [metaProbeResult, setMetaProbeResult] = useState<MetaProbeButtonResult | null>(null);
   const klaviyoInitialSpend = useRef<any>(null);
   const klaviyoAccountChoice = useRef<any>(null);
+  const klaviyoDisconnectTarget = useRef<{connectionId: string; version: number} | null>(null);
   const klaviyoDisconnectNext = useRef(false);
   const klaviyoDisconnectFinal = useRef<HTMLElementTagNameMap["s-modal"] | null>(null);
   const klaviyoDisconnectModal = useRef<HTMLElementTagNameMap["s-modal"] | null>(null);
@@ -900,7 +914,11 @@ export default function Settings() {
   useEffect(() => {
     const first = klaviyoDisconnectModal.current;
     const advance = (event: Event) => {
-      if (event.target !== first || !klaviyoDisconnectNext.current) return;
+      if (event.target !== first) return;
+      if (!klaviyoDisconnectNext.current) {
+        klaviyoDisconnectTarget.current = null;
+        return;
+      }
       klaviyoDisconnectNext.current = false;
       klaviyoDisconnectFinal.current?.showOverlay();
     };
@@ -910,7 +928,12 @@ export default function Settings() {
     for (const element of elements) {
       if (!element.id.startsWith("klaviyo-")) continue;
       const show = (event: Event) => {if (event.target === element) {externalLock.current = element.id; setExternalModal(element.id);}};
-      const hidden = (event: Event) => {if (event.target === element) {if (externalLock.current === element.id) externalLock.current = null; setExternalModal(current => current === element.id ? null : current);}};
+      const hidden = (event: Event) => {
+        if (event.target !== element) return;
+        if (element === klaviyoDisconnectFinal.current) klaviyoDisconnectTarget.current = null;
+        if (externalLock.current === element.id) externalLock.current = null;
+        setExternalModal(current => current === element.id ? null : current);
+      };
       element.addEventListener("show", show); element.addEventListener("afterhide", hidden);
       cleanups.push(() => {element.removeEventListener("show", show); element.removeEventListener("afterhide", hidden);});
     }
@@ -920,6 +943,7 @@ export default function Settings() {
     return () => {
       first?.removeEventListener("afterhide", advance);
       klaviyoDisconnectNext.current = false;
+      klaviyoDisconnectTarget.current = null;
       for (const cleanup of cleanups) cleanup();
       if (externalLock.current && ownedIds.has(externalLock.current)) externalLock.current = null;
       setExternalModal(current => current && ownedIds.has(current) ? null : current);
@@ -1078,10 +1102,25 @@ export default function Settings() {
     },
   });
 
-  const send = (intent: string, provider: Provider = "google_ads") => {
+  const prepareKlaviyoDisconnect = () => {
+    const current = state.klaviyo;
+    if (current.view !== "connected") return;
+    const target = {connectionId: current.connectionId, version: current.connectionVersion};
+    return permissions.prepareDisconnect("klaviyo", () => {
+      klaviyoDisconnectTarget.current = target;
+      klaviyoDisconnectModal.current?.showOverlay();
+    });
+  };
+
+  const confirmKlaviyoDisconnect = () => {
+    const target = klaviyoDisconnectTarget.current;
+    if (!target) return;
+    klaviyoDisconnectTarget.current = null;
     const form = new FormData();
-    form.set("intent", intent);
-    form.set("provider", provider);
+    form.set("intent", "disconnect");
+    form.set("provider", "klaviyo");
+    form.set("connectionId", target.connectionId);
+    form.set("version", String(target.version));
     submit(form, {method: "post"});
   };
 
@@ -1696,7 +1735,7 @@ export default function Settings() {
                     <s-button disabled={permissions.busy ? true : undefined}
                       variant="secondary"
                       tone="critical"
-                      onClick={() => permissions.prepareDisconnect("klaviyo", () => klaviyoDisconnectModal.current?.showOverlay())}
+                      onClick={prepareKlaviyoDisconnect}
                     >
                       Disconnect
                     </s-button>
@@ -1765,7 +1804,7 @@ export default function Settings() {
                     <s-button
                       slot="primary-action"
                       tone="critical"
-                      onClick={() => send("disconnect", "klaviyo")}
+                      onClick={confirmKlaviyoDisconnect}
                     >
                       Disconnect and delete
                     </s-button>

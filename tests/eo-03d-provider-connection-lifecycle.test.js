@@ -447,3 +447,28 @@ test("accepted contract preserves provider differences and no provider-side muta
     false,
   );
 });
+
+for (const provider of ["meta","google_ads","klaviyo"]) {
+  test("G04.7 " + provider + " requires the displayed connection and version under the refresh lock", async () => {
+    const records=repository();
+    let locked=false,revocations=0,reads=0;
+    const database={
+      async withTransaction(work){locked=true;try{return await work();}finally{locked=false;}},
+      async query(sql,args){
+        assert.match(sql,/try_provider_change/);
+        assert.equal(args[2],provider);
+        return {rows:[{allowed:true}]};
+      },
+    };
+    records.loadCurrent=async input=>{
+      assert.equal(locked,true);assert.equal(input.provider,provider);reads++;
+      return lifecycle("connected",3);
+    };
+    const service=createProviderConnectionLifecycle({database,repository:records,now});
+    const revoke=async()=>{revocations++;return {outcome:"revoked"};};
+    for (const expected of [undefined,{connectionId,version:2},{connectionId:eventId,version:3}]) {
+      await assert.rejects(service.disconnectSafely({installationAuthority,provider,expected,revoke}),/DISCONNECT_SELECTION_CHANGED/);
+    }
+    assert.equal(reads,2);assert.equal(revocations,0);assert.deepEqual(records.calls,[]);
+  });
+}

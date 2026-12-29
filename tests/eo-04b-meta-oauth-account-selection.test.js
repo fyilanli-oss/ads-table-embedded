@@ -251,7 +251,12 @@ test("Meta OAuth cannot write Dataset V2 or start scheduling", () => {
 
 test("Meta implementation leaves Google provider behavior isolated", () => {
   assert.equal(contract.invariants.google_behavior_changed_by_this_contract, false);
-  assert.match(settings, /provider: Provider = "google_ads"/);
+  assert.match(settings, /provider: Provider = providerValue === "meta" \|\| providerValue === "klaviyo"\s*\? providerValue\s*: "google_ads"/);
+  const validation = settings.indexOf('return new Response("Invalid disconnect selection."');
+  assert.ok(validation >= 0 && validation < settings.indexOf('const providerValue = form.get("provider")'));
+  for (const feature of ["meta", "google_ads"]) {
+    assert.ok(settings.includes(`permissions.manageProvider("${feature}", "disconnect")`));
+  }
   assert.match(settings, /permissions[.]providerContent\("google_ads"\)/);
   assert.match(settings, /permissions[.]providerContent\("meta"\)/);
 });

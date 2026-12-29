@@ -181,7 +181,7 @@ test("Meta discovery stops on permission 403 without claiming the token expired"
   assert.equal(calls, 1);
 });
 
-test("Meta disconnect is revoke-first and already-invalid remains idempotent", async () => {
+test("Meta disconnect pauses before revocation and already-invalid remains idempotent", async () => {
   const requests = [];
   const revoked = await revokeMetaAuthorization({
     accessToken: "long-token",
@@ -211,10 +211,13 @@ test("Meta disconnect is revoke-first and already-invalid remains idempotent", a
     (error) => error.code === "META_OAUTH_REVOKE_FAILED",
   );
 
-  const revoke = runtime.indexOf("await revokeMetaAuthorization");
-  const request = runtime.indexOf("await lifecycle.requestDisconnect");
-  const finalize = runtime.indexOf("return lifecycle.finalizeDisconnect");
-  assert.ok(revoke >= 0 && request > revoke && finalize > request);
+  assert.match(runtime, /lifecycle\.disconnectSafely\([\s\S]*return revokeMetaAuthorization\(/);
+  const lifecycle = read("app/lib/oauth/provider-connection-lifecycle.server.js");
+  const pending = lifecycle.indexOf("return this.requestDisconnect(");
+  const revoke = lifecycle.indexOf("await revoke(current.credentialId)");
+  const receipt = lifecycle.indexOf("await receipt(outcome)");
+  const finalize = lifecycle.indexOf("return records.finalizeDisconnect(");
+  assert.ok(pending >= 0 && revoke > pending && receipt > revoke && finalize > receipt);
 });
 
 test("Meta Settings reproduces the accepted resumable Reporting Account flow", () => {

@@ -171,7 +171,7 @@ export function createPermissionSettings({shopify, providerRuntime, availability
         }
         if (receipt?.connectionId !== binding.connectionId || receipt.reportingAccountId !== reportingAccountId) throw new Error("PERMISSION_SETTINGS_SELECTION_UNCONFIRMED");
       } else {
-        const result = await runtime.disconnect({installationAuthority: verified.installationAuthority});
+        const result = await runtime.disconnect({installationAuthority: verified.installationAuthority, expected: binding});
         if (result?.status === "refresh_in_progress") {
           return {...providerStatus(feature, before), disconnectBusy: true};
         }

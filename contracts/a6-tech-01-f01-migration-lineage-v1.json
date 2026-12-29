@@ -1992,6 +1992,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261229113000",
+      "name": "d01_disconnect_receipt",
+      "file": "supabase/migrations/20261229113000_d01_disconnect_receipt.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "06dbc2b1ae59e945677f036767d612b73dae006d08a40cc9dd28c2850ea59abf",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

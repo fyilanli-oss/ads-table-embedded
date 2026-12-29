@@ -46,7 +46,10 @@ type Advertiser = {
   timezone: string | null;
 };
 
+type DisconnectPending = {view: "disconnect_pending"; connectionId: string; version: number};
+
 type State =
+  | DisconnectPending
   | {view: "combined"; permission?: import("../lib/shopify/permission-settings.server.js").PermissionSettingsResult}
   | {view: "permissions_incomplete"}
   | {view: "disconnected"; notice: "cancelled" | "disconnected" | null}
@@ -115,6 +118,7 @@ type KlaviyoSpendPeriod = {
 };
 
 type KlaviyoState =
+  | DisconnectPending
   | {view: "disconnected"; notice: "cancelled" | "disconnected" | null}
   | {view: "pending"; accounts: KlaviyoAccount[]}
   | {
@@ -242,6 +246,7 @@ async function loadGoogleState(
     const inspected = await runtime.inspect({
       installationAuthority: verified.installationAuthority,
     });
+    if (inspected.state === "disconnect_pending") return {view: "disconnect_pending", connectionId: inspected.connectionId, version: inspected.version};
     if (inspected.state === "reauthorization_required") return {view: "reauthorization"};
     if (inspected.state === "pending_merchant") return {view:"combined",permission:providerStatus("google_ads", {
       setupResumeAction:inspected.draft.stage, connectionId:inspected.pending.connectionId,
@@ -347,6 +352,7 @@ async function loadMetaState(
       settingsDisplayOnly: true,
       installationAuthority: verified.installationAuthority,
     });
+    if (inspected.state === "disconnect_pending") return {view: "disconnect_pending", connectionId: inspected.connectionId, version: inspected.version};
     if (inspected.state === "reauthorization_required") {
       return {view: "reauthorization", missingScopes: inspected.missingScopes};
     }
@@ -419,6 +425,7 @@ async function loadKlaviyoState(
       connectedOnly,
       installationAuthority: verified.installationAuthority,
     });
+    if (inspected.state === "disconnect_pending") return {view: "disconnect_pending", connectionId: inspected.connectionId, version: inspected.version};
     if (inspected.state === "connected") {
       return {
         view: "connected",
@@ -490,6 +497,7 @@ const permissionIntents = new Set(["permission_connect", "permission_status", "p
 
 export function shouldRevalidate({formData, actionResult, defaultShouldRevalidate}: ShouldRevalidateFunctionArgs) {
   const intent = formData?.get("intent");
+  if (intent === "permission_disconnect" && (actionResult as {kind?: string} | undefined)?.kind === "unknown") return true;
   // Permission status reads are explicit; do not implicitly rerun provider loaders.
   if (typeof intent === "string" && permissionIntents.has(intent)) return false;
   // A field error or unconfirmed save is not permission to reread providers.
@@ -743,8 +751,11 @@ export const action = async ({request}: ActionFunctionArgs) => {
       return verified.context.redirect("/settings");
     }
 
-    if (intent === "disconnect") {
+    if (intent === "disconnect" || intent === "retry_disconnect") {
+      if (intent === "retry_disconnect" && (providerValue !== provider || form.getAll("provider").length !== 1))
+        throw new Error("DISCONNECT_RETRY_INVALID");
       const result = await runtime.disconnect({
+        ...(intent === "retry_disconnect" ? {retry: {connectionId: String(form.get("connectionId")), version: Number(form.get("version"))}} : {}),
         installationAuthority: verified.installationAuthority,
       });
       if (result?.status === "refresh_in_progress") {
@@ -1059,6 +1070,22 @@ export default function Settings() {
     submit(form, {method: "post"});
   };
 
+  const retryDisconnect = (provider: Provider, target: DisconnectPending) => (
+    <s-stack direction="block" gap="base">
+      <s-banner tone="warning" heading="Disconnection incomplete">
+        We couldn't complete the disconnection. Data collection has been paused. Please try again.
+      </s-banner>
+      <s-button disabled={permissions.busy || pending ? true : undefined} onClick={() => {
+        const form = new FormData();
+        form.set("intent", "retry_disconnect");
+        form.set("provider", provider);
+        form.set("connectionId", target.connectionId);
+        form.set("version", String(target.version));
+        submit(form, {method: "post"});
+      }}>Retry</s-button>
+    </s-stack>
+  );
+
   const runMetaProductProbe = async () => {
     const runner = metaProbeRunner.current;
     if (!runner || runner.attempted) return;
@@ -1232,6 +1259,7 @@ export default function Settings() {
           </s-section>
           {permissions.content}
           <s-section heading="Meta">
+            {state.meta.view === "disconnect_pending" ? retryDisconnect("meta", state.meta) : <>
             <s-stack direction="block" gap="base">
               {permissions.providerContent("meta")}
               {actionData?.ok === false && actionData.provider === "meta" && actionData.code === "REPORTING_REFRESH_IN_PROGRESS"
@@ -1298,8 +1326,10 @@ export default function Settings() {
             </s-stack>
 
 
+            </>}
           </s-section>
           <s-section heading="Google Ads">
+            {state.view === "disconnect_pending" ? retryDisconnect("google_ads", state) : <>
             <s-stack direction="block" gap="base">
               {permissions.providerContent("google_ads")}
               {actionData?.ok === false && actionData.provider === "google_ads" && actionData.code === "REPORTING_REFRESH_IN_PROGRESS"
@@ -1411,8 +1441,10 @@ export default function Settings() {
             </s-stack>
 
 
+            </>}
           </s-section>
           <s-section heading="Klaviyo">
+            {state.klaviyo.view === "disconnect_pending" ? retryDisconnect("klaviyo", state.klaviyo) : <>
             <s-stack direction="block" gap="base">
               {!klaviyoWorking && !initialSpendSaving ? permissions.providerContent("klaviyo") : null}
               {actionData?.ok === false && actionData.provider === "klaviyo" &&
@@ -1727,6 +1759,7 @@ export default function Settings() {
             </s-stack>
 
 
+            </>}
           </s-section>
         </s-grid>
       </s-query-container>

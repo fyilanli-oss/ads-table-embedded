@@ -214,8 +214,13 @@ test("Settings uses accepted Shopify components and keeps Resume separate from O
 test("disconnect revokes before local lifecycle authority is removed", () => {
   const runtime = read("app/lib/oauth/klaviyo-oauth-runtime.server.js");
   const method = runtime.slice(runtime.indexOf("async disconnect"));
-  assert.ok(method.indexOf("revokeKlaviyoAuthorization") < method.indexOf("requestDisconnect"));
-  assert.ok(method.indexOf("requestDisconnect") < method.indexOf("finalizeDisconnect"));
+  assert.match(runtime, /lifecycle\.disconnectSafely\([\s\S]*return revokeKlaviyoAuthorization\(/);
+  const lifecycle = read("app/lib/oauth/provider-connection-lifecycle.server.js");
+  const pending = lifecycle.indexOf("return this.requestDisconnect(");
+  const revoke = lifecycle.indexOf("await revoke(current.credentialId)");
+  const receipt = lifecycle.indexOf("await receipt(outcome)");
+  const finalize = lifecycle.indexOf("return records.finalizeDisconnect(");
+  assert.ok(pending >= 0 && revoke > pending && receipt > revoke && finalize > receipt);
   assert.doesNotMatch(method, /klaviyo_email_spend_periods/);
 });
 

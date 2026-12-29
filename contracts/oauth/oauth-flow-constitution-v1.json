@@ -1398,19 +1398,19 @@
       "app/lib/oauth/google-identity-credential.server.js": "f4f7cab88f9ae1d55f6fc6c1dfe0b1d63a613039d583c2aa50aa259529b7def2",
       "app/lib/oauth/google-merchant-setup.server.js": "432ca32c4b1f2b31204f6770dbbd2453f6fbb754eb36271dfa45b63ff6f45d52",
       "app/lib/oauth/google-oauth-runtime.server.d.ts": "204ac6443fdd86405fb6228deb4b382df7d47016a0a4372c441606bee1f0b374",
-      "app/lib/oauth/google-oauth-runtime.server.js": "52566c9b047019a84d0875a4861db56497a2950a06e2e8f49e04e748b83686be",
+      "app/lib/oauth/google-oauth-runtime.server.js": "603ccf11b365a8acbd536fc246b833b1572fb56974b6ac2a51ceb296cbb2ff99",
       "app/lib/oauth/identity-oauth-authorization.server.js": "ae2aa20b0fc33be01fcbf022a400a49cbf8a1d022662bcd5d5ce1819d31db0aa",
       "app/lib/oauth/identity-permission-preflight.server.d.ts": "d60ccb2f4ed4a0d7ce0f62c59549271d8a9cdca616c8bcccf3683f873e9dbb87",
       "app/lib/oauth/identity-permission-preflight.server.js": "43e71ce2965d9cfdf84ef6edccd81f5fa603b6dba83481af76a0b5eb0af2d056",
       "app/lib/oauth/klaviyo-oauth-runtime.server.d.ts": "d6dfb992babd90059b53a42b94df9aa84880efd48b6cefebfb03a04edd1a38f8",
-      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "bd5725f70790dbe3c1a011103136983b01e01aa54183929ca36a3cd819e88109",
+      "app/lib/oauth/klaviyo-oauth-runtime.server.js": "732c59f2553a8e397e9406390e3d7e425e9c56cdee0ff2a4368cc0ad4de6f2cd",
       "app/lib/oauth/meta-oauth-runtime.server.d.ts": "f9f24553e3d73740075fb09891f4550737ec9e4d2a774dc35d450558a5cdc8a8",
-      "app/lib/oauth/meta-oauth-runtime.server.js": "1df43078240d705b36bd93fbf360592c92b4a5b3d23070bc7b9775bcb16d787a",
+      "app/lib/oauth/meta-oauth-runtime.server.js": "c1f48c416787b5045b6c01157e9f71e52550d0d5ec12e454ea1dc2906c5276a9",
       "app/lib/oauth/oauth-permission-profile.server.d.ts": "8031b421bdce5f3dc2c76d631207eb5cc51cde29a96d198ae40e1335660e2dcb",
       "app/lib/oauth/oauth-permission-profile.server.js": "d44969767b3f111d235b6ec28000aa269e0cf34a8f34f341e85313f411233375",
       "app/lib/oauth/oauth-transaction.server.js": "abc7094b849e7efbfe89019c9abd53c559aa23a4e25d9cc5a8edb95e346f825d",
       "app/lib/oauth/provider-account-authority.server.js": "fd0bad91317e1ac5bf9a7be029edbec4e71786779c2226ebee53065302780c6e",
-      "app/lib/oauth/provider-connection-lifecycle.server.js": "df53f463c0946e1457188585c3292961eef1c67dafdef31380eb074b331e5a1a",
+      "app/lib/oauth/provider-connection-lifecycle.server.js": "1b2cf823acdca2640eb2da185d343dcf1d51e1b341c9dd5d056d3dc55c057aba",
       "app/lib/oauth/token-envelope.server.js": "b06ef4f19c09c0315167808c355e771e61b07ff3ec86b43788e7ba4a07ff0277",
       "app/lib/oauth/token-vault.server.js": "79477d7a936a5cb2648d2f886e0b44b7a2ea35f4ecd7a94f2e6e3d33d90ac1b7",
       "app/lib/providers/candidate-prewrite.server.js": "bcec7feb677d1a8a86dbd6530871c381c12f595bef58398bfabe5f32e1c17687",
@@ -1620,7 +1620,7 @@
       "app/lib/shopify/permission-scopes.server.d.ts": "5148afc7a226a373cd69452e2acd96bfeec9315e659497e526012bf9e6d1675c",
       "app/lib/shopify/permission-scopes.server.js": "7481e5c7189c47ff911ed2a0e3ed36acc496d78e57f1e952b14235d639311cdc",
       "app/lib/shopify/permission-settings.server.d.ts": "9c1cef50779181aab854bd665710f372d2748ddd5021b909eda0613ea994e1a0",
-      "app/lib/shopify/permission-settings.server.js": "f9e5fc13827654253cc18db15f1234799aa9d13fa4a54850c7026f8ffc8d3c2f",
+      "app/lib/shopify/permission-settings.server.js": "6a9cd8f63cb410b2b1846b37b3e63bbe37b79afd1c7f49c05e017cab5728d40a",
       "app/lib/shopify/privacy-lifecycle.server.d.ts": "e8f6385350b5401c7c5a8f4c8d5fdaa580f18e8e268923daf6bf5670939e4a91",
       "app/lib/shopify/privacy-lifecycle.server.js": "d3d36c37b76d004c1310cd8007f97f7af56e4caec29f362d057384bbeeed73a0",
       "app/lib/shopify/privacy-webhook.server.d.ts": "49587569d9acf4682d9a65639960720ed366ce31b460d2c9d12f78005a6e4d1c",
@@ -1651,7 +1651,7 @@
       "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "3d4179e6ff9f3bc0e6a61768038cda37cbae0e81d4f92abf003c9fac42149983",
+      "app/routes/_admin.settings.tsx": "c89b6987995c033c4a149902202ea714e60a87174a73e09dbba35ac82ebe0019",
       "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -1881,8 +1881,8 @@
       "tests/eo-03b-token-envelope-startup-guard.test.js": "eaaa49b567183903547fb240dfc184222c1f5ab682c1d299e51f99ec078ca998",
       "tests/eo-03c-connection-account-authority.test.js": "6affbbfe5b1cce5976f66b1fae157738d8480f04ed3cc3f9dc740fe5d30f9e54",
       "tests/eo-03d-provider-connection-lifecycle.test.js": "e9cea8b08e03d92f40866fe95b22fcb684f3f25cf315e3de789d51652c3c683d",
-      "tests/eo-04b-meta-oauth-account-selection.test.js": "c7617190ce04902c782cfbcb3a7b5eb4fa37e2d5d1f72abbae4db22a4e1c714b",
-      "tests/eo-04c-google-oauth-corrective-rebuild.test.js": "0b7286b3ce4b0f4a98aac6512d8cdc4e07c7a1f07a96e5eba4853d0c96eadd7f",
+      "tests/eo-04b-meta-oauth-account-selection.test.js": "a61eff9786ff0fe48d3eba7b3198aa87c28b1ba24b260b94de09ad4aca39d485",
+      "tests/eo-04c-google-oauth-corrective-rebuild.test.js": "3edf68582323911408aa402741846098843f7098578f547625a570567b954bde",
       "tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js": "148b148d524daf1f1ffd488a269d5d450566c8fb022a568cec55d14f2bc3d8a2",
       "tests/eo-04d-klaviyo-oauth-foundation.test.js": "83b3fbc4a066cf49291d6ccdf86e5810a1ba35ef573615e5d6a4c7a47de58fdd",
       "tests/eo-04d-klaviyo-oauth-hardening-contract.test.js": "85b57d1cb657090faef4fc78d7a1ff21e34bd53b5111ec2a79e4adc6f653c0aa",
@@ -2028,7 +2028,8 @@
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
-      "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05"
+      "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05",
+      "supabase/migrations/20261229113000_d01_disconnect_receipt.sql": "32934bd67fe6de91ae8bbb1d82a25f7d6031d088f5bd221a9511ec6e1599517d"
     }
   },
   "revisions": [
@@ -11921,6 +11922,46 @@
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261229100000_d01_disconnect_merchant_period.sql"
+      ]
+    },
+    {
+      "id": "d01-g0418-pending-disconnect-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved G04.18 local Disconnect recovery, incomplete banner and explicit Retry for Meta, Google Ads and Klaviyo, local SQL, guard records and isolated PostgreSQL tests."
+      },
+      "rationale": "Commit disconnect_pending before revocation. Record confirmed outcomes separately so an interrupted finalization resumes without another external call. Require explicit user Retry for unknown results, bound to pending version and installation. No automatic retry, new provider scopes, or live changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-03d-provider-connection-lifecycle.test.js tests/eo-04b-meta-oauth-account-selection.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/google-meta-settings-flow.test.js tests/step07-settings-corrections.test.js",
+        "node tools/check-migration-lineage.mjs",
+        "Isolated PostgreSQL 17 D01 verifyPendingDisconnect in tests/fixtures/d01-g0418-disconnect.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/google-oauth-runtime.server.js",
+        "app/lib/oauth/klaviyo-oauth-runtime.server.js",
+        "app/lib/oauth/meta-oauth-runtime.server.js",
+        "app/lib/oauth/provider-connection-lifecycle.server.js",
+        "app/lib/shopify/permission-settings.server.js",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261229113000_d01_disconnect_receipt.sql",
+        "tests/eo-04b-meta-oauth-account-selection.test.js",
+        "tests/eo-04c-google-oauth-corrective-rebuild.test.js"
       ]
     }
   ],

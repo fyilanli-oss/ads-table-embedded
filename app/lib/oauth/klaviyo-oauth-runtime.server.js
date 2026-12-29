@@ -377,6 +377,7 @@ export function createKlaviyoOAuthRuntime({
         installationAuthority,
         provider: PROVIDER,
       });
+      if (current?.status === "disconnect_pending") return {state: "disconnect_pending", connectionId: current.connectionId, version: current.version};
       if (current?.status === "reauthorization_required") {
         return Object.freeze({state: "reauthorization_required"});
       }
@@ -616,55 +617,23 @@ export function createKlaviyoOAuthRuntime({
       });
     },
 
-    async disconnect({installationAuthority}) {
-      return lifecycle.withRefreshGuard(installationAuthority, PROVIDER, async () => {
-        const connected = await accountAuthority.load({
-          workspaceId: installationAuthority.workspaceId,
-          installGeneration: installationAuthority.installGeneration,
-          provider: PROVIDER,
-        });
-        if (!connected) return Object.freeze({status: "disconnected"});
-        const current = await lifecycle.load({
-          installationAuthority,
-          connectionId: connected.connectionId,
-          provider: PROVIDER,
-        });
-        if (!current || current.status !== "connected") {
-          throw new Error("CONNECTED_KLAVIYO_CONNECTION_REQUIRED");
-        }
-        const stored = await tokenVault.loadProviderTokenSet({
-          credentialId: connected.credentialId,
-          installationAuthority,
-          provider: PROVIDER,
-        });
-        if (!stored?.refresh_token) throw new Error("KLAVIYO_REVOCATION_TOKEN_UNAVAILABLE");
-        const revoked = await revokeKlaviyoAuthorization({
-          config,
-          refreshToken: stored.refresh_token,
-          fetchFn,
-        });
-        const requested = await lifecycle.requestDisconnect({
-          installationAuthority,
-          provider: PROVIDER,
-          connectionId: connected.connectionId,
-          expectedVersion: current.version,
-          reason: "merchant_requested_klaviyo_disconnect",
-        });
-        const verifiedAt = now().toISOString();
-        return lifecycle.finalizeDisconnect({
-          installationAuthority,
-          provider: PROVIDER,
-          connectionId: connected.connectionId,
-          expectedVersion: requested.version,
-          reason: "merchant_requested_klaviyo_disconnect",
-          providerEvidence: {
-            authority: "provider_disconnect_verified",
+    async disconnect({installationAuthority, retry, expected}) {
+      return lifecycle.disconnectSafely({
+        installationAuthority, provider: PROVIDER, retry, expected,
+        reason: "merchant_requested_klaviyo_disconnect",
+        revoke: async credentialId => {
+          const stored = await tokenVault.loadProviderTokenSet({
+            credentialId,
+            installationAuthority,
             provider: PROVIDER,
-            outcome: revoked.outcome,
-            verifiedAt,
-            expiresAt: new Date(new Date(verifiedAt).valueOf() + 60_000).toISOString(),
-          },
-        });
+          });
+          if (!stored?.refresh_token) throw new Error("KLAVIYO_REVOCATION_TOKEN_UNAVAILABLE");
+          return revokeKlaviyoAuthorization({
+            config,
+            refreshToken: stored.refresh_token,
+            fetchFn,
+          });
+        },
       });
     },
   });

@@ -1759,17 +1759,15 @@ export default function Settings() {
                     }}>Continue</s-button>
                     <s-button slot="secondary-actions" commandFor="klaviyo-disconnect-modal" command="--hide">Keep connected</s-button>
                   </s-modal>
-                  <s-modal ref={klaviyoDisconnectFinal} id="klaviyo-disconnect-final" heading="Confirm disconnection from Klaviyo">
-                    <s-paragraph>
-                      AdsTable will revoke Klaviyo authorization and remove the
-                      encrypted credential. Historical spend periods remain.
-                    </s-paragraph>
+                  <s-modal ref={klaviyoDisconnectFinal} id="klaviyo-disconnect-final" heading="Disconnect Klaviyo and delete data?">
+                    <s-paragraph>All Klaviyo data stored by AdsTable, including your Email Plan Cost history, will be permanently deleted. This action cannot be undone. Your other connections will not be affected.</s-paragraph>
+                    <s-paragraph>Data previously sent to Shopify Analytics may remain in your reports. Reconnecting may cause previously reported data to be counted twice.</s-paragraph>
                     <s-button
                       slot="primary-action"
                       tone="critical"
                       onClick={() => send("disconnect", "klaviyo")}
                     >
-                      Disconnect Klaviyo
+                      Disconnect and delete
                     </s-button>
                     <s-button
                       slot="secondary-actions"

@@ -80,6 +80,33 @@ function harness(feature = "meta", initial = {view: "combined"}) {
   return h;
 }
 
+for (const [feature,name] of [["meta","Meta"],["google_ads","Google Ads"]]) {
+  test("G04.5 "+name+" shows the approved warning only on final confirmation", async () => {
+    const file = new URL("../app/components/permission-provider-disconnect.tsx", import.meta.url);
+    const require = createRequire(file);
+    const compiled = ts.transpileModule(readFileSync(file,"utf8"), {compilerOptions:{
+      jsx:ts.JsxEmit.ReactJSX, module:ts.ModuleKind.CommonJS, target:ts.ScriptTarget.ES2022,
+    }}).outputText;
+    const component = {};
+    new Function("require","exports",compiled)(require,component);
+    const h = harness(feature,{view:"connected",connectionBinding:{connectionId:"connection",version:7}});
+    const render = () => renderToStaticMarkup(require("react").createElement(component.PermissionProviderDisconnect,h.disconnectModal().props));
+    await openDisconnect(h,feature);
+    assert.doesNotMatch(render(),/delete|permanently|Shopify Analytics/i);
+    const first = h.disconnectModal().props;
+    first.onConfirm(()=>{});
+    await first.onAfterHide();h.render();
+    const html = render();
+    assert.ok(html.includes('heading="Disconnect '+name+' and delete data?"'));
+    assert.ok(html.includes("All "+name+" data stored by AdsTable will be permanently deleted. This action cannot be undone. Your other connections will not be affected."));
+    assert.ok(html.includes("Data previously sent to Shopify Analytics may remain in your reports. Reconnecting may cause previously reported data to be counted twice."));
+    assert.match(html,/>Disconnect and delete<\/s-button>/);
+    assert.match(html,/>Keep connected<\/s-button>/);
+    assert.doesNotMatch(html,/Email Plan Cost|yesterday|24 hours|Historical data remains/i);
+    assert.equal(h.requests.length,1);
+  });
+}
+
 async function openFinalDisconnect(h,feature) {
   await openDisconnect(h,feature);
   const first=h.disconnectModal();

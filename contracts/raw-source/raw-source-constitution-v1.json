@@ -465,7 +465,7 @@
       "app/components/adstable-navigation.tsx": "70796a909052a149c8e3818c3ef535b04c0221dd0fd796e8548caca19b36e5e1",
       "app/components/order-access-removal.tsx": "2c2159052c700ef8c9722e159af64f929a573481662f3fe31fd1e05054d68d7b",
       "app/components/permission-explanation.tsx": "1ef63742562171225389b0958492f9daea51d9a062b1eefe24e008d27387ad66",
-      "app/components/permission-provider-disconnect.tsx": "d6e6a0bd103f5c7a48f45adab11513721d9a62f6e02a7f1f31b2a4a4babda0a8",
+      "app/components/permission-provider-disconnect.tsx": "bc6866360b04d6feeccaae1f2034797fd0163c02cb6e86043b6359a1c9adbbc8",
       "app/components/permission-setup-selection.tsx": "7c80ecdf8f91d7196791acb7ccfda6c849f501d687a2af7c832f71cfec8bc32a",
       "app/components/preview-shell.tsx": "f1830825f5094cc1262c4945f95bc5f1cbcec699733433ea8179e9b1e85ec11a",
       "app/components/product-access-removal.tsx": "d3910cf122e4e5bb88723d1c10b1561c5d1ee76d4aa8df36f8f4840041be1012",
@@ -825,7 +825,7 @@
       "app/routes.ts": "c224011fc0a9fa9450365be79e9808db696688fa2185af4743ff993451cf5c30",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "b602a5a9f64267ee3068322cbb118780a834e3c8d2f8d984cfc625ef89daee11",
+      "app/routes/_admin.settings.tsx": "92bff04dde5791da68fec27edaf50d84e5add92f8c74056019a4b9947f1ef47d",
       "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "7ef5c7165671b527d192d9a00e6b3a1e8333f4fd1fc498feb3dda675e8c8062d",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "37cc23225c03575e923917b604cd049ea2f1a677d2eacc3df191ae85f88684ed",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1341,7 +1341,7 @@
       "tests/google-merchant-discovery-permission.test.js": "faf0d9680de34d5ffd3c54be340da0af8418b71e7bd20b357100c8057cd10251",
       "tests/google-merchant-reconnect-oauth.test.js": "c4f63b3dc451db843f3340c40ab7151b9637ea428fac6f8741b4797d697b937f",
       "tests/google-merchant-server-permission.test.js": "07a7f62b0cbea9a0cbd792858b1c0ae1be3c9897670a6f6bd2d45059739632ab",
-      "tests/google-meta-settings-flow.test.js": "b4ba8bb4051c240ece45856c7a93ca9789b43e615c66a8a7b4682e6128994c0c",
+      "tests/google-meta-settings-flow.test.js": "07924c497338001098cb7109e663acad07e12321b7a6d1b128727b503b0d7748",
       "tests/google-partial-permission-return.test.js": "438bce0193edd38cd3e7aafbf2f5007d86535254d41d1acc52126733196b2e63",
       "tests/google-pd-composition.test.js": "b504d2b01cf183cc35872534813e162d5536a0841a95d7ab64875b87d1549547",
       "tests/google-pd-normal-scope.test.js": "832db70497b9143b1053bb86dc9a92e56f2a157fe34c899ff9c89dc0276c340a",
@@ -1469,7 +1469,7 @@
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
       "tests/source-retention.test.js": "0fa43b2050984eec011923225341846ca7af8753a2d753abd90ff921b037f532",
       "tests/source-rule-store.test.js": "63b6ba585102e416682e0e6b6d08187707ef6982dafc20b885f2e25208d218a1",
-      "tests/step07-settings-corrections.test.js": "abb23fb2d40a562b07acd52e8cf24ca49a8522404b336efed54c2ed32f958e5a",
+      "tests/step07-settings-corrections.test.js": "ea9ad8fd6edb59f64f02c23e4e009848943caa37c4a1f246dc7b756954a5576d",
       "tests/verified-mapping-store.test.js": "02cd11c50353248e30a92ff7f6691bd26bfe4791f5ae5be909b69cd956f81f8f",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
@@ -11792,6 +11792,40 @@
       "changed_paths": [
         "app/components/permission-provider-disconnect.tsx",
         "app/components/use-permission-settings.tsx",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/google-meta-settings-flow.test.js",
+        "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-g045-warning-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G04.5 final warning copy and tests for Meta, Google Ads and Klaviyo."
+      },
+      "rationale": "Replace retention wording on second confirmation only. Warn about permanent provider deletion, retained Shopify Analytics data and duplicate reporting. Include Email Plan Cost history only for Klaviyo. Copy only. Block release until provider erasure is implemented and verified. No SQL, revoke or deletion changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/google-meta-settings-flow.test.js tests/step07-settings-corrections.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/components/permission-provider-disconnect.tsx",
         "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",

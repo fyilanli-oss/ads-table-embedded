@@ -393,6 +393,22 @@ test("G04.2 Klaviyo opens the native modal only through a successful preflight",
   assert.equal(h.submissions.length,0);
 });
 
+test("G04.5 Klaviyo includes Email Plan Cost history only in the second warning", () => {
+  const h=harness();
+  h.state.klaviyo={view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};
+  h.render();
+  const modal=id=>nodes(h.tree).find(e=>e.props.id===id);
+  assert.doesNotMatch(text(modal("klaviyo-disconnect-modal")),/delete|permanently|Shopify Analytics/i);
+  const last=modal("klaviyo-disconnect-final");
+  assert.equal(last.props.heading,"Disconnect Klaviyo and delete data?");
+  assert.deepEqual(nodes(last).filter(e=>e.type==="s-paragraph").map(text),[
+    "All Klaviyo data stored by AdsTable, including your Email Plan Cost history, will be permanently deleted. This action cannot be undone. Your other connections will not be affected.",
+    "Data previously sent to Shopify Analytics may remain in your reports. Reconnecting may cause previously reported data to be counted twice.",
+  ]);
+  assert.deepEqual(nodes(last).filter(e=>e.type==="s-button").map(text),["Disconnect and delete","Keep connected"]);
+  assert.equal(h.submissions.length,0);
+});
+
 test("G04.4 Klaviyo waits for the first afterhide before asking for final confirmation",()=>{
   const h=harness();
   h.state.klaviyo={view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};

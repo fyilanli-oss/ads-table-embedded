@@ -1891,7 +1891,7 @@
       "tests/google-merchant-discovery-permission.test.js": "faf0d9680de34d5ffd3c54be340da0af8418b71e7bd20b357100c8057cd10251",
       "tests/google-merchant-reconnect-oauth.test.js": "c4f63b3dc451db843f3340c40ab7151b9637ea428fac6f8741b4797d697b937f",
       "tests/google-merchant-server-permission.test.js": "07a7f62b0cbea9a0cbd792858b1c0ae1be3c9897670a6f6bd2d45059739632ab",
-      "tests/google-meta-settings-flow.test.js": "07924c497338001098cb7109e663acad07e12321b7a6d1b128727b503b0d7748",
+      "tests/google-meta-settings-flow.test.js": "cc94afbe17df4c187e22ddc878f3b3944623f700441003f40c758784f4f41cdb",
       "tests/google-partial-permission-return.test.js": "438bce0193edd38cd3e7aafbf2f5007d86535254d41d1acc52126733196b2e63",
       "tests/google-pd-normal-scope.test.js": "832db70497b9143b1053bb86dc9a92e56f2a157fe34c899ff9c89dc0276c340a",
       "tests/google-raw-datasets-permission.test.js": "0b4b88318c3733ec1f36a926b16aa3a86ad650ccd528781100ddb244ff6ac34c",
@@ -1926,7 +1926,7 @@
       "tests/shopify-products-completion.test.js": "8e9b80a7c02aec37ea7528f14b94cc69fa29c25bc0750fea2e1cfa50733bda00",
       "tests/shopify-progressive-permissions.test.js": "305e8df5eaa5f4f96a9c9b6e8da0006989d6cd7792fbc7a6d0b299c88caa72c0",
       "tests/source-retention-policy-permission.test.js": "822cb4c7f44c599ab7be931bd4e6c0f2f9b05d30658fe90850337239db52d345",
-      "tests/step07-settings-corrections.test.js": "ea9ad8fd6edb59f64f02c23e4e009848943caa37c4a1f246dc7b756954a5576d",
+      "tests/step07-settings-corrections.test.js": "9f5bcc2124aef592566e38e680bf2e5796bcee43f91ccf410b0a6cd0bcf9ca44",
       "tools/check-migration-lineage.mjs": "ce5c6da06ecaed0b031be6314bdc0bfe1623293de92f40a633c0176fd684bae7",
       "tools/check-oauth-constitution.mjs": "08557c88b231147919dae94d8b085726b62c6bb40e025fce3986a657ee569ba7",
       "tools/check-raw-source-constitution.mjs": "2428a853b224795c9454f440ff8f7830665ff938176754d8f4b28f78a6ed9bc5",
@@ -12063,6 +12063,37 @@
       "changed_paths": [
         "app/components/permission-provider-disconnect.tsx",
         "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/google-meta-settings-flow.test.js",
+        "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-g046-cancel-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G04.6 cancellation verification for Meta, Google Ads and Klaviyo."
+      },
+      "rationale": "Test Keep connected on the second prompt, no disconnect submission, preserved bindings and unlocked first prompt on reopening. No runtime, SQL, scope or retention changes.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/google-meta-settings-flow.test.js tests/step07-settings-corrections.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/google-meta-settings-flow.test.js",
         "tests/step07-settings-corrections.test.js"

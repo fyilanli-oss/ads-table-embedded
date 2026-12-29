@@ -409,6 +409,34 @@ test("G04.5 Klaviyo includes Email Plan Cost history only in the second warning"
   assert.equal(h.submissions.length,0);
 });
 
+test("G04.6 Klaviyo Keep connected closes only the final dialog and permits a fresh start",()=>{
+  const h=harness();
+  h.state.klaviyo={view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};
+  const before=structuredClone(h.state.klaviyo);
+  let checks=0;
+  h.permissionResult={prepareDisconnect(feature,open){assert.equal(feature,"klaviyo");checks++;open();}};
+  h.render();
+  const first=h.modalHandles.get("klaviyo-disconnect-modal"),last=h.modalHandles.get("klaviyo-disconnect-final");
+  const button=(id,slot)=>nodes(nodes(h.tree).find(e=>e.props.id===id)).find(e=>e.props.slot===slot);
+  const open=()=>nodes(nodes(h.tree).find(e=>e.type==="s-section"&&e.props.heading==="Klaviyo"))
+    .find(e=>e.type==="s-button"&&text(e)==="Disconnect").props.onClick();
+  open();h.render();
+  button(first.id,"primary-action").props.onClick();first.emitHidden();h.render();
+  assert.equal(last.visible,true);
+  const cancel=button(last.id,"secondary-actions");
+  assert.equal(text(cancel),"Keep connected");
+  assert.equal(cancel.props.commandFor,last.id);
+  assert.equal(cancel.props.command,"--hide");
+  assert.equal(cancel.props.onClick,undefined);
+  last.emitHidden();h.render();
+  assert.equal(h.permissionProps.externalLock.current,null);
+  assert.equal(h.permissionProps.externalBusy,false);
+  assert.deepEqual(h.state.klaviyo,before);
+  open();h.render();
+  assert.equal(checks,2);assert.equal(first.visible,true);assert.equal(last.visible,false);
+  assert.equal(h.submissions.length,0);
+});
+
 test("G04.4 Klaviyo waits for the first afterhide before asking for final confirmation",()=>{
   const h=harness();
   h.state.klaviyo={view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};

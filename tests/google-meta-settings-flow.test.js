@@ -161,6 +161,23 @@ for (const feature of ["google_ads","meta","klaviyo"]) {
 }
 
 for (const feature of ["google_ads", "meta"]) {
+  test(`${feature}: G04.6 cancelling the final dialog preserves the binding and resets confirmation`, async () => {
+    const initial={view:"connected",connectionBinding:{connectionId:"connection",version:7}};
+    const h=harness(feature,initial);
+    await openFinalDisconnect(h,feature);
+    const final=h.disconnectModal().props;
+    await final.onAfterHide();h.render();
+    assert.equal(h.disconnectModal(),undefined);
+    assert.equal(h.result.busy,false);
+    assert.deepEqual(h.disconnections,[]);
+    assert.equal(h.requests.length,1);
+    assert.deepEqual(h.props.initialProviders[feature].connectionBinding,{connectionId:"connection",version:7});
+    await openDisconnect(h,feature);
+    await final.onAfterHide();h.render();
+    assert.equal(h.disconnectModal().props.final,false);
+    assert.deepEqual(h.requests.map(r=>r.intent),["permission_check_disconnect","permission_check_disconnect"]);
+  });
+
   test(`${feature}: G04.2 busy Disconnect keeps the selection and allows explicit retry`, async () => {
     const h = harness(feature, {view:"connected", connectionBinding:{connectionId:"connection",version:7}});
     await openFinalDisconnect(h,feature);

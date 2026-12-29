@@ -1,5 +1,6 @@
 export function createGoogleReportingAuthorityRuntime(input: {
   database: any;
+  readOnlyAuthority?: boolean;
   tokenVault: any;
   environment?: NodeJS.ProcessEnv;
   fetchFn?: typeof fetch;

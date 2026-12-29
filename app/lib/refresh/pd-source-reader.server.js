@@ -118,8 +118,8 @@ export function createRefreshPdSourceReader({verified, database, tokenVault, wor
   const bridge = recordBridge === undefined ? null : copy(recordBridge);
   const query = database.query.bind(database), loadToken = tokenVault.loadProviderTokenSet.bind(tokenVault);
   const loadBound = workStore.loadBoundAuthority.bind(workStore), loadQuota = workStore.loadQuotaContext.bind(workStore);
-  // Existing reporting readers may request reauthorization/rotation on failures.
-  // This entry is read-only: it never converts a failed read into a credential write.
+  // Prewrite reads cannot change connection state or resume reporting. Keep the
+  // SQL allowlist as an independent backstop for the read-only authority mode.
   const readDatabase = {query(sql, values) {
     if (!/^select \* from integrations\.(load_provider_identity_authority|load_provider_account_authority|load_provider_connection_lifecycle_by_owner)\(/.test(sql.trim())) fail("WRITE_FORBIDDEN");
     return query(sql, values);
@@ -214,7 +214,7 @@ export function createRefreshPdSourceReader({verified, database, tokenVault, wor
         const dateWindow = {start: window.from, end: window.to};
         let evidence, pmaxEvidence = null, shoppingEvidence = null, searchEvidence = null, pmaxMembershipState = null, pmaxHistoryEvidence = null;
         if (claim.provider === "google_ads") {
-          const client = clients.google(config);
+          const client = clients.google({...config, readOnlyAuthority: true});
           evidence = pd ? await client.readPdEvidenceSnapshot({installationAuthority: owner, dateWindow, flow: pd.flow,
             limits: {maxPages: boundLimits.maxPages, maxRows: boundLimits.maxRows, maxBytes: boundLimits.maxBytes}, nativeMetadata})
             : await client.readEvidencePage({installationAuthority: owner, queryFamily, dateWindow});
@@ -286,7 +286,7 @@ export function createRefreshPdSourceReader({verified, database, tokenVault, wor
             }
           }
         }
-        else if (claim.provider === "meta") evidence = await clients.meta({...config, appSecret: env.META_APP_SECRET})
+        else if (claim.provider === "meta") evidence = await clients.meta({...config, readOnlyAuthority: true, appSecret: env.META_APP_SECRET})
           .readDailyEvidenceSnapshot({installationAuthority: owner, dateWindow, includePromotedProductMetrics: true, nativeMetadata});
         else evidence = await clients.klaviyo(config).readPdEvidenceSnapshot({installationAuthority: owner, businessDate: window.from,
           nativeMetadata,

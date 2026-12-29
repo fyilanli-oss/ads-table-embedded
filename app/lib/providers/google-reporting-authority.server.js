@@ -63,6 +63,7 @@ function connectedReportingAccount(connection) {
 
 export function createGoogleReportingAuthorityRuntime({
   database,
+  readOnlyAuthority = false,
   tokenVault,
   environment = process.env,
   fetchFn = fetch,
@@ -87,7 +88,7 @@ export function createGoogleReportingAuthorityRuntime({
     preparedInstallationKey = installationKey;
     preparedAuthorityPromise = (async () => {
       const connection = await accountAuthority.load({
-        googleAccess: true,
+        googleAccess: !readOnlyAuthority,
         workspaceId: installation.workspaceId,
         installGeneration: installation.installGeneration,
         provider: PROVIDER,
@@ -116,7 +117,7 @@ export function createGoogleReportingAuthorityRuntime({
         refreshToken: stored.refresh_token,
         fetchFn,
       }).catch(async error => {
-        if (isGoogleRefreshGrantRejected(error)) {
+        if (!readOnlyAuthority && isGoogleRefreshGrantRejected(error)) {
           const lifecycle = createProviderConnectionLifecycle({database});
           const target = {installationAuthority: installation, provider: PROVIDER, connectionId: connection.connectionId};
           const current = await lifecycle.load(target);
@@ -140,6 +141,7 @@ export function createGoogleReportingAuthorityRuntime({
     const client = createGoogleAdsRestClient({accessToken: context.accessToken, developerToken: config.developerToken,
       loginCustomerId: context.reportingAccount.loginAccountId, fetchFn});
     async function record(denied) {
+      if (readOnlyAuthority) return;
       if (!denied && context.connection.reportingPause && !recovery) {
         // Multiple report clients share the same pre-request authority snapshot.
         recovery = resumeReportingAccess(database, accessOwner, PROVIDER, context.connection)

@@ -43,6 +43,7 @@ function owner(value) {
 
 export function createMetaReportingAuthorityRuntime({
   database,
+  readOnlyAuthority = false,
   tokenVault,
   appSecret = process.env.META_APP_SECRET,
   graphVersion = META_GRAPH_VERSION,
@@ -54,9 +55,10 @@ export function createMetaReportingAuthorityRuntime({
   }
   if (typeof fetchFn !== "function") throw new TypeError("fetchFn is required");
   const accountAuthority = createProviderAccountAuthorityRepository(database);
-  const lifecycle = createProviderConnectionLifecycle({database});
+  const lifecycle = readOnlyAuthority ? null : createProviderConnectionLifecycle({database});
 
   async function markReauthorizationRequired({installation, connection, reason}) {
+    if (!lifecycle) return;
     const current = await lifecycle.load({
       installationAuthority: installation,
       connectionId: connection.connectionId,
@@ -77,7 +79,7 @@ export function createMetaReportingAuthorityRuntime({
     const connection = await accountAuthority.load({
       workspaceId: installation.workspaceId,
       installGeneration: installation.installGeneration,
-      reportingRecovery: true, provider: PROVIDER,
+      reportingRecovery: !readOnlyAuthority, provider: PROVIDER,
     });
     const reportingAccountId = connectedReportingAccount(connection);
     const stored = await tokenVault.loadProviderTokenSet({
@@ -216,7 +218,7 @@ export function createMetaReportingAuthorityRuntime({
         productAfter,
       });
 
-      if (context.connection.reportingPause) {
+      if (!readOnlyAuthority && context.connection.reportingPause) {
         await resumeReportingAccess(database, context.installation, PROVIDER, context.connection);
       }
       return Object.freeze({
@@ -276,7 +278,7 @@ export function createMetaReportingAuthorityRuntime({
         channelRows: channel.rows,
         productRows: product.rows,
       });
-      if (context.connection.reportingPause) {
+      if (!readOnlyAuthority && context.connection.reportingPause) {
         await resumeReportingAccess(database, context.installation, PROVIDER, context.connection);
       }
       return Object.freeze({

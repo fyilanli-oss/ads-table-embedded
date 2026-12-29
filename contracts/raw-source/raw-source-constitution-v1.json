@@ -576,8 +576,8 @@
       "app/lib/providers/google-product-language.server.js": "93c14dea907acce72dace5c08aa4390d73ed22414851f8814022f7f43494fce7",
       "app/lib/providers/google-product-sales.server.js": "5c1654bfcc737d053a1cc29eac0d8e50cecd18c7443912c64fd97b681b0ec94d",
       "app/lib/providers/google-raw-projection.server.js": "984280183586bb4260679cf60ff90a5dea54c50412d4469b83e78ef20534a483",
-      "app/lib/providers/google-reporting-authority.server.d.ts": "70107ae21296bcdb87561efadf2ea79316eacfb4e5a3d60275836cb18cc8a828",
-      "app/lib/providers/google-reporting-authority.server.js": "2c9bdce395822a13e449aea94c19505f747720f6c4a2ce774976da4b531b0caf",
+      "app/lib/providers/google-reporting-authority.server.d.ts": "880c44e4b0f57565dab20b483b75e261a302e9ee08f8bbe65372dd6e14d2e40c",
+      "app/lib/providers/google-reporting-authority.server.js": "aff7a9ea002b382fb8dd3478653292631f8222a22ca19334800d39874e2baa54",
       "app/lib/providers/google-reporting.server.d.ts": "b4eb70e3df19c82481f5a4e6d906807ccedff9fa5400d22f855c7ea4eda30c72",
       "app/lib/providers/google-reporting.server.js": "9b4a1142b88e87a63e44a3e187ad18f162543eee1b48ee3b331da39d479abaad",
       "app/lib/providers/google-source-candidates.server.js": "9b9e01a77651439c3f090f2bf222886ddc63b7991c8252997141f511ea3b0cf7",
@@ -623,8 +623,8 @@
       "app/lib/providers/meta-product-identity-resolution.server.js": "9fceb38d8e7b902e329bae5eaf02d410a071feb1835ac1173c6d60f6b17b80ac",
       "app/lib/providers/meta-raw-projection.server.js": "d8f9687df63389424036dfa021536807b9012d2b2596236daead06154b0caa75",
       "app/lib/providers/meta-report-candidates.server.js": "21470d23dd5e84b7c6384de6541a421da877ac3a4d5b6c13af191025253f25e2",
-      "app/lib/providers/meta-reporting-authority.server.d.ts": "a54ef94982c91d49e4a9b2efdc3b71eb8258f6522ed0bf41ad2080ff4e3a272e",
-      "app/lib/providers/meta-reporting-authority.server.js": "86457dbdef6dd4fb69c4729937c66e1e9452960ccf56da7ad94f8819f132bc19",
+      "app/lib/providers/meta-reporting-authority.server.d.ts": "b6d5c3c7cbf2e355a48d2590cae472d12ab84f32af8323238227d403bf4263a8",
+      "app/lib/providers/meta-reporting-authority.server.js": "4976689234af66b00d66f5afe0678910d7022f4c29218c99f0b9ef9a90ced892",
       "app/lib/providers/meta-reporting.server.d.ts": "5d55daa59fabdbe8659489dab962326201a82bc81a28b1517e3f7b03921d1902",
       "app/lib/providers/meta-reporting.server.js": "546c62166bad524bb71612fbd6fb8047dd4224968770ee03c7155edbf8775913",
       "app/lib/providers/meta-source-candidates.server.js": "fa690aba3b5affed6b3df44e998719e563ac76470bd49eefa5670fac04f20b19",
@@ -709,7 +709,7 @@
       "app/lib/refresh/native-inventory.server.js": "5d67e8642f4032b90c154b12c43da8c92945d8b223c0494e1c82974739b8b5c6",
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
-      "app/lib/refresh/pd-source-reader.server.js": "4e041c3521f858b3b7df6830ee781ddd9ea25290eaf7ace1173c05e59581c471",
+      "app/lib/refresh/pd-source-reader.server.js": "d94a93e2fc9137f156c208fe936b6cf70f8591910d94d36301e4d82c0f8a26a5",
       "app/lib/refresh/preflight-bridge.server.js": "c2f534fa15a3f45c7a531938142e9aa7c5c65861185ba876a22ef353eef49940",
       "app/lib/refresh/products-resume-worker.server.js": "205b6b8c414cb1bad15b2c728c422db296ec4c74571998bd3a8a057d01099a50",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
@@ -932,7 +932,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "87ab6ad1405d6f977e6187ade119298466ccf7428b0ef42aff50c20879026581",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "af8c7fe5676e2b00fb9a3980ef8d50a0ffcd704ade6b30c48e5728aa650332d4",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1374,7 +1374,7 @@
       "tests/pd-cpd-query-standard.test.js": "70b4ea1236a769479cbc05d3b43d631158472536ad8cff478976da0631d78135",
       "tests/pd-native-metadata.test.js": "045ac8c5c70c5a5bdbc0247f96946e1f2b389dfceb02700e8ae94025248e55d4",
       "tests/pd-record-orchestration.test.js": "f5d70fad4acdd43524df541a48d4ab221a45ae1ac3fd02dd915a136e831f14db",
-      "tests/pd-source-reader.test.js": "f66c6820db6352608807a4d4f6ca9a8d0c974a5138d789155953d4b60365af7b",
+      "tests/pd-source-reader.test.js": "6e944207e9fc96195d24b8c8d0fe2657e2e8cd56be043da2f29f10602d90017c",
       "tests/permission-error-log.test.js": "61726f8c201b8b7f9ab4c4ce39c0affe94b83f20434b839999862da2ebc17d22",
       "tests/permission-explanation-flow.test.js": "67d67b1e452d37b726d38a58168fa2941debc000730db87401ead6fafb2cf6d0",
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
@@ -11431,6 +11431,43 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/combined-setup-accounts.test.js",
         "tests/meta-raw-datasets-permission.test.js"
+      ]
+    },
+    {
+      "id": "d01-pd-read-only-reporting-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved read-only Meta and Google account access during PD prewrite, preserving F02.27 recovery and the SQL guard, with local provider tests."
+      },
+      "rationale": "PD evidence reads cannot update authorizations, access observations or reporting pauses. Keep ordinary reporting recovery and the existing SQL allowlist intact. No new scopes or data collection.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/pd-source-reader.test.js tests/eo-04b-meta-reporting-authority.test.js tests/eo-04c-google-reporting-authority.test.js",
+        "node --test --test-concurrency=1 tests/meta-identity-collection.test.js tests/google-identity-collection.test.js tests/klaviyo-identity-collection.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/providers/google-reporting-authority.server.d.ts",
+        "app/lib/providers/google-reporting-authority.server.js",
+        "app/lib/providers/meta-reporting-authority.server.d.ts",
+        "app/lib/providers/meta-reporting-authority.server.js",
+        "app/lib/refresh/pd-source-reader.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/pd-source-reader.test.js"
       ]
     }
   ],

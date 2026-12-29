@@ -205,6 +205,17 @@ test("single-use execution does not retry after a provider rejection or expose i
   assert.equal(f.state.http, 1); assert.equal(f.state.stopped, 1);
 });
 
+for (const provider of ["meta","google_ads"]) {
+  test(provider + ": prewrite never resumes reporting or records access even with pause metadata", async () => {
+    const f = fixture(provider);
+    Object.assign(f.state.row, {reporting_pause:"paused", binding_id:"binding", denied:true});
+    const result = await f.create().readEvidence();
+    assert.equal(result.status, "source_read");
+    assert.ok(f.state.queries.some(q => q.startsWith("select * from integrations.load_provider_account_authority(")));
+    assert.ok(f.state.queries.every(q => q.startsWith("select * from integrations.load_")));
+  });
+}
+
 test("native 401 never authorizes credential/lifecycle writes or fallback", async () => {
   const f = fixture(); f.hooks.response = () => json({error: {code: 190}}, 401);
   await assert.rejects(f.create().readEvidence()); assert.equal(f.state.http, 1);

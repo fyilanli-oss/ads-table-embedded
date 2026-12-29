@@ -2039,7 +2039,7 @@
       "app/lib/oauth/meta-deauthorize.server.js": "5e96afad6f15dc544214ed2670a4f60d2963ef55af9e686f8d0279bf2062e2fc",
       "app/lib/oauth/meta-deauthorize.server.d.ts": "e5db4b487742ffc9cc652d8a912a10d797e78c7b465866670d97aafbaf97e01c",
       "app/routes/webhooks.meta.deauthorize.ts": "908f8552bf5852410866d2435c96f45f0f71ae02bff5dc0c5567b948b259e27f",
-      "tests/d01-meta-oauth-deauthorize.test.js": "7a52eed8df625e400b531e2a8b1e20d22928e60331a96f52c6f97f2d00db3273",
+      "tests/d01-meta-oauth-deauthorize.test.js": "9129230aa9349be3e432b6ae9b9bc55dc2d2eb5f34c22fef6bd3564b502e24c1",
       "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql": "24c13a6dc64f6a0a7c03a52bde09ee609392016c8e7e6bb764a63eed508a00a4",
       "supabase/migrations/20261229210000_d01_meta_deauthorize_pending.sql": "a4485c002db44e1b80f33c59c138e09278499403926b9f4f99414a66dc9cb9c9"
     }
@@ -12515,6 +12515,37 @@
         "app/lib/oauth/meta-deauthorize.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261229210000_d01_meta_deauthorize_pending.sql",
+        "tests/d01-meta-oauth-deauthorize.test.js"
+      ]
+    },
+    {
+      "id": "d01-g0312-meta-erasure-retry-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved G03.12 local Meta erasure recovery verification and associated records. No runtime, SQL schema, external or deployment change."
+      },
+      "rationale": "Verify a rolled back direct callback and an interrupted deferred erasure. Settings retry reuses the saved receipt and exact version. Meta manual flow and PostgreSQL transactions checked 2026-12-29.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
+        "Isolated PostgreSQL 17 Settings and daily Meta Dataset before and after the local callback using tests/fixtures/d01-meta-deauthorize.mjs checkMetaErasureRetry for direct and deferred failures"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/d01-meta-oauth-deauthorize.test.js"
       ]
     }

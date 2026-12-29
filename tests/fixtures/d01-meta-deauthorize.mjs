@@ -272,3 +272,80 @@ export async function checkMetaRemovalAfterClose({read,readMeta,countCalls}) {
   assert.deepEqual(countCalls(),calls);
   return state;
 }
+
+// G03.12. Run after a local finalization failure with a committed Meta receipt.
+// Both the direct callback and deferred refresh closure use the Settings retry.
+export async function checkMetaErasureRetry({read,snapshot,countCalls,readMeta,settings,submit}) {
+  const [scope] = await read("select current_database() as db,host(inet_server_addr()) as host");
+  assert.match(scope.db,/^f_[0-9a-f]{12}$/);
+  assert.equal(scope.host,"127.0.0.1");
+  const inspect = async () => {
+    const rows = await read(`select id,connection_version::int as version,lifecycle_status as status,
+      disconnect_outcome as receipt,credential_id is null as cleared,
+      (select count(*)::int from integrations.provider_connection_lifecycle_events e
+        where e.connection_id=c.id and e.erasure_requested_at is not null) as requests,
+      (select count(*)::int from integrations.provider_connection_lifecycle_events e
+        where e.connection_id=c.id and e.erasure_verified_at is not null) as completed,
+      (select count(*)::int from integrations.provider_connections
+        where provider in ('google_ads','klaviyo') and lifecycle_status='connected') as others
+      from integrations.provider_connections c where provider='meta'`);
+    assert.equal(rows.length,1);
+    return rows[0];
+  };
+  const pending = await inspect();
+  assert.equal(pending.status,"disconnect_pending");
+  assert.equal(pending.receipt,"already_invalid");
+  assert.equal(pending.requests,1);
+  assert.equal(pending.completed,0);
+  assert.equal(pending.others,2);
+  // Settings revalidates the installation on both loader and action.
+  const installation = async () => {
+    const [row] = await read(`select to_jsonb(i)-'last_verified_at'-'updated_at' as stable,
+      last_verified_at,updated_at from shopify.installations i where status='active'`);
+    assert(row);
+    return row;
+  };
+  const unchanged = (prior,next) => {
+    assert.deepEqual(next.stable,prior.stable);
+    assert(next.last_verified_at >= prior.last_verified_at);
+    assert(next.updated_at >= prior.updated_at);
+  };
+  const initial = await installation();
+  const before = await snapshot();
+  const ui = await settings();
+  const opened = await installation();
+  unchanged(initial,opened);
+  assert.equal(ui.notice,false);
+  assert(ui.heading.includes("Disconnection incomplete"));
+  assert(ui.retry && !ui.retry.props.disabled);
+  const calls = countCalls();
+  await assert.rejects(readMeta,/CONNECTED_META_CONNECTION_REQUIRED/);
+  assert.deepEqual(countCalls(),calls);
+  ui.retry.props.onClick();
+  assert.equal(ui.submitted.length,1);
+  const form = ui.submitted[0];
+  assert.deepEqual(form,{intent:"retry_disconnect",provider:"meta",connectionId:pending.id,version:String(pending.version)});
+  assert.equal(await submit(form),"/settings?meta_status=disconnected");
+  assert.deepEqual(countCalls(),calls);
+  const done = await inspect();
+  assert.equal(done.id,pending.id);
+  assert.equal(done.status,"disconnected");
+  assert.equal(done.cleared,true);
+  assert.equal(done.requests,1);
+  assert.equal(done.completed,1);
+  assert.equal(done.others,2);
+  unchanged(opened,await installation());
+  const after = await snapshot();
+  for (const [table,row] of Object.entries(before)) {
+    if (table.startsWith("analytics.") || table.startsWith("evidence.")) assert.equal(after[table].n,0);
+    if (table==="shopify.installations") {
+      assert.equal(after[table].n,row.n);
+      continue;
+    }
+    if (table.includes("google_") || table.includes("klaviyo_") || table.startsWith("shopify.")) assert.deepEqual(after[table],row);
+  }
+  const closed = await settings();
+  assert(!closed.retry);
+  assert(closed.connect);
+  return {before:pending.status,after:done.status,requests:done.requests,completed:done.completed};
+}

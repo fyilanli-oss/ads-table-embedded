@@ -222,3 +222,42 @@ test("G03.11 accepts an active refresh notice only after a durable, version-boun
     assert.equal(await result.text(),"");
   }
 });
+
+test("G03.12 Settings retry only finalizes the pending Meta version with a saved receipt", async () => {
+  const {createProviderConnectionLifecycle} = await import("../app/lib/oauth/provider-connection-lifecycle.server.js");
+  const installationAuthority = {authority:"shopify_installation_verified",status:"active",
+    workspaceId:"bdb273f1-8c26-42ed-8a15-89d65f789423",installGeneration:1};
+  const retry = {connectionId:"46a91a1e-1031-4f4b-8b12-e70b9214ea04",version:8};
+  const finalized = [];
+  let revokes = 0;
+  const lifecycle = createProviderConnectionLifecycle({
+    database:{
+      withTransaction: work => work(),
+      async query(sql,args) {
+        if (sql.includes("disconnect_receipt(")) {
+          assert.deepEqual(args,[installationAuthority.workspaceId,1,"meta",retry.connectionId,8,null]);
+          return {rows:[{outcome:"already_invalid"}]};
+        }
+        assert.match(sql,/try_provider_change|disconnect_attempt_state/);
+        return {rows:[{allowed:true}]};
+      },
+    },
+    repository:{
+      loadCurrent:async()=>({...retry,status:"disconnect_pending"}),
+      async finalizeDisconnect(value) {
+        finalized.push(value);
+        return {status:"disconnected"};
+      },
+    },
+  });
+  const input = {installationAuthority,provider:"meta",reason:"merchant_requested_meta_disconnect",
+    revoke:async()=>{revokes++;throw Error("unexpected revocation");}};
+  await assert.rejects(lifecycle.disconnectSafely({...input,retry:{...retry,version:7}}),/DISCONNECT_RETRY_STALE/);
+  assert.equal(finalized.length,0);
+  assert.equal((await lifecycle.disconnectSafely({...input,retry})).status,"disconnected");
+  assert.equal(revokes,0);
+  assert.equal(finalized.length,1);
+  assert.equal(finalized[0].connectionId,retry.connectionId);
+  assert.equal(finalized[0].expectedVersion,8);
+  assert.equal(finalized[0].outcome,"already_invalid");
+});

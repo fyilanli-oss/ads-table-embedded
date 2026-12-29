@@ -432,10 +432,38 @@ for (const count of [1,2,0]) test("D01 C07.20-25 Reporting Account switch with "
   assert.deepEqual(response.connection.accounts,accounts);
 });
 
+test("G02.5 Google scope loss on Reporting Account change offers reconnect immediately without retry", async () => {
+  const h = harness("google_ads", {view:"connected"});
+  h.props.productsReady = true;
+  h.props.onReauthorization = feature => {
+    assert.equal(feature, "google_ads");
+    h.props.initialProviders.google_ads = {view:"reauthorization"};
+  };
+  h.render();
+  const opening = h.result.manageProvider("google_ads", "reporting");
+  const connection = {...selection, reportingAccountId:"one", merchant:{id:"777", selectionId:"12"}};
+  await h.reply(status("google_ads", "reporting_selected", {connection}));
+  await opening;
+  const modal = h.modal().props;
+  modal.onConfirm(modal.model.key, {accountIds:["two"]}, () => {});
+  const saving = modal.onAfterHide(modal.model.key);
+  assert.equal(h.requests[1].intent, "permission_change_reporting");
+  await h.reply(status("google_ads", "request_permissions", {reauthorizationRequired:true}));
+  await saving;
+  h.render();
+  assert.equal(h.requests.length, 2);
+  assert.deepEqual(h.connections, []);
+  assert.deepEqual(h.disconnections, []);
+  const html = renderToStaticMarkup(h.result.providerContent("google_ads"));
+  assert.match(html, /Reconnect Google Ads/);
+  assert.doesNotMatch(html, /Resume setup|Not connected/);
+});
+
 test("G01.2 Meta expiry prompts reconnection on status and reload without disconnecting", async () => {
   const h = harness("meta", {view:"connected"});
   h.props.productsReady = true;
-  h.props.onMetaReauthorization = () => {
+  h.props.onReauthorization = feature => {
+    assert.equal(feature, "meta");
     h.props.initialProviders.meta = {view:"reauthorization"};
   };
   h.render();

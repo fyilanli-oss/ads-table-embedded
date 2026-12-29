@@ -14,7 +14,12 @@ export const GOOGLE_ADS_REST_VERSION = "v25";
 
 const CUSTOMER_RESOURCE_PATTERN = /^customers\/([0-9]+)$/;
 const TOKEN_TYPE_PATTERN = /^Bearer$/i;
-// Only a rejected refresh grant at the token endpoint can invalidate a connection.
+// Distinguish an explicit scope loss on renewal from absent/malformed scope
+// metadata, expired local evidence, or an account-level access denial.
+const incompleteRefreshGrants = new WeakSet();
+export function isGoogleRefreshScopeLoss(error) {
+  return incompleteRefreshGrants.has(error);
+}
 const rejectedRefreshGrants = new WeakSet();
 export function isGoogleRefreshGrantRejected(error) {
   return rejectedRefreshGrants.has(error);
@@ -353,11 +358,18 @@ export async function refreshGoogleAdsAccessToken({
       grant_type: "refresh_token",
     },
   });
-  if (permissionProfile === "identity_v1") validateIdentityOAuthGrantedScopes("google_ads", payload?.scope);
   const normalized = normalizedTokenSet(payload, {
     requireRefreshToken: true,
     existingRefreshToken: retainedRefreshToken,
   });
+  if (permissionProfile === "identity_v1") {
+    try {
+      validateIdentityOAuthGrantedScopes("google_ads", payload?.scope);
+    } catch (error) {
+      if (error.code === "OAUTH_IDENTITY_SCOPE_NOT_GRANTED") incompleteRefreshGrants.add(error);
+      throw error;
+    }
+  }
   return permissionProfile === "identity_v1" ? stampGoogleIdentityCredential(normalized, now) : normalized;
 }
 

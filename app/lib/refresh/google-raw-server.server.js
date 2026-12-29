@@ -182,7 +182,7 @@ export function createGoogleRawCaptureExecution({environment,operationId,signal,
     const lifecycle=createProviderConnectionLifecycle({database:runtime});
     await lifecycle.markReauthorizationRequired({installationAuthority:verified.installationAuthority,
      provider:"google_ads",connectionId:p.connectionId,expectedVersion:p.connectionVersion,
-     reason:"google_refresh_grant_rejected"});
+     reason:captured.missingRefreshScope?"google_refresh_scope_missing":"google_refresh_grant_rejected"});
     return stopped("reauthorization_required");
    }
    if(datasetMode&&(captured.googleAccessDenied===true||(accessDenied && captured.status==="stored"))){

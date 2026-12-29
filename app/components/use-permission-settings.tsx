@@ -22,7 +22,7 @@ type Props = {
   onProductStatus?(value: ProductPermissionStatus): void;
   onOrderStatus?(value: ProductPermissionStatus): void;
   initialProviders?: Partial<Record<"google_ads" | "meta", {view: string; missingScopes?: readonly string[]; notice?: string | null; permission?: PermissionSettingsResult; connectionBinding?: {connectionId: string; version: number}}>>;
-  onMetaReauthorization?(): void;
+  onReauthorization?(feature: "google_ads" | "meta"): void;
   onDisconnected?(feature: "google_ads" | "meta"): void;
   onConnection?(feature: "google_ads" | "meta", connection: import("../lib/shopify/permission-settings.server.js").PermissionSelection): void;
   onResume(feature: PermissionFeature, stage: string): void;
@@ -32,11 +32,11 @@ type Props = {
 // request. Shopify consent stays in Settings through App Bridge; the server
 // prepares a fixed scope and verifies actual grants after the native window.
 const isShopifyPermission = (feature: unknown) => feature === "shopify_products" || feature === "shopify_orders";
-export function usePermissionSettings({productsReady, availability, unavailableReasons, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, initialProviders, onConnection, onDisconnected, onMetaReauthorization, externalBusy = false, externalLock}: Props) {
+export function usePermissionSettings({productsReady, availability, unavailableReasons, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, initialProviders, onConnection, onDisconnected, onReauthorization, externalBusy = false, externalLock}: Props) {
   const fetcher = useFetcher<Reply>();
   const activeView = useRef(true);
-  const callbacks = useRef({productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, onMetaReauthorization, initialProviders, externalBusy, externalLock, submit: fetcher.submit});
-  callbacks.current = {productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, onMetaReauthorization, initialProviders, externalBusy, externalLock, submit: fetcher.submit};
+  const callbacks = useRef({productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, onReauthorization, initialProviders, externalBusy, externalLock, submit: fetcher.submit});
+  callbacks.current = {productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, onReauthorization, initialProviders, externalBusy, externalLock, submit: fetcher.submit};
   const pending = useRef<{
     requestId: string; feature: PermissionFeature;
     resolve(reply: Reply): void; reject(): void;
@@ -305,6 +305,11 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       else fields.reportingAccountId = input.accountIds[0] ?? "";
       const reply = await execute(intent, model.feature, fields);
       if (!activeView.current || owner !== callbacks.current.productOwner) return;
+      if (model.feature === "google_ads" && reply.kind === "status" && reply.reauthorizationRequired) {
+        clearProviderFeedback(model.feature);
+        callbacks.current.onReauthorization?.(model.feature);
+        return;
+      }
       setFeedback(reply);
       if (reply.kind === "status" && reply.metaAccessError) return;
       if (reply.kind === "status" && reply.stage === "reporting_selected" && reply.connection) callbacks.current.onConnection?.(model.feature, reply.connection);
@@ -315,7 +320,7 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       } else openSelection(reply);
     } catch { if (activeView.current && owner === callbacks.current.productOwner) setFeedback({kind: "unknown", feature: model.feature}); }
     finally { setChecking(false); setCheckingFeature(null); setSelectionActivity(null); }
-  }, [controller, execute, openSelection]);
+  }, [controller, execute, openSelection, clearProviderFeedback]);
   const busy = externalBusy || checking || selectionModel !== null || disconnectModel !== null || ["explaining", "hiding_for_cancel", "hiding_for_connect", "starting"].includes(snapshot.phase);
   const productRemovalUnknown = () => {
     callbacks.current.onProductStatus?.("unknown");
@@ -385,9 +390,9 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       if (reply.kind === "status" && reply.stage === "reporting_selected" && reply.connection) {
         callbacks.current.onConnection?.(feature, reply.connection);
       } else if (reply.kind === "status" && reply.stage === "request_permissions") {
-        if (feature === "meta" && reply.reauthorizationRequired) {
+        if (reply.reauthorizationRequired) {
           clearProviderFeedback(feature);
-          callbacks.current.onMetaReauthorization?.();
+          callbacks.current.onReauthorization?.(feature);
           return;
         }
         // An expired pending grant still belongs to the existing connection.
@@ -430,6 +435,11 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       const reply = await execute(operation === "merchant" ? "permission_list_merchants" : "permission_reconcile", feature,
         feature === "meta" && operation === "reporting" ? {reportingAccess: "1"} : {});
       if (!activeView.current || owner !== callbacks.current.productOwner) return;
+      if (reply.kind === "status" && reply.reauthorizationRequired) {
+        clearProviderFeedback(feature);
+        callbacks.current.onReauthorization?.(feature);
+        return;
+      }
       if (operation === "merchant") {
         if (reply.kind !== "status" || reply.stage !== "change_merchant" || !reply.selection) {
           setFeedback(reply); return;

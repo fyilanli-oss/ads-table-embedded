@@ -1,3 +1,4 @@
+import {isGoogleRefreshScopeLoss} from "../providers/google-ads-rest.server.js";
 import {buildKlaviyoAuthorizationUrl} from "../providers/klaviyo-api.server.js";
 
 // Deployment/readiness switches are server-owned. No browser field can open a
@@ -38,7 +39,7 @@ function selectionSnapshot(result) {
 }
 export function providerStatus(feature, result) {
   if (!stages.has(result?.setupResumeAction)) throw new Error("PERMISSION_SETTINGS_STATUS_UNCONFIRMED");
-  if (feature === "meta" && result.setupResumeAction === "request_permissions"
+  if ((feature === "meta" || feature === "google_ads") && result.setupResumeAction === "request_permissions"
     && result.connectionState === "reauthorization_required") {
     return Object.freeze({kind: "status", feature, stage: "request_permissions", reauthorizationRequired: true});
   }
@@ -135,6 +136,12 @@ export function createPermissionSettings({shopify, providerRuntime, availability
           receipt = await runtime.changeReporting({installationAuthority: verified.installationAuthority, reportingAccountId,
             ...(paired ? {previous:before,merchantId} : {})});
         } catch (error) {
+          if (feature === "google_ads" && isGoogleRefreshScopeLoss(error)) {
+            const current = await runtime.combinedSetup.reconcile({installationAuthority: verified.installationAuthority});
+            if (current.connectionId === binding.connectionId && current.connectionVersion === binding.version + 1
+              && current.connectionState === "reauthorization_required") return providerStatus(feature, current);
+            throw error;
+          }
           if (feature === "meta" && (error?.message === "REPORTING_ACCOUNT_NOT_PROVIDER_VERIFIED"
             || error?.code === "META_AD_ACCOUNTS_EMPTY")) {
             return {...providerStatus(feature, before), metaAccessError: "lost"};

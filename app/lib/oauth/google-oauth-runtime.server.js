@@ -21,6 +21,7 @@ import {
   exchangeGoogleAdsAuthorizationCode,
   readGoogleAdsOAuthConfig,
   refreshGoogleAdsAccessToken,
+  isGoogleRefreshScopeLoss,
   revokeGoogleAdsAuthorization,
   buildGoogleAdsAuthorizationUrl,
 } from "../providers/google-ads-rest.server.js";
@@ -146,7 +147,13 @@ export function createGoogleOAuthRuntime({
           throw new Error("GOOGLE_IDENTITY_CONNECTION_CHANGED");
         }
         tokenSet = await refreshGoogleAdsAccessToken({config, refreshToken: stored.refresh_token,
-          permissionProfile: "identity_v1", fetchFn, now});
+          permissionProfile: "identity_v1", fetchFn, now}).catch(async error => {
+            if (isGoogleRefreshScopeLoss(error)) {
+              await lifecycle.markReauthorizationRequired({installationAuthority, provider: PROVIDER,
+                connectionId, expectedVersion: current.version, reason: "google_refresh_scope_missing"});
+            }
+            throw error;
+          });
         const renewalId=randomUUIDFn();
         const renewed=await tokenVault.renewGoogleIdentityCredential({installationAuthority,renewalId,
           connectionId,expectedVersion:current.version,expectedCredentialId:credentialId,tokenSet});

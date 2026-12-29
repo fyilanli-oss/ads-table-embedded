@@ -14,7 +14,7 @@ import {createGoogleDailyRefreshExecution} from './main/app/lib/refresh/google-d
 
 import {setup as ui} from './flow.mjs'
 const mode=process.argv[2]
-assert(['invalid','temp'].includes(mode))
+assert(['invalid','temp','missing-content','missing-adwords'].includes(mode))
 assert(!process.env.RESUME)
 const temp=mode==='temp'
 const Original=pg.Pool
@@ -54,6 +54,10 @@ if(u.hostname!==shopDomain){
 let event={host:u.hostname,path:u.pathname};events.push(event)
 if(u.hostname==="oauth2.googleapis.com"&&u.pathname==="/token"){
  assert.equal(new URLSearchParams(init.body).get("grant_type"),"refresh_token")
+ if(mode.startsWith("missing-")){
+  const scope=mode==="missing-content"?"adwords":"content"
+  return Response.json({access_token:"SYNTHETIC-G02-5",expires_in:3600,token_type:"Bearer",scope:"https://www.googleapis.com/auth/"+scope})
+ }
  return Response.json({error:temp?"temporarily_unavailable":"invalid_grant"},{status:temp?503:400})
 }
 assert.equal(u.hostname,'partners.shopify.com')
@@ -79,6 +83,7 @@ if(!temp){assert.match(after.text,/Reconnect Google Ads/);assert.equal(stops[0].
 assert.deepEqual(report.initial.accounts,report.final.accounts)
 assert.deepEqual(report.initial.bindings,report.final.bindings)
 assert(!report.deliveryStub)
+if(mode.startsWith('missing-'))assert(!events.some(e=>['googleads.googleapis.com','merchantapi.googleapis.com'].includes(e.host)))
 assert.deepEqual(await counts(),report.before)
 report.check={mode,stops,view:after.google.view,passed:true}
 assert.equal(report.result.reason,temp?'provider_http_error':'reauthorization_required')

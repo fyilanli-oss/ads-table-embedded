@@ -9,7 +9,7 @@ import type {PermissionSettingsResult} from "../lib/shopify/permission-settings.
 import {requestShopifyScopeWindow} from "../lib/ui/shopify-scope-window.js";
 import type {ProductPermissionStatus} from "../lib/shopify/product-permission-status.server.js";
 
-type DisconnectModel = {key: string; feature: "google_ads" | "meta"; expected: {connectionId: string; version: number}; owner: string | null | undefined};
+type DisconnectModel = {final: boolean; key: string; feature: "google_ads" | "meta"; expected: {connectionId: string; version: number}; owner: string | null | undefined};
 type Reply = PermissionSettingsResult & {requestId: string};
 type Props = {
   productsReady: boolean;
@@ -446,7 +446,7 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       if (!expected || !expected.connectionId || !Number.isSafeInteger(expected.version) || expected.version < 1) {
         setFeedback({kind: "unknown", feature}); return;
       }
-      const model: DisconnectModel = {key: crypto.randomUUID(), feature, owner,
+      const model: DisconnectModel = {final: false, key: crypto.randomUUID(), feature, owner,
         expected: {connectionId: expected.connectionId, version: expected.version}};
       return prepareDisconnect(feature, () => {
         disconnectIntent.current = false; disconnectSession.current = model; setDisconnectModel(model);
@@ -486,9 +486,15 @@ export function usePermissionSettings({productsReady, availability, unavailableR
   const afterDisconnectHide = useCallback(async () => {
     const model = disconnectModel;
     if (!model || disconnectSession.current?.key !== model.key) return;
-    disconnectSession.current = null; setDisconnectModel(null);
     const confirmed = disconnectIntent.current; disconnectIntent.current = false;
-    if (!confirmed || model.owner !== callbacks.current.productOwner) return;
+    if (confirmed && !model.final && model.owner === callbacks.current.productOwner && activeView.current) {
+      const next = {...model, key: crypto.randomUUID(), final: true};
+      disconnectSession.current = next;
+      setDisconnectModel(next);
+      return;
+    }
+    disconnectSession.current = null; setDisconnectModel(null);
+    if (!confirmed || !model.final || model.owner !== callbacks.current.productOwner) return;
     setChecking(true); setCheckingFeature(model.feature); setSelectionActivity("Disconnecting…");
     try {
       const reply = await execute("permission_disconnect", model.feature, {connectionId: model.expected.connectionId, version: String(model.expected.version)});
@@ -611,7 +617,7 @@ export function usePermissionSettings({productsReady, availability, unavailableR
     checkingProduct: checking ? checkingFeature === "shopify_products" : snapshot.phase === "starting" && snapshot.feature === "shopify_products",
     checkingOrder: checking ? checkingFeature === "shopify_orders" : snapshot.phase === "starting" && snapshot.feature === "shopify_orders",
     content: <>
-      {disconnectModel ? <PermissionProviderDisconnect key={disconnectModel.key} feature={disconnectModel.feature} onConfirm={confirmDisconnect} onAfterHide={afterDisconnectHide} /> : null}
+      {disconnectModel ? <PermissionProviderDisconnect key={disconnectModel.key} final={disconnectModel.final} feature={disconnectModel.feature} onConfirm={confirmDisconnect} onAfterHide={afterDisconnectHide} /> : null}
       {selectionModel ? <PermissionSetupSelection key={selectionModel.key} model={selectionModel} busy={checking} onConfirm={confirmSelection} onAfterHide={afterSelectionHide} /> : null}
       <PermissionExplanation snapshot={snapshot} requestsAvailable={snapshot.feature ? availability[snapshot.feature] : false}
         unavailableReason={snapshot.feature ? unavailableReasons?.[snapshot.feature] : undefined}

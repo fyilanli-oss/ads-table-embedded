@@ -393,6 +393,26 @@ test("G04.2 Klaviyo opens the native modal only through a successful preflight",
   assert.equal(h.submissions.length,0);
 });
 
+test("G04.4 Klaviyo waits for the first afterhide before asking for final confirmation",()=>{
+  const h=harness();
+  h.state.klaviyo={view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};
+  h.render();
+  const first=h.modalHandles.get("klaviyo-disconnect-modal"),last=h.modalHandles.get("klaviyo-disconnect-final");
+  const button=id=>nodes(nodes(h.tree).find(e=>e.props.id===id)).find(e=>e.props.slot==="primary-action");
+  first.showOverlay();first.emitHidden();h.render();
+  assert.equal(last.visible,false);
+  first.showOverlay();h.render();
+  button(first.id).props.onClick();button(first.id).props.onClick();
+  assert.equal(first.hideRequested,true);assert.equal(last.visible,false);
+  first.emitHidden();h.render();
+  assert.equal(last.visible,true);assert.equal(h.permissionProps.externalLock.current,last.id);
+  assert.equal(h.submissions.length,0);
+  const actions=[];
+  h.navigate=form=>actions.push(Object.fromEntries(form));
+  button(last.id).props.onClick();
+  assert.deepEqual(actions,[{intent:"disconnect",provider:"klaviyo"}]);
+});
+
 test("G04.2 Klaviyo busy Disconnect warns without clearing the connected account", async () => {
   const h = harness({providerRuntime: () => ({
     async disconnect() { return {status:"refresh_in_progress"}; }

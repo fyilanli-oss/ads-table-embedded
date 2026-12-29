@@ -868,6 +868,8 @@ export default function Settings() {
   const [metaProbeResult, setMetaProbeResult] = useState<MetaProbeButtonResult | null>(null);
   const klaviyoInitialSpend = useRef<any>(null);
   const klaviyoAccountChoice = useRef<any>(null);
+  const klaviyoDisconnectNext = useRef(false);
+  const klaviyoDisconnectFinal = useRef<HTMLElementTagNameMap["s-modal"] | null>(null);
   const klaviyoDisconnectModal = useRef<HTMLElementTagNameMap["s-modal"] | null>(null);
   const klaviyoSetupModal = useRef<any>(null);
   const klaviyoSpendModal = useRef<any>(null);
@@ -896,6 +898,13 @@ export default function Settings() {
   };
 
   useEffect(() => {
+    const first = klaviyoDisconnectModal.current;
+    const advance = (event: Event) => {
+      if (event.target !== first || !klaviyoDisconnectNext.current) return;
+      klaviyoDisconnectNext.current = false;
+      klaviyoDisconnectFinal.current?.showOverlay();
+    };
+    first?.addEventListener("afterhide", advance);
     const elements = settingsPage.current?.querySelectorAll?.("s-modal") ?? [];
     const cleanups: (() => void)[] = [];
     for (const element of elements) {
@@ -909,6 +918,8 @@ export default function Settings() {
     // lock owned by this removed modal set; never unlock a different dialog.
     const ownedIds = new Set(Array.from(elements, element => element.id).filter(id => id.startsWith("klaviyo-")));
     return () => {
+      first?.removeEventListener("afterhide", advance);
+      klaviyoDisconnectNext.current = false;
       for (const cleanup of cleanups) cleanup();
       if (externalLock.current && ownedIds.has(externalLock.current)) externalLock.current = null;
       setExternalModal(current => current && ownedIds.has(current) ? null : current);
@@ -1739,6 +1750,16 @@ export default function Settings() {
                   </s-modal>
 
                   <s-modal ref={klaviyoDisconnectModal} id="klaviyo-disconnect-modal" heading="Disconnect Klaviyo?">
+                    <s-paragraph>Review the changes before disconnecting Klaviyo.</s-paragraph>
+                    <s-button slot="primary-action" variant="primary" onClick={() => {
+                      if (klaviyoDisconnectNext.current || !klaviyoDisconnectModal.current) return;
+                      klaviyoDisconnectNext.current = true;
+                      try { klaviyoDisconnectModal.current.hideOverlay(); }
+                      catch { klaviyoDisconnectNext.current = false; }
+                    }}>Continue</s-button>
+                    <s-button slot="secondary-actions" commandFor="klaviyo-disconnect-modal" command="--hide">Keep connected</s-button>
+                  </s-modal>
+                  <s-modal ref={klaviyoDisconnectFinal} id="klaviyo-disconnect-final" heading="Confirm disconnection from Klaviyo">
                     <s-paragraph>
                       AdsTable will revoke Klaviyo authorization and remove the
                       encrypted credential. Historical spend periods remain.
@@ -1752,7 +1773,7 @@ export default function Settings() {
                     </s-button>
                     <s-button
                       slot="secondary-actions"
-                      commandFor="klaviyo-disconnect-modal"
+                      commandFor="klaviyo-disconnect-final"
                       command="--hide"
                     >
                       Keep connected

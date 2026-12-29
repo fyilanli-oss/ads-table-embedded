@@ -2032,6 +2032,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261229170000",
+      "name": "d01_klaviyo_reconnect_day",
+      "file": "supabase/migrations/20261229170000_d01_klaviyo_reconnect_day.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "241a560605a40b0660d048d2c14735be06aabeb46c980b5c685c6ef08d58f9fd",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

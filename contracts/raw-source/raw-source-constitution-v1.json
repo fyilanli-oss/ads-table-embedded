@@ -616,7 +616,7 @@
       "app/lib/providers/meta-catalog-configuration.server.js": "1d8e9194676050969777e60b347280de37fb3270592256118ec5afb9cea5d5a5",
       "app/lib/providers/meta-catalog-identity-reader.server.js": "0ee1a187afecfc6dba1a7a1e8161320f13ea462b4e22b1aedcff464005b87751",
       "app/lib/providers/meta-graph.server.d.ts": "8ab4b63fc0a93fdcac117352a2b8d443f53ccc406d8328ca351b47f2df129d7e",
-      "app/lib/providers/meta-graph.server.js": "739aafe0c514adcdfe69f0b415c53f962289bd631b6623923e0a959f6a82a4dd",
+      "app/lib/providers/meta-graph.server.js": "0422f370a8594bc864e3ab555c5dadd7e2bba2608cae0580e6e2b2cae10581de",
       "app/lib/providers/meta-identity-collection.server.js": "e5702d454eb27d8ca5adc85431bcc6cffa28526f4f11d0a37d47c49f38371958",
       "app/lib/providers/meta-probe-button.d.ts": "eb64c6bf8728bb6ee9a2c0fc651b5d47b7cfb91fea19f5bec284a3c658c606be",
       "app/lib/providers/meta-probe-button.js": "3c84c056232bdc9f1ebc7aa6fc3d26ddd2a75080833a0d85ea8c7c41bd109c16",
@@ -861,7 +861,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "de7485dda12274e7c0b892b132f6a5b028e336ba70f48b707239a1d9caae2a81",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "50712c27c95d249bd1c3235a0e9afcffe0b097bec0d2335f1f172b3cb8c0a933",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "ce54387a1c95f8e757e5bcce60479420561015501820cf9775d15409cef55974",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "c38f5944169d38c00688785c678defd62653c121ad47d332adb1ffcd06832721",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1589,10 +1589,12 @@
       "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql": "7940536bf983b3c2fd5f78e79f4588c44894c96fa4980aa57c868b9f6e8de139",
       "tests/d01-meta-oauth-subject.test.js": "ed12c372db845727d522eac068b3d14682c6986c4cc1f991e1a72bae45a537b1",
       "tests/fixtures/d01-meta-oauth-subject.mjs": "a59dac60da623c80165eec68e059b9168eacb862cd5b15413326648c17eb0920",
-      "app/lib/oauth/meta-deauthorize.server.js": "171dfb2e4a4693900536131f753b59d6b02469469d1dbe87c711e4d8edf30bab",
-      "app/lib/oauth/meta-deauthorize.server.d.ts": "3b1053b8bbd2184f018a1f2a32b437352ec405ac30cb88b3198c78a366f3665b",
-      "app/routes/webhooks.meta.deauthorize.ts": "180047a5082d70f4bbf5cb586188eca0c16dd821b22905de40c3d9f815f81f95",
-      "tests/d01-meta-oauth-deauthorize.test.js": "67c14556eb98b2f910c567f2d3c0fcbe7bd2c579e8fb745f6b4f1d5e3ab42c24"
+      "app/lib/oauth/meta-deauthorize.server.js": "8e1ffc321c6a45c3a7250ce2c383336a1a3204d6ef36f77ceed223f444553e77",
+      "app/lib/oauth/meta-deauthorize.server.d.ts": "e5db4b487742ffc9cc652d8a912a10d797e78c7b465866670d97aafbaf97e01c",
+      "app/routes/webhooks.meta.deauthorize.ts": "908f8552bf5852410866d2435c96f45f0f71ae02bff5dc0c5567b948b259e27f",
+      "tests/d01-meta-oauth-deauthorize.test.js": "151c54f9b661b5016ce2220a875b3d69e7cab0dbef92ccb6ef23c5cfa465b088",
+      "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql": "24c13a6dc64f6a0a7c03a52bde09ee609392016c8e7e6bb764a63eed508a00a4",
+      "tests/fixtures/d01-meta-deauthorize.mjs": "385cd5cb7446666d980c67ef26750e992fc1dccfc188bd4d799ea3e130215905"
     }
   },
   "revisions": [
@@ -12141,6 +12143,45 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/d01-meta-oauth-deauthorize.test.js",
         "tests/pre23-oauth-route-dependency-compatibility.test.js"
+      ]
+    },
+    {
+      "id": "d01-g0307-meta-deauthorize-lookup-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G03.7 SQL migration, application code, protection records and isolated tests only."
+      },
+      "rationale": "Resolve the signed Meta user digest only when exactly one current credential matches. Missing, unmatched and ambiguous subjects cannot select a connection. PostgreSQL 17 CREATE FUNCTION and Meta signed request checked 2026-12-29. No mutation, new provider scope or external calls.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
+        "Isolated PostgreSQL 17 Settings and daily Meta Dataset before and after the local callback via tests/fixtures/d01-meta-deauthorize.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/meta-deauthorize.server.d.ts",
+        "app/lib/oauth/meta-deauthorize.server.js",
+        "app/lib/providers/meta-graph.server.js",
+        "app/routes/webhooks.meta.deauthorize.ts",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql",
+        "tests/d01-meta-oauth-deauthorize.test.js",
+        "tests/fixtures/d01-meta-deauthorize.mjs"
       ]
     }
   ],

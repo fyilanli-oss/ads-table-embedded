@@ -2052,6 +2052,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261229200000",
+      "name": "d01_meta_deauthorize_lookup",
+      "file": "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "08018692aa7bb4ec4329e715be7cde6909e1a018f2067a447ae54e3dd1dfa13c",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

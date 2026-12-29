@@ -1477,7 +1477,7 @@
       "app/lib/providers/meta-catalog-configuration.server.js": "1d8e9194676050969777e60b347280de37fb3270592256118ec5afb9cea5d5a5",
       "app/lib/providers/meta-catalog-identity-reader.server.js": "0ee1a187afecfc6dba1a7a1e8161320f13ea462b4e22b1aedcff464005b87751",
       "app/lib/providers/meta-graph.server.d.ts": "8ab4b63fc0a93fdcac117352a2b8d443f53ccc406d8328ca351b47f2df129d7e",
-      "app/lib/providers/meta-graph.server.js": "739aafe0c514adcdfe69f0b415c53f962289bd631b6623923e0a959f6a82a4dd",
+      "app/lib/providers/meta-graph.server.js": "0422f370a8594bc864e3ab555c5dadd7e2bba2608cae0580e6e2b2cae10581de",
       "app/lib/providers/meta-identity-collection.server.js": "e5702d454eb27d8ca5adc85431bcc6cffa28526f4f11d0a37d47c49f38371958",
       "app/lib/providers/meta-probe-button.d.ts": "eb64c6bf8728bb6ee9a2c0fc651b5d47b7cfb91fea19f5bec284a3c658c606be",
       "app/lib/providers/meta-probe-button.js": "3c84c056232bdc9f1ebc7aa6fc3d26ddd2a75080833a0d85ea8c7c41bd109c16",
@@ -2036,10 +2036,11 @@
       "supabase/migrations/20261229170000_d01_klaviyo_reconnect_day.sql": "b85a1440f4ed33a996317ce1c92656a28af526e7f4a0534b372090357fc2b4fc",
       "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql": "7940536bf983b3c2fd5f78e79f4588c44894c96fa4980aa57c868b9f6e8de139",
       "tests/d01-meta-oauth-subject.test.js": "ed12c372db845727d522eac068b3d14682c6986c4cc1f991e1a72bae45a537b1",
-      "app/lib/oauth/meta-deauthorize.server.js": "171dfb2e4a4693900536131f753b59d6b02469469d1dbe87c711e4d8edf30bab",
-      "app/lib/oauth/meta-deauthorize.server.d.ts": "3b1053b8bbd2184f018a1f2a32b437352ec405ac30cb88b3198c78a366f3665b",
-      "app/routes/webhooks.meta.deauthorize.ts": "180047a5082d70f4bbf5cb586188eca0c16dd821b22905de40c3d9f815f81f95",
-      "tests/d01-meta-oauth-deauthorize.test.js": "67c14556eb98b2f910c567f2d3c0fcbe7bd2c579e8fb745f6b4f1d5e3ab42c24"
+      "app/lib/oauth/meta-deauthorize.server.js": "8e1ffc321c6a45c3a7250ce2c383336a1a3204d6ef36f77ceed223f444553e77",
+      "app/lib/oauth/meta-deauthorize.server.d.ts": "e5db4b487742ffc9cc652d8a912a10d797e78c7b465866670d97aafbaf97e01c",
+      "app/routes/webhooks.meta.deauthorize.ts": "908f8552bf5852410866d2435c96f45f0f71ae02bff5dc0c5567b948b259e27f",
+      "tests/d01-meta-oauth-deauthorize.test.js": "151c54f9b661b5016ce2220a875b3d69e7cab0dbef92ccb6ef23c5cfa465b088",
+      "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql": "24c13a6dc64f6a0a7c03a52bde09ee609392016c8e7e6bb764a63eed508a00a4"
     }
   },
   "revisions": [
@@ -12350,6 +12351,42 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/d01-meta-oauth-deauthorize.test.js",
         "tests/pre23-oauth-route-dependency-compatibility.test.js"
+      ]
+    },
+    {
+      "id": "d01-g0307-meta-deauthorize-lookup-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G03.7 SQL migration, application code, protection records and isolated tests only."
+      },
+      "rationale": "Resolve the signed Meta user digest only when exactly one current credential matches. Missing, unmatched and ambiguous subjects cannot select a connection. PostgreSQL 17 CREATE FUNCTION and Meta signed request checked 2026-12-29. No mutation, new provider scope or external calls.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
+        "Isolated PostgreSQL 17 Settings and daily Meta Dataset before and after the local callback via tests/fixtures/d01-meta-deauthorize.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/meta-deauthorize.server.d.ts",
+        "app/lib/oauth/meta-deauthorize.server.js",
+        "app/lib/providers/meta-graph.server.js",
+        "app/routes/webhooks.meta.deauthorize.ts",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql",
+        "tests/d01-meta-oauth-deauthorize.test.js"
       ]
     }
   ],

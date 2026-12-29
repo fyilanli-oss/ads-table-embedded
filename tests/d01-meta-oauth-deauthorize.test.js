@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {createHmac} from "node:crypto";
 import test from "node:test";
-import {handleMetaDeauthorize, verifyMetaSignedRequest} from "../app/lib/oauth/meta-deauthorize.server.js";
+import {handleMetaDeauthorize, resolveMetaDeauthorization, verifyMetaSignedRequest} from "../app/lib/oauth/meta-deauthorize.server.js";
 
 const config = {META_APP_ID:"123", META_APP_SECRET:"synthetic-deauthorize-test"};
 const url = "https://embedded.adstable.app/webhooks/meta/deauthorize";
@@ -51,4 +51,36 @@ test("G03.6 does not accept GET, PUT or an unconfigured endpoint",async()=>{
   await check(new Request(url,{method:"PUT"}),405);
   await check(post(signed()),503,{});
   assert.equal(await verifyMetaSignedRequest(post(signed()),{}),false);
+});
+
+test("G03.7 only a signed Meta user ID can trigger a lookup", async () => {
+  let queries = 0;
+  const db = {query:async()=>{queries++;return {rows:[]};}};
+  for (const user_id of [undefined, null, "", "0", " 123", 123]) {
+    const value = signed(encode({...payload,user_id,account_id:"7788991"}));
+    assert.deepEqual(await resolveMetaDeauthorization(post(value),config,db),{status:"unresolved"});
+  }
+  assert.equal((await handleMetaDeauthorize(post("bad"),config,db)).status,401);
+  assert.equal(queries,0);
+});
+
+test("G03.7 only one current connection is eligible, never the first of several", async () => {
+  const digest = createHmac("sha256",config.META_APP_SECRET)
+    .update(JSON.stringify(["adstable/meta/oauth-subject/v1",config.META_APP_ID,payload.user_id])).digest();
+  for (const rows of [[],[{connection_id:"first"}],[{connection_id:"first"},{connection_id:"other"}]]) {
+    const db = {query:async(sql,params)=>{
+      assert.match(sql,/integrations\.resolve_meta_deauthorization/);
+      assert.deepEqual(params,[digest]);
+      return {rows};
+    }};
+    const result = await resolveMetaDeauthorization(post(signed()),config,db);
+    assert.deepEqual(result,rows.length===1 ? {status:"matched",connection:rows[0]} : {status:"unresolved"});
+    await checkResponse(db);
+  }
+  await checkResponse({query:async()=>{throw Error("unavailable");}});
+  async function checkResponse(db) {
+    const res = await handleMetaDeauthorize(post(signed()),config,db);
+    assert.equal(res.status,503);
+    assert.equal(await res.text(),"");
+  }
 });

@@ -1,3 +1,4 @@
+import {metaOAuthSubject} from "../providers/meta-graph.server.js";
 import {createHmac, timingSafeEqual} from "node:crypto";
 
 // Local memory bound for an unauthenticated form, not a provider quota.
@@ -39,25 +40,44 @@ function decodePart(part) {
 
 // Authenticate the original encoded payload before interpreting its contents.
 // A valid signature alone does not establish a current connection or authorize erasure.
-export async function verifyMetaSignedRequest(request, config) {
-  if (request.method !== "POST" || !configured(config)) return false;
+async function authenticatedPayload(request, config) {
+  if (request.method !== "POST" || !configured(config)) return null;
   try {
     const signed = await readSignedRequest(request);
-    if (!signed) return false;
+    if (!signed) return null;
     const parts = signed.split(".");
-    if (parts.length !== 2) return false;
+    if (parts.length !== 2) return null;
     const [signature, encoded] = parts;
     const received = decodePart(signature);
     const expected = createHmac("sha256", config.META_APP_SECRET).update(encoded, "utf8").digest();
-    if (received?.length !== expected.length || !timingSafeEqual(received, expected)) return false;
+    if (received?.length !== expected.length || !timingSafeEqual(received, expected)) return null;
     const bytes = decodePart(encoded);
-    if (!bytes) return false;
+    if (!bytes) return null;
     const data = JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(bytes));
     return data?.algorithm === "HMAC-SHA256"
-      && (!Object.hasOwn(data, "app_id") || data.app_id === config.META_APP_ID);
+      && (!Object.hasOwn(data, "app_id") || data.app_id === config.META_APP_ID) ? data : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function verifyMetaSignedRequest(request, config) {
+  return (await authenticatedPayload(request, config)) !== null;
+}
+
+export async function resolveMetaDeauthorization(request, config, database) {
+  const payload = await authenticatedPayload(request, config);
+  if (!payload) return {status:"invalid"};
+  const digest = metaOAuthSubject({
+    appId:config.META_APP_ID, appSecret:config.META_APP_SECRET,
+  }, payload.user_id);
+  if (!digest) return {status:"unresolved"};
+  const {rows} = await database.query(
+    "select * from integrations.resolve_meta_deauthorization($1::bytea)",
+    [Buffer.from(digest, "hex")],
+  );
+  if (rows.length !== 1) return {status:"unresolved"};
+  return {status:"matched", connection:rows[0]};
 }
 
 function configured(config) {
@@ -66,15 +86,19 @@ function configured(config) {
   );
 }
 
-export async function handleMetaDeauthorize(request, config = process.env) {
+export async function handleMetaDeauthorize(request, config = process.env, database) {
   const headers = {"Cache-Control":"no-store"};
   if (request.method !== "POST") {
     return new Response(null, {status:405, headers:{...headers, Allow:"POST"}});
   }
   if (!configured(config)) return new Response(null, {status:503, headers});
-  if (!await verifyMetaSignedRequest(request, config)) {
-    return new Response(null, {status:401, headers});
+  try {
+    const result = await resolveMetaDeauthorization(request, config, database);
+    if (result.status === "invalid") return new Response(null, {status:401, headers});
+    // A match is only a snapshot. G03.8 must recheck it before any mutation.
+  } catch {
+    // Never expose a database error or acknowledge a failed lookup.
+    return new Response(null, {status:503, headers});
   }
-  // G03.6 verifies the envelope only. Do not acknowledge an unprocessed event.
   return new Response(null, {status:503, headers});
 }

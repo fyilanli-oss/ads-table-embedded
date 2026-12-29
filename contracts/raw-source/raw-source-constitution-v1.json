@@ -527,7 +527,7 @@
       "app/lib/database/source-retention.server.js": "93946205de16d88c9908c922c3d0b7df60aeae4b02fac71a7f4470da55d60e11",
       "app/lib/database/source-rule-store.server.js": "0e4ea85dd648d05d8f09025395a04a2d58583070cc4611770921b0e3c2588a3d",
       "app/lib/database/supabase-root-ca-2021.server.js": "49a95de46f1b5272a7d5ed5a4cfc1bdb12f00945c51956430e356bbca652bdda",
-      "app/lib/database/token-vault-repository.server.js": "788eb58b01c8d0189f293f87e94264340f7a22d8dd32a932c7cfb9c258f4af2d",
+      "app/lib/database/token-vault-repository.server.js": "44206a977f0643789d094a012c355c5dff10e9d5af4db93cee7c6ee0fae9a554",
       "app/lib/database/verified-mapping-store.server.js": "76b2cbe9d65f2d47b8e7ddc3d0fe799746682275415db39f1d22ea7a19dee1df",
       "app/lib/oauth/combined-setup-accounts.server.js": "04ab0709ace76470b777e0bf6b2fe0a363dcbba6bd56a87dcef9fd204479c20e",
       "app/lib/oauth/combined-setup-assets.server.js": "2d7caad6805d6ed6a535efeade78f3eab06737632114aee8d2d38dace69573e1",
@@ -541,14 +541,14 @@
       "app/lib/oauth/klaviyo-oauth-runtime.server.d.ts": "d6dfb992babd90059b53a42b94df9aa84880efd48b6cefebfb03a04edd1a38f8",
       "app/lib/oauth/klaviyo-oauth-runtime.server.js": "44c5e36ea6531f83443c667d141ba00bb5ccd1575d00a04046036ff55625beec",
       "app/lib/oauth/meta-oauth-runtime.server.d.ts": "f9f24553e3d73740075fb09891f4550737ec9e4d2a774dc35d450558a5cdc8a8",
-      "app/lib/oauth/meta-oauth-runtime.server.js": "478a64db7488d0021ef9d7295c3823e79b01e7debef56a7f8c0c12eb09eb0c48",
+      "app/lib/oauth/meta-oauth-runtime.server.js": "b59ab5347727c295fc2da5ac558589c66c5ac84a3926e2f6b116faf9ba290521",
       "app/lib/oauth/oauth-permission-profile.server.d.ts": "8031b421bdce5f3dc2c76d631207eb5cc51cde29a96d198ae40e1335660e2dcb",
       "app/lib/oauth/oauth-permission-profile.server.js": "d44969767b3f111d235b6ec28000aa269e0cf34a8f34f341e85313f411233375",
       "app/lib/oauth/oauth-transaction.server.js": "c2f9d4969380c7eb4a5d5f2da46bcdffde3a493e3c6d13ad23702a749d208923",
       "app/lib/oauth/provider-account-authority.server.js": "fd0bad91317e1ac5bf9a7be029edbec4e71786779c2226ebee53065302780c6e",
       "app/lib/oauth/provider-connection-lifecycle.server.js": "ddb1ea28a13fd402c1fbd2dd0ce4983056607760177988602ac4bc2084aa21c7",
       "app/lib/oauth/token-envelope.server.js": "b06ef4f19c09c0315167808c355e771e61b07ff3ec86b43788e7ba4a07ff0277",
-      "app/lib/oauth/token-vault.server.js": "79477d7a936a5cb2648d2f886e0b44b7a2ea35f4ecd7a94f2e6e3d33d90ac1b7",
+      "app/lib/oauth/token-vault.server.js": "baab3e99bb840289553954580c65a0e112520c3a9fc58329531b721a5c1d6687",
       "app/lib/privacy/customer-source-private-request.server.js": "094f8cb5d8011ef19c7de33b72b8da7b81c2e4282f86bd6e21b83fd221aade02",
       "app/lib/privacy/customer-source-worker.server.d.ts": "30945df27862b97fecdc9be436a0626f2cccd9f4d7525cb63b4e4f7d74a2af5b",
       "app/lib/privacy/customer-source-worker.server.js": "86fb052bc8ce9dd23d989b6f6b00c83ea3d549a1bb9bca20a8f66ddb5827faab",
@@ -616,7 +616,7 @@
       "app/lib/providers/meta-catalog-configuration.server.js": "1d8e9194676050969777e60b347280de37fb3270592256118ec5afb9cea5d5a5",
       "app/lib/providers/meta-catalog-identity-reader.server.js": "0ee1a187afecfc6dba1a7a1e8161320f13ea462b4e22b1aedcff464005b87751",
       "app/lib/providers/meta-graph.server.d.ts": "8ab4b63fc0a93fdcac117352a2b8d443f53ccc406d8328ca351b47f2df129d7e",
-      "app/lib/providers/meta-graph.server.js": "1abf876bc0a29448b896e55a52cd968374832ba12cb9a64b6510713b0ba46423",
+      "app/lib/providers/meta-graph.server.js": "739aafe0c514adcdfe69f0b415c53f962289bd631b6623923e0a959f6a82a4dd",
       "app/lib/providers/meta-identity-collection.server.js": "e5702d454eb27d8ca5adc85431bcc6cffa28526f4f11d0a37d47c49f38371958",
       "app/lib/providers/meta-probe-button.d.ts": "eb64c6bf8728bb6ee9a2c0fc651b5d47b7cfb91fea19f5bec284a3c658c606be",
       "app/lib/providers/meta-probe-button.js": "3c84c056232bdc9f1ebc7aa6fc3d26ddd2a75080833a0d85ea8c7c41bd109c16",
@@ -861,7 +861,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "3c51a98b472c43a239f2cfa393de7abed50d862974a9ee8f7f0c1e7a2235c551",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "de7485dda12274e7c0b892b132f6a5b028e336ba70f48b707239a1d9caae2a81",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "2dc7808e0cc16d72c10739588f69cc1a97456ffe00c38d87ae192429dcf8980c",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "5f7757d7a104959e42aac3d64607e676c239faf2cfd84c3f4b3cd667a3b27bf5",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1585,7 +1585,10 @@
       "supabase/migrations/20261229160000_d01_disconnect_attempt.sql": "a15eaff64e0f67859d80c2f9616728444f563ea9b011a73e7b40b0973b61a9f8",
       "tests/fixtures/d01-g0419-disconnect-settings.mjs": "fdd41d82c6c9716d3397824a54a145bf8cd00112e25e1bd8da0f665e5bac71f5",
       "supabase/migrations/20261229170000_d01_klaviyo_reconnect_day.sql": "b85a1440f4ed33a996317ce1c92656a28af526e7f4a0534b372090357fc2b4fc",
-      "tests/fixtures/d01-g0512-reconnect-day.mjs": "dd62a69570cacc6bac2999bc6e3f37e8ec7ea68b0ad2279664d5490e15e600f8"
+      "tests/fixtures/d01-g0512-reconnect-day.mjs": "dd62a69570cacc6bac2999bc6e3f37e8ec7ea68b0ad2279664d5490e15e600f8",
+      "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql": "7940536bf983b3c2fd5f78e79f4588c44894c96fa4980aa57c868b9f6e8de139",
+      "tests/d01-meta-oauth-subject.test.js": "ed12c372db845727d522eac068b3d14682c6986c4cc1f991e1a72bae45a537b1",
+      "tests/fixtures/d01-meta-oauth-subject.mjs": "a59dac60da623c80165eec68e059b9168eacb862cd5b15413326648c17eb0920"
     }
   },
   "revisions": [
@@ -12057,6 +12060,47 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261229170000_d01_klaviyo_reconnect_day.sql",
         "tests/fixtures/d01-g0512-reconnect-day.mjs"
+      ]
+    },
+    {
+      "id": "d01-g0305-meta-oauth-subject-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G03.5 Meta OAuth subject binding, local SQL, guard records and isolated tests. No shared DB, provider, CI, merge or deployment."
+      },
+      "rationale": "Bind a verified Meta app and user via a keyed digest to the encrypted credential in the existing OAuth transaction. Resolve only the current active installation and connection version. No callback deletion, new scopes or extra API requests. Official Meta debug_token, Node crypto and PostgreSQL transactions reviewed 2026-12-29.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-03d-provider-connection-lifecycle.test.js tests/eo-04b-meta-oauth-account-selection.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/google-meta-settings-flow.test.js tests/step07-settings-corrections.test.js",
+        "node tools/check-migration-lineage.mjs",
+        "node --test tests/d01-meta-oauth-subject.test.js tests/meta-identity-credential-reinspection.test.js tests/identity-oauth-atomic-stage.test.js",
+        "Isolated PostgreSQL 17 D01 checkMetaSubject across Meta reconnect and Google/Klaviyo lifecycle in tests/fixtures/d01-meta-oauth-subject.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/database/token-vault-repository.server.js",
+        "app/lib/oauth/meta-oauth-runtime.server.js",
+        "app/lib/oauth/token-vault.server.js",
+        "app/lib/providers/meta-graph.server.js",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql",
+        "tests/d01-meta-oauth-subject.test.js",
+        "tests/fixtures/d01-meta-oauth-subject.mjs"
       ]
     }
   ],

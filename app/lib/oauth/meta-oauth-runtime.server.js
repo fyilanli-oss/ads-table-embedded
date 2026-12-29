@@ -292,7 +292,8 @@ export function createMetaOAuthRuntime({
           identityWriteAttempted = true;
           const committed = await tokenVault.commitIdentityOAuthCredential({installationAuthority:owner,
             provider:PROVIDER,transactionId:claimed.transactionId,connectionId:randomUUIDFn(),
-            binding:claimed.identityBinding,tokenSet:exchanged.tokenSet,scopes:evidence.scopes,
+            binding:claimed.identityBinding,tokenSet:exchanged.tokenSet,metaSubject:exchanged.metaSubject,
+            scopes:evidence.scopes,
             accounts:evidence.accounts,verifiedAt:evidence.verifiedAt,expiresAt:exchanged.expiresAt});
           return Object.freeze({outcome:committed.status==="connected"?"reporting_account_selected":committed.status,
             connectionState:committed.status,owner,pending:committed,

@@ -249,11 +249,15 @@ export function createTokenVault({
     },
 
     async commitIdentityOAuthCredential({installationAuthority, provider, transactionId,
-      connectionId, binding, tokenSet, scopes, accounts, verifiedAt, expiresAt}) {
+      connectionId, binding, tokenSet, metaSubject, scopes, accounts, verifiedAt, expiresAt}) {
       const owner = authority(installationAuthority);
       const selectedProvider = providerName(provider);
       if (!UUID_PATTERN.test(transactionId || "") || !UUID_PATTERN.test(connectionId || "")) {
         throw new Error("IDENTITY_OAUTH_COMMIT_INPUT_INVALID");
+      }
+      if (metaSubject !== undefined && (selectedProvider !== "meta"
+        || typeof metaSubject !== "string" || !/^[0-9a-f]{64}$/.test(metaSubject))) {
+        throw new Error("META_SUBJECT_BINDING_INVALID");
       }
       const expected = identityOAuthBinding(binding);
       const granted = validateIdentityOAuthGrantedScopes(selectedProvider,
@@ -282,7 +286,7 @@ export function createTokenVault({
       await assertReady(selectedProvider);
       try {
         const row = await envelopes.commitIdentityCredential({...sealed,transactionId,connectionId,
-          binding:expected,scopes:[...granted],accounts:accountIds,verifiedAt:verified,expiresAt:expires});
+          binding:expected,...(metaSubject ? {metaSubject} : {}),scopes:[...granted],accounts:accountIds,verifiedAt:verified,expiresAt:expires});
         if (row.credential_id !== recordId || !UUID_PATTERN.test(row.connection_id || "")
           || (expected.connectionId !== null && row.connection_id !== expected.connectionId)
           || !["connected","pending_account_selection"].includes(row.lifecycle_status)

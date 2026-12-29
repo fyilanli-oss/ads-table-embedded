@@ -167,7 +167,13 @@ function expiryIso(data, now) {
   return new Date(expiry * 1000).toISOString();
 }
 
-export async function inspectMetaAccessToken({
+// Only a validated OAuth exchange can supply the private subject binding.
+// Ordinary reinspection continues to expose just the safe grant fields.
+export async function inspectMetaAccessToken(options) {
+  return (await inspectGrant(options)).grant;
+}
+
+async function inspectGrant({
   config,
   accessToken: inputToken,
   fetchFn = fetch,
@@ -214,7 +220,8 @@ export async function inspectMetaAccessToken({
   }
   const verifiedAt = now();
   const expiresAt = expiryIso(data, () => verifiedAt);
-  return Object.freeze({scopes, expiresAt, verifiedAt: verifiedAt.toISOString()});
+  const grant = Object.freeze({scopes, expiresAt, verifiedAt: verifiedAt.toISOString()});
+  return {grant, userId: data.user_id};
 }
 
 export async function exchangeAndValidateMetaAuthorizationCode({
@@ -249,9 +256,17 @@ export async function exchangeAndValidateMetaAuthorizationCode({
   });
   const longToken = accessToken(long, "META_LONG_LIVED_TOKEN_MISSING");
 
-  const {scopes, expiresAt, verifiedAt} = await inspectMetaAccessToken({config,
+  const {grant: {scopes, expiresAt, verifiedAt}, userId} = await inspectGrant({config,
     accessToken: longToken, permissionProfile, fetchFn, now});
+  // A missing user ID must never fall back to an ad account, profile or page.
+  const subject = permissionProfile === "identity_v1" && typeof userId === "string"
+    && /^[1-9][0-9]*$/.test(userId)
+    ? createHmac("sha256", config.appSecret)
+        .update(JSON.stringify(["adstable/meta/oauth-subject/v1", config.appId, userId]))
+        .digest("hex")
+    : null;
   return Object.freeze({
+    ...(subject ? {metaSubject: subject} : {}),
     tokenSet: Object.freeze({
       access_token: longToken,
       token_type: "Bearer",

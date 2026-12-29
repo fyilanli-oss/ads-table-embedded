@@ -196,6 +196,11 @@ export function createMetaOAuthRuntime({
         return Object.freeze({state: "connected", connection: connected});
       }
 
+      // An expired connection no longer grants account authority. Keep its
+      // durable status visible without reading the old credential.
+      if (settingsDisplayOnly && (await lifecycle.loadCurrent({installationAuthority, provider: PROVIDER}))?.status === "reauthorization_required") {
+        return Object.freeze({state: "reauthorization_required"});
+      }
       const pendingReporting = await selections.loadPendingReporting({
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,

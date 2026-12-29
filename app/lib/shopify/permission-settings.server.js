@@ -38,6 +38,10 @@ function selectionSnapshot(result) {
 }
 export function providerStatus(feature, result) {
   if (!stages.has(result?.setupResumeAction)) throw new Error("PERMISSION_SETTINGS_STATUS_UNCONFIRMED");
+  if (feature === "meta" && result.setupResumeAction === "request_permissions"
+    && result.connectionState === "reauthorization_required") {
+    return Object.freeze({kind: "status", feature, stage: "request_permissions", reauthorizationRequired: true});
+  }
   const projection = selectionSnapshot(result);
   if (result.setupResumeAction === "reporting_selected") {
     if (!projection || projection.accounts.length < 1 || projection.accounts.length > 3

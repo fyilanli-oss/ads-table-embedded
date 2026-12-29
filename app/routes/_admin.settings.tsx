@@ -1010,6 +1010,10 @@ export default function Settings() {
     productOwner: state.permissionViewOwner ?? state.shopifyPermissionOwner,
     shopifyShopId: state.shopifyPermissionOwner,
     initialProviders: {google_ads: state, meta: state.meta},
+    onMetaReauthorization() {
+      setProviderOverrides(current => ({...(current?.source === loaded ? current : {}), source: loaded,
+        meta: {view: "reauthorization"}}));
+    },
     onDisconnected(feature) {
       setProviderOverrides(current => ({...(current?.source === loaded ? current : {}), source: loaded,
         [feature]: {view: "disconnected", notice: "disconnected"}}));

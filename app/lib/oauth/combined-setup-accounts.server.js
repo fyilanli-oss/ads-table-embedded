@@ -190,6 +190,14 @@ export function createCombinedSetupAccounts({provider, enabled, lifecycle, token
       } catch (error) {
         const needsConsent = provider === "meta" && error instanceof MetaGraphError && error.code === "META_REAUTHORIZATION_REQUIRED"
           || provider === "google_ads" && error instanceof GooglePendingReauthorizationRequired;
+        if (provider === "meta" && before.status === "connected" && needsConsent) {
+          const current = await snapshot(installationAuthority);
+          if (current?.status !== "reauthorization_required" || current.connectionId !== before.connectionId
+            || current.version !== before.version + 1 || current.credentialId !== before.credentialId) {
+            fail("COMBINED_SETUP_CONNECTION_CHANGED");
+          }
+          return project(current);
+        }
         if (before.status !== "pending_account_selection" || !needsConsent) throw error;
         // A newer connection must not inherit the previous credential's failure.
         const current = await snapshot(installationAuthority);

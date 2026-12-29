@@ -22,6 +22,7 @@ type Props = {
   onProductStatus?(value: ProductPermissionStatus): void;
   onOrderStatus?(value: ProductPermissionStatus): void;
   initialProviders?: Partial<Record<"google_ads" | "meta", {view: string; missingScopes?: readonly string[]; notice?: string | null; permission?: PermissionSettingsResult; connectionBinding?: {connectionId: string; version: number}}>>;
+  onMetaReauthorization?(): void;
   onDisconnected?(feature: "google_ads" | "meta"): void;
   onConnection?(feature: "google_ads" | "meta", connection: import("../lib/shopify/permission-settings.server.js").PermissionSelection): void;
   onResume(feature: PermissionFeature, stage: string): void;
@@ -31,11 +32,11 @@ type Props = {
 // request. Shopify consent stays in Settings through App Bridge; the server
 // prepares a fixed scope and verifies actual grants after the native window.
 const isShopifyPermission = (feature: unknown) => feature === "shopify_products" || feature === "shopify_orders";
-export function usePermissionSettings({productsReady, availability, unavailableReasons, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, initialProviders, onConnection, onDisconnected, externalBusy = false, externalLock}: Props) {
+export function usePermissionSettings({productsReady, availability, unavailableReasons, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, initialProviders, onConnection, onDisconnected, onMetaReauthorization, externalBusy = false, externalLock}: Props) {
   const fetcher = useFetcher<Reply>();
   const activeView = useRef(true);
-  const callbacks = useRef({productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, initialProviders, externalBusy, externalLock, submit: fetcher.submit});
-  callbacks.current = {productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, initialProviders, externalBusy, externalLock, submit: fetcher.submit};
+  const callbacks = useRef({productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, onMetaReauthorization, initialProviders, externalBusy, externalLock, submit: fetcher.submit});
+  callbacks.current = {productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, onMetaReauthorization, initialProviders, externalBusy, externalLock, submit: fetcher.submit};
   const pending = useRef<{
     requestId: string; feature: PermissionFeature;
     resolve(reply: Reply): void; reject(): void;
@@ -384,6 +385,11 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       if (reply.kind === "status" && reply.stage === "reporting_selected" && reply.connection) {
         callbacks.current.onConnection?.(feature, reply.connection);
       } else if (reply.kind === "status" && reply.stage === "request_permissions") {
+        if (feature === "meta" && reply.reauthorizationRequired) {
+          clearProviderFeedback(feature);
+          callbacks.current.onMetaReauthorization?.();
+          return;
+        }
         // An expired pending grant still belongs to the existing connection.
         if (callbacks.current.initialProviders?.[feature]?.view !== "reauthorization") {
           callbacks.current.onDisconnected?.(feature);
@@ -493,10 +499,12 @@ export function usePermissionSettings({productsReady, availability, unavailableR
           <s-button disabled={busy || !productsReady ? true : undefined} onClick={() => open("google_ads")}>Reconnect Google Ads</s-button>
         </s-stack>;
       }
-      if (feature === "meta" && !reply && !unknown && base?.view === "reauthorization" && base.missingScopes?.length) {
+      if (feature === "meta" && !reply && !unknown && base?.view === "reauthorization") {
         return <s-stack direction="block" gap="base">
           <s-badge tone="warning">Reauthorization required</s-badge>
-          <s-paragraph>Missing Meta permissions: {base.missingScopes.join(", ")}. Reconnect Meta to grant access.</s-paragraph>
+          {base.missingScopes?.length
+            ? <s-paragraph>Missing Meta permissions: {base.missingScopes.join(", ")}. Reconnect Meta to grant access.</s-paragraph>
+            : <s-paragraph>Meta authorization has expired. Reconnect to resume data refreshes.</s-paragraph>}
           <s-button disabled={busy || !productsReady ? true : undefined} onClick={() => open("meta")}>Reconnect Meta</s-button>
         </s-stack>;
       }

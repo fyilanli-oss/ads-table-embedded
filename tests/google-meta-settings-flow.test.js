@@ -432,14 +432,42 @@ for (const count of [1,2,0]) test("D01 C07.20-25 Reporting Account switch with "
   assert.deepEqual(response.connection.accounts,accounts);
 });
 
+test("G01.2 Meta expiry prompts reconnection on status and reload without disconnecting", async () => {
+  const h = harness("meta", {view:"connected"});
+  h.props.productsReady = true;
+  h.props.onMetaReauthorization = () => {
+    h.props.initialProviders.meta = {view:"reauthorization"};
+  };
+  h.render();
+  const reading = h.result.resumeProvider("meta");
+  assert.equal(h.requests[0].intent, "permission_status");
+  await h.reply(status("meta", "request_permissions", {reauthorizationRequired: true}));
+  await reading;
+  h.render();
+  assert.deepEqual(h.disconnections, []);
+  assert.equal(h.requests.length, 1);
+  const reopened = harness("meta", {view:"reauthorization"});
+  reopened.render();
+  for (const screen of [h, reopened]) {
+    const card = screen.result.providerContent("meta");
+    const html = renderToStaticMarkup(card);
+    assert.match(html, /Reauthorization required/);
+    assert.match(html, /Meta authorization has expired/);
+    assert.match(html, /Reconnect Meta/);
+    assert.doesNotMatch(html, /Missing Meta permissions|Not connected|Resume setup/);
+    const button = card.props.children.find(child => child?.type === "s-button");
+    assert.equal(!!button.props.disabled, !screen.props.productsReady);
+  }
+});
+
 test("F02.7 Meta rerequests only from the confirmed missing-permission explanation", async () => {
-  for (const initial of [{view:"reauthorization", missingScopes:["ads_read"]}, {view:"disconnected"}]) {
+  for (const initial of [{view:"reauthorization", missingScopes:["ads_read"]}, {view:"reauthorization"}, {view:"disconnected"}]) {
     const h = harness("meta", initial);
     h.props.productsReady = true;
     h.render();
     const card = h.result.providerContent("meta");
     const button = card.props.children.find(child => child?.type === "s-button");
-    assert.equal(button.props.children, initial.missingScopes ? "Reconnect Meta" : "Connect Meta");
+    assert.equal(button.props.children, initial.view === "reauthorization" ? "Reconnect Meta" : "Connect Meta");
     button.props.onClick();
     h.render();
     const modal = h.result.content.props.children.find(child => child?.type === "PermissionExplanation").props;

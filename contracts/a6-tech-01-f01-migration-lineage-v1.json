@@ -2002,6 +2002,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261229140000",
+      "name": "d01_disconnect_erasure_request",
+      "file": "supabase/migrations/20261229140000_d01_disconnect_erasure_request.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "73fda20a8dfc32089548d2da396a702d2b7c19126393b6525a26578016d68091",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

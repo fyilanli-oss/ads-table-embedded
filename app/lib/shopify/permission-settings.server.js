@@ -175,6 +175,7 @@ export function createPermissionSettings({shopify, providerRuntime, availability
         if (result?.status === "refresh_in_progress") {
           return {...providerStatus(feature, before), disconnectBusy: true};
         }
+        if (result?.status === "disconnect_pending") return {kind:"unknown", feature, disconnectPending:true};
       }
       const after = await runtime.combinedSetup.reconcile({installationAuthority: verified.installationAuthority});
       if (operation === "reporting" && feature === "google_ads" && before.merchant

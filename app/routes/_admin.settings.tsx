@@ -778,6 +778,9 @@ export const action = async ({request}: ActionFunctionArgs) => {
       if (result?.status === "refresh_in_progress") {
         return {ok: false, provider, code: "DISCONNECT_REFRESH_IN_PROGRESS"} satisfies ActionData;
       }
+      if (result?.status !== "disconnected") {
+        return {ok:false, provider, code:"DISCONNECT_ERASURE_PENDING"} satisfies ActionData;
+      }
       return verified.context.redirect(
         provider === "meta"
           ? "/settings?meta_status=disconnected"

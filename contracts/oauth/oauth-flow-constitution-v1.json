@@ -1620,7 +1620,7 @@
       "app/lib/shopify/permission-scopes.server.d.ts": "5148afc7a226a373cd69452e2acd96bfeec9315e659497e526012bf9e6d1675c",
       "app/lib/shopify/permission-scopes.server.js": "7481e5c7189c47ff911ed2a0e3ed36acc496d78e57f1e952b14235d639311cdc",
       "app/lib/shopify/permission-settings.server.d.ts": "9c1cef50779181aab854bd665710f372d2748ddd5021b909eda0613ea994e1a0",
-      "app/lib/shopify/permission-settings.server.js": "6a9cd8f63cb410b2b1846b37b3e63bbe37b79afd1c7f49c05e017cab5728d40a",
+      "app/lib/shopify/permission-settings.server.js": "44ccdcfb150661199729b08369311a7f71cf5252772af2f4067e581a51d45304",
       "app/lib/shopify/privacy-lifecycle.server.d.ts": "e8f6385350b5401c7c5a8f4c8d5fdaa580f18e8e268923daf6bf5670939e4a91",
       "app/lib/shopify/privacy-lifecycle.server.js": "d3d36c37b76d004c1310cd8007f97f7af56e4caec29f362d057384bbeeed73a0",
       "app/lib/shopify/privacy-webhook.server.d.ts": "49587569d9acf4682d9a65639960720ed366ce31b460d2c9d12f78005a6e4d1c",
@@ -1651,7 +1651,7 @@
       "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "c39e38119e0114be63125c9104dc1d40e0e606456d37763f40e232edb7a059cf",
+      "app/routes/_admin.settings.tsx": "2e415d147f98580b6df00356166f5ba8e42efbe7494b4837bbb10bcf175da9df",
       "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -2029,7 +2029,8 @@
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
       "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05",
-      "supabase/migrations/20261229113000_d01_disconnect_receipt.sql": "32934bd67fe6de91ae8bbb1d82a25f7d6031d088f5bd221a9511ec6e1599517d"
+      "supabase/migrations/20261229113000_d01_disconnect_receipt.sql": "32934bd67fe6de91ae8bbb1d82a25f7d6031d088f5bd221a9511ec6e1599517d",
+      "supabase/migrations/20261229140000_d01_disconnect_erasure_request.sql": "20e33efcbdae373070f4e54a491cd32c9a8f8fce66a5df03e0e6bc54b6c06d5f"
     }
   },
   "revisions": [
@@ -12132,6 +12133,40 @@
         "tests/eo-03d-provider-connection-lifecycle.test.js",
         "tests/eo-04b-meta-oauth-account-selection.test.js",
         "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-g047-erasure-request-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G04.7 step two, SQL, protection records and isolated PostgreSQL tests for Meta, Google Ads and Klaviyo."
+      },
+      "rationale": "Persist one erasure request on the exact new disconnect event. Keep collection and OAuth paused, reuse the provider receipt and prevent local completion and Settings success before verification. No physical deletion, verification writer, grants, backfill, live changes or deployment. Existing end-of-disconnect acceptance requires the later physical erasure step.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-03d-provider-connection-lifecycle.test.js tests/eo-04b-meta-oauth-account-selection.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/google-meta-settings-flow.test.js tests/step07-settings-corrections.test.js",
+        "node tools/check-migration-lineage.mjs",
+        "Isolated PostgreSQL 17 D01 verifyErasureRequest in tests/fixtures/d01-g0407-erasure-request.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/shopify/permission-settings.server.js",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261229140000_d01_disconnect_erasure_request.sql"
       ]
     }
   ],

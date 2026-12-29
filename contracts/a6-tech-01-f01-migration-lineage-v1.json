@@ -1982,6 +1982,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261229100000",
+      "name": "d01_disconnect_merchant_period",
+      "file": "supabase/migrations/20261229100000_d01_disconnect_merchant_period.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "3c8234cc07ef4d2c6de7702fcf93042cb265fb5a592f82d7e26ced61b921ba4e",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

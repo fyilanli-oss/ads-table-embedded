@@ -1581,6 +1581,7 @@
       "app/lib/refresh/quota-response-feedback.server.js": "5929583f6b1c1eb0d4e0d99c7060d635861a9a60d28468485c7a389853d5e3a8",
       "app/lib/refresh/quota-scope-resolver.server.js": "8b0f4577fbfcf43db9105c6d8f976bd9fa2e465563b18d6242f36454aac6427a",
       "app/lib/refresh/quota-work-wait.server.js": "241ae261ce805bf76fe4c2f027969bbc67be6cf774f511201fb2381308f2cfcd",
+      "app/lib/refresh/reporting-account-worker.server.js": "ee0ecf64621b5572640cabf1f9a214cff0c3850ea5d1c823ed4503fa310da069",
       "app/lib/refresh/scheduled-queue-check.server.js": "6fffc3f522e63c00aec95f2e75e05c425c6442e2b68860cdb76dee3c4d0a5894",
       "app/lib/refresh/setup-proof-review.server.js": "4f2c59b4b72c791b944c3bb040fa1531eae96b91ba78b49e92aef2c952aeae91",
       "app/lib/refresh/shared-quota.server.js": "105a4f5ed3413395701e7f0246557b53de984be0cd68ba43f2225eaf3389852d",
@@ -1856,6 +1857,22 @@
       "supabase/migrations/20261225120000_d01_klaviyo_spend_history.sql": "04ab5a5040f49b601abdb5a08ae5cc8964bea53a7271ad51a64b5beb237bcfeb",
       "supabase/migrations/20261225160000_d01_shopify_offline_refresh_quota.sql": "72ad7a913ce7d64c6b0c59f6ea4c35c59a44941603cf0128f8556437d459140b",
       "supabase/migrations/20261225210000_d01_meta_bound_refresh_checks.sql": "3f5e11f1c4aec909bfbe93430af5055d4d05174b2e7db30446f328050f64372e",
+      "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql": "942d44c8574f4eb885680554e3d72cd21b816a7928ebc027a8cca922d32f9181",
+      "supabase/migrations/20261227133000_d01_meta_permission_stop.sql": "1ab7419f9e615602c785875fcd99b8fb93724f5aeb997c0b157836538627208b",
+      "supabase/migrations/20261227160000_d01_google_reporting_access.sql": "73ba784c7f8378c3630502b84c2efad3860fbd2f83c920621299d2c4375c5abb",
+      "supabase/migrations/20261227180000_d01_google_merchant_product_access.sql": "0c42ad52890da584357c82d2a30d01ccb30a3c3d4b68dbfefd7c01c875c29f88",
+      "supabase/migrations/20261227190000_d01_google_merchant_product_resume.sql": "784bf7c8cb84e6fc8b45ca60cb58b402a19aff485abbf2b053929cea37a3b781",
+      "supabase/migrations/20261227203000_d01_klaviyo_access_resume.sql": "d1e9d717832950959c9b78d37877e6078786817ac5472e996b7c0dcb9db568df",
+      "supabase/migrations/20261227220000_d01_reporting_access_resume.sql": "f8cc7afbbad644e39cb112cb7288482518462b0c7e09f8416e043230cfbb3b73",
+      "supabase/migrations/20261228124500_d01_active_identity_accounts.sql": "e14c739c754e571d25cf194b62c17639a9fd160640a857e4f0e9aa681fc4b978",
+      "supabase/migrations/20261228131500_d01_refresh_account_binding.sql": "65a76ffa4957f5d463ae756faf36f52c2c6e333811900fb2397c9c0110b959ac",
+      "supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql": "edbe64711aea7f380a1bb83982343dcf341535a165e4311f28ecb28fd68e4365",
+      "supabase/migrations/20261228152000_d01_reporting_switch_yesterday.sql": "6326c17410c7cd2006dbcce1a9719220bcd4ca982fcc10228591908efdfde970",
+      "supabase/migrations/20261228160000_d01_same_account_reconnect.sql": "c528aa1d925673320a74dda3ec8cb382983d850ef6c86368c9d49aaf72bd64ec",
+      "supabase/migrations/20261228180000_d01_initial_reporting_day.sql": "775ad2296f9d819dc5c92b246126a92f953871f5a328806cd06cd9201b9cd74a",
+      "supabase/migrations/20261229070000_d01_provider_refresh_guard.sql": "1d311c3ee7ec3ea697161e3301c28453131a09697e186b1d99d6776979f00397",
+      "supabase/migrations/20261229080000_d01_reporting_provider_guard.sql": "24eb7038dbbb5a6c021b1f3ff8dde8ce062405f44be204a0df2ff70e8f01b6ba",
+      "supabase/migrations/20261229100000_d01_disconnect_merchant_period.sql": "29899043d542dc655d49f46f6360fd40d62dbc5c8c59bb84895ac64260053632",
       "tests/a6-docs-01-turkish-standardization.test.js": "2e6ff608b14d40c8ca4ac2c925490efd5c77b31101d500d85cea70bc87dd1b3e",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/d01-settings-bootstrap.test.js": "1ccb69b18ce092f181a14b100f32c32d40e9a8d145d993fc326d065db4cd4dd0",
@@ -2011,23 +2028,7 @@
       "tools/sql/eo05-queue-observer-role.sql": "4b6d282917d5595fe9ae63eedb1faa220540a056d1b58b3a5cbd46c08857fa35",
       "tools/sql/eo05b-dataset-role-extension.sql": "3cf368e3c381e6cd8365104a1465a035d00ceb280bea0a98c699c823ef960813",
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
-      "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05",
-      "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql": "942d44c8574f4eb885680554e3d72cd21b816a7928ebc027a8cca922d32f9181",
-      "supabase/migrations/20261227133000_d01_meta_permission_stop.sql": "1ab7419f9e615602c785875fcd99b8fb93724f5aeb997c0b157836538627208b",
-      "supabase/migrations/20261227160000_d01_google_reporting_access.sql": "73ba784c7f8378c3630502b84c2efad3860fbd2f83c920621299d2c4375c5abb",
-      "supabase/migrations/20261227180000_d01_google_merchant_product_access.sql": "0c42ad52890da584357c82d2a30d01ccb30a3c3d4b68dbfefd7c01c875c29f88",
-      "supabase/migrations/20261227190000_d01_google_merchant_product_resume.sql": "784bf7c8cb84e6fc8b45ca60cb58b402a19aff485abbf2b053929cea37a3b781",
-      "supabase/migrations/20261227203000_d01_klaviyo_access_resume.sql": "d1e9d717832950959c9b78d37877e6078786817ac5472e996b7c0dcb9db568df",
-      "supabase/migrations/20261227220000_d01_reporting_access_resume.sql": "f8cc7afbbad644e39cb112cb7288482518462b0c7e09f8416e043230cfbb3b73",
-      "supabase/migrations/20261228124500_d01_active_identity_accounts.sql": "e14c739c754e571d25cf194b62c17639a9fd160640a857e4f0e9aa681fc4b978",
-      "supabase/migrations/20261228131500_d01_refresh_account_binding.sql": "65a76ffa4957f5d463ae756faf36f52c2c6e333811900fb2397c9c0110b959ac",
-      "supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql": "edbe64711aea7f380a1bb83982343dcf341535a165e4311f28ecb28fd68e4365",
-      "app/lib/refresh/reporting-account-worker.server.js": "ee0ecf64621b5572640cabf1f9a214cff0c3850ea5d1c823ed4503fa310da069",
-      "supabase/migrations/20261228152000_d01_reporting_switch_yesterday.sql": "6326c17410c7cd2006dbcce1a9719220bcd4ca982fcc10228591908efdfde970",
-      "supabase/migrations/20261228160000_d01_same_account_reconnect.sql": "c528aa1d925673320a74dda3ec8cb382983d850ef6c86368c9d49aaf72bd64ec",
-      "supabase/migrations/20261228180000_d01_initial_reporting_day.sql": "775ad2296f9d819dc5c92b246126a92f953871f5a328806cd06cd9201b9cd74a",
-      "supabase/migrations/20261229070000_d01_provider_refresh_guard.sql": "1d311c3ee7ec3ea697161e3301c28453131a09697e186b1d99d6776979f00397",
-      "supabase/migrations/20261229080000_d01_reporting_provider_guard.sql": "24eb7038dbbb5a6c021b1f3ff8dde8ce062405f44be204a0df2ff70e8f01b6ba"
+      "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05"
     }
   },
   "revisions": [
@@ -11888,6 +11889,38 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/google-meta-settings-flow.test.js",
         "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-g0412-disconnect-merchant-period-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G04.12 SQL, protection records and isolated PostgreSQL tests for closing the linked Google Merchant period at Disconnect."
+      },
+      "rationale": "End the current Google Merchant period at the same instant as its active reporting binding. Keep past periods and other providers unchanged. Reconnect requires a fresh selection when multiple Merchants are linked.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-03d-provider-connection-lifecycle.test.js tests/google-identity-credential-lifecycle.test.js",
+        "node tools/check-migration-lineage.mjs",
+        "Isolated PostgreSQL 17 D01 verifyDisconnectPeriods in tests/fixtures/d01-g0412-disconnect.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261229100000_d01_disconnect_merchant_period.sql"
       ]
     }
   ],

@@ -541,7 +541,7 @@
       "app/lib/oauth/klaviyo-oauth-runtime.server.d.ts": "d6dfb992babd90059b53a42b94df9aa84880efd48b6cefebfb03a04edd1a38f8",
       "app/lib/oauth/klaviyo-oauth-runtime.server.js": "d52074cc8dd4fdd81119425ee04d59a694a1a00ca6e45549dc55085a1fe5c8dd",
       "app/lib/oauth/meta-oauth-runtime.server.d.ts": "f9f24553e3d73740075fb09891f4550737ec9e4d2a774dc35d450558a5cdc8a8",
-      "app/lib/oauth/meta-oauth-runtime.server.js": "ecda67c4da63630a45220187d4a9f7624b9c59ba30084fa29a1470a8befba9b9",
+      "app/lib/oauth/meta-oauth-runtime.server.js": "4e72e7e6e09412bf5cbacf8534d0637dec99d7efbe0c37ef469dc72e16359180",
       "app/lib/oauth/oauth-permission-profile.server.d.ts": "8031b421bdce5f3dc2c76d631207eb5cc51cde29a96d198ae40e1335660e2dcb",
       "app/lib/oauth/oauth-permission-profile.server.js": "d44969767b3f111d235b6ec28000aa269e0cf34a8f34f341e85313f411233375",
       "app/lib/oauth/oauth-transaction.server.js": "abc7094b849e7efbfe89019c9abd53c559aa23a4e25d9cc5a8edb95e346f825d",
@@ -701,11 +701,11 @@
       "app/lib/refresh/meta-background-owner.server.js": "5779163cc59163e70de6f00009f9ea02da01e6634acc5f35c0767e4c38556383",
       "app/lib/refresh/meta-private-request.server.js": "c873549c6581cc867877044b1f16759a2245930a992584a8513f897f0e7f543f",
       "app/lib/refresh/meta-raw-dataset-plan.server.js": "1346a224eb62ed07bf0db1ec4abfe706f6a3b379f83613a35120c0b90ab44ee5",
-      "app/lib/refresh/meta-raw-datasets.server.js": "9d073f80fbf136a9b2d379d5841367a5b017da84300dd0c8e8f18a71a12f9e8c",
+      "app/lib/refresh/meta-raw-datasets.server.js": "064641ce26ae3cca74675ea89ec3b6d921cb82aed65b2f157d8b59b3fb52e6be",
       "app/lib/refresh/meta-raw-eligibility.server.js": "0eadc811fe4059e2b4645973ac74880a38fb07ce87f10a4650c8021286e3365e",
       "app/lib/refresh/meta-raw-request.server.d.ts": "cbf1b45cb026662fc2f7736f9bb82dee4877d34d1b7974909451b877c5943d4a",
       "app/lib/refresh/meta-raw-request.server.js": "eb26d86a1f40682ff0797f66cd7b25cf45ae91422c2e94a1c966313d17a70458",
-      "app/lib/refresh/meta-raw-server.server.js": "9aa9d79bfd05b8af6b1b0ebaf52f4045117007aff7702cea2f861ac087a72d14",
+      "app/lib/refresh/meta-raw-server.server.js": "ac839383d90100d2c00b5012bf4e9a34a2a37927554ddeac2c4a4254a23229fb",
       "app/lib/refresh/native-inventory.server.js": "5d67e8642f4032b90c154b12c43da8c92945d8b223c0494e1c82974739b8b5c6",
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
@@ -932,7 +932,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "525c298203eb66501cb6079fca47280ae40468c817f4b2d426a0cd8bba63b26b",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "87ab6ad1405d6f977e6187ade119298466ccf7428b0ef42aff50c20879026581",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1149,7 +1149,7 @@
       "tests/a6-tech-01-platform-evidence.test.js": "7c740c37e81bb335d150a73361573c2c01e0aa814defd036231f56adafb4b47e",
       "tests/a6-tech-01-remaining-security.test.js": "7098649fd7e875ba0b797190569d6e59e83215c67b9e9d18dab2199c75e8e1cd",
       "tests/a6-tech-01-vite-security-patch.test.js": "6832aff954bcae564d88433c09bd3f23d25a2f812a2e5109fba92990f3463a7e",
-      "tests/combined-setup-accounts.test.js": "d21292887bca67ea10025bf0f28b334005124a005ad69f59c7f44975c154ee92",
+      "tests/combined-setup-accounts.test.js": "7b5b282c677a43ff257605feb4dd66859e90398fb9c74369bee19b31845060ac",
       "tests/combined-setup-assets.test.js": "f742aea0417e8065775d7378621bba56e173c6bc1cc286d58eb6f3504e18c866",
       "tests/customer-source-privacy.test.js": "b748baacac095d59a918f0a12b76a2affcd55fb571ef297ce683d0430fdd0ba8",
       "tests/customer-source-worker.test.js": "00adb830b8336d84db0500e5b62b3954f71dce20a8fd9f2fc3761becca575a46",
@@ -1361,7 +1361,7 @@
       "tests/meta-pd-metrics.test.js": "12247611a9011c3932cedb6ee7f5517e7757d9a3c4f1a40654b12c293c247ab1",
       "tests/meta-product-identity-resolution.test.js": "b8fd32ba4757c774a913e85dc1e7d0ebe7a9bb708600f4e953e678bda187ba5e",
       "tests/meta-purchase-raw-replay.test.js": "91d9e960849178ecd7c51ff0f5ef68a40d2b665779d7a2f910f79913cc94291d",
-      "tests/meta-raw-datasets-permission.test.js": "9ff0e8fbc737bc938d7d54e974ef4540d3a77c4a137e0327b75137fd65aa3d09",
+      "tests/meta-raw-datasets-permission.test.js": "deed075654e2ff0ad2f50a940f27be2dbb59dd2c6f6ee341ca85e659fe976551",
       "tests/meta-raw-request-permission.test.js": "f8161427219163ebaaeaeb9b26c3d40636d58282f0879656b138b36bb8a1106c",
       "tests/meta-source-links.test.js": "3c0688c920641e3fc1112bc29300b386d152f63847500df96a6f613bce92bd87",
       "tests/oauth-constitution-history.test.js": "1aa0614b14bf7b592ccf1fff72622c22c39225680fbd4d1f5e9244136c2e640f",
@@ -11395,6 +11395,42 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/fixtures/d01-f-google-reconnect-daily.mjs",
         "tests/google-meta-settings-flow.test.js"
+      ]
+    },
+    {
+      "id": "d01-g03-2-meta-invalid-access-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved G03.2 Meta invalid token handling during Settings and daily refresh and local retesting."
+      },
+      "rationale": "On confirmed Meta debug_token rejection, stop collection and request reauthorization on the same connection version. Preserve selections and history. No new scopes or data collection.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/meta-raw-datasets-permission.test.js tests/combined-setup-accounts.test.js",
+        "D01 G03.2 isolated PostgreSQL Settings and daily refresh, simulated Meta invalid token and transient HTTP 503"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/meta-oauth-runtime.server.js",
+        "app/lib/refresh/meta-raw-datasets.server.js",
+        "app/lib/refresh/meta-raw-server.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/combined-setup-accounts.test.js",
+        "tests/meta-raw-datasets-permission.test.js"
       ]
     }
   ],

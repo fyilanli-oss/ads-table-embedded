@@ -1,7 +1,7 @@
 import {OAuthPermissionProfileError} from "../oauth/oauth-permission-profile.server.js";
 import {randomUUID} from "node:crypto";
 import {buildMetaAdChannelInsightsUrl,buildMetaProductBreakdownInsightsUrl,META_PRODUCT_ACTIONS_QUERY_VERSION} from "../providers/meta-reporting.server.js";
-import {inspectMetaAccessToken,META_GRAPH_VERSION,createMetaAppSecretProof} from "../providers/meta-graph.server.js";
+import {MetaGraphError,inspectMetaAccessToken,META_GRAPH_VERSION,createMetaAppSecretProof} from "../providers/meta-graph.server.js";
 import {META_CATALOG_CONFIGURATION_FAMILY,META_CATALOG_CONFIGURATION_FIELDS,projectMetaCatalogConfiguration} from "../providers/meta-catalog-configuration.server.js";
 import {parseMetaRawJson,projectMetaRawPage} from "../providers/meta-raw-projection.server.js";
 import {createIdentityRuntimeAuthorityLoader} from "../providers/identity-runtime-authority.server.js";
@@ -107,7 +107,8 @@ export function createMetaRawDatasetReader({environment,verified,tokenVault,exec
    const permitted=new Set(["authority_changed","read_aborted","response_invalid","response_limit","request_limit","page_limit","row_limit","cursor_loop","permission_expired"]);
    const missingScope=error instanceof OAuthPermissionProfileError&&error.code==="OAUTH_IDENTITY_SCOPE_NOT_GRANTED"
     &&Array.isArray(error.missingScopes)&&error.missingScopes.length>0;
-   const reason=providerFailure??(missingScope?"provider_permission_denied":error?.code==="IDENTITY_READ_DEADLINE_EXCEEDED"?"read_deadline_exceeded":error?.code==="IDENTITY_READ_ABORTED"?"read_aborted":permitted.has(error?.message)?error.message:
+   const invalidToken=error instanceof MetaGraphError&&error.code==="META_REAUTHORIZATION_REQUIRED";
+   const reason=invalidToken?"reauthorization_required":providerFailure??(missingScope?"provider_permission_denied":error?.code==="IDENTITY_READ_DEADLINE_EXCEEDED"?"read_deadline_exceeded":error?.code==="IDENTITY_READ_ABORTED"?"read_aborted":permitted.has(error?.message)?error.message:
     ["GOOGLE_RAW_RESPONSE_INVALID","META_RAW_RESPONSE_INVALID"].includes(error?.message)?"response_invalid":"capture_unconfirmed");
    if(active)datasets[active]={status:writeSent?"unconfirmed":"failed",reason,recordCount:null,empty:null};
    return {status:writeSent&&!writeKnown?"unconfirmed":"stopped",reason,deniedAttempt,sourceStored:writeSent&&!writeKnown?null:writeKnown||Object.values(datasets).some(v=>v.status==="stored"),

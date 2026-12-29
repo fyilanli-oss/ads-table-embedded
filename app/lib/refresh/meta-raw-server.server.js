@@ -1,3 +1,4 @@
+import {createProviderConnectionLifecycle} from "../oauth/provider-connection-lifecycle.server.js";
 import {openDailyProductsGate,stopBeforeDailyRead} from "./daily-products-gate.server.js";
 import pg from "pg";
 import {createHash} from "node:crypto";
@@ -148,6 +149,17 @@ function createMetaCapture({environment,operationId,signal,now=Date.now,fetchFn=
    reader=createMetaRawDatasetReader({environment:env,onStoredBatch:batch=>batches.push(batch),verified,tokenVault,execution,configuration:{...configuration,operationId:p.operationId},
     signal:controller.signal,now,fetchFn,collectCatalogUsage,poolFactory:readerPoolFactory});
    captured=await reader.run();await reader.close();
+   if(captured.reason==="reauthorization_required"){
+    if(!current()||!bound(await readIdentity())||!current())return stop("authority_check_failed_after_request");
+    const result=await stop("reauthorization_required");
+    if(!paused||result.status!=="stopped")return result;
+    if(!current())return stopped("authority_check_failed_after_request");
+    await createProviderConnectionLifecycle({database:runtime}).markReauthorizationRequired({
+     installationAuthority:verified.installationAuthority,provider:"meta",connectionId:p.connectionId,
+     expectedVersion:p.connectionVersion,reason:"meta_token_rejected_before_daily_read",
+    });
+    return {...result,datasets:captured.datasets};
+   }
    if(captured.status!=="stored"){
     const reason=["provider_permission_denied","provider_throttled"].includes(captured.reason)?captured.reason:"request_outcome_unknown";
     return {...await stop(reason,captured.reason,captured.deniedAttempt),datasets:captured.datasets};

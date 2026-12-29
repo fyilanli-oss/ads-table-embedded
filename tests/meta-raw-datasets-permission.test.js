@@ -12,6 +12,38 @@ test("actual SQL rehearsal configuration passes the unchanged independent-key gu
  assert.throws(()=>createConfiguredSourceEvidenceCipher(reused),/CONFIGURATION_REQUIRED/);
 });
 
+test("G03.2: a rejected Meta token stops the bound job before Insights, a transient failure does not invalidate it",async()=>{
+ for(const invalid of [true,false]){
+  const x=metaRawDatasetsFixture(),transitions=[],requests=[];
+  x.hooks.fetch=u=>{
+   if(u.hostname!=="graph.facebook.com")return;
+   requests.push(u.pathname);
+   return invalid?Response.json({data:{is_valid:false}}):Response.json({error:{message:"unavailable"}},{status:503});
+  };
+  x.hooks.coordinator=(sql,args)=>{
+   if(sql.includes("record_refresh_work_stop")){
+    assert.equal(args[6],invalid?"reauthorization_required":"request_outcome_unknown");
+    return {rows:[{result:{recorded:true,state:invalid?"blocked":"uncertain"}}]};
+   }
+  };
+  x.hooks.runtime=(sql,args)=>{
+   if(sql.includes("transition_provider_connection_lifecycle")){
+    transitions.push(args.slice(1,7));
+    return {rows:[{connection_id:args[1],connection_version:args[5]+1,lifecycle_status:args[6]}]};
+   }
+  };
+  const execution=createMetaRawCaptureExecution(x.options);
+  let result;
+  try{result=await execution.run();}finally{await execution.close();}
+  assert.equal(result.reason,invalid?"reauthorization_required":"provider_http_error");
+  assert.equal(requests.length,1);
+  assert.ok(requests[0].endsWith("/debug_token"));
+  assert.equal(x.writes.length,0);
+  const p=x.plan.target;
+  assert.deepEqual(transitions,invalid?[[p.connectionId,p.workspaceId,Number(p.installGeneration),"meta",p.connectionVersion,"reauthorization_required"]]:[]);
+ }
+});
+
 test("Meta two successful empty reports produce two encrypted verified envelopes, not catalogue identity",async()=>{
  const x=metaRawDatasetsFixture(),e=createMetaRawCaptureExecution(x.options),r=await e.run();await e.close();
  assert.equal(r.status,"stored",JSON.stringify(r));assert.equal(r.jobPaused,true);assert.equal(r.recordCount,0);assert.equal(r.empty,true);assert.equal(r.contentVerified,true);

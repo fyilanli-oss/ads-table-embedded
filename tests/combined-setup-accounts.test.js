@@ -51,6 +51,14 @@ function harness(provider, options = {}) {
       assert.deepEqual(values, [owner.workspaceId, owner.installGeneration, provider]);
       return {rows: options.absent ? [] : [row()]};
     }
+    if (sql.includes("load_provider_connection_lifecycle(")) return {rows: [row()]};
+    if (sql.includes("transition_provider_connection_lifecycle(")) {
+      assert.deepEqual(values.slice(1,7), [id(2), owner.workspaceId, owner.installGeneration, "meta", version, "reauthorization_required"]);
+      status = values[6];
+      version++;
+      writes.push(status);
+      return {rows: [row()]};
+    }
     if (sql.includes("load_provider_account_authority")) {
       if (options.authorityReadError) throw Error("READ_FAILED");
       const persisted = row();
@@ -161,6 +169,18 @@ test("B09.8: expired Google access before account selection or at reporting save
     assert.deepEqual(h.calls, []);
     assert.deepEqual(h.writes, []);
   }
+});
+
+test("G03.2: invalid connected Meta token persists reauthorization before another read", async () => {
+  const h = harness("meta", {status:"connected", invalidMetaGrant:true, selected:["act_123"], reporting:"act_123"});
+  for (let i=0; i<2; i++) {
+    const result = await h.setup.inspect({installationAuthority: owner});
+    incomplete(result, "request_permissions");
+    assert.equal(result.connectionState, "reauthorization_required");
+  }
+  assert.deepEqual(h.writes, ["reauthorization_required"]);
+  assert.equal(h.calls.length, 1);
+  assert.match(h.calls[0], /debug_token/);
 });
 
 test("B09.8: invalid pending Meta grant resumes at the permission explanation without selecting or writing", async () => {

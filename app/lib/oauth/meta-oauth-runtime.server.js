@@ -155,21 +155,23 @@ export function createMetaOAuthRuntime({
         const expiresAt = typeof stored?.expires_at === "string"
           ? Date.parse(stored.expires_at)
           : Number.NaN;
-        if (!Number.isNaN(expiresAt) && expiresAt <= now().valueOf()) {
+        const requireReauthorization = async reason => {
           const current = await lifecycle.load({
             installationAuthority,
             provider: PROVIDER,
             connectionId: connected.connectionId,
           });
-          if (current?.status === "connected") {
-            await lifecycle.markReauthorizationRequired({
-              installationAuthority,
-              provider: PROVIDER,
-              connectionId: connected.connectionId,
-              expectedVersion: current.version,
-              reason: "meta_token_expired_before_settings_load",
-            });
-          }
+          // A delayed rejection must never disable a replacement credential.
+          if (current?.credentialId !== connected.credentialId) throw new Error("META_CONNECTION_CHANGED");
+          if (current.status === "reauthorization_required") return;
+          if (current.status !== "connected") throw new Error("META_CONNECTION_CHANGED");
+          await lifecycle.markReauthorizationRequired({
+            installationAuthority, provider: PROVIDER, connectionId: connected.connectionId,
+            expectedVersion: current.version, reason,
+          });
+        };
+        if (!Number.isNaN(expiresAt) && expiresAt <= now().valueOf()) {
+          await requireReauthorization("meta_token_expired_before_settings_load");
           throw new MetaGraphError(
             "META_REAUTHORIZATION_REQUIRED",
             "Meta authorization is expired",
@@ -178,6 +180,10 @@ export function createMetaOAuthRuntime({
         try {
           await inspectIdentityCredential(stored);
         } catch (error) {
+          if (error instanceof MetaGraphError && error.code === "META_REAUTHORIZATION_REQUIRED") {
+            await requireReauthorization("meta_token_rejected_before_settings_load");
+            throw error;
+          }
           if (settingsDisplayOnly === true && error instanceof OAuthPermissionProfileError
             && error.code === "OAUTH_IDENTITY_SCOPE_NOT_GRANTED" && error.missingScopes?.length) {
             return Object.freeze({state: "reauthorization_required", missingScopes: error.missingScopes});

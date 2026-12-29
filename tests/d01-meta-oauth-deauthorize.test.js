@@ -136,3 +136,23 @@ test("G03.8 rechecks the signed subject under the refresh guard before local era
   assert.equal(ops.filter(op=>op==="resolve_meta_deauthorization").length,2);
   assert.equal(ops.at(-1),"finalize_provider_disconnect");
 });
+
+test("G03.9 a repeat without a current subject never starts another disconnect or acknowledges completion", async () => {
+  const calls = [];
+  const database = {
+    async query(sql) {
+      calls.push(sql);
+      return {rows:[]};
+    },
+    async withTransaction() {
+      calls.push("unexpected transaction");
+      throw Error("No matching current connection");
+    },
+  };
+  const body = signed(encode({...payload,issued_at:Math.floor(Date.now()/1000)}));
+  const result = await handleMetaDeauthorize(post(body),config,database);
+  assert.equal(result.status,503);
+  assert.equal(await result.text(),"");
+  assert.equal(calls.length,1);
+  assert.match(calls[0],/integrations\.resolve_meta_deauthorization/);
+});

@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "d99d83f36823d2fd424b6876b17f137b030eb710fcc78cb2dc9a27b19f587162",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "3b7697c86e55997798832e15a9658b51fa44f3381d233912d0ab4de62f3c2ba5",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1592,9 +1592,9 @@
       "app/lib/oauth/meta-deauthorize.server.js": "17195d65e120cacd376774c160511c1699bf2e1d50348cf4024bf2a2f52ab3f8",
       "app/lib/oauth/meta-deauthorize.server.d.ts": "e5db4b487742ffc9cc652d8a912a10d797e78c7b465866670d97aafbaf97e01c",
       "app/routes/webhooks.meta.deauthorize.ts": "908f8552bf5852410866d2435c96f45f0f71ae02bff5dc0c5567b948b259e27f",
-      "tests/d01-meta-oauth-deauthorize.test.js": "614dd171c390130164a7bf0eaedd57c38f9f8c4b5d8478204cc6e551ee775512",
+      "tests/d01-meta-oauth-deauthorize.test.js": "96269f53ceeb11c8406d5700d3a6eee5df0cd84d7d57fc1af6eed7b940192883",
       "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql": "24c13a6dc64f6a0a7c03a52bde09ee609392016c8e7e6bb764a63eed508a00a4",
-      "tests/fixtures/d01-meta-deauthorize.mjs": "104125bf1dfedcb0c7875ac43e395635c5d3fc09b7274d82143bf965d554d83d"
+      "tests/fixtures/d01-meta-deauthorize.mjs": "0a978de11e60dcd6de49593df0369025c711a9b737a5891bc250e79ff4f7d8b1"
     }
   },
   "revisions": [
@@ -12213,6 +12213,39 @@
       "changed_paths": [
         "app/lib/oauth/meta-deauthorize.server.js",
         "app/lib/oauth/provider-connection-lifecycle.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/d01-meta-oauth-deauthorize.test.js",
+        "tests/fixtures/d01-meta-deauthorize.mjs"
+      ]
+    },
+    {
+      "id": "d01-g0309-meta-deauthorize-replay-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G03.9 replay verification with isolated tests. No runtime, SQL, external or deployment change."
+      },
+      "rationale": "Verify the identical Meta callback after completion and rollback before commit. No second erasure, provider calls or false success. Meta manual flow deauth callback checked 2026-12-29.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
+        "Isolated PostgreSQL 17 Settings and daily Meta Dataset before and after the local callback using tests/fixtures/d01-meta-deauthorize.mjs checkMetaRemovalReplay with completed and interrupted finalizations"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/d01-meta-oauth-deauthorize.test.js",

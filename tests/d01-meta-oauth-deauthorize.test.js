@@ -187,3 +187,38 @@ test("G03.10 a matching user cannot authorize removal without a strictly later s
     ]);
   }
 });
+
+test("G03.11 accepts an active refresh notice only after a durable, version-bound receipt", async () => {
+  const target = {
+    workspace_id:"bdb273f1-8c26-42ed-8a15-89d65f789423", install_generation:"1",
+    connection_id:"46a91a1e-1031-4f4b-8b12-e70b9214ea04", connection_version:"7",
+    credential_id:"7623dece-215b-45d2-8d81-fa24a5b078ae",
+  };
+  const issued_at = Math.floor(Date.now()/1000);
+  const digest = createHmac("sha256",config.META_APP_SECRET)
+    .update(JSON.stringify(["adstable/meta/oauth-subject/v1",config.META_APP_ID,payload.user_id])).digest();
+  for (const [outcome,status] of [["pending",202],["disconnected",200],["rejected",503],[null,503]]) {
+    const ops = [];
+    let bound;
+    const db = {
+      withTransaction: work => work(),
+      async query(sql,args) {
+        const op = sql.match(/integrations\.(\w+)/)[1];
+        ops.push(op);
+        if (op==="resolve_meta_deauthorization") return {rows:[target]};
+        if (op==="try_provider_change") return {rows:[{allowed:false}]};
+        if (op==="defer_meta_removal") {
+          bound=args;
+          if (!outcome) throw Error("LOCAL_COMMIT_FAILED");
+          return {rows:[{outcome}]};
+        }
+        throw Error("Unexpected operation");
+      },
+    };
+    const result = await handleMetaDeauthorize(post(signed(encode({...payload,issued_at}))),config,db);
+    assert.deepEqual(ops,["resolve_meta_deauthorization","try_provider_change","defer_meta_removal"]);
+    assert.deepEqual(bound,[digest,target.connection_id,target.connection_version,target.credential_id,issued_at]);
+    assert.equal(result.status,status);
+    assert.equal(await result.text(),"");
+  }
+});

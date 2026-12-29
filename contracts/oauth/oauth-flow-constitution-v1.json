@@ -2036,11 +2036,12 @@
       "supabase/migrations/20261229170000_d01_klaviyo_reconnect_day.sql": "b85a1440f4ed33a996317ce1c92656a28af526e7f4a0534b372090357fc2b4fc",
       "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql": "7940536bf983b3c2fd5f78e79f4588c44894c96fa4980aa57c868b9f6e8de139",
       "tests/d01-meta-oauth-subject.test.js": "ed12c372db845727d522eac068b3d14682c6986c4cc1f991e1a72bae45a537b1",
-      "app/lib/oauth/meta-deauthorize.server.js": "17195d65e120cacd376774c160511c1699bf2e1d50348cf4024bf2a2f52ab3f8",
+      "app/lib/oauth/meta-deauthorize.server.js": "5e96afad6f15dc544214ed2670a4f60d2963ef55af9e686f8d0279bf2062e2fc",
       "app/lib/oauth/meta-deauthorize.server.d.ts": "e5db4b487742ffc9cc652d8a912a10d797e78c7b465866670d97aafbaf97e01c",
       "app/routes/webhooks.meta.deauthorize.ts": "908f8552bf5852410866d2435c96f45f0f71ae02bff5dc0c5567b948b259e27f",
-      "tests/d01-meta-oauth-deauthorize.test.js": "a2d6c74e17314949b6d285c6c3e7191e5c568554d7f203d007ba2de36dd95811",
-      "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql": "24c13a6dc64f6a0a7c03a52bde09ee609392016c8e7e6bb764a63eed508a00a4"
+      "tests/d01-meta-oauth-deauthorize.test.js": "7a52eed8df625e400b531e2a8b1e20d22928e60331a96f52c6f97f2d00db3273",
+      "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql": "24c13a6dc64f6a0a7c03a52bde09ee609392016c8e7e6bb764a63eed508a00a4",
+      "supabase/migrations/20261229210000_d01_meta_deauthorize_pending.sql": "a4485c002db44e1b80f33c59c138e09278499403926b9f4f99414a66dc9cb9c9"
     }
   },
   "revisions": [
@@ -12481,6 +12482,39 @@
       ],
       "changed_paths": [
         "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/d01-meta-oauth-deauthorize.test.js"
+      ]
+    },
+    {
+      "id": "d01-g0311-meta-deauthorize-pending-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved G03.11 local SQL, application code, protection records and isolated PostgreSQL tests only."
+      },
+      "rationale": "Record a time-bound Meta removal on the exact credential while refresh is running. Stop new Meta work and recheck before G04 local erasure after the last operation. PostgreSQL 17 triggers and Meta manual flow reviewed 2026-12-29. No live changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
+        "Isolated PostgreSQL 17 Settings and daily Meta Dataset during active refresh via tests/fixtures/d01-meta-deauthorize.mjs checkActiveMetaRemoval and checkMetaRemovalAfterClose"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/meta-deauthorize.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261229210000_d01_meta_deauthorize_pending.sql",
         "tests/d01-meta-oauth-deauthorize.test.js"
       ]
     }

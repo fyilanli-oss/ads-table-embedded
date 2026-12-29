@@ -194,3 +194,81 @@ export async function checkDelayedMetaRemoval({database,read,config,userId,snaps
   assert(evidence.channel.length && evidence.product.length && evidence.calls.length);
   return {...outcomes,channel:evidence.channel.length,product:evidence.product.length};
 }
+
+// G03.11. Invoke during response_received on the isolated daily Meta driver.
+// Hold the callback's actual runtime transaction open to test concurrent admission.
+export async function checkActiveMetaRemoval({database,read,client,config,userId,countCalls}) {
+  const [scope] = await read("select current_database() as db,host(inet_server_addr()) as host");
+  assert.match(scope.db,/^f_[0-9a-f]{12}$/);
+  assert.equal(scope.host,"127.0.0.1");
+  const calls = countCalls();
+  const request = await removalRequest(read,config,userId);
+  async function admission(provider) {
+    const db = await client();
+    try {
+      await db.query("begin");
+      const probe = await db.query(`insert into operations.refresh_runs
+        (workspace_id,install_generation,provider,account_id,job_id,fence,cost,status)
+        select workspace_id,install_generation,$1,account_id,job_id||'-next',fence+1,cost,'running'
+        from operations.refresh_runs where provider='meta' and status='running'`,[provider]);
+      assert.equal(probe.rowCount,1);
+      return "admitted";
+    } catch (e) {
+      if (e.code==="55P03") return "locked";
+      if (e.message==="META_DISCONNECT_IN_PROGRESS") return "pending";
+      throw e;
+    } finally {
+      await db.query("rollback");
+      db.release();
+    }
+  }
+  const [current] = await read("select lifecycle_changed_at as changed from integrations.provider_connections where provider='meta'");
+  const stale = signedRemoval(config,userId,Math.floor(current.changed.getTime()/1000)-1);
+  assert.equal((await handleMetaDeauthorize(stale,config,database)).status,503);
+  const marker = async () => (await read("select meta_removal_at as stamp from integrations.provider_connections where provider='meta'"))[0].stamp;
+  assert.equal(await marker(),null);
+  const results = {};
+  const observed = {
+    withTransaction: work => database.withTransaction(work),
+    query: (sql,args) => database.withTransaction(async()=>{
+      const rows = await database.query(sql,args);
+      if (sql.includes("integrations.defer_meta_removal(")) {
+        results.concurrent = await admission("meta");
+      }
+      return rows;
+    }),
+  };
+  const response = await handleMetaDeauthorize(request.clone(),config,observed);
+  assert.equal(response.status,202);
+  const stamp = await marker();
+  assert(stamp);
+  assert.equal((await handleMetaDeauthorize(request,config,database)).status,202);
+  assert.deepEqual(await marker(),stamp);
+  assert.equal(results.concurrent,"locked");
+  results.meta = await admission("meta");
+  assert.equal(results.meta,"pending");
+  for (const provider of ["google_ads","klaviyo"]) {
+    results[provider] = await admission(provider);
+    assert.equal(results[provider],"admitted");
+  }
+  assert.deepEqual(countCalls(),calls);
+  return {...results,response:response.status};
+}
+
+export async function checkMetaRemovalAfterClose({read,readMeta,countCalls}) {
+  const [state] = await read(`select lifecycle_status as status,meta_removal_at is null as cleared,
+    credential_id is null as removed,
+    (select count(*)::int from integrations.provider_connection_lifecycle_events e
+      where e.connection_id=c.id and e.erasure_requested_at is not null) as requests,
+    (select count(*)::int from integrations.provider_connection_lifecycle_events e
+      where e.connection_id=c.id and e.erasure_verified_at is not null) as erased,
+    (select count(*)::int from evidence.source_batches where primary_source='meta') as batches,
+    (select count(*)::int from analytics.pd_facts where platform='meta') as facts,
+    (select count(*)::int from operations.refresh_runs where provider='meta' and status='running') as running
+    from integrations.provider_connections c where c.provider='meta'`);
+  assert.deepEqual(state,{status:"disconnected",cleared:true,removed:true,requests:1,erased:1,batches:0,facts:0,running:0});
+  const calls = countCalls();
+  await assert.rejects(readMeta,/CONNECTED_META_CONNECTION_REQUIRED/);
+  assert.deepEqual(countCalls(),calls);
+  return state;
+}

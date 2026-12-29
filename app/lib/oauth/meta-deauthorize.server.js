@@ -130,6 +130,20 @@ export async function handleMetaDeauthorize(request, config = process.env, datab
       // Meta has already removed access. Do not fetch a token or call Meta again.
       revoke: async () => ({outcome:"already_invalid"}),
     });
+    if (result.status === "refresh_in_progress") {
+      // The guard returned before G04 started. Revalidate under the row lock
+      // and handle a refresh that ended between the two transactions.
+      const digest = metaOAuthSubject({
+        appId:config.META_APP_ID, appSecret:config.META_APP_SECRET,
+      }, payload.user_id);
+      const {rows} = await database.query(
+        "select integrations.defer_meta_removal($1::bytea,$2::uuid,$3::bigint,$4::uuid,$5::bigint) as outcome",
+        [Buffer.from(digest, "hex"), target.connection_id, target.connection_version,
+          target.credential_id, payload.issued_at],
+      );
+      if (rows.length === 1 && rows[0].outcome === "disconnected") return new Response(null, {status:200, headers});
+      if (rows.length === 1 && rows[0].outcome === "pending") return new Response(null, {status:202, headers});
+    }
     if (result.status === "disconnected") return new Response(null, {status:200, headers});
   } catch {
     // Never expose a database error or acknowledge a failed lookup.

@@ -576,53 +576,55 @@ export function createGoogleOAuthRuntime({
     },
 
     async disconnect({installationAuthority}) {
-      const connected = await accountAuthority.load({
-        workspaceId: installationAuthority.workspaceId,
-        installGeneration: installationAuthority.installGeneration,
-        provider: PROVIDER,
-      });
-      if (!connected) return Object.freeze({status: "disconnected"});
-      const current = await lifecycle.load({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-      });
-      if (!current || current.status !== "connected") {
-        throw new Error("CONNECTED_GOOGLE_CONNECTION_REQUIRED");
-      }
-      const stored = await tokenVault.loadProviderTokenSet({
-        credentialId: connected.credentialId,
-        installationAuthority,
-        provider: PROVIDER,
-      });
-      const revocationToken = stored?.refresh_token ?? stored?.access_token ?? null;
-      if (!revocationToken) {
-        throw new Error("GOOGLE_ADS_OAUTH_REVOCATION_TOKEN_UNAVAILABLE");
-      }
-      const revoked = await revokeGoogleAdsAuthorization({
-        token: revocationToken,
-        fetchFn,
-      });
-      const requested = await lifecycle.requestDisconnect({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-        expectedVersion: current.version,
-        reason: "merchant_requested_google_disconnect",
-      });
-      return lifecycle.finalizeDisconnect({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-        expectedVersion: requested.version,
-        reason: "merchant_requested_google_disconnect",
-        providerEvidence: {
-          authority: "provider_disconnect_verified",
+      return lifecycle.withRefreshGuard(installationAuthority, PROVIDER, async () => {
+        const connected = await accountAuthority.load({
+          workspaceId: installationAuthority.workspaceId,
+          installGeneration: installationAuthority.installGeneration,
           provider: PROVIDER,
-          outcome: revoked.outcome,
-          verifiedAt: nowIso(now),
-          expiresAt: new Date(now().valueOf() + 60_000).toISOString(),
-        },
+        });
+        if (!connected) return Object.freeze({status: "disconnected"});
+        const current = await lifecycle.load({
+          installationAuthority,
+          provider: PROVIDER,
+          connectionId: connected.connectionId,
+        });
+        if (!current || current.status !== "connected") {
+          throw new Error("CONNECTED_GOOGLE_CONNECTION_REQUIRED");
+        }
+        const stored = await tokenVault.loadProviderTokenSet({
+          credentialId: connected.credentialId,
+          installationAuthority,
+          provider: PROVIDER,
+        });
+        const revocationToken = stored?.refresh_token ?? stored?.access_token ?? null;
+        if (!revocationToken) {
+          throw new Error("GOOGLE_ADS_OAUTH_REVOCATION_TOKEN_UNAVAILABLE");
+        }
+        const revoked = await revokeGoogleAdsAuthorization({
+          token: revocationToken,
+          fetchFn,
+        });
+        const requested = await lifecycle.requestDisconnect({
+          installationAuthority,
+          provider: PROVIDER,
+          connectionId: connected.connectionId,
+          expectedVersion: current.version,
+          reason: "merchant_requested_google_disconnect",
+        });
+        return lifecycle.finalizeDisconnect({
+          installationAuthority,
+          provider: PROVIDER,
+          connectionId: connected.connectionId,
+          expectedVersion: requested.version,
+          reason: "merchant_requested_google_disconnect",
+          providerEvidence: {
+            authority: "provider_disconnect_verified",
+            provider: PROVIDER,
+            outcome: revoked.outcome,
+            verifiedAt: nowIso(now),
+            expiresAt: new Date(now().valueOf() + 60_000).toISOString(),
+          },
+        });
       });
     },
   };

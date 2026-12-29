@@ -81,6 +81,24 @@ function harness(feature = "meta", initial = {view: "combined"}) {
 }
 
 for (const feature of ["google_ads", "meta"]) {
+  test(`${feature}: G04.2 busy Disconnect keeps the selection and allows explicit retry`, async () => {
+    const h = harness(feature, {view:"connected", connectionBinding:{connectionId:"connection",version:7}});
+    await h.result.manageProvider(feature,"disconnect"); h.render();
+    const modal = h.disconnectModal().props;
+    modal.onConfirm(() => {});
+    const action = modal.onAfterHide(); h.render();
+    await h.reply(status(feature, "reporting_selected", {
+      connection:{...selection,reportingAccountId:"one"}, disconnectBusy:true,
+    }));
+    await action; h.render();
+    assert.match(renderToStaticMarkup(h.result.providerContent(feature)), /try again in 5 minutes/);
+    assert.deepEqual(h.disconnections, []);
+    assert.equal(h.requests.length,1);
+    await h.result.manageProvider(feature,"disconnect"); h.render();
+    assert.ok(h.disconnectModal());
+    assert.equal(h.requests.length,1);
+  });
+
   test(`${feature}: Disconnect opens immediately with no read; Cancel and stale hide events do no I/O`, async () => {
     const initial = {view: "connected", connectionBinding: {connectionId: "connection", version: 7}};
     const h = harness(feature, initial);

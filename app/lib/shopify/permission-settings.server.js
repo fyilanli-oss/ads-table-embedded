@@ -160,7 +160,12 @@ export function createPermissionSettings({shopify, providerRuntime, availability
           throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
         }
         if (receipt?.connectionId !== binding.connectionId || receipt.reportingAccountId !== reportingAccountId) throw new Error("PERMISSION_SETTINGS_SELECTION_UNCONFIRMED");
-      } else await runtime.disconnect({installationAuthority: verified.installationAuthority});
+      } else {
+        const result = await runtime.disconnect({installationAuthority: verified.installationAuthority});
+        if (result?.status === "refresh_in_progress") {
+          return {...providerStatus(feature, before), disconnectBusy: true};
+        }
+      }
       const after = await runtime.combinedSetup.reconcile({installationAuthority: verified.installationAuthority});
       if (operation === "reporting" && feature === "google_ads" && before.merchant
         && (!after.merchant || after.merchant.selectionId !== receipt.selectionId || after.merchant.id !== receipt.merchantId))

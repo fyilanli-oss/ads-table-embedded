@@ -438,52 +438,54 @@ export function createMetaOAuthRuntime({
     },
 
     async disconnect({installationAuthority}) {
-      const connected = await accountAuthority.load({
-        workspaceId: installationAuthority.workspaceId,
-        installGeneration: installationAuthority.installGeneration,
-        provider: PROVIDER,
-      });
-      if (!connected) return Object.freeze({status: "disconnected"});
-      const current = await lifecycle.load({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-      });
-      if (!current || current.status !== "connected") {
-        throw new Error("CONNECTED_META_CONNECTION_REQUIRED");
-      }
-      const stored = await tokenVault.loadProviderTokenSet({
-        credentialId: connected.credentialId,
-        installationAuthority,
-        provider: PROVIDER,
-      });
-      if (!stored?.access_token) throw new Error("META_REVOCATION_TOKEN_UNAVAILABLE");
-      const revoked = await revokeMetaAuthorization({
-        accessToken: stored.access_token,
-        appSecret: config.appSecret,
-        graphVersion: config.graphVersion,
-        fetchFn,
-      });
-      const requested = await lifecycle.requestDisconnect({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-        expectedVersion: current.version,
-        reason: "merchant_requested_meta_disconnect",
-      });
-      return lifecycle.finalizeDisconnect({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-        expectedVersion: requested.version,
-        reason: "merchant_requested_meta_disconnect",
-        providerEvidence: {
-          authority: "provider_disconnect_verified",
+      return lifecycle.withRefreshGuard(installationAuthority, PROVIDER, async () => {
+        const connected = await accountAuthority.load({
+          workspaceId: installationAuthority.workspaceId,
+          installGeneration: installationAuthority.installGeneration,
           provider: PROVIDER,
-          outcome: revoked.outcome,
-          verifiedAt: nowIso(now),
-          expiresAt: new Date(now().valueOf() + 60_000).toISOString(),
-        },
+        });
+        if (!connected) return Object.freeze({status: "disconnected"});
+        const current = await lifecycle.load({
+          installationAuthority,
+          provider: PROVIDER,
+          connectionId: connected.connectionId,
+        });
+        if (!current || current.status !== "connected") {
+          throw new Error("CONNECTED_META_CONNECTION_REQUIRED");
+        }
+        const stored = await tokenVault.loadProviderTokenSet({
+          credentialId: connected.credentialId,
+          installationAuthority,
+          provider: PROVIDER,
+        });
+        if (!stored?.access_token) throw new Error("META_REVOCATION_TOKEN_UNAVAILABLE");
+        const revoked = await revokeMetaAuthorization({
+          accessToken: stored.access_token,
+          appSecret: config.appSecret,
+          graphVersion: config.graphVersion,
+          fetchFn,
+        });
+        const requested = await lifecycle.requestDisconnect({
+          installationAuthority,
+          provider: PROVIDER,
+          connectionId: connected.connectionId,
+          expectedVersion: current.version,
+          reason: "merchant_requested_meta_disconnect",
+        });
+        return lifecycle.finalizeDisconnect({
+          installationAuthority,
+          provider: PROVIDER,
+          connectionId: connected.connectionId,
+          expectedVersion: requested.version,
+          reason: "merchant_requested_meta_disconnect",
+          providerEvidence: {
+            authority: "provider_disconnect_verified",
+            provider: PROVIDER,
+            outcome: revoked.outcome,
+            verifiedAt: nowIso(now),
+            expiresAt: new Date(now().valueOf() + 60_000).toISOString(),
+          },
+        });
       });
     },
   };

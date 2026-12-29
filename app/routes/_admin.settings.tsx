@@ -736,9 +736,12 @@ export const action = async ({request}: ActionFunctionArgs) => {
     }
 
     if (intent === "disconnect") {
-      await runtime.disconnect({
+      const result = await runtime.disconnect({
         installationAuthority: verified.installationAuthority,
       });
+      if (result?.status === "refresh_in_progress") {
+        return {ok: false, provider, code: "DISCONNECT_REFRESH_IN_PROGRESS"} satisfies ActionData;
+      }
       return verified.context.redirect(
         provider === "meta"
           ? "/settings?meta_status=disconnected"
@@ -1404,7 +1407,9 @@ export default function Settings() {
                 ? actionData.intent === "update_klaviyo_spend" && actionData.code !== "KLAVIYO_SPEND_CONNECTION_CHANGED"
                   ? <s-banner tone="critical">{actionData.code === "KLAVIYO_ESTIMATED_SPEND_INVALID"
                     ? KLAVIYO_SPEND_ERROR : "Unable to update estimated email spend."}</s-banner>
-                  : <ErrorBanner provider="klaviyo" code={actionData.code} />
+                  : actionData.code === "DISCONNECT_REFRESH_IN_PROGRESS"
+                    ? <s-banner tone="warning" heading="A data refresh is currently in progress. Please try again in 5 minutes." />
+                    : <ErrorBanner provider="klaviyo" code={actionData.code} />
                 : null}
               {spendUnknown && !klaviyoWorking ? (
                 <>

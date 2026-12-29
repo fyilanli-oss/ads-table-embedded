@@ -491,6 +491,8 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       if (reply?.kind === "unavailable") return <s-banner tone="warning" heading="Connection setup is not available yet." />;
       const unknown = reply?.kind === "unknown" || phase === "unknown" || base?.view === "error" && !reply;
       const connected = reply?.kind === "status" && reply.stage === "reporting_selected" || !reply && base?.view === "connected";
+      if (connected && reply?.kind === "status" && reply.disconnectBusy)
+        return <s-banner tone="warning" heading="A data refresh is currently in progress. Please try again in 5 minutes." />;
       if (feature === "meta" && reply?.kind === "status" && reply.metaAccessError)
         return <s-banner tone="warning" heading={reply.metaAccessError === "lost"
           ? "Access lost. Your selection has not changed. Open Reporting Account to select an accessible account."

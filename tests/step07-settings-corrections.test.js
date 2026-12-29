@@ -376,6 +376,21 @@ test("Klaviyo disconnect uses one info progress banner and a verified success no
   assert.equal(h.permissionProps.externalBusy,false);
 });
 
+test("G04.2 Klaviyo busy Disconnect warns without clearing the connected account", async () => {
+  const h = harness({providerRuntime: () => ({
+    async disconnect() { return {status:"refresh_in_progress"}; }
+  })});
+  h.state.klaviyo = {view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};
+  h.render();
+  h.actionData = await h.action({provider:"klaviyo",intent:"disconnect"});
+  h.render();
+  assert.equal(h.actionData.code, "DISCONNECT_REFRESH_IN_PROGRESS");
+  assert.ok(nodes(h.tree).some(e => e.type==="s-banner" && e.props.tone==="warning"
+    && e.props.heading?.includes("try again in 5 minutes")));
+  assert.doesNotMatch(text(h.tree), /Klaviyo was disconnected/);
+  assert.ok(h.modalHandles.has("klaviyo-disconnect-modal"));
+});
+
 test("Klaviyo management modal lock is rebound after a request removes and restores connected controls",()=>{
   const h=harness();h.state={...h.state,klaviyo:{view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]}};h.render();
   const modal=h.modalHandles.get("klaviyo-disconnect-modal");modal.showOverlay();h.render();

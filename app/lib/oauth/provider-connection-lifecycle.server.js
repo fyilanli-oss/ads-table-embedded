@@ -216,6 +216,23 @@ export function createProviderConnectionLifecycle({
       });
     },
 
+    // The pinned transaction owns the provider lock until the change completes.
+    // No persistent lock record survives an exception or a disconnected session.
+    async withRefreshGuard(installationAuthority, providerValue, change) {
+      const owner = authority(installationAuthority);
+      return database.withTransaction(async () => {
+        const {rows} = await database.query(
+          "select integrations.try_provider_change($1::uuid, $2::bigint, $3::text) as allowed",
+          [owner.workspaceId, owner.installGeneration, provider(providerValue)],
+        );
+        if (rows?.length !== 1 || typeof rows[0]?.allowed !== "boolean") {
+          throw new Error("PROVIDER_REFRESH_CHECK_UNCONFIRMED");
+        }
+        if (!rows[0].allowed) return Object.freeze({status: "refresh_in_progress"});
+        return change();
+      });
+    },
+
     async requestDisconnect(input) {
       const selected = context({...input, eventId: eventId(input.eventId)});
       return records.transition({

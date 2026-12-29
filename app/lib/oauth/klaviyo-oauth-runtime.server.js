@@ -1,7 +1,7 @@
 import {randomUUID} from "node:crypto";
 import {setTimeout as delay} from "node:timers/promises";
 import {
-  createOAuthTransactionBoundary,
+  createProviderOAuthBoundary,
   oauthInstallationAuthority,
 } from "./oauth-transaction.server.js";
 import {createOAuthTransactionRepository} from "../database/oauth-transaction-repository.server.js";
@@ -320,7 +320,9 @@ export function createKlaviyoOAuthRuntime({
   randomUUIDFn = randomUUID,
 } = {}) {
   const config = readKlaviyoOAuthConfig(environment);
-  const oauthBoundary = createOAuthTransactionBoundary({
+  const lifecycle = createProviderConnectionLifecycle({database, now, randomUUIDFn});
+  const oauthBoundary = createProviderOAuthBoundary({
+    lifecycle,
     repository: createOAuthTransactionRepository(database),
     verifierVault: tokenVault,
     now,
@@ -328,7 +330,6 @@ export function createKlaviyoOAuthRuntime({
   const setup = createKlaviyoSetupRepository(database);
   const accountAuthority = createProviderAccountAuthorityRepository(database);
   const spend = createKlaviyoSpendRepository(database);
-  const lifecycle = createProviderConnectionLifecycle({database, now, randomUUIDFn});
   const credentialAuthority = createKlaviyoCredentialAuthority({
     tokenVault,
     lifecycle,
@@ -447,6 +448,7 @@ export function createKlaviyoOAuthRuntime({
       }
 
       try {
+        await oauthBoundary.checkReporting(owner, PROVIDER);
         const exchanged = await exchangeKlaviyoAuthorizationCode({
           config,
           authorizationCode: claimed.authorizationCode,

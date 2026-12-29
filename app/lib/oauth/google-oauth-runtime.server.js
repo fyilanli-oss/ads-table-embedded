@@ -2,7 +2,7 @@ import {createCombinedSetupAssetAccess} from "./combined-setup-assets.server.js"
 import {createCombinedSetupAccounts, assertCombinedSetupAccountBinding} from "./combined-setup-accounts.server.js";
 import {randomUUID} from "node:crypto";
 import {
-  createOAuthTransactionBoundary,
+  createProviderOAuthBoundary,
   oauthInstallationAuthority,
 } from "./oauth-transaction.server.js";
 import {
@@ -109,7 +109,8 @@ export function createGoogleOAuthRuntime({
   const config = readGoogleAdsOAuthConfig(environment);
   const lifecycle = createProviderConnectionLifecycle({database, now});
   const identityAuthorization = createIdentityOAuthAuthorization({lifecycle, enabled: identityAuthorizationEnabled});
-  const oauthBoundary = createOAuthTransactionBoundary({
+  const oauthBoundary = createProviderOAuthBoundary({
+    lifecycle,
     repository: createOAuthTransactionRepository(database),
     verifierVault: tokenVault,
     now,
@@ -374,6 +375,8 @@ export function createGoogleOAuthRuntime({
       try {
         if (claimed.permissionProfile === "identity_v1") {
           await identityAuthorization.beforeCallback({installationAuthority: owner, provider: PROVIDER, binding: claimed.identityBinding});
+        } else {
+          await oauthBoundary.checkReporting(owner, PROVIDER);
         }
         const tokenSet = await exchangeGoogleAdsAuthorizationCode({
           config,

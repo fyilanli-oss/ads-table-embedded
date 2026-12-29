@@ -497,6 +497,7 @@ const permissionIntents = new Set(["permission_connect", "permission_status", "p
 
 export function shouldRevalidate({formData, actionResult, defaultShouldRevalidate}: ShouldRevalidateFunctionArgs) {
   const intent = formData?.get("intent");
+  if (intent === "permission_connect" && (actionResult as {disconnectPending?: boolean} | undefined)?.disconnectPending === true) return true;
   if (intent === "permission_disconnect" && (actionResult as {kind?: string} | undefined)?.kind === "unknown") return true;
   // Permission status reads are explicit; do not implicitly rerun provider loaders.
   if (typeof intent === "string" && permissionIntents.has(intent)) return false;
@@ -619,6 +620,9 @@ export const action = async ({request}: ActionFunctionArgs) => {
       return {...result, requestId};
     } catch (error) {
       if (error instanceof Response) throw error;
+      if (intent === "permission_connect" && error instanceof Error && error.message === "IDENTITY_OAUTH_DISCONNECT_PENDING") {
+        return {kind: "unknown" as const, feature, requestId, disconnectPending: true};
+      }
       logPermissionFailure({feature, intent, requestId, error});
       return {kind: "unknown" as const, feature, requestId};
     }

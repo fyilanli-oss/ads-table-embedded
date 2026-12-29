@@ -178,6 +178,24 @@ for (const feature of ["google_ads", "meta"]) {
     assert.equal(writes, 0);
   });
 
+  test(feature + ": G07 busy change warns, keeps the account and never queues a retry", async () => {
+    const h = harness(feature, {view:"connected"});
+    for (let attempt=0;attempt<2;attempt++) {
+      const current = {...selection,reportingAccountId:"one"};
+      const opening = h.result.manageProvider(feature,"reporting");
+      await h.reply(status(feature,"reporting_selected",{connection:current})); await opening;
+      const modal = h.modal().props;
+      modal.onConfirm(modal.model.key,{accountIds:["two"]},()=>{});
+      const saving = modal.onAfterHide(modal.model.key);
+      const busy = feature==="meta" ? {reportingBusy:true} : {merchantError:"refresh_in_progress"};
+      await h.reply(status(feature,"reporting_selected",{connection:current,...busy}));
+      await saving; h.render();
+      assert.match(renderToStaticMarkup(h.result.providerContent(feature)),/try again in 5 minutes/);
+      assert.equal(h.connections.length,0);
+      assert.equal(h.requests.filter(r=>r.intent==="permission_change_reporting").length,attempt+1);
+    }
+  });
+
   test(`${feature}: Reporting Account management also waits for afterhide and updates only its card`, async () => {
     const h = harness(feature, {view: "connected"});
     const opening = h.result.manageProvider(feature, "reporting");

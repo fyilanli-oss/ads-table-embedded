@@ -538,6 +538,8 @@ export function createGoogleOAuthRuntime({
       if (!selectedIds.has(reportingAccountId)) {
         throw new Error("REPORTING_ACCOUNT_NOT_SELECTED");
       }
+      if (!previous?.merchant && !await lifecycle.canChangeProvider(installationAuthority, PROVIDER))
+        return {status: "refresh_in_progress"};
       const discovered = await discoverWithCredential({
         installationAuthority,
         credentialId: connected.credentialId,
@@ -565,14 +567,14 @@ export function createGoogleOAuthRuntime({
         if (selectionId === "refresh_in_progress") return {stage:selectionId};
         return {connectionId:connected.connectionId,reportingAccountId:verified.id,selectionId,merchantId:result.id};
       }
-      return accountAuthority.selectReportingAccount({
+      return lifecycle.withRefreshGuard(installationAuthority, PROVIDER, () => accountAuthority.selectReportingAccount({
         connectionId: connected.connectionId,
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
         provider: PROVIDER,
         providerAccountId: verified.id,
         verifiedAt: discovered.evidence.verifiedAt,
-      });
+      }));
     },
 
     async disconnect({installationAuthority}) {

@@ -1972,6 +1972,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261229080000",
+      "name": "d01_reporting_provider_guard",
+      "file": "supabase/migrations/20261229080000_d01_reporting_provider_guard.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "bfe7981abaa7c615b88f9d7785470a41e347df98d61f8af18afc4b4217f607d4",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

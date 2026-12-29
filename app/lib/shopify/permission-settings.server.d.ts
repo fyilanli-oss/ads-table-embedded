@@ -9,7 +9,7 @@ export type PermissionSettingsResult = Readonly<
   {kind: "unavailable" | "unknown"; feature: PermissionFeature}
   | {kind: "authorization"; feature: PermissionFeature; authorizationUrl: string}
   | {kind: "scope_request"; feature: "shopify_products" | "shopify_orders"; scope: "read_products" | "read_orders"; binding: import("./progressive-permissions.server.js").ShopifyScopeBinding}
-  | {kind: "status"; feature: PermissionFeature; stage: string; reauthorizationRequired?: true; merchantError?: string; disconnectBusy?: true; metaAccessError?: "lost" | "unavailable"; selection?: PermissionSelection; connection?: PermissionSelection}
+  | {kind: "status"; feature: PermissionFeature; stage: string; reauthorizationRequired?: true; merchantError?: string; disconnectBusy?: true; reportingBusy?: true; metaAccessError?: "lost" | "unavailable"; selection?: PermissionSelection; connection?: PermissionSelection}
 >;
 export function createPermissionSettings(args: {
   shopify: import("./progressive-permissions.server.js").ShopifyPermissionSetup;

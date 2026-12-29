@@ -726,12 +726,15 @@ export const action = async ({request}: ActionFunctionArgs) => {
 
     if (intent === "change_reporting") {
       const reportingAccountId = form.get("reportingAccountId");
-      await runtime.changeReporting({
+      const result = await runtime.changeReporting({
         installationAuthority: verified.installationAuthority,
         reportingAccountId: typeof reportingAccountId === "string"
           ? reportingAccountId
           : "",
       });
+      if (result?.status === "refresh_in_progress" || result?.stage === "refresh_in_progress") {
+        return {ok:false, provider, code:"REPORTING_REFRESH_IN_PROGRESS"} satisfies ActionData;
+      }
       return verified.context.redirect("/settings");
     }
 
@@ -1225,6 +1228,8 @@ export default function Settings() {
           <s-section heading="Meta">
             <s-stack direction="block" gap="base">
               {permissions.providerContent("meta")}
+              {actionData?.ok === false && actionData.provider === "meta" && actionData.code === "REPORTING_REFRESH_IN_PROGRESS"
+                ? <s-banner tone="warning" heading="A data refresh is currently in progress. Please try again in 5 minutes." /> : null}
               {!metaWorking && state.meta.view === "error" && state.meta.code === "META_ACCESS_CHECK_DENIED" ? (
                 <s-paragraph>Meta denied the access check. Check your account access and permissions in Meta, then resume setup.</s-paragraph>
               ) : null}
@@ -1291,6 +1296,8 @@ export default function Settings() {
           <s-section heading="Google Ads">
             <s-stack direction="block" gap="base">
               {permissions.providerContent("google_ads")}
+              {actionData?.ok === false && actionData.provider === "google_ads" && actionData.code === "REPORTING_REFRESH_IN_PROGRESS"
+                ? <s-banner tone="warning" heading="A data refresh is currently in progress. Please try again in 5 minutes." /> : null}
               {!googleWorking && state.view === "connected" ? (
                 <>
                   {state.googleAccessDenied ? (

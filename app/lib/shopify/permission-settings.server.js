@@ -148,6 +148,9 @@ export function createPermissionSettings({shopify, providerRuntime, availability
           }
           throw error;
         }
+        if (receipt?.status === "refresh_in_progress") {
+          return {...providerStatus(feature, before), reportingBusy: true};
+        }
         if (paired && receipt?.stage) {
           const active = await runtime.combinedSetup.reconcile({installationAuthority:verified.installationAuthority});
           if (active.connectionId !== binding.connectionId || active.reportingAccountId !== before.reportingAccountId

@@ -421,20 +421,22 @@ export function createMetaOAuthRuntime({
       if (!connected.accounts.some((account) => account.id === reportingAccountId)) {
         throw new Error("REPORTING_ACCOUNT_NOT_SELECTED");
       }
+      if (!await lifecycle.canChangeProvider(installationAuthority, PROVIDER))
+        return {status: "refresh_in_progress"};
       const evidence = await discoverWithCredential({
         installationAuthority,
         credentialId: connected.credentialId,
       });
       const verified = evidence.accounts.find((account) => account.id === reportingAccountId);
       if (!verified) throw new Error("REPORTING_ACCOUNT_NOT_PROVIDER_VERIFIED");
-      return accountAuthority.selectReportingAccount({
+      return lifecycle.withRefreshGuard(installationAuthority, PROVIDER, () => accountAuthority.selectReportingAccount({
         connectionId: connected.connectionId,
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
         provider: PROVIDER,
         providerAccountId: verified.id,
         verifiedAt: evidence.verifiedAt,
-      });
+      }));
     },
 
     async disconnect({installationAuthority}) {

@@ -69,16 +69,29 @@ test("identity callback stores its bound purpose and inspection time without cha
   }
 });
 
-function harness({mode = "pending", token = stored, native = valid, status = 200, errorCode, failAds = false, advanceClock = false,
+for (const busyAt of [1,2]) {
+  test("G07 stops reporting changes at refresh check " + busyAt, async () => {
+    const h = harness({mode:"connected",busyAt});
+    const result = await h.runtime.changeReporting({installationAuthority:owner, reportingAccountId:"act_1"});
+    assert.equal(result.status, "refresh_in_progress");
+    assert.equal(h.sqlCalls.filter(c=>c.sql.includes("integrations.try_provider_change")).length,busyAt);
+    assert.equal(h.sqlCalls.some(c=>c.sql.includes("select_reporting_account(")),false);
+    assert.equal(h.calls.length > 0, busyAt===2);
+  });
+}
+
+function harness({mode = "pending", token = stored, busyAt = 0, native = valid, status = 200, errorCode, failAds = false, advanceClock = false,
   ledger = scopes} = {}) {
   const calls = [], sqlCalls = [], vaultCalls = [];
   let advanced = false;
   const row = {connection_id: id(2), credential_id: id(3), connection_version: 7,
     lifecycle_status: "pending_account_selection", granted_scopes: ledger,
     accounts: [{id: "act_1", kind: "advertiser", reportingEligible: true}], reporting_account_id: "act_1"};
-  const database = {async query(sql, values) {
+  const database = {withTransaction: async work => work(), async query(sql, values) {
     sqlCalls.push({sql, values});
+    if (sql.includes("integrations.try_provider_change")) return {rows:[{allowed:sqlCalls.filter(c=>c.sql.includes("integrations.try_provider_change")).length !== busyAt}]};
     if (sql.includes("load_provider_account_authority")) return {rows: mode === "connected" ? [row] : []};
+    if (mode === "pending" && sql.includes("load_provider_connection_lifecycle_by_owner")) return {rows:[row]};
     if (sql.includes("load_pending_reporting_account_selection")) return {rows: mode === "pending_reporting" ? [row] : []};
     if (sql.includes("load_pending_provider_account_selection")) return {rows: [row]};
     if (sql.includes("complete_pending_provider_account_selection") || sql.includes("complete_pending_reporting_account_selection")) return {rows: [{...row, connection_version: 8}]};

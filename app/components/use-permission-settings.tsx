@@ -311,7 +311,7 @@ export function usePermissionSettings({productsReady, availability, unavailableR
         return;
       }
       setFeedback(reply);
-      if (reply.kind === "status" && reply.metaAccessError) return;
+      if (reply.kind === "status" && (reply.metaAccessError || reply.reportingBusy || reply.merchantError === "refresh_in_progress")) return;
       if (reply.kind === "status" && reply.stage === "reporting_selected" && reply.connection) callbacks.current.onConnection?.(model.feature, reply.connection);
       else if (model.feature === "google_ads" && reply.kind === "status" && reply.stage === "request_permissions") {
         // The selection modal has finished hiding. Only the user can start consent.
@@ -491,7 +491,7 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       if (reply?.kind === "unavailable") return <s-banner tone="warning" heading="Connection setup is not available yet." />;
       const unknown = reply?.kind === "unknown" || phase === "unknown" || base?.view === "error" && !reply;
       const connected = reply?.kind === "status" && reply.stage === "reporting_selected" || !reply && base?.view === "connected";
-      if (connected && reply?.kind === "status" && reply.disconnectBusy)
+      if (connected && reply?.kind === "status" && (reply.disconnectBusy || reply.reportingBusy))
         return <s-banner tone="warning" heading="A data refresh is currently in progress. Please try again in 5 minutes." />;
       if (feature === "meta" && reply?.kind === "status" && reply.metaAccessError)
         return <s-banner tone="warning" heading={reply.metaAccessError === "lost"

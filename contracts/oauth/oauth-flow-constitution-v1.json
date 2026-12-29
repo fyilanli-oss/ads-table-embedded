@@ -1334,7 +1334,7 @@
       "app/components/permission-setup-selection.tsx": "7c80ecdf8f91d7196791acb7ccfda6c849f501d687a2af7c832f71cfec8bc32a",
       "app/components/preview-shell.tsx": "f1830825f5094cc1262c4945f95bc5f1cbcec699733433ea8179e9b1e85ec11a",
       "app/components/product-access-removal.tsx": "d3910cf122e4e5bb88723d1c10b1561c5d1ee76d4aa8df36f8f4840041be1012",
-      "app/components/use-permission-settings.tsx": "e8a80e036b4ff6d807d8eae4d4741067e73dc377d4fc44c646e57c5cdbee338c",
+      "app/components/use-permission-settings.tsx": "ed24b3eb2c1444b4f297ab3fdd2e28e9c648bc8a34fa8f93e7d63c4fb50bd09e",
       "app/lib/database/customer-source-non-order.server.js": "62cd8fdcd09b1fe29d157ebc666aef7839fe2b9e70d7af1a0245e3fc78582e98",
       "app/lib/database/customer-source-privacy.server.js": "07c9445cf9e4440b995a7f2dc5665229dd17794015e2c06518bcb33931e317ea",
       "app/lib/database/dataset-catalog-evidence.server.js": "b88d41ff6c25d46378dd481fa275af6377290eb2d13f027e6841613de5c00b7c",
@@ -1398,19 +1398,19 @@
       "app/lib/oauth/google-identity-credential.server.js": "f4f7cab88f9ae1d55f6fc6c1dfe0b1d63a613039d583c2aa50aa259529b7def2",
       "app/lib/oauth/google-merchant-setup.server.js": "432ca32c4b1f2b31204f6770dbbd2453f6fbb754eb36271dfa45b63ff6f45d52",
       "app/lib/oauth/google-oauth-runtime.server.d.ts": "204ac6443fdd86405fb6228deb4b382df7d47016a0a4372c441606bee1f0b374",
-      "app/lib/oauth/google-oauth-runtime.server.js": "10056963f33afadd44ec2b5cfa4c50ef1e06f7d08677bb9302e329435734e8cd",
+      "app/lib/oauth/google-oauth-runtime.server.js": "52566c9b047019a84d0875a4861db56497a2950a06e2e8f49e04e748b83686be",
       "app/lib/oauth/identity-oauth-authorization.server.js": "ae2aa20b0fc33be01fcbf022a400a49cbf8a1d022662bcd5d5ce1819d31db0aa",
       "app/lib/oauth/identity-permission-preflight.server.d.ts": "d60ccb2f4ed4a0d7ce0f62c59549271d8a9cdca616c8bcccf3683f873e9dbb87",
       "app/lib/oauth/identity-permission-preflight.server.js": "43e71ce2965d9cfdf84ef6edccd81f5fa603b6dba83481af76a0b5eb0af2d056",
       "app/lib/oauth/klaviyo-oauth-runtime.server.d.ts": "d6dfb992babd90059b53a42b94df9aa84880efd48b6cefebfb03a04edd1a38f8",
       "app/lib/oauth/klaviyo-oauth-runtime.server.js": "bd5725f70790dbe3c1a011103136983b01e01aa54183929ca36a3cd819e88109",
       "app/lib/oauth/meta-oauth-runtime.server.d.ts": "f9f24553e3d73740075fb09891f4550737ec9e4d2a774dc35d450558a5cdc8a8",
-      "app/lib/oauth/meta-oauth-runtime.server.js": "d59b4ee62a1f2aa11c4f065f1624a30eda104b24534ca7de1f2a9de6dee5165c",
+      "app/lib/oauth/meta-oauth-runtime.server.js": "1df43078240d705b36bd93fbf360592c92b4a5b3d23070bc7b9775bcb16d787a",
       "app/lib/oauth/oauth-permission-profile.server.d.ts": "8031b421bdce5f3dc2c76d631207eb5cc51cde29a96d198ae40e1335660e2dcb",
       "app/lib/oauth/oauth-permission-profile.server.js": "d44969767b3f111d235b6ec28000aa269e0cf34a8f34f341e85313f411233375",
       "app/lib/oauth/oauth-transaction.server.js": "abc7094b849e7efbfe89019c9abd53c559aa23a4e25d9cc5a8edb95e346f825d",
       "app/lib/oauth/provider-account-authority.server.js": "fd0bad91317e1ac5bf9a7be029edbec4e71786779c2226ebee53065302780c6e",
-      "app/lib/oauth/provider-connection-lifecycle.server.js": "314c55cb50ca436166fde8239f9de921ff377f1472b28272910b478680a3ef8b",
+      "app/lib/oauth/provider-connection-lifecycle.server.js": "df53f463c0946e1457188585c3292961eef1c67dafdef31380eb074b331e5a1a",
       "app/lib/oauth/token-envelope.server.js": "b06ef4f19c09c0315167808c355e771e61b07ff3ec86b43788e7ba4a07ff0277",
       "app/lib/oauth/token-vault.server.js": "79477d7a936a5cb2648d2f886e0b44b7a2ea35f4ecd7a94f2e6e3d33d90ac1b7",
       "app/lib/providers/candidate-prewrite.server.js": "bcec7feb677d1a8a86dbd6530871c381c12f595bef58398bfabe5f32e1c17687",
@@ -1618,8 +1618,8 @@
       "app/lib/shopify/permission-scope-protocol.server.js": "8eb764eaf4ab827937422d4825f02f1df231333cfb7facf8a8d629c39bc8b60b",
       "app/lib/shopify/permission-scopes.server.d.ts": "5148afc7a226a373cd69452e2acd96bfeec9315e659497e526012bf9e6d1675c",
       "app/lib/shopify/permission-scopes.server.js": "7481e5c7189c47ff911ed2a0e3ed36acc496d78e57f1e952b14235d639311cdc",
-      "app/lib/shopify/permission-settings.server.d.ts": "09c7c36607225228af7a34badb3efb8c82ff1992fc2164d6643a92691b594cd3",
-      "app/lib/shopify/permission-settings.server.js": "38b131624282be1fee854a86fa21b8f53eb0d860062bf0bf27d82d53e15a15b5",
+      "app/lib/shopify/permission-settings.server.d.ts": "6ce0d92426dae684699da1983b4e23cd469abf2eea425b7930c912c5cbc78d12",
+      "app/lib/shopify/permission-settings.server.js": "37ef34e94303097a8ceb7edd09e8c3540194e7ca069db1acef27009bffa6ae4d",
       "app/lib/shopify/privacy-lifecycle.server.d.ts": "e8f6385350b5401c7c5a8f4c8d5fdaa580f18e8e268923daf6bf5670939e4a91",
       "app/lib/shopify/privacy-lifecycle.server.js": "d3d36c37b76d004c1310cd8007f97f7af56e4caec29f362d057384bbeeed73a0",
       "app/lib/shopify/privacy-webhook.server.d.ts": "49587569d9acf4682d9a65639960720ed366ce31b460d2c9d12f78005a6e4d1c",
@@ -1650,7 +1650,7 @@
       "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "bf05174f262de2ed666947761f2326f0356a8d264e97b30cb113a8f99b96954e",
+      "app/routes/_admin.settings.tsx": "0ae0da786e0b90163d79ad2b4bb0ae4d72bd9d943f19f525d965f79397da05c6",
       "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -1874,7 +1874,7 @@
       "tests/google-merchant-discovery-permission.test.js": "faf0d9680de34d5ffd3c54be340da0af8418b71e7bd20b357100c8057cd10251",
       "tests/google-merchant-reconnect-oauth.test.js": "c4f63b3dc451db843f3340c40ab7151b9637ea428fac6f8741b4797d697b937f",
       "tests/google-merchant-server-permission.test.js": "07a7f62b0cbea9a0cbd792858b1c0ae1be3c9897670a6f6bd2d45059739632ab",
-      "tests/google-meta-settings-flow.test.js": "563b7b03a659b18b378e892db7bd45be51cab68ded72485967382a373d8624a5",
+      "tests/google-meta-settings-flow.test.js": "52229e38356b04c435dfc4ab37157b093fa27c347edfaf2c4102c1a492819a83",
       "tests/google-partial-permission-return.test.js": "438bce0193edd38cd3e7aafbf2f5007d86535254d41d1acc52126733196b2e63",
       "tests/google-pd-normal-scope.test.js": "832db70497b9143b1053bb86dc9a92e56f2a157fe34c899ff9c89dc0276c340a",
       "tests/google-raw-datasets-permission.test.js": "0b4b88318c3733ec1f36a926b16aa3a86ad650ccd528781100ddb244ff6ac34c",
@@ -2026,7 +2026,8 @@
       "supabase/migrations/20261228152000_d01_reporting_switch_yesterday.sql": "6326c17410c7cd2006dbcce1a9719220bcd4ca982fcc10228591908efdfde970",
       "supabase/migrations/20261228160000_d01_same_account_reconnect.sql": "c528aa1d925673320a74dda3ec8cb382983d850ef6c86368c9d49aaf72bd64ec",
       "supabase/migrations/20261228180000_d01_initial_reporting_day.sql": "775ad2296f9d819dc5c92b246126a92f953871f5a328806cd06cd9201b9cd74a",
-      "supabase/migrations/20261229070000_d01_provider_refresh_guard.sql": "1d311c3ee7ec3ea697161e3301c28453131a09697e186b1d99d6776979f00397"
+      "supabase/migrations/20261229070000_d01_provider_refresh_guard.sql": "1d311c3ee7ec3ea697161e3301c28453131a09697e186b1d99d6776979f00397",
+      "supabase/migrations/20261229080000_d01_reporting_provider_guard.sql": "24eb7038dbbb5a6c021b1f3ff8dde8ce062405f44be204a0df2ff70e8f01b6ba"
     }
   },
   "revisions": [
@@ -11806,6 +11807,47 @@
         "supabase/migrations/20261229070000_d01_provider_refresh_guard.sql",
         "tests/google-meta-settings-flow.test.js",
         "tests/step07-settings-corrections.test.js"
+      ]
+    },
+    {
+      "id": "d01-g07-reporting-provider-guard-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved G07.2 through G07.9 local SQL migration, application code, protection records and isolated PostgreSQL tests for reporting account and Merchant changes."
+      },
+      "rationale": "Meta could change accounts during refresh. Google blocked unrelated providers. Recheck provider-specific admission before writing, preserve current selections, and show retry guidance. Cover pending Meta lifecycle reads in the existing F02 test fixture. No new scopes or live operations.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-03d-provider-connection-lifecycle.test.js tests/google-meta-settings-flow.test.js tests/permission-settings.test.js tests/combined-setup-accounts.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/step07-settings-corrections.test.js tests/shopify-progressive-permissions.test.js tests/a6-tech-01-f01-migration-lineage.test.js tests/meta-identity-credential-reinspection.test.js tests/google-identity-credential-lifecycle.test.js",
+        "node tools/check-migration-lineage.mjs",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js",
+        "Isolated PostgreSQL 17 G07.2-G07.9 + tests/fixtures/d01-g07-reporting.mjs for Meta, Google Ads, Merchant and unrelated Klaviyo work"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/components/use-permission-settings.tsx",
+        "app/lib/oauth/google-oauth-runtime.server.js",
+        "app/lib/oauth/meta-oauth-runtime.server.js",
+        "app/lib/oauth/provider-connection-lifecycle.server.js",
+        "app/lib/shopify/permission-settings.server.d.ts",
+        "app/lib/shopify/permission-settings.server.js",
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261229080000_d01_reporting_provider_guard.sql",
+        "tests/google-meta-settings-flow.test.js"
       ]
     }
   ],

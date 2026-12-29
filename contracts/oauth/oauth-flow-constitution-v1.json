@@ -2030,7 +2030,8 @@
       "tools/sql/eo05d-reconciliation-role-extension.sql": "4b6f01ae4551dc4774f05dee08dbb840e3578b413adc0ae86d827bf9f5fed1c4",
       "tools/verify-constitution-history.mjs": "df1b1b2127fe0d7db9888f30f08de0e02f28d40d4aa7fd634266c8072399dc05",
       "supabase/migrations/20261229113000_d01_disconnect_receipt.sql": "32934bd67fe6de91ae8bbb1d82a25f7d6031d088f5bd221a9511ec6e1599517d",
-      "supabase/migrations/20261229140000_d01_disconnect_erasure_request.sql": "20e33efcbdae373070f4e54a491cd32c9a8f8fce66a5df03e0e6bc54b6c06d5f"
+      "supabase/migrations/20261229140000_d01_disconnect_erasure_request.sql": "20e33efcbdae373070f4e54a491cd32c9a8f8fce66a5df03e0e6bc54b6c06d5f",
+      "supabase/migrations/20261229150000_d01_disconnect_provider_erasure.sql": "7e96dbfa884e683ff763b9f1308ee5cc723b61d6b79cf008afc4c96da5e1bda2"
     }
   },
   "revisions": [
@@ -12167,6 +12168,38 @@
         "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261229140000_d01_disconnect_erasure_request.sql"
+      ]
+    },
+    {
+      "id": "d01-g047-provider-erasure-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G04.7 provider-scoped physical deletion, local wiring, SQL, protection records and isolated PostgreSQL tests for Meta, Google Ads and Klaviyo."
+      },
+      "rationale": "On explicit Disconnect only, erase connection-owned raw evidence, derived facts and Klaviyo costs after the confirmed receipt. Existing SQL finalizer verifies erasure in the closing transaction. Other connections, Shopify installation and shared records remain protected. No installation-wide deletion, grants, backfill, provider calls, shared DB, CI or release.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-03d-provider-connection-lifecycle.test.js tests/eo-04b-meta-oauth-account-selection.test.js tests/eo-04c-google-oauth-corrective-rebuild.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/google-meta-settings-flow.test.js tests/step07-settings-corrections.test.js",
+        "node tools/check-migration-lineage.mjs",
+        "Isolated PostgreSQL 17 D01 verifyErasureRequest (blocked verification and retry), verifyDisconnectTarget, verifyPendingOAuth, verifyPendingDisconnect, verifyDisconnectPeriods and verifyErasure in tests/fixtures/d01-g0407-provider-erasure.mjs"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261229150000_d01_disconnect_provider_erasure.sql"
       ]
     }
   ],

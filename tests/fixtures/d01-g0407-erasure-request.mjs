@@ -27,6 +27,16 @@ export async function verifyErasureRequest(x, h, p) {
     }
     return rows;
   };
+  // Simulate an interrupted verification write only in the disposable test DB.
+  // Never create a positive receipt. The real finalizer must roll back its deletes.
+  const [scope] = await read("select current_database() as db, host(inet_server_addr()) as host");
+  assert.match(scope.db, /^f_[0-9a-f]{12}$/);
+  assert.equal(scope.host,"127.0.0.1");
+  await read(`create function integrations.test_block_erasure_verification()
+    returns trigger language plpgsql as 'begin return null; end;';
+    create trigger test_block_erasure_verification before update of erasure_verified_at
+      on integrations.provider_connection_lifecycle_events
+      for each row execute function integrations.test_block_erasure_verification()`);
   const initial = await preserved();
   assert.deepEqual(await requests(), []);
   const calls = [];
@@ -71,4 +81,9 @@ export async function verifyErasureRequest(x, h, p) {
   assert.equal(queue.assessments.find(a=>a.provider===provider)?.reason,"disconnect_pending");
   for (const other of "MGK") if (other!==p) assert.equal((await x.fx[other].state()).status,"connected");
   assert.ok(x.a.grants.has("read_products"));
+  await read("drop trigger test_block_erasure_verification on integrations.provider_connection_lifecycle_events; drop function integrations.test_block_erasure_verification()");
+  await x.a.action({provider,intent:"retry_disconnect",connectionId:card.connectionId,version:String(card.version)});
+  assert.equal((await target.state()).status,"disconnected");
+  assert.deepEqual(calls,[p]);
+  assert.equal((await read("select count(*)::int n from integrations.provider_connection_lifecycle_events where erasure_verified_at is not null"))[0].n,1);
 }

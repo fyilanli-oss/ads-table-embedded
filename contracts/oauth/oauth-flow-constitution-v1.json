@@ -2039,7 +2039,7 @@
       "app/lib/oauth/meta-deauthorize.server.js": "17195d65e120cacd376774c160511c1699bf2e1d50348cf4024bf2a2f52ab3f8",
       "app/lib/oauth/meta-deauthorize.server.d.ts": "e5db4b487742ffc9cc652d8a912a10d797e78c7b465866670d97aafbaf97e01c",
       "app/routes/webhooks.meta.deauthorize.ts": "908f8552bf5852410866d2435c96f45f0f71ae02bff5dc0c5567b948b259e27f",
-      "tests/d01-meta-oauth-deauthorize.test.js": "96269f53ceeb11c8406d5700d3a6eee5df0cd84d7d57fc1af6eed7b940192883",
+      "tests/d01-meta-oauth-deauthorize.test.js": "a2d6c74e17314949b6d285c6c3e7191e5c568554d7f203d007ba2de36dd95811",
       "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql": "24c13a6dc64f6a0a7c03a52bde09ee609392016c8e7e6bb764a63eed508a00a4"
     }
   },
@@ -12441,6 +12441,37 @@
       "tests": [
         "node --test tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
         "Isolated PostgreSQL 17 Settings and daily Meta Dataset before and after the local callback using tests/fixtures/d01-meta-deauthorize.mjs checkMetaRemovalReplay with completed and interrupted finalizations"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/d01-meta-oauth-deauthorize.test.js"
+      ]
+    },
+    {
+      "id": "d01-g0310-meta-delayed-deauthorization-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved G03.10 local delayed Meta removal tests and associated records. No runtime, SQL, external or deployment change."
+      },
+      "rationale": "Verify an earlier signed notification after the same user reconnects. Missing or same-second timestamps must never select a destructive operation. Meta manual flow deauth callback checked 2026-12-29.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
+        "Isolated PostgreSQL 17 Settings and daily Meta Dataset before and after the local callback using tests/fixtures/d01-meta-deauthorize.mjs checkDelayedMetaRemoval for reconnect and populated daily records"
       ],
       "acceptance_required": [
         "required_CI",

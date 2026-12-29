@@ -72,8 +72,12 @@ async function removalRequest(read,config,userId) {
   const [state] = await read("select lifecycle_changed_at as changed from integrations.provider_connections where provider='meta' and lifecycle_status='connected'");
   assert(state);
   while (Math.floor(Date.now()/1000)*1000 <= state.changed.getTime()) await new Promise(resolve=>setTimeout(resolve,100));
+  return signedRemoval(config,userId,Math.floor(Date.now()/1000));
+}
+
+function signedRemoval(config,userId,issued_at) {
   const encoded = Buffer.from(JSON.stringify({
-    algorithm:"HMAC-SHA256",user_id:userId,issued_at:Math.floor(Date.now()/1000),
+    algorithm:"HMAC-SHA256",user_id:userId,issued_at,
   })).toString("base64url");
   const signature = createHmac("sha256",config.META_APP_SECRET).update(encoded).digest("base64url");
   return new Request("https://embedded.adstable.app/webhooks/meta/deauthorize",{
@@ -133,4 +137,60 @@ export async function checkMetaRemovalReplay({database, read, config, userId, sn
   assert.deepEqual(await snapshot(),after);
   assert.deepEqual(countCalls(),calls);
   return {...state,first:first.status,second:second.status,finalizations};
+}
+
+// G03.10. Only the OAuth case creates a notification before a real local
+// reconnect. A populated daily fixture separately checks the timestamp boundary.
+export async function checkDelayedMetaRemoval({database,read,config,userId,snapshot,countCalls,reconnect,readMeta}) {
+  const [scope] = await read("select current_database() as db,host(inet_server_addr()) as host");
+  assert.match(scope.db,/^f_[0-9a-f]{12}$/);
+  assert.equal(scope.host,"127.0.0.1");
+  const current = async () => {
+    const rows = await read(`select c.credential_id,c.lifecycle_changed_at as changed
+      from integrations.current_meta_oauth_subjects s join integrations.provider_connections c
+      on c.id=s.connection_id and c.connection_version=s.connection_version`);
+    assert.equal(rows.length,1);
+    return rows[0];
+  };
+  const old = await current();
+  const delayed = reconnect ? await removalRequest(read,config,userId) : null;
+  if (reconnect) {
+    assert.equal((await resolveMetaDeauthorization(delayed.clone(),config,database)).status,"matched");
+    await reconnect();
+  }
+  const active = await current();
+  if (reconnect) assert.notEqual(active.credential_id,old.credential_id);
+  const second = Math.floor(active.changed.getTime()/1000);
+  const before = await snapshot();
+  const calls = countCalls();
+  const outcomes = {};
+  for (const [label,request] of [
+    ["old", delayed ?? signedRemoval(config,userId,second-1)],
+    ["sameSecond", signedRemoval(config,userId,second)],
+    ["undated", signedRemoval(config,userId,undefined)],
+  ]) {
+    const match = await resolveMetaDeauthorization(request.clone(),config,database);
+    assert.equal(match.status,"matched");
+    assert.equal(match.connection.credential_id,active.credential_id);
+    const ops = [];
+    const result = await handleMetaDeauthorize(request,config,{
+      withTransaction: work => database.withTransaction(work),
+      async query(sql,args) {
+        const response = await database.query(sql,args);
+        ops.push(sql.match(/integrations\.(\w+)/)?.[1]);
+        return response;
+      },
+    });
+    assert.equal(result.status,503);
+    assert.equal(await result.text(),"");
+    assert.deepEqual(ops,label==="undated" ? [] : [
+      "resolve_meta_deauthorization","try_provider_change","load_provider_connection_lifecycle_by_owner",
+    ]);
+    assert.deepEqual(await snapshot(),before);
+    assert.deepEqual(countCalls(),calls);
+    outcomes[label]=result.status;
+  }
+  const evidence = await readMeta();
+  assert(evidence.channel.length && evidence.product.length && evidence.calls.length);
+  return {...outcomes,channel:evidence.channel.length,product:evidence.product.length};
 }

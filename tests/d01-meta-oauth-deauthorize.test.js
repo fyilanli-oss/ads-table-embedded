@@ -156,3 +156,34 @@ test("G03.9 a repeat without a current subject never starts another disconnect o
   assert.equal(calls.length,1);
   assert.match(calls[0],/integrations\.resolve_meta_deauthorization/);
 });
+
+test("G03.10 a matching user cannot authorize removal without a strictly later signed time", async () => {
+  const target = {
+    workspace_id:"bdb273f1-8c26-42ed-8a15-89d65f789423", install_generation:"1",
+    connection_id:"46a91a1e-1031-4f4b-8b12-e70b9214ea04", connection_version:"7",
+    credential_id:"7623dece-215b-45d2-8d81-fa24a5b078ae",
+  };
+  const changed = Math.floor(Date.now()/1000)-10;
+  for (const issued_at of [changed-60,changed,undefined]) {
+    const ops = [];
+    const database = {
+      withTransaction: work => work(),
+      async query(sql) {
+        const op = sql.match(/integrations\.(\w+)/)[1];
+        ops.push(op);
+        if (op==="resolve_meta_deauthorization") return {rows:[target]};
+        if (op==="try_provider_change") return {rows:[{allowed:true}]};
+        if (op==="load_provider_connection_lifecycle_by_owner") {
+          return {rows:[{...target,lifecycle_status:"connected",lifecycle_changed_at:new Date(changed*1000)}]};
+        }
+        throw Error("Unexpected operation");
+      },
+    };
+    const request = post(signed(encode({...payload,issued_at})));
+    const result = await handleMetaDeauthorize(request,config,database);
+    assert.equal(result.status,503);
+    assert.deepEqual(ops,issued_at === undefined ? [] : [
+      "resolve_meta_deauthorization","try_provider_change","load_provider_connection_lifecycle_by_owner",
+    ]);
+  }
+});

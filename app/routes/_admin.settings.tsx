@@ -1,6 +1,6 @@
 import {usePermissionSettings} from "../components/use-permission-settings";
 import {logPermissionFailure} from "../lib/server-error-log.server.js";
-import {createPermissionSettings, providerStatus, PERMISSION_SETTINGS_AVAILABILITY} from "../lib/shopify/permission-settings.server.js";
+import {checkDisconnectRefresh, createPermissionSettings, providerStatus, PERMISSION_SETTINGS_AVAILABILITY} from "../lib/shopify/permission-settings.server.js";
 import type {PermissionFeature} from "../lib/ui/permission-explanation-flow.js";
 import type {ActionFunctionArgs, HeadersFunction, LoaderFunctionArgs, ShouldRevalidateFunctionArgs} from "react-router";
 import {boundary} from "@shopify/shopify-app-react-router/server";
@@ -486,7 +486,7 @@ export const loader = async ({request, context}: LoaderFunctionArgs): Promise<Lo
 // headers export alone cannot forward the SDK reauthorization header on .data.
 export const headers: HeadersFunction = (args) => boundary.headers(args);
 
-const permissionIntents = new Set(["permission_connect", "permission_status", "permission_reconcile", "permission_change_reporting", "permission_disconnect", "permission_revoke_products", "permission_revoke_orders", "permission_select_accounts", "permission_select_reporting", "permission_select_merchant", "permission_list_merchants", "permission_change_merchant", "permission_check_merchant_products"]);
+const permissionIntents = new Set(["permission_connect", "permission_status", "permission_reconcile", "permission_change_reporting", "permission_check_disconnect", "permission_disconnect", "permission_revoke_products", "permission_revoke_orders", "permission_select_accounts", "permission_select_reporting", "permission_select_merchant", "permission_list_merchants", "permission_change_merchant", "permission_check_merchant_products"]);
 
 export function shouldRevalidate({formData, actionResult, defaultShouldRevalidate}: ShouldRevalidateFunctionArgs) {
   const intent = formData?.get("intent");
@@ -559,7 +559,12 @@ export const action = async ({request}: ActionFunctionArgs) => {
     });
     try {
       let result;
-      if (intent === "permission_connect") result = await settings.connect({feature, verified, action: "connect",
+      if (intent === "permission_check_disconnect") {
+        if (feature !== "meta" && feature !== "google_ads" && feature !== "klaviyo")
+          throw new Error("PERMISSION_SETTINGS_FEATURE_INVALID");
+        result = await checkDisconnectRefresh(database, verified.installationAuthority, feature);
+      }
+      else if (intent === "permission_connect") result = await settings.connect({feature, verified, action: "connect",
         rerequest: feature === "meta" && form.get("rerequest") === "1"});
       else if (intent === "permission_list_merchants") result = await settings.merchant({feature,verified});
       else if (intent === "permission_change_merchant" || intent === "permission_check_merchant_products") {
@@ -848,6 +853,7 @@ export default function Settings() {
   const [metaProbeResult, setMetaProbeResult] = useState<MetaProbeButtonResult | null>(null);
   const klaviyoInitialSpend = useRef<any>(null);
   const klaviyoAccountChoice = useRef<any>(null);
+  const klaviyoDisconnectModal = useRef<HTMLElementTagNameMap["s-modal"] | null>(null);
   const klaviyoSetupModal = useRef<any>(null);
   const klaviyoSpendModal = useRef<any>(null);
   const klaviyoAccountTransition = useRef<string | null>(null);
@@ -1643,8 +1649,7 @@ export default function Settings() {
                     <s-button disabled={permissions.busy ? true : undefined}
                       variant="secondary"
                       tone="critical"
-                      commandFor="klaviyo-disconnect-modal"
-                      command="--show"
+                      onClick={() => permissions.prepareDisconnect("klaviyo", () => klaviyoDisconnectModal.current?.showOverlay())}
                     >
                       Disconnect
                     </s-button>
@@ -1697,7 +1702,7 @@ export default function Settings() {
                     </s-button>
                   </s-modal>
 
-                  <s-modal id="klaviyo-disconnect-modal" heading="Disconnect Klaviyo?">
+                  <s-modal ref={klaviyoDisconnectModal} id="klaviyo-disconnect-modal" heading="Disconnect Klaviyo?">
                     <s-paragraph>
                       AdsTable will revoke Klaviyo authorization and remove the
                       encrypted credential. Historical spend periods remain.

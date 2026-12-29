@@ -1,5 +1,12 @@
+import {createProviderConnectionLifecycle} from "../oauth/provider-connection-lifecycle.server.js";
 import {isGoogleRefreshScopeLoss} from "../providers/google-ads-rest.server.js";
 import {buildKlaviyoAuthorizationUrl} from "../providers/klaviyo-api.server.js";
+
+// Read-only preflight. It never authorizes the write: disconnect checks again.
+export async function checkDisconnectRefresh(database, installationAuthority, feature) {
+  const ready = await createProviderConnectionLifecycle({database}).canChangeProvider(installationAuthority, feature);
+  return {kind:"status", feature, stage:ready ? "disconnect_ready" : "refresh_in_progress"};
+}
 
 // Deployment/readiness switches are server-owned. No browser field can open a
 // release gate. The Settings composition supplies the explicit

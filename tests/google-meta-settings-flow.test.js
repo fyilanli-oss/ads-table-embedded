@@ -80,10 +80,44 @@ function harness(feature = "meta", initial = {view: "combined"}) {
   return h;
 }
 
+async function openDisconnect(h,feature) {
+  const opening=h.result.manageProvider(feature,"disconnect");
+  h.render();
+  assert.equal(h.requests.at(-1).intent,"permission_check_disconnect");
+  assert.equal(h.disconnectModal(),undefined);
+  await h.reply(status(feature,"disconnect_ready")); await opening; h.render();
+  assert.ok(h.disconnectModal());
+}
+
+for (const feature of ["google_ads","meta","klaviyo"]) {
+  test(feature + ": G04.2 first click checks before opening, fails closed and never revokes", async () => {
+    const h=harness(feature,{view:"connected",connectionBinding:{connectionId:"connection",version:7}});
+    let shown=0;
+    const start=()=>feature==="klaviyo" ? h.result.prepareDisconnect(feature,()=>shown++) : h.result.manageProvider(feature,"disconnect");
+    for (const stage of ["refresh_in_progress","unknown","disconnect_ready"]) {
+      const count=h.requests.length;
+      const opening=start(); void start(); h.render();
+      assert.equal(h.requests.length,count+1);
+      assert.equal(h.requests.at(-1).intent,"permission_check_disconnect");
+      assert.equal(h.disconnectModal(),undefined);
+      assert.equal(shown,0);
+      await h.reply(stage==="unknown"?{kind:"unknown",feature}:status(feature,stage));
+      await opening;h.render();
+      if(stage==="disconnect_ready") {
+        assert.ok(feature==="klaviyo"?shown===1:h.disconnectModal());
+      } else {
+        assert.equal(h.disconnectModal(),undefined);assert.equal(shown,0);
+        assert.match(renderToStaticMarkup(h.result.providerContent(feature)),stage==="unknown"?/Could not check/:/try again in 5 minutes/);
+      }
+    }
+    assert.deepEqual(h.disconnections,[]);
+  });
+}
+
 for (const feature of ["google_ads", "meta"]) {
   test(`${feature}: G04.2 busy Disconnect keeps the selection and allows explicit retry`, async () => {
     const h = harness(feature, {view:"connected", connectionBinding:{connectionId:"connection",version:7}});
-    await h.result.manageProvider(feature,"disconnect"); h.render();
+    await openDisconnect(h,feature);
     const modal = h.disconnectModal().props;
     modal.onConfirm(() => {});
     const action = modal.onAfterHide(); h.render();
@@ -93,55 +127,53 @@ for (const feature of ["google_ads", "meta"]) {
     await action; h.render();
     assert.match(renderToStaticMarkup(h.result.providerContent(feature)), /try again in 5 minutes/);
     assert.deepEqual(h.disconnections, []);
-    assert.equal(h.requests.length,1);
-    await h.result.manageProvider(feature,"disconnect"); h.render();
+    assert.equal(h.requests.length,2);
+    await openDisconnect(h,feature);
     assert.ok(h.disconnectModal());
-    assert.equal(h.requests.length,1);
+    assert.equal(h.requests.length,3);
   });
 
-  test(`${feature}: Disconnect opens immediately with no read; Cancel and stale hide events do no I/O`, async () => {
+  test(`${feature}: Disconnect checks first; Cancel and stale hide events do not revoke`, async () => {
     const initial = {view: "connected", connectionBinding: {connectionId: "connection", version: 7}};
     const h = harness(feature, initial);
-    void h.result.manageProvider(feature, "disconnect");
-    void h.result.manageProvider(feature, "disconnect");
-    h.render();
+    await openDisconnect(h,feature);
     const modal = h.disconnectModal().props;
-    assert.equal(h.requests.length, 0);
+    assert.equal(h.requests.length, 1);
     assert.doesNotMatch(renderToStaticMarkup(h.result.providerContent(feature)) ?? "", /Verifying access/);
     assert.equal(h.result.busy, true);
     await modal.onAfterHide(); h.render();
-    assert.equal(h.disconnectModal(), undefined); assert.equal(h.requests.length, 0);
-    await h.result.manageProvider(feature, "disconnect"); h.render();
+    assert.equal(h.disconnectModal(), undefined); assert.equal(h.requests.length, 1);
+    await openDisconnect(h,feature);
     const next = h.disconnectModal();
     await modal.onAfterHide(); h.render();
     assert.equal(h.disconnectModal().key, next.key);
-    assert.equal(h.requests.length, 0); assert.deepEqual(h.disconnections, []);
+    assert.equal(h.requests.length, 2); assert.deepEqual(h.disconnections, []);
   });
 
   test(`${feature}: confirmed Disconnect posts once after afterhide and immediately renders Not connected + Connect`, async () => {
     const h = harness(feature, {view: "connected", connectionBinding: {connectionId: "connection", version: 7}});
-    await h.result.manageProvider(feature, "disconnect"); h.render();
+    await openDisconnect(h,feature);
     const modal = h.disconnectModal().props;
     let hides = 0;
     modal.onConfirm(() => hides++); modal.onConfirm(() => hides++);
-    assert.equal(hides, 1); assert.equal(h.requests.length, 0);
+    assert.equal(hides, 1); assert.equal(h.requests.length, 1);
     const saving = modal.onAfterHide(); void modal.onAfterHide(); h.render();
-    assert.equal(h.requests.length, 1);
-    assert.equal(h.requests[0].intent, "permission_disconnect");
-    assert.equal(h.requests[0].connectionId, "connection"); assert.equal(h.requests[0].version, "7");
+    assert.equal(h.requests.length, 2);
+    assert.equal(h.requests[1].intent, "permission_disconnect");
+    assert.equal(h.requests[1].connectionId, "connection"); assert.equal(h.requests[1].version, "7");
     assert.match(renderToStaticMarkup(h.result.providerContent(feature)), /Disconnecting/);
     await h.reply(status(feature, "request_permissions")); await saving; h.render();
     const html = renderToStaticMarkup(h.result.providerContent(feature));
     assert.match(html, /Not connected/);
     assert.match(html, feature === "meta" ? /Connect Meta/ : /Connect Google Ads/);
     assert.doesNotMatch(html, /Resume setup|Disconnecting|Verifying access/);
-    assert.deepEqual(h.disconnections, [feature]); assert.equal(h.requests.length, 1);
+    assert.deepEqual(h.disconnections, [feature]); assert.equal(h.requests.length, 2);
     assert.equal(h.result.busy, false);
   });
 
   test(`${feature}: unknown Disconnect stays unknown and cannot replay or claim success`, async () => {
     const h = harness(feature, {view: "connected", connectionBinding: {connectionId: "connection", version: 7}});
-    await h.result.manageProvider(feature, "disconnect"); h.render();
+    await openDisconnect(h,feature);
     const modal = h.disconnectModal().props;
     modal.onConfirm(() => {});
     const saving = modal.onAfterHide();
@@ -149,17 +181,17 @@ for (const feature of ["google_ads", "meta"]) {
     const html = renderToStaticMarkup(h.result.providerContent(feature));
     assert.match(html, /could not confirm|Resume setup/); assert.doesNotMatch(html, /Not connected/);
     assert.deepEqual(h.disconnections, []);
-    await h.result.manageProvider(feature, "disconnect"); h.render();
-    assert.equal(h.requests.length, 1); assert.equal(h.disconnectModal(), undefined);
+    await h.result.manageProvider(feature,"disconnect"); h.render();
+    assert.equal(h.requests.length, 2); assert.equal(h.disconnectModal(), undefined);
     const reading = h.result.resumeProvider(feature);
-    assert.equal(h.requests[1].intent, "permission_reconcile");
+    assert.equal(h.requests[2].intent, "permission_reconcile");
     await h.reply({kind: "unknown", feature}); await reading;
     assert.equal(h.requests.filter(request => request.intent === "permission_disconnect").length, 1);
   });
 
   test(`${feature}: changed installation cannot complete Disconnect with an old response`, async () => {
     const h = harness(feature, {view: "connected", connectionBinding: {connectionId: "connection", version: 7}});
-    await h.result.manageProvider(feature, "disconnect"); h.render();
+    await openDisconnect(h,feature);
     const modal = h.disconnectModal().props;
     modal.onConfirm(() => {});
     const saving = modal.onAfterHide();
@@ -352,7 +384,7 @@ for(const feature of ["google_ads","meta"]){
   });
   test(feature+": successful Disconnect renders exactly one success banner after authoritative completion",async()=>{
     const h=harness(feature,{view:"connected",connectionBinding:{connectionId:"connection",version:7}});
-    void h.result.manageProvider(feature,"disconnect");h.render();
+    await openDisconnect(h,feature);
     const modal=h.disconnectModal().props;modal.onConfirm(()=>{});h.render();
     const done=h.disconnectModal().props.onAfterHide();h.render();
     assert.doesNotMatch(renderToStaticMarkup(h.result.providerContent(feature)),/was disconnected/);
@@ -360,7 +392,7 @@ for(const feature of ["google_ads","meta"]){
     const html=renderToStaticMarkup(h.result.providerContent(feature));
     assert.match(html,/Not connected/);assert.match(html,/tone="success"/);
     assert.equal(html.split(feature==="meta"?"Meta was disconnected.":"Google Ads was disconnected.").length-1,1);
-    assert.equal(h.requests.length,1);assert.equal(h.result.busy,false);
+    assert.equal(h.requests.length,2);assert.equal(h.result.busy,false);
   });
 }
 

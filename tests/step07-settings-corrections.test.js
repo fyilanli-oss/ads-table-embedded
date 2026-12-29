@@ -376,6 +376,23 @@ test("Klaviyo disconnect uses one info progress banner and a verified success no
   assert.equal(h.permissionProps.externalBusy,false);
 });
 
+test("G04.2 Klaviyo opens the native modal only through a successful preflight", () => {
+  const h=harness();
+  let open;
+  h.permissionResult={prepareDisconnect(feature,callback){assert.equal(feature,"klaviyo");open=callback;}};
+  h.state.klaviyo={view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};
+  h.render();
+  const card=nodes(h.tree).find(e=>e.type==="s-section" && e.props.heading==="Klaviyo");
+  const button=nodes(card).find(e=>e.type==="s-button" && text(e)==="Disconnect");
+  assert.equal(button.props.commandFor,undefined);
+  button.props.onClick();
+  const modal=h.modalHandles.get("klaviyo-disconnect-modal");
+  assert.equal(modal.visible,false);
+  open();
+  assert.equal(modal.visible,true);
+  assert.equal(h.submissions.length,0);
+});
+
 test("G04.2 Klaviyo busy Disconnect warns without clearing the connected account", async () => {
   const h = harness({providerRuntime: () => ({
     async disconnect() { return {status:"refresh_in_progress"}; }

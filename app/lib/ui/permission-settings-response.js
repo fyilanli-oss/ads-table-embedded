@@ -15,6 +15,12 @@ export function permissionAuthorizationTarget(feature, value) {
 }
 
 export function permissionResponseMatches(reply, pending) {
+  if (pending?.intent === "permission_check_disconnect") {
+    return reply?.requestId === pending.requestId && reply?.feature === pending.feature
+      && ["meta","google_ads","klaviyo"].includes(pending.feature)
+      && reply.kind === "status" && ["disconnect_ready","refresh_in_progress"].includes(reply.stage)
+      && Object.keys(reply).every(key => ["requestId","feature","kind","stage"].includes(key));
+  }
   if (reply?.kind === "status" && (reply.stage === "change_merchant" || reply.stage === "switch_merchant")) {
     const current = reply.selection?.merchant;
     return pending?.feature === "google_ads" && reply.feature === pending.feature && reply.requestId === pending.requestId

@@ -38,7 +38,7 @@ export function usePermissionSettings({productsReady, availability, unavailableR
   const callbacks = useRef({productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, onReauthorization, initialProviders, externalBusy, externalLock, submit: fetcher.submit});
   callbacks.current = {productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, onReauthorization, initialProviders, externalBusy, externalLock, submit: fetcher.submit};
   const pending = useRef<{
-    requestId: string; feature: PermissionFeature;
+    requestId: string; feature: PermissionFeature; intent: string;
     resolve(reply: Reply): void; reject(): void;
   } | null>(null);
   const [feedback, setFeedbackValue] = useState<PermissionSettingsResult | null>(null);
@@ -89,11 +89,15 @@ export function usePermissionSettings({productsReady, availability, unavailableR
   const disconnectIntent = useRef(false);
   const selectionIntent = useRef<{owner: string | null | undefined; model: SelectionModel; input: SelectionInput | null; failed: boolean} | null>(null);
   const [selectionActivity, setSelectionActivity] = useState<string | null>(null);
-  const execute = useCallback((intent: "permission_connect" | "permission_status" | "permission_reconcile" | "permission_change_reporting" | "permission_disconnect" | "permission_revoke_products" | "permission_revoke_orders" | "permission_select_accounts" | "permission_select_reporting" | "permission_select_merchant" | "permission_list_merchants" | "permission_change_merchant" | "permission_check_merchant_products", feature: PermissionFeature, fields: Record<string, string> = {}) => {
+  const [disconnectNotice, setDisconnectNotice] = useState<{
+    owner: Props["productOwner"]; feature: PermissionFeature; busy: boolean;
+  } | null>(null);
+  const execute = useCallback((intent: "permission_connect" | "permission_status" | "permission_reconcile" | "permission_change_reporting" | "permission_check_disconnect" | "permission_disconnect" | "permission_revoke_products" | "permission_revoke_orders" | "permission_select_accounts" | "permission_select_reporting" | "permission_select_merchant" | "permission_list_merchants" | "permission_change_merchant" | "permission_check_merchant_products", feature: PermissionFeature, fields: Record<string, string> = {}) => {
     if (pending.current) return Promise.reject(new Error("PERMISSION_ACTION_PENDING"));
     return new Promise<Reply>((resolve, reject) => {
+      setDisconnectNotice(current => current?.feature === feature ? null : current);
       const requestId = crypto.randomUUID();
-      pending.current = {requestId, feature, resolve, reject: () => reject(new Error("PERMISSION_RESULT_UNKNOWN"))};
+      pending.current = {requestId, feature, intent, resolve, reject: () => reject(new Error("PERMISSION_RESULT_UNKNOWN"))};
       const failed = () => {
         if (pending.current?.requestId === requestId) {
           pending.current.reject(); pending.current = null;
@@ -415,6 +419,23 @@ export function usePermissionSettings({productsReady, availability, unavailableR
     } catch { if (activeView.current && owner === callbacks.current.productOwner) setFeedback({kind: "unknown", feature}); }
     finally { setChecking(false); setCheckingFeature(null); }
   };
+  const prepareDisconnect = async (feature: "meta" | "google_ads" | "klaviyo", openModal: () => void) => {
+    if (busy || hasUnknownResult || pending.current || callbacks.current.externalLock?.current
+      || selectionIntent.current || disconnectSession.current) return;
+    const owner = callbacks.current.productOwner;
+    const current = () => activeView.current && callbacks.current.productOwner === owner;
+    setChecking(true); setCheckingFeature(feature); setSelectionActivity("Checking refresh status…");
+    try {
+      const result = await execute("permission_check_disconnect", feature);
+      if (!current() || callbacks.current.externalBusy || callbacks.current.externalLock?.current) return;
+      if (result.kind === "status" && result.stage === "disconnect_ready") openModal();
+      else setDisconnectNotice({owner, feature, busy:result.kind === "status" && result.stage === "refresh_in_progress"});
+    } catch {
+      if (current()) setDisconnectNotice({owner, feature, busy:false});
+    } finally {
+      if (activeView.current) {setChecking(false); setCheckingFeature(null); setSelectionActivity(null);}
+    }
+  };
   const manageProvider = async (feature: "google_ads" | "meta", operation: "reporting" | "disconnect" | "merchant") => {
     if (callbacks.current.externalLock?.current || hasUnknownResult || pending.current || busy || selectionIntent.current || disconnectSession.current) return;
     const owner = callbacks.current.productOwner;
@@ -427,8 +448,9 @@ export function usePermissionSettings({productsReady, availability, unavailableR
       }
       const model: DisconnectModel = {key: crypto.randomUUID(), feature, owner,
         expected: {connectionId: expected.connectionId, version: expected.version}};
-      disconnectIntent.current = false; disconnectSession.current = model; setDisconnectModel(model);
-      return; // Opening and cancelling confirmation perform no I/O.
+      return prepareDisconnect(feature, () => {
+        disconnectIntent.current = false; disconnectSession.current = model; setDisconnectModel(model);
+      });
     }
     setChecking(true); setCheckingFeature(feature);
     try {
@@ -480,6 +502,10 @@ export function usePermissionSettings({productsReady, availability, unavailableR
     finally {if (activeView.current && model.owner === callbacks.current.productOwner) {setChecking(false); setCheckingFeature(null); setSelectionActivity(null);}}
   }, [disconnectModel, execute, clearProviderFeedback]);
   const providerContent = (feature: "meta" | "google_ads" | "klaviyo") => {
+    if (disconnectNotice && disconnectNotice.feature === feature && disconnectNotice.owner === productOwner)
+      return <s-banner tone="warning" heading={disconnectNotice.busy
+        ? "A data refresh is currently in progress. Please try again in 5 minutes."
+        : "Could not check the refresh status. Please try again."} />;
     const reply = providerFeedback[feature] ?? null;
     if (feature !== "klaviyo") {
       const phase = snapshot.feature === feature ? snapshot.phase : "idle";
@@ -578,7 +604,7 @@ export function usePermissionSettings({productsReady, availability, unavailableR
   };
   return {
     canManage: (feature: "google_ads" | "meta") => !busy && !hasUnknownResult,
-    open, checkStatus, resumeProvider, manageProvider, busy: busy || hasUnknownResult, snapshot, providerContent,
+    open, checkStatus, resumeProvider, manageProvider, prepareDisconnect, busy: busy || hasUnknownResult, snapshot, providerContent,
     shopifyFailureCode,
     removeProductAccess, removingProduct, productRemovalResult, productRemovalUnknown,
     removeOrderAccess, removingOrder, orderRemovalResult, orderRemovalUnknown,

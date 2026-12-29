@@ -1,3 +1,4 @@
+import {createProviderConnectionLifecycle} from "./provider-connection-lifecycle.server.js";
 import {metaOAuthSubject} from "../providers/meta-graph.server.js";
 import {createHmac, timingSafeEqual} from "node:crypto";
 
@@ -68,6 +69,10 @@ export async function verifyMetaSignedRequest(request, config) {
 export async function resolveMetaDeauthorization(request, config, database) {
   const payload = await authenticatedPayload(request, config);
   if (!payload) return {status:"invalid"};
+  return lookupSubject(payload, config, database);
+}
+
+async function lookupSubject(payload, config, database) {
   const digest = metaOAuthSubject({
     appId:config.META_APP_ID, appSecret:config.META_APP_SECRET,
   }, payload.user_id);
@@ -93,9 +98,39 @@ export async function handleMetaDeauthorize(request, config = process.env, datab
   }
   if (!configured(config)) return new Response(null, {status:503, headers});
   try {
-    const result = await resolveMetaDeauthorization(request, config, database);
-    if (result.status === "invalid") return new Response(null, {status:401, headers});
-    // A match is only a snapshot. G03.8 must recheck it before any mutation.
+    const payload = await authenticatedPayload(request, config);
+    if (!payload) return new Response(null, {status:401, headers});
+    // Do not interpret login credentials or an undated envelope as removal.
+    if (!Number.isSafeInteger(payload.issued_at) || payload.issued_at <= 0 ||
+        payload.issued_at > Math.floor(Date.now() / 1000) ||
+        Object.keys(payload).some(key => !["algorithm","app_id","issued_at","user_id"].includes(key))) {
+      return new Response(null, {status:503, headers});
+    }
+    const match = await lookupSubject(payload, config, database);
+    if (match.status !== "matched") return new Response(null, {status:503, headers});
+    const target = match.connection;
+    const lifecycle = createProviderConnectionLifecycle({database});
+    const result = await lifecycle.disconnectSafely({
+      // The resolver joins the active Shopify installation, never a request-supplied store.
+      installationAuthority: {
+        authority:"shopify_installation_verified", status:"active",
+        workspaceId:target.workspace_id, installGeneration:Number(target.install_generation),
+      },
+      provider:"meta", reason:"meta_deauthorize_callback",
+      expected:{connectionId:target.connection_id,version:Number(target.connection_version)},
+      async verifyBeforeDisconnect(current) {
+        const changed = Date.parse(current.lifecycleChangedAt);
+        if (!Number.isFinite(changed) || payload.issued_at * 1000 <= changed ||
+            current.credentialId !== target.credential_id) return false;
+        const locked = await lookupSubject(payload, config, database);
+        return locked.status === "matched" && [
+          "workspace_id","installation_id","install_generation","connection_id","connection_version","credential_id",
+        ].every(key => locked.connection[key] === target[key]);
+      },
+      // Meta has already removed access. Do not fetch a token or call Meta again.
+      revoke: async () => ({outcome:"already_invalid"}),
+    });
+    if (result.status === "disconnected") return new Response(null, {status:200, headers});
   } catch {
     // Never expose a database error or acknowledge a failed lookup.
     return new Response(null, {status:503, headers});

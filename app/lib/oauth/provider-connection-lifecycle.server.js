@@ -257,7 +257,7 @@ export function createProviderConnectionLifecycle({
     },
 
     // Each phase commits independently. A later rollback must not reopen collection.
-    async disconnectSafely({installationAuthority, provider, reason, retry, expected, revoke}) {
+    async disconnectSafely({installationAuthority, provider, reason, retry, expected, revoke, verifyBeforeDisconnect}) {
       const owner = authority(installationAuthority);
       if ((!retry && !expected) || (retry && expected)) throw new Error("DISCONNECT_SELECTION_CHANGED");
       const guard = work => this.withRefreshGuard(owner, provider, work);
@@ -274,6 +274,8 @@ export function createProviderConnectionLifecycle({
             || current.version !== retry.version) throw new Error("DISCONNECT_RETRY_STALE");
           return claim(current);
         }
+        if (verifyBeforeDisconnect && (!current || current.status !== "connected" ||
+            !await verifyBeforeDisconnect(current))) throw new Error("DISCONNECT_SELECTION_CHANGED");
         if (!current || current.status === "disconnected") return {status: "disconnected"};
         if (current.status !== "connected" || expected.connectionId !== current.connectionId
           || expected.version !== current.version) throw new Error("DISCONNECT_SELECTION_CHANGED");

@@ -84,3 +84,55 @@ test("G03.7 only one current connection is eligible, never the first of several"
     assert.equal(await res.text(),"");
   }
 });
+
+test("G03.8 rechecks the signed subject under the refresh guard before local erasure", async () => {
+  const target = {
+    workspace_id:"bdb273f1-8c26-42ed-8a15-89d65f789423", installation_id:"2", install_generation:"1",
+    connection_id:"46a91a1e-1031-4f4b-8b12-e70b9214ea04", connection_version:"3",
+    credential_id:"7623dece-215b-45d2-8d81-fa24a5b078ae",
+  };
+  const ops = [];
+  let receipt = null, locked = false;
+  const database = {
+    async withTransaction(work) {
+      try { return await work(); } finally { locked = false; }
+    },
+    async query(sql,args) {
+      const op = sql.match(/integrations\.(\w+)/)[1];
+      ops.push(op);
+      const one = row => ({rows:[row]});
+      switch (op) {
+        case "resolve_meta_deauthorization":
+          assert.equal(locked,ops.length > 1);
+          return one(target);
+        case "try_provider_change":
+          locked = true;
+          return one({allowed:true});
+        case "load_provider_connection_lifecycle_by_owner":
+          return one({...target,lifecycle_status:"connected",lifecycle_changed_at:"2026-01-01T00:00:00Z"});
+        case "transition_provider_connection_lifecycle":
+          assert.equal(locked,true);
+          assert.equal(args[6],"disconnect_requested");
+          return one({...target,lifecycle_status:"disconnect_pending",connection_version:"4"});
+        case "disconnect_attempt_state": return one({allowed:true});
+        case "disconnect_receipt":
+          if (args[5]) receipt = args[5];
+          return one({outcome:receipt});
+        case "finalize_provider_disconnect":
+          assert.equal(locked,true);
+          assert.equal(args[4],"meta");
+          assert.equal(args[6],"already_invalid");
+          assert.equal(args[7],"meta_deauthorize_callback");
+          return one({...target,lifecycle_status:"disconnected",credential_id:null,connection_version:"5"});
+        default: throw Error("Unexpected query");
+      }
+    },
+  };
+  const body = signed(encode({...payload,issued_at:Math.floor(Date.now()/1000)}));
+  const result = await handleMetaDeauthorize(post(body),config,database);
+  assert.equal(result.status,200);
+  assert.equal(await result.text(),"");
+  assert.equal(receipt,"already_invalid");
+  assert.equal(ops.filter(op=>op==="resolve_meta_deauthorization").length,2);
+  assert.equal(ops.at(-1),"finalize_provider_disconnect");
+});

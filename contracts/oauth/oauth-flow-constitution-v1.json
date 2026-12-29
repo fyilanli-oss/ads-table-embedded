@@ -1410,7 +1410,7 @@
       "app/lib/oauth/oauth-permission-profile.server.js": "d44969767b3f111d235b6ec28000aa269e0cf34a8f34f341e85313f411233375",
       "app/lib/oauth/oauth-transaction.server.js": "c2f9d4969380c7eb4a5d5f2da46bcdffde3a493e3c6d13ad23702a749d208923",
       "app/lib/oauth/provider-account-authority.server.js": "fd0bad91317e1ac5bf9a7be029edbec4e71786779c2226ebee53065302780c6e",
-      "app/lib/oauth/provider-connection-lifecycle.server.js": "ddb1ea28a13fd402c1fbd2dd0ce4983056607760177988602ac4bc2084aa21c7",
+      "app/lib/oauth/provider-connection-lifecycle.server.js": "1f1da29707dd9cd66b36aaaead783611799de50466aa24e824ff45f94c46cd26",
       "app/lib/oauth/token-envelope.server.js": "b06ef4f19c09c0315167808c355e771e61b07ff3ec86b43788e7ba4a07ff0277",
       "app/lib/oauth/token-vault.server.js": "baab3e99bb840289553954580c65a0e112520c3a9fc58329531b721a5c1d6687",
       "app/lib/providers/candidate-prewrite.server.js": "bcec7feb677d1a8a86dbd6530871c381c12f595bef58398bfabe5f32e1c17687",
@@ -2036,10 +2036,10 @@
       "supabase/migrations/20261229170000_d01_klaviyo_reconnect_day.sql": "b85a1440f4ed33a996317ce1c92656a28af526e7f4a0534b372090357fc2b4fc",
       "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql": "7940536bf983b3c2fd5f78e79f4588c44894c96fa4980aa57c868b9f6e8de139",
       "tests/d01-meta-oauth-subject.test.js": "ed12c372db845727d522eac068b3d14682c6986c4cc1f991e1a72bae45a537b1",
-      "app/lib/oauth/meta-deauthorize.server.js": "8e1ffc321c6a45c3a7250ce2c383336a1a3204d6ef36f77ceed223f444553e77",
+      "app/lib/oauth/meta-deauthorize.server.js": "17195d65e120cacd376774c160511c1699bf2e1d50348cf4024bf2a2f52ab3f8",
       "app/lib/oauth/meta-deauthorize.server.d.ts": "e5db4b487742ffc9cc652d8a912a10d797e78c7b465866670d97aafbaf97e01c",
       "app/routes/webhooks.meta.deauthorize.ts": "908f8552bf5852410866d2435c96f45f0f71ae02bff5dc0c5567b948b259e27f",
-      "tests/d01-meta-oauth-deauthorize.test.js": "151c54f9b661b5016ce2220a875b3d69e7cab0dbef92ccb6ef23c5cfa465b088",
+      "tests/d01-meta-oauth-deauthorize.test.js": "614dd171c390130164a7bf0eaedd57c38f9f8c4b5d8478204cc6e551ee775512",
       "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql": "24c13a6dc64f6a0a7c03a52bde09ee609392016c8e7e6bb764a63eed508a00a4"
     }
   },
@@ -12386,6 +12386,39 @@
         "app/routes/webhooks.meta.deauthorize.ts",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql",
+        "tests/d01-meta-oauth-deauthorize.test.js"
+      ]
+    },
+    {
+      "id": "d01-g0308-meta-deauthorize-disconnect-2026-12-29",
+      "date": "2026-12-29",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved G03.8 local Meta deauthorization for a single verified current connection without active refresh using G04 local erasure and isolated tests. No SQL changes, live provider, deploy or merge."
+      },
+      "rationale": "Recheck the signed subject, time, credential and version inside the existing provider guard. Use G04 without a second Meta revocation. Meta manual flow deauth callback reviewed 2026-12-29. Live envelope acceptance remains separate.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
+        "Isolated PostgreSQL 17 Settings and daily Meta Dataset before and after the local callback using tests/fixtures/d01-meta-deauthorize.mjs checkMetaRemoval, including blocked subsequent read"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/meta-deauthorize.server.js",
+        "app/lib/oauth/provider-connection-lifecycle.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/d01-meta-oauth-deauthorize.test.js"
       ]
     }

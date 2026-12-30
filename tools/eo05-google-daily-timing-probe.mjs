@@ -679,7 +679,7 @@ export function summarizeGooglePublishTrace(notices) {
 
 import {conversionsProof} from "./eo07a-conversions-postgres-proof.mjs";
 import {googleCostResponses,googleResponses,googleMerchantFixture} from "./eo07a-conversions-native-fixture.mjs";
-import {buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY} from "../app/lib/providers/google-reporting.server.js";
+import {buildGoogleCatalogUsageQuery,GOOGLE_CATALOG_USAGE_FAMILY,googleMerchantQuery} from "../app/lib/providers/google-reporting.server.js";
 
 export async function googleDailyTimingProbe(client,{ownerFixture,conversions=false,collectionDiagnostics=false,quotaClaimComparison=false,combinedCandidate=false,reportCandidate=false,reportBreakdown=false,publishTrace=false,factTriggerTrace=false,writerPreparationCandidate=false,comparableReport=false,packageReuseCandidate=false,fourPhaseDiagnostics=false,singleReportClose=false,finalSynthetic=false,shopifyMapping=false,sharedRefresh,shopifyPublicationProof}){
  const target=assertGoogleTimingTarget(client.connectionParameters);
@@ -888,6 +888,11 @@ export async function googleDailyTimingProbe(client,{ownerFixture,conversions=fa
   const dateWindow={start:day,end:day};
   const queries={[GOOGLE_CATALOG_USAGE_FAMILY]:buildGoogleCatalogUsageQuery(dateWindow),...buildGoogleReportingQueries({dateWindow,pmaxDatedSales:true,campaignFeedTypes:true}),...buildGoogleProductIntentQueries(dateWindow),
     [GOOGLE_PMAX_PRODUCT_PURCHASE_FAMILY]:buildGooglePmaxProductPurchaseQuery(dateWindow,{includeIntent:capability?.pmax_intent_group_enabled===true})};
+  if(catalog){
+   for(const family of Object.keys(queries)){
+    queries[family]=googleMerchantQuery(family,queries[family],catalog.merchant.targetAccountId);
+   }
+  }
   const batches=[];let requests=0,claimId,scope;
   ledger.start();
   if(!sharedRefresh)await store.checkQueueFromAuthority({expectedRevision:(await store.readQueueCheck()).revision});

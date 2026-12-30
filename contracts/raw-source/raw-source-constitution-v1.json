@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "8ce0c2c7adec4344e4363a75ec1844dcb3e69c22b5dc15acebb00b48020460e7",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "f6533b7a7dcf2bef323995c0dd78a8713ef96262a20b0ba32bfd84ac6c9fb242",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1482,7 +1482,7 @@
       "tools/eo05-four-phase-diagnostics.mjs": "24acabcb3522760059189f769f33172ae598940d1a8dbc77aa46d951af3604d8",
       "tools/eo05-google-acceptance-probe.mjs": "f8580cc647e13e9db0411420e928e9e6f6e36f0c906acfe1f713a2a2274564b1",
       "tools/eo05-google-daily-packages-probe.mjs": "ce81c8bea0c04bc49f3f18274d509dca7c0b116037140427b841cdb2f71a8441",
-      "tools/eo05-google-daily-timing-probe.mjs": "9823e1e2d766710e1d6cb42aa80ef973318d50b108a8ffaa269bc5259c9d8069",
+      "tools/eo05-google-daily-timing-probe.mjs": "8e97166e6bc19e88f52dc83e72a76a088ce2925f43088b32bf96cb028f3c430f",
       "tools/eo05-google-hosted-benchmark.mjs": "2724b75f248a74a447108afb0a35b804be8c13bee98f1da3ba43b8bd26fbd77e",
       "tools/eo05-google-identity-renewal-probe.mjs": "2f429c983600225ccdc9cadeede2611de9d48522dc575d5cb583b324b6f07fd1",
       "tools/eo05-google-mapping-flow-probe.mjs": "4cbdd4f19fb6db6ae199daa1ffcc5921ec885e467d45a1ec4abf2e6e14650d2d",
@@ -1549,7 +1549,7 @@
       "tools/eo06b-report-sales-compare-probe.mjs": "b2d9a9162bb383c6eddebc949bfb85e09f8e6af9fe585ac4d65b60b1f5e740d1",
       "tools/eo06e-compare-reread-proof.mjs": "b3b51866f6e12516173900be2d11ac0b297d3301e03772d1395d28f475911c5b",
       "tools/eo07a-conversions-525-matrix.mjs": "adf80dad7173c9a8cc571da8250140b2c4410245b37260ccb450f9b957e41f7e",
-      "tools/eo07a-conversions-native-fixture.mjs": "7f125cfec4010187bab518f05562e87fac1202f7e22deecf272fda0890c6583e",
+      "tools/eo07a-conversions-native-fixture.mjs": "bcaa9a01be6d7d135a78187cdb0b07d071beff5b2244dbf12e21237494495cdc",
       "tools/eo07a-conversions-postgres-proof.mjs": "a58847148de43dbab90ac026ef9288b43b17bf2398410a9141b2b3a56b1eea5b",
       "tools/eo07a-google-merchant-identity-fixture.mjs": "b00ca52ab8f1891512f0d142d569db0360cadeb0ba75026146da79356ff0634c",
       "tools/f01-database-replay.mjs": "b23e14a8236a2ea276b15b2a016996082a4078ef401d9ed92139f5055cd36a2a",
@@ -12894,6 +12894,40 @@
         "app/lib/reporting/shopify-report-row.server.js",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/shopify-report-row.test.js"
+      ]
+    },
+    {
+      "id": "google-probe-merchant-query-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local probe alignment with the selected Merchant, then explicitly approved adding the existing Merchant 99 to the PMax Asset Group fixture, both protection records and four local rehearsals."
+      },
+      "rationale": "Compare the full Merchant-scoped Google query in the synthetic transport. Supply the selected campaign Merchant in the native PMax channel fixture. Preserve runtime queries, receipt checks and report expectations.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-name-pattern \"Google USD raw to dated facts|Google #525 native 2026-12-1[23]|Google #525 daily package boundaries\" tests/eo07a-conversions-native.test.js",
+        "node --test tests/raw-source-constitution.test.js tests/oauth-flow-constitution.test.js",
+        "Isolated PostgreSQL 17.11 proveContribution shoppingMatrix and PMax, googleDailyTimingProbe cost and routes"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tools/eo05-google-daily-timing-probe.mjs",
+        "tools/eo07a-conversions-native-fixture.mjs"
       ]
     }
   ],

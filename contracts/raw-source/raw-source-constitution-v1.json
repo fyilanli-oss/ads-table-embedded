@@ -1257,7 +1257,7 @@
       "tests/eo-05a-refresh-work-stops.test.js": "58a010e6fd6a1812f2f48492f78bfc38a6cfbc0312402dcd1974cad0d87e655f",
       "tests/eo-05a-shared-quota.test.js": "4f0dbc974dd882b3317fbc537bb6d8dc4309eb2bd9546a34b93ff223210ba03e",
       "tests/eo-06a-conversions-formula-acceptance.test.js": "285e831fda7a05600dcffdaaf5c3e91a0b6202b7a5df6761819d39d4f8709927",
-      "tests/eo-06a-google-product-conversions.test.js": "b542b9583cb43399e298fa2558aa224322581e342f391efc089723ef7db74e37",
+      "tests/eo-06a-google-product-conversions.test.js": "78f302bc949ed06d9139279a867deb452e0a4a2cae9f5f520a81a289b056c388",
       "tests/eo-06a-klaviyo-email-click-aggregate.test.js": "05367426e5d6c7f5c2c5b887d6f828735ab8b8950e91a291d3da8741d1bddcdb",
       "tests/eo-06b-compare-calendar.test.js": "1e4470bd90af4a64b2a18b309ce0917853b95aba31fb2ab7354653ccb6d2bdfb",
       "tests/eo-06c-compare-api.test.js": "d09166ade841f7caaea8d0974e5a64c917071b4f4e4f6b8d1d9461e0517b3177",
@@ -12759,6 +12759,37 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-01b-negative-controls.test.js"
+      ]
+    },
+    {
+      "id": "google-pmax-reviewed-cross-sale-test-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved aligning the local PMax cross-sale regression test with the current Channel rule and verifying locally."
+      },
+      "rationale": "Keep verified source group on the Dataset sale and spend. Assert a sold-only product has no inherited Channel, preserve totals and isolate prior invalid review checks. Use whole intent counts and consistent cross-sale inputs.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-name-pattern \"Reviewed PMax membership|D01 C07.36\" tests/eo-06a-google-product-conversions.test.js tests/eo-07a-google-daily-refresh.test.js",
+        "node --test tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-06a-google-product-conversions.test.js"
       ]
     }
   ],

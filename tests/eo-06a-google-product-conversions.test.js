@@ -82,9 +82,20 @@ test("PMax Channels retain separate currencies and preserve incomplete totals", 
   ]);
 });
 
-test("Reviewed PMax membership reaches the Dataset sale and then the Channel total", async () => {
+async function reviewedPmaxCrossSale() {
   const fixture = await datasetSourceBindingFixture("google_ads", {
-    googleDailyReport: true, googleProductIntent: true, shopifyMapping: "split_sale", googlePmaxChannel: true,
+    googleDailyReport: true, googleProductIntent: true, shopifyMapping: "split_sale",
+    googleProductCarts: "2", googlePurchase: "1", googleProductPurchase: "1", googleSalesProducts: 0,
+    googleExtraRows(family, account, date) {
+      const base = {customer: {id: account}, campaign: {id: "10", advertisingChannelType: "PERFORMANCE_MAX"}};
+      if (family === "pmax_asset_group_channel_daily") return [{...base, segments: {date},
+        assetGroup: {id: "40", name: "Synthetic Asset Group"}, metrics: {costMicros: "1234567", clicks: "2"}}];
+      if (family !== "pmax_cart_data_product_sales_daily") return [];
+      return [{...base, segments: {date, productMerchantId: "99", productFeedLabel: "US", productLanguage: "en",
+        productItemId: "shopify_US_123_456", productSoldItemId: "shopify_US_124_457"},
+        metrics: {unitsSold: "2", revenueMicros: "12500000", leadUnitsSold: "0", leadRevenueMicros: "0",
+          crossSellUnitsSold: "2", crossSellRevenueMicros: "12500000", allUnitsSold: "2", allRevenueMicros: "12500000"}}];
+    },
   });
   const bundle = await readStoredDatasetSources(fixture);
   const businessDate = bundle.scope.window.from;
@@ -104,6 +115,11 @@ test("Reviewed PMax membership reaches the Dataset sale and then the Channel tot
     businessWindow: {business_date: businessDate, timezone: "UTC", start, end},
     snapshots: [snapshot("40", "shopify_US_123_456"), snapshot("41", "shopify_US_124_457")]};
   const review = {owner: bundle.owner, listingEvidence};
+  return {fixture, bundle, review, snapshot, listingEvidence, businessDate};
+}
+
+test("Reviewed PMax membership keeps the source group in Dataset without assigning it to the cross-sold product", async () => {
+  const {fixture, bundle, review} = await reviewedPmaxCrossSale();
   const options = {reviewedPmaxMembership: review};
   const projection = projectStoredGoogleDataset(bundle, options);
   const request = prepareDatasetWrite({owner: bundle.owner, rows: projection.rows, policy: fixture.policy, now: new Date().toISOString()});
@@ -121,14 +137,22 @@ test("Reviewed PMax membership reaches the Dataset sale and then the Channel tot
   const storedPerformance = request.body.rows.find(({table}) => table === "cpd_product_performance_facts").row;
   assert.deepEqual([storedPerformance.native_product_id, storedPerformance.channel_id, storedPerformance.spend_value],
     ["shopify_US_123_456", "40", "1.234567"]);
-  assert.deepEqual(storedPerformance.metric_extensions, {add_to_cart: "2.5", checkout: "1", purchase: "0"});
+  assert.equal(storedSale.sales_role, "Cross-sell");
+  assert.deepEqual(storedPerformance.metric_extensions, {add_to_cart: "2", checkout: "1", purchase: "1"});
   const report = projectGoogleProductAndChannelConversionSales(bundle, options);
   assert.deepEqual(report.product.map(row => [row.productId, row.channelId, row.purchase, row.sales, row.spend]), [
-    ["shopify_US_124_457", "40", "2", "12.5", null], ["shopify_US_123_456", "40", null, null, "1.234567"],
+    ["shopify_US_124_457", null, "2", "12.5", null], ["shopify_US_123_456", "40", null, null, "1.234567"],
   ]);
-  assert.deepEqual(report.channel.map(row => [row.channelId, row.purchase, row.sales, row.spend, row.roas]),
-    [["40", "2", "12.5", "1.234567", "10.125007"]]);
+  // Listing membership alone does not establish a performance placement for the sold item.
+  assert.deepEqual(report.channel.map(row => [row.channelId, row.purchase, row.sales, row.click, row.spend, row.cpc, row.roas]), [
+    [null, "2", "12.5", null, null, null, null],
+    ["40", null, null, "2", "1.234567", null, null],
+  ]);
+  assert.equal(fixture.writes.length, 0);
+});
 
+test("Incomplete or conflicting PMax reviews cannot assign the source group", async () => {
+  const {fixture, bundle, review, snapshot, listingEvidence, businessDate} = await reviewedPmaxCrossSale();
   for (const candidate of [
     undefined,
     {...review, owner: {...review.owner, selectionEpoch: "99"}},

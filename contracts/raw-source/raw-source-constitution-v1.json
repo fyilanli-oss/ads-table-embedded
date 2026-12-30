@@ -1176,7 +1176,7 @@
       "tests/d01-f-queue.test.js": "54adf6d75def0f77569badf930cd8e9ff50418e51e604a621b50efd1b3826738",
       "tests/d01-google-daily-products.test.js": "668e33c80bdf8955a4109b560d54f9960c3df9431124cc30a9d77b8295202125",
       "tests/d01-meta-daily-products.test.js": "300f69433e8ca0ad560220a1bc5ac11806db0775ec900588c8a76b192f5ef6c1",
-      "tests/d01-meta-stop-receipt.test.js": "1d3c407f227acdd66792469a7ec40758fb20178559f6df2ac25e01516dee44c6",
+      "tests/d01-meta-stop-receipt.test.js": "1e847cee0360d28acb322f5e51bd2369db33c32ac63e47d87552bf330f8ec8f3",
       "tests/d01-products-reconnect-day.sql": "fa4322cb7d1f9345c4d0041ea056724f571282e3183281b50ab269c99256c0db",
       "tests/d01-products-resume-worker.test.js": "f803e0caab4ff924da21ffa51eef570d880cae5fd6287e971983719dc0f6f71e",
       "tests/d01-settings-bootstrap.test.js": "1ccb69b18ce092f181a14b100f32c32d40e9a8d145d993fc326d065db4cd4dd0",
@@ -12633,6 +12633,37 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/pd-source-reader.test.js"
+      ]
+    },
+    {
+      "id": "d01-meta-reporting-stop-test-only-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local test-only update and revalidation of the six Meta stop receipt scenarios."
+      },
+      "rationale": "Verify the reporting access stop for a denied Insights request against its exact reserved attempt. Preserve the ordinary stop path for other outcomes. No runtime or SQL changes.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-stop-receipt.test.js",
+        "node --test tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/d01-meta-stop-receipt.test.js"
       ]
     }
   ],

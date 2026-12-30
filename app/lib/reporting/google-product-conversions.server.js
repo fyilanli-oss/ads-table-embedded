@@ -1,4 +1,5 @@
 import {labelConversions} from "./conversion-labels.server.js";
+import {selectGoogleChannel} from "./google-channel-placement.server.js";
 import {sourceDecimal} from "../database/dataset-source-values.server.js";
 import {addReportRow, channelIdentity, mergeSalesAndSpend, reportCpc, reportRoas} from "./conversion-metrics.server.js";
 import {projectStoredGoogleDataset} from "../providers/stored-dataset-projection.server.js";
@@ -41,8 +42,8 @@ function parentMetrics(native, performance = false) {
   return result;
 }
 
-// The reader is scoped to one store and account. A placement must also be
-// unique on this reporting day. Never match on titles or campaign names.
+// The reader is scoped to one store and account. Keep distinct placements
+// for the reporting day until the source of each sale is known.
 function salePlacements(rows, report) {
   const placements = new Map();
   function key(row) {
@@ -61,20 +62,25 @@ function salePlacements(rows, report) {
     const group = row.channel_resolution === "verified" && row.channel_type === type
       ? row.channel_id : type === "asset_group" && row.pmax_click_asset_group_id === row.pmax_spend_asset_group_id
         ? row.pmax_click_asset_group_id : null;
-    const previous = placements.get(id);
-    if (!group || !row.root_entity_id || previous === null || (previous &&
-        (previous.channel_id !== group || previous.root_entity_id !== row.root_entity_id
-          || previous.campaign_type !== row.campaign_type))) {
+    if (!group || !row.root_entity_id) {
       placements.set(id, null);
       continue;
     }
-    placements.set(id, {campaign_type: row.campaign_type, root_entity_id: row.root_entity_id,
-      root_entity_name: row.root_entity_name, channel_type: type, channel_id: group, channel_resolution: "verified"});
+    if (!placements.has(id)) placements.set(id, new Map());
+    const identity = JSON.stringify([row.campaign_type, row.root_entity_id, type, group]);
+    placements.get(id)?.set(identity, {campaignType: row.campaign_type, campaignId: row.root_entity_id,
+      campaignName: row.root_entity_name, channelType: type, channelId: group});
   }
   return row => {
     if (!row.native_advertised_product_id || row.native_advertised_product_id === row.native_sold_product_id) return row;
-    const target = placements.get(key(row));
-    return {...row, ...(target ?? {channel_resolution: "unresolved", channel_type: null, channel_id: null})};
+    const target = selectGoogleChannel({
+      campaignType: row.campaign_type, campaignId: row.root_entity_id,
+      channelType: row.channel_type, channelId: row.channel_resolution === "verified" ? row.channel_id : null,
+    }, placements.get(key(row))?.values());
+    if (!target) return {...row, channel_resolution: "unresolved", channel_type: null, channel_id: null};
+    return {...row, campaign_type: target.campaignType, root_entity_id: target.campaignId,
+      root_entity_name: target.campaignName, channel_type: target.channelType,
+      channel_id: target.channelId, channel_resolution: "verified"};
   };
 }
 

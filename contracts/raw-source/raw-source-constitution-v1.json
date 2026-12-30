@@ -745,7 +745,7 @@
       "app/lib/reporting/conversion-metrics.server.js": "e9b9824ee02fb254225a9e7d65c37d38022404fd8d980ebe23b795a2a1131650",
       "app/lib/reporting/google-conversions-request.server.d.ts": "5cc26979f57c55e4c94cc846d2a041895171526f5b9690d1a3e2b29a1d29d2da",
       "app/lib/reporting/google-conversions-request.server.js": "f452ce2843382151f2d9a5b991b56702f35b31512620c9737f7f7729f14fbf62",
-      "app/lib/reporting/google-product-conversions.server.js": "5b234cd5eaf6749d9f3e64af6a6f0d110efe6e07bfed26352794facde10c0a7f",
+      "app/lib/reporting/google-product-conversions.server.js": "9495e3e323bebaee4422670753e8d213811bf3b0ba89512d53e4817440cd5140",
       "app/lib/reporting/klaviyo-conversion-clicks.server.js": "a7a6eea88de9083cc3be72501ad98374a1e99d1d568b1d2c47995fdc81be48c5",
       "app/lib/reporting/meta-klaviyo-conversions.server.js": "daa09ff5a89a79673c632c6ca842518fe5ea28a12ae5d9831fdef1015e26449f",
       "app/lib/reporting/meta-product-intent.server.js": "5974c285df651b6485531410022ca3eb40e4642aac384b06f470e32177287503",
@@ -765,7 +765,7 @@
       "app/lib/reporting/shopify-report-dataset-loader.server.js": "2cf9c54b04ce6493321bf0577dd59a41754dffcf4877149d86113ce949cb3c95",
       "app/lib/reporting/shopify-report-event.server.js": "43615df61bf2ed1e7810dde3ce1e62e55a0847ab4d49ee0ee13a41cf2774e168",
       "app/lib/reporting/shopify-report-publication-snapshot.server.js": "129327d65551baaac0bf05cd06dc56bedce496b2c80f5d488b6866dc1dc97359",
-      "app/lib/reporting/shopify-report-row.server.js": "3be61a0f3b8db20af42fb727850c46a5757bb62a3dd9fd8a0fcfaebd6f35ffd1",
+      "app/lib/reporting/shopify-report-row.server.js": "d0bbe3d83ef519e64e4d04e331f5e3cf52b697a061c32f2a6c3c99bdb1840b0d",
       "app/lib/reporting/shopify-report-snapshot-repository.server.js": "a99c99f12185854d9f52db1c1eb4e30f71b4146e139dddf89956aecf6fd148dc",
       "app/lib/reporting/shopify-report-templates.d.ts": "430e288e0a9f15718849e56bd2b5f8f4efd3adbf6c3e8e0f5ee4aaa2f1730504",
       "app/lib/reporting/shopify-report-templates.js": "4fa2b4be5f4463bd8eb81424eb8383acfa715b61cc804cd253921d128fdd76a1",
@@ -1460,7 +1460,7 @@
       "tests/shopify-report-delivery-ledger.test.js": "5d35f6fc24342ddd0a46bd96206ced848e66ae7dfe18a9644151173adf32ee97",
       "tests/shopify-report-event.test.js": "c051035ad511d098cac94b1ad3321007155cbec8a8ad7c631ca5554ac61badc7",
       "tests/shopify-report-publication-snapshot.test.js": "26a3d192f90d228a722c5223ddb702574b9952c3b2f60f117d90d12e69ba5e3d",
-      "tests/shopify-report-row.test.js": "50c9affad43d6cd3a96750fdaba31a50b1dbcbbdab4ecf2c10fb565936b1ea17",
+      "tests/shopify-report-row.test.js": "cb9c6405006a0cf1cfa4b1f846a4e6b4110d0f82a8eb9132d554781a5d785382",
       "tests/shopify-report-snapshot-storage.test.js": "aba1d8bf993f495906b84573cd5e4ad805dbad9876f001217753fe6acc359cae",
       "tests/shopify-report-template-links.test.js": "2931b19ab339cb6c45852f5d29eef5fd6b7a112108f0db6a1d20b3702564dfd7",
       "tests/shopify-reread-report-delivery.test.js": "f84420b5bc4bd5b3745e6cf83afd23f5f796e4aa191634030d338f29fee541df",
@@ -1602,7 +1602,8 @@
       "supabase/migrations/20261230111000_eo05_klaviyo_staged_bulk.sql": "5be1b28aa40749ce4f3f889892375e653b78820c6a5876553f5cd166070733da",
       "tests/klaviyo-dataset-writers.test.js": "096683ff6b10f09a7569257bfff42fa4ec56b609fdaf22ce3ce3d2b9e1ce7504",
       "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql": "22c9b9dffb2715c4a40ee54bab26cc045c5755aa775c8fdea64e75e8e72ed758",
-      "supabase/migrations/20261230130000_d01_integration_owner_rls.sql": "0e58915930c043809d2a1b332fbcad2357ee92d4f28abe6e95b75ea1c5b86f1e"
+      "supabase/migrations/20261230130000_d01_integration_owner_rls.sql": "0e58915930c043809d2a1b332fbcad2357ee92d4f28abe6e95b75ea1c5b86f1e",
+      "app/lib/reporting/google-channel-placement.server.js": "5dea4554f4d92c704cc1ab26fe4df3543ce2409d1e7cbf2457aab91af7624720"
     }
   },
   "revisions": [
@@ -12858,6 +12859,41 @@
         "tests/google-source-role-plan.test.js",
         "tools/eo05-google-daily-timing-probe.mjs",
         "tools/eo05-google-source-role-plan.mjs"
+      ]
+    },
+    {
+      "id": "google-channel-priority-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat explicitly approved local shared Google Conversions and Contribution cross-sale placement priority and verification without changing F01 expectations."
+      },
+      "rationale": "Prefer the verified source channel, then a unique same-campaign target, then a unique external campaign placement. Preserve ties as unresolved. Local Google Conversions routes and cost passed on PostgreSQL. Separate Contribution PostgreSQL rehearsals stopped at Merchant query matching before report preparation.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-name-pattern \"verified Google Ad Group|^local projection #525[.](7|8|9)$|^07-12, 24-27|^Google standard Product Sales After Spend|^Google standard Channel Sales After Spend|^Search-only Dataset|^Google verified variants|^Product uses both sides|^Klaviyo Campaign and Flow round|^the verified Meta event|^Google single unsold\" tests/shopify-report-row.test.js tests/eo07a-conversions-usd.test.js tests/google-conversion-parent.test.js",
+        "node --test tests/raw-source-constitution.test.js",
+        "googleDailyTimingProbe isolated PostgreSQL routes and cost"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/reporting/google-channel-placement.server.js",
+        "app/lib/reporting/google-product-conversions.server.js",
+        "app/lib/reporting/shopify-report-row.server.js",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/shopify-report-row.test.js"
       ]
     }
   ],

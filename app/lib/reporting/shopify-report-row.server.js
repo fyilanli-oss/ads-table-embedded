@@ -1,4 +1,5 @@
 import {contributionDraftRow} from "./contribution-draft.js";
+import {selectGoogleChannel} from "./google-channel-placement.server.js";
 import {reportCatalogUsage} from "./report-catalog-evidence.server.js";
 import {sourcePayloadHash} from "../database/source-evidence-store.server.js";
 import {initialReportEventHandles, usdContributionHandles, reportEventCurrency} from "./shopify-initial-report-schema.server.js";
@@ -158,7 +159,7 @@ function googleDisplayNames(publication) {
   return {titles, channelLabel: row => channels.get(channelIdentity(row)) ?? row.channelId};
 }
 
-function channelContribution(sale, role, placements, unresolved, channelLabel) {
+function channelContribution(sale, role, placements, unresolved, channelLabel, provider) {
   if (sale.channelResolution !== "verified") return noChannel;
   const source = channelIdentity(sale);
   if (!source) return noChannel;
@@ -167,9 +168,10 @@ function channelContribution(sale, role, placements, unresolved, channelLabel) {
 
   const targets = placements.get(sale.soldProductId);
   if (unresolved.has(sale.soldProductId)) return noChannel;
-  if (targets?.size !== 1) return noChannel;
-  const [target] = targets.values();
-  if (targets.has(source)) return {interactivity: "Same Channel", interacted_channel: "This Channel", targetId: sale.channelId};
+  const target = provider === "google_ads" ? selectGoogleChannel(sale, targets?.values())
+    : targets?.size === 1 ? targets.values().next().value : null;
+  if (!target) return noChannel;
+  if (channelIdentity(target) === source) return {interactivity: "Same Channel", interacted_channel: "This Channel", targetId: sale.channelId};
   const targetName = channelLabel(target);
   if (target.campaignType === sale.campaignType && target.campaignId === sale.campaignId) {
     return {interactivity: "Other Channels in Campaign", interacted_channel: targetName, targetId: target.channelId};
@@ -323,7 +325,7 @@ function projectRows(publication, {products = new Map()} = {}, draft, handles) {
     const soldTitle = sale.soldMappingMissing ? "Unknown Product" : sold.title ?? titles.get(sale.soldProductId) ?? (publication.provider === "klaviyo" && usableLabel(sale.soldProductTitle) ? sale.soldProductTitle : sale.soldProductId);
     const common = {platform, campaign, channel, sales_role: role,
       advertised_product: advertisedTitle, sold_product: soldTitle};
-    const interaction = channelContribution(sale, role, placements, unresolved, channelLabel);
+    const interaction = channelContribution(sale, role, placements, unresolved, channelLabel, publication.provider);
     const {targetId = null, ...relation} = interaction;
     const append = (level, row) => {
       const rows = level === "product" ? productRows : channelRows;

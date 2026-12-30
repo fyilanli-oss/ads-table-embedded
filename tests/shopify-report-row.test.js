@@ -147,12 +147,24 @@ test("verified Google Ad Group retains both directions independently of target p
   for (const [placements, relationship, target] of [
     [[sibling], "Other Channels in Campaign", "channel-2"],
     [[otherCampaign], "Other Channels in Other Campaigns", "Campaign two · channel-2"],
+    [[otherCampaign, samePlacement], "Same Channel", "This Channel"],
+    [[samePlacement, otherCampaign], "Same Channel", "This Channel"],
+    [[samePlacement, sibling], "Same Channel", "This Channel"],
+    [[otherCampaign, sibling], "Other Channels in Campaign", "channel-2"],
+    [[sibling, otherCampaign], "Other Channels in Campaign", "channel-2"],
   ]) {
-    const channel = project([firstFact], placements).views[1];
+    const [product, channel] = project([firstFact], placements).views;
+    assert.deepEqual(channel.rows.map(r => r.metrics), product.rows.map(r => r.metrics));
+    assert.equal(amount(channel.rows, "sales_delta"), 5512);
+    assert.equal(amount(channel.rows, "contribution_to_sales_amount"), 5512);
     assert.deepEqual(channel.rows.map(row => [row.dimensions.interactivity, row.dimensions.interacted_channel]),
       [[relationship,target],[relationship,target]]);
   }
-  for (const placements of [[], [samePlacement, sibling]]) {
+});
+
+test("absent or equally close target placements preserve amounts without choosing a channel", () => {
+  const sibling = {...samePlacement, channelId: "channel-2"};
+  for (const placements of [[], [sibling, {...sibling, channelId: "channel-3"}]]) {
     const [product, channel] = project([firstFact], placements).views;
     assert.equal(product.rows.length, 2);
     assert.equal(channel.rows.length, 2);

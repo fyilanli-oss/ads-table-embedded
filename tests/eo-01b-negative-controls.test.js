@@ -51,13 +51,42 @@ test("clean pnpm lockfile and package manager are pinned", () => {
   assert.doesNotMatch(workspace, /dangerouslyAllowAllBuilds/);
 });
 
+// Compare the complete ordered list, including duplicate reads. Never exempt a whole file.
+function checkRuntimeTokens(relative, text) {
+  const source = text.toLowerCase();
+  for (const token of controls.forbiddenRuntimeTokens) {
+    if (token === "user_id" && Object.hasOwn(controls.metaUserIdProtocolLines, relative)) {
+      const uses = text.split(/\r?\n/).filter(line => /user_id/i.test(line)).map(line => line.trim());
+      assert.deepEqual(uses, controls.metaUserIdProtocolLines[relative], relative);
+    } else {
+      assert.equal(source.includes(token.toLowerCase()), false, `${relative}: ${token}`);
+    }
+  }
+}
+
+test("Meta user_id is limited to the four reviewed protocol uses", () => {
+  assert.ok(controls.forbiddenRuntimeTokens.includes("user_id"));
+  const paths = Object.keys(controls.metaUserIdProtocolLines).sort();
+  assert.deepEqual(paths, ["app/lib/oauth/meta-deauthorize.server.js", "app/lib/providers/meta-graph.server.js"]);
+  for (const file of paths) {
+    const text = fs.readFileSync(path.join(root, file), "utf8");
+    const lines = controls.metaUserIdProtocolLines[file];
+    assert.equal(lines.length, file === paths[0] ? 3 : 1);
+    checkRuntimeTokens(file, text);
+    assert.throws(() => checkRuntimeTokens(file, text + "\n" + lines[0]), assert.AssertionError);
+    assert.throws(() => checkRuntimeTokens(file, text.replace(lines[0], "return payload.user_id;")), assert.AssertionError);
+  }
+  assert.throws(() => checkRuntimeTokens("app/other.js", "payload.USER_ID"), assert.AssertionError);
+});
+
 test("legacy runtime, unknown env and obsolete Polaris references are rejected", () => {
   for (const forbiddenPath of controls.forbiddenPaths) assert.equal(fs.existsSync(path.join(root, forbiddenPath)), false, forbiddenPath);
   const files = controls.scanRoots.flatMap((scanRoot) => walk(path.join(root, scanRoot))).filter((file) => /\.(?:[cm]?[jt]sx?|json|toml|ya?ml)$/i.test(file));
   for (const file of files) {
-    const source = fs.readFileSync(file, "utf8").toLowerCase();
+    const text = fs.readFileSync(file, "utf8");
+    const source = text.toLowerCase();
     const relative = path.relative(root, file).replaceAll("\\", "/");
-    for (const token of controls.forbiddenRuntimeTokens) assert.equal(source.includes(token.toLowerCase()), false, `${file}: ${token}`);
+    checkRuntimeTokens(relative, text);
     for (const token of controls.forbiddenRouteTokens) {
       const allowed = controls.allowedProviderProtocolTokenOccurrences?.some(
         (entry) => entry.file === relative && entry.token === token,

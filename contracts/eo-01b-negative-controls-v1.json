@@ -28,6 +28,16 @@
     "controlled_acceptance",
     "historical_inventory"
   ],
+  "metaUserIdProtocolLines": {
+    "app/lib/providers/meta-graph.server.js": [
+      "return {grant, userId: data.user_id};"
+    ],
+    "app/lib/oauth/meta-deauthorize.server.js": [
+      "}, payload.user_id);",
+      "Object.keys(payload).some(key => ![\"algorithm\",\"app_id\",\"issued_at\",\"user_id\"].includes(key))) {",
+      "}, payload.user_id);"
+    ]
+  },
   "forbiddenRouteTokens": [
     "debug",
     "operator",

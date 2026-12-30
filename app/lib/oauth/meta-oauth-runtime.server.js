@@ -189,7 +189,7 @@ export function createMetaOAuthRuntime({
             && error.code === "OAUTH_IDENTITY_SCOPE_NOT_GRANTED" && error.missingScopes?.length) {
             return Object.freeze({state: "reauthorization_required", missingScopes: error.missingScopes});
           }
-          // A temporary debug_token failure cannot authorize work. Only the
+          // A temporary token inspection failure cannot authorize work. Only the
           // Settings loader may display the existing installation's binding.
           if (settingsDisplayOnly !== true || !(error instanceof MetaGraphError)
             || error.code !== "META_GRAPH_REQUEST_FAILED") throw error;

@@ -1405,7 +1405,7 @@
       "app/lib/oauth/klaviyo-oauth-runtime.server.d.ts": "d6dfb992babd90059b53a42b94df9aa84880efd48b6cefebfb03a04edd1a38f8",
       "app/lib/oauth/klaviyo-oauth-runtime.server.js": "44c5e36ea6531f83443c667d141ba00bb5ccd1575d00a04046036ff55625beec",
       "app/lib/oauth/meta-oauth-runtime.server.d.ts": "f9f24553e3d73740075fb09891f4550737ec9e4d2a774dc35d450558a5cdc8a8",
-      "app/lib/oauth/meta-oauth-runtime.server.js": "b59ab5347727c295fc2da5ac558589c66c5ac84a3926e2f6b116faf9ba290521",
+      "app/lib/oauth/meta-oauth-runtime.server.js": "422a15153256f51eb322eb9da308dae00fd94263974793d28940195f1adea07c",
       "app/lib/oauth/oauth-permission-profile.server.d.ts": "8031b421bdce5f3dc2c76d631207eb5cc51cde29a96d198ae40e1335660e2dcb",
       "app/lib/oauth/oauth-permission-profile.server.js": "d44969767b3f111d235b6ec28000aa269e0cf34a8f34f341e85313f411233375",
       "app/lib/oauth/oauth-transaction.server.js": "c2f9d4969380c7eb4a5d5f2da46bcdffde3a493e3c6d13ad23702a749d208923",
@@ -12777,6 +12777,37 @@
       ],
       "changed_paths": [
         "app/lib/refresh/pd-source-reader.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "eo01b-meta-token-inspection-comment-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved only the local Meta OAuth comment clarification, guard records and tests."
+      },
+      "rationale": "Describe temporary token inspection failures in the comment without using a reserved route token. No executable change or route exception. Runtime path scope is limited to the single comment at meta-oauth-runtime.server.js line 192.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-01b-negative-controls.test.js tests/d01-meta-oauth-subject.test.js tests/d01-meta-oauth-deauthorize.test.js tests/raw-source-constitution.test.js",
+        "node --test tests/oauth-flow-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/meta-oauth-runtime.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }

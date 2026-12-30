@@ -121,7 +121,14 @@ export function createRefreshPdSourceReader({verified, database, tokenVault, wor
   // Prewrite reads cannot change connection state or resume reporting. Keep the
   // SQL allowlist as an independent backstop for the read-only authority mode.
   const readDatabase = {query(sql, values) {
-    if (!/^select \* from integrations\.(load_provider_identity_authority|load_provider_account_authority|load_provider_connection_lifecycle_by_owner)\(/.test(sql.trim())) fail("WRITE_FORBIDDEN");
+    const statement = sql.trim().replace(/\s+/g, " ");
+    // Meta must recheck pending removal on every account read, including pagination.
+    const accountRead = claim.provider === "meta"
+      ? statement === "select a.* from integrations.load_provider_account_authority($1::uuid,$2::bigint,$3::text) a where integrations.meta_reporting_read_allowed($1,$2,a.connection_id,a.credential_id)"
+        && values?.length === 3 && values[0] === owner.workspaceId
+        && String(values[1]) === claim.installGeneration && values[2] === "meta"
+      : statement.startsWith("select * from integrations.load_provider_account_authority(");
+    if (!accountRead && !/^select \* from integrations\.(load_provider_identity_authority|load_provider_connection_lifecycle_by_owner)\(/.test(sql.trim())) fail("WRITE_FORBIDDEN");
     return query(sql, values);
   }};
   const authority = createIdentityAuthorityRepository(readDatabase);

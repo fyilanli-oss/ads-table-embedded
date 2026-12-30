@@ -709,7 +709,7 @@
       "app/lib/refresh/native-inventory.server.js": "5d67e8642f4032b90c154b12c43da8c92945d8b223c0494e1c82974739b8b5c6",
       "app/lib/refresh/observability.server.js": "30843c9fbe753b2d689756c63482035ba29d500381d9596a59892067ec155246",
       "app/lib/refresh/pd-prewrite-chunk.server.js": "29b295aa601c9e687dd95636a4023a8613a5e34179189635c057b9e5df77a201",
-      "app/lib/refresh/pd-source-reader.server.js": "d94a93e2fc9137f156c208fe936b6cf70f8591910d94d36301e4d82c0f8a26a5",
+      "app/lib/refresh/pd-source-reader.server.js": "d8da86df3efe5f0fda7714f5e1ac02bf2616454112f87b922596b111c38d553b",
       "app/lib/refresh/preflight-bridge.server.js": "c2f534fa15a3f45c7a531938142e9aa7c5c65861185ba876a22ef353eef49940",
       "app/lib/refresh/products-resume-worker.server.js": "205b6b8c414cb1bad15b2c728c422db296ec4c74571998bd3a8a057d01099a50",
       "app/lib/refresh/queue-check.server.js": "4795afa7149373d342860a4428b6028252ff475a77716dc2bcba363a2b9105e6",
@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "2c093b4e6756980798da99ac78f1ed58f50ff118af207bc790e98708dfc6908a",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "e6067043be5d08f0d0e63ecf90634b0e73f3e1cd9aaaa5de11577fd2d962a4b1",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1414,7 +1414,7 @@
       "tests/pd-cpd-query-standard.test.js": "70b4ea1236a769479cbc05d3b43d631158472536ad8cff478976da0631d78135",
       "tests/pd-native-metadata.test.js": "045ac8c5c70c5a5bdbc0247f96946e1f2b389dfceb02700e8ae94025248e55d4",
       "tests/pd-record-orchestration.test.js": "f5d70fad4acdd43524df541a48d4ab221a45ae1ac3fd02dd915a136e831f14db",
-      "tests/pd-source-reader.test.js": "6e944207e9fc96195d24b8c8d0fe2657e2e8cd56be043da2f29f10602d90017c",
+      "tests/pd-source-reader.test.js": "fc5b920ef811c327e7e63f4e087f791ce0caf09bf9f0247b14c5aea013bad74e",
       "tests/permission-error-log.test.js": "61726f8c201b8b7f9ab4c4ce39c0affe94b83f20434b839999862da2ebc17d22",
       "tests/permission-explanation-flow.test.js": "67d67b1e452d37b726d38a58168fa2941debc000730db87401ead6fafb2cf6d0",
       "tests/permission-release.test.js": "1393a4af41192cdc7dc2b58a8a3a275df19c3bcd44eedfd6b8634434717b5b2f",
@@ -12600,6 +12600,39 @@
         "supabase/migrations/20261230111000_eo05_klaviyo_staged_bulk.sql",
         "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql",
         "tests/klaviyo-dataset-writers.test.js"
+      ]
+    },
+    {
+      "id": "d01-g03-meta-read-only-pd-guard-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Meta PD read compatibility, protection records and regression tests on 2026-12-30. Keep G03.11 pending removal enforcement."
+      },
+      "rationale": "Allow only the scoped read-only Meta account query including meta_reporting_read_allowed. Preserve the removal check before token access and on repeated reads. No new SQL function, grants, recovery or writes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/pd-source-reader.test.js tests/combined-setup-assets.test.js tests/maturity-store.test.js tests/meta-identity-collection.test.js tests/google-identity-collection.test.js tests/klaviyo-identity-collection.test.js tests/eo-04b-meta-reporting-authority.test.js",
+        "node --test tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/refresh/pd-source-reader.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/pd-source-reader.test.js"
       ]
     }
   ],

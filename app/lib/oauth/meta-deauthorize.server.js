@@ -127,8 +127,8 @@ export async function handleMetaDeauthorize(request, config = process.env, datab
           "workspace_id","installation_id","install_generation","connection_id","connection_version","credential_id",
         ].every(key => locked.connection[key] === target[key]);
       },
-      // Meta has already removed access. Do not fetch a token or call Meta again.
-      revoke: async () => ({outcome:"already_invalid"}),
+      // A verified callback must never fall back to a second provider call.
+      revoke: async () => { throw new Error("DISCONNECT_RECEIPT_REQUIRED"); },
     });
     if (result.status === "refresh_in_progress") {
       // The guard returned before G04 started. Revalidate under the row lock

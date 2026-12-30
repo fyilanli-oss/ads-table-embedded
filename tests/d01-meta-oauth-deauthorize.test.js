@@ -92,9 +92,10 @@ test("G03.8 rechecks the signed subject under the refresh guard before local era
     credential_id:"7623dece-215b-45d2-8d81-fa24a5b078ae",
   };
   const ops = [];
-  let receipt = null, locked = false;
+  let receipt = null, locked = false, transactions = 0, receiptTransaction;
   const database = {
     async withTransaction(work) {
+      transactions++;
       try { return await work(); } finally { locked = false; }
     },
     async query(sql,args) {
@@ -116,7 +117,11 @@ test("G03.8 rechecks the signed subject under the refresh guard before local era
           return one({...target,lifecycle_status:"disconnect_pending",connection_version:"4"});
         case "disconnect_attempt_state": return one({allowed:true});
         case "disconnect_receipt":
-          if (args[5]) receipt = args[5];
+          if (args[5]) {
+            assert.equal(args[4],4);
+            receiptTransaction = transactions;
+            receipt = args[5];
+          }
           return one({outcome:receipt});
         case "finalize_provider_disconnect":
           assert.equal(locked,true);
@@ -133,6 +138,7 @@ test("G03.8 rechecks the signed subject under the refresh guard before local era
   assert.equal(result.status,200);
   assert.equal(await result.text(),"");
   assert.equal(receipt,"already_invalid");
+  assert.equal(receiptTransaction,1);
   assert.equal(ops.filter(op=>op==="resolve_meta_deauthorization").length,2);
   assert.equal(ops.at(-1),"finalize_provider_disconnect");
 });

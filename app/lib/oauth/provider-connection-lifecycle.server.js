@@ -267,6 +267,13 @@ export function createProviderConnectionLifecycle({
           throw new Error("DISCONNECT_RETRY_STALE");
         return target;
       };
+      const connectionReceipt = async (target, result = null) => {
+        const {rows} = await database.query(
+          "select integrations.disconnect_receipt($1,$2,$3,$4,$5,$6) as outcome",
+          [owner.workspaceId, owner.installGeneration, provider, target.connectionId, target.version, result]);
+        if (rows?.length !== 1) throw new Error("DISCONNECT_RECEIPT_UNCONFIRMED");
+        return rows[0].outcome;
+      };
       const pending = await guard(async () => {
         const current = await this.loadCurrent({installationAuthority, provider});
         if (retry) {
@@ -279,17 +286,21 @@ export function createProviderConnectionLifecycle({
         if (!current || current.status === "disconnected") return {status: "disconnected"};
         if (current.status !== "connected" || expected.connectionId !== current.connectionId
           || expected.version !== current.version) throw new Error("DISCONNECT_SELECTION_CHANGED");
+        const claimPending = async target => {
+          await claim(target);
+          // A verified Meta callback already proves revocation. Record that fact
+          // before the pending transition commits, never during a merchant retry.
+          if (provider === "meta" && reason === "meta_deauthorize_callback") {
+            if (!verifyBeforeDisconnect || await connectionReceipt(target, "already_invalid") !== "already_invalid")
+              throw new Error("DISCONNECT_RECEIPT_UNCONFIRMED");
+          }
+          return target;
+        };
         return this.requestDisconnect({installationAuthority, provider, reason,
-          connectionId: current.connectionId, expectedVersion: current.version}).then(claim);
+          connectionId: current.connectionId, expectedVersion: current.version}).then(claimPending);
       });
       if (pending.status !== "disconnect_pending") return pending;
-      const receipt = async (result = null) => {
-        const {rows} = await database.query(
-          "select integrations.disconnect_receipt($1,$2,$3,$4,$5,$6) as outcome",
-          [owner.workspaceId, owner.installGeneration, provider, pending.connectionId, pending.version, result]);
-        if (rows?.length !== 1) throw new Error("DISCONNECT_RECEIPT_UNCONFIRMED");
-        return rows[0].outcome;
-      };
+      const receipt = result => connectionReceipt(pending, result);
       const ownedPhase = work => guard(async () => {
         if (!await attemptState(owner, provider, pending, "owns", attempt))
           throw new Error("DISCONNECT_RETRY_STALE");

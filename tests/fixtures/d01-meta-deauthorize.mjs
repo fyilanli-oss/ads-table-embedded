@@ -395,3 +395,45 @@ export async function checkMetaLockRelease({database,read,client,config,userId,r
   assert.deepEqual(countCalls(),calls);
   return checkMetaRemovalAfterClose({read,readMeta,countCalls});
 }
+
+// G03.12. Interrupt both sides of the atomic transition and its first readback.
+export async function checkMetaReceiptBoundary({database,read,config,userId,snapshot,countCalls}) {
+  const [scope] = await read("select current_database() as db,host(inet_server_addr()) as host");
+  assert.match(scope.db,/^f_[0-9a-f]{12}$/);
+  assert.equal(scope.host,"127.0.0.1");
+  const calls = countCalls();
+  const request = await removalRequest(read,config,userId);
+  const initial = await snapshot();
+  const inspect = async () => (await read(`select lifecycle_status as status,
+    disconnect_outcome as outcome,disconnect_attempt is not null as occupied
+    from integrations.provider_connections where provider='meta'`))[0];
+  const states = {};
+  for (const stage of ["beforeWrite","beforeCommit","afterCommit"]) {
+    let hit = false;
+    const observed = {
+      withTransaction: work => database.withTransaction(work),
+      async query(sql,args) {
+        if (!sql.includes("integrations.disconnect_receipt(")) return database.query(sql,args);
+        if (stage === "afterCommit" ? args[5] === null : args[5] === "already_invalid") {
+          if (stage === "beforeCommit") await database.query(sql,args);
+          hit = true;
+          throw Error("LOCAL_RECEIPT_INTERRUPTION");
+        }
+        return database.query(sql,args);
+      },
+    };
+    assert.equal((await handleMetaDeauthorize(request.clone(),config,observed)).status,503);
+    assert.equal(hit,true);
+    states[stage] = await inspect();
+    if (stage === "afterCommit") {
+      assert.deepEqual(states[stage],{status:"disconnect_pending",outcome:"already_invalid",occupied:false});
+      assert.equal((await handleMetaDeauthorize(request.clone(),config,database)).status,503);
+      assert.deepEqual(await inspect(),states[stage]);
+    } else {
+      assert.deepEqual(states[stage],{status:"connected",outcome:null,occupied:false});
+      assert.deepEqual(await snapshot(),initial);
+    }
+    assert.deepEqual(countCalls(),calls);
+  }
+  return states;
+}

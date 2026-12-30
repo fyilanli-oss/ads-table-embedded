@@ -546,7 +546,7 @@
       "app/lib/oauth/oauth-permission-profile.server.js": "d44969767b3f111d235b6ec28000aa269e0cf34a8f34f341e85313f411233375",
       "app/lib/oauth/oauth-transaction.server.js": "c2f9d4969380c7eb4a5d5f2da46bcdffde3a493e3c6d13ad23702a749d208923",
       "app/lib/oauth/provider-account-authority.server.js": "fd0bad91317e1ac5bf9a7be029edbec4e71786779c2226ebee53065302780c6e",
-      "app/lib/oauth/provider-connection-lifecycle.server.js": "1f1da29707dd9cd66b36aaaead783611799de50466aa24e824ff45f94c46cd26",
+      "app/lib/oauth/provider-connection-lifecycle.server.js": "c8b5cb625612ef977e5c21989861d8c147ba31db5118d26478010aa9b88d3e03",
       "app/lib/oauth/token-envelope.server.js": "b06ef4f19c09c0315167808c355e771e61b07ff3ec86b43788e7ba4a07ff0277",
       "app/lib/oauth/token-vault.server.js": "baab3e99bb840289553954580c65a0e112520c3a9fc58329531b721a5c1d6687",
       "app/lib/privacy/customer-source-private-request.server.js": "094f8cb5d8011ef19c7de33b72b8da7b81c2e4282f86bd6e21b83fd221aade02",
@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "daccbce147f0b7e6e1c5f97dcbb83dfe4bbe172f5eacd7cbea6ab54a36b22db9",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "6d24821eec894e145c4c57fae4c44079cc778d1d981f4e4db2f02970c3a5f2b4",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1589,12 +1589,12 @@
       "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql": "7940536bf983b3c2fd5f78e79f4588c44894c96fa4980aa57c868b9f6e8de139",
       "tests/d01-meta-oauth-subject.test.js": "ed12c372db845727d522eac068b3d14682c6986c4cc1f991e1a72bae45a537b1",
       "tests/fixtures/d01-meta-oauth-subject.mjs": "a59dac60da623c80165eec68e059b9168eacb862cd5b15413326648c17eb0920",
-      "app/lib/oauth/meta-deauthorize.server.js": "de428393a6ce1b84b8451cd34b1dd8f205dcd4f93e11cb49663be6bf8a338412",
+      "app/lib/oauth/meta-deauthorize.server.js": "d660a293d57b39524213314ccdf90260758bddfb9f32c7c053f3695ba569d5b7",
       "app/lib/oauth/meta-deauthorize.server.d.ts": "e5db4b487742ffc9cc652d8a912a10d797e78c7b465866670d97aafbaf97e01c",
       "app/routes/webhooks.meta.deauthorize.ts": "908f8552bf5852410866d2435c96f45f0f71ae02bff5dc0c5567b948b259e27f",
-      "tests/d01-meta-oauth-deauthorize.test.js": "5d076ddc072cc98dc9455f2dbafc364f7d3affcddcb1e6eb72aebb8735e484e8",
+      "tests/d01-meta-oauth-deauthorize.test.js": "4025b6e26026e625f75773d47b4579ef808058b6bbc48ba73e55ee63433d0b56",
       "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql": "24c13a6dc64f6a0a7c03a52bde09ee609392016c8e7e6bb764a63eed508a00a4",
-      "tests/fixtures/d01-meta-deauthorize.mjs": "912b8c68fcc821efdc5cfda7dc0ffa5604e888bcb278afb51d141228aedc93c6",
+      "tests/fixtures/d01-meta-deauthorize.mjs": "630410b99ee540931fe64a77ba6f9f4b8d1629a7940667f616708652b1ffe2e8",
       "supabase/migrations/20261229210000_d01_meta_deauthorize_pending.sql": "a4485c002db44e1b80f33c59c138e09278499403926b9f4f99414a66dc9cb9c9",
       "supabase/migrations/20261230090000_d01_meta_reporting_read.sql": "3b0d5cf9d8d6866ca7f6efaf86bf64a5e33d53c59a0594ba2f2608fa9b4315aa",
       "supabase/migrations/20261230100000_d01_meta_removal_lock.sql": "7b7185faa23bcdcd7c08824a16fbcac6b614fd94352d4398ae1c768dd1c0762b"
@@ -12460,6 +12460,41 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "supabase/migrations/20261230100000_d01_meta_removal_lock.sql",
+        "tests/d01-meta-oauth-deauthorize.test.js",
+        "tests/fixtures/d01-meta-deauthorize.mjs"
+      ]
+    },
+    {
+      "id": "d01-g0312-meta-atomic-receipt-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local G03.12 atomic Meta receipt, associated records, isolated interruption and retry tests. No SQL change."
+      },
+      "rationale": "Persist already_invalid in the same transaction as the verified Meta callback pending transition. Merchant revocation remains unchanged. Test rollback before write and commit, readback interruption, retry and deferred erasure.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
+        "Isolated PostgreSQL 17 Settings and daily Meta Dataset before and after the local callback using tests/fixtures/d01-meta-deauthorize.mjs checkMetaReceiptBoundary and checkMetaErasureRetry for direct and deferred failures"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/oauth/meta-deauthorize.server.js",
+        "app/lib/oauth/provider-connection-lifecycle.server.js",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/d01-meta-oauth-deauthorize.test.js",
         "tests/fixtures/d01-meta-deauthorize.mjs"
       ]

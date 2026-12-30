@@ -28,3 +28,13 @@ Shopify yanıtı yolda kaybolabilir veya gelen makbuz veritabanına kaydedilemey
 Product ve Channel için iki kayıp türünü ayrı doğrula. Tam iki saatte uyarı çıkmamalı. Eşik aşıldığında açık kayıt için bildirimin teknik ekibe ulaştığını göster. received ve refused kayıtları bu uyarıya girmemeli. Bildirim gönderimi başarılı saydırmamalı, kilidi kaldırmamalı veya ikinci satış üretmemeli. Otomatik tekrar ve 24 saat sonrası kurtarma geliştirmesi yapılmayacak. Sonraki müdahaleye teknik ekip olay bazında karar verir.
 
 Bu devir iLert’in kurulduğunu veya bildirimin çalıştığını göstermez.
+
+<a id="y01-1-kayit"></a>
+
+## Y01.1 · İnternet kesintisinin ortak kaydı · Açık
+
+30 Aralık 2026 · [Faz 1.5 kararı](README.md#y01-1-v2) · [D02 ve EO-05-E alarm sorumlulukları](D02-REFRESH.md#y01-1-alarm)
+
+D04 denetçisi Supabase erişilebildiğinde aynı kesintinin tek olayda izlendiğini doğrular. Ortam, etkilenen bölge ve kapsam, ilk ve son gözlem, Apple ve AWS sonuçları, tekrar sayısı, bekleyen işler ve eksik günler izlenebilmeli. Şüphe, doğrulanmış kesinti, erişimin geri gelmesi ve telafinin tamamlanması ayırt edilmeli. Kimlik bilgilerini, IP adresini ve yanıt gövdesini olay kaydına taşıma.
+
+Supabase de erişilemezse kaydı başarılı sayma. Bağımsız uyarı yolu bu yazıma bağlı olmamalı. Erişim döndüğünde eldeki kanıtla açık işleri ve bildirimleri karşılaştır. Aynı olayın yeniden bildirilmesini, mükerrer veri yazımını ve sonucu bilinmeyen gönderimin tekrarlanmasını ayrı ayrı kontrol et. Bu görev [iki saati aşan Shopify makbuzu](#y01-9-shopify) kuralını değiştirmez. Veritabanı değişikliği ve alarm teslim testi yapılmadı.

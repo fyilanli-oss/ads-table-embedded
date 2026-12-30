@@ -147,3 +147,22 @@ D02’de üç günlük işi aynı mağazada örtüşen zamanlarda çalıştır. 
 ## D01 · G grubu devri · 28 Aralık 2026
 
 [G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık. Bu denetim için D02 satırlarını kullan.
+
+<a id="y01-1-alarm"></a>
+
+## Y01.1 · İnternet kesintisi ve teknik ekip uyarısı · Açık
+
+30 Aralık 2026 · [#529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529) · [Faz 1.5 soruları ve karar tablosu](README.md#y01-1-v2) · [EO-05-E alarm matrisi](../../../contracts/eo-05-refresh-alarm-matrix-v1.json)
+
+| Ne olduğunda? | Hangi servis sorumlu? | Denetçiye sorulacak soru |
+|---|---|---|
+| Y01.1.01 · İlk ağ hatası | AdsTable’ın Vercel görevi | Hata hangi hedefte ve bölgede oluştu? Apple ve AWS kontrolleri yalnız ağ hatasında birlikte çalıştı mı? |
+| Y01.1.02 · Kesinti şüphesi | AdsTable / Vercel | Tek hedef arızası ile ortak çıkış kaybı ayrıldı mı? Aynı Shopify hedefindeki üç hata tek hedef olarak mı değerlendirildi? |
+| Y01.1.05 · Doğrulanmış kesinti | AdsTable / Vercel ve erişilebiliyorsa [Supabase](D04-VERITABANI.md#y01-1-kayit) | Yeni çekim ve gönderimler doğru kapsamda bekliyor mu? Tek olayın ilk ve son görülme zamanı, etkilenen işler ve tekrar sayısı korunuyor mu? |
+| Teknik ekibe bildirim | iLert | Aynı kesintide mağaza başına alarm açmadan tek olayı güncelliyor muyuz? Bildirim kabulü, teslim ve insan onayı ayrı izleniyor mu? |
+| AdsTable dışarıya haber veremiyor | Uygulama ve ana veritabanından bağımsız izleme → iLert | Beklenen yaşam sinyali kaybolduğunda ekip dışarıdan haberdar oluyor mu? Sinyal kaybını kesin internet teşhisi olarak sunma. İzleme yolunun kendisi de ayrıca sınanmalı. |
+| Erişim düzeldi | AdsTable / Vercel, Supabase ve iLert | Servislerin geri geldiği, bekleyen işlerin güvenle ilerlediği ve eksik günlerin durumu doğrulandı mı? Tek başarılı kontrol veya alarmın görülmesi olayı kapatmaz. |
+
+**Faz 2 görevi** · Ortak kontrolleri, yeni iş ve gönderim bekletmeyi, kademeli dönüşü ve eksik gün telafisini sınayacak. Tekrarlama aralığı, doğrulama eşiği ve bağımsız izleme yöntemi uygulama öncesi netleştirilecek. AL01’in 120 saniyesi kuyruk kontrolüne aittir. AL05 hedef hatası, AL06 belirsiz işlem ve AL15 izleme sağlığı bağlantılı kontrollerdir. [Y01.9’un iki saatlik Shopify makbuz uyarısı](D04-VERITABANI.md#y01-9-shopify) kendi koşuluyla çalışır.
+
+Bu kayıt beklenen davranışı tanımlar. Mevcut 16 alarmın tanımları değişmedi. Yeni alarm, zamanlayıcı veya canlı bildirim kurulmadı. [iLert yaşam sinyali takibi](https://docs.ilert.com/alerting/heartbeat-monitoring) · 30 Aralık 2026

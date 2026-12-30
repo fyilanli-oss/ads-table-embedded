@@ -1,6 +1,6 @@
 # AdsTable — Teknik Denetim V2
 
-[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01)
+[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · İnternet kesintisi · V2](#y01-1-v2) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm)
 
 [30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
 
@@ -256,6 +256,8 @@ Y01.6'da yalnız geçersiz eski yanıtın etkisini engelle, dört güncel yol da
 
 ### Ortak kabul ölçütleri
 
+Y01.1 için [V2 kararları](#y01-1-v2) aşağıdaki ortak ölçütlerle birlikte uygulanır. Diğer Y01 olaylarında V1 sürer.
+
 Gecikme sürerse etkilenen hizmet ve gecikme görünür, ilgisiz kullanıcıdan işlem istenmez. Güncel iş tamamlanmışsa salt geç cevap uyarı üretmez. Disconnect bekleme durumu ve Retry ayrıdır. Hassas istek veya yanıt içeriğini günlüğe dökme. Gönderilmediği kesin istek ile dış sonucu belirsiz işlemi ayır. Kullanılmış olabilecek kotayı geri verme. Gün, mağaza ve sağlayıcı başına telafi mükerrerlik üretmemeli.
 
 Her hücrede şu 17 noktayı ayrı kaydet. Uygulanmayanlara gerekçe yaz.
@@ -323,3 +325,40 @@ Her kimlik ve sağlayıcı için kod sürümü, tarih, kurulum, giriş, işlem, 
 #### Kaynaklar · 30 Aralık 2026
 
 [Node.js ağ hataları](https://nodejs.org/api/errors.html) · [TLS](https://nodejs.org/api/tls.html) · [RFC 9525](https://www.rfc-editor.org/rfc/rfc9525.html) · [Meta sayfalama](https://developers.facebook.com/docs/graph-api/results/) · [Google sayfalama](https://developers.google.com/google-ads/api/docs/reporting/paging) · [Klaviyo sayfalama](https://developers.klaviyo.com/en/docs/guide_to_integrating_an_analytics_and_reporting_platform) · [Shopify sayfalama](https://shopify.dev/docs/api/usage/pagination-graphql) · [Shopify App Events](https://shopify.dev/docs/api/app-events/2026-10) · [Meta izinleri](https://developers.facebook.com/docs/graph-api/reference/user/permissions/) · [Google iptal](https://developers.google.com/identity/protocols/oauth2/web-server) · [Klaviyo iptal](https://developers.klaviyo.com/en/docs/set_up_oauth).
+
+<a id="y01-1-v2"></a>
+
+## Y01.1 · İnternet kesintisi · V2
+
+30 Aralık 2026 · Fırat onayı · [#529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529) · [V1](#y01) korunur. V1’de tek hedef arızası ile genel kesintiyi ayırma şartı vardı. V2, yanlışlıkla bütün işleri durdurmamak için Y01.1.01, Y01.1.02 ve Y01.1.05’in tespit yöntemini ve alarm sorumlularını belirler. Bu üç soru aynı olayın alt kontrolleridir. Diğer soruların kapsamı ve önceki sonuçları korunur.
+
+**Gerçek hayatta** Zey&Rose’un günlük verisi alınırken Vercel’de çalışan görev Meta’ya ulaşamıyor. Diğer mağazaların işi sırada. Üç sağlayıcının da aynı Shopify doğrulamasında takılması tek hedefe ait bir bulgudur.
+
+### Kesinti başladığında
+
+| Soru | Beklenen davranış ve denetim kanıtı |
+|---|---|
+| Y01.1.01 · Dış bağlantı kaybını nasıl fark ediyoruz? | Normal çalışmada ek istek yok. Ağ hatası alındığında hatayı gören Vercel görevinden aşağıdaki iki HTTPS isteği eşzamanlı çıkar. İlk hata, hedef, bölge, saat ve iki kontrolün sonuçlarını ayrı göster. HTTP hata yanıtı tek başına internet kesintisi sayılmaz. |
+| Y01.1.02 · Tek hedef ile genel kesintiyi nasıl ayırıyoruz? | Aşağıdaki dört sonucu ayrı sına. İkisi de başarısızsa önce şüphe kaydet. Ortak kontrolü tekrarla ve etkilenen çalışma kapsamını doğrula. Tek başarısız çift, tek görev veya tek bölge gözlemiyle tüm sistemi durdurma. |
+| Y01.1.05 · Yeni işler ne zaman ve nerede bekliyor? | Genel kesinti doğrulanınca etkilenen kapsamda yeni refresh iş emri açılmadan ve yeni Shopify gönderimi başlatılmadan beklet. Kuyruk ve bağlantılar korunsun. Bekleme sırasında yeni iş, gönderim kaydı ve sağlayıcı isteği sayılarını kontrol et. Devam eden ve sonucu bilinmeyen işlemleri ayrı izle. |
+
+| Apple | AWS | Karar |
+|---|---|---|
+| Beklenen yanıt | Beklenen yanıt | Dış erişim var. İlk hedefe giden yolu incele. |
+| Beklenen yanıt | Doğrulanamadı | Genel durdurma yok. AWS kontrolündeki sonucu ayrıca kaydet. |
+| Doğrulanamadı | Beklenen yanıt | Genel durdurma yok. Apple kontrolündeki sonucu ayrıca kaydet. |
+| Doğrulanamadı | Doğrulanamadı | Kesinti şüphesi. İki yanıtın neden doğrulanamadığını ayır. Yönlendirme, beklenmeyen içerik veya HTTP hata yanıtı tek başına çıkış kaybını kanıtlamaz. |
+
+Apple için `https://captive.apple.com/hotspot-detect.html` adresinde HTTP 200 ve sayfa gövdesinde `Success`, AWS için `https://checkip.amazonaws.com/` adresinde HTTP 200 ve geçerli bir IP adresi aranır. Yönlendirmeyi izleme. Mağaza verisi, erişim anahtarı veya çerez gönderme. IP değerini ve yanıt gövdesini saklama. Sağlayıcı çağrısını bu kontrol için tekrarlama.
+
+### Kesinti sürerken
+
+Yalnız etkilenen kapsamda Meta Insights, Google Ads, Klaviyo Campaign ve Flow, Shopify ürün okumaları ve rapor gönderimleri bekler. Bağımsız çalışan yollar devam eder. Kontrolleri mağaza başına çoğaltma. Sağlayıcı kotası kullanmadan ortak bağlantıyı aralıklarla yokla. Gecikme yaşayan mağazaya etkilenen hizmeti göster. Teknik ekibin uyarısını [D02](D02-REFRESH.md#y01-1-alarm), olayın kalıcı kaydını [D04](D04-VERITABANI.md#y01-1-kayit) izler.
+
+### Erişim geri geldiğinde
+
+Erişim kararlı hâle gelince her servisi ayrıca doğrula. Hazır olanları kademeli aç. Kullanıcı müdahalesi olmadan teknik kesintide eksik kalan **bütün günleri** mağaza ve sağlayıcı bazında tamamla. Tamamlanmış günleri yeniden yazma. Sonucu bilinmeyen Shopify gönderimini Y01.9’a ayır, otomatik tekrarlama. İki mağazanın telafi sonuçlarını ayrı göster. Her mağazanın uyarısı kendi eksikleri giderildiğinde kalkar.
+
+**Kanıt sınırı** · 30 Aralık 2026’da AdsTable’ın varsayılan bölgesi `iad1` içindeki geçici Vercel Sandbox’ta tek eşzamanlı deneme yapıldı. Apple 200 ve beklenen içerik 122 ms, AWS 200 ve geçerli IP 29 ms, toplam 123 ms. Bu değerler süre sınırı değildir. Gerçek refresh yolu, kesinti, bekletme, telafi ve alarm teslimi bu denemede sınanmadı. Uygulama ve bağımsız kabul açık.
+
+[Apple ağ doğrulaması](https://support.apple.com/en-us/101555) · [AWS çıkış adresi](https://docs.aws.amazon.com/drs/latest/userguide/network-bandwidth-test.html) · [Vercel Sandbox](https://vercel.com/docs/sandbox) · 30 Aralık 2026

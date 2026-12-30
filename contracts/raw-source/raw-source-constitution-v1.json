@@ -1225,7 +1225,7 @@
       "tests/eo-04d-klaviyo-oauth-estimated-spend-start-brief.test.js": "148b148d524daf1f1ffd488a269d5d450566c8fb022a568cec55d14f2bc3d8a2",
       "tests/eo-04d-klaviyo-oauth-foundation.test.js": "83b3fbc4a066cf49291d6ccdf86e5810a1ba35ef573615e5d6a4c7a47de58fdd",
       "tests/eo-04d-klaviyo-oauth-hardening-contract.test.js": "85b57d1cb657090faef4fc78d7a1ff21e34bd53b5111ec2a79e4adc6f653c0aa",
-      "tests/eo-04d-klaviyo-reauthorization-truth.test.js": "ffbb98f03db2fd769ba1405df4f2fe762c107541d703e327195b9899185504ec",
+      "tests/eo-04d-klaviyo-reauthorization-truth.test.js": "11bf0b24e5ceafa724cb321b0613637d76f892b2501c2dff421a3ed857cb1fff",
       "tests/eo-04d-klaviyo-reporting-authority-contract.test.js": "24d1a7996406397259123bd2dcdf6571f77a43c9482cea8adf53f5e8f7a9e2dc",
       "tests/eo-04d-klaviyo-reporting-authority.test.js": "61b66aa23d4ee2053b5cb9d2fad5556ae9787ddb0e565a32356ba484729aaf32",
       "tests/eo-04d-klaviyo-reporting-runtime-contract.test.js": "a33305dea7ae12de78096466e30f50308da7060a54008bcb77d14563f3d71881",
@@ -12529,6 +12529,37 @@
         "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "d01-b0912-klaviyo-callback-test-lifecycle-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved repairing the three B09.12 tests and rerunning them locally."
+      },
+      "rationale": "Model the current connection lifecycle lookup for first-time Klaviyo callback. Assert the installation and provider before the transaction and retain all commit, rollback and failure assertions.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-name-pattern=B09.12 tests/eo-04d-klaviyo-reauthorization-truth.test.js",
+        "node --test tests/eo-04d-klaviyo-reauthorization-truth.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/step07-settings-corrections.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-04d-klaviyo-reauthorization-truth.test.js"
       ]
     }
   ],

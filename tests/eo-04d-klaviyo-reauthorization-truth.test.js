@@ -174,6 +174,11 @@ for (const cut of [null, "stage", "exchange"]) {
       poolFactory: () => ({
         connect: async () => client,
         async query({text, values}) {
+          if (text.includes("integrations.load_provider_connection_lifecycle_by_owner(")) {
+            assert.deepEqual(values, [installationAuthority.workspaceId, installationAuthority.installGeneration, "klaviyo"]);
+            calls.push("check_reporting");
+            return {rows: []}; // First connection, no existing lifecycle record.
+          }
           if (text.includes("resolve_active_installation_callback_return")) {
             return {rows: [{shop_domain: "silver-jewelry.myshopify.com"}]};
           }
@@ -204,7 +209,7 @@ for (const cut of [null, "stage", "exchange"]) {
       transactionId, authorizationCode: "local-code", pkceVerifier: "v".repeat(43)}});
     if (cut) await assert.rejects(callback, {message: cut});
     else assert.equal((await callback).outcome, "pending_account_selection");
-    assert.deepEqual(calls, ["BEGIN", "credential", "stage", ...(cut === "stage" ? [] : ["exchange"]),
+    assert.deepEqual(calls, ["check_reporting", "BEGIN", "credential", "stage", ...(cut === "stage" ? [] : ["exchange"]),
       ...(cut ? ["ROLLBACK", "release", "failed"] : ["COMMIT", "release"])]);
   });
 }

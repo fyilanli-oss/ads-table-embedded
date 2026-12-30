@@ -17,3 +17,14 @@ Rapora bağlı olmayan metaverilerin 365 günlük süresini ve D03 ile birlikte 
 ## D01 · G grubu devri · 28 Aralık 2026
 
 [G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık. Bu denetim için D04 satırlarını kullan.
+
+<a id="y01-9-shopify"></a>
+## Y01.9 · Sonuçlanmayan Shopify rapor gönderimleri · Açık
+
+30 Aralık 2026 · [Faz 1.5 kararı](README.md#y01) · EO-05 iLert · [D05 gönderim denetimi](D05-SHOPIFY-ANALIZLER.md)
+
+Shopify yanıtı yolda kaybolabilir veya gelen makbuz veritabanına kaydedilemeyebilir. D04 denetçisi, operations.shopify_report_deliveries tablosunda ilk gönderim kaydından (claimed_at) itibaren iki saati aşan ve hâlâ dispatching ya da unconfirmed durumunda kalan satırları otomatik tespit etme ve teknik ekibe iLert üzerinden bildirme görevini takip eder. Durum geçişi süreyi sıfırlamaz. Kullanıcının veya ekibin paneli sürekli izlemesi gerekmez.
+
+Product ve Channel için iki kayıp türünü ayrı doğrula. Tam iki saatte uyarı çıkmamalı. Eşik aşıldığında açık kayıt için bildirimin teknik ekibe ulaştığını göster. received ve refused kayıtları bu uyarıya girmemeli. Bildirim gönderimi başarılı saydırmamalı, kilidi kaldırmamalı veya ikinci satış üretmemeli. Otomatik tekrar ve 24 saat sonrası kurtarma geliştirmesi yapılmayacak. Sonraki müdahaleye teknik ekip olay bazında karar verir.
+
+Bu devir iLert’in kurulduğunu veya bildirimin çalıştığını göstermez.

@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from "node:util";
 import {createShopifyInstallationOwnerRepository} from "../database/shopify-installation-owner-repository.server.js";
 import {createScopeResolvedQuotaClients} from "../providers/quota-managed-clients.server.js";
 import {refreshWorkIdentity} from "./work-stop-policy.server.js";
@@ -23,6 +24,10 @@ import {prepareKlaviyoIdentitySourceWrite} from "../providers/klaviyo-source-wri
 import {createSourceEvidenceRepository} from "../database/source-evidence-store.server.js";
 import {prepareGoogleRefreshCredential} from "./google-refresh-credential.server.js";
 import {isGoogleBackgroundOwner} from "./google-background-owner.server.js";
+import {isMetaBackgroundOwner} from "./meta-background-owner.server.js";
+import {isKlaviyoBackgroundOwner} from "./klaviyo-background-owner.server.js";
+import {openShopifyBackgroundProducts} from "./shopify-background-products.server.js";
+import {getShopifyAdminRefreshSdkBridge} from "./shopify-admin-sdk-bootstrap.server.js";
 const candidateObservations=new WeakMap();
 const candidateReferenceInputs=new WeakMap();
 const interactionObservations=new WeakMap();
@@ -99,12 +104,106 @@ function identityTransport(binding,provider,claim,merchantTarget,readExecution) 
 
 // Inactive background constructor. Existing SQL rechecks fenced claim/window/entitlement
 // and approved quota inventory at each boundary. No caller resolver/guard/account override.
+// The only session-free entry for candidate readers. The installation proof
+// must belong to this provider and the SQL quota context must match its job.
+async function openCandidateAccess({verified,backgroundProducts,sdkBridge,signal},binding,execution) {
+  if(sdkBridge!==getShopifyAdminRefreshSdkBridge())throw Error("REFRESH_BACKGROUND_SDK_REQUIRED");
+  const {workspaceId,installGeneration}=verified.installationAuthority;
+  const {shopId,myshopifyDomain:shopDomain}=verified.identity.shop;
+  const load=async()=>{
+    const c=await binding.loadContext({provider:"shopify_admin"});
+    return c?.provider==="shopify_admin"&&c.accountId===shopDomain&&c.apiVersion===SHOPIFY_ORDER_READ_API_VERSION?c:null;
+  };
+  const resolve=createQuotaScopeResolver({store:binding.store,loadContext:load});
+  const transport=provider=>createQuotaManagedFetch({provider,lane:"background",fetchFn:binding.fetchFn,
+    guard:createSharedQuotaGuard({store:binding.store,now:binding.now}),resolveOperation:resolve,
+    isDispatchCurrent:async(d,k)=>await resolve(d)===k,readExecution:execution});
+  const access=await openShopifyBackgroundProducts({database:backgroundProducts.database,shopify:backgroundProducts.shopify,
+    owner:{workspaceId,installGeneration,shopId,shopDomain},signal,transport:transport("shopify_admin"),
+    renewalTransport:transport("shopify_oauth"),isCurrent:async()=>Boolean(await load())});
+  return access;
+}
+
+// The background owner is created afresh for each capture. Only that capture's
+// Google candidate reader may borrow its live, quota-managed Admin client.
+const googleDailyAccess = new WeakMap();
+export async function openGoogleDailyProducts(options) {
+  const {verified,claim,window,entitlementReceipt,signal} = options;
+  const scope = structuredClone({claim,window,entitlementReceipt});
+  const access = await openDailyProducts(options, "google_ads", isGoogleBackgroundOwner);
+  googleDailyAccess.set(verified, {access, scope, signal});
+  return {
+    close() {
+      googleDailyAccess.delete(verified);
+      access.close();
+    },
+  };
+}
+
+export function openKlaviyoDailyProducts(options) {
+  return openDailyProducts(options, "klaviyo", isKlaviyoBackgroundOwner);
+}
+export function openMetaDailyProducts(options) {
+  return openDailyProducts(options, "meta", isMetaBackgroundOwner);
+}
+function openDailyProducts({verified, database, shopify, signal, ...quotaOptions}, provider, isOwner) {
+  const {claim, window, entitlementReceipt} = quotaOptions;
+  if (!isOwner(verified) || claim?.provider !== provider
+    || claim.workspaceId !== verified.installationAuthority.workspaceId
+    || claim.installGeneration !== String(verified.installationAuthority.installGeneration)
+    || window?.from !== window?.to || !Number.isFinite(Date.parse(entitlementReceipt?.observedAt))) {
+    throw Error("REFRESH_BACKGROUND_JOB_INVALID");
+  }
+  return openCandidateAccess({verified, backgroundProducts:{database,shopify}, signal,
+    sdkBridge:getShopifyAdminRefreshSdkBridge()}, refreshQuotaOptions(quotaOptions,{admin:true}), createQuotaReadExecution());
+}
+
+function backgroundCandidate(options,provider,create) {
+  if(!options||!Object.hasOwn(options,"backgroundProducts"))return create(options);
+  const {backgroundProducts,verified,signal,sdkBridge,...rest}=options;
+  const {workStore,quotaStore,now,fetchFn}=rest;
+  const {claim,window,entitlementReceipt}=structuredClone({claim:rest.claim,window:rest.window,entitlementReceipt:rest.entitlementReceipt});
+  const check={meta:isMetaBackgroundOwner,google_ads:isGoogleBackgroundOwner,klaviyo:isKlaviyoBackgroundOwner}[provider];
+  if(!check(verified)||claim?.provider!==provider||claim.workspaceId!==verified.installationAuthority.workspaceId
+    ||claim.installGeneration!==String(verified.installationAuthority.installGeneration)||window?.from!==window?.to
+    ||typeof entitlementReceipt?.observedAt!=="string"||!Number.isFinite(Date.parse(entitlementReceipt.observedAt))||!backgroundProducts?.shopify
+    ||typeof backgroundProducts.database?.query!=="function")throw Error("REFRESH_BACKGROUND_JOB_INVALID");
+  const binding=refreshQuotaOptions({workStore,quotaStore,claim,window,entitlementReceipt,now,fetchFn},{admin:true});
+  const execution=createQuotaReadExecution();
+  const host={verified,backgroundProducts:{...backgroundProducts},signal,sdkBridge};
+  for(const key of ["sourceRules","orderIdentityRules","reportIdentityRules","dailyIdentities","config"]) {
+    if(rest[key]!==undefined)rest[key]=structuredClone(rest[key]);
+  }
+  let used=false;
+  const reader=Object.freeze({async readEvidence(...args){
+    if(used||args.length)throw Error("REFRESH_BACKGROUND_JOB_INVALID");
+    used=true;
+    const daily = provider === "google_ads" && googleDailyAccess.get(verified);
+    if (daily && (daily.signal.aborted || signal?.aborted ||
+        !isDeepStrictEqual(daily.scope, {claim,window,entitlementReceipt}))) {
+      throw Error("REFRESH_BACKGROUND_JOB_INVALID");
+    }
+    const access=daily ? daily.access : await openCandidateAccess(host,binding,execution);
+    try {
+      const caller={...verified,context:{admin:access.admin}};
+      const inner=create({...rest,claim,window,entitlementReceipt,signal,sdkBridge,verified:caller},{caller,binding,execution});
+      const result=await inner.readEvidence();
+      const stored=googleSourceStorageContexts.get(inner);
+      if(stored)googleSourceStorageContexts.set(reader,stored);
+      return result;
+    }finally{if(!daily)access.close();}
+  }});
+  return reader;
+}
+
 export function createRefreshKlaviyoIdentityReader(options) {return createKlaviyoIdentityReader(options);}
 // Candidate composition is explicit; native/Message callers cannot opt into Admin work.
-export function createRefreshKlaviyoCandidateReader(options) {return createKlaviyoIdentityReader(options,true);}
+export function createRefreshKlaviyoCandidateReader(options) {
+  return backgroundCandidate(options,"klaviyo",(input,offline)=>createKlaviyoIdentityReader(input,true,false,offline));
+}
 export function createRefreshKlaviyoInteractionReader(options) {return createKlaviyoIdentityReader(options,false,true);}
 function createKlaviyoIdentityReader({verified,database,tokenVault,mode,signal,sdkBridge,orderIdentityRules,
-  readNow=()=>new Date(),maxElapsedMs,maxPages,maxEvents,maxMetrics,maxIncluded,maxMessageRows,maxInteractions,maxInteractionBytes,sourceStorage=null,...quotaOptions} = {},candidates=false,interactions=false) {
+  readNow=()=>new Date(),maxElapsedMs,maxPages,maxEvents,maxMetrics,maxIncluded,maxMessageRows,maxInteractions,maxInteractionBytes,sourceStorage=null,...quotaOptions} = {},candidates=false,interactions=false,offline=null) {
   const claim=structuredClone(quotaOptions.claim),window=structuredClone(quotaOptions.window);
   const owner=structuredClone(verified?.installationAuthority),shop=structuredClone(verified?.identity?.shop);
   if((candidates?mode!==undefined||!isShopifyAdminIdentitySdkBridge(sdkBridge):interactions?mode!==undefined||sdkBridge!==undefined||orderIdentityRules!==undefined:!["native","message"].includes(mode)||sdkBridge!==undefined||orderIdentityRules!==undefined)
@@ -116,18 +215,18 @@ function createKlaviyoIdentityReader({verified,database,tokenVault,mode,signal,s
     ||!Number.isFinite(Date.parse(quotaOptions.entitlementReceipt.observedAt))) throw Error("REFRESH_KLAVIYO_IDENTITY_INPUT_INVALID");
   klaviyoBusinessDayTimeframe({businessDate:window.from,timeZone:"UTC"});
   const referenceInputs=candidates?Object.freeze({orderRules:createKlaviyoOrderIdentityRuleLoader({rules:orderIdentityRules})}):null;
-  const caller={installationAuthority:owner,identity:{shop,session:{authority:verified.identity?.session?.authority,
+  const caller=offline?.caller??{installationAuthority:owner,identity:{shop,session:{authority:verified.identity?.session?.authority,
     shopDomain:verified.identity?.session?.shopDomain}},context:{admin:{graphql:verified.context.admin.graphql.bind(verified.context.admin)}}};
-  const binding=refreshQuotaOptions(quotaOptions,{admin:candidates});
+  const binding=offline?.binding??refreshQuotaOptions(quotaOptions,{admin:candidates});
   if(sourceStorage!==null&&(!sourceStorage||Object.keys(sourceStorage).sort().join(",")!=="cipher,limits,policy"
     ||typeof sourceStorage.cipher?.seal!=="function"||!Number.isSafeInteger(sourceStorage.limits?.maxBytes)
     ||sourceStorage.limits.maxBytes<1||sourceStorage.limits.maxBytes>16777216||!Number.isSafeInteger(sourceStorage.limits.maxRows)
     ||sourceStorage.limits.maxRows<1||sourceStorage.limits.maxRows>1000))throw Error("KLAVIYO_SOURCE_STORAGE_INPUT_INVALID");
   const storage=sourceStorage===null?null:{cipher:sourceStorage.cipher,policy:structuredClone(sourceStorage.policy),limits:structuredClone(sourceStorage.limits)};
   const sourceRead=storage?structuredClone({jobId:claim.id,fence:String(claim.fence),window,observedAt:quotaOptions.entitlementReceipt.observedAt}):null;
-  const execution=candidates||interactions?createQuotaReadExecution():undefined;
+  const execution=offline?.execution??(candidates||interactions?createQuotaReadExecution():undefined);
   const transport=identityTransport(binding,"klaviyo",claim,undefined,execution);
-  const admin=candidates?createFencedAdminClient({verified:caller,sdkBridge,signal,...quotaOptions},false,null,{binding,readExecution:execution}):null;
+  const admin=candidates&&!offline?createFencedAdminClient({verified:caller,sdkBridge,signal,...quotaOptions},false,null,{binding,readExecution:execution}):null;
   if(admin)caller.context.admin=admin;
   const collect=interactions?collectKlaviyoInteractionEvidence:candidates?collectKlaviyoVerifiedProductCandidateEvidence:mode==="native"?collectKlaviyoNativeIdentityEvidence:collectKlaviyoIdentityMessageEvidence;
   const options={verified:caller,database,tokenVault,businessDate:window.from,fetchFn:transport,signal,now:readNow,
@@ -163,10 +262,14 @@ function createKlaviyoIdentityReader({verified,database,tokenVault,mode,signal,s
 // Separate entries lock native, candidate and report capabilities at construction.
 // Target IDs/config are captured inputs, not account authority or product namespace proof.
 export function createRefreshMetaIdentityReader(options) {return createMetaIdentityReader(options);}
-export function createRefreshMetaCandidateReader(options) {return createMetaIdentityReader(options,"candidate");}
-export function createRefreshMetaReportCandidateReader(options) {return createMetaIdentityReader(options,"report");}
+export function createRefreshMetaCandidateReader(options) {
+  return backgroundCandidate(options,"meta",(input,offline)=>createMetaIdentityReader(input,"candidate",offline));
+}
+export function createRefreshMetaReportCandidateReader(options) {
+  return backgroundCandidate(options,"meta",(input,offline)=>createMetaIdentityReader(input,"report",offline));
+}
 function createMetaIdentityReader({verified,database,tokenVault,adId,adSetId,campaignId,catalogId,config,signal,sdkBridge,
-  sourceRules,reportIdentityRules,maxReportPages,maxReportRows,readNow=()=>new Date(),maxElapsedMs,maxPages,maxRows,sourceStorage=null,...quotaOptions} = {},kind="native") {
+  sourceRules,reportIdentityRules,maxReportPages,maxReportRows,readNow=()=>new Date(),maxElapsedMs,maxPages,maxRows,sourceStorage=null,...quotaOptions} = {},kind="native",offline=null) {
   const claim=structuredClone(quotaOptions.claim),window=structuredClone(quotaOptions.window);
   const owner=structuredClone(verified?.installationAuthority),shop=structuredClone(verified?.identity?.shop);
   if(kind==="native"&&(sdkBridge!==undefined||sourceRules!==undefined||reportIdentityRules!==undefined||maxReportPages!==undefined||maxReportRows!==undefined)
@@ -178,7 +281,7 @@ function createMetaIdentityReader({verified,database,tokenVault,adId,adSetId,cam
     ||typeof readNow!=="function"||typeof quotaOptions.entitlementReceipt?.observedAt!=="string"
     ||!Number.isFinite(Date.parse(quotaOptions.entitlementReceipt.observedAt))) throw Error("REFRESH_META_IDENTITY_INPUT_INVALID");
   metaIdentityReportWindow({start:window.from,end:window.to});
-  const caller={installationAuthority:owner,identity:{shop,session:{authority:verified.identity?.session?.authority,
+  const caller=offline?.caller??{installationAuthority:owner,identity:{shop,session:{authority:verified.identity?.session?.authority,
     shopDomain:verified.identity?.session?.shopDomain}},context:{admin:{graphql:verified.context.admin.graphql.bind(verified.context.admin)}}};
   const nativeConfig=structuredClone(config);
   const rules=kind!=="native"&&sourceRules!==undefined?structuredClone(sourceRules):undefined;
@@ -187,14 +290,14 @@ function createMetaIdentityReader({verified,database,tokenVault,adId,adSetId,cam
   const reportRuleLoader=kind==="report"?createMetaReportIdentityRuleLoader({rules:reportRules}):null;
   const referenceInputs=kind==="report"?Object.freeze({reportRules:reportRuleLoader,
     target:Object.freeze({ad_id:adId,adset_id:adSetId,campaign_id:campaignId,catalog_id:catalogId})}):null;
-  const binding=refreshQuotaOptions(quotaOptions,{admin:kind!=="native"}),execution=kind!=="native"?createQuotaReadExecution():undefined;
+  const binding=offline?.binding??refreshQuotaOptions(quotaOptions,{admin:kind!=="native"}),execution=offline?.execution??(kind!=="native"?createQuotaReadExecution():undefined);
   if(sourceStorage!==null&&(!sourceStorage||Object.keys(sourceStorage).sort().join(",")!=="cipher,limits,policy"
     ||typeof sourceStorage.cipher?.seal!=="function"))throw Error("META_SOURCE_STORAGE_INPUT_INVALID");
   const storage=sourceStorage===null?null:{cipher:sourceStorage.cipher,policy:structuredClone(sourceStorage.policy),limits:structuredClone(sourceStorage.limits)};
   const sourceRead=storage?structuredClone({jobId:claim.id,fence:String(claim.fence),window,observedAt:quotaOptions.entitlementReceipt.observedAt,
     target:{adId,adSetId,campaignId,catalogId}}):null;
   const transport=identityTransport(binding,"meta",claim,undefined,execution);
-  const admin=kind!=="native"?createFencedAdminClient({verified:caller,sdkBridge,signal,...quotaOptions},false,null,{binding,readExecution:execution}):null;
+  const admin=kind!=="native"&&!offline?createFencedAdminClient({verified:caller,sdkBridge,signal,...quotaOptions},false,null,{binding,readExecution:execution}):null;
   if(admin)caller.context.admin=admin;
   const options={verified:caller,database,tokenVault,adId,adSetId,campaignId,catalogId,config:nativeConfig,
     fetchFn:transport,signal,now:readNow,maxElapsedMs,maxPages,maxRows,...kind!=="native"?{sourceRules:rules}:{},
@@ -225,10 +328,12 @@ function createMetaIdentityReader({verified,database,tokenVault,adId,adSetId,cam
 // Native-only. Merchant inventory comes only from fenced workStore context, never caller
 // quotaAccountId/default Ads ID. Existing SQL needs its separately reviewed inventory read.
 export function createRefreshGoogleIdentityReader(options) {return createGoogleIdentityReader(options);}
-export function createRefreshGoogleCandidateReader(options) {return createGoogleIdentityReader(options,true);}
-function createGoogleIdentityReader({verified,database,tokenVault,merchantId,developerToken,signal,sdkBridge,sourceRules,environment,
-  readNow=()=>new Date(),maxElapsedMs,maxPages,maxRows,maxLinkPages,maxLinks,sourceStorage=null,executionDeadlineAt=null,...quotaOptions} = {},candidates=false) {
-  const background=isGoogleBackgroundOwner(verified);
+export function createRefreshGoogleCandidateReader(options) {
+  return backgroundCandidate(options,"google_ads",(input,offline)=>createGoogleIdentityReader(input,true,offline));
+}
+function createGoogleIdentityReader({verified,database,tokenVault,merchantId,developerToken,signal,sdkBridge,sourceRules,environment,dailyIdentities,
+  readNow=()=>new Date(),maxElapsedMs,maxPages,maxRows,maxLinkPages,maxLinks,sourceStorage=null,executionDeadlineAt=null,...quotaOptions} = {},candidates=false,offline=null) {
+  const background=!offline&&isGoogleBackgroundOwner(verified);
   const claim=structuredClone(quotaOptions.claim),window=structuredClone(quotaOptions.window);
   const owner=structuredClone(verified?.installationAuthority),shop=structuredClone(verified?.identity?.shop);
   const day=window?.from;
@@ -241,21 +346,21 @@ function createGoogleIdentityReader({verified,database,tokenVault,merchantId,dev
     ||(executionDeadlineAt!==null&&(typeof executionDeadlineAt!=="string"||!Number.isFinite(Date.parse(executionDeadlineAt))))
     ||typeof readNow!=="function"||typeof quotaOptions.entitlementReceipt?.observedAt!=="string"
     ||!Number.isFinite(Date.parse(quotaOptions.entitlementReceipt.observedAt))) throw Error("REFRESH_GOOGLE_IDENTITY_INPUT_INVALID");
-  const caller={installationAuthority:owner,identity:{shop,session:{authority:verified.identity?.session?.authority,
+  const caller=offline?.caller??{installationAuthority:owner,identity:{shop,session:{authority:verified.identity?.session?.authority,
     shopDomain:verified.identity?.session?.shopDomain}},...background?{backgroundAuthority:verified.backgroundAuthority}:
     {context:{admin:{graphql:verified.context.admin.graphql.bind(verified.context.admin)}}}};
   const rules=candidates&&sourceRules!==undefined?structuredClone(sourceRules):undefined;
   if(candidates)createGoogleCandidateSourceRuleLoader({rules});
-  const binding=refreshQuotaOptions(quotaOptions,{admin:candidates}),execution=candidates?createQuotaReadExecution():undefined;
+  const binding=offline?.binding??refreshQuotaOptions(quotaOptions,{admin:candidates}),execution=offline?.execution??(candidates?createQuotaReadExecution():undefined);
   if((executionDeadlineAt!==null&&sourceStorage===null)||sourceStorage!==null&&(!sourceStorage||Object.keys(sourceStorage).sort().join(",")!=="cipher,limits,policy"
     ||typeof sourceStorage.cipher?.seal!=="function"))throw Error("GOOGLE_SOURCE_STORAGE_INPUT_INVALID");
   const storage=sourceStorage===null?null:{cipher:sourceStorage.cipher,policy:structuredClone(sourceStorage.policy),limits:structuredClone(sourceStorage.limits)};
   const sourceRead=storage?structuredClone({jobId:claim.id,fence:String(claim.fence),window,observedAt:quotaOptions.entitlementReceipt.observedAt,merchantId}):null;
   const transport=identityTransport(binding,"google_ads",claim,merchantId,execution);
-  const admin=candidates?createFencedAdminClient({verified:caller,sdkBridge,signal,...quotaOptions},false,null,{binding,readExecution:execution}):null;
+  const admin=candidates&&!offline?createFencedAdminClient({verified:caller,sdkBridge,signal,...quotaOptions},false,null,{binding,readExecution:execution}):null;
   if(admin)caller.context.admin=admin;
   const options={verified:caller,database,tokenVault,merchantId,developerToken,fetchFn:transport,signal,now:readNow,
-    maxElapsedMs,maxPages,maxRows,maxLinkPages,maxLinks,...candidates?{sourceRules:rules}:{},captureSource:storage!==null};
+    maxElapsedMs,maxPages,maxRows,maxLinkPages,maxLinks,...candidates?{sourceRules:rules,dailyIdentities:structuredClone(dailyIdentities)}:{},captureSource:storage!==null};
   const collect=candidates?collectGoogleVerifiedProductCandidateEvidence:collectGoogleMerchantIdentityEvidence;
   let used=false;
   const reader=Object.freeze({async readEvidence(...args){

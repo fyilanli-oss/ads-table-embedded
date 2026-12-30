@@ -180,7 +180,35 @@ export function createProviderConnectionLifecycle({
   const eventId = (provided) =>
     uuid(provided ?? randomUUIDFn(), "LIFECYCLE_EVENT_ID_INVALID");
 
+  // A preflight is advisory only. Recheck under the write transaction after discovery.
+  async function canChangeProvider(installationAuthority, providerValue) {
+    const owner = authority(installationAuthority);
+    const {rows} = await database.query(
+      "select integrations.try_provider_change($1::uuid, $2::bigint, $3::text) as allowed",
+      [owner.workspaceId, owner.installGeneration, provider(providerValue)],
+    );
+    if (rows?.length !== 1 || typeof rows[0]?.allowed !== "boolean") {
+      throw new Error("PROVIDER_REFRESH_CHECK_UNCONFIRMED");
+    }
+    return rows[0].allowed;
+  }
+
+  async function attemptState(owner, providerValue, pending, operation, attempt) {
+    const {rows} = await database.query(
+      "select integrations.disconnect_attempt_state($1,$2,$3,$4,$5,$6,$7) as allowed",
+      [owner.workspaceId, owner.installGeneration, provider(providerValue),
+        pending.connectionId, pending.version, operation, attempt],
+    );
+    if (rows?.length !== 1 || typeof rows[0]?.allowed !== "boolean")
+      throw new Error("DISCONNECT_ATTEMPT_UNCONFIRMED");
+    return rows[0].allowed;
+  }
+
   return Object.freeze({
+    canRetryDisconnect(installationAuthority, providerValue, pending) {
+      return attemptState(authority(installationAuthority), providerValue, pending, "inspect", null);
+    },
+
     async loadCurrent({installationAuthority, provider: providerValue}) {
       const owner = authority(installationAuthority);
       return records.loadCurrent({
@@ -214,6 +242,102 @@ export function createProviderConnectionLifecycle({
         outcome: null,
         occurredAt: now().toISOString(),
       });
+    },
+
+    // The pinned transaction owns the provider lock until the change completes.
+    // No persistent lock record survives an exception or a disconnected session.
+    canChangeProvider,
+    async withRefreshGuard(installationAuthority, providerValue, change) {
+      return database.withTransaction(async () => {
+        if (!await canChangeProvider(installationAuthority, providerValue)) {
+          return Object.freeze({status: "refresh_in_progress"});
+        }
+        return change();
+      });
+    },
+
+    // Each phase commits independently. A later rollback must not reopen collection.
+    async disconnectSafely({installationAuthority, provider, reason, retry, expected, revoke, verifyBeforeDisconnect}) {
+      const owner = authority(installationAuthority);
+      if ((!retry && !expected) || (retry && expected)) throw new Error("DISCONNECT_SELECTION_CHANGED");
+      const guard = work => this.withRefreshGuard(owner, provider, work);
+      const attempt = randomUUIDFn();
+      const claim = async target => {
+        if (!await attemptState(owner, provider, target, "claim", attempt))
+          throw new Error("DISCONNECT_RETRY_STALE");
+        return target;
+      };
+      const connectionReceipt = async (target, result = null) => {
+        const {rows} = await database.query(
+          "select integrations.disconnect_receipt($1,$2,$3,$4,$5,$6) as outcome",
+          [owner.workspaceId, owner.installGeneration, provider, target.connectionId, target.version, result]);
+        if (rows?.length !== 1) throw new Error("DISCONNECT_RECEIPT_UNCONFIRMED");
+        return rows[0].outcome;
+      };
+      const pending = await guard(async () => {
+        const current = await this.loadCurrent({installationAuthority, provider});
+        if (retry) {
+          if (current?.status !== "disconnect_pending" || current.connectionId !== retry.connectionId
+            || current.version !== retry.version) throw new Error("DISCONNECT_RETRY_STALE");
+          return claim(current);
+        }
+        if (verifyBeforeDisconnect && (!current || current.status !== "connected" ||
+            !await verifyBeforeDisconnect(current))) throw new Error("DISCONNECT_SELECTION_CHANGED");
+        if (!current || current.status === "disconnected") return {status: "disconnected"};
+        if (current.status !== "connected" || expected.connectionId !== current.connectionId
+          || expected.version !== current.version) throw new Error("DISCONNECT_SELECTION_CHANGED");
+        const claimPending = async target => {
+          await claim(target);
+          // A verified Meta callback already proves revocation. Record that fact
+          // before the pending transition commits, never during a merchant retry.
+          if (provider === "meta" && reason === "meta_deauthorize_callback") {
+            if (!verifyBeforeDisconnect || await connectionReceipt(target, "already_invalid") !== "already_invalid")
+              throw new Error("DISCONNECT_RECEIPT_UNCONFIRMED");
+          }
+          return target;
+        };
+        return this.requestDisconnect({installationAuthority, provider, reason,
+          connectionId: current.connectionId, expectedVersion: current.version}).then(claimPending);
+      });
+      if (pending.status !== "disconnect_pending") return pending;
+      const receipt = result => connectionReceipt(pending, result);
+      const ownedPhase = work => guard(async () => {
+        if (!await attemptState(owner, provider, pending, "owns", attempt))
+          throw new Error("DISCONNECT_RETRY_STALE");
+        return work();
+      });
+      let closed = false;
+      try {
+        const recorded = await ownedPhase(async () => {
+          if (await receipt() === null) {
+            const current = await this.loadCurrent({installationAuthority, provider});
+            const {outcome} = await revoke(current.credentialId);
+            // Check live evidence before persisting it. A later retry consumes the locked
+            // receipt for this exact version and must never manufacture new evidence.
+            const verifiedAt = now();
+            freshEvidence({authority: "provider_disconnect_verified", provider,
+              verifiedAt: verifiedAt.toISOString(), expiresAt: new Date(verifiedAt.valueOf() + 60_000).toISOString()},
+            "provider_disconnect_verified", provider, now);
+            if (!["revoked", "already_invalid"].includes(outcome) || await receipt(outcome) !== outcome)
+              throw new Error("DISCONNECT_RECEIPT_UNCONFIRMED");
+          }
+          return {status: "recorded"};
+        });
+        if (recorded.status !== "recorded") return recorded;
+        const result = await ownedPhase(async () => {
+          const outcome = await receipt();
+          if (!["revoked", "already_invalid"].includes(outcome)) throw new Error("DISCONNECT_RECEIPT_REQUIRED");
+          return records.finalizeDisconnect({eventId: eventId(), workspaceId: owner.workspaceId,
+            installGeneration: owner.installGeneration, provider, connectionId: pending.connectionId,
+            expectedVersion: pending.version, outcome, reason, occurredAt: now().toISOString()});
+        });
+        closed = result.status === "disconnected";
+        return result;
+      } finally {
+        // Finalization clears the attempt atomically. Release on an incomplete
+        // result or error without changing the saved receipt or a newer attempt.
+        if (!closed) await attemptState(owner, provider, pending, "release", attempt);
+      }
     },
 
     async requestDisconnect(input) {

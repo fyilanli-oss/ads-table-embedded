@@ -151,15 +151,18 @@ export function createTokenVaultRepository(database) {
     },
 
     async commitIdentityCredential(value) {
+      const bound = value.metaSubject !== undefined;
+      const operation = bound ? "commit_identity_oauth_credential_meta" : "commit_identity_oauth_credential";
       return exactlyOneRow(await query(
-        `select * from integrations.commit_identity_oauth_credential(
+        `select * from integrations.${operation}(
           $1::uuid,$2::uuid,$3::bigint,$4::text,$5::uuid,$6::uuid,$7::bigint,
           $8::uuid,$9::text[],$10::jsonb,$11::timestamptz,$12::bytea,$13::bytea,
-          $14::bytea,$15::smallint,$16::timestamptz)`,
+          $14::bytea,$15::smallint,$16::timestamptz${bound ? ",$17::bytea" : ""})`,
         [value.transactionId,value.workspaceId,value.installGeneration,value.provider,
           value.connectionId,value.binding.connectionId,value.binding.version,value.recordId,
           value.scopes,JSON.stringify(value.accounts),value.verifiedAt,value.ciphertext,
-          value.nonce,value.authTag,value.keyVersion,value.expiresAt]), "IDENTITY_OAUTH_COMMIT");
+          value.nonce,value.authTag,value.keyVersion,value.expiresAt,
+          ...(bound ? [Buffer.from(value.metaSubject, "hex")] : [])]), "IDENTITY_OAUTH_COMMIT");
     },
 
     async readIdentityCommit(value) {

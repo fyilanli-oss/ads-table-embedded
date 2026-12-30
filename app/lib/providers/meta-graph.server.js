@@ -105,13 +105,14 @@ export function readMetaOAuthConfig(environment = process.env) {
   });
 }
 
-export function buildMetaAuthorizationUrl({config, state}) {
+export function buildMetaAuthorizationUrl({config, state, rerequest = false}) {
   const version = exactVersion(config?.graphVersion);
   const url = new URL(`/${version}/dialog/oauth`, META_AUTHORIZATION_ORIGIN);
   url.searchParams.set("client_id", nonEmpty(config?.appId, "META_APP_ID_REQUIRED", 256));
   url.searchParams.set("redirect_uri", exactRedirect(config?.redirectUri));
   url.searchParams.set("state", nonEmpty(state, "META_OAUTH_STATE_REQUIRED", 128));
   url.searchParams.set("response_type", "code");
+  if (rerequest === true) url.searchParams.set("auth_type", "rerequest");
   url.searchParams.set("scope", oauthPermissionScopes("meta", oauthPermissionProfileFromState("meta", state)).join(","));
   return url.toString();
 }
@@ -166,7 +167,22 @@ function expiryIso(data, now) {
   return new Date(expiry * 1000).toISOString();
 }
 
-export async function inspectMetaAccessToken({
+export function metaOAuthSubject(config, userId) {
+  return typeof userId === "string"
+    && /^[1-9][0-9]*$/.test(userId)
+    ? createHmac("sha256", config.appSecret)
+        .update(JSON.stringify(["adstable/meta/oauth-subject/v1", config.appId, userId]))
+        .digest("hex")
+    : null;
+}
+
+// Only a validated OAuth exchange can supply the private subject binding.
+// Ordinary reinspection continues to expose just the safe grant fields.
+export async function inspectMetaAccessToken(options) {
+  return (await inspectGrant(options)).grant;
+}
+
+async function inspectGrant({
   config,
   accessToken: inputToken,
   fetchFn = fetch,
@@ -188,6 +204,9 @@ export async function inspectMetaAccessToken({
     throw new MetaGraphError("META_TOKEN_INSPECTION_FAILED", "Meta token inspection could not complete");
   }
   const data = inspected?.data;
+  if (permissionProfile === "identity_v1" && typeof data?.is_valid !== "boolean") {
+    throw new MetaGraphError("META_TOKEN_INSPECTION_FAILED", "Meta token validity could not be confirmed");
+  }
   if (!data || data.is_valid !== true) {
     throw new MetaGraphError("META_REAUTHORIZATION_REQUIRED", "Meta token validation failed");
   }
@@ -210,7 +229,8 @@ export async function inspectMetaAccessToken({
   }
   const verifiedAt = now();
   const expiresAt = expiryIso(data, () => verifiedAt);
-  return Object.freeze({scopes, expiresAt, verifiedAt: verifiedAt.toISOString()});
+  const grant = Object.freeze({scopes, expiresAt, verifiedAt: verifiedAt.toISOString()});
+  return {grant, userId: data.user_id};
 }
 
 export async function exchangeAndValidateMetaAuthorizationCode({
@@ -245,9 +265,12 @@ export async function exchangeAndValidateMetaAuthorizationCode({
   });
   const longToken = accessToken(long, "META_LONG_LIVED_TOKEN_MISSING");
 
-  const {scopes, expiresAt, verifiedAt} = await inspectMetaAccessToken({config,
+  const {grant: {scopes, expiresAt, verifiedAt}, userId} = await inspectGrant({config,
     accessToken: longToken, permissionProfile, fetchFn, now});
+  // A missing user ID must never fall back to an ad account, profile or page.
+  const subject = permissionProfile === "identity_v1" ? metaOAuthSubject(config, userId) : null;
   return Object.freeze({
+    ...(subject ? {metaSubject: subject} : {}),
     tokenSet: Object.freeze({
       access_token: longToken,
       token_type: "Bearer",

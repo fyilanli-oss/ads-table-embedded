@@ -1,3 +1,4 @@
+import {AsyncLocalStorage} from "node:async_hooks";
 import pg from "pg";
 import {SUPABASE_ROOT_CA_2021} from "./supabase-root-ca-2021.server.js";
 
@@ -83,9 +84,37 @@ export function createRuntimePostgresClient({
     throw new TypeError("Postgres pool must provide query");
   }
 
+  // Repositories bind query at startup. Pin only this async callback to one client.
+  const transactions = new AsyncLocalStorage();
   return Object.freeze({
+    async withTransaction(work) {
+      if (transactions.getStore()) throw new Error("NESTED_RUNTIME_TRANSACTION");
+      const client = await pool.connect();
+      const scope = {client};
+      let discard = false;
+      try {
+        await client.query("BEGIN");
+        const result = await transactions.run(scope, work);
+        scope.client = null;
+        const committed = await client.query("COMMIT");
+        if (committed.command !== "COMMIT") throw new Error("RUNTIME_COMMIT_FAILED");
+        return result;
+      } catch (error) {
+        scope.client = null;
+        try {
+          await client.query("ROLLBACK");
+        } catch {
+          discard = true;
+        }
+        throw error;
+      } finally {
+        client.release(discard);
+      }
+    },
     query(text, values) {
-      return pool.query({text, values});
+      const scope = transactions.getStore();
+      if (scope && !scope.client) throw new Error("RUNTIME_TRANSACTION_CLOSED");
+      return (scope ? scope.client : pool).query({text, values});
     },
     close: typeof pool.end === "function" ? () => pool.end() : async () => {},
   });

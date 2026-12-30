@@ -14,6 +14,20 @@ export const GOOGLE_ADS_REST_VERSION = "v25";
 
 const CUSTOMER_RESOURCE_PATTERN = /^customers\/([0-9]+)$/;
 const TOKEN_TYPE_PATTERN = /^Bearer$/i;
+// Distinguish an explicit scope loss on renewal from absent/malformed scope
+// metadata, expired local evidence, or an account-level access denial.
+const incompleteRefreshGrants = new WeakSet();
+export function isGoogleRefreshScopeLoss(error) {
+  return incompleteRefreshGrants.has(error);
+}
+const rejectedRefreshGrants = new WeakSet();
+export function isGoogleRefreshGrantRejected(error) {
+  return rejectedRefreshGrants.has(error);
+}
+const reportingAccessDenials = new WeakSet();
+export function isGoogleReportingAccessDenied(error) {
+  return reportingAccessDenials.has(error);
+}
 const restFailureMetadata = new WeakMap();
 const customerNotEnabledFailures = new WeakSet();
 const accountDiscoveryExclusionFailures = new WeakSet();
@@ -55,6 +69,15 @@ function restRequestFailure(message, details, operation, payload) {
   // Only the actual REST response can grant this narrow discovery exception.
   // Mixed, missing or malformed error details must retain first-error stopping.
   const failureDetails = payload?.error?.details;
+  // A bare Ads Search denial warrants a check, never a claim of revocation.
+  // Reject other explicit causes (developer token, project, quota, etc.).
+  if (operation === "search" && details.status === 403 && payload?.error?.status === "PERMISSION_DENIED"
+    && (failureDetails === undefined || (Array.isArray(failureDetails) && failureDetails.length > 0
+      && failureDetails.every(detail => Array.isArray(detail?.errors) && detail.errors.length > 0
+        && detail.errors.every(item => item?.errorCode && Object.keys(item.errorCode).length === 1
+          && item.errorCode.authorizationError === "USER_PERMISSION_DENIED"))))) {
+    reportingAccessDenials.add(error);
+  }
   const exclusionCode = failureDetails?.[0]?.errors?.[0]?.errorCode?.authorizationError;
   if (operation === "search" && details.status === 403
     && payload?.error?.status === "PERMISSION_DENIED"
@@ -205,7 +228,7 @@ async function postTokenForm({ form, fetchFn }) {
   });
   const payload = await jsonResponse(response);
   if (!response.ok) {
-    throw new GoogleAdsRestError(
+    const failure = new GoogleAdsRestError(
       "GOOGLE_ADS_OAUTH_TOKEN_EXCHANGE_FAILED",
       "Google OAuth token endpoint rejected the request",
       {
@@ -214,6 +237,10 @@ async function postTokenForm({ form, fetchFn }) {
         request_id: responseHeader(response, "x-guploader-uploadid"),
       },
     );
+    if (form.grant_type === "refresh_token" && response.status === 400 && payload?.error === "invalid_grant") {
+      rejectedRefreshGrants.add(failure);
+    }
+    throw failure;
   }
   return payload;
 }
@@ -331,11 +358,18 @@ export async function refreshGoogleAdsAccessToken({
       grant_type: "refresh_token",
     },
   });
-  if (permissionProfile === "identity_v1") validateIdentityOAuthGrantedScopes("google_ads", payload?.scope);
   const normalized = normalizedTokenSet(payload, {
     requireRefreshToken: true,
     existingRefreshToken: retainedRefreshToken,
   });
+  if (permissionProfile === "identity_v1") {
+    try {
+      validateIdentityOAuthGrantedScopes("google_ads", payload?.scope);
+    } catch (error) {
+      if (error.code === "OAUTH_IDENTITY_SCOPE_NOT_GRANTED") incompleteRefreshGrants.add(error);
+      throw error;
+    }
+  }
   return permissionProfile === "identity_v1" ? stampGoogleIdentityCredential(normalized, now) : normalized;
 }
 

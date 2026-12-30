@@ -118,10 +118,17 @@ export function createRefreshPdSourceReader({verified, database, tokenVault, wor
   const bridge = recordBridge === undefined ? null : copy(recordBridge);
   const query = database.query.bind(database), loadToken = tokenVault.loadProviderTokenSet.bind(tokenVault);
   const loadBound = workStore.loadBoundAuthority.bind(workStore), loadQuota = workStore.loadQuotaContext.bind(workStore);
-  // Existing reporting readers may request reauthorization/rotation on failures.
-  // This entry is read-only: it never converts a failed read into a credential write.
+  // Prewrite reads cannot change connection state or resume reporting. Keep the
+  // SQL allowlist as an independent backstop for the read-only authority mode.
   const readDatabase = {query(sql, values) {
-    if (!/^select \* from integrations\.(load_provider_identity_authority|load_provider_account_authority|load_provider_connection_lifecycle_by_owner)\(/.test(sql.trim())) fail("WRITE_FORBIDDEN");
+    const statement = sql.trim().replace(/\s+/g, " ");
+    // Meta must recheck pending removal on every account read, including pagination.
+    const accountRead = claim.provider === "meta"
+      ? statement === "select a.* from integrations.load_provider_account_authority($1::uuid,$2::bigint,$3::text) a where integrations.meta_reporting_read_allowed($1,$2,a.connection_id,a.credential_id)"
+        && values?.length === 3 && values[0] === owner.workspaceId
+        && String(values[1]) === claim.installGeneration && values[2] === "meta"
+      : statement.startsWith("select * from integrations.load_provider_account_authority(");
+    if (!accountRead && !/^select \* from integrations\.(load_provider_identity_authority|load_provider_connection_lifecycle_by_owner)\(/.test(sql.trim())) fail("WRITE_FORBIDDEN");
     return query(sql, values);
   }};
   const authority = createIdentityAuthorityRepository(readDatabase);
@@ -214,7 +221,7 @@ export function createRefreshPdSourceReader({verified, database, tokenVault, wor
         const dateWindow = {start: window.from, end: window.to};
         let evidence, pmaxEvidence = null, shoppingEvidence = null, searchEvidence = null, pmaxMembershipState = null, pmaxHistoryEvidence = null;
         if (claim.provider === "google_ads") {
-          const client = clients.google(config);
+          const client = clients.google({...config, readOnlyAuthority: true});
           evidence = pd ? await client.readPdEvidenceSnapshot({installationAuthority: owner, dateWindow, flow: pd.flow,
             limits: {maxPages: boundLimits.maxPages, maxRows: boundLimits.maxRows, maxBytes: boundLimits.maxBytes}, nativeMetadata})
             : await client.readEvidencePage({installationAuthority: owner, queryFamily, dateWindow});
@@ -286,7 +293,7 @@ export function createRefreshPdSourceReader({verified, database, tokenVault, wor
             }
           }
         }
-        else if (claim.provider === "meta") evidence = await clients.meta({...config, appSecret: env.META_APP_SECRET})
+        else if (claim.provider === "meta") evidence = await clients.meta({...config, readOnlyAuthority: true, appSecret: env.META_APP_SECRET})
           .readDailyEvidenceSnapshot({installationAuthority: owner, dateWindow, includePromotedProductMetrics: true, nativeMetadata});
         else evidence = await clients.klaviyo(config).readPdEvidenceSnapshot({installationAuthority: owner, businessDate: window.from,
           nativeMetadata,

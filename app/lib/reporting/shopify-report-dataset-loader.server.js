@@ -1,3 +1,5 @@
+import {allowsUnmappedContribution} from "./shopify-report-row.server.js";
+
 const readPublicationSql = `select analytics.read_shopify_report_dataset(
   $1::uuid,$2::bigint,$3::bigint,$4::text,$5::text,$6::uuid,$7::text,$8::date,$9::text,$10::uuid,$11::text,$12::jsonb,$13::integer
 ) as result`;
@@ -33,7 +35,8 @@ export function createShopifyReportDatasetLoader({database, projectReport, now =
       || publication.provider !== owner.provider || publication.accountId !== owner.accountId
       || !receipt.batchIds.includes(publication.sourceBatchId)
       || !Array.isArray(publication.sales) || !Array.isArray(publication.placements)
-      || (publication.channelSales !== undefined && !Array.isArray(publication.channelSales))) {
+      || (publication.channelSales !== undefined && !Array.isArray(publication.channelSales))
+      || (publication.searchChannelSales !== undefined && !Array.isArray(publication.searchChannelSales))) {
       throw new Error("SHOPIFY_REPORT_DATASET_READ_INVALID");
     }
 
@@ -41,6 +44,7 @@ export function createShopifyReportDatasetLoader({database, projectReport, now =
       JSON.stringify([sale.campaignType, sale.campaignId, sale.channelType, sale.channelId])));
     if (publication.sales.some(sale => !salesOnlyChannels.has(
       JSON.stringify([sale.campaignType, sale.campaignId, sale.channelType, sale.channelId]))
+      && !allowsUnmappedContribution(owner.provider, sale)
       && (sale.sourceCompleteness !== "complete" || sale.soldMappingMissing === true
         || sale.advertisedMappingMissing === true))) return null;
     const report = await projectReport(publication);

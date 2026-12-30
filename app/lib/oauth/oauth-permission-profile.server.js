@@ -3,9 +3,7 @@ export const GOOGLE_MERCHANT_OAUTH_SCOPE = "https://www.googleapis.com/auth/cont
 export const META_REPORTING_SCOPE = "ads_read";
 export const META_CATALOG_PERMISSION_DEPENDENCIES = Object.freeze({
   catalog_management: Object.freeze(["business_management"]),
-  business_management: Object.freeze(["pages_read_engagement", "pages_show_list"]),
-  pages_read_engagement: Object.freeze(["pages_show_list"]),
-  pages_show_list: Object.freeze([]),
+  business_management: Object.freeze([]),
 });
 const IDENTITY_SUFFIX = ".identity-v1";
 
@@ -81,8 +79,12 @@ export function validateIdentityOAuthGrantedScopes(provider, nativeScopes) {
   if (!values || values.length < 1 || values.length > 100
     || values.some(value => typeof value !== "string" || !value || value.length > 200 || /\s/.test(value))
     || new Set(values).size !== values.length) throw new OAuthPermissionProfileError("OAUTH_IDENTITY_SCOPE_RESPONSE_INVALID");
-  if (oauthPermissionScopes(provider, "identity_v1").some(scope => !values.includes(scope))) {
-    throw new OAuthPermissionProfileError("OAUTH_IDENTITY_SCOPE_NOT_GRANTED");
+  const missing = oauthPermissionScopes(provider, "identity_v1").filter(scope => !values.includes(scope));
+  if (missing.length) {
+    const error = new OAuthPermissionProfileError("OAUTH_IDENTITY_SCOPE_NOT_GRANTED");
+    // Only names from our own required list can reach Settings.
+    if (provider === "meta") error.missingScopes = Object.freeze(missing);
+    throw error;
   }
   return Object.freeze(values);
 }

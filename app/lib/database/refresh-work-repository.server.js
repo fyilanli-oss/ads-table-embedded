@@ -1,3 +1,4 @@
+import {inspectDailyProgress} from "../refresh/daily-progress.server.js";
 import {refreshStopInput, refreshWorkIdentity} from "../refresh/work-stop-policy.server.js";
 import {takeRefreshQuotaWait} from "../refresh/quota-work-wait.server.js";
 import {refreshTickGenerationValid} from "../refresh/scheduled-queue-check.server.js";
@@ -19,6 +20,18 @@ export function createRefreshWorkRepository(database) {
   }
   return Object.freeze({
     readAdmissionSnapshot,
+    readDailyProgress(owner, businessDate) {
+      return inspectDailyProgress(database, owner, businessDate);
+    },
+    async reservePublication(claim) {
+      const sql = "select operations.refresh_publication($1::uuid,$2::bigint,$3::bigint,$4::uuid) as result";
+      const key = [claim.workspaceId, claim.installGeneration, claim.fence];
+      const token = await result(sql, [...key, null]);
+      if (typeof token !== "string" || !/^[a-f0-9-]{36}$/.test(token)) throw Error("PUBLICATION_NOT_RESERVED");
+      return async () => {
+        if (await result(sql, [...key, token]) !== token) throw Error("PUBLICATION_CLOSE_UNCONFIRMED");
+      };
+    },
     async reviewInterruptedWork() {
       return result("select operations.review_refresh_interrupted_work() as result");
     },
@@ -107,7 +120,11 @@ export function createRefreshWorkRepository(database) {
       return result("select operations.read_refresh_work_stage($1::uuid,$2::bigint,$3::text,$4::text,$5::text,$6::bigint) as result",
         refreshWorkIdentity(claim,{claimRequired:true}));
     },
-    async recordStop(input) {
+    async recordStop({deniedAttempt,...input}) {
+      if (deniedAttempt && input.reason === "provider_permission_denied") {
+        return result("select operations.record_reporting_access_stop($1,$2,$3,$4,$5,$6,$7,$8,$9) as result",
+          [...refreshStopInput(input), deniedAttempt]);
+      }
       return result("select operations.record_refresh_work_stop($1::uuid,$2::bigint,$3::text,$4::text,$5::text,$6::bigint,$7::text,$8::bigint) as result", refreshStopInput(input));
     },
     async readStop({job}) {

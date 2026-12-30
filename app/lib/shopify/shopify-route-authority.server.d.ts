@@ -1,4 +1,6 @@
 export function resolveShopifyRouteAuthority(input: {
+  loaderContext?: object;
+  readOnlyAfterAuthentication?: () => Promise<boolean>;
   request: Request;
   authenticateAdmin: (request: Request) => Promise<any>;
   database: any;

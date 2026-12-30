@@ -12,6 +12,8 @@ import {
 } from "../oauth/oauth-transaction.server.js";
 
 export async function resolveShopifyRouteAuthority({
+  loaderContext,
+  readOnlyAfterAuthentication,
   request,
   authenticateAdmin,
   database,
@@ -23,11 +25,17 @@ export async function resolveShopifyRouteAuthority({
   const identity = await readVerifiedShopifyAdminIdentity({
     admin: context.admin,
     sessionToken: context.sessionToken,
+    loaderContext,
   });
+  // Removal must never queue behind a refresh's installation write.
+  if (await readOnlyAfterAuthentication?.()) {
+    return activeAuthority(context, identity, database);
+  }
   const installation = await bootstrapWorkspaceInstallation({
     session: identity.session,
     shop: identity.shop,
     verifiedAt: new Date(),
+    loaderContext,
     repository: createShopifyRuntimeRepositories(database).installation,
   });
   return Object.freeze({
@@ -51,6 +59,10 @@ export async function resolveReadOnlyShopifyRouteAuthority({
     admin: context.admin,
     sessionToken: context.sessionToken,
   });
+  return activeAuthority(context, identity, database);
+}
+
+async function activeAuthority(context, identity, database) {
   const installation = await createShopifyRuntimeRepositories(database).installation.resolveActive({
     shopId: identity.shop.shopId,
     shopDomain: identity.shop.myshopifyDomain,

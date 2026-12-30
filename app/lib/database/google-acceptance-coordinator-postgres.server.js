@@ -5,6 +5,10 @@ import {SUPABASE_ROOT_CA_2021} from "./supabase-root-ca-2021.server.js";
 export const GOOGLE_ACCEPTANCE_COORDINATOR_ROLE="adstable_refresh_coordinator";
 export const GOOGLE_ACCEPTANCE_COORDINATOR_RPC=Object.freeze([
  [
+  "select operations.pause_google_merchant_products($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) as result",
+  "operations.pause_google_merchant_products(uuid,bigint,uuid,bigint,text,bigint,text,bigint,bigint,text)"
+ ],
+ [
   "select operations.read_refresh_preflight_snapshot() as result",
   "operations.read_refresh_preflight_snapshot()"
  ],
@@ -43,6 +47,10 @@ export const GOOGLE_ACCEPTANCE_COORDINATOR_RPC=Object.freeze([
  [
   "select operations.read_refresh_admission_snapshot() as result",
   "operations.read_refresh_admission_snapshot()"
+ ],
+ [
+  "select operations.record_reporting_access_stop($1,$2,$3,$4,$5,$6,$7,$8,$9) as result",
+  "operations.record_reporting_access_stop(uuid,bigint,text,text,text,bigint,text,bigint,uuid)"
  ],
  [
   "select operations.record_refresh_work_stop($1::uuid,$2::bigint,$3::text,$4::text,$5::text,$6::bigint,$7::text,$8::bigint) as result",

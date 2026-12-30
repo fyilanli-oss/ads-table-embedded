@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {readFile} from "node:fs/promises";
-import {buildGoogleReportingQueries, fetchGoogleReportingPage} from "../app/lib/providers/google-reporting.server.js";
+import {merchantLanguage} from "../app/lib/database/google-merchant-language.server.js";
+import {buildGoogleProductIntentQueries, buildGoogleReportingQueries, fetchGoogleReportingPage} from "../app/lib/providers/google-reporting.server.js";
 import {GOOGLE_LIVE_EVIDENCE_QUERY_FAMILIES} from "../app/lib/providers/google-live-evidence.server.js";
 
 const window = {start: "2026-10-01", end: "2026-10-02"};
@@ -20,10 +21,18 @@ const selectedFields = query => query.split("\nFROM ")[0].replace(/^SELECT\n/, "
 test("Shopping and PMax retain every product field with disjoint campaign filters", () => {
   const queries = buildGoogleReportingQueries({dateWindow: window});
   assert.deepEqual(selectedFields(queries.shopping_product_daily), [
-    ...productFields.slice(0, 4), "ad_group.id", "ad_group.name", ...productFields.slice(4),
+    ...productFields.slice(0, 4), "ad_group.id", "ad_group.name", ...productFields.slice(4), "segments.product_language",
   ]);
-  // PMax adds language to disambiguate the product namespace for Channel links;
-  // the existing Shopping projection and every shared product field are retained.
+  assert.ok(selectedFields(queries.shopping_cart_data_product_sales_daily).includes("segments.product_language"));
+  assert.ok(selectedFields(buildGoogleProductIntentQueries(window).shopping_product_intent_daily).includes("segments.product_language"));
+  assert.equal(merchantLanguage("languageConstants/1000"), "en");
+  assert.equal(merchantLanguage("languageConstants/1037"), "tr");
+  assert.equal(merchantLanguage("tr"), "tr");
+  // Both product queries include the Merchant content language. Historical Shopping
+  // query signatures remain readable through the explicit legacy option.
+  assert.deepEqual(selectedFields(buildGoogleReportingQueries({dateWindow:window,productLanguages:false}).shopping_product_daily), [
+    ...productFields.slice(0,4), "ad_group.id", "ad_group.name", ...productFields.slice(4),
+  ]);
   assert.deepEqual(selectedFields(queries.pmax_product_daily), [...productFields, "segments.product_language"]);
   for (const [family, type] of [["shopping_product_daily", "SHOPPING"], ["pmax_product_daily", "PERFORMANCE_MAX"]]) {
     assert.equal(queries[family].split("\nFROM ")[1],

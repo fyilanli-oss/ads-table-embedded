@@ -34,7 +34,7 @@ export function handleServerError(_error, {request}) {
 }
 
 const FEATURES = new Set(["google_ads", "meta", "klaviyo", "shopify_products", "shopify_orders"]);
-const INTENTS = new Set(["permission_connect", "permission_callback", "permission_status", "permission_reconcile", "permission_change_reporting", "permission_disconnect", "permission_revoke_products", "permission_revoke_orders", "permission_select_accounts", "permission_select_reporting"]);
+const INTENTS = new Set(["permission_connect", "permission_callback", "permission_status", "permission_reconcile", "permission_change_reporting", "permission_disconnect", "permission_revoke_products", "permission_revoke_orders", "permission_select_accounts", "permission_select_reporting", "permission_select_merchant", "permission_list_merchants", "permission_change_merchant", "permission_check_merchant_products"]);
 const CODES = new Set([
   "SHOPIFY_SETUP_REQUEST_DISABLED", "SHOPIFY_SETUP_OPTIONAL_SCOPES_RELEASE_REQUIRED",
   "SHOPIFY_SETUP_PERMISSION_OBSERVATION_UNCONFIRMED", "SHOPIFY_SETUP_OPTIONAL_SCOPES_READ_FAILED",

@@ -9,9 +9,10 @@ import type {PermissionSettingsResult} from "../lib/shopify/permission-settings.
 import {requestShopifyScopeWindow} from "../lib/ui/shopify-scope-window.js";
 import type {ProductPermissionStatus} from "../lib/shopify/product-permission-status.server.js";
 
-type DisconnectModel = {key: string; feature: "google_ads" | "meta"; expected: {connectionId: string; version: number}; owner: string | null | undefined};
+type DisconnectModel = {final: boolean; key: string; feature: "google_ads" | "meta"; expected: {connectionId: string; version: number}; owner: string | null | undefined};
 type Reply = PermissionSettingsResult & {requestId: string};
 type Props = {
+  productsReady: boolean;
   availability: Readonly<Record<PermissionFeature, boolean>>;
   unavailableReasons?: Readonly<Partial<Record<PermissionFeature, string>>>;
   externalBusy?: boolean;
@@ -20,7 +21,8 @@ type Props = {
   shopifyShopId?: string | null;
   onProductStatus?(value: ProductPermissionStatus): void;
   onOrderStatus?(value: ProductPermissionStatus): void;
-  initialProviders?: Partial<Record<"google_ads" | "meta", {view: string; notice?: string | null; permission?: PermissionSettingsResult; connectionBinding?: {connectionId: string; version: number}}>>;
+  initialProviders?: Partial<Record<"google_ads" | "meta", {view: string; missingScopes?: readonly string[]; notice?: string | null; permission?: PermissionSettingsResult; connectionBinding?: {connectionId: string; version: number}}>>;
+  onReauthorization?(feature: "google_ads" | "meta"): void;
   onDisconnected?(feature: "google_ads" | "meta"): void;
   onConnection?(feature: "google_ads" | "meta", connection: import("../lib/shopify/permission-settings.server.js").PermissionSelection): void;
   onResume(feature: PermissionFeature, stage: string): void;
@@ -30,13 +32,13 @@ type Props = {
 // request. Shopify consent stays in Settings through App Bridge; the server
 // prepares a fixed scope and verifies actual grants after the native window.
 const isShopifyPermission = (feature: unknown) => feature === "shopify_products" || feature === "shopify_orders";
-export function usePermissionSettings({availability, unavailableReasons, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, initialProviders, onConnection, onDisconnected, externalBusy = false, externalLock}: Props) {
+export function usePermissionSettings({productsReady, availability, unavailableReasons, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, initialProviders, onConnection, onDisconnected, onReauthorization, externalBusy = false, externalLock}: Props) {
   const fetcher = useFetcher<Reply>();
   const activeView = useRef(true);
-  const callbacks = useRef({availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, initialProviders, externalBusy, externalLock, submit: fetcher.submit});
-  callbacks.current = {availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, initialProviders, externalBusy, externalLock, submit: fetcher.submit};
+  const callbacks = useRef({productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, onReauthorization, initialProviders, externalBusy, externalLock, submit: fetcher.submit});
+  callbacks.current = {productsReady, availability, onResume, productOwner, shopifyShopId, onProductStatus, onOrderStatus, onConnection, onDisconnected, onReauthorization, initialProviders, externalBusy, externalLock, submit: fetcher.submit};
   const pending = useRef<{
-    requestId: string; feature: PermissionFeature;
+    requestId: string; feature: PermissionFeature; intent: string;
     resolve(reply: Reply): void; reject(): void;
   } | null>(null);
   const [feedback, setFeedbackValue] = useState<PermissionSettingsResult | null>(null);
@@ -56,9 +58,9 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
   const [checking, setChecking] = useState(false);
   const [checkingFeature, setCheckingFeature] = useState<PermissionFeature | null>(null);
   const [removingProduct, setRemovingProduct] = useState(false);
-  const [removalNotice, setRemovalNotice] = useState<{owner: string | null | undefined; kind: "removed" | "unknown"} | null>(null);
+  const [removalNotice, setRemovalNotice] = useState<{owner: string | null | undefined; kind: "removed" | "unknown" | "busy"} | null>(null);
   const productRemovalResult = removalNotice?.owner === productOwner ? removalNotice?.kind ?? null : null;
-  const setProductRemovalResult = (kind: "removed" | "unknown" | null) => setRemovalNotice(kind ? {owner: callbacks.current.productOwner, kind} : null);
+  const setProductRemovalResult = (kind: "removed" | "unknown" | "busy" | null) => setRemovalNotice(kind ? {owner: callbacks.current.productOwner, kind} : null);
   const [removingOrder, setRemovingOrder] = useState(false);
   const [orderNotice, setOrderNotice] = useState<{owner: string | null | undefined; kind: "removed" | "unknown"} | null>(null);
   const orderRemovalResult = orderNotice?.owner === productOwner ? orderNotice?.kind ?? null : null;
@@ -87,11 +89,15 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
   const disconnectIntent = useRef(false);
   const selectionIntent = useRef<{owner: string | null | undefined; model: SelectionModel; input: SelectionInput | null; failed: boolean} | null>(null);
   const [selectionActivity, setSelectionActivity] = useState<string | null>(null);
-  const execute = useCallback((intent: "permission_connect" | "permission_status" | "permission_reconcile" | "permission_change_reporting" | "permission_disconnect" | "permission_revoke_products" | "permission_revoke_orders" | "permission_select_accounts" | "permission_select_reporting", feature: PermissionFeature, fields: Record<string, string> = {}) => {
+  const [disconnectNotice, setDisconnectNotice] = useState<{
+    owner: Props["productOwner"]; feature: PermissionFeature; busy: boolean;
+  } | null>(null);
+  const execute = useCallback((intent: "permission_connect" | "permission_status" | "permission_reconcile" | "permission_change_reporting" | "permission_check_disconnect" | "permission_disconnect" | "permission_revoke_products" | "permission_revoke_orders" | "permission_select_accounts" | "permission_select_reporting" | "permission_select_merchant" | "permission_list_merchants" | "permission_change_merchant" | "permission_check_merchant_products", feature: PermissionFeature, fields: Record<string, string> = {}) => {
     if (pending.current) return Promise.reject(new Error("PERMISSION_ACTION_PENDING"));
     return new Promise<Reply>((resolve, reject) => {
+      setDisconnectNotice(current => current?.feature === feature ? null : current);
       const requestId = crypto.randomUUID();
-      pending.current = {requestId, feature, resolve, reject: () => reject(new Error("PERMISSION_RESULT_UNKNOWN"))};
+      pending.current = {requestId, feature, intent, resolve, reject: () => reject(new Error("PERMISSION_RESULT_UNKNOWN"))};
       const failed = () => {
         if (pending.current?.requestId === requestId) {
           pending.current.reject(); pending.current = null;
@@ -116,7 +122,8 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
 
   const flow = useRef<ReturnType<typeof createPermissionExplanationFlow> | null>(null);
   if (!flow.current) flow.current = createPermissionExplanationFlow({
-    canRequest: feature => callbacks.current.availability[feature] === true,
+    canRequest: feature => callbacks.current.availability[feature] === true
+      && (isShopifyPermission(feature) || callbacks.current.productsReady),
     request: async feature => {
       const requestOwner = callbacks.current.productOwner;
       const requestShopId = callbacks.current.shopifyShopId;
@@ -127,7 +134,9 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
       let failureCode = "SHOPIFY_CONNECT_PREPARATION_UNCONFIRMED";
       if (isShopifyPermission(feature)) setShopifyFailure(null);
       try {
-        let reply = await execute("permission_connect", feature);
+        const meta = callbacks.current.initialProviders?.meta;
+        const rerequest = feature === "meta" && meta?.view === "reauthorization" && meta.missingScopes?.length;
+        let reply = await execute("permission_connect", feature, rerequest ? {rerequest: "1"} : {});
         if (!current()) throw new Error("PERMISSION_VIEW_CHANGED");
         if (reply.kind === "scope_request") {
           const binding = {...reply.binding};
@@ -143,6 +152,9 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
           if (!current()) throw new Error("PERMISSION_VIEW_CHANGED");
         }
         if (isShopifyPermission(feature) && !["status", "unknown", "unavailable"].includes(reply.kind)) throw new Error("PERMISSION_READBACK_INVALID");
+        if (!isShopifyPermission(feature) && reply.kind === "status" && reply.stage === "products_required") {
+          callbacks.current.onProductStatus?.("missing");
+        }
         productReply(reply);
         orderReply(reply);
         observed = true;
@@ -170,6 +182,7 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
   const controller = flow.current;
   const [snapshot, setSnapshot] = useState(controller.snapshot);
   const open = (feature: PermissionFeature) => {
+    if (!isShopifyPermission(feature) && !callbacks.current.productsReady) return;
     if (hasUnknownResult || (callbacks.current.externalBusy || callbacks.current.externalLock?.current) || pending.current || checking || selectionIntent.current || selectionModel || disconnectSession.current) return;
     const next = controller.open(feature);
     if (next) { setFeedback(null); setSnapshot(next); }
@@ -194,7 +207,7 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
   const openSelection = useCallback((reply: PermissionSettingsResult) => {
     if ((callbacks.current.externalBusy || callbacks.current.externalLock?.current) || pending.current || selectionIntent.current || controller.snapshot.phase !== "idle" || reply.kind !== "status" || !reply.selection
       || (reply.feature !== "google_ads" && reply.feature !== "meta")
-      || !["select_account", "select_reporting_account"].includes(reply.stage)) return;
+      || !["select_account", "select_reporting_account", "select_merchant", "switch_merchant"].includes(reply.stage)) return;
     lastSelection.current[reply.feature] = reply.selection;
     const model: SelectionModel = {key: crypto.randomUUID(), feature: reply.feature,
       stage: reply.stage as SelectionModel["stage"], selection: reply.selection};
@@ -225,14 +238,17 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
     setChecking(false); setCheckingFeature(null); setSelectionActivity(null);
     setSnapshot(controller.invalidate());
   }, [productOwner, controller]);
-  const checkStatus = async (feature: PermissionFeature, openNext = false) => {
+  const checkStatus = async (feature: PermissionFeature, openNext = false, merchant?: Record<string,string>) => {
     if (pending.current || selectionIntent.current || disconnectSession.current || ["explaining", "hiding_for_cancel", "hiding_for_connect", "starting"].includes(controller.snapshot.phase)) return;
     setChecking(true);
     setCheckingFeature(feature);
     const requestOwner = callbacks.current.productOwner;
     try {
-      const reply = await execute("permission_status", feature);
+      const reply = merchant ? await execute("permission_check_merchant_products", feature, merchant)
+        : await execute("permission_status", feature);
       if (!activeView.current || requestOwner !== callbacks.current.productOwner) return;
+      if (merchant && feature === "google_ads" && reply.kind === "status" && reply.stage === "reporting_selected" && reply.connection)
+        callbacks.current.onConnection?.(feature,reply.connection);
       productReply(reply);
       orderReply(reply);
       setFeedback(reply);
@@ -276,18 +292,39 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
     setChecking(true);
     setSelectionActivity("Saving selection…");
     try {
-      const intent = model.stage === "select_account" ? "permission_select_accounts" : model.stage === "change_reporting" ? "permission_change_reporting" : "permission_select_reporting";
+      const intent = model.stage === "change_merchant" ? "permission_change_merchant" : model.stage === "select_merchant" ? "permission_select_merchant" : model.stage === "select_account" ? "permission_select_accounts" : (model.stage === "change_reporting" || model.stage === "switch_merchant") ? "permission_change_reporting" : "permission_select_reporting";
       const fields: Record<string, string> = {connectionId: model.selection.connectionId, version: String(model.selection.version)};
       if (model.stage === "select_account") fields.selectedAccountIds = JSON.stringify(input.accountIds ?? []);
+      else if (model.stage === "switch_merchant" || (model.stage === "change_reporting" && model.selection.merchant)) {
+        const switching = model.stage === "switch_merchant";
+        fields.reportingAccountId = (switching ? model.selection.reportingAccountId : input.accountIds[0]) ?? "";
+        fields.selectionId = model.selection.merchant?.selectionId ?? "";
+        if (switching) fields.merchantId = input.accountIds[0] ?? "";
+      }
+      else if (model.stage === "change_merchant") {
+        fields.merchantId = input.accountIds[0] ?? "";
+        fields.selectionId = model.selection.merchant?.selectionId ?? "";
+      }
+      else if (model.stage === "select_merchant") fields.merchantId = input.accountIds[0] ?? "";
       else fields.reportingAccountId = input.accountIds[0] ?? "";
       const reply = await execute(intent, model.feature, fields);
       if (!activeView.current || owner !== callbacks.current.productOwner) return;
+      if (model.feature === "google_ads" && reply.kind === "status" && reply.reauthorizationRequired) {
+        clearProviderFeedback(model.feature);
+        callbacks.current.onReauthorization?.(model.feature);
+        return;
+      }
       setFeedback(reply);
+      if (reply.kind === "status" && (reply.metaAccessError || reply.reportingBusy || reply.merchantError === "refresh_in_progress")) return;
       if (reply.kind === "status" && reply.stage === "reporting_selected" && reply.connection) callbacks.current.onConnection?.(model.feature, reply.connection);
-      else openSelection(reply);
+      else if (model.feature === "google_ads" && reply.kind === "status" && reply.stage === "request_permissions") {
+        // The selection modal has finished hiding. Only the user can start consent.
+        const next = controller.open(model.feature);
+        if (next) setSnapshot(next);
+      } else openSelection(reply);
     } catch { if (activeView.current && owner === callbacks.current.productOwner) setFeedback({kind: "unknown", feature: model.feature}); }
     finally { setChecking(false); setCheckingFeature(null); setSelectionActivity(null); }
-  }, [execute, openSelection]);
+  }, [controller, execute, openSelection, clearProviderFeedback]);
   const busy = externalBusy || checking || selectionModel !== null || disconnectModel !== null || ["explaining", "hiding_for_cancel", "hiding_for_connect", "starting"].includes(snapshot.phase);
   const productRemovalUnknown = () => {
     callbacks.current.onProductStatus?.("unknown");
@@ -305,6 +342,8 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
       if (reply.kind === "status" && reply.stage === "request_permissions") {
         productReply(reply); setProductRemovalResult("removed");
         setFeedback(reply);
+      } else if (reply.kind === "status" && reply.stage === "refresh_in_progress") {
+        setProductRemovalResult("busy");
       } else productRemovalUnknown();
     } catch {if (owner === callbacks.current.productOwner) productRemovalUnknown();}
     finally {setRemovingProduct(false); setChecking(false); setCheckingFeature(null);}
@@ -345,13 +384,25 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
       || callbacks.current.initialProviders?.[feature]?.view === "error";
     setChecking(true); setCheckingFeature(feature);
     try {
-      let reply = await execute(uncertain ? "permission_reconcile" : "permission_status", feature);
+      const retry = !uncertain && feature === "google_ads" && previous?.kind === "status"
+        && ["merchant_missing","merchant_denied"].includes(previous.stage) ? previous.selection : undefined;
+      let reply = retry
+        ? await execute("permission_select_merchant",feature,{connectionId:retry.connectionId,version:String(retry.version),merchantId:""})
+        : await execute(uncertain ? "permission_reconcile" : "permission_status", feature);
       if (!activeView.current || owner !== callbacks.current.productOwner) return;
       controller.statusObserved(controller.snapshot.session, feature); setSnapshot(controller.snapshot);
       if (reply.kind === "status" && reply.stage === "reporting_selected" && reply.connection) {
         callbacks.current.onConnection?.(feature, reply.connection);
       } else if (reply.kind === "status" && reply.stage === "request_permissions") {
-        callbacks.current.onDisconnected?.(feature);
+        if (reply.reauthorizationRequired) {
+          clearProviderFeedback(feature);
+          callbacks.current.onReauthorization?.(feature);
+          return;
+        }
+        // An expired pending grant still belongs to the existing connection.
+        if (callbacks.current.initialProviders?.[feature]?.view !== "reauthorization") {
+          callbacks.current.onDisconnected?.(feature);
+        }
         // A confirmed missing grant opens the explanation, never native consent.
         setChecking(false); setCheckingFeature(null);
         const next = controller.open(feature); if (next) setSnapshot(next);
@@ -368,7 +419,24 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
     } catch { if (activeView.current && owner === callbacks.current.productOwner) setFeedback({kind: "unknown", feature}); }
     finally { setChecking(false); setCheckingFeature(null); }
   };
-  const manageProvider = async (feature: "google_ads" | "meta", operation: "reporting" | "disconnect") => {
+  const prepareDisconnect = async (feature: "meta" | "google_ads" | "klaviyo", openModal: () => void) => {
+    if (busy || hasUnknownResult || pending.current || callbacks.current.externalLock?.current
+      || selectionIntent.current || disconnectSession.current) return;
+    const owner = callbacks.current.productOwner;
+    const current = () => activeView.current && callbacks.current.productOwner === owner;
+    setChecking(true); setCheckingFeature(feature); setSelectionActivity("Checking refresh status…");
+    try {
+      const result = await execute("permission_check_disconnect", feature);
+      if (!current() || callbacks.current.externalBusy || callbacks.current.externalLock?.current) return;
+      if (result.kind === "status" && result.stage === "disconnect_ready") openModal();
+      else setDisconnectNotice({owner, feature, busy:result.kind === "status" && result.stage === "refresh_in_progress"});
+    } catch {
+      if (current()) setDisconnectNotice({owner, feature, busy:false});
+    } finally {
+      if (activeView.current) {setChecking(false); setCheckingFeature(null); setSelectionActivity(null);}
+    }
+  };
+  const manageProvider = async (feature: "google_ads" | "meta", operation: "reporting" | "disconnect" | "merchant") => {
     if (callbacks.current.externalLock?.current || hasUnknownResult || pending.current || busy || selectionIntent.current || disconnectSession.current) return;
     const owner = callbacks.current.productOwner;
     if (operation === "disconnect") {
@@ -378,17 +446,33 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
       if (!expected || !expected.connectionId || !Number.isSafeInteger(expected.version) || expected.version < 1) {
         setFeedback({kind: "unknown", feature}); return;
       }
-      const model: DisconnectModel = {key: crypto.randomUUID(), feature, owner,
+      const model: DisconnectModel = {final: false, key: crypto.randomUUID(), feature, owner,
         expected: {connectionId: expected.connectionId, version: expected.version}};
-      disconnectIntent.current = false; disconnectSession.current = model; setDisconnectModel(model);
-      return; // Opening and cancelling confirmation perform no I/O.
+      return prepareDisconnect(feature, () => {
+        disconnectIntent.current = false; disconnectSession.current = model; setDisconnectModel(model);
+      });
     }
     setChecking(true); setCheckingFeature(feature);
     try {
-      const reply = await execute("permission_reconcile", feature);
+      const reply = await execute(operation === "merchant" ? "permission_list_merchants" : "permission_reconcile", feature,
+        feature === "meta" && operation === "reporting" ? {reportingAccess: "1"} : {});
       if (!activeView.current || owner !== callbacks.current.productOwner) return;
+      if (reply.kind === "status" && reply.reauthorizationRequired) {
+        clearProviderFeedback(feature);
+        callbacks.current.onReauthorization?.(feature);
+        return;
+      }
+      if (operation === "merchant") {
+        if (reply.kind !== "status" || reply.stage !== "change_merchant" || !reply.selection) {
+          setFeedback(reply); return;
+        }
+        const model: SelectionModel = {key:crypto.randomUUID(),feature,stage:"change_merchant",selection:reply.selection};
+        selectionIntent.current = {owner,model,input:null,failed:false};
+        setSelectionModel(model);
+        return;
+      }
       setFeedback(reply);
-      if (reply.kind !== "status" || reply.stage !== "reporting_selected" || !reply.connection) return;
+      if (reply.kind !== "status" || reply.stage !== "reporting_selected" || !reply.connection || reply.metaAccessError) return;
       const model: SelectionModel = {key: crypto.randomUUID(), feature, stage: "change_reporting", selection: reply.connection};
       selectionIntent.current = {owner, model, input: null, failed: false}; setSelectionModel(model);
     } catch {if (activeView.current && owner === callbacks.current.productOwner) setFeedback({kind: "unknown", feature});}
@@ -402,9 +486,15 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
   const afterDisconnectHide = useCallback(async () => {
     const model = disconnectModel;
     if (!model || disconnectSession.current?.key !== model.key) return;
-    disconnectSession.current = null; setDisconnectModel(null);
     const confirmed = disconnectIntent.current; disconnectIntent.current = false;
-    if (!confirmed || model.owner !== callbacks.current.productOwner) return;
+    if (confirmed && !model.final && model.owner === callbacks.current.productOwner && activeView.current) {
+      const next = {...model, key: crypto.randomUUID(), final: true};
+      disconnectSession.current = next;
+      setDisconnectModel(next);
+      return;
+    }
+    disconnectSession.current = null; setDisconnectModel(null);
+    if (!confirmed || !model.final || model.owner !== callbacks.current.productOwner) return;
     setChecking(true); setCheckingFeature(model.feature); setSelectionActivity("Disconnecting…");
     try {
       const reply = await execute("permission_disconnect", model.feature, {connectionId: model.expected.connectionId, version: String(model.expected.version)});
@@ -418,6 +508,10 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
     finally {if (activeView.current && model.owner === callbacks.current.productOwner) {setChecking(false); setCheckingFeature(null); setSelectionActivity(null);}}
   }, [disconnectModel, execute, clearProviderFeedback]);
   const providerContent = (feature: "meta" | "google_ads" | "klaviyo") => {
+    if (disconnectNotice && disconnectNotice.feature === feature && disconnectNotice.owner === productOwner)
+      return <s-banner tone="warning" heading={disconnectNotice.busy
+        ? "A data refresh is currently in progress. Please try again in 5 minutes."
+        : "Could not check the refresh status. Please try again."} />;
     const reply = providerFeedback[feature] ?? null;
     if (feature !== "klaviyo") {
       const phase = snapshot.feature === feature ? snapshot.phase : "idle";
@@ -429,13 +523,44 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
       if (reply?.kind === "unavailable") return <s-banner tone="warning" heading="Connection setup is not available yet." />;
       const unknown = reply?.kind === "unknown" || phase === "unknown" || base?.view === "error" && !reply;
       const connected = reply?.kind === "status" && reply.stage === "reporting_selected" || !reply && base?.view === "connected";
+      if (connected && reply?.kind === "status" && (reply.disconnectBusy || reply.reportingBusy))
+        return <s-banner tone="warning" heading="A data refresh is currently in progress. Please try again in 5 minutes." />;
+      if (feature === "meta" && reply?.kind === "status" && reply.metaAccessError)
+        return <s-banner tone="warning" heading={reply.metaAccessError === "lost"
+          ? "Access lost. Your selection has not changed. Open Reporting Account to select an accessible account."
+          : "Meta account access could not be verified. Open Reporting Account to try again."} />;
+      if (connected && !unknown && reply?.kind === "status" && reply.merchantError)
+        return <s-banner tone="warning" heading={reply.merchantError === "refresh_in_progress"
+          ? "A data refresh is currently in progress. Please try again in 5 minutes."
+          : reply.merchantError === "merchant_denied"
+          ? "Merchant Center access is missing. Your selection has not changed."
+          : "No Merchant Center account is linked to the requested Google Ads account. Link one in Google Ads. Your selection has not changed."} />;
       if (connected && !unknown) return null;
+      if (feature === "google_ads" && !reply && !unknown && base?.view === "reauthorization") {
+        return <s-stack direction="block" gap="base">
+          <s-badge tone="warning">Reauthorization required</s-badge>
+          <s-paragraph>Google Ads authorization is no longer valid. Reconnect to resume data refreshes.</s-paragraph>
+          <s-button disabled={busy || !productsReady ? true : undefined} onClick={() => open("google_ads")}>Reconnect Google Ads</s-button>
+        </s-stack>;
+      }
+      if (feature === "meta" && !reply && !unknown && base?.view === "reauthorization") {
+        return <s-stack direction="block" gap="base">
+          <s-badge tone="warning">Reauthorization required</s-badge>
+          {base.missingScopes?.length
+            ? <s-paragraph>Missing Meta permissions: {base.missingScopes.join(", ")}. Reconnect Meta to grant access.</s-paragraph>
+            : <s-paragraph>Meta authorization has expired. Reconnect to resume data refreshes.</s-paragraph>}
+          <s-button disabled={busy || !productsReady ? true : undefined} onClick={() => open("meta")}>Reconnect Meta</s-button>
+        </s-stack>;
+      }
       const disconnected = !reply && base?.view === "disconnected";
       const stage = reply?.kind === "status" ? reply.stage
         : base?.permission?.kind === "status" ? base.permission.stage
         : base?.view === "pending_reporting" ? "select_reporting_account"
         : base?.view === "pending" ? "select_account" : null;
       const explanation = unknown || disconnected ? null
+        : stage === "merchant_missing" ? "No Merchant Center account is linked to this Google Ads account. Link one, then resume setup."
+        : stage === "merchant_denied" ? "Merchant Center access is missing. Check account and product access, then resume setup."
+        : stage === "select_merchant" ? "Select one Merchant Center account to finish setup."
         : stage === "select_reporting_account" ? "Select your reporting account to finish setup."
         : stage === "select_account" ? "Select your advertiser accounts to finish setup."
         : stage === "request_permissions" || base?.view === "permissions_incomplete" ? "Complete your permissions to finish setup." : null;
@@ -444,7 +569,7 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
           : <s-badge tone={disconnected ? undefined : "warning"}>{disconnected ? "Not connected" : "Resume setup"}</s-badge>}
         {explanation ? <s-paragraph>{explanation}</s-paragraph> : null}
         {disconnected && base?.notice === "disconnected" ? <s-banner tone="success">{feature === "meta" ? "Meta was disconnected." : "Google Ads was disconnected."}</s-banner> : null}
-        <s-button disabled={busy ? true : undefined} onClick={() => disconnected ? open(feature) : void resumeProvider(feature)}>
+        <s-button disabled={busy || !productsReady ? true : undefined} onClick={() => disconnected ? open(feature) : void resumeProvider(feature)}>
           {disconnected ? feature === "meta" ? "Connect Meta" : "Connect Google Ads" : "Resume setup"}
         </s-button>
       </s-stack>;
@@ -485,14 +610,14 @@ export function usePermissionSettings({availability, unavailableReasons, onResum
   };
   return {
     canManage: (feature: "google_ads" | "meta") => !busy && !hasUnknownResult,
-    open, checkStatus, resumeProvider, manageProvider, busy: busy || hasUnknownResult, snapshot, providerContent,
+    open, checkStatus, resumeProvider, manageProvider, prepareDisconnect, busy: busy || hasUnknownResult, snapshot, providerContent,
     shopifyFailureCode,
     removeProductAccess, removingProduct, productRemovalResult, productRemovalUnknown,
     removeOrderAccess, removingOrder, orderRemovalResult, orderRemovalUnknown,
     checkingProduct: checking ? checkingFeature === "shopify_products" : snapshot.phase === "starting" && snapshot.feature === "shopify_products",
     checkingOrder: checking ? checkingFeature === "shopify_orders" : snapshot.phase === "starting" && snapshot.feature === "shopify_orders",
     content: <>
-      {disconnectModel ? <PermissionProviderDisconnect key={disconnectModel.key} feature={disconnectModel.feature} onConfirm={confirmDisconnect} onAfterHide={afterDisconnectHide} /> : null}
+      {disconnectModel ? <PermissionProviderDisconnect key={disconnectModel.key} final={disconnectModel.final} feature={disconnectModel.feature} onConfirm={confirmDisconnect} onAfterHide={afterDisconnectHide} /> : null}
       {selectionModel ? <PermissionSetupSelection key={selectionModel.key} model={selectionModel} busy={checking} onConfirm={confirmSelection} onAfterHide={afterSelectionHide} /> : null}
       <PermissionExplanation snapshot={snapshot} requestsAvailable={snapshot.feature ? availability[snapshot.feature] : false}
         unavailableReason={snapshot.feature ? unavailableReasons?.[snapshot.feature] : undefined}

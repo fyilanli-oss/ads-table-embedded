@@ -193,7 +193,10 @@ export async function collectKlaviyoRawDatasets({accessToken,accountId,source,wi
     return [rel?.["campaign-message"]?.data?.id,rel?.["flow-message"]?.data?.id].filter(Boolean);
    }));
    const campaignProof=campaignProofs.get(record.id);
-   if(campaignProof)record.intentOpenCampaign=campaignProof;
+   if(campaignProof) {
+    record.intentOpenCampaign=campaignProof;
+    messages.add(campaignProof.messageId);
+   }
    if(messages.size!==1)continue;
    const sendDate=klaviyoIntentSendDate(record,included,evidence,messages.values().next().value);
    if(sendDate!==null) record.intentSendDate=sendDate;

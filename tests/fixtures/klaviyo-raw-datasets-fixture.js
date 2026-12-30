@@ -28,6 +28,7 @@ export function klaviyoRawDatasetsFixture({intentReady=false,linkClicksReady=fal
   if(["begin","commit","rollback"].includes(sql)||sql.startsWith("select pg_catalog.set_config"))return {rows:[]};
   if(sql===KLAVIYO_SOURCE_ROLE_CHECK_SQL)return {rows:[{role:"adstable_klaviyo_source_runner",profile_ready:true}]};
   if(sql.includes("load_provider_identity_authority"))return {rows:[identity()]};
+  if(sql.includes("operations.refresh_publication"))return {rows:[{result:"00000000-0000-4000-8000-000000000001"}]};
   if(sql.includes("load_active_installation_owner"))return {rows:[identity()]};
   if(sql.includes("token_vault_runtime_guard"))return {rows:[{contract_version:1,used_key_versions:[1]}]};
   if(sql.includes("load_provider_credential_envelope"))return {rows:[{record_id:target.credentialId,workspace_id:target.workspaceId,install_generation:3,provider:"klaviyo",payload_ciphertext:sealed.ciphertext,nonce:sealed.nonce,auth_tag:sealed.authTag,key_version:1,expires_at:token.expires_at}]};

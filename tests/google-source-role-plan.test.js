@@ -1,6 +1,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {inspectGoogleSourceRole} from "../tools/eo05-google-source-role-plan.mjs";
+import {inspectGoogleSourceRole, googleSourceRoleInstallationBodyForRehearsal,
+  googleSourceRoleBodyForPreparedDataset} from "../tools/eo05-google-source-role-plan.mjs";
+
+test("prepared Dataset role keeps all 16 checks and changes only three reviewed identity definitions",()=>{
+ const historical=googleSourceRoleInstallationBodyForRehearsal();
+ const prepared=googleSourceRoleBodyForPreparedDataset();
+ const pair=/\('([^']+)','([0-9a-f]{64})'\)/g;
+ const definitions=sql=>new Map([...sql.matchAll(pair)].map(([,name,hash])=>[name,hash]));
+ const before=definitions(historical), after=definitions(prepared);
+ assert.equal(before.size,16);
+ assert.equal(after.size,16);
+ assert.equal(prepared.replace(pair,"$1"),historical.replace(pair,"$1"));
+ assert.deepEqual([...before.keys()].filter(name=>before.get(name)!==after.get(name)),[
+  "integrations.load_provider_identity_authority(uuid,bigint,text,text,text)",
+  "identity.source_rule_review_state(jsonb,bigint,jsonb)",
+  "identity.mapping_review_state(jsonb,bigint,bigint,boolean)",
+ ]);
+ assert.equal(googleSourceRoleInstallationBodyForRehearsal(),historical);
+});
 
 function catalog(replies){const calls=[];return {calls,async query(sql,args){calls.push({sql,args});const reply=replies.shift();if(reply instanceof Error)throw reply;return {rows:reply};}};}
 test("read-only readiness never authorizes installation or activation",async()=>{

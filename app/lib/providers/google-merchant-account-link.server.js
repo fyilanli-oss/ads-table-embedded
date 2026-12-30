@@ -37,38 +37,7 @@ function limits(pages, rows) {
 export async function readGoogleMerchantAccountLink({adsClient, customerId, merchantId,
   maxPages = 100, maxLinks = 10000, signal,captureSource=false} = {}) {
   numeric(customerId); numeric(merchantId);
-  if (typeof adsClient?.search !== "function" || !limits(maxPages, maxLinks)||typeof captureSource!=="boolean") fail("GOOGLE_MERCHANT_LINK_INPUT_INVALID");
-  let pageToken = null, pages = 0;
-  const cursors = new Set(), names = new Set(), links = [];
-  const captured=[];
-  for (;;) {
-    checkAbort(signal);
-    if (pages >= maxPages) fail("GOOGLE_MERCHANT_LINK_PAGE_LIMIT");
-    let page;
-    try { page = await adsClient.search({customerId, query: GOOGLE_MERCHANT_LINK_QUERY, pageToken}); }
-    catch { fail(signal?.aborted ? "GOOGLE_MERCHANT_LINK_ABORTED" : "GOOGLE_MERCHANT_LINK_READ_FAILED"); }
-    checkAbort(signal);
-    if (!page || !Array.isArray(page.results)) fail("GOOGLE_MERCHANT_LINK_RESPONSE_INVALID");
-    pages += 1;
-    for (const row of page.results) {
-      const link = row?.productLink;
-      if (link?.type !== "MERCHANT_CENTER") fail("GOOGLE_MERCHANT_LINK_RESPONSE_INVALID");
-      const id = numeric(link.productLinkId), target = numeric(link.merchantCenter?.merchantCenterId);
-      if (link.resourceName !== `customers/${customerId}/productLinks/${id}`) fail("GOOGLE_MERCHANT_LINK_CUSTOMER_MISMATCH");
-      if (names.has(link.resourceName)) fail("GOOGLE_MERCHANT_LINK_DUPLICATE");
-      names.add(link.resourceName);
-      if (links.length >= maxLinks) fail("GOOGLE_MERCHANT_LINK_ROW_LIMIT");
-      links.push({resource_name: link.resourceName, product_link_id: id, merchant_id: target,
-        source_record: structuredClone(row)});
-    }
-    if(captureSource)captured.push({family:"google_merchant_link",payload:{after:pageToken,records:page.results.map(r=>({resourceName:r.productLink.resourceName,
-      productLinkId:r.productLink.productLinkId,type:r.productLink.type,merchantCenter:{merchantCenterId:r.productLink.merchantCenter.merchantCenterId}}))}});
-    const next = page.next_page_token;
-    if (next === null || next === "") break;
-    if (typeof next !== "string" || !next || next !== next.trim() || next.length > 4096) fail("GOOGLE_MERCHANT_LINK_CURSOR_INVALID");
-    if (cursors.has(next)) fail("GOOGLE_MERCHANT_LINK_CURSOR_REPEATED");
-    cursors.add(next); pageToken = next;
-  }
+  const {links,pages,captured}=await listGoogleMerchantLinks({adsClient,customerId,maxPages,maxLinks,signal,captureSource});
   const matches = links.filter(link => link.merchant_id === merchantId);
   const result=freeze({state: matches.length === 1 ? "confirmed" : matches.length ? "ambiguous" : "not_observed",
     customer_id: customerId, merchant_id: merchantId, complete: true, pages,
@@ -147,4 +116,41 @@ export async function readLinkedMerchantProductIdentitySnapshot({loadCurrent, de
   return freeze({snapshot, link_evidence: {before, after, scope: first.scope,
     started_at: new Date(started).toISOString(), completed_at: new Date(completed).toISOString()},
   provider_link_verified: true, shopify_mapping_state: "not_resolved", authorizes_activation: false});
+}
+
+export async function listGoogleMerchantLinks({adsClient, customerId, maxPages = 100, maxLinks = 10000, signal, captureSource = false}) {
+  numeric(customerId);
+  if (typeof adsClient?.search !== "function" || !limits(maxPages, maxLinks)||typeof captureSource!=="boolean") fail("GOOGLE_MERCHANT_LINK_INPUT_INVALID");
+  let pageToken = null, pages = 0;
+  const cursors = new Set(), names = new Set(), links = [];
+  const captured=[];
+  for (;;) {
+    checkAbort(signal);
+    if (pages >= maxPages) fail("GOOGLE_MERCHANT_LINK_PAGE_LIMIT");
+    let page;
+    try { page = await adsClient.search({customerId, query: GOOGLE_MERCHANT_LINK_QUERY, pageToken}); }
+    catch { fail(signal?.aborted ? "GOOGLE_MERCHANT_LINK_ABORTED" : "GOOGLE_MERCHANT_LINK_READ_FAILED"); }
+    checkAbort(signal);
+    if (!page || !Array.isArray(page.results)) fail("GOOGLE_MERCHANT_LINK_RESPONSE_INVALID");
+    pages += 1;
+    for (const row of page.results) {
+      const link = row?.productLink;
+      if (link?.type !== "MERCHANT_CENTER") fail("GOOGLE_MERCHANT_LINK_RESPONSE_INVALID");
+      const id = numeric(link.productLinkId), target = numeric(link.merchantCenter?.merchantCenterId);
+      if (link.resourceName !== `customers/${customerId}/productLinks/${id}`) fail("GOOGLE_MERCHANT_LINK_CUSTOMER_MISMATCH");
+      if (names.has(link.resourceName)) fail("GOOGLE_MERCHANT_LINK_DUPLICATE");
+      names.add(link.resourceName);
+      if (links.length >= maxLinks) fail("GOOGLE_MERCHANT_LINK_ROW_LIMIT");
+      links.push({resource_name: link.resourceName, product_link_id: id, merchant_id: target,
+        source_record: structuredClone(row)});
+    }
+    if(captureSource)captured.push({family:"google_merchant_link",payload:{after:pageToken,records:page.results.map(r=>({resourceName:r.productLink.resourceName,
+      productLinkId:r.productLink.productLinkId,type:r.productLink.type,merchantCenter:{merchantCenterId:r.productLink.merchantCenter.merchantCenterId}}))}});
+    const next = page.next_page_token;
+    if (next === null || next === "") break;
+    if (typeof next !== "string" || !next || next !== next.trim() || next.length > 4096) fail("GOOGLE_MERCHANT_LINK_CURSOR_INVALID");
+    if (cursors.has(next)) fail("GOOGLE_MERCHANT_LINK_CURSOR_REPEATED");
+    cursors.add(next); pageToken = next;
+  }
+  return {links,pages,captured};
 }

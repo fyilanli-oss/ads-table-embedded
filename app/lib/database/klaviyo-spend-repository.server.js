@@ -28,6 +28,7 @@ function period(row) {
     id: row.spend_period_id ?? row.id,
     amount: String(row.amount ?? row.estimated_30_day_email_spend),
     currency: row.currency ?? row.source_currency,
+    billingConfirmed: row.billingConfirmed === true,
     effectiveFrom: String(row.effective_from),
     correctionVersion: Number(row.correction_version),
     createdAt: timestamp(row.created_at),
@@ -59,7 +60,7 @@ function configuration(row) {
   });
 }
 
-function accountEvidence(account) {
+function accountEvidence(account, billingCurrency) {
   return {
     id: account.id,
     name: account.name,
@@ -67,6 +68,7 @@ function accountEvidence(account) {
     reporting_eligible: true,
     status: account.status,
     currency: account.currency,
+    billing_currency: billingCurrency,
     timezone: account.timezone,
   };
 }
@@ -82,7 +84,7 @@ export function createKlaviyoSpendRepository(database) {
         )`,
         [
           value.connectionId, value.workspaceId, value.installGeneration,
-          value.expectedVersion, JSON.stringify(accountEvidence(value.account)),
+          value.expectedVersion, JSON.stringify(accountEvidence(value.account, value.billingCurrency)),
           value.amount, value.verifiedAt,
         ],
       ), "KLAVIYO_SETUP_COMPLETE");
@@ -90,7 +92,7 @@ export function createKlaviyoSpendRepository(database) {
         connectionId: row.connection_id,
         status: row.lifecycle_status,
         version: Number(row.connection_version),
-        spendPeriod: period({...row, amount: value.amount, currency: value.account.currency}),
+        spendPeriod: period({...row, amount: value.amount, currency: value.billingCurrency, billingConfirmed: true}),
       });
     },
 
@@ -102,23 +104,14 @@ export function createKlaviyoSpendRepository(database) {
         )`,
         [
           value.connectionId, value.workspaceId, value.installGeneration,
-          value.expectedVersion, JSON.stringify(accountEvidence(value.account)),
+          value.expectedVersion, JSON.stringify({
+            ...accountEvidence(value.account, value.billingCurrency),
+            spend_request_id: value.requestId,
+          }),
           value.amount, value.verifiedAt,
         ],
       ), "KLAVIYO_SPEND_APPEND");
-      return period({...row, amount: value.amount, currency: value.account.currency});
-    },
-
-    async correct(value) {
-      return period(one(await query(
-        `select * from integrations.correct_klaviyo_spend_period(
-          $1::uuid, $2::uuid, $3::bigint, $4::uuid, $5::bigint, $6::numeric
-        )`,
-        [
-          value.connectionId, value.workspaceId, value.installGeneration,
-          value.periodId, value.expectedCorrectionVersion, value.amount,
-        ],
-      ), "KLAVIYO_SPEND_CORRECT"));
+      return period({...row, amount: value.amount, currency: value.billingCurrency, billingConfirmed: true});
     },
 
     async load(value) {

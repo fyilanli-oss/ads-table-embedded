@@ -1,9 +1,14 @@
+import {createProviderConnectionLifecycle} from "../oauth/provider-connection-lifecycle.server.js";
+import {openDailyProductsGate,stopBeforeDailyRead} from "./daily-products-gate.server.js";
 import pg from "pg";
 import {createHash} from "node:crypto";
 import {readRuntimeDatabaseConfig} from "../database/runtime-postgres.server.js";
 import {createGoogleServerRuntime} from "./google-server-runtime.server.js";
 import {createMetaRawCoordinatorPostgresClient} from "../database/meta-raw-coordinator-postgres.server.js";
-import {readMetaSourceDatabaseConfig} from "../database/meta-source-postgres.server.js";
+import {createDailyRefreshExecution} from "./daily-refresh.server.js";
+import {prepareMetaDailyWrite} from "../database/dataset-reconciliation.server.js";
+import {openMetaDailyProducts} from "./quota-authority-binding.server.js";
+import {createMetaSourcePostgresClient,readMetaSourceDatabaseConfig} from "../database/meta-source-postgres.server.js";
 import {createIdentityAuthorityRepository} from "../database/identity-authority-repository.server.js";
 import {createRefreshWorkRepository} from "../database/refresh-work-repository.server.js";
 import {createSharedQuotaRepository} from "../database/shared-quota-repository.server.js";
@@ -30,9 +35,20 @@ export function readMetaRawCapturePlan(environment,now=Date.now()) {
 }
 
 // Dedicated server process only. No route/request/session/verified-caller input,
-// OAuth execution, SDK global hook, role provisioning or owner-table SQL.
-export function createMetaRawCaptureExecution({environment,operationId,signal,now=Date.now,fetchFn=globalThis.fetch,
- runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,collectCatalogUsage=false}={}) {
+// OAuth execution, role provisioning or owner-table SQL.
+export function createMetaRawCaptureExecution(options) {
+ return createMetaCapture(options);
+}
+
+export function createMetaDailyRefreshExecution({deliver,datasetPoolFactory,...capture}={}) {
+ return createDailyRefreshExecution({
+  capture,deliver,datasetPoolFactory,prepareDataset:prepareMetaDailyWrite,
+  createCapture:({dailyDatasetHandoff,...options})=>createMetaCapture(options,dailyDatasetHandoff),
+ });
+}
+
+function createMetaCapture({environment,operationId,signal,now=Date.now,fetchFn=globalThis.fetch,
+ runtimePoolFactory=options=>new pg.Pool(options),coordinatorPoolFactory,readerPoolFactory,collectCatalogUsage=false}={},dailyDatasetHandoff) {
  const env={...environment},configuration=readMetaRawCapturePlan(env,now()),p=configuration?.target;
  if(!p||p.operationId!==operationId||typeof collectCatalogUsage!=="boolean"||typeof now!=="function"||typeof fetchFn!=="function"
   ||typeof runtimePoolFactory!=="function"||signal!==undefined&&!(signal instanceof AbortSignal))fail();
@@ -62,9 +78,10 @@ export function createMetaRawCaptureExecution({environment,operationId,signal,no
    rows:configuration.limits.maxRows+2*configuration.storageLimits.maxRows,
    bytes:configuration.limits.maxBytes+2*configuration.storageLimits.maxBytes,
    dbWrites:64+4*configuration.storageLimits.maxRows+4};
+  let products;
   let claim,phase=null,admissionSent=false,paused=false,captured=null;
   const current=()=>{const t=now();return !controller.signal.aborted&&Number.isSafeInteger(t)&&t>=start&&t<deadline;};
-  const stopped=(reason)=>Object.freeze({status:captured?.status==="unconfirmed"||captured?.sourceStored===true?"unconfirmed":"stopped",reason,sourceStored:captured?captured.sourceStored:false,
+  const stopped=(reason)=>Object.freeze({status:reason==="closure_unconfirmed"||captured?.status==="unconfirmed"||captured?.sourceStored===true?"unconfirmed":"stopped",reason,sourceStored:captured?captured.sourceStored:false,
    receiptVerified:captured?.receiptVerified??false,recordCount:null,empty:null,reservationMayExist:admissionSent&&!paused,...boundary});
   const owner={workspaceId:p.workspaceId,installGeneration:Number(p.installGeneration),shopId:p.shopId,shopDomain:p.shopDomain};
   const readIdentity=()=>identity.load({...owner,provider:"meta"});
@@ -74,9 +91,19 @@ export function createMetaRawCaptureExecution({environment,operationId,signal,no
   const sourceMatches=s=>s?.workspaceId===p.workspaceId&&s.installGeneration===p.installGeneration&&s.provider==="meta"
    &&s.accountId===p.accountId&&s.connectionId===p.connectionId&&s.connectionVersion===p.connectionVersion&&s.selectionId===p.selectionId;
   const context=()=>({claim,window:p.window});
-  async function stop(reason){
-   if(claim){try{const snapshot=await work.readAdmissionSnapshot();await work.recordStop({job:claim,reason,expectedRevision:snapshot.state.revision});}catch{}}
-   return stopped(reason);
+  async function stop(reason,sourceReason=reason,deniedAttempt){
+   if(!claim)return stopped(sourceReason);
+   let receipt;
+   try{
+    const snapshot=await work.readAdmissionSnapshot();
+    receipt=await work.recordStop({job:claim,reason,deniedAttempt,expectedRevision:snapshot.state.revision});
+   }catch{return stopped("closure_unconfirmed");}
+   if(receipt?.recorded!==true)return stopped("closure_unconfirmed");
+   // An uncertain stop is recorded, but the job still holds its reservation.
+   if(receipt.state==="uncertain")return Object.freeze({...stopped(sourceReason),status:"unconfirmed"});
+   if(!["paused","blocked"].includes(receipt.state))return stopped("closure_unconfirmed");
+   paused=true;
+   return stopped(sourceReason);
   }
   async function advance(stage){if(!current()||await work.advanceStage({...context(),expectedStage:phase,stage})!==true)throw Error("META_RAW_CAPTURE_STAGE_UNCONFIRMED");phase=stage;}
   async function execute(){
@@ -105,21 +132,86 @@ export function createMetaRawCaptureExecution({environment,operationId,signal,no
    const execution={...context(),entitlementReceipt:entitlement.receipt},q=await work.loadQuotaContext({...execution,provider:"meta"});
    if(!q||q.accountId!==p.accountId)return stop("configuration_missing");
    if(!current()||deadline-now()<70000||!bound(await readIdentity())||!current())return stop("authority_required");
+   if(dailyDatasetHandoff){
+    try{
+     products=await openDailyProductsGate({
+      environment:env,database:runtime,verified,execution,signal:controller.signal,now,fetchFn,
+      sourceClient:createMetaSourcePostgresClient,poolFactory:readerPoolFactory,openProducts:openMetaDailyProducts,
+     });
+     if(!current()||!bound(await readIdentity())||!current())throw Error("DAILY_AUTHORITY_CHANGED");
+    }catch{
+     paused=await stopBeforeDailyRead(work,claim);
+     return stopped(paused?"authority_required":"closure_unconfirmed");
+    }
+   }
    const tokenVault=Object.freeze({loadProviderTokenSet:v=>vault.loadProviderTokenSet(v)});
-   reader=createMetaRawDatasetReader({environment:env,verified,tokenVault,execution,configuration:{...configuration,operationId:p.operationId},
+   const batches=[];
+   reader=createMetaRawDatasetReader({environment:env,onStoredBatch:batch=>batches.push(batch),verified,tokenVault,execution,configuration:{...configuration,operationId:p.operationId},
     signal:controller.signal,now,fetchFn,collectCatalogUsage,poolFactory:readerPoolFactory});
    captured=await reader.run();await reader.close();
-   if(captured.status!=="stored")return {...await stop(["provider_permission_denied","provider_throttled"].includes(captured.reason)?captured.reason:"request_outcome_unknown"),datasets:captured.datasets,reason:captured.reason};
+   if(captured.reason==="reauthorization_required"){
+    if(!current()||!bound(await readIdentity())||!current())return stop("authority_check_failed_after_request");
+    const result=await stop("reauthorization_required");
+    if(!paused||result.status!=="stopped")return result;
+    if(!current())return stopped("authority_check_failed_after_request");
+    await createProviderConnectionLifecycle({database:runtime}).markReauthorizationRequired({
+     installationAuthority:verified.installationAuthority,provider:"meta",connectionId:p.connectionId,
+     expectedVersion:p.connectionVersion,reason:"meta_token_rejected_before_daily_read",
+    });
+    return {...result,datasets:captured.datasets};
+   }
+   if(captured.status!=="stored"){
+    const reason=["provider_permission_denied","provider_throttled"].includes(captured.reason)?captured.reason:"request_outcome_unknown";
+    return {...await stop(reason,captured.reason,captured.deniedAttempt),datasets:captured.datasets};
+   }
    for(const dataset of Object.values(captured.datasets))validateMetaRawEligibility(dataset.eligibility,{window:p.window,source});
-   if(!current()||deadline-now()<10000||!bound(await readIdentity())||!await work.loadBoundAuthority(context())
+   if(!current()||deadline-now()<10000)return stop("authority_check_failed_after_request");
+   const currentIdentity=await readIdentity();
+   if(!current()||!bound(currentIdentity)||!await work.loadBoundAuthority(context())
     ||await work.isEntitlementCurrent({...context(),receipt:entitlement.receipt})!==true)return stop("authority_check_failed_after_request");
+   if(dailyDatasetHandoff){
+    const datasets=Object.values(captured.datasets);
+    if(captured.contentVerified!==true||datasets.some(dataset=>dataset.status!=="stored"||dataset.eligibility.includesPreConnectionHours)){
+     await advance("response_received");
+     const reason=datasets.some(dataset=>dataset.eligibility?.includesPreConnectionHours)
+      ?"meta_day_contains_preconnection_hours":"meta_source_incomplete";
+     return Object.freeze({...captured,operationId:p.operationId,...boundary,status:"awaiting_dataset",
+      datasetStatus:"held",datasetReason:reason,jobPaused:false,reservationMayExist:true});
+    }
+    let ready=false;
+    const result=await dailyDatasetHandoff({
+     async withProducts(prepare){
+      if(!current()||phase!=="request_intent")throw Error("META_PRODUCT_AUTHORITY_REQUIRED");
+      return prepare(products.access);
+     },
+     async markReady(){
+      if(ready||!current()||!bound(await readIdentity())||!await work.loadBoundAuthority(context())
+       ||await work.isEntitlementCurrent({...context(),receipt:entitlement.receipt})!==true||!current())
+       throw Error("META_PRODUCT_AUTHORITY_REQUIRED");
+      await advance("response_received");
+      await advance("ready_for_dataset");
+      ready=true;
+     },
+     owner:{workspaceId:p.workspaceId,installationId:currentIdentity.installationId,generation:p.installGeneration,
+      shopId:p.shopId,shopDomain:p.shopDomain,provider:"meta",connectionId:p.connectionId,
+      connectionVersion:String(currentIdentity.connectionVersion),credentialId:currentIdentity.credentialId,
+      accountId:p.accountId,selectionEpoch:currentIdentity.selectionEpoch},
+     batches,claim,window:p.window,signal:controller.signal,
+     limits:{maxPages:300,maxRows:20000,maxBytes:16777216,deadlineAt:deadline},
+    });
+    if(!ready)await advance("response_received");
+    if(!ready&&result.closed)throw Error("META_RAW_CAPTURE_STAGE_UNCONFIRMED");
+    return Object.freeze({...captured,operationId:p.operationId,...boundary,status:result.closed?"completed":"awaiting_dataset",
+     datasetStatus:result.status,...(result.reason?{datasetReason:result.reason}:{}),DatasetWritePerformed:result.closed,
+     jobPaused:false,reservationMayExist:!result.closed});
+   }
    await advance("response_received");
    if(!current()||await work.finishClaim({claim,outcome:"paused"})!==true)return stopped("closure_unconfirmed");paused=true;
    if(!current()||!bound(await readIdentity()))return stopped("authority_check_failed_after_request");
    return Object.freeze({...captured,operationId:p.operationId,jobPaused:true,reservationMayExist:false,...boundary});
   }
   let result;
-  try{result=await execute();}catch{result=stopped(claim?"execution_unconfirmed":"admission_unconfirmed");}
+  try{try{result=await execute();}finally{await products?.close();}}catch{result=stopped(claim?"execution_unconfirmed":"admission_unconfirmed");}
   finally{clearTimeout(timer);signal?.removeEventListener("abort",forward);controller.abort();running=false;}
   try{await close();}catch{return Object.freeze({...result,status:"unconfirmed",reason:"close_unconfirmed",recordCount:null,empty:null});}
   return result;

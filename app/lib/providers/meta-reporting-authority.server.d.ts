@@ -2,6 +2,7 @@ import type {MetaSourceLinks} from "./meta-source-links.server.js";
 
 export function createMetaReportingAuthorityRuntime(input: {
   database: any;
+  readOnlyAuthority?: boolean;
   tokenVault: any;
   appSecret?: string;
   graphVersion?: string;

@@ -414,12 +414,7 @@ test("contract keeps product fields raw and the temporary route non-visual", () 
   assert.equal(contract.repository_implementation.successful_live_route_executions_observed, 3);
   assert.equal(contract.repository_implementation.safe_response_payload_retained, true);
   assert.equal(contract.repository_implementation.safe_server_log_deployed, true);
-  assert.match(route, /resolveReadOnlyShopifyRouteAuthority/);
-  assert.match(route, /authenticate\.admin/);
-  assert.match(route, /PROVIDER_LIVE_EVIDENCE_SAFE_LOG_PREFIX/);
-  assert.match(route, /JSON[.]stringify\(buildProviderLiveEvidenceSafeLog\(result\)\)/);
-  assert.equal(route.match(/console[.]info/g)?.length, 1);
-  assert.doesNotMatch(route, /console[.]info\([^\n]*result[^\n]*\)/);
+  assert.doesNotMatch(route, /import|fetch|console|database|tokenVault|readDailyEvidenceSnapshot/);
   assert.doesNotMatch(route, /<s-|useSubmit|useFetcher|Form/);
   assert.match(brief, /ayrı ürün sahibi kararı/);
   assert.match(brief, /Sağlayıcı satırları, hesap\/Ad\/ürün adları, ham yetki kimlikleri,\s+token veya credential kimliği göstermez/);
@@ -450,13 +445,15 @@ test("retained Meta live evidence preserves empty product semantics and mapping 
   assert.equal(liveEvidence.retention_boundary.raw_names_or_identifiers_retained, false);
 });
 
-test("connected Meta exposes only the newly authorized fixed product probe, not the old trigger", () => {
-  assert.match(settings, /Run Meta product test \(2026-10-01\)/);
-  assert.match(settings, /onClick=\{runMetaProductProbe\}/);
-  assert.match(settings, /disabled=\{metaProbeStatus !== "idle"\}/);
-  assert.match(settings, /loading=\{metaProbeStatus === "loading"\}/);
-  assert.match(settings, /if \(!runner \|\| runner.attempted\) return/);
-  assert.match(settings, /Meta returned no product rows[.] This is not evidence of zero sales or global lack of support/);
+test("retired Meta probe cannot read data even from stale Settings tabs", async () => {
+  const handlers = await import("data:text/javascript," + encodeURIComponent(route));
+  for (const handler of [handlers.loader, handlers.action]) {
+    const response = await handler();
+    assert.equal(response.status, 410);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(response.body, null);
+  }
+  assert.doesNotMatch(settings, /Run Meta product test|metaProbe|runMetaProductProbe|meta-probe-button|provider-live-evidence/i);
   assert.doesNotMatch(settings, /Run Meta evidence/);
   assert.doesNotMatch(settings, /fetch\("\/settings\/provider-live-evidence"/);
   assert.doesNotMatch(settings, /business_date: "2026-10-01"/);

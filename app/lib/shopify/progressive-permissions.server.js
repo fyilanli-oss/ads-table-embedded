@@ -1,3 +1,4 @@
+import {classifyDailyProgress} from "../refresh/daily-progress.server.js";
 import {inspectShopifyIdentityPermissionScopes} from "./permission-scopes.server.js";
 import {assessIdentityPermissionScopes} from "../oauth/identity-permission-preflight.server.js";
 import {createShopifyRuntimeRepositories} from "../database/shopify-runtime-repositories.server.js";
@@ -81,8 +82,45 @@ export function createShopifyProgressivePermissions({database, apiKey, requiredS
       ordersScopeState: result.evidence.scopes.some(s => s === "read_orders" || s === "write_orders") ? "permission_ready" : "not_connected",
       overlapVerified: false, historyAccessAuthorized: false});
   }
-  async function inspect({verified, signal} = {}) {
-    return run(verified, signal, async ({read}) => project(await read(), "native_readback"));
+  async function interlock(verified, operation, token = null) {
+    const {workspaceId, installGeneration} = verified.installationAuthority;
+    const {rows} = await database.query("select shopify.products_interlock($1::uuid,$2::bigint,$3::text,$4::text,$5::uuid) as result",
+      [workspaceId, installGeneration, verified.identity.shop.shopId, operation, token]);
+    if (rows?.length !== 1 || typeof rows[0].result !== "string") fail("INTERLOCK_UNCONFIRMED");
+    return rows[0].result;
+  }
+  async function inspect({verified, signal, confirmProducts = false, expectedScopeBinding} = {}) {
+    return run(verified, signal, async ({read, captured, check}) => {
+      // Only clear the same completed removal observed BEFORE the Shopify read.
+      const prior = confirmProducts ? await interlock(captured.verified, "observe") : "none";
+      const result = project(await read(), "native_readback");
+      if (prior !== "none" && result.basePermissionState === "permission_ready") {
+        if (expectedScopeBinding && (expectedScopeBinding.appInstallationId !== result.appInstallationId
+          || expectedScopeBinding.shopId !== result.shopId || expectedScopeBinding.installGeneration !== result.installGeneration)) {
+          fail("INSTALLATION_CHANGED");
+        }
+        check();
+        const {rows} = await database.query("select shopify.resume_products_progress($1::uuid,$2::bigint,$3::text,$4::uuid) as result",
+          [captured.verified.installationAuthority.workspaceId, result.installGeneration, result.shopId, prior]);
+        if (rows?.length !== 1 || !rows[0].result) fail("INTERLOCK_UNCONFIRMED");
+        // Server only. Settings projects the permission state, never account or batch identifiers.
+        const pending = [], checks = {};
+        for (const provider of ["meta", "google_ads", "klaviyo"]) {
+          const record = rows[0].result[provider];
+          const decision = ["disconnected","ineligible"].includes(record?.state)
+            ? {stage:record.state} : classifyDailyProgress(provider, record);
+          checks[provider] = decision.stage;
+          if (["source","dataset","closure","delivery"].includes(decision.stage)) {
+            if (!record.accountId || !/^\d{4}-\d{2}-\d{2}$/.test(record.businessDate)) fail("PROGRESS_INVALID");
+            pending.push(Object.freeze({provider, accountId:record.accountId, businessDate:record.businessDate, ...decision}));
+          }
+        }
+        return Object.freeze({...result, reconnectPlan:Object.freeze({
+          checks:Object.freeze(checks), pending:Object.freeze(pending),
+        })});
+      }
+      return result;
+    });
   }
   async function prepare(feature, {verified, action, signal} = {}) {
     if (action === "cancel") return Object.freeze({outcome: "cancelled", nativeRequestInvoked: false, authorizesActivation: false});
@@ -148,8 +186,13 @@ export function createShopifyProgressivePermissions({database, apiKey, requiredS
       if (!nativeOptional.includes(target) || !nativeGranted.includes(target)
         || nativeGranted.includes(write)) fail("REVOKE_CONFIGURATION_INVALID");
       await current(before.context);
-      let receipt;
-      try { receipt = await captured.nativeRevoke([target]); } catch { fail("NATIVE_SCOPE_REVOKE_FAILED"); }
+      const token = feature === "products" ? await interlock(captured.verified, "begin") : null;
+      if (token === "busy") return project(before, "refresh_in_progress");
+      if (feature === "products" && !/^[0-9a-f-]{36}$/.test(token)) fail("REMOVAL_NOT_AVAILABLE");
+      try {
+        check();
+        let receipt;
+        try { receipt = await captured.nativeRevoke([target]); } catch { fail("NATIVE_SCOPE_REVOKE_FAILED"); }
       check();
       if (!receipt || !equalScopes(receipt.revoked, [target])) fail("NATIVE_SCOPE_REVOKE_RESPONSE_INVALID");
       await current(before.context);
@@ -160,6 +203,9 @@ export function createShopifyProgressivePermissions({database, apiKey, requiredS
       // Each removal preserves every other grant, including the other Shopify permission.
       if (!equalScopes(after.evidence.scopes, before.evidence.scopes.filter(s => s !== target))) fail("REVOKE_GRANTS_CHANGED");
       return project(after, "native_readback");
+      } finally {
+        if (token) await interlock(captured.verified, "finish", token);
+      }
     });
   }
   return Object.freeze({inspect, afterReturn: inspect,

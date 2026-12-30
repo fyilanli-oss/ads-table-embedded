@@ -1,4 +1,4 @@
-// Temporary client-only transport. Authority and all provider calls remain server-side.
+// Historical transport contract for isolated EO-04 tests only. No browser fallback.
 export const META_PROBE_BUTTON_INPUT = Object.freeze({
   provider: "meta",
   business_date: "2026-10-01",
@@ -8,7 +8,8 @@ export const META_PROBE_BUTTON_INPUT = Object.freeze({
 const failure = (code) => Object.freeze({status: "failed", code});
 const validCount = (value) => Number.isSafeInteger(value) && value >= 0;
 
-export function createMetaProbeButtonRunner({fetchFn = (...args) => fetch(...args)} = {}) {
+export function createMetaProbeButtonRunner({fetchFn} = {}) {
+  if (typeof fetchFn !== "function") throw new TypeError("Retired Meta probe");
   let attempted = false;
   return Object.freeze({
     get attempted() {return attempted;},

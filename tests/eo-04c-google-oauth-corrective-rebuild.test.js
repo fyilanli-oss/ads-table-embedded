@@ -195,7 +195,7 @@ test("already invalid Google authorization remains idempotently disconnectable",
   assert.deepEqual(result, {outcome: "already_invalid"});
 });
 
-test("failed Google revoke fails closed before local disconnect", async () => {
+test("failed Google revoke leaves local disconnect pending", async () => {
   await assert.rejects(
     revokeGoogleAdsAuthorization({
       token: "live-secret",
@@ -208,9 +208,12 @@ test("failed Google revoke fails closed before local disconnect", async () => {
     }),
     (error) => error.code === "GOOGLE_ADS_OAUTH_REVOKE_FAILED",
   );
-  const revoke = runtime.indexOf("await revokeGoogleAdsAuthorization");
-  const request = runtime.indexOf("await lifecycle.requestDisconnect");
-  const finalize = runtime.indexOf("return lifecycle.finalizeDisconnect");
-  assert.ok(revoke >= 0 && request > revoke && finalize > request);
+  assert.match(runtime, /lifecycle\.disconnectSafely\([\s\S]*return revokeGoogleAdsAuthorization\(/);
+  const lifecycle = read("app/lib/oauth/provider-connection-lifecycle.server.js");
+  const pending = lifecycle.indexOf("return this.requestDisconnect(");
+  const revoke = lifecycle.indexOf("await revoke(current.credentialId)");
+  const receipt = lifecycle.indexOf("await receipt(outcome)");
+  const finalize = lifecycle.indexOf("return records.finalizeDisconnect(");
+  assert.ok(pending >= 0 && revoke > pending && receipt > revoke && finalize > receipt);
   assert.doesNotMatch(runtime, /outcome: "local_authority_removed"/);
 });

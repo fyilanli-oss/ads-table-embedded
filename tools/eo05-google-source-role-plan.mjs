@@ -17,7 +17,9 @@ export function loadGoogleSourceRolePlan(){
 
 // Only fixed repository data enters SQL. No tenant, credential or URL is accepted.
 export function googleSourceRolePrerequisiteSql(){
- const p=loadGoogleSourceRolePlan();
+ return prerequisiteSql(loadGoogleSourceRolePlan());
+}
+function prerequisiteSql(p){
  return `with expected(signature,definition_sha256) as (values
  ${p.functions.map(x=>"("+literal(x.signature)+","+literal(x.definition_sha256)+")").join(",\n ")})
  select current_user='postgres'
@@ -72,7 +74,9 @@ export async function inspectGoogleSourceRole(client){
 // Render a reviewable operational SQL artifact; this module never submits it.
 // Kept outside supabase/migrations: the approved82 ledger/rehearsal stays immutable.
 export function renderGoogleSourceRoleInstallation(){
- const p=loadGoogleSourceRolePlan();
+ return renderInstallation(loadGoogleSourceRolePlan());
+}
+function renderInstallation(p){
  return `-- Prepared only. Separate explicit approval is required before live execution.
 -- NOLOGIN, no password/key, no membership in existing roles, no activation.
 -- Execute once as postgres with stop-on-error, never continue after an error.
@@ -85,7 +89,7 @@ begin
  if exists(select 1 from pg_roles where rolname='adstable_google_source_runner') then
   raise exception 'GOOGLE_SOURCE_ROLE_ALREADY_EXISTS';
  end if;
- ${googleSourceRolePrerequisiteSql().replace(/\n as ready$/, "\n into ready")};
+ ${prerequisiteSql(p).replace(/\n as ready$/, "\n into ready")};
  if ready is distinct from true then raise exception 'GOOGLE_SOURCE_ROLE_PREREQUISITES_CHANGED'; end if;
 end
 $preflight$;
@@ -108,8 +112,35 @@ commit;
 `;
 }
 
-export function googleSourceRoleInstallationBodyForRehearsal(){
+function reviewedPlan(){
  const sql=read(roleInstallationPath);
- if(sql!==renderGoogleSourceRoleInstallation())throw Error("GOOGLE_SOURCE_ROLE_ARTIFACT_CHANGED");
+ const plan=loadGoogleSourceRolePlan();
+ if(sql!==renderInstallation(plan))throw Error("GOOGLE_SOURCE_ROLE_ARTIFACT_CHANGED");
+ return plan;
+}
+function transactionBody(plan){
+ const sql=renderInstallation(plan);
  return sql.replace(/^begin;\s*$/m,"").replace(/^commit;\s*$/m,"");
+}
+export function googleSourceRoleInstallationBodyForRehearsal(){
+ return transactionBody(reviewedPlan());
+}
+
+// Only the rollback-only Dataset rehearsal applies prepared migrations.
+// The historical replay and operational installer still require the original definitions.
+export function googleSourceRoleBodyForPreparedDataset(){
+ const expected = new Map([
+  // 20261223173000_d01_meta_identity_scopes
+  ["identity.source_rule_review_state(jsonb,bigint,jsonb)", "d9a5ef20a5bb576f187fc042eb4da3f0cfdbe4b627a1153935b657974baf761f"],
+  ["identity.mapping_review_state(jsonb,bigint,bigint,boolean)", "4bcd809197079e30356c04c8b2303bb4ec6ffc630ae4b4d18ca137fa613ee804"],
+  // 20261228124500_d01_active_identity_accounts
+  ["integrations.load_provider_identity_authority(uuid,bigint,text,text,text)", "0a0ac6570972ca0e5b5dbc6fcd6ef3046cb2b4170152bf58c527a103928ebf6a"],
+ ]);
+ const plan = reviewedPlan();
+ for(const [signature, digest] of expected){
+  const entry = plan.functions.find(row => row.signature === signature);
+  if(!entry) throw Error("GOOGLE_PREPARED_ROLE_SIGNATURE_MISSING");
+  entry.definition_sha256 = digest;
+ }
+ return transactionBody(plan);
 }

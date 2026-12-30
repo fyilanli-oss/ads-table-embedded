@@ -1,6 +1,7 @@
+import {OAuthPermissionProfileError} from "../oauth/oauth-permission-profile.server.js";
 import {randomUUID} from "node:crypto";
 import {buildMetaAdChannelInsightsUrl,buildMetaProductBreakdownInsightsUrl,META_PRODUCT_ACTIONS_QUERY_VERSION} from "../providers/meta-reporting.server.js";
-import {inspectMetaAccessToken,META_GRAPH_VERSION,createMetaAppSecretProof} from "../providers/meta-graph.server.js";
+import {MetaGraphError,inspectMetaAccessToken,META_GRAPH_VERSION,createMetaAppSecretProof} from "../providers/meta-graph.server.js";
 import {META_CATALOG_CONFIGURATION_FAMILY,META_CATALOG_CONFIGURATION_FIELDS,projectMetaCatalogConfiguration} from "../providers/meta-catalog-configuration.server.js";
 import {parseMetaRawJson,projectMetaRawPage} from "../providers/meta-raw-projection.server.js";
 import {createIdentityRuntimeAuthorityLoader} from "../providers/identity-runtime-authority.server.js";
@@ -16,7 +17,7 @@ import {runIdentityReadDeadline} from "../providers/identity-read-deadline.serve
 export const META_RAW_DATASETS=Object.freeze({account_performance:"ad_channel_daily_insights",product_performance:"ad_product_breakdown_daily_insights"});
 const fail=code=>{throw Error(code);};
 const boundary={mappingVerified:false,DatasetWritePerformed:false,authorizesActivation:false,catalogueIdentityVerified:false};
-export function createMetaRawDatasetReader({environment,verified,tokenVault,execution,configuration,collectCatalogUsage=false,signal,now=Date.now,poolFactory,fetchFn=globalThis.fetch}){
+export function createMetaRawDatasetReader({environment,verified,tokenVault,execution,configuration,collectCatalogUsage=false,onStoredBatch,signal,now=Date.now,poolFactory,fetchFn=globalThis.fetch}){
  if(!isMetaBackgroundOwner(verified)||execution?.claim?.provider!=="meta")fail("META_RAW_OWNER_REQUIRED");
  const env={...environment},c=structuredClone(configuration),scope=structuredClone(execution),l=c.limits;
  const database=createMetaSourcePostgresClient({environment:env,poolFactory}),workStore=createRefreshWorkRepository(database),quotaStore=createSharedQuotaRepository(database);
@@ -25,16 +26,21 @@ export function createMetaRawDatasetReader({environment,verified,tokenVault,exec
  return Object.freeze({async run(){
   if(used||closed)fail("META_RAW_EXECUTION_USED");used=true;running=true;
   const datasets=Object.fromEntries(Object.keys(META_RAW_DATASETS).map(k=>[k,{status:"not_attempted",recordCount:null,empty:null}]));
-  let bytes=0,requests=0,rows=0,active=null,writeSent=false,writeKnown=false,providerFailure=null;
+  let bytes=0,requests=0,rows=0,active=null,writeSent=false,writeKnown=false,providerFailure=null,insightsDenied=false,deniedAttempt;
   try{return await runIdentityReadDeadline({signal,timeoutMs:l.maxElapsedMs,run:async child=>{
    const started=now(),check=()=>{if(child.aborted)fail("read_aborted");};
    const loader=createIdentityRuntimeAuthorityLoader({verified,database,tokenVault,provider:"meta",signal:child,now:()=>new Date(now())});
    const current=await loader.loadCurrent(),initial=await workStore.loadQuotaContext({...scope,provider:"meta"});check();
    if(!initial||initial.accountId!==current.account.id||current.account.id!==scope.claim.accountId||initial.apiVersion!==META_GRAPH_VERSION)fail("authority_changed");
    const guard=async()=>{check();await loader.loadCurrent();if(JSON.stringify(await workStore.loadQuotaContext({...scope,provider:"meta"}))!==JSON.stringify(initial))fail("authority_changed");check();};
-   const transport=createRefreshMetaRawTransport({workStore,quotaStore,...scope,now,fetchFn:async(url,init)=>{
+   const transport=createRefreshMetaRawTransport({workStore,quotaStore:{...quotaStore,async stop(input){
+    const recorded=await quotaStore.stop(input);
+    if(insightsDenied && recorded===true && input.connectionFailure && input.knownResponse)deniedAttempt=input.attemptId;
+    return recorded;
+   }},...scope,now,fetchFn:async(url,init)=>{
     check();if(++requests>l.maxRequests)fail("request_limit");
     const response=await fetchFn(url,{...init,signal:child,redirect:"error"});check();
+    insightsDenied=response.status===403 && new URL(url).pathname.endsWith("/insights");
     if(!response.ok)providerFailure=[401,403].includes(response.status)?"provider_permission_denied":response.status===429?"provider_throttled":"provider_http_error";
     const stream=response.body?.getReader();if(!stream)fail("response_invalid");const chunks=[];
     const cancel=()=>{void stream.cancel().catch(()=>{});};child.addEventListener("abort",cancel,{once:true});
@@ -89,18 +95,23 @@ export function createMetaRawDatasetReader({environment,verified,tokenVault,exec
     const count=pages.reduce((n,p)=>n+p.records.length,0);
     pages.unshift({family:"meta_permission_check",ordinal:0,records:[],selectedFields:["appId","scopes","verifiedAt","expiresAt"],appId:env.META_APP_ID,scopes:permission.scopes,verifiedAt:permission.verifiedAt,expiresAt:permission.expiresAt});
     await guard();checkPermission();writeSent=true;
-    const receipt=await storeMetaRawDataset({database,owner,attemptId:randomUUID(),dataset,pages,complete:true,cipher,policy:c.sourcePolicy,limits:c.storageLimits,now:new Date(now()).toISOString(),onCommitted:()=>{writeKnown=true;},
+    const attemptId=randomUUID();
+    const receipt=await storeMetaRawDataset({database,owner,attemptId,dataset,pages,complete:true,cipher,policy:c.sourcePolicy,limits:c.storageLimits,now:new Date(now()).toISOString(),onCommitted:()=>{writeKnown=true;},
      read:{jobId:scope.claim.id,fence:String(scope.claim.fence),window:scope.window,observedAt:scope.entitlementReceipt.observedAt,operationId:c.operationId,quotaContext:initial,
       completedAt:new Date(now()).toISOString(),deadlineAt:new Date(started+l.maxElapsedMs).toISOString(),permissionExpiresAt:permission.expiresAt}});
     await guard();checkPermission();datasets[dataset]={status:"stored",recordCount:count,empty:count===0,...receipt};
+    onStoredBatch?.({attemptId,ordinal:0});
    }
    return {status:"stored",sourceStored:true,receiptVerified:true,contentVerified:true,recordCount:rows,empty:rows===0,datasets,responseBytes:bytes,...boundary};
   }});}catch(error){
    const permitted=new Set(["authority_changed","read_aborted","response_invalid","response_limit","request_limit","page_limit","row_limit","cursor_loop","permission_expired"]);
-   const reason=providerFailure??(error?.code==="IDENTITY_READ_DEADLINE_EXCEEDED"?"read_deadline_exceeded":error?.code==="IDENTITY_READ_ABORTED"?"read_aborted":permitted.has(error?.message)?error.message:
+   const missingScope=error instanceof OAuthPermissionProfileError&&error.code==="OAUTH_IDENTITY_SCOPE_NOT_GRANTED"
+    &&Array.isArray(error.missingScopes)&&error.missingScopes.length>0;
+   const invalidToken=error instanceof MetaGraphError&&error.code==="META_REAUTHORIZATION_REQUIRED";
+   const reason=invalidToken?"reauthorization_required":providerFailure??(missingScope?"provider_permission_denied":error?.code==="IDENTITY_READ_DEADLINE_EXCEEDED"?"read_deadline_exceeded":error?.code==="IDENTITY_READ_ABORTED"?"read_aborted":permitted.has(error?.message)?error.message:
     ["GOOGLE_RAW_RESPONSE_INVALID","META_RAW_RESPONSE_INVALID"].includes(error?.message)?"response_invalid":"capture_unconfirmed");
    if(active)datasets[active]={status:writeSent?"unconfirmed":"failed",reason,recordCount:null,empty:null};
-   return {status:writeSent&&!writeKnown?"unconfirmed":"stopped",reason,sourceStored:writeSent&&!writeKnown?null:writeKnown||Object.values(datasets).some(v=>v.status==="stored"),
+   return {status:writeSent&&!writeKnown?"unconfirmed":"stopped",reason,deniedAttempt,sourceStored:writeSent&&!writeKnown?null:writeKnown||Object.values(datasets).some(v=>v.status==="stored"),
     receiptVerified:false,contentVerified:false,recordCount:null,empty:null,datasets,...boundary};
   }finally{running=false;}
  },async close(){if(running)fail("META_RAW_BUSY");if(closed)return;closed=true;await database.close();}});

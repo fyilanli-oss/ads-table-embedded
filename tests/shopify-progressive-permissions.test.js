@@ -9,6 +9,19 @@ function fixture(options = {}) {
     grants: options.grants ?? [], optional: ["read_products", "read_orders"], now: new Date("2026-10-29T17:00:00.000Z")};
   const shop = {id: "gid://shopify/Shop/1", myshopifyDomain: "example.myshopify.com"};
   const database = {async query(sql, params) {
+    if (sql.includes("shopify.resume_products_progress")) {
+      assert.deepEqual(params,[workspaceId,2,shop.id,"11111111-2222-4333-8444-555555555555"]);
+      calls.push({kind:"resume"});
+      return {rows:[{result:options.progress}]};
+    }
+    if (sql.includes("shopify.products_interlock")) {
+      assert.deepEqual(params.slice(0,3),[workspaceId,2,shop.id]);
+      calls.push({kind:"interlock", action:params[3]});
+      const token = "11111111-2222-4333-8444-555555555555";
+      if(params[3]==="observe") return {rows:[{result:options.progress ? token : "none"}]};
+      if(params[3]==="finish") assert.equal(params[4], token);
+      return {rows:[{result:params[3]==="begin" ? (options.refreshBusy ? "busy" : token) : "paused"}]};
+    }
     calls.push({kind: "sql"}); hooks.sql?.(calls.filter(c => c.kind === "sql").length);
     assert.match(sql, /resolve_active_installation/); assert.deepEqual(params, [shop.id, shop.myshopifyDomain]);
     return {rows: [{workspace_id: workspaceId, install_generation: state.generation, installation_status: "active"}]};
@@ -46,6 +59,14 @@ function fixture(options = {}) {
     products: fields => setup.prepareProducts({...input, ...fields}),
     orders: fields => setup.prepareOrders({...input, ...fields})};
 }
+test("A09: busy refresh returns immediately without removing Products or scheduling a retry", async () => {
+  const f = fixture({grants:["read_products","read_orders"], refreshBusy:true});
+  const result = await f.setup.revokeProducts({...f.input, action:"revoke"});
+  assert.equal(result.outcome,"refresh_in_progress");
+  assert.deepEqual(f.state.grants,["read_products","read_orders"]);
+  assert.deepEqual(f.calls.filter(c=>c.kind==="interlock").map(c=>c.action),["begin"]);
+  assert.equal(f.calls.filter(c=>c.kind==="revoke").length,0);
+});
 test("Products revoke changes only optional product scope and verifies actual same-installation readback", async () => {
   const f = fixture({grants: ["read_products", "read_orders"]});
   const result = await f.setup.revokeProducts({...f.input, action: "revoke"});
@@ -182,4 +203,21 @@ test("preparation captures its verified owner/read client and total deadline can
   const prepared=await f.products();assert.equal(prepared.binding.installGeneration,2);
   const stalled=fixture({timeout:20});stalled.hooks.graphql=()=>new Promise(()=>{});
   await assert.rejects(stalled.products(),/DEADLINE_EXCEEDED/);assert.equal(stalled.calls.filter(c=>c.kind==="request").length,0);
+});
+
+test("A09.26/28 Products readback plans only the observed prior day per provider",async()=>{
+  const providers=["meta","google_ads","klaviyo"];
+  const progress=Object.fromEntries(providers.map((p,i)=>[p,{
+    state:"not_started",businessDate:"2026-12-10",accountId:["act_123","1234567890","AbC123"][i],
+  }]));
+  const f=fixture({grants:["read_products"],progress});
+  const result=await f.inspect({confirmProducts:true});
+  assert.deepEqual(result.reconnectPlan.pending.map(x=>[x.provider,x.businessDate,x.stage]),
+    providers.map(p=>[p,"2026-12-10","source"]));
+  assert.equal(f.calls.filter(x=>x.kind==="resume").length,1);
+});
+test("A09 Products ordinary status read does not plan a reconnect",async()=>{
+  const f=fixture({grants:["read_products"]});
+  assert.equal((await f.inspect({confirmProducts:true})).reconnectPlan,undefined);
+  assert(!f.calls.some(x=>x.kind==="resume"));
 });

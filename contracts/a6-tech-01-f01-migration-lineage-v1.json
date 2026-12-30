@@ -1456,6 +1456,682 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261218120000",
+      "name": "eo07a_google_search_contribution",
+      "file": "supabase/migrations/20261218120000_eo07a_google_search_contribution.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "1e0e804aff2e294a5056bc70f55cedcc2f2995baafea845ab204835f070008b8",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261218130000",
+      "name": "eo07a_klaviyo_sale_product_proof",
+      "file": "supabase/migrations/20261218130000_eo07a_klaviyo_sale_product_proof.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "280e4dd15924eb482b89fc9bb08a8b9f503cd2d36d4e6755bb069f99d92a09a8",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261218120000_eo07a_google_search_contribution (PR #523; merge before this change)"
+    },
+    {
+      "version": "20261218150000",
+      "name": "eo07a_klaviyo_conversion_attribution",
+      "file": "supabase/migrations/20261218150000_eo07a_klaviyo_conversion_attribution.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "24861378f1838b6d024ba3a52f828f92992370fae43ebeeb1941a90c91f97cb3",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261218130000_eo07a_klaviyo_sale_product_proof"
+    },
+    {
+      "version": "20261218160000",
+      "name": "eo07a_google_conversion_parent",
+      "file": "supabase/migrations/20261218160000_eo07a_google_conversion_parent.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "bd4dd99be5e50aa9b81e9400a98aa001397888018eda077679f37581d980f4b4",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261218120000_eo07a_google_search_contribution"
+    },
+    {
+      "version": "20261218170000",
+      "name": "eo07a_google_conversion_titles",
+      "file": "supabase/migrations/20261218170000_eo07a_google_conversion_titles.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "f3a60dcb601870ffbe384258f917b59e2bfc37ff76d1258916019eeaf98fdfac",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261218160000_eo07a_google_conversion_parent"
+    },
+    {
+      "version": "20261218180000",
+      "name": "eo07a_klaviyo_click_titles",
+      "file": "supabase/migrations/20261218180000_eo07a_klaviyo_click_titles.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "b564f29048668262de6344d8b7c8a6dd5f91aec69d073c032cc7759fe48d1105",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261218150000_eo07a_klaviyo_conversion_attribution"
+    },
+    {
+      "version": "20261219184500",
+      "name": "eo07a_google_verified_daily_facts",
+      "file": "supabase/migrations/20261219184500_eo07a_google_verified_daily_facts.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "1e0ca175f6eb8dc09bbab8fb6be12d5cd54b4d1577c35cc5fbd660bf25df6b29",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261218180000_eo07a_klaviyo_click_titles"
+    },
+    {
+      "version": "20261220090000",
+      "name": "eo07a_google_search_report_scope",
+      "file": "supabase/migrations/20261220090000_eo07a_google_search_report_scope.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "1e1d2d0c7e1b99192bb0068828101ca1a25934c689d17e8dc32c2766a8f14511",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261219184500_eo07a_google_verified_daily_facts"
+    },
+    {
+      "version": "20261220110000",
+      "name": "eo07a_google_search_before_report_limit",
+      "file": "supabase/migrations/20261220110000_eo07a_google_search_before_report_limit.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "ad9bb92be080f79d41296f33207c8a63e063f84660db66b61f9822f4b2a2b0fc",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261220090000_eo07a_google_search_report_scope"
+    },
+    {
+      "version": "20261220120000",
+      "name": "eo07a_google_bound_refresh_checks",
+      "file": "supabase/migrations/20261220120000_eo07a_google_bound_refresh_checks.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "9fe8ad6371c2a7d1a475c03f9eda93fcb62c8538dea5df4ac1b7f7ef16b5bffb",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261220110000_eo07a_google_search_before_report_limit"
+    },
+    {
+      "version": "20261220130000",
+      "name": "eo07a_klaviyo_bound_refresh_checks",
+      "file": "supabase/migrations/20261220130000_eo07a_klaviyo_bound_refresh_checks.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "dac7b0a952c0d104a4f4a23e5318c096109a844fe087842099e566f47ec723bb",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261220120000_eo07a_google_bound_refresh_checks"
+    },
+    {
+      "version": "20261220140000",
+      "name": "eo07a_product_funnel",
+      "file": "supabase/migrations/20261220140000_eo07a_product_funnel.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "7f00724c3288f10eb4142a8b4b06e06eebce001cf372eb520d3e3f38b71d5a15",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261220130000_eo07a_klaviyo_bound_refresh_checks"
+    },
+    {
+      "version": "20261221140000",
+      "name": "eo07a_google_contribution_placements",
+      "file": "supabase/migrations/20261221140000_eo07a_google_contribution_placements.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "43d0b496eda3e8e4b36ab859f491d354c1564353201b8a974ee4ddb8ae2fdfc6",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261220140000_eo07a_product_funnel"
+    },
+    {
+      "version": "20261221150000",
+      "name": "eo07a_google_contribution_labels",
+      "file": "supabase/migrations/20261221150000_eo07a_google_contribution_labels.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "fb8974b9c6b779ffa57fcf09403344da593bb344a3d9d908de4771ca76e8962e",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261221140000_eo07a_google_contribution_placements"
+    },
+    {
+      "version": "20261221160000",
+      "name": "eo07a_klaviyo_contribution_send_day",
+      "file": "supabase/migrations/20261221160000_eo07a_klaviyo_contribution_send_day.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "8167251f324a1c2534607f3b76ec41597eb97031946b80d7e759a5ede7c6f3e9",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261221150000_eo07a_google_contribution_labels"
+    },
+    {
+      "version": "20261222180000",
+      "name": "eo07a_klaviyo_email_click_day",
+      "file": "supabase/migrations/20261222180000_eo07a_klaviyo_email_click_day.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "9bf989a27cf9b2ae31c6bfb2f942f170faf8bdc9a25a38593c608ad201e9d582",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261221160000_eo07a_klaviyo_contribution_send_day"
+    },
+    {
+      "version": "20261222200000",
+      "name": "eo07a_google_conversion_advertised_id",
+      "file": "supabase/migrations/20261222200000_eo07a_google_conversion_advertised_id.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "b9032c5fec2475e2fe6732af6691450a19b10d2cffdd389984cce1eb0a31124a",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false,
+      "depends_on": "20261222180000_eo07a_klaviyo_email_click_day"
+    },
+    {
+      "version": "20261223090000",
+      "name": "d01_concurrent_settings",
+      "file": "supabase/migrations/20261223090000_d01_concurrent_settings.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "ed4fd1a7bdd1961b59f620688ead6b5f6b1ff290c21fe01aa6e4472f8876fb33",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261223173000",
+      "name": "d01_meta_identity_scopes",
+      "file": "supabase/migrations/20261223173000_d01_meta_identity_scopes.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "713c4556f176dfa7ea07ac3646aeac39baf4354e8f605cf05923d65338481bab",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261223203000",
+      "name": "d01_klaviyo_billing_currency",
+      "file": "supabase/migrations/20261223203000_d01_klaviyo_billing_currency.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "4e4aa708795d8479bf5e764f72a66978cbaa7cc0c86e3e5d5e836b02932ccaf8",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261223210000",
+      "name": "d01_klaviyo_spend_period_order",
+      "file": "supabase/migrations/20261223210000_d01_klaviyo_spend_period_order.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "6369850aa8653b42fe6df4e26d9b4e07ab2a569a65cf1a6e5778c8d80196e2b5",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261223212000",
+      "name": "d01_klaviyo_spend_request",
+      "file": "supabase/migrations/20261223212000_d01_klaviyo_spend_request.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "9fe0e8144f8142dff55937da5d40a41aac2b9bcb87f592dc70b77ba36c63a8d4",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261224094000",
+      "name": "d01_products_refresh_interlock",
+      "file": "supabase/migrations/20261224094000_d01_products_refresh_interlock.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "47a3ff2613dc6e0ece442603384fd2df4b868e44e1684ecae898c9346a78575b",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261224120000",
+      "name": "d01_daily_progress",
+      "file": "supabase/migrations/20261224120000_d01_daily_progress.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "d11e72097d149ddbfa536cab577bd18d88cced6bd9f8fa568936f12470cfca79",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261224123000",
+      "name": "d01_products_reconnect_progress",
+      "file": "supabase/migrations/20261224123000_d01_products_reconnect_progress.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "bb95de18c814fb6043835f7ec6dece0a302e2e7ca9c692e0002250359fae6c14",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261224131500",
+      "name": "d01_products_resume_work",
+      "file": "supabase/migrations/20261224131500_d01_products_resume_work.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "fc5ffb05de01ea9e53efc387a71b5ebc5f28e535300fe11a1f1c72678eda0ea7",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261224170000",
+      "name": "d01_google_renew_access_path",
+      "file": "supabase/migrations/20261224170000_d01_google_renew_access_path.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "d7eaca4bc3e890314e4f378a307d15fb1da2b338948600b8af290368688bec2c",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261224180000",
+      "name": "d01_google_merchant_setup",
+      "file": "supabase/migrations/20261224180000_d01_google_merchant_setup.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "44893ee57a666c64868b34e32eb1e49a311b185528e6c945958fd84274323c55",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261224190000",
+      "name": "d01_google_merchant_management",
+      "file": "supabase/migrations/20261224190000_d01_google_merchant_management.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "f20055aca117af0581b7b3a65b4aab7ea7ab42c39dc1936a9cfe8ad8e4b9b601",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261224200000",
+      "name": "d01_google_reporting_merchant_pair",
+      "file": "supabase/migrations/20261224200000_d01_google_reporting_merchant_pair.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "0a3ece7fabf002bc3f99b5bef293cd42f271c2d93a1a8d3973d523956ce76934",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261224210000",
+      "name": "d01_google_merchant_refresh",
+      "file": "supabase/migrations/20261224210000_d01_google_merchant_refresh.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "6fb1bd60834a9d2f4231e8a09f817752806638388d9f72c880198f713a81b484",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261224220000",
+      "name": "d01_google_merchant_busy",
+      "file": "supabase/migrations/20261224220000_d01_google_merchant_busy.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "4eab735ab19dabeb1eac5d0bd05cb38ed7dc5be9a23706a02c583fca3ac82d4f",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261225080000",
+      "name": "d01_google_merchant_reconnect",
+      "file": "supabase/migrations/20261225080000_d01_google_merchant_reconnect.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "792a8091f8b4b861c6c2f5a722f2dbebc48876bbcc6dbce4e993a76aca64aba9",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261225120000",
+      "name": "d01_klaviyo_spend_history",
+      "file": "supabase/migrations/20261225120000_d01_klaviyo_spend_history.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "32a3e26a4701242ff576391a8c9ea01f91b5c577ac8d406e143a949bdf547ba6",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261225160000",
+      "name": "d01_shopify_offline_refresh_quota",
+      "file": "supabase/migrations/20261225160000_d01_shopify_offline_refresh_quota.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "793430ada9bce65e77c7333bd6b6f9aa5173f14f03c2061742611357b20689f2",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261225210000",
+      "name": "d01_meta_bound_refresh_checks",
+      "file": "supabase/migrations/20261225210000_d01_meta_bound_refresh_checks.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "77bd2000f4769c0824450bf468fa6544b3cb79370213aedea28c1f7e087554d6",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261227121000",
+      "name": "d01_refresh_pending_account_selection",
+      "file": "supabase/migrations/20261227121000_d01_refresh_pending_account_selection.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "e6cac7ec5ffb0dff04e9cd3374fdb7072d59b23b72c7dc1588ccdd456b443f4a",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261227133000",
+      "name": "d01_meta_permission_stop",
+      "file": "supabase/migrations/20261227133000_d01_meta_permission_stop.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "5c58ffac80b50c89721399fae28b6781beba5d8b3d3ac13abff285280b383384",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261227160000",
+      "name": "d01_google_reporting_access",
+      "file": "supabase/migrations/20261227160000_d01_google_reporting_access.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "1f63677e5d9b303dbd055888541f1990da437440d58849f54e880a79b96435dd",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261227180000",
+      "name": "d01_google_merchant_product_access",
+      "file": "supabase/migrations/20261227180000_d01_google_merchant_product_access.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "d1167d1e5cab18463a290037ef7be2f3b63c1ded79b3f1e421c857fa7be58ec8",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261227190000",
+      "name": "d01_google_merchant_product_resume",
+      "file": "supabase/migrations/20261227190000_d01_google_merchant_product_resume.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "8a44c1580e2aea4d0bbca510c3ff62d4e9d7d66a35201e8d7669e850cf81cd5c",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261227203000",
+      "name": "d01_klaviyo_access_resume",
+      "file": "supabase/migrations/20261227203000_d01_klaviyo_access_resume.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "486ba5ea1a236f842be12d1633af4b1e2ecfd93646bee911d5a3d3adc80ff733",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261227220000",
+      "name": "d01_reporting_access_resume",
+      "file": "supabase/migrations/20261227220000_d01_reporting_access_resume.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "8b000860713402da739cefa4bd8320b00b3f739efa338362c87af05180149328",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261228124500",
+      "name": "d01_active_identity_accounts",
+      "file": "supabase/migrations/20261228124500_d01_active_identity_accounts.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "b07d0351ba85df5676b9d919ce23e13998043dd3282f736f1f7d00f55d62d280",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261228131500",
+      "name": "d01_refresh_account_binding",
+      "file": "supabase/migrations/20261228131500_d01_refresh_account_binding.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "6c31a22e012d90400406f9a00aa47a6be6bcaf49b9d973b5c129067501f1dae8",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261228143000",
+      "name": "d01_klaviyo_forward_only_spend",
+      "file": "supabase/migrations/20261228143000_d01_klaviyo_forward_only_spend.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "2f7a2887872575a057d4f79b430c7d470471b0fe8ba8df1b705df88e92478a16",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261228152000",
+      "name": "d01_reporting_switch_yesterday",
+      "file": "supabase/migrations/20261228152000_d01_reporting_switch_yesterday.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "4e60c72c6fad1aa1f3f2f59f21ec022f3c1c81840768cb61716f1e5bc60ad39c",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261228160000",
+      "name": "d01_same_account_reconnect",
+      "file": "supabase/migrations/20261228160000_d01_same_account_reconnect.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "c9ca947f7cba56a5cd7a3ae05d9a7b65c3a8793c0c1708c2a482cc817e11abdd",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261228180000",
+      "name": "d01_initial_reporting_day",
+      "file": "supabase/migrations/20261228180000_d01_initial_reporting_day.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "9b32f1c5db827b86a8843275411803903ecd2696c1a7ec9ffdf331a43f710e54",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261229070000",
+      "name": "d01_provider_refresh_guard",
+      "file": "supabase/migrations/20261229070000_d01_provider_refresh_guard.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "de28836bf9d8b44bd739db0c5db635cf4b3f2c09509a43f4c69116c61a17f840",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261229080000",
+      "name": "d01_reporting_provider_guard",
+      "file": "supabase/migrations/20261229080000_d01_reporting_provider_guard.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "bfe7981abaa7c615b88f9d7785470a41e347df98d61f8af18afc4b4217f607d4",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261229100000",
+      "name": "d01_disconnect_merchant_period",
+      "file": "supabase/migrations/20261229100000_d01_disconnect_merchant_period.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "3c8234cc07ef4d2c6de7702fcf93042cb265fb5a592f82d7e26ced61b921ba4e",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261229113000",
+      "name": "d01_disconnect_receipt",
+      "file": "supabase/migrations/20261229113000_d01_disconnect_receipt.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "06dbc2b1ae59e945677f036767d612b73dae006d08a40cc9dd28c2850ea59abf",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261229140000",
+      "name": "d01_disconnect_erasure_request",
+      "file": "supabase/migrations/20261229140000_d01_disconnect_erasure_request.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "73fda20a8dfc32089548d2da396a702d2b7c19126393b6525a26578016d68091",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261229150000",
+      "name": "d01_disconnect_provider_erasure",
+      "file": "supabase/migrations/20261229150000_d01_disconnect_provider_erasure.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "2c3c88a3ba9651d9d6ad0887cd21a87a684160e0a74a2a20101e09285bc25173",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261229160000",
+      "name": "d01_disconnect_attempt",
+      "file": "supabase/migrations/20261229160000_d01_disconnect_attempt.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "a6a0e55d52c9b0f759662c9cad0fb7cc5f4597de6ca58a2f3655b18dd7e48b7c",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261229170000",
+      "name": "d01_klaviyo_reconnect_day",
+      "file": "supabase/migrations/20261229170000_d01_klaviyo_reconnect_day.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "241a560605a40b0660d048d2c14735be06aabeb46c980b5c685c6ef08d58f9fd",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261229190000",
+      "name": "d01_meta_oauth_subject",
+      "file": "supabase/migrations/20261229190000_d01_meta_oauth_subject.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "3b10a4f4b92cd1193d70dddb64324b506150293b3912345fef7c0ce746eb5b06",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261229200000",
+      "name": "d01_meta_deauthorize_lookup",
+      "file": "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "08018692aa7bb4ec4329e715be7cde6909e1a018f2067a447ae54e3dd1dfa13c",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261229210000",
+      "name": "d01_meta_deauthorize_pending",
+      "file": "supabase/migrations/20261229210000_d01_meta_deauthorize_pending.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "ef6069269a917a77bdd320e31983712ee7888f22d7583e89ba48648d8b72bb20",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261230090000",
+      "name": "d01_meta_reporting_read",
+      "file": "supabase/migrations/20261230090000_d01_meta_reporting_read.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "eda5ab248716029e3cb7c26a895f72ad75036c8aaedd29d30f0f3a91b3515afa",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261230100000",
+      "name": "d01_meta_removal_lock",
+      "file": "supabase/migrations/20261230100000_d01_meta_removal_lock.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "6f8cb6f22f85fee1dcd801435f5546033c2d99f2b709225e88f0b3f41f714dbe",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261230110000",
+      "name": "eo05_klaviyo_daily_source_reuse",
+      "file": "supabase/migrations/20261230110000_eo05_klaviyo_daily_source_reuse.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "eac913f1840f11b152632661ab07631fdd3ae8a4fc0a776de27162c80dab7b84",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261230111000",
+      "name": "eo05_klaviyo_staged_bulk",
+      "file": "supabase/migrations/20261230111000_eo05_klaviyo_staged_bulk.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "bfbe5656b885a285e390a5d1950bf7d00aea0173642fcaf8f17d9f4cc2d8f5c5",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261230112000",
+      "name": "eo05_klaviyo_verified_day_retention",
+      "file": "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "e8eedf908c5a43bc14706a868056f71c762707507c7b3e66ab237f2fb27816e8",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261230130000",
+      "name": "d01_integration_owner_rls",
+      "file": "supabase/migrations/20261230130000_d01_integration_owner_rls.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "8fa120618ac6c4403ce8d3f36eb68563a191f7c4b260ac51e18c76c82e604985",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [
@@ -1541,5 +2217,13 @@
         "https://supabase.com/docs/reference/api/v1-list-migration-history"
       ]
     }
-  ]
+  ],
+  "d01_c07_38_next_f01_preflight": {
+    "status": "pending",
+    "before_run": [
+      "Run node tools/check-migration-lineage.mjs on the combined branch. Verify the 14 D01 migrations from 20261223173000 through 20261224220000 in chronological order.",
+      "In isolated replay check analytics.read_conversions_facts preserves native_advertised_product_id and verified_shopify_product_id and selects the latest same-day Klaviyo spend.",
+      "Recheck selected Merchant PMax and Shopping direct and reciprocal cross-sales at Product and Channel levels. Verify the C07.38 fixture totals USD 250 sales less USD 50 spend equals USD 200."
+    ]
+  }
 }

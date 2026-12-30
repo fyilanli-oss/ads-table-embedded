@@ -1,3 +1,4 @@
+import {verifyHistory} from "./verify-constitution-history.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import {createHash} from "node:crypto";
@@ -96,7 +97,12 @@ export function verifyRepository(root, baseSha) {
       if (old === null || digest(old) !== actual[name]) fail("BOOTSTRAP_RUNTIME_CHANGED:" + name);
     }
   }
-  verifyRevision(contract, prior ? JSON.parse(prior) : null, changed);
+  const previous = prior ? JSON.parse(prior) : null;
+  if (previous && contract.revisions.length > previous.revisions.length + 1) {
+    verifyHistory({root, base, current: contract, previous, file: CONTRACT_PATH, parseChangedPaths, verifyRevision, verifyModel});
+  } else {
+    verifyRevision(contract, previous, changed);
+  }
   return {protected_files:Object.keys(actual).length, base, changed:changed.length};
 }
 const invoked = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

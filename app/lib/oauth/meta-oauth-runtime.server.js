@@ -1,8 +1,9 @@
+import {classifyMetaReportingError} from "../providers/meta-reporting.server.js";
 import {createCombinedSetupAssetAccess} from "./combined-setup-assets.server.js";
 import {createCombinedSetupAccounts, assertCombinedSetupAccountBinding} from "./combined-setup-accounts.server.js";
 import {randomUUID} from "node:crypto";
 import {
-  createOAuthTransactionBoundary,
+  createProviderOAuthBoundary,
   oauthInstallationAuthority,
 } from "./oauth-transaction.server.js";
 import {
@@ -79,7 +80,8 @@ export function createMetaOAuthRuntime({
   const config = readMetaOAuthConfig(environment);
   const lifecycle = createProviderConnectionLifecycle({database, now});
   const identityAuthorization = createIdentityOAuthAuthorization({lifecycle, enabled: identityAuthorizationEnabled});
-  const oauthBoundary = createOAuthTransactionBoundary({
+  const oauthBoundary = createProviderOAuthBoundary({
+    lifecycle,
     repository: createOAuthTransactionRepository(database),
     verifierVault: tokenVault,
     now,
@@ -127,16 +129,16 @@ export function createMetaOAuthRuntime({
     oauthBoundary,
 
     // Prepared entry: current routes do not call it; the server gate defaults closed.
-    async beginCombinedSetup({installationAuthority}) {
+    async beginCombinedSetup({installationAuthority, rerequest = false}) {
       const started = await oauthBoundary.begin({installationAuthority, provider: PROVIDER, permissionProfile: "identity_v1"});
-      return Object.freeze({permissionProfile: "identity_v1", authorizationUrl: buildMetaAuthorizationUrl({config, state: started.state})});
+      return Object.freeze({permissionProfile: "identity_v1", authorizationUrl: buildMetaAuthorizationUrl({config, state: started.state, rerequest})});
     },
 
     async callbackReturn({workspaceId, installGeneration}) {
       return selections.callbackReturn({workspaceId, installGeneration});
     },
 
-    async inspect({installationAuthority}) {
+    async inspect({installationAuthority, settingsDisplayOnly = false}) {
       const connected = await accountAuthority.load({
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
@@ -154,30 +156,60 @@ export function createMetaOAuthRuntime({
         const expiresAt = typeof stored?.expires_at === "string"
           ? Date.parse(stored.expires_at)
           : Number.NaN;
-        if (!Number.isNaN(expiresAt) && expiresAt <= now().valueOf()) {
+        const requireReauthorization = async reason => {
           const current = await lifecycle.load({
             installationAuthority,
             provider: PROVIDER,
             connectionId: connected.connectionId,
           });
-          if (current?.status === "connected") {
-            await lifecycle.markReauthorizationRequired({
-              installationAuthority,
-              provider: PROVIDER,
-              connectionId: connected.connectionId,
-              expectedVersion: current.version,
-              reason: "meta_token_expired_before_settings_load",
-            });
-          }
+          // A delayed rejection must never disable a replacement credential.
+          if (current?.credentialId !== connected.credentialId) throw new Error("META_CONNECTION_CHANGED");
+          if (current.status === "reauthorization_required") return;
+          if (current.status !== "connected") throw new Error("META_CONNECTION_CHANGED");
+          await lifecycle.markReauthorizationRequired({
+            installationAuthority, provider: PROVIDER, connectionId: connected.connectionId,
+            expectedVersion: current.version, reason,
+          });
+        };
+        if (!Number.isNaN(expiresAt) && expiresAt <= now().valueOf()) {
+          await requireReauthorization("meta_token_expired_before_settings_load");
           throw new MetaGraphError(
             "META_REAUTHORIZATION_REQUIRED",
             "Meta authorization is expired",
           );
         }
-        await inspectIdentityCredential(stored);
+        try {
+          await inspectIdentityCredential(stored);
+        } catch (error) {
+          if (error instanceof MetaGraphError && error.code === "META_REAUTHORIZATION_REQUIRED") {
+            await requireReauthorization("meta_token_rejected_before_settings_load");
+            throw error;
+          }
+          if (settingsDisplayOnly === true && error instanceof OAuthPermissionProfileError
+            && error.code === "OAUTH_IDENTITY_SCOPE_NOT_GRANTED" && error.missingScopes?.length) {
+            return Object.freeze({state: "reauthorization_required", missingScopes: error.missingScopes});
+          }
+          // A temporary token inspection failure cannot authorize work. Only the
+          // Settings loader may display the existing installation's binding.
+          if (settingsDisplayOnly !== true || !(error instanceof MetaGraphError)
+            || error.code !== "META_GRAPH_REQUEST_FAILED") throw error;
+          const {status, provider_error_code: code} = error.details;
+          if (status === 401 || status === 403 || code === 102 || code === 190
+            || code === 3 || code === 10 || (code >= 200 && code <= 299)) throw error;
+          const category = classifyMetaReportingError(error).class;
+          if (category !== "transient_provider_failure" && category !== "rate_limited") throw error;
+          return Object.freeze({state: "connected", connection: connected, inspection: category});
+        }
         return Object.freeze({state: "connected", connection: connected});
       }
 
+      // An expired connection no longer grants account authority. Keep its
+      // durable status visible without reading the old credential.
+      const current = settingsDisplayOnly ? await lifecycle.loadCurrent({installationAuthority, provider: PROVIDER}) : null;
+      if (current?.status === "disconnect_pending") return {state: "disconnect_pending", connectionId: current.connectionId, version: current.version};
+      if (current?.status === "reauthorization_required") {
+        return Object.freeze({state: "reauthorization_required"});
+      }
       const pendingReporting = await selections.loadPendingReporting({
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
@@ -229,6 +261,8 @@ export function createMetaOAuthRuntime({
       try {
         if (claimed.permissionProfile === "identity_v1") {
           await identityAuthorization.beforeCallback({installationAuthority: owner, provider: PROVIDER, binding: claimed.identityBinding});
+        } else {
+          await oauthBoundary.checkReporting(owner, PROVIDER);
         }
         const exchanged = await exchangeAndValidateMetaAuthorizationCode({
           config,
@@ -258,7 +292,8 @@ export function createMetaOAuthRuntime({
           identityWriteAttempted = true;
           const committed = await tokenVault.commitIdentityOAuthCredential({installationAuthority:owner,
             provider:PROVIDER,transactionId:claimed.transactionId,connectionId:randomUUIDFn(),
-            binding:claimed.identityBinding,tokenSet:exchanged.tokenSet,scopes:evidence.scopes,
+            binding:claimed.identityBinding,tokenSet:exchanged.tokenSet,metaSubject:exchanged.metaSubject,
+            scopes:evidence.scopes,
             accounts:evidence.accounts,verifiedAt:evidence.verifiedAt,expiresAt:exchanged.expiresAt});
           return Object.freeze({outcome:committed.status==="connected"?"reporting_account_selected":committed.status,
             connectionState:committed.status,owner,pending:committed,
@@ -367,6 +402,21 @@ export function createMetaOAuthRuntime({
       });
     },
 
+    async reportingAccess({installationAuthority, connectionId}) {
+      const current = await accountAuthority.load({
+        workspaceId: installationAuthority.workspaceId, installGeneration: installationAuthority.installGeneration,
+        provider: PROVIDER,
+      });
+      if (!current || current.connectionId !== connectionId) throw new Error("CONNECTED_META_CONNECTION_REQUIRED");
+      try {
+        const evidence = await discoverWithCredential({installationAuthority, credentialId: current.credentialId});
+        return evidence.accounts.map(account => account.id);
+      } catch (error) {
+        if (error instanceof MetaGraphError && error.code === "META_AD_ACCOUNTS_EMPTY") return [];
+        throw error;
+      }
+    },
+
     async changeReporting({installationAuthority, reportingAccountId}) {
       const connected = await accountAuthority.load({
         workspaceId: installationAuthority.workspaceId,
@@ -377,68 +427,41 @@ export function createMetaOAuthRuntime({
       if (!connected.accounts.some((account) => account.id === reportingAccountId)) {
         throw new Error("REPORTING_ACCOUNT_NOT_SELECTED");
       }
+      if (!await lifecycle.canChangeProvider(installationAuthority, PROVIDER))
+        return {status: "refresh_in_progress"};
       const evidence = await discoverWithCredential({
         installationAuthority,
         credentialId: connected.credentialId,
       });
       const verified = evidence.accounts.find((account) => account.id === reportingAccountId);
       if (!verified) throw new Error("REPORTING_ACCOUNT_NOT_PROVIDER_VERIFIED");
-      return accountAuthority.selectReportingAccount({
+      return lifecycle.withRefreshGuard(installationAuthority, PROVIDER, () => accountAuthority.selectReportingAccount({
         connectionId: connected.connectionId,
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
         provider: PROVIDER,
         providerAccountId: verified.id,
         verifiedAt: evidence.verifiedAt,
-      });
+      }));
     },
 
-    async disconnect({installationAuthority}) {
-      const connected = await accountAuthority.load({
-        workspaceId: installationAuthority.workspaceId,
-        installGeneration: installationAuthority.installGeneration,
-        provider: PROVIDER,
-      });
-      if (!connected) return Object.freeze({status: "disconnected"});
-      const current = await lifecycle.load({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-      });
-      if (!current || current.status !== "connected") {
-        throw new Error("CONNECTED_META_CONNECTION_REQUIRED");
-      }
-      const stored = await tokenVault.loadProviderTokenSet({
-        credentialId: connected.credentialId,
-        installationAuthority,
-        provider: PROVIDER,
-      });
-      if (!stored?.access_token) throw new Error("META_REVOCATION_TOKEN_UNAVAILABLE");
-      const revoked = await revokeMetaAuthorization({
-        accessToken: stored.access_token,
-        appSecret: config.appSecret,
-        graphVersion: config.graphVersion,
-        fetchFn,
-      });
-      const requested = await lifecycle.requestDisconnect({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-        expectedVersion: current.version,
+    async disconnect({installationAuthority, retry, expected}) {
+      return lifecycle.disconnectSafely({
+        installationAuthority, provider: PROVIDER, retry, expected,
         reason: "merchant_requested_meta_disconnect",
-      });
-      return lifecycle.finalizeDisconnect({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-        expectedVersion: requested.version,
-        reason: "merchant_requested_meta_disconnect",
-        providerEvidence: {
-          authority: "provider_disconnect_verified",
-          provider: PROVIDER,
-          outcome: revoked.outcome,
-          verifiedAt: nowIso(now),
-          expiresAt: new Date(now().valueOf() + 60_000).toISOString(),
+        revoke: async credentialId => {
+          const stored = await tokenVault.loadProviderTokenSet({
+            credentialId,
+            installationAuthority,
+            provider: PROVIDER,
+          });
+          if (!stored?.access_token) throw new Error("META_REVOCATION_TOKEN_UNAVAILABLE");
+          return revokeMetaAuthorization({
+            accessToken: stored.access_token,
+            appSecret: config.appSecret,
+            graphVersion: config.graphVersion,
+            fetchFn,
+          });
         },
       });
     },

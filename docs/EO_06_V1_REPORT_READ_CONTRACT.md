@@ -210,12 +210,50 @@ Temizlik ve yeni veri gönderimi ayrı işlem adımları olarak izlenir. [Shopif
 | Prova | Shopify Development’ta görülen sonuç | Kanıt |
 |---|---|---|
 | Conversions, kataloglu Product ve karma Channel | Kataloglu Product ve Channel satırlarında $40 Spend ve $100 Sales. Katalogsuz Channel’da $20 Spend ve $80 Sales. Channel dip toplamı $60 Spend, $180 Sales ve 3 ROAS. | [#467](https://github.com/fyilanli-oss/ads-table-embedded/pull/467) |
-| Comparison, Product ve Channel | İki dönemli Sales düşüş sırası −%80, −%60. Dip toplam $130 / $400 ve yuvarlanmış %68 düşüş. | [#471](https://github.com/fyilanli-oss/ads-table-embedded/pull/471) |
+| Dönem karşılaştırması, eski Comparison provası | İki dönemli Sales düşüş sırası −%80, −%60. Dip toplam $130 / $400 ve yuvarlanmış %68 düşüş. | [#471](https://github.com/fyilanli-oss/ads-table-embedded/pull/471) |
 | Intent, Product ve Channel | İki dönemin adetleri ve dört geçiş oranı özet satırında göründü. Oranlar her dönemin toplam adetleriyle hesaplandı. | [#475](https://github.com/fyilanli-oss/ads-table-embedded/pull/475) |
 | Channel Intent ve Conversions | Bracelets’ta Intent Add to Cart 4, Checkout 2, Purchases 1 ve Checkout-to-Purchase %50. Aynı provada Conversions Quantity Ordered 3. Gönderilmeyen Conversions Purchase ekranda 0 göründü. | [#481](https://github.com/fyilanli-oss/ads-table-embedded/pull/481) · [#482](https://github.com/fyilanli-oss/ads-table-embedded/pull/482) |
 | Meta Product Intent | Lotus 7 inceleme, 2 sepet, 1 checkout ve 1 satın alma. Kare Zirkon kontrol satırında oranlar için veri yoktu. | [#482](https://github.com/fyilanli-oss/ads-table-embedded/pull/482) |
 
-**Açık kabul.** Shopify gönderilmeyen bazı toplama ölçülerini `0` gösterdi. Karma satırlarda bu davranış CPC, Sales After Spend ve ROAS toplamlarının yorumunu etkiliyor. Eksik ve doğrulanmış sıfırın görünümü açık. Comparison’da Sales After Spend düşüş sırası, Channel altındaki ürünler ve diğer dönem senaryoları ayrı doğrulanacak. Yedinci gün düzeltmesi ve gerçek Meta, Google Ads ve Klaviyo kabulü açık. [#465](https://github.com/fyilanli-oss/ads-table-embedded/pull/465) · [Comparison kabul senaryosu](EXECUTION_PLAN.md#comparison-kabulü--product-ve-channel)
+**Açık kabul.** Shopify gönderilmeyen bazı toplama ölçülerini `0` gösterdi. Karma satırlarda bu davranış CPC, Sales After Spend ve ROAS toplamlarının yorumunu etkiliyor. Eksik ve doğrulanmış sıfırın görünümü açık. Yedinci gün düzeltmesi ve gerçek Meta, Google Ads ve Klaviyo kabulü açık. [#465](https://github.com/fyilanli-oss/ads-table-embedded/pull/465) · [Güncel Comparison](#comparison) · [Conversions Trends](#conversions-trends)
+
+### EO-07-A rapor kararları · 21 Aralık 2026
+
+Fırat iki tasarımı onayladı. [Önceki dönem karşılaştırması](EXECUTION_PLAN.md#comparison-kabulü--product-ve-channel) ve #471 tarihsel referanstır. Aşağıdaki iki raporun Shopify kabulü açıktır.
+
+### Comparison
+
+Conversion Dataset’i kaynak alınır. Kullanıcı seçtiği tarih aralığında aynı ürünün platformlara göre performansını görür. Yalnız Product Level kullanılır. Gün, Campaign veya Channel için alt satır açılmaz.
+
+| Product ID | Product | Meta | Google Ads | Klaviyo |
+|---|---|---|---|---|
+| Shopify ana ürün kimliği | Ürün adı | Seçilen metrik | Seçilen metrik | Seçilen metrik |
+
+- Tek seferde bir metrik seçilir. Seçenekler Click, Spend, CPC, Units Sold, Sales, Sales After Spend ve ROAS’tır. Purchase yer almaz.
+- Katalogsuz kampanyalar ve tüm Google Search kampanyaları kapsam dışıdır. Meta sütunu tasarımda korunur. Meta ürün verisi doğrulanana kadar bu sütuna sonuç yazılmaz.
+- Aynı adlı farklı ürünler kimlikleriyle ayrı tutulur. Her platformun adet ve tutarları kendi sütununda toplanır. Parasal metrikler TRY gösterilir.
+- Satır ve dip toplamda CPC = toplam Spend / toplam Click, ROAS = toplam Sales / toplam Spend. Oranlar toplanmaz veya ortalanmaz. Payda sıfırsa oran boş kalır. Sales After Spend = Sales − Spend. Eksik Spend sıfır sayılmaz.
+
+**Shopify Development kabulü**
+
+- [ ] Platformları yan yana sütunlarda göster. Metrik seçimi değiştiğinde yedi seçeneğin her biri için ürün satırlarını ve platform dip toplamlarını aynı tarih aralığındaki Conversion verisiyle karşılaştır.
+- [ ] Aynı adlı farklı ürünlerin ayrıldığını, kapsam dışı kampanyaların girmediğini ve eksik değer ile gerçek sıfırın ayırt edildiğini kontrol et.
+
+### Conversions Trends
+
+Shopify Analizler’de Conversion verisinden türetilen günlük çizgi grafiktir. Mevcut Conversion olaylarını yeniden kullanmak hedeflenir. Ayrı olay tanımı kararı alınmadı.
+
+- Yatay eksen seçilen tarih aralığının günlerini, ortak dikey eksen TRY tutarlarını gösterir. Her nokta o günün değeridir. Birikimli toplam kullanılmaz.
+- Kullanıcı Metrics bölümünden Sales, Sales After Spend ve Spend’i birlikte seçebilir. Her metrik ayrı bir çizgidir. Günlük Sales After Spend hesabında Conversion’ın eksik veri kuralları korunur.
+- Başlangıç kapsamı tüm ürünlerdir. Product, Platform, Campaign ve Channel filtreleriyle kapsam daraltılabilir.
+- Kullanıcı bir günün üzerine geldiğinde tek dikey çizgi o günü işaretler. Bilgi kutusunda tarih ve seçili üç metriğin o güne ait değerleri birlikte görünür.
+
+**Shopify Development kabulü**
+
+- [ ] Mevcut App Events metrikleriyle aynı TRY ekseninde üç çizgiyi ve metrik seçimini doğrula. Günlük noktaları ve filtrelenmiş sonuçları Conversion ile karşılaştır.
+- [ ] Dikey takip çizgisini ve tek bilgi kutusunda aynı günün üç değerini ekranda doğrula.
+
+21 Aralık 2026 tarihli referanslar [Shopify grafik ayarları](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/custom-reports/report-visualizations/customizing-visualizations) ve [ShopifyQL VISUALIZE](https://shopify.dev/docs/api/shopifyql/latest/syntax/visualize).
 
 ### Sağlayıcı ürün ve Cross-sell verisinin doğrulanması
 

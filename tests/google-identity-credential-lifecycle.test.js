@@ -48,15 +48,28 @@ for (const scope of [undefined, scopes[0], scopes[1], "", []]) {
   });
 }
 
-function harness({pending = false, token = stored(), tokenPayload = native, tokenStatus = 200,
+for (const busyAt of [1,2]) {
+  test("G07 stops reporting changes at refresh check " + busyAt, async () => {
+    const h = harness({busyAt});
+    const result = await h.run();
+    assert.equal(result.status, "refresh_in_progress");
+    assert.equal(h.sqlCalls.filter(c=>c.sql.includes("integrations.try_provider_change")).length,busyAt);
+    assert.equal(h.sqlCalls.some(c=>c.sql.includes("select_reporting_account(")),false);
+    assert.equal(h.calls.length > 0, busyAt===2);
+  });
+}
+
+function harness({pending = false, token = stored(), busyAt = 0, tokenPayload = native, tokenStatus = 200,
   adsStatus = 200, renewalFailure = false, changed = false, malformedRenewal = false,
   ledgerScopes = scopes, firstAdsFailure = false, currentVersion = 7} = {}) {
   const calls = [], sqlCalls = [], vaultCalls = [];
   const row = {connection_id: connectionId, connection_version: currentVersion, lifecycle_status: "connected",
     credential_id: credentialId, granted_scopes: ledgerScopes, accounts: [{id: "123"}], reporting_account_id: "123"};
-  const database = {async query(sql, values) {
+  const database = {withTransaction: async work => work(), async query(sql, values) {
     sqlCalls.push({sql, values});
+    if (sql.includes("integrations.try_provider_change")) return {rows:[{allowed:sqlCalls.filter(c=>c.sql.includes("integrations.try_provider_change")).length !== busyAt}]};
     if (sql.includes("load_provider_account_authority")) return {rows: pending ? [] : [row]};
+    if (sql.includes("pending_google_merchant")) return {rows: []};
     if (sql.includes("load_pending_reporting_account_selection")) return {rows: []};
     if (sql.includes("load_pending_provider_account_selection")) return {rows: [{...row, lifecycle_status: "pending_account_selection"}]};
     if (sql.includes("load_provider_connection_lifecycle(")) return {rows: [{...row, credential_id: changed ? id(5) : credentialId}]};

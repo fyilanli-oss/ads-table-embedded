@@ -2,6 +2,7 @@ import {identityOAuthBinding, oauthPermissionProfile} from "./oauth-permission-p
 
 export function identityOAuthBindingForCurrent(current) {
   if (current === null) return identityOAuthBinding({connectionId: null, version: null});
+  if (current.status === "disconnect_pending") throw new Error("IDENTITY_OAUTH_DISCONNECT_PENDING");
   if (!["connected", "pending_account_selection", "reauthorization_required", "disconnected"].includes(current.status)) {
     throw new Error("IDENTITY_OAUTH_CONNECTION_STATE_NOT_ELIGIBLE");
   }

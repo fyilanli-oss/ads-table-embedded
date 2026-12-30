@@ -57,7 +57,13 @@ function acceptedResult(value, expectedShop) {
   });
 }
 
-export async function bootstrapWorkspaceInstallation({session, shop, verifiedAt, repository}) {
+// React Router can clone Request for each loader. Only loaders from the same
+// server request share a context. Actions and background work omit it.
+const loaderInstallations = new WeakMap();
+
+export async function bootstrapWorkspaceInstallation({
+  session, shop, verifiedAt, repository, loaderContext,
+}) {
   const sessionIdentity = verifiedSession(session);
   const shopIdentity = verifiedShop(shop);
   if (sessionIdentity.shopDomain !== shopIdentity.shopDomain) {
@@ -70,6 +76,23 @@ export async function bootstrapWorkspaceInstallation({session, shop, verifiedAt,
     throw new TypeError("repository.bootstrap is required");
   }
 
+  // Authenticate and validate each caller before sharing the pending write.
+  const pending = loaderInstallations.get(loaderContext);
+  if (pending) {
+    if (pending.shopId !== shopIdentity.shopId || pending.shopDomain !== shopIdentity.shopDomain) {
+      throw new Error("INSTALLATION_PERSISTENCE_MISMATCH");
+    }
+    return pending.result;
+  }
+
+  const result = persistInstallation(repository, shopIdentity, verifiedAt);
+  if (loaderContext && typeof loaderContext === "object") {
+    loaderInstallations.set(loaderContext, {...shopIdentity, result});
+  }
+  return result;
+}
+
+async function persistInstallation(repository, shopIdentity, verifiedAt) {
   const persisted = await repository.bootstrap({
     shopId: shopIdentity.shopId,
     shopDomain: shopIdentity.shopDomain,

@@ -44,3 +44,16 @@ for(const change of [{binding:{}},{transactionId:"bad"},{tokenSet:{access_token:
   test(`invalid identity commit input never writes ${Object.keys(change)[0]}`,async()=>{
     const h=harness();await assert.rejects(h.vault.commitIdentityOAuthCredential({...h.input,...change}));assert.equal(h.calls.length,0);
   });
+
+test("D01 C05.1 snapshots each Google access root before renewal, including direct access", async () => {
+  const h = harness();
+  const accounts = ["9900011111", "9900022222", "9900033333"].map((id, i) => ({
+    ...h.input.accounts[0], id, loginAccountId: i === 1 ? "9800000002" : id,
+  }));
+  const expected = accounts.map(({id, kind, reportingEligible, loginAccountId}) =>
+    ({id, kind, reportingEligible, loginAccountId}));
+  const renewal = h.vault.commitIdentityOAuthCredential({...h.input, accounts});
+  accounts[0].loginAccountId = "9800000001";
+  await renewal;
+  assert.deepEqual(h.calls[0].accounts, expected);
+});

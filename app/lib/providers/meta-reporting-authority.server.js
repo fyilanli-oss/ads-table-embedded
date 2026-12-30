@@ -1,6 +1,6 @@
 import {oauthInstallationAuthority} from "../oauth/oauth-transaction.server.js";
 import {
-  createProviderAccountAuthorityRepository,
+  createProviderAccountAuthorityRepository, resumeReportingAccess,
 } from "../database/provider-account-authority-repository.server.js";
 import {
   createProviderConnectionLifecycle,
@@ -43,6 +43,7 @@ function owner(value) {
 
 export function createMetaReportingAuthorityRuntime({
   database,
+  readOnlyAuthority = false,
   tokenVault,
   appSecret = process.env.META_APP_SECRET,
   graphVersion = META_GRAPH_VERSION,
@@ -54,9 +55,10 @@ export function createMetaReportingAuthorityRuntime({
   }
   if (typeof fetchFn !== "function") throw new TypeError("fetchFn is required");
   const accountAuthority = createProviderAccountAuthorityRepository(database);
-  const lifecycle = createProviderConnectionLifecycle({database});
+  const lifecycle = readOnlyAuthority ? null : createProviderConnectionLifecycle({database});
 
   async function markReauthorizationRequired({installation, connection, reason}) {
+    if (!lifecycle) return;
     const current = await lifecycle.load({
       installationAuthority: installation,
       connectionId: connection.connectionId,
@@ -77,7 +79,7 @@ export function createMetaReportingAuthorityRuntime({
     const connection = await accountAuthority.load({
       workspaceId: installation.workspaceId,
       installGeneration: installation.installGeneration,
-      provider: PROVIDER,
+      reportingRecovery: !readOnlyAuthority, provider: PROVIDER, metaRead: true,
     });
     const reportingAccountId = connectedReportingAccount(connection);
     const stored = await tokenVault.loadProviderTokenSet({
@@ -108,8 +110,23 @@ export function createMetaReportingAuthorityRuntime({
     return {installation, connection, reportingAccountId, stored};
   }
 
+  // A notice can arrive during vault access or between any two pages.
+  async function confirmRead(context) {
+    const current = await accountAuthority.load({
+      workspaceId: context.installation.workspaceId,
+      installGeneration: context.installation.installGeneration,
+      provider: PROVIDER, metaRead: true,
+    });
+    if (connectedReportingAccount(current) !== context.reportingAccountId
+      || current.connectionId !== context.connection.connectionId
+      || current.credentialId !== context.connection.credentialId) {
+      throw new Error("META_REPORTING_ACCOUNT_AUTHORITY_INVALID");
+    }
+  }
+
   async function protectedRead(context, operation) {
     try {
+      await confirmRead(context);
       return await operation();
     } catch (error) {
       if (
@@ -141,6 +158,7 @@ export function createMetaReportingAuthorityRuntime({
         graphVersion,
         fetchFn,
       });
+      await confirmRead(context);
       const product = await fetchMetaProductBreakdownInsightsPage({
         accessToken: context.stored.access_token,
         appSecret,
@@ -216,6 +234,9 @@ export function createMetaReportingAuthorityRuntime({
         productAfter,
       });
 
+      if (!readOnlyAuthority && context.connection.reportingPause) {
+        await resumeReportingAccess(database, context.installation, PROVIDER, context.connection);
+      }
       return Object.freeze({
         provider: PROVIDER,
         authority: Object.freeze({
@@ -273,6 +294,9 @@ export function createMetaReportingAuthorityRuntime({
         channelRows: channel.rows,
         productRows: product.rows,
       });
+      if (!readOnlyAuthority && context.connection.reportingPause) {
+        await resumeReportingAccess(database, context.installation, PROVIDER, context.connection);
+      }
       return Object.freeze({
         provider: PROVIDER,
         authority: Object.freeze({

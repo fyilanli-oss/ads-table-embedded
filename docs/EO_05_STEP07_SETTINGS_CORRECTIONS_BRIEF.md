@@ -1,5 +1,8 @@
 ## 1 Kasım — owner kabulünün mevcut14 değerlendirmesine devri
 
+> 28 Aralık 2026 · D01 F05 · Fırat onayı. Aşağıdaki Change value açıklamaları geçmiş sürüme aittir. Settings yalnız Update spend ile hesabın yerel gününden başlayan yeni dönem açar. Eski tutarlar korunur. [Güncel kural](OAUTH_FLOW_CONSTITUTION.md).
+
+
 Owner'ın son kabulü Products/Orders, Google, masaüstü Meta ve Klaviyo'nun denediği
 Connect/Resume/Disconnect ve ortak ilerleme/bitiş/kart sunumunu kapsar. Meta mobil
 kabulü veya tüm keyboard/focus/stale-tab/lost-response matrisi iddia edilmez.

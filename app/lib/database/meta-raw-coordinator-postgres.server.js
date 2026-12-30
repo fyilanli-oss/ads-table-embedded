@@ -45,6 +45,10 @@ export const META_RAW_COORDINATOR_RPC=Object.freeze([
   "operations.read_refresh_admission_snapshot()"
  ],
  [
+  "select operations.record_reporting_access_stop($1,$2,$3,$4,$5,$6,$7,$8,$9) as result",
+  "operations.record_reporting_access_stop(uuid,bigint,text,text,text,bigint,text,bigint,uuid)"
+ ],
+ [
   "select operations.record_refresh_work_stop($1::uuid,$2::bigint,$3::text,$4::text,$5::text,$6::bigint,$7::text,$8::bigint) as result",
   "operations.record_refresh_work_stop(uuid,bigint,text,text,text,bigint,text,bigint)"
  ],

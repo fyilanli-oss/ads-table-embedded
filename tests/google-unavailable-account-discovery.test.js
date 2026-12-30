@@ -10,7 +10,7 @@ const row = (id, manager = false, level = 0) => ({customerClient: {id, manager, 
   status: "ENABLED", descriptiveName: id, currencyCode: "USD", timeZone: "UTC"}});
 function harness(roots, responses) {
   const calls = [];
-  return {calls, run: () => discoverGoogleAdsAccounts({accessToken: "synthetic", stopOnFirstError: true,
+  return {calls, run: (setupExcludedRootIds) => discoverGoogleAdsAccounts({setupExcludedRootIds,accessToken: "synthetic", stopOnFirstError: true,
     fetchFn: async address => {
       if (address.endsWith(":listAccessibleCustomers")) return json({resourceNames: roots.map(id => `customers/${id}`)});
       const id = /customers\/(\d+)\//.exec(address)[1];
@@ -166,3 +166,25 @@ test("production exclusion uses original evidence, preserves safe metadata and r
   })), false);
   for (const value of [null, undefined, 1, productionCode, {}]) assert.equal(isGoogleAccountDiscoveryExclusionError(value), false);
 });
+
+for (const code of ["CUSTOMER_NOT_ENABLED", "CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION"]) {
+  test("C08.1: denied root stays out of setup, including manager results, until fresh OAuth: " + code, async () => {
+    const responses = {
+      111: {body: failure(code), status: 403},
+      222: {body: {results: [row("222")]}},
+      333: {body: {results: [row("333", true), row("111", false, 1), row("444", false, 1)]}},
+    };
+    const h = harness(["111", "222", "333"], responses);
+    const callback = await h.run();
+    assert.deepEqual(callback.setupExcludedRootIds, ["111"]);
+    for (const step of ["inspect", "select", "finishReporting"]) {
+      const current = await h.run(callback.setupExcludedRootIds);
+      assert.deepEqual(current.accounts.filter(a => a.reportingEligible).map(a => a.id), ["222", "444"], step);
+    }
+    assert.deepEqual(h.calls, ["111", "222", "333", "222", "333", "222", "333", "222", "333"]);
+    responses[111] = {body: {results: [row("111")]}};
+    const fresh = await h.run();
+    assert.ok(fresh.accounts.some(a => a.id === "111" && a.reportingEligible));
+    assert.deepEqual(h.calls.slice(-3), ["111", "222", "333"]);
+  });
+}

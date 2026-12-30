@@ -1,3 +1,4 @@
+import {identityOAuthBindingForCurrent} from "./identity-oauth-authorization.server.js";
 import {createHash, randomBytes} from "node:crypto";
 import {bindOAuthPermissionProfile, oauthPermissionProfile, oauthPermissionProfileFromState, identityOAuthBindingFromState, identityOAuthBinding} from "./oauth-permission-profile.server.js";
 
@@ -91,6 +92,26 @@ export function oauthInstallationAuthority(installation) {
     workspaceId: installation.workspaceId,
     installGeneration: installation.installGeneration,
     status: "active",
+  });
+}
+
+// Reporting OAuth has no identity profile binding. Apply the same current-state
+// check before creating a transaction and before exchanging a callback code.
+export function createProviderOAuthBoundary({lifecycle, ...options}) {
+  requiredMethod(lifecycle, "loadCurrent", "lifecycle");
+  const boundary = createOAuthTransactionBoundary(options);
+  async function checkReporting(installationAuthority, provider) {
+    identityOAuthBindingForCurrent(await lifecycle.loadCurrent({installationAuthority, provider}));
+  }
+  return Object.freeze({
+    ...boundary,
+    checkReporting,
+    async begin(input) {
+      if (input.permissionProfile !== "identity_v1") {
+        await checkReporting(input.installationAuthority, input.provider);
+      }
+      return boundary.begin(input);
+    },
   });
 }
 

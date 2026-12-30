@@ -41,7 +41,7 @@ function identity(value, type, expected = null) {
   return actual;
 }
 
-const productFields = "id legacyResourceId hasOnlyDefaultVariant variants(first: 1) { nodes { sku } }";
+const productFields = "id legacyResourceId hasOnlyDefaultVariant variants(first: 1) { nodes { sku } } title";
 
 function defaultVariantSku(product) {
   const variants = product?.variants?.nodes;
@@ -61,8 +61,17 @@ export const SHOPIFY_PRODUCT_CANDIDATE_QUERIES = Object.freeze(Object.fromEntrie
     }`])));
 
 // Same-shop existence and parent verification only. This does not prove a provider mapping.
-export async function verifyShopifyProductCandidate({admin, shop, installation,
-  productId = null, variantId = null, signal} = {}) {
+export async function verifyShopifyProductCandidate(options = {}) {
+  return verifyCandidate(options, false);
+}
+
+// A single untyped decimal from the Facebook & Instagram sales channel.
+// Query both namespaces once. Never infer the item's origin from a match.
+export async function resolveShopifyProductNumber({admin, shop, installation, nativeId, signal}) {
+  return verifyCandidate({admin, shop, installation, productId:nativeId, variantId:nativeId, signal}, true);
+}
+
+async function verifyCandidate({admin, shop, installation, productId = null, variantId = null, signal}, resolveNumber) {
   shop = structuredClone(shop); installation = structuredClone(installation);
   if (shop?.authority !== "shopify_admin_verified"
     || !/^gid:\/\/shopify\/Shop\/[1-9][0-9]*$/.test(shop?.shopId ?? "")) fail("SHOPIFY_PRODUCT_SHOP_AUTHORITY_REQUIRED");
@@ -100,16 +109,26 @@ export async function verifyShopifyProductCandidate({admin, shop, installation,
     parent = identity(data.productVariant.product, "Product");
     if (product === null) product = parent;
   }
+  if (resolveNumber) {
+    if ((data.product !== null) === (parent !== null)) return null;
+    return Object.freeze({productId:(parent ?? product).legacy, variantId:parent ? variant.legacy : null});
+  }
   const directSku = productRequested ? defaultVariantSku(data.product) : null;
   const parentSku = parent ? defaultVariantSku(data.productVariant.product) : null;
   // When both paths returned a product, disagreeing observations do not prove a SKU.
   const productSku = productRequested && variant && directSku !== parentSku ? null : directSku ?? parentSku;
+  const directTitle = data.product?.title;
+  const parentTitle = data.productVariant?.product?.title;
+  const title = productRequested && variant && directTitle !== parentTitle ? null : directTitle ?? parentTitle;
+  const productTitle = typeof title === "string" && title.trim() && Buffer.byteLength(title,"utf8") <= 128
+    && !/[\u0000-\u001f]/u.test(title) ? title : null;
   const result = (state, reason) => {
     const value = freeze({version: "1.0.0", state, reason,
     scope: {workspace_id: installation.workspaceId, installation_generation: installation.installGeneration,
       shop_id: shop.shopId, shop_domain: domain},
     candidate: {product_id: product?.gid ?? null, variant_id: variant?.gid ?? null},
     product_sku: state === "candidate_verified_in_shop" ? productSku : null,
+    ...(state === "candidate_verified_in_shop" && productTitle !== null ? {product_title: productTitle} : {}),
     evidence: {product: productRequested && data.product !== null ? {id: data.product.id, legacyResourceId: data.product.legacyResourceId} : null,
       variant: variant && data.productVariant !== null ? {id: data.productVariant.id,
         legacyResourceId: data.productVariant.legacyResourceId,

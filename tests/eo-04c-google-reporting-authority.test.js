@@ -268,8 +268,22 @@ test("first Google provider error stops without automatic retry", async () => {
 
 test("refresh failure stops before the first Google Ads query and is not retried", async () => {
   const calls = [];
+  let transitions = 0;
   const runtime = createGoogleReportingAuthorityRuntime({
-    database: database(),
+    database: {async query(sql, values) {
+      const row = databaseRow();
+      if (sql.includes("integrations.load_provider_connection_lifecycle(")) {
+        assert.deepEqual(values, [row.connection_id, installationAuthority.workspaceId, 2, "google_ads"]);
+        return {rows: [{...row, lifecycle_status: "connected", connection_version: 3}]};
+      }
+      if (sql.includes("integrations.transition_provider_connection_lifecycle(")) {
+        assert.deepEqual(values.slice(1,8), [row.connection_id, installationAuthority.workspaceId, 2,
+          "google_ads", 3, "reauthorization_required", "google_refresh_grant_rejected"]);
+        transitions++;
+        return {rows: [{...row, lifecycle_status: "reauthorization_required", connection_version: 4}]};
+      }
+      return database().query(sql, values);
+    }},
     tokenVault: {
       async loadProviderTokenSet() {
         return {access_token: "stale-access-token", refresh_token: "vault-refresh-token"};
@@ -290,6 +304,7 @@ test("refresh failure stops before the first Google Ads query and is not retried
     runtime.prepareEvidenceExecution({installationAuthority}),
     (error) => error.code === "GOOGLE_ADS_OAUTH_TOKEN_EXCHANGE_FAILED",
   );
+  assert.equal(transitions, 1);
   assert.deepEqual(calls, ["oauth2.googleapis.com"]);
 });
 
@@ -446,3 +461,68 @@ test("12 Search first rejection or cursor loop returns no partial snapshot and n
     assert.equal(calls, 2);
   }
 });
+
+test("F02.27 google_ads: confirm only the captured reporting stop after report access", async () => {
+  const account = databaseRow({reporting_pause: "42", binding_id: "8", denied: true,});
+  const steps = [];
+  const runtime = createGoogleReportingAuthorityRuntime({
+    environment,
+    database: {async query(sql, values) {
+      if (sql.includes("load_provider_account_authority")) {
+        assert.match(sql, /integrations[.]reporting_pause/);
+        return database(account).query(sql, values);
+      }
+      assert.match(sql, /integrations[.]resume_reporting_access/);
+      assert.deepEqual(values, [installationAuthority.workspaceId, 2, "google_ads",
+        account.connection_id, account.credential_id, account.reporting_account_id, "42"]);
+      steps.push("resume");
+      return {rows: [{resumed: true}]};
+    }},
+    tokenVault: {async loadProviderTokenSet() {return {refresh_token: "synthetic-token"};}},
+    async fetchFn(url) {
+      if (new URL(url).hostname === "oauth2.googleapis.com") return json({access_token: "synthetic", expires_in: 3600, token_type: "Bearer"});
+      steps.push("report");
+      return json({results: []}, 200, {"request-id": "synthetic-request"});
+    },
+  });
+  const dateWindow = {start: "2026-10-15", end: "2026-10-15"};
+  for (const queryFamily of ["account_identity", "campaign_context", "pmax_product_daily", "cart_data_product_sales_daily"]) {
+    await runtime.readEvidencePage({installationAuthority, dateWindow, queryFamily});
+  }
+  assert.deepEqual(steps, ["report", "report", "report", "resume", "report"]);
+});
+
+for (const flow of ["search", "shopping", "retail_pmax"]) {
+  test("F02.27 " + flow + ": metadata cannot resume a paused report", async () => {
+    const account = databaseRow({reporting_pause: "42", binding_id: "8", denied: true});
+    const steps = [];
+    const runtime = createGoogleReportingAuthorityRuntime({
+      environment,
+      database: {async query(sql, values) {
+        if (sql.includes("load_provider_account_authority")) return database(account).query(sql, values);
+        assert.match(sql, /integrations[.]resume_reporting_access/);
+        steps.push("resume");
+        return {rows: [{resumed: true}]};
+      }},
+      tokenVault: {async loadProviderTokenSet() {return {refresh_token: "synthetic-token"};}},
+      async fetchFn(url, init) {
+        if (new URL(url).hostname === "oauth2.googleapis.com") {
+          return json({access_token: "synthetic", expires_in: 3600, token_type: "Bearer"});
+        }
+        const {query} = JSON.parse(init.body);
+        const resource = /FROM (\w+)/.exec(query)[1];
+        steps.push(resource);
+        const results = resource === "customer" ?
+          [{customer: {id: "200", currencyCode: "ISK", timeZone: "Atlantic/Reykjavik"}}] : [];
+        return json({results}, 200, {"request-id": "synthetic-request"});
+      },
+    });
+    await runtime.readPdEvidenceSnapshot({
+      installationAuthority, flow, nativeMetadata: true,
+      dateWindow: {start: "2026-10-15", end: "2026-10-15"},
+      limits: {maxPages: 10, maxRows: 200, maxBytes: 1000000},
+    });
+    const report = {search: "ad_group_ad", shopping: "ad_group", retail_pmax: "asset_group"}[flow];
+    assert.deepEqual(steps, ["customer", "conversion_action", report, "resume", report, "customer", "conversion_action"]);
+  });
+}

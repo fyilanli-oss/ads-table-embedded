@@ -2,7 +2,7 @@ import {createCombinedSetupAssetAccess} from "./combined-setup-assets.server.js"
 import {createCombinedSetupAccounts, assertCombinedSetupAccountBinding} from "./combined-setup-accounts.server.js";
 import {randomUUID} from "node:crypto";
 import {
-  createOAuthTransactionBoundary,
+  createProviderOAuthBoundary,
   oauthInstallationAuthority,
 } from "./oauth-transaction.server.js";
 import {
@@ -21,14 +21,27 @@ import {
   exchangeGoogleAdsAuthorizationCode,
   readGoogleAdsOAuthConfig,
   refreshGoogleAdsAccessToken,
+  isGoogleRefreshScopeLoss,
   revokeGoogleAdsAuthorization,
   buildGoogleAdsAuthorizationUrl,
 } from "../providers/google-ads-rest.server.js";
 import {discoverGoogleAdsAccounts} from "../providers/google-account-discovery.server.js";
-import {inspectGoogleIdentityCredential} from "./google-identity-credential.server.js";
+import {GooglePendingReauthorizationRequired, inspectGoogleIdentityCredential} from "./google-identity-credential.server.js";
 import {GOOGLE_MERCHANT_OAUTH_SCOPE, OAuthPermissionProfileError} from "./oauth-permission-profile.server.js";
 import {createIdentityOAuthAuthorization} from "./identity-oauth-authorization.server.js";
+import {createIdentityRuntimeAuthorityLoader} from "../providers/identity-runtime-authority.server.js";
+import {checkGoogleMerchant} from "./google-merchant-setup.server.js";
 
+const selectionRow = (account) => ({
+  id: account.id,
+  name: account.name,
+  kind: "advertiser",
+  reporting_eligible: true,
+  status: account.status,
+  currency: account.currency,
+  timezone: account.timezone,
+  login_account_id: account.loginAccountId,
+});
 const PROVIDER = "google_ads";
 const MAX_SELECTION = 3;
 
@@ -75,6 +88,15 @@ function selectedAdvertisers(accounts, selectedIds) {
   }));
 }
 
+// Internal metadata in this OAuth grant's encrypted envelope only. Never accept
+// exclusions from the browser, transfer them to a new grant or apply them to
+// account changes after setup.
+function setupTokenSet(tokenSet, evidence) {
+  const {setupExcludedRootIds: ignored, ...tokens} = tokenSet;
+  return evidence.setupExcludedRootIds
+    ? {...tokens, setupExcludedRootIds: evidence.setupExcludedRootIds} : tokens;
+}
+
 export function createGoogleOAuthRuntime({
   database,
   tokenVault,
@@ -87,7 +109,8 @@ export function createGoogleOAuthRuntime({
   const config = readGoogleAdsOAuthConfig(environment);
   const lifecycle = createProviderConnectionLifecycle({database, now});
   const identityAuthorization = createIdentityOAuthAuthorization({lifecycle, enabled: identityAuthorizationEnabled});
-  const oauthBoundary = createOAuthTransactionBoundary({
+  const oauthBoundary = createProviderOAuthBoundary({
+    lifecycle,
     repository: createOAuthTransactionRepository(database),
     verifierVault: tokenVault,
     now,
@@ -112,11 +135,12 @@ export function createGoogleOAuthRuntime({
       throw new Error("GOOGLE_ADS_REFRESH_TOKEN_UNAVAILABLE");
     }
 
+    const setupExcludedRootIds = connected ? [] : stored.setupExcludedRootIds ?? [];
     if (stored.permission_profile === "identity_v1" || scopes?.includes(GOOGLE_MERCHANT_OAUTH_SCOPE)) {
       const timing = inspectGoogleIdentityCredential(stored, now);
-      let tokenSet = stored;
+      let tokenSet = stored, verifiedCredentialId = credentialId;
       if (timing.needsRefresh) {
-        if (!connected) throw new Error("GOOGLE_IDENTITY_PENDING_REAUTHORIZATION_REQUIRED");
+        if (!connected) throw new GooglePendingReauthorizationRequired();
         const current = await lifecycle.load({installationAuthority, connectionId, provider: PROVIDER});
         if (!current || current.status !== "connected" || current.credentialId !== credentialId
           || current.connectionId!==connectionId || !Number.isSafeInteger(current.version)
@@ -124,7 +148,13 @@ export function createGoogleOAuthRuntime({
           throw new Error("GOOGLE_IDENTITY_CONNECTION_CHANGED");
         }
         tokenSet = await refreshGoogleAdsAccessToken({config, refreshToken: stored.refresh_token,
-          permissionProfile: "identity_v1", fetchFn, now});
+          permissionProfile: "identity_v1", fetchFn, now}).catch(async error => {
+            if (isGoogleRefreshScopeLoss(error)) {
+              await lifecycle.markReauthorizationRequired({installationAuthority, provider: PROVIDER,
+                connectionId, expectedVersion: current.version, reason: "google_refresh_scope_missing"});
+            }
+            throw error;
+          });
         const renewalId=randomUUIDFn();
         const renewed=await tokenVault.renewGoogleIdentityCredential({installationAuthority,renewalId,
           connectionId,expectedVersion:current.version,expectedCredentialId:credentialId,tokenSet});
@@ -134,12 +164,16 @@ export function createGoogleOAuthRuntime({
           const error=new Error("GOOGLE_IDENTITY_RENEWAL_WRITE_UNCONFIRMED");
           error.renewalId=renewalId;throw error;
         }
+        verifiedCredentialId = renewed.credentialId;
       }
       const evidence = await discoverGoogleAdsAccounts({accessToken: tokenSet.access_token,
-        developerToken: config.developerToken, fetchFn, now, stopOnFirstError: true});
+        developerToken: config.developerToken, fetchFn, now, setupExcludedRootIds, stopOnFirstError: true});
       const advertisers = advertiserAccounts(evidence);
       if (advertisers.length < 1) throw new Error("GOOGLE_ADS_ENABLED_CUSTOMERS_EMPTY");
-      return Object.freeze({evidence, advertisers, pending: null});
+      return Object.freeze({evidence, advertisers, pending: null, verifiedCredentialId,
+        verifyMerchant: (account,choice) => checkGoogleMerchant({account,choice,
+          accessToken:tokenSet.access_token,developerToken:config.developerToken,fetchFn}),
+      });
     }
 
     let evidence;
@@ -147,6 +181,7 @@ export function createGoogleOAuthRuntime({
     try {
       evidence = await discoverGoogleAdsAccounts({
         accessToken: stored.access_token,
+        setupExcludedRootIds,
         developerToken: config.developerToken,
         fetchFn,
         now,
@@ -164,6 +199,7 @@ export function createGoogleOAuthRuntime({
       });
       evidence = await discoverGoogleAdsAccounts({
         accessToken: refreshed.access_token,
+        setupExcludedRootIds,
         developerToken: config.developerToken,
         fetchFn,
         now,
@@ -172,7 +208,7 @@ export function createGoogleOAuthRuntime({
         const replacement = await tokenVault.storeProviderTokenSet({
           installationAuthority,
           provider: PROVIDER,
-          tokenSet: refreshed,
+          tokenSet: setupTokenSet(refreshed, evidence),
         });
         try {
           pending = await selections.stage({
@@ -201,7 +237,61 @@ export function createGoogleOAuthRuntime({
     return Object.freeze({evidence, advertisers, pending});
   }
 
+  async function completeGoogleSetup(owner,pending,discovery,account,single,merchantChoice) {
+    const draft = await selections.merchantDraft(owner,pending);
+    if (draft && (draft.advertiser_id !== account.id || merchantChoice === undefined))
+      throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+    if (merchantChoice !== undefined && (!draft || (draft.stage === "select_merchant"
+      ? !draft.choices.some(item=>item.id===merchantChoice) : merchantChoice !== null)))
+      throw new Error("GOOGLE_MERCHANT_CHOICE_INVALID");
+    const result = await discovery.verifyMerchant(account,merchantChoice);
+    return selections.saveMerchant(owner,pending,account.id,single ? selectionRow(account) : null,result,nowIso(now));
+  }
+
+  async function manageMerchant({verified,connection,choice,checkProducts=false}) {
+    if (!identityAuthorizationEnabled || !connection.merchant) throw new Error("GOOGLE_MERCHANT_SETUP_REQUIRED");
+    if (choice !== undefined && await selections.merchantRefreshBusy(verified.installationAuthority,connection))
+      return {stage:"refresh_in_progress"};
+    const authority = createIdentityRuntimeAuthorityLoader({verified,database,tokenVault,provider:PROVIDER,now});
+    const current = await authority.loadCurrent();
+    if (current.connectionId !== connection.connectionId || current.connectionVersion !== connection.connectionVersion
+      || current.account.id !== connection.reportingAccountId) throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+    const owner=verified.installationAuthority;
+    const pause=checkProducts ? await selections.productPause(owner,connection) : null;
+    if (checkProducts && (!pause || choice !== connection.merchant.id))
+      throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+    const result = await checkGoogleMerchant({
+      account:{id:current.account.id,loginAccountId:current.account.login_account_id},
+      accessToken:current.tokenSet.access_token,developerToken:config.developerToken,
+      fetchFn, choice, listOnly: choice === undefined,
+    });
+    await authority.loadCurrent();
+    if (choice === undefined || result.stage !== "verified") return result;
+    if (checkProducts) {
+      if (result.id !== choice || !await selections.resumeProducts(owner,connection,pause))
+        throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+      return {stage:"verified",selectionId:connection.merchant.selectionId};
+    }
+    const selectionId = await selections.changeMerchant(verified.installationAuthority,connection,result);
+    if (selectionId === "refresh_in_progress") return {stage:selectionId};
+    return {stage:"verified",selectionId};
+  }
+
   const runtime = {
+    manageMerchant,
+    async finishMerchant({installationAuthority,combinedSetupBinding,merchantChoice}) {
+      const reporting = await selections.loadPendingReporting(installationAuthority);
+      const pending = reporting ?? await selections.loadPending(installationAuthority);
+      assertCombinedSetupAccountBinding(combinedSetupBinding,pending);
+      const draft = await selections.merchantDraft(installationAuthority,pending);
+      if (!draft) throw new Error("GOOGLE_MERCHANT_SETUP_REQUIRED");
+      const discovery = await discoverWithCredential({installationAuthority,credentialId:pending.credentialId,
+        scopes:pending.scopes,connectionId:pending.connectionId});
+      const account = discovery.advertisers.find(a=>a.id===draft.advertiser_id);
+      if (!account) throw new Error("REPORTING_ACCOUNT_NOT_PROVIDER_VERIFIED");
+      const receipt = await completeGoogleSetup(installationAuthority,pending,discovery,account,!reporting,merchantChoice);
+      return {...receipt,merchantAdvertiser:account.id,merchantSingle:!reporting};
+    },
     config,
     oauthBoundary,
 
@@ -219,6 +309,7 @@ export function createGoogleOAuthRuntime({
 
     async inspect({installationAuthority}) {
       const connected = await accountAuthority.load({
+        googleAccess: true,
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
         provider: PROVIDER,
@@ -231,6 +322,8 @@ export function createGoogleOAuthRuntime({
         installGeneration: installationAuthority.installGeneration,
       });
       if (pendingReporting) {
+        const draft = await selections.merchantDraft(installationAuthority,pendingReporting);
+        if (draft) return {state:"pending_merchant",pending:pendingReporting,draft,accounts:draft.choices};
         return Object.freeze({
           state: "pending_reporting_account_selection",
           pending: pendingReporting,
@@ -242,7 +335,13 @@ export function createGoogleOAuthRuntime({
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
       });
-      if (!pending) return Object.freeze({state: "disconnected"});
+      if (!pending) {
+        const current = await lifecycle.loadCurrent({installationAuthority, provider: PROVIDER});
+        if (current?.status === "disconnect_pending") return {state: "disconnect_pending", connectionId: current.connectionId, version: current.version};
+        return Object.freeze({state: current?.status === "reauthorization_required" ? "reauthorization_required" : "disconnected"});
+      }
+      const draft = await selections.merchantDraft(installationAuthority,pending);
+      if (draft) return {state:"pending_merchant",pending,draft,accounts:draft.choices};
 
       const discovered = await discoverWithCredential({
         installationAuthority,
@@ -276,6 +375,8 @@ export function createGoogleOAuthRuntime({
       try {
         if (claimed.permissionProfile === "identity_v1") {
           await identityAuthorization.beforeCallback({installationAuthority: owner, provider: PROVIDER, binding: claimed.identityBinding});
+        } else {
+          await oauthBoundary.checkReporting(owner, PROVIDER);
         }
         const tokenSet = await exchangeGoogleAdsAuthorizationCode({
           config,
@@ -284,11 +385,6 @@ export function createGoogleOAuthRuntime({
           permissionProfile: claimed.permissionProfile,
           fetchFn,
           now,
-        });
-        if (claimed.permissionProfile !== "identity_v1") credential = await tokenVault.storeProviderTokenSet({
-          installationAuthority: owner,
-          provider: PROVIDER,
-          tokenSet,
         });
         const evidence = await discoverGoogleAdsAccounts({
           accessToken: tokenSet.access_token,
@@ -308,7 +404,7 @@ export function createGoogleOAuthRuntime({
           identityWriteAttempted = true;
           const committed = await tokenVault.commitIdentityOAuthCredential({installationAuthority:owner,
             provider:PROVIDER,transactionId:claimed.transactionId,connectionId:randomUUIDFn(),
-            binding:claimed.identityBinding,tokenSet:tokenSet,scopes:tokenSet.scope.trim().split(/\s+/),
+            binding:claimed.identityBinding,tokenSet:setupTokenSet(tokenSet,evidence),scopes:tokenSet.scope.trim().split(/\s+/),
             accounts:advertisers,verifiedAt:evidence.verifiedAt,expiresAt:tokenSet.expires_at});
           return Object.freeze({outcome:committed.status==="connected"?"reporting_account_selected":committed.status,
             connectionState:committed.status,owner,pending:committed,
@@ -317,6 +413,11 @@ export function createGoogleOAuthRuntime({
             setupResumeAction:committed.status==="connected"?"reporting_selected":"select_account",
             callbackReturn:await selections.callbackReturn(owner)});
         }
+        credential = await tokenVault.storeProviderTokenSet({
+          installationAuthority: owner,
+          provider: PROVIDER,
+          tokenSet: setupTokenSet(tokenSet, evidence),
+        });
         const staged = await selections.stage({
           connectionId: randomUUIDFn(),
           workspaceId: owner.workspaceId,
@@ -378,21 +479,14 @@ export function createGoogleOAuthRuntime({
         discovered.advertisers,
         selectedAccountIds,
       );
+      if (combinedSetupBinding && chosen.length===1)
+        return completeGoogleSetup(installationAuthority,pending,discovered,chosen[0],true);
       return selections.complete({
         connectionId: (discovered.pending ?? pending).connectionId,
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
         expectedVersion: (discovered.pending ?? pending).version,
-        accounts: chosen.map((account) => ({
-          id: account.id,
-          name: account.name,
-          kind: "advertiser",
-          reporting_eligible: true,
-          status: account.status,
-          currency: account.currency,
-          timezone: account.timezone,
-          login_account_id: account.loginAccountId,
-        })),
+        accounts: chosen.map(selectionRow),
         verifiedAt: discovered.evidence.verifiedAt,
       });
     },
@@ -423,6 +517,8 @@ export function createGoogleOAuthRuntime({
         throw new Error("REPORTING_ACCOUNT_NOT_PROVIDER_VERIFIED");
       }
       const current = discovered.pending ?? pending;
+      if (combinedSetupBinding)
+        return completeGoogleSetup(installationAuthority,pending,discovered,verified,false);
       return selections.completeReporting({
         connectionId: current.connectionId,
         workspaceId: installationAuthority.workspaceId,
@@ -433,7 +529,9 @@ export function createGoogleOAuthRuntime({
       });
     },
 
-    async changeReporting({installationAuthority, reportingAccountId}) {
+    async changeReporting({installationAuthority, reportingAccountId, previous, merchantId}) {
+      if (previous?.merchant && await selections.merchantRefreshBusy(installationAuthority,previous))
+        return {stage:"refresh_in_progress"};
       const connected = await accountAuthority.load({
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
@@ -444,6 +542,8 @@ export function createGoogleOAuthRuntime({
       if (!selectedIds.has(reportingAccountId)) {
         throw new Error("REPORTING_ACCOUNT_NOT_SELECTED");
       }
+      if (!previous?.merchant && !await lifecycle.canChangeProvider(installationAuthority, PROVIDER))
+        return {status: "refresh_in_progress"};
       const discovered = await discoverWithCredential({
         installationAuthority,
         credentialId: connected.credentialId,
@@ -457,63 +557,48 @@ export function createGoogleOAuthRuntime({
       if (!verified) {
         throw new Error("REPORTING_ACCOUNT_NOT_PROVIDER_VERIFIED");
       }
-      return accountAuthority.selectReportingAccount({
+      if (identityAuthorizationEnabled || previous?.merchant) {
+        if (!previous?.merchant || previous.connectionId !== connected.connectionId
+          || previous.reportingAccountId !== connected.reportingAccountId || !discovered.verifyMerchant)
+          throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+        const result = await discovered.verifyMerchant(verified,merchantId);
+        const current = await lifecycle.load({installationAuthority,connectionId:connected.connectionId,provider:PROVIDER});
+        if (!current || current.status !== "connected" || current.credentialId !== discovered.verifiedCredentialId)
+          throw new Error("GOOGLE_MERCHANT_SETUP_CHANGED");
+        if (result.stage !== "verified") return result;
+        const selectionId = await selections.switchReportingPair(installationAuthority,
+          {...previous,connectionVersion:current.version},verified.id,result,nowIso(now));
+        if (selectionId === "refresh_in_progress") return {stage:selectionId};
+        return {connectionId:connected.connectionId,reportingAccountId:verified.id,selectionId,merchantId:result.id};
+      }
+      return lifecycle.withRefreshGuard(installationAuthority, PROVIDER, () => accountAuthority.selectReportingAccount({
         connectionId: connected.connectionId,
         workspaceId: installationAuthority.workspaceId,
         installGeneration: installationAuthority.installGeneration,
         provider: PROVIDER,
         providerAccountId: verified.id,
         verifiedAt: discovered.evidence.verifiedAt,
-      });
+      }));
     },
 
-    async disconnect({installationAuthority}) {
-      const connected = await accountAuthority.load({
-        workspaceId: installationAuthority.workspaceId,
-        installGeneration: installationAuthority.installGeneration,
-        provider: PROVIDER,
-      });
-      if (!connected) return Object.freeze({status: "disconnected"});
-      const current = await lifecycle.load({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-      });
-      if (!current || current.status !== "connected") {
-        throw new Error("CONNECTED_GOOGLE_CONNECTION_REQUIRED");
-      }
-      const stored = await tokenVault.loadProviderTokenSet({
-        credentialId: connected.credentialId,
-        installationAuthority,
-        provider: PROVIDER,
-      });
-      const revocationToken = stored?.refresh_token ?? stored?.access_token ?? null;
-      if (!revocationToken) {
-        throw new Error("GOOGLE_ADS_OAUTH_REVOCATION_TOKEN_UNAVAILABLE");
-      }
-      const revoked = await revokeGoogleAdsAuthorization({
-        token: revocationToken,
-        fetchFn,
-      });
-      const requested = await lifecycle.requestDisconnect({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-        expectedVersion: current.version,
+    async disconnect({installationAuthority, retry, expected}) {
+      return lifecycle.disconnectSafely({
+        installationAuthority, provider: PROVIDER, retry, expected,
         reason: "merchant_requested_google_disconnect",
-      });
-      return lifecycle.finalizeDisconnect({
-        installationAuthority,
-        provider: PROVIDER,
-        connectionId: connected.connectionId,
-        expectedVersion: requested.version,
-        reason: "merchant_requested_google_disconnect",
-        providerEvidence: {
-          authority: "provider_disconnect_verified",
-          provider: PROVIDER,
-          outcome: revoked.outcome,
-          verifiedAt: nowIso(now),
-          expiresAt: new Date(now().valueOf() + 60_000).toISOString(),
+        revoke: async credentialId => {
+          const stored = await tokenVault.loadProviderTokenSet({
+            credentialId,
+            installationAuthority,
+            provider: PROVIDER,
+          });
+          const revocationToken = stored?.refresh_token ?? stored?.access_token ?? null;
+          if (!revocationToken) {
+            throw new Error("GOOGLE_ADS_OAUTH_REVOCATION_TOKEN_UNAVAILABLE");
+          }
+          return revokeGoogleAdsAuthorization({
+            token: revocationToken,
+            fetchFn,
+          });
         },
       });
     },

@@ -6,6 +6,7 @@ import {oauthInstallationAuthority, OAUTH_CALLBACK_URIS} from "../app/lib/oauth/
 import {oauthPermissionScopes} from "../app/lib/oauth/oauth-permission-profile.server.js";
 import {stampGoogleIdentityCredential} from "../app/lib/oauth/google-identity-credential.server.js";
 import {createCombinedSetupAccounts} from "../app/lib/oauth/combined-setup-accounts.server.js";
+import {createPermissionSettings} from "../app/lib/shopify/permission-settings.server.js";
 
 const id = n => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`;
 const owner = oauthInstallationAuthority({workspaceId: id(1), installGeneration: 2, status: "active"});
@@ -30,13 +31,16 @@ for(const provider of ["google_ads","meta"])test(`${provider}: status read of cl
 function harness(provider, options = {}) {
   let status = options.status ?? "pending_account_selection", version = 7, credential = id(4);
   let selected = options.selected ?? [], reporting = options.reporting ?? null;
+  let draft;
   const reads = [], calls = [], writes = [];
   const accounts = ["123", "456"].map(value => ({id: provider === "meta" ? `act_${value}` : value, name: `Shop ${value}`}));
   const scopes = options.partial ? [oauthPermissionScopes(provider, "identity_v1")[0]] : oauthPermissionScopes(provider, "identity_v1");
   let token = provider === "google_ads" ? stampGoogleIdentityCredential({access_token: "secret-access",
-    refresh_token: "secret-refresh", scope: oauthPermissionScopes(provider, "identity_v1").join(" "), expires_in: 3600}, now)
+    refresh_token: "secret-refresh", scope: oauthPermissionScopes(provider, "identity_v1").join(" "), expires_in: 3600},
+    options.expiredGoogle ? () => new Date(now().valueOf() - 3601000) : now)
     : {access_token: "secret-access", scopes, expires_at: "2026-10-29T13:00:00.000Z", permission_profile: "identity_v1"};
   if (options.partial && provider === "google_ads") token = {...token, scope: scopes.join(" ")};
+  if (options.excluded) token = {...token, setupExcludedRootIds: options.excluded};
   if (options.legacy) token = {...token, permission_profile: "reporting_v1"};
   const row = () => ({connection_id: id(2), connection_version: version, lifecycle_status: status,
     credential_id: credential, granted_scopes: scopes, accounts: selected.map(value => accounts.find(a => a.id === value)),
@@ -46,6 +50,14 @@ function harness(provider, options = {}) {
     if (sql.includes("load_provider_connection_lifecycle_by_owner")) {
       assert.deepEqual(values, [owner.workspaceId, owner.installGeneration, provider]);
       return {rows: options.absent ? [] : [row()]};
+    }
+    if (sql.includes("load_provider_connection_lifecycle(")) return {rows: [row()]};
+    if (sql.includes("transition_provider_connection_lifecycle(")) {
+      assert.deepEqual(values.slice(1,7), [id(2), owner.workspaceId, owner.installGeneration, "meta", version, "reauthorization_required"]);
+      status = values[6];
+      version++;
+      writes.push(status);
+      return {rows: [row()]};
     }
     if (sql.includes("load_provider_account_authority")) {
       if (options.authorityReadError) throw Error("READ_FAILED");
@@ -62,7 +74,24 @@ function harness(provider, options = {}) {
       if (options.changedBeforeSelection) version++;
       return {rows: status === "pending_account_selection" && !selected.length ? [row()] : []};
     }
-    if (sql.includes("complete_pending_provider_account_selection")) {
+    if (sql.includes("current_google_merchant")) return {rows:[]};
+    if (sql.includes("pending_google_merchant")) return {rows:draft ? [draft] : []};
+    const merchantSave = sql.includes("save_google_merchant_setup");
+    if (merchantSave) {
+      assert.equal(provider,"google_ads");
+      assert.equal(values[3],version);
+      const proof=JSON.parse(values[6]);
+      version++;
+      if(proof.stage!=="verified"){
+        draft={advertiser_id:values[4],stage:proof.stage,choices:proof.choices};
+        writes.push("pending");
+        return {rows:[row()]};
+      }
+      assert.equal(proof.link,"customers/"+values[4]+"/productLinks/"+proof.id);
+      if(values[5]) selected=[JSON.parse(values[5]).id];
+      writes.push(values[5] ? "accounts" : "reporting");
+      reporting=values[4]; status="connected"; draft=null;
+    } else if (sql.includes("complete_pending_provider_account_selection")) {
       writes.push("accounts");
       assert.equal(values[3], version);
       selected = JSON.parse(values[4]).map(a => a.id); version++;
@@ -76,7 +105,7 @@ function harness(provider, options = {}) {
     // Mirror the actual SQL return columns; never fabricate reporting_account_id
     // on complete_pending_provider_account_selection.
     const receipt = {connection_id: id(2), lifecycle_status: status, connection_version: version,
-      ...(sql.includes("complete_pending_provider_account_selection")
+      ...(sql.includes("complete_pending_provider_account_selection") || (merchantSave && values[5])
         ? {connected_account_count: selected.length} : {reporting_account_id: reporting})};
     if (options.receiptMismatch) receipt.connection_version++;
     if (options.receiptWrongAccount) receipt.reporting_account_id = "unavailable";
@@ -92,14 +121,25 @@ function harness(provider, options = {}) {
     if (options.changedDuringVault) version++;
     return token;
   }};
-  const fetchFn = async address => {
+  const fetchFn = async (address,init) => {
     calls.push(address);
     if (options.providerError) return new Response("{}", {status: 503});
     if (options.changedDuringNative) version++;
+    if (provider === "google_ads" && address.includes("merchantapi.googleapis.com")) {
+      const accountId=address.split("/accounts/").at(-1).split("/")[0];
+      if(address.includes("/products/v1/")) return Response.json({}, {status:options.denied ? 403 : 200});
+      return Response.json({accountId,name:"accounts/"+accountId,accountName:"Silver Jewelry"});
+    }
+    if (provider==="google_ads" && init?.body?.includes("FROM product_link")) {
+      const target=address.split("/customers/")[1].split("/")[0];
+      return Response.json({results:(options.merchants??["777"]).map(mid=>({productLink:{
+        type:"MERCHANT_CENTER",productLinkId:mid,resourceName:"customers/"+target+"/productLinks/"+mid,
+        merchantCenter:{merchantCenterId:mid}}}))});
+    }
     const body = provider === "google_ads"
-      ? address.includes("listAccessibleCustomers") ? {resourceNames: ["customers/123", "customers/456"]}
+      ? address.includes("listAccessibleCustomers") ? {resourceNames: ["customers/123", "customers/456", ...(options.excluded ?? []).map(id => "customers/" + id)]}
         : {results: accounts.map(a => ({customerClient: {id: a.id, descriptiveName: a.name, level: 0, manager: false}}))}
-      : address.includes("debug_token") ? {data: {app_id: "123", is_valid: true, scopes, expires_at: 1893456000}}
+      : address.includes("debug_token") ? {data: {app_id: "123", is_valid: !options.invalidMetaGrant, scopes, expires_at: 1893456000}}
         : {data: accounts};
     return new Response(JSON.stringify(body), {status: 200});
   };
@@ -107,13 +147,55 @@ function harness(provider, options = {}) {
     : {META_APP_ID: "123", META_APP_SECRET: "secret", META_GRAPH_VERSION: "v26.0", META_OAUTH_REDIRECT_URI: OAUTH_CALLBACK_URIS.meta};
   const runtime = (provider === "google_ads" ? createGoogleOAuthRuntime : createMetaOAuthRuntime)({database,
     tokenVault, environment, now, fetchFn, identityAuthorizationEnabled: options.enabled ?? true});
-  return {runtime, setup: runtime.combinedSetup, reads, calls, writes};
+  return {runtime, setup: runtime.combinedSetup, reads, calls, writes, fetchFn};
 }
 function incomplete(result, action) {
   assert.equal(result.setupComplete, false); assert.equal(result.setupState, "resume_setup");
   assert.equal(result.setupResumeAction, action);
   assert.doesNotMatch(JSON.stringify(result), /secret-|credentialId|access_token|refresh_token|scope|verifiedAt/);
 }
+test("B09.8: expired Google access before account selection or at reporting save asks for consent without writes", async () => {
+  for (const selected of [[], ["123", "456"]]) {
+    const h = harness("google_ads", {expiredGoogle: true, selected});
+    const settings = createPermissionSettings({availability: {google_ads: true}, providerRuntime: () => h.runtime});
+    const input = {feature: "google_ads", verified: {installationAuthority: owner, context: {}}};
+    const prompt = {kind: "status", feature: "google_ads", stage: "request_permissions"};
+    const status = await settings.status(input);
+    if (selected.length) assert.equal(status.stage, "select_reporting_account");
+    else assert.deepEqual(status, prompt);
+    const reply = await settings.select({...input, expected: {connectionId: id(2), version: 7},
+      operation: selected.length ? "reporting" : "accounts", reportingAccountId: "123", selectedAccountIds: ["123"]});
+    assert.deepEqual(reply, prompt);
+    assert.deepEqual(h.calls, []);
+    assert.deepEqual(h.writes, []);
+  }
+});
+
+test("G03.2: invalid connected Meta token persists reauthorization before another read", async () => {
+  const h = harness("meta", {status:"connected", invalidMetaGrant:true, selected:["act_123"], reporting:"act_123"});
+  for (let i=0; i<2; i++) {
+    const result = await h.setup.inspect({installationAuthority: owner});
+    incomplete(result, "request_permissions");
+    assert.equal(result.connectionState, "reauthorization_required");
+  }
+  assert.deepEqual(h.writes, ["reauthorization_required"]);
+  assert.equal(h.calls.length, 1);
+  assert.match(h.calls[0], /debug_token/);
+});
+
+test("B09.8: invalid pending Meta grant resumes at the permission explanation without selecting or writing", async () => {
+  for (const selected of [[], ["act_123", "act_456"]]) {
+    const h = harness("meta", {invalidMetaGrant: true, selected});
+    const result = await h.setup.inspect({installationAuthority: owner});
+    incomplete(result, "request_permissions");
+    assert.equal(result.connectionState, "pending_account_selection");
+    assert.deepEqual(result.accounts, []);
+    assert.equal(h.calls.length, 1);
+    assert.match(h.calls[0], /debug_token/);
+    assert.deepEqual(h.writes, []);
+  }
+});
+
 for (const provider of ["google_ads", "meta"]) {
   const first = provider === "meta" ? "act_123" : "123", second = provider === "meta" ? "act_456" : "456";
   test(`${provider}: broader grant context cannot use an unbound legacy selection entry`, async () => {
@@ -223,3 +305,58 @@ for (const provider of ["google_ads", "meta"]) {
     });
   }
 }
+
+test("D01 C07.1-7,10: Merchant choices are bound to the reporting candidate across resume",async()=>{
+  const h=harness("google_ads",{merchants:["777","888"]});
+  await h.setup.select({installationAuthority:owner,selectedAccountIds:["123","456"]});
+  const result=await h.setup.finishReporting({installationAuthority:owner,reportingAccountId:"456"});
+  assert.equal(result.setupResumeAction,"select_merchant");
+  assert.equal(result.connectionState,"pending_account_selection");
+  const resume=await h.setup.inspect({installationAuthority:owner});
+  assert.deepEqual(resume.accounts,["777","888"].map(id=>({id,name:"Silver Jewelry"})));
+  assert.equal(resume.reportingAccountId,"456");
+  assert.equal(h.calls.some(a=>a.includes("/products/v1/")),false);
+  const saved=await h.setup.finishMerchant({installationAuthority:owner,merchantChoice:"888",
+    expectedConnection:{connectionId:resume.connectionId,version:resume.connectionVersion}});
+  assert.equal(saved.connectionState,"connected");
+  assert.equal(saved.reportingAccountId,"456");
+  assert.deepEqual(h.calls.filter(a=>a.includes("/products/v1/")),
+    ["https://merchantapi.googleapis.com/products/v1/accounts/888/products?pageSize=1"]);
+});
+for(const [stage,inputs] of [["merchant_missing",{merchants:[]}],["merchant_denied",{denied:true}]]){
+  test("D01 C07.8-9: stay pending on "+stage,async()=>{
+    const h=harness("google_ads",inputs);
+    const result=await h.setup.select({installationAuthority:owner,selectedAccountIds:["123"]});
+    assert.equal(result.setupResumeAction,stage);
+    assert.equal(result.connectionState,"pending_account_selection");
+    assert.deepEqual(h.writes,["pending"]);
+  });
+}
+
+test("D01 C07.11-19: opening the linked list never switches Merchant, confirmation checks only the chosen products",async()=>{
+  const {checkGoogleMerchant}=await import("../app/lib/oauth/google-merchant-setup.server.js");
+  const merchants=["777"];
+  const h=harness("google_ads",{merchants});
+  const input={account:{id:"123",loginAccountId:"123"},accessToken:"test",developerToken:"test",fetchFn:h.fetchFn};
+  const list=()=>checkGoogleMerchant({...input,listOnly:true});
+  assert.deepEqual((await list()).choices.map(x=>x.id),["777"]);
+  merchants.push("888");
+  assert.deepEqual((await list()).choices.map(x=>x.id),merchants);
+  assert.equal(h.calls.some(path=>path.includes("/products/v1/")),false);
+  assert.equal(h.writes.length,0);
+  const saved=await checkGoogleMerchant({...input,choice:"888"});
+  assert.deepEqual(saved,{stage:"verified",id:"888",name:"Silver Jewelry",link:"customers/123/productLinks/888"});
+  assert.deepEqual(h.calls.filter(path=>path.includes("/products/v1/")),
+    ["https://merchantapi.googleapis.com/products/v1/accounts/888/products?pageSize=1"]);
+});
+
+test("C08.1: Google pending setup revalidates the two eligible accounts without the rejected third", async () => {
+  const h = harness("google_ads", {excluded: ["789"]});
+  incomplete(await h.setup.inspect({installationAuthority: owner}), "select_account");
+  incomplete(await h.setup.select({installationAuthority: owner, selectedAccountIds: ["123", "456"]}), "select_reporting_account");
+  incomplete(await h.setup.finishReporting({installationAuthority: owner, reportingAccountId: "123"}), "reporting_selected");
+  assert.equal(h.calls.filter(url => url.includes("listAccessibleCustomers")).length, 3);
+  assert.equal(h.calls.filter(url => url.includes("/customers/456/")).length, 3);
+  assert.equal(h.calls.filter(url => url.includes("/customers/789/")).length, 0);
+  assert.deepEqual(h.writes, ["accounts", "reporting"]);
+});

@@ -157,8 +157,7 @@
       "remove": "Standalone Currency/Timezone card paragraph only",
       "management_actions_in_order": [
         "Disconnect",
-        "Update spend",
-        "Change value"
+        "Update spend"
       ],
       "label_semantics": "Owner-requested advertiser wording is display copy only, not new provider authority."
     },
@@ -869,16 +868,14 @@
       "heading": "Connect Meta ads and catalog",
       "paragraphs": [
         "Allow AdsTable to read advertising and catalog data for reporting and product matching.",
-        "Both ad account and catalog access are needed to finish setup. You may also see business and Page permissions.",
+        "Both ad account and catalog access are needed to finish setup. You may also see business permissions.",
         "Some business and catalog permissions also allow changes. AdsTable uses this connection for reporting and product matching; it does not edit those assets."
       ],
-      "review_summary_tr": "Reklam hesabı ve katalog birlikte gerekli; işletme/Sayfa izinleri de görünür. Yönetim izinlerinin genişliği gizlenmez, ürün/satış ayrımı vaat edilmez.",
+      "review_summary_tr": "Reklam hesabı ve katalog birlikte gerekli; işletme izinleri de görünür. Yönetim izinlerinin genişliği gizlenmez, ürün/satış ayrımı vaat edilmez.",
       "requested_scopes": [
         "ads_read",
         "catalog_management",
-        "business_management",
-        "pages_read_engagement",
-        "pages_show_list"
+        "business_management"
       ],
       "permission_breadth": "native_grants_may_allow_writes_app_reads",
       "entry": "Meta Connect/reconnect or user-selected permission resume in existing Settings",
@@ -1304,5 +1301,21 @@
       "native_visual_acceptance": false,
       "CI": "exact_head_checked_after_push"
     }
+  },
+  "d01_c07_google_initial_setup_2026_12_24": {
+    "scope": "C07.1-10 only. Supersedes earlier Google Merchant selection prohibitions only for the first verified pairing after advertiser selection.",
+    "authority": "docs/OAUTH_FLOW_CONSTITUTION.md (rule 7)",
+    "rule": "One linked Merchant is verified automatically. Multiple links require one explicit selection. Confirm the selected link and product access before atomic reporting and Merchant activation. Missing or denied access keeps setup pending.",
+    "unchanged": "No manual IDs, business or Meta catalog selector, no new scopes, no live or release authority."
+  },
+  "d01_c07_google_merchant_management_2026_12_24": {
+    "authority": "docs/OAUTH_FLOW_CONSTITUTION.md (rule 7)",
+    "rule": "C07.11-19 allows explicit Merchant changes on the same Reporting Account. Read linked accounts on open and keep the active selection until confirmed link and product verification. Retain prior selection history.",
+    "unchanged": "Advertisers, Reporting Account and permissions remain unchanged. Local implementation and tests only."
+  },
+  "d01_c07_google_reporting_pair_2026_12_24": {
+    "authority": "docs/OAUTH_FLOW_CONSTITUTION.md (rule 7)",
+    "rule": "C07.20-25 verifies the target advertiser and its linked Merchant before atomic activation. Cancellation or an unavailable link retains the original pair. New capture targets must match the active selection.",
+    "unchanged": "No new OAuth scopes, live calls, deployment or merge."
   }
 }

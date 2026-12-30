@@ -69,16 +69,29 @@ test("identity callback stores its bound purpose and inspection time without cha
   }
 });
 
-function harness({mode = "pending", token = stored, native = valid, status = 200, failAds = false, advanceClock = false,
+for (const busyAt of [1,2]) {
+  test("G07 stops reporting changes at refresh check " + busyAt, async () => {
+    const h = harness({mode:"connected",busyAt});
+    const result = await h.runtime.changeReporting({installationAuthority:owner, reportingAccountId:"act_1"});
+    assert.equal(result.status, "refresh_in_progress");
+    assert.equal(h.sqlCalls.filter(c=>c.sql.includes("integrations.try_provider_change")).length,busyAt);
+    assert.equal(h.sqlCalls.some(c=>c.sql.includes("select_reporting_account(")),false);
+    assert.equal(h.calls.length > 0, busyAt===2);
+  });
+}
+
+function harness({mode = "pending", token = stored, busyAt = 0, native = valid, status = 200, errorCode, failAds = false, advanceClock = false,
   ledger = scopes} = {}) {
   const calls = [], sqlCalls = [], vaultCalls = [];
   let advanced = false;
   const row = {connection_id: id(2), credential_id: id(3), connection_version: 7,
     lifecycle_status: "pending_account_selection", granted_scopes: ledger,
     accounts: [{id: "act_1", kind: "advertiser", reportingEligible: true}], reporting_account_id: "act_1"};
-  const database = {async query(sql, values) {
+  const database = {withTransaction: async work => work(), async query(sql, values) {
     sqlCalls.push({sql, values});
+    if (sql.includes("integrations.try_provider_change")) return {rows:[{allowed:sqlCalls.filter(c=>c.sql.includes("integrations.try_provider_change")).length !== busyAt}]};
     if (sql.includes("load_provider_account_authority")) return {rows: mode === "connected" ? [row] : []};
+    if (mode === "pending" && sql.includes("load_provider_connection_lifecycle_by_owner")) return {rows:[row]};
     if (sql.includes("load_pending_reporting_account_selection")) return {rows: mode === "pending_reporting" ? [row] : []};
     if (sql.includes("load_pending_provider_account_selection")) return {rows: [row]};
     if (sql.includes("complete_pending_provider_account_selection") || sql.includes("complete_pending_reporting_account_selection")) return {rows: [{...row, connection_version: 8}]};
@@ -94,7 +107,7 @@ function harness({mode = "pending", token = stored, native = valid, status = 200
     now: () => advanced ? new Date("2026-10-27T12:11:00.000Z") : now(),
     fetchFn: async (address, options) => {
       calls.push({address, options});
-      if (address.includes("/debug_token")) return json({data: native}, status);
+      if (address.includes("/debug_token")) return json(errorCode ? {error: {code: errorCode}} : {data: native}, status);
       if (failAds) return json({error: {code: 190}}, 401);
       if (advanceClock) advanced = true;
       return json({data: [{id: "act_1", name: "Shop"}]});
@@ -164,4 +177,41 @@ test("historical extra permissions cannot upgrade an unmarked reporting token in
   const result = await h.runtime.inspect({installationAuthority: owner});
   assert.equal(h.calls.length, 0); assert.equal(result.state, "connected");
   assert.equal("identityReady" in result, false);
+});
+
+for (const [scenario, status, code, category] of [
+  ["F02.8", 503, 2, "transient_provider_failure"],
+  ["F02.9", 429, 4, "rate_limited"],
+]) {
+  test(scenario + " only the Settings display keeps the existing Meta binding", async () => {
+    const h = harness({mode: "connected", status, errorCode: code});
+    const result = await h.runtime.inspect({installationAuthority: owner, settingsDisplayOnly: true});
+    assert.equal(result.state, "connected");
+    assert.equal(result.inspection, category);
+    assert.equal(result.connection.reportingAccountId, "act_1");
+    assert.equal(h.calls.length, 1);
+    assert.equal(h.sqlCalls.length, 1);
+    assert.match(h.sqlCalls[0].sql, /load_provider_account_authority/);
+    const strict = harness({mode: "connected", status, errorCode: code});
+    await assert.rejects(strict.runtime.inspect({installationAuthority: owner}), {code: "META_GRAPH_REQUEST_FAILED"});
+    const pending = harness({mode: "pending", status, errorCode: code});
+    await assert.rejects(pending.runtime.inspect({installationAuthority: owner, settingsDisplayOnly: true}),
+      {code: "META_GRAPH_REQUEST_FAILED"});
+  });
+}
+
+test("F02.7 identifies only confirmed missing Meta permissions for the Settings display", async () => {
+  for (const missing of scopes) {
+    const native = {...valid, scopes: scopes.filter(s => s !== missing)};
+    const h = harness({mode:"connected", native});
+    assert.deepEqual(await h.runtime.inspect({installationAuthority: owner, settingsDisplayOnly: true}),
+      {state:"reauthorization_required", missingScopes:[missing]});
+    assert.equal(h.calls.length, 1);
+    assert.equal(h.sqlCalls.length, 1);
+    const strict = harness({mode:"connected", native});
+    await assert.rejects(strict.runtime.inspect({installationAuthority: owner}), {code:"OAUTH_IDENTITY_SCOPE_NOT_GRANTED"});
+  }
+  const denied = harness({mode:"connected", status:403, errorCode:200});
+  await assert.rejects(denied.runtime.inspect({installationAuthority: owner, settingsDisplayOnly: true}),
+    {code:"META_GRAPH_REQUEST_FAILED"});
 });

@@ -16,6 +16,14 @@ import "@shopify/shopify-api/adapters/node";
 import {shopifyApi,ApiVersion,LogSeverity,Session} from "@shopify/shopify-api";
 import {abstractFetch,setAbstractFetchFunc} from "@shopify/shopify-api/runtime";
 import {createShopifyAdminIdentitySdkBridge} from "../app/lib/refresh/shopify-admin-sdk-quota-bridge.server.js";
+import {assertBackgroundCandidate} from "./fixtures/shopify-background-candidate-permission.js";
+
+// Finish async SDK setup before registering tests so filtered runs cannot trigger early cleanup.
+const sdkRoot=import.meta.resolve("@shopify/shopify-app-react-router/server");
+const {graphqlClientFactory}=await import(new URL("./clients/admin/graphql.mjs",sdkRoot));
+const {handleClientErrorFactory}=await import(new URL("./authenticate/admin/helpers/handle-client-error.mjs",sdkRoot));
+const originalSdkFetch=abstractFetch;after(()=>setAbstractFetchFunc(originalSdkFetch));
+
 import {createRefreshWorkRepository} from "../app/lib/database/refresh-work-repository.server.js";
 import {refreshQuotaWait} from "../app/lib/refresh/quota-work-wait.server.js";
 import {candidatePrewriteCases} from "./helpers/candidate-prewrite-cases.js";
@@ -520,12 +528,52 @@ test("bound Google: pre-abort cannot read runtime or quota SQL",async()=>{
   await assert.rejects(f.create().readEvidence(),/IDENTITY_READ_ABORTED/);assert.equal(f.queries.length,0);assert.equal(f.loads.length,0);
 });
 
-const originalSdkFetch=abstractFetch;after(()=>setAbstractFetchFunc(originalSdkFetch));
-const sdkRoot=import.meta.resolve("@shopify/shopify-app-react-router/server");
-const {graphqlClientFactory}=await import(new URL("./clients/admin/graphql.mjs",sdkRoot));
-const {handleClientErrorFactory}=await import(new URL("./authenticate/admin/helpers/handle-client-error.mjs",sdkRoot));
 const sdkApi=shopifyApi({apiKey:"a".repeat(32),apiSecretKey:"b".repeat(32),hostName:"example.com",apiVersion:ApiVersion.October26,
   isEmbeddedApp:true,logger:{level:LogSeverity.Error,log:()=>{}}});
+test("E01.5 Google background job verifies the Shopify parent without a browser",async()=>{
+  await assertBackgroundCandidate(candidateBoundFixture(),"123");
+});
+for(const automatic of [false,true])test("E01.5 Google daily opens encrypted Shopify session and verifies variant parent "+(automatic?"without feed setup":"with configured feed"),async()=>{
+  const {bindGoogleDailyIdentity}=await import("../app/lib/refresh/google-development-identity.server.js");
+  const {loadGoogleBackgroundOwner}=await import("../app/lib/refresh/google-background-owner.server.js");
+  const {createRefreshGoogleCandidateReader}=await import("../app/lib/refresh/quota-authority-binding.server.js");
+  await assertBackgroundCandidate(candidateBoundFixture(),"123",false,async({job,database,encrypted,shopId,shopDomain})=>{
+    const runtime={async query(sql,args){
+      if(sql.includes("token_vault_runtime_guard"))return {rows:[{contract_version:1,used_key_versions:[1]}]};
+      if(!sql.includes("shopify.load_runtime_session"))return database.query(sql,args);
+      assert.deepEqual(args,["offline_"+shopDomain]);
+      return {rows:[{session_id:encrypted.sessionId,shop_domain:encrypted.shopDomain,
+        payload_ciphertext:encrypted.payloadCiphertext,nonce:encrypted.nonce,auth_tag:encrypted.authTag,
+        key_version:encrypted.keyVersion,expires_at:encrypted.expiresAt}]};
+    }};
+    const owner={workspaceId:job.claim.workspaceId,installGeneration:Number(job.claim.installGeneration),shopId,shopDomain};
+    const verified=await loadGoogleBackgroundOwner({database:runtime,owner});
+    const environment={SHOPIFY_API_KEY:"a".repeat(32),SHOPIFY_API_SECRET:"b".repeat(32),
+      SHOPIFY_APP_URL:"https://embedded.adstable.app",SCOPES:"read_products",
+      ADSTABLE_PROVIDER_TOKEN_ACTIVE_KEY_VERSION:"1",ADSTABLE_PROVIDER_TOKEN_ENCRYPTION_KEY_V1:Buffer.alloc(32,9).toString("base64url"),
+      ADSTABLE_SESSION_ENCRYPTION_KEY_V1:Buffer.alloc(32,7).toString("base64url")};
+    const {sourceRetentionDurationPolicy}=await import("../app/lib/database/source-retention-policy.server.js");
+    const policy=bindGoogleDailyIdentity({sourcePolicy:sourceRetentionDurationPolicy(),
+      limits:{maxPages:1,maxRows:100,maxLinks:100,maxLinkPages:1,maxElapsedMs:60000},
+      storageLimits:{maxBytes:2097152,maxRows:100},target:{...job.claim,
+      operationId:job.claim.id,window:job.window,shopId,shopDomain,connectionId:connection,selectionId:"1"},
+      merchant:{targetAccountId:job.merchantId}},automatic?undefined:{
+      sourceRules:job.sourceRules,limits:{maxPages:1,maxRows:100,maxBytes:2097152,maxLinks:100,maxLinkPages:1,maxElapsedMs:60000},
+      // The worker has reviewed feed configuration, no per-offer callback.
+    },{environment,database:runtime,verified});
+    const dailyOwner={...owner,provider:"google_ads",generation:"3",accountId:"123",
+      connectionId:connection,selectionEpoch:"1"};
+    const identity={provider:"google_ads",accountId:"123",nativeId:"shopify_US_123_456",
+      context:{merchant_id:"99",feed_label:"US",content_language:"en",data_source:"accounts/99/dataSources/7",legacy_local:false}};
+    const access=await policy.prepareNew({owner:dailyOwner,identities:[identity]});
+    if(automatic)assert.equal(access.sourceRules[0].state,"daily_google_youtube_candidate");
+    const planned=access.planFor({owner:dailyOwner,identity});
+    assert.deepEqual(planned.ruleProposal.basis,{version:"product-source-rule-v1",provider:"google_ads",
+      format:"shopify_market_product_variant",market:"US"});
+    return createRefreshGoogleCandidateReader({...job,...automatic?{dailyIdentities:[identity]}:{},verified:access.verified,backgroundProducts:access.backgroundProducts,
+      sdkBridge:access.sdkBridge,sourceRules:access.sourceRules}).readEvidence();
+  });
+});
 function candidateBoundFixture(){
   const f=boundFixture(),adminCalls=[],adminLoads=[],feedback=[],auth=[];
   f.config.sourceRules=[rule()];const bridge=createShopifyAdminIdentitySdkBridge();setAbstractFetchFunc(bridge.fetch);f.config.sdkBridge=bridge;
@@ -720,6 +768,21 @@ test("Google source: same offer in distinct language contexts remains distinct a
  const {write}=h.prepare();assert.equal(write.body.mappings.length,2);assert.notDeepEqual(write.body.mappings[0].identity,write.body.mappings[1].identity);
  const opened=write.body.pages.map(page=>h.options.cipher.open({owner:write.owner,attemptId:write.attemptId,ordinal:0,page}));
  assert.doesNotMatch(JSON.stringify(opened),/PRIVATE-EMAIL|PRIVATE-TITLE|productAttributes|email/);
+});
+test("Google source: verified parent title survives the encrypted candidate check", async () => {
+  const h = await sourceFixture(candidateFixture, f => {
+    f.shopHooks.graphql = (query, {variables}) => {
+      assert.match(query, /\btitle\b/);
+      const product = {id:variables.productId, legacyResourceId:variables.productId.split("/").at(-1), title:"Lotus Bracelet"};
+      return response({data:{shop:{id:"gid://shopify/Shop/12",myshopifyDomain:"test.myshopify.com"},
+        product,productVariant:{id:variables.variantId,legacyResourceId:variables.variantId.split("/").at(-1),product}}});
+    };
+  });
+  const w = h.prepare().write;
+  const page = w.body.pages.find(p => p.family === "google_candidate_checks");
+  const check = h.options.cipher.open({owner:w.owner,attemptId:w.attemptId,ordinal:0,page}).records[0];
+  assert.equal(check.productTitle, "Lotus Bracelet");
+  assert.equal(h.f.shopCalls.length, 1);
 });
 test("Google source: successful candidate check remains evidence and does not accept a verified rule or mapping",async()=>{
  const h=await sourceFixture(candidateFixture),w=h.prepare().write;assert.equal(w.body.rules.length,0);assert.equal(w.body.mappings[0].state,"unresolved");

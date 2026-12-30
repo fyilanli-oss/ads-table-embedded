@@ -1,5 +1,5 @@
 export type OAuthPermissionProfile = "reporting_v1" | "identity_v1";
-export class OAuthPermissionProfileError extends Error { readonly code: string; constructor(code: string); }
+export class OAuthPermissionProfileError extends Error { readonly code: string; readonly missingScopes?: readonly string[]; constructor(code: string); }
 export const GOOGLE_REPORTING_SCOPE: string;
 export const GOOGLE_MERCHANT_OAUTH_SCOPE: string;
 export const META_REPORTING_SCOPE: string;

@@ -47,7 +47,7 @@ test("Meta operation stops before report dispatch: "+mode,async()=>{
  x.hooks.fetch=u=>{
   if(mode==="entitlement"&&u.hostname==="partners.shopify.com")return Response.json({error:"private"},{status:403});
   if(u.pathname.endsWith("debug_token")&&mode.startsWith("permission_"))return Response.json({data:{is_valid:true,app_id:mode==="permission_app"?"999":x.environment.META_APP_ID,
-   scopes:mode==="permission_scope"?["ads_read"]:["ads_read","business_management","catalog_management","pages_read_engagement","pages_show_list"],expires_at:Math.floor(x.options.now()/1000)+(mode==="permission_expired"?-1:3600)}});
+   scopes:mode==="permission_scope"?["ads_read"]:["ads_read","business_management","catalog_management"],expires_at:Math.floor(x.options.now()/1000)+(mode==="permission_expired"?-1:3600)}});
  };
  const r=await createMetaRawCaptureExecution(x.options).run();assert.notEqual(r.status,"stored");assert.equal(r.empty,null);assert.equal(x.writes.length,0);
  assert.equal(x.f.http.filter(u=>u.pathname.endsWith("/insights")).length,0);

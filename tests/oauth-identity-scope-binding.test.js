@@ -125,13 +125,15 @@ for (const scope of [undefined, null, "", "https://www.googleapis.com/auth/adwor
   });
 }
 test("Meta identity exchange checks native token inspection scopes and never substitutes requested scopes", async () => {
-  for (const scopes of [undefined, ["ads_read"], oauthPermissionScopes("meta", "identity_v1")]) {
+  const required = ["ads_read", "catalog_management", "business_management"];
+  const previous = [...required, "pages_read_engagement", "pages_show_list"];
+  for (const scopes of [undefined, ["ads_read"], required, previous]) {
     let count = 0;
     const responses = [json({access_token: "short"}), json({access_token: "long"}), json({data: {
       is_valid: true, app_id: "123", scopes, expires_at: 1893456000, data_access_expires_at: 1893456000}})];
     const run = exchangeAndValidateMetaAuthorizationCode({config: metaConfig, authorizationCode: "code", permissionProfile: "identity_v1", now,
       fetchFn: async () => {count++; return responses.shift();}});
-    if (scopes?.length === 5) assert.deepEqual((await run).scopes, [...scopes].sort());
+    if (scopes === required || scopes === previous) assert.deepEqual((await run).scopes, [...scopes].sort());
     else await assert.rejects(run, /OAUTH_IDENTITY_SCOPE_/);
     assert.equal(count, 3);
   }

@@ -4,6 +4,7 @@ export function readMetaOAuthConfig(environment?: NodeJS.ProcessEnv): any;
 export function buildMetaAuthorizationUrl(input: {
   config: {appId: string; redirectUri: string};
   state: string;
+  rerequest?: boolean;
 }): string;
 export function exchangeAndValidateMetaAuthorizationCode(input: any): Promise<any>;
 export function discoverMetaAdAccounts(input: any): Promise<any>;

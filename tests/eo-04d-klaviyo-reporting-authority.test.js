@@ -295,12 +295,29 @@ test("the first provider rejection stops later families and never publishes part
   assert.equal(result.error.code, "KLAVIYO_REPORTING_REQUEST_REJECTED");
 });
 
+test("a reporting 403 marks only the credential that made the denied request", async () => {
+  const transitions = [];
+  const api = runtime({
+    lifecycle: {
+      load: async () => ({status: "connected", version: 3, credentialId: connection.credentialId}),
+      markReauthorizationRequired: async input => transitions.push(input),
+    },
+    fetchFn: async () => response(403, {errors: [{code: "permission_denied"}]}),
+  });
+  const result = await api.readDailyEvidenceSnapshot({installationAuthority, businessDate: "2026-10-17"});
+  assert.equal(result.publishable, false);
+  assert.equal(result.error.code, "KLAVIYO_PERMISSION_DENIED");
+  assert.equal(transitions.length, 1);
+  assert.equal(transitions[0].connectionId, connection.connectionId);
+  assert.equal(transitions[0].expectedVersion, 3);
+});
+
 test("a reporting 401 marks reauthorization once and is not retried", async () => {
   const calls = [];
   const lifecycle = {
     load: async () => {
       calls.push("lifecycle.load");
-      return {status: "connected", version: 7};
+      return {status: "connected", version: 7, credentialId: connection.credentialId};
     },
     markReauthorizationRequired: async (input) => {
       calls.push("lifecycle.reauthorize");

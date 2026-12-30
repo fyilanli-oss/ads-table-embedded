@@ -36,7 +36,7 @@ test("Settings places permission feedback inside its own provider section, never
 
 // Execute the actual Settings component and handlers with deterministic hooks.
 // This is a logic test, not a native custom-element or visual acceptance test.
-function harness({accounts = [account], providerRuntime = () => assert.fail("unexpected runtime")} = {}) {
+function harness({productsGranted = false, accounts = [account], providerRuntime = () => assert.fail("unexpected runtime")} = {}) {
   const h = {cells: [], dirty: false, pendingEffects: [], navigation: {state: "idle"},
     revalidator: {state: "idle", revalidate() { this.state = "loading"; h.dirty = true; }},
     fetcher: {state: "idle", data: undefined, submit(form) {
@@ -69,21 +69,24 @@ function harness({accounts = [account], providerRuntime = () => assert.fail("une
     context: {redirect: path => new Response(null, {status: 302, headers: {Location: path}})}};
   const imported = id => {
     if (id === "react") return {...require(id), ...hooks};
-    if (id === "react-router") return {useLoaderData: () => h.state, useActionData: () => undefined,
+    if (id === "react-router") return {useLoaderData: () => h.state, useActionData: () => h.actionData,
       useNavigation: () => h.navigation, useRevalidator: () => h.revalidator, useFetcher: () => h.fetcher,
-      useSubmit: () => () => assert.fail("unexpected navigation submission")};
+      useSubmit: () => (form, options) => {if (!h.navigate) assert.fail("unexpected navigation submission"); h.navigate(form, options);}};
     if (id === "../components/use-permission-settings") return {usePermissionSettings: props => {h.permissionProps = props; return {canManage: () => !props.externalBusy && !props.externalLock.current, busy: props.externalBusy || !!props.externalLock.current, checkingProduct: false, content: null, providerContent: () => null, ...h.permissionResult};}};
     if (id === "../components/adstable-navigation") return {AdsTableNavigation: "AdsTableNavigation"};
     if (id === "../components/product-access-removal") return {ProductAccessRemoval: "ProductAccessRemoval"};
     if (id === "../components/order-access-removal") return {OrderAccessRemoval: "OrderAccessRemoval"};
-    if (id === "../shopify.server") return {authenticate: {admin: async () => verified}, database: {}, providerTokenVault: {}};
-    if (id.endsWith("/shopify-route-authority.server.js")) return {resolveShopifyRouteAuthority: async () => verified};
+    if (id === "../shopify.server") return {authenticate: {admin: async () => verified}, database: {}, providerTokenVault: {},
+      permissionRelease: {availability: {shopify_products: productsGranted}},
+      permissionSetup: {afterReturn: async () => ({basePermissionState: productsGranted ? "permission_ready" : "resume_setup"})}};
+    if (id.endsWith("/shopify-route-authority.server.js")) return {resolveShopifyRouteAuthority: async options => h.authority ? h.authority(options) : verified};
     if (id.endsWith("/klaviyo-oauth-runtime.server.js")) return {createKlaviyoOAuthRuntime: providerRuntime, normalizeKlaviyoEstimatedSpend};
     return require(id);
   };
   const exports = {};
   new Function("require", "exports", compiled)(imported, exports);
-  h.action = fields => exports.action({request: new Request("https://example.test/settings", {
+  h.shouldRevalidate = exports.shouldRevalidate;
+  h.action = (fields, target = "") => exports.action({request: new Request(new URL(target, "https://example.test/settings"), {
     method: "POST", body: new URLSearchParams(fields),
   })});
   h.render = () => {
@@ -183,7 +186,8 @@ test("blank initial spend stays in the modal; zero submits once without hiding o
   h.input("0");
   const save = h.find("s-button", "Save and connect");
   save.props.onClick(); save.props.onClick(); h.render();
-  assert.deepEqual(h.submissions, [{intent: "complete_klaviyo", provider: "klaviyo", accountId: account.id, estimatedSpend: "0"}]);
+  assert.deepEqual(h.submissions, [{intent: "complete_klaviyo", provider: "klaviyo",
+    accountId: account.id, estimatedSpend: "0", billingCurrency: "USD"}]);
   assert.equal(h.find("s-button", "Save and connect").props.loading, true);
   assert.ok(h.modal());
   assert.equal(nodes(h.tree).filter(e=>e.type === "s-badge" && text(e) === "Working").length, 0);
@@ -240,7 +244,7 @@ test("server field errors preserve the entered value; unknown failures require a
 
 test("direct invalid submissions are rejected before completing setup; zero reaches the unchanged runtime", async () => {
   let writes = 0, runtimes = 0;
-  const h = harness({providerRuntime: () => { runtimes++; return {complete: async input => {
+  const h = harness({productsGranted: true, providerRuntime: () => { runtimes++; return {complete: async input => {
     writes++; assert.equal(input.estimatedSpend, "0");
   }}; }});
   const base = {intent: "complete_klaviyo", provider: "klaviyo", accountId: account.id};
@@ -372,6 +376,109 @@ test("Klaviyo disconnect uses one info progress banner and a verified success no
   assert.equal(h.permissionProps.externalBusy,false);
 });
 
+test("G04.2 Klaviyo opens the native modal only through a successful preflight", () => {
+  const h=harness();
+  let open;
+  h.permissionResult={prepareDisconnect(feature,callback){assert.equal(feature,"klaviyo");open=callback;}};
+  h.state.klaviyo={view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};
+  h.render();
+  const card=nodes(h.tree).find(e=>e.type==="s-section" && e.props.heading==="Klaviyo");
+  const button=nodes(card).find(e=>e.type==="s-button" && text(e)==="Disconnect");
+  assert.equal(button.props.commandFor,undefined);
+  button.props.onClick();
+  const modal=h.modalHandles.get("klaviyo-disconnect-modal");
+  assert.equal(modal.visible,false);
+  open();
+  assert.equal(modal.visible,true);
+  assert.equal(h.submissions.length,0);
+});
+
+test("G04.5 Klaviyo includes Email Plan Cost history only in the second warning", () => {
+  const h=harness();
+  h.state.klaviyo={view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};
+  h.render();
+  const modal=id=>nodes(h.tree).find(e=>e.props.id===id);
+  assert.doesNotMatch(text(modal("klaviyo-disconnect-modal")),/delete|permanently|Shopify Analytics/i);
+  const last=modal("klaviyo-disconnect-final");
+  assert.equal(last.props.heading,"Disconnect Klaviyo and delete data?");
+  assert.deepEqual(nodes(last).filter(e=>e.type==="s-paragraph").map(text),[
+    "All Klaviyo data stored by AdsTable, including your Email Plan Cost history, will be permanently deleted. This action cannot be undone. Your other connections will not be affected.",
+    "Data previously sent to Shopify Analytics may remain in your reports. Reconnecting may cause previously reported data to be counted twice.",
+  ]);
+  assert.deepEqual(nodes(last).filter(e=>e.type==="s-button").map(text),["Disconnect and delete","Keep connected"]);
+  assert.equal(h.submissions.length,0);
+});
+
+test("G04.6 Klaviyo Keep connected closes only the final dialog and permits a fresh start",()=>{
+  const h=harness();
+  h.state.klaviyo={view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};
+  const before=structuredClone(h.state.klaviyo);
+  let checks=0;
+  h.permissionResult={prepareDisconnect(feature,open){assert.equal(feature,"klaviyo");checks++;open();}};
+  h.render();
+  const first=h.modalHandles.get("klaviyo-disconnect-modal"),last=h.modalHandles.get("klaviyo-disconnect-final");
+  const button=(id,slot)=>nodes(nodes(h.tree).find(e=>e.props.id===id)).find(e=>e.props.slot===slot);
+  const open=()=>nodes(nodes(h.tree).find(e=>e.type==="s-section"&&e.props.heading==="Klaviyo"))
+    .find(e=>e.type==="s-button"&&text(e)==="Disconnect").props.onClick();
+  open();h.render();
+  button(first.id,"primary-action").props.onClick();first.emitHidden();h.render();
+  assert.equal(last.visible,true);
+  const cancel=button(last.id,"secondary-actions");
+  assert.equal(text(cancel),"Keep connected");
+  assert.equal(cancel.props.commandFor,last.id);
+  assert.equal(cancel.props.command,"--hide");
+  assert.equal(cancel.props.onClick,undefined);
+  last.emitHidden();h.render();
+  assert.equal(h.permissionProps.externalLock.current,null);
+  assert.equal(h.permissionProps.externalBusy,false);
+  assert.deepEqual(h.state.klaviyo,before);
+  open();h.render();
+  assert.equal(checks,2);assert.equal(first.visible,true);assert.equal(last.visible,false);
+  assert.equal(h.submissions.length,0);
+});
+
+test("G04.4 Klaviyo waits for the first afterhide before asking for final confirmation",()=>{
+  const h=harness();
+  h.state.klaviyo={view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};
+  h.render();
+  const first=h.modalHandles.get("klaviyo-disconnect-modal"),last=h.modalHandles.get("klaviyo-disconnect-final");
+  const button=id=>nodes(nodes(h.tree).find(e=>e.props.id===id)).find(e=>e.props.slot==="primary-action");
+  first.showOverlay();first.emitHidden();h.render();
+  assert.equal(last.visible,false);
+  h.state.klaviyo={...h.state.klaviyo,connectionId:"original",connectionVersion:3};
+  h.permissionResult={prepareDisconnect(feature,open){assert.equal(feature,"klaviyo");open();}};
+  h.render();
+  const card=nodes(h.tree).find(e=>e.type==="s-section"&&e.props.heading==="Klaviyo");
+  nodes(card).find(e=>e.type==="s-button"&&text(e)==="Disconnect").props.onClick();h.render();
+  button(first.id).props.onClick();button(first.id).props.onClick();
+  assert.equal(first.hideRequested,true);assert.equal(last.visible,false);
+  first.emitHidden();h.render();
+  assert.equal(last.visible,true);assert.equal(h.permissionProps.externalLock.current,last.id);
+  assert.equal(h.submissions.length,0);
+  const actions=[];
+  h.navigate=form=>actions.push(Object.fromEntries(form));
+  h.state.klaviyo={...h.state.klaviyo,connectionId:"replacement",connectionVersion:4};
+  h.render();
+  button(last.id).props.onClick();
+  button(last.id).props.onClick();
+  assert.deepEqual(actions,[{intent:"disconnect",provider:"klaviyo",connectionId:"original",version:"3"}]);
+});
+
+test("G04.2 Klaviyo busy Disconnect warns without clearing the connected account", async () => {
+  const h = harness({providerRuntime: () => ({
+    async disconnect() { return {status:"refresh_in_progress"}; }
+  })});
+  h.state.klaviyo = {view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]};
+  h.render();
+  h.actionData = await h.action({provider:"klaviyo",intent:"disconnect",connectionId:"connection",version:"3"});
+  h.render();
+  assert.equal(h.actionData.code, "DISCONNECT_REFRESH_IN_PROGRESS");
+  assert.ok(nodes(h.tree).some(e => e.type==="s-banner" && e.props.tone==="warning"
+    && e.props.heading?.includes("try again in 5 minutes")));
+  assert.doesNotMatch(text(h.tree), /Klaviyo was disconnected/);
+  assert.ok(h.modalHandles.has("klaviyo-disconnect-modal"));
+});
+
 test("Klaviyo management modal lock is rebound after a request removes and restores connected controls",()=>{
   const h=harness();h.state={...h.state,klaviyo:{view:"connected",account,current:{amount:"49",currency:"USD",effectiveFrom:"2026-11-01"},periods:[]}};h.render();
   const modal=h.modalHandles.get("klaviyo-disconnect-modal");modal.showOverlay();h.render();
@@ -382,3 +489,150 @@ test("Klaviyo management modal lock is rebound after a request removes and resto
   modal.showOverlay();h.render();assert.equal(h.permissionProps.externalLock.current,"klaviyo-disconnect-modal");
   modal.emitHidden();h.render();assert.equal(h.permissionProps.externalBusy,false);assert.equal(h.submissions.length,0);
 });
+
+test("E10.10 Klaviyo Update spend separates a normal save, validation and unknown outcome", async () => {
+  const connection = {connectionId:"bound", connectedAt:"2026-12-01", connectionVersion:3, account};
+  const period = amount => ({id:"period", amount, currency:"USD", billingConfirmed:true,
+    effectiveFrom:"2026-12-25", correctionVersion:1});
+  let updates = 0, reads = 0;
+  const h = harness({providerRuntime: () => ({
+    async updateSpend({estimatedSpend}) {
+      normalizeKlaviyoEstimatedSpend(estimatedSpend);
+      if (++updates === 2) throw Error("KLAVIYO_SPEND_UPDATE_UNCONFIRMED");
+    },
+    async inspect({connectedOnly}) {
+      assert.equal(connectedOnly, true);
+      if (++reads === 1) throw Error("LOCAL_INTERRUPTION");
+      return {state:"connected", connection, spend:{...connection,current:period("120"),periods:[period("120")]}};
+    }
+  })});
+  const update = {provider:"klaviyo",intent:"update_klaviyo_spend",estimatedSpend:"120"};
+  const status = {provider:"klaviyo",intent:"check_klaviyo_spend"};
+  const card = () => nodes(h.tree).find(e=>e.type === "s-section" && e.props.heading === "Klaviyo");
+  const check = () => nodes(card()).find(e=>e.type === "s-button" && text(e) === "Check status");
+  h.state.klaviyo = {view:"connected",...connection,current:period("90"),periods:[period("90")]};
+  h.render();
+  assert.equal(check(),undefined);
+  assert.equal((await h.action(update)).status,302);
+  h.actionData = await h.action({...update,estimatedSpend:""});
+  h.render();
+  assert.equal(check(),undefined);
+  assert.ok(text(card()).includes(KLAVIYO_SPEND_ERROR));
+  const unknown = reply => {
+    h.actionData = reply;
+    h.render();
+    assert.ok(check());
+    assert.match(text(card()),/Connected We couldn't verify|ConnectedWe couldn't verify/);
+    assert.doesNotMatch(text(card()),/90 USD|could not be connected|Try again/);
+    assert.equal(h.find("s-button","Update spend"),undefined);
+  };
+  unknown(await h.action(update));
+  let submitted, target;
+  h.navigate = (form,options) => {
+    assert.equal(options.method,"post");
+    target = options.action;
+    assert.equal(target, "?check_klaviyo_spend=1");
+    submitted=Object.fromEntries(form);
+  };
+  check().props.onClick();
+  assert.deepEqual(submitted,status);
+  h.authority=async()=>{throw Error("LOCAL_INTERRUPTION");};
+  unknown(await h.action(submitted, target));
+  assert.equal(reads,0);
+  h.authority=undefined;
+  unknown(await h.action(submitted, target));
+  h.actionData=await h.action(submitted, target);
+  h.render();
+  assert.match(text(card()),/120 USD/);
+  assert.doesNotMatch(text(card()),/90 USD|couldn't verify|could not be connected/);
+  assert.equal(check(),undefined);
+  assert.equal(updates,2);
+  assert.equal(reads,2);
+  for(const input of [update,status]){
+    const formData=new FormData();
+    for(const [k,v] of Object.entries(input))formData.set(k,v);
+    assert.equal(h.shouldRevalidate({formData,actionResult:{ok:false},defaultShouldRevalidate:true}),false);
+  }
+  h.state={...h.state,klaviyo:{...h.state.klaviyo,current:period("130")}};
+  h.render();
+  assert.match(text(card()),/130 USD/);
+  assert.doesNotMatch(text(card()),/120 USD/);
+});
+
+test("Klaviyo only offers Update spend and rejects a previously opened Change value form", async () => {
+  const writes = [];
+  const h = harness({providerRuntime: () => ({
+    changeValue() { writes.push("correct"); },
+    updateSpend() { writes.push("append"); },
+  })});
+  const current = {id:"period", amount:"90", currency:"USD", billingConfirmed:true,
+    effectiveFrom:"2026-12-25", correctionVersion:1};
+  h.state.klaviyo = {view:"connected", account, current, periods:[current]};
+  h.render();
+  assert.ok(h.find("s-button","Update spend"));
+  assert.equal(h.find("s-button","Change value"), undefined);
+  const result = await h.action({provider:"klaviyo", intent:"change_klaviyo_value",
+    periodId:"period", correctionVersion:"1", estimatedSpend:"120"});
+  assert.equal(result.code, "KLAVIYO_SETUP_ACTION_INVALID");
+  assert.deepEqual(writes, []);
+});
+
+test("G04.7 Disconnect rejects missing, ambiguous or invalid selections before dispatch", async () => {
+  const calls=[];
+  const h=harness({providerRuntime:()=>({async disconnect(input){calls.push(input);return {status:"disconnected"};}})});
+  const binding={connectionId:"original",version:"3"};
+  for(const provider of ["meta","google_ads","klaviyo"]){
+    for(const intent of ["disconnect","retry_disconnect","permission_disconnect"]){
+      const key=intent==="permission_disconnect"?"feature":"provider";
+      const fields={intent,[key]:provider,...binding};
+      for(const field of ["connectionId","version",key]){
+        const missing=new URLSearchParams(fields);missing.delete(field);
+        const duplicate=new URLSearchParams(fields);duplicate.append(field,fields[field]);
+        for(const form of [missing,duplicate]){
+          assert.equal((await h.action(form)).status,400);
+        }
+      }
+      for(const version of ["0","-1","1.5","3e0","9007199254740992"]){
+        assert.equal((await h.action({...fields,version})).status,400);
+      }
+      assert.equal((await h.action({...fields,[key]:"unknown"})).status,400);
+    }
+  }
+  assert.equal(calls.length,0);
+  for(const intent of ["disconnect","retry_disconnect"]){
+    const reply=await h.action({provider:"klaviyo",intent,...binding});
+    assert.equal(reply.status,302);
+    const input=calls.at(-1);
+    assert.deepEqual(input[intent==="disconnect"?"expected":"retry"],{connectionId:"original",version:3});
+    assert.equal(input[intent==="disconnect"?"retry":"expected"],undefined);
+  }
+  assert.equal(calls.length,2);
+});
+
+for (const provider of ["meta", "google_ads", "klaviyo"]) {
+  test("G04.19 " + provider + " checks status without retrying an active disconnect", () => {
+    const h = harness({productsGranted:true});
+    h.state = {...h.state, shopifyProductAccess:"ready", shopifyOrderAccess:"ready",
+      klaviyo:{view:"connected",account,current:{amount:"90",currency:"USD",effectiveFrom:"2026-12-01"},periods:[]}};
+    h.navigate = form => h.submissions.push(Object.fromEntries(form));
+    const show = retryAvailable => {
+      const card = {view:"disconnect_pending", connectionId:"connection", version:3, retryAvailable};
+      h.state = {...h.state, ...(provider === "google_ads" ? card : {[provider]:card})};
+      h.render();
+    };
+    show(false);
+    assert.ok(!h.find("s-button","Retry"));
+    assert.doesNotMatch(text(h.tree), /couldn't complete|was disconnected|Retry to finish/);
+    const check = h.find("s-button","Check status");
+    assert.ok(check && !check.props.disabled);
+    check.props.onClick();
+    assert.equal(h.revalidator.state,"loading");
+    assert.equal(h.submissions.length,0);
+    h.revalidator.state = "idle";
+    show(true);
+    assert.match(text(h.tree), /Retry to finish disconnecting/);
+    assert.doesNotMatch(text(h.tree), /was disconnected/);
+    h.find("s-button","Retry").props.onClick();
+    assert.deepEqual(h.submissions,[{intent:"retry_disconnect",provider,connectionId:"connection",version:"3"}]);
+  });
+}

@@ -1,14 +1,15 @@
+import {createProviderConnectionLifecycle} from "../oauth/provider-connection-lifecycle.server.js";
 import {oauthInstallationAuthority} from "../oauth/oauth-transaction.server.js";
 import {
-  createProviderAccountAuthorityRepository,
+  createProviderAccountAuthorityRepository, saveGoogleReportingAccess, resumeReportingAccess,
 } from "../database/provider-account-authority-repository.server.js";
 import {
   createGoogleAdsRestClient,
   GoogleAdsRestError,
   readGoogleAdsOAuthConfig,
-  refreshGoogleAdsAccessToken,
+  refreshGoogleAdsAccessToken, isGoogleRefreshGrantRejected, isGoogleReportingAccessDenied,
 } from "./google-ads-rest.server.js";
-import {buildGoogleReportingQueries, fetchGoogleReportingPage, GoogleReportingError} from "./google-reporting.server.js";
+import {buildGoogleReportingQueries, fetchGoogleReportingPage, GOOGLE_REPORTING_QUERY_FAMILIES, GoogleReportingError} from "./google-reporting.server.js";
 import {buildGoogleSearchSourceLinks, buildGoogleShoppingSourceLinks} from "./google-source-links.server.js";
 import {GOOGLE_PD_FLOW_FAMILIES} from "./google-pd-orchestration.server.js";
 import {readGooglePdNativeMetadata} from "./google-pd-native-metadata.server.js";
@@ -16,6 +17,8 @@ import {buildGooglePmaxSourceLinks} from "./google-pmax-source-links.server.js";
 import {runIdentityReadDeadline} from "./identity-read-deadline.server.js";
 
 const PROVIDER = "google_ads";
+// Metadata clients have no report family and cannot confirm reporting access.
+const DAILY_REPORTS = new Set(GOOGLE_REPORTING_QUERY_FAMILIES.filter(name => name.endsWith("_daily")));
 const CUSTOMER_ID_PATTERN = /^[0-9]+$/;
 
 function owner(value) {
@@ -60,6 +63,7 @@ function connectedReportingAccount(connection) {
 
 export function createGoogleReportingAuthorityRuntime({
   database,
+  readOnlyAuthority = false,
   tokenVault,
   environment = process.env,
   fetchFn = fetch,
@@ -70,6 +74,7 @@ export function createGoogleReportingAuthorityRuntime({
   if (typeof fetchFn !== "function") throw new TypeError("fetchFn is required");
   const config = readGoogleAdsOAuthConfig(environment);
   const accountAuthority = createProviderAccountAuthorityRepository(database);
+  let accessOwner, accessDenied, recovery;
   let preparedAuthorityPromise = null;
   let preparedInstallationKey = null;
 
@@ -83,11 +88,14 @@ export function createGoogleReportingAuthorityRuntime({
     preparedInstallationKey = installationKey;
     preparedAuthorityPromise = (async () => {
       const connection = await accountAuthority.load({
+        googleAccess: !readOnlyAuthority,
         workspaceId: installation.workspaceId,
         installGeneration: installation.installGeneration,
         provider: PROVIDER,
       });
       const reportingAccount = connectedReportingAccount(connection);
+      accessOwner = installation;
+      accessDenied = connection.googleAccessDenied === true;
       const stored = await tokenVault.loadProviderTokenSet({
         credentialId: connection.credentialId,
         installationAuthority: installation,
@@ -108,6 +116,17 @@ export function createGoogleReportingAuthorityRuntime({
         config,
         refreshToken: stored.refresh_token,
         fetchFn,
+      }).catch(async error => {
+        if (!readOnlyAuthority && isGoogleRefreshGrantRejected(error)) {
+          const lifecycle = createProviderConnectionLifecycle({database});
+          const target = {installationAuthority: installation, provider: PROVIDER, connectionId: connection.connectionId};
+          const current = await lifecycle.load(target);
+          if (current?.status === "connected" && current.credentialId === connection.credentialId) {
+            await lifecycle.markReauthorizationRequired({...target, expectedVersion: current.version,
+              reason: "google_refresh_grant_rejected"});
+          }
+        }
+        throw error;
       });
       return Object.freeze({
         connection,
@@ -118,13 +137,36 @@ export function createGoogleReportingAuthorityRuntime({
     return preparedAuthorityPromise;
   }
 
-  function clientFor(context) {
-    return createGoogleAdsRestClient({accessToken: context.accessToken, developerToken: config.developerToken,
+  function clientFor(context, queryFamily) {
+    const client = createGoogleAdsRestClient({accessToken: context.accessToken, developerToken: config.developerToken,
       loginCustomerId: context.reportingAccount.loginAccountId, fetchFn});
+    async function record(denied) {
+      if (readOnlyAuthority) return;
+      if (!denied && context.connection.reportingPause && !recovery) {
+        // Multiple report clients share the same pre-request authority snapshot.
+        recovery = resumeReportingAccess(database, accessOwner, PROVIDER, context.connection)
+          .then(() => { accessDenied = false; });
+      }
+      if (recovery) await recovery;
+      if (accessDenied === denied || !context.connection.googleBindingId) return;
+      if (await saveGoogleReportingAccess(database, accessOwner, context.connection, denied)) accessDenied = denied;
+    }
+    return Object.freeze({...client, async search(input) {
+      let page;
+      try {
+        page = await client.search(input);
+      } catch (error) {
+        if (input.customerId === context.reportingAccount.id && isGoogleReportingAccessDenied(error)) await record(true);
+        throw error;
+      }
+      if (input.customerId === context.reportingAccount.id &&
+          DAILY_REPORTS.has(queryFamily)) await record(false);
+      return page;
+    }});
   }
 
   async function collect(context, queryFamily, dateWindow, bounds = null, nativeMetadata = false, check = () => {}) {
-    const client = clientFor(context);
+    const client = clientFor(context, queryFamily);
     const rows = [];
     const pdMetricRows = [];
     const requestIds = [];
@@ -329,15 +371,9 @@ export function createGoogleReportingAuthorityRuntime({
       dateWindow,
       pageToken = null,
     }) {
-      const {connection, reportingAccount, accessToken} =
-        await prepareEvidenceExecution({installationAuthority});
-
-      const client = createGoogleAdsRestClient({
-        accessToken,
-        developerToken: config.developerToken,
-        loginCustomerId: reportingAccount.loginAccountId,
-        fetchFn,
-      });
+      const context = await prepareEvidenceExecution({installationAuthority});
+      const {connection, reportingAccount} = context;
+      const client = clientFor(context, queryFamily);
       const page = await fetchGoogleReportingPage({
         client,
         customerId: reportingAccount.id,

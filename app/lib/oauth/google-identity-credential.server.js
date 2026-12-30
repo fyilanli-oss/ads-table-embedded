@@ -1,5 +1,11 @@
 import {validateIdentityOAuthGrantedScopes} from "./oauth-permission-profile.server.js";
 
+export class GooglePendingReauthorizationRequired extends Error {
+  constructor() {
+    super("GOOGLE_IDENTITY_PENDING_REAUTHORIZATION_REQUIRED");
+  }
+}
+
 function currentTime(now) {
   const value = now();
   if (!(value instanceof Date) || !Number.isFinite(value.valueOf())) {

@@ -169,7 +169,7 @@ for (const provider of ["meta", "google_ads", "klaviyo"]) test(`${provider}: exi
   assert.ok(f.state.http > 0);
   assert.ok(!JSON.stringify(result).includes("synthetic-access"));
   assert.ok(!JSON.stringify(result).includes(credential));
-  assert.ok(f.state.queries.every(v => /select \* from integrations\.load_/.test(v)));
+  assertReadOnlyQueries(f.state.queries, provider);
   if (provider !== "klaviyo") {
     const page = provider === "google_ads" ? result.evidence.page : result.evidence.channel;
     assert.equal(provider === "google_ads" ? page.rows[0].adGroup.id : page.rows[0].adset_id, "20");
@@ -203,6 +203,39 @@ test("single-use execution does not retry after a provider rejection or expose i
   await assert.rejects(reader.readEvidence(), e => e.message === "PD_SOURCE_READ_FAILED");
   await assert.rejects(reader.readEvidence(), /EXECUTION_USED/);
   assert.equal(f.state.http, 1); assert.equal(f.state.stopped, 1);
+});
+
+function assertReadOnlyQueries(queries, provider) {
+  const accountRead = provider === "meta"
+    ? "select a.* from integrations.load_provider_account_authority($1::uuid,$2::bigint,$3::text) a where integrations.meta_reporting_read_allowed($1,$2,a.connection_id,a.credential_id)"
+    : "select * from integrations.load_provider_account_authority( $1::uuid, $2::bigint, $3::text )";
+  const statements = queries.map(q => q.trim().replace(/\s+/g, " "));
+  assert.ok(statements.includes(accountRead));
+  assert.ok(statements.every(q => q === accountRead
+    || /^select \* from integrations\.(load_provider_identity_authority|load_provider_connection_lifecycle_by_owner)\(/.test(q)));
+}
+
+for (const provider of ["meta","google_ads"]) {
+  test(provider + ": prewrite never resumes reporting or records access even with pause metadata", async () => {
+    const f = fixture(provider);
+    Object.assign(f.state.row, {reporting_pause:"paused", binding_id:"binding", denied:true});
+    const result = await f.create().readEvidence();
+    assert.equal(result.status, "source_read");
+    assertReadOnlyQueries(f.state.queries, provider);
+  });
+}
+
+test("Meta pending removal blocks PD before token access or provider requests", async () => {
+  const f = fixture("meta");
+  const query = f.config.database.query;
+  f.config.database.query = async (sql, params) => {
+    const result = await query(sql, params);
+    return sql.includes("integrations.meta_reporting_read_allowed(") ? {rows: []} : result;
+  };
+  await assert.rejects(f.create().readEvidence(), /PD_SOURCE_READ_FAILED/);
+  assertReadOnlyQueries(f.state.queries, "meta");
+  assert.equal(f.state.vault, 0);
+  assert.equal(f.state.http, 0);
 });
 
 test("native 401 never authorizes credential/lifecycle writes or fallback", async () => {
@@ -367,7 +400,7 @@ test("PD source reaches actual worker prewrite handoff with native lineage, neve
   assert.equal(r.rows[0].provenance.raw_reference.source_fact.source_projections[0].rows[0].ad_id, "30");
   assert.equal(r.reservationRetained, true); assert.equal(r.persistable, false); assert.equal(r.Dataset_write_performed, false);
   assert.deepEqual(w.stages, ["checking_authority", "request_intent", "response_received", "ready_for_dataset"]);
-  assert.ok(f.state.queries.every(q => q.startsWith("select * from integrations.load_")));
+  assertReadOnlyQueries(f.state.queries, "meta");
   const args = {claim: w.worker.claim, window: w.worker.window, authority: await w.worker.loadAuthority({}), observation: r.source_observation};
   assert.equal(reviewRefreshPdPrewrite({...args, observation: structuredClone(args.observation)}).reason, "source_observation_required");
   assert.equal(reviewRefreshPdPrewrite({...args, claim: {...args.claim, fence: 2}}).reason, "source_scope_mismatch");
@@ -906,7 +939,7 @@ test("Google native metadata stays bound to the exact post-metadata source conte
 
 for (const flow of ["shopping", "retail_pmax"]) test(flow + ": unrequested identity fields cannot disguise a duplicate source sale", async () => {
   const {f, w} = await roleWorkerFixture(flow), a = structuredClone(f.sales[0]), b = structuredClone(a);
-  if (flow === "shopping") b.segments.productLanguage = "unrequested"; else b.adGroup = {id: "999"};
+  if (flow === "shopping") b.segments.productCountry = "US"; else b.adGroup = {id: "999"};
   f.sales = [a, b];
   const r = await runRefreshPdPrewriteChunk({worker: w.worker, source: w.source});
   assert.equal(r.source_review.reason, "sales_role_prewrite_blocked"); assert.equal(r.product_sales, null);

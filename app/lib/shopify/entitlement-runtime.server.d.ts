@@ -5,5 +5,5 @@ export function createProductionShopifyEntitlementRuntime(args?: {
   database?: unknown;
   partnerApi?: unknown;
 }): {
-  reconcile(identity: VerifiedShopifyAdminIdentity): Promise<unknown>;
+  reconcile(identity: VerifiedShopifyAdminIdentity, loaderContext?: object): Promise<unknown>;
 };

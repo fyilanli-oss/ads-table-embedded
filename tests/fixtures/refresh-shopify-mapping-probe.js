@@ -104,11 +104,12 @@ export function createSyntheticReportMapping({googleLinks = [], metaLinks = [], 
 // This fixture loads an isolated copy at the real pre-write seam. The runtime
 // entry point and its accepted argument list never receive a mapping override.
 export function syntheticMappingReconciliationSource(original) {
-  const argumentsEnd = "saveInitialShopifyReport, deliverShopifyReportCorrection, metaIntentIdentity, klaviyoClickIdentity, reviewedPmaxMembership}) {";
+  // Extend only the options object in the test copy. Keep the separate Meta callback intact.
+  const optionsStart = "async function prepareStoredDataset({";
   const seam = '  const klaviyoRevision = scheduled && bound.provider === "klaviyo" && expectedRevision > 0;';
-  assert.equal(original.split(argumentsEnd).length, 2);
+  assert.equal(original.split(optionsStart).length, 2);
   assert.equal(original.split(seam).length, 2);
-  return original.replace(argumentsEnd, "saveInitialShopifyReport, deliverShopifyReportCorrection, metaIntentIdentity, klaviyoClickIdentity, reviewedPmaxMembership, bindSyntheticMappings}) {")
+  return original.replace(optionsStart, optionsStart + "bindSyntheticMappings, ")
     .replace(seam, `  if (!projection.holds.length && bindSyntheticMappings) await bindSyntheticMappings({source, projection, database, cipher});\n  stop();\n${seam}`);
 }
 

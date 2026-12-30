@@ -4,8 +4,6 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  isRouteErrorResponse,
-  useRouteError,
 } from "react-router";
 
 export default function App() {
@@ -28,15 +26,10 @@ export default function App() {
 }
 
 export function ErrorBoundary() {
-  const error = useRouteError();
-  const message = isRouteErrorResponse(error)
-    ? `The preview could not load this page (${error.status}).`
-    : "The preview could not load this page.";
-
   return (
-    <s-page heading="Preview unavailable">
-      <s-section heading="Nothing was changed">
-        <s-paragraph>{message} No connection or reporting data was modified.</s-paragraph>
+    <s-page heading="Something went wrong">
+      <s-section>
+        <s-paragraph>We couldn't load this page. Please reload to check the current status.</s-paragraph>
       </s-section>
     </s-page>
   );

@@ -255,6 +255,12 @@ export async function checkActiveMetaRemoval({database,read,client,config,userId
   return {...results,response:response.status};
 }
 
+export async function checkPendingMetaRead({readMeta,countCalls}) {
+  const calls = countCalls();
+  await assert.rejects(readMeta,/CONNECTED_META_CONNECTION_REQUIRED/);
+  assert.deepEqual(countCalls(),calls);
+}
+
 export async function checkMetaRemovalAfterClose({read,readMeta,countCalls}) {
   const [state] = await read(`select lifecycle_status as status,meta_removal_at is null as cleared,
     credential_id is null as removed,

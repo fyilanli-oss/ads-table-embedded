@@ -360,7 +360,7 @@ test("Meta permission and BUC failures preserve connection lifecycle and stop pa
         }), error => error.code === (code === 80000 || code === 80004
           ? "META_REPORTING_REQUEST_FAILED" : "META_PERMISSION_DENIED"));
         assert.equal(calls, failOn);
-        assert.equal(queries, 1);
+        assert.equal(queries, 1 + failOn);
       }
     }
   }
@@ -397,12 +397,15 @@ test("Meta App Role acceptance snapshot fails closed on an opaque cursor loop", 
 
 test("F02.27 meta: confirm only the captured reporting stop after report access", async () => {
   const account = databaseRow({reporting_pause: "42", });
+  let authorityReads = 0;
   const steps = [];
   const runtime = createMetaReportingAuthorityRuntime({
     appSecret: "test-secret",
     database: {async query(sql, values) {
       if (sql.includes("load_provider_account_authority")) {
-        assert.match(sql, /integrations[.]reporting_pause/);
+        assert.match(sql, /integrations[.]meta_reporting_read_allowed/);
+        if (++authorityReads === 1) assert.match(sql, /integrations[.]reporting_pause/);
+        else assert.doesNotMatch(sql, /integrations[.]reporting_pause/);
         return database(account).query(sql, values);
       }
       assert.match(sql, /integrations[.]resume_reporting_access/);
@@ -422,3 +425,37 @@ test("F02.27 meta: confirm only the captured reporting stop after report access"
   await runtime.readDailyEvidenceSnapshot({installationAuthority, dateWindow});
   assert.deepEqual(steps, ["report", "report", "resume"]);
 });
+
+for (const method of ["readDailyEvidencePages", "readDailyEvidenceSnapshot"]) {
+  for (const stage of ["pending", "vault", "channel", "next-page"]) {
+    if (method === "readDailyEvidencePages" && stage === "next-page") continue;
+    test(method + " stops new Meta requests on removal at " + stage, async () => {
+      for (const readOnlyAuthority of [false, true]) {
+        let blocked = stage === "pending", tokens = 0, requests = 0;
+        const runtime = createMetaReportingAuthorityRuntime({
+          readOnlyAuthority, appSecret: "test-secret",
+          database: {async query(sql) {
+            assert.match(sql, /integrations[.]meta_reporting_read_allowed/);
+            return {rows: blocked ? [] : [databaseRow()]};
+          }},
+          tokenVault: {async loadProviderTokenSet() {
+            tokens++;
+            blocked = stage === "vault";
+            return {access_token: "test-token"};
+          }},
+          fetchFn: async () => {
+            requests++;
+            blocked = true;
+            return json(stage === "next-page"
+              ? {data: [{ad_id: "1"}], paging: {cursors: {after: "next"}, next: "next"}}
+              : {data: []});
+          },
+        });
+        await assert.rejects(runtime[method]({installationAuthority,
+          dateWindow: {start: "2026-10-15", end: "2026-10-15"}}), /CONNECTED_META_CONNECTION_REQUIRED/);
+        assert.equal(tokens, stage === "pending" ? 0 : 1);
+        assert.equal(requests, ["pending", "vault"].includes(stage) ? 0 : 1);
+      }
+    });
+  }
+}

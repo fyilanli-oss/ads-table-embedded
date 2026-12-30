@@ -120,7 +120,7 @@ export function createProviderAccountAuthorityRepository(database) {
       });
     },
 
-    async load({workspaceId, installGeneration, provider, googleAccess = false, reportingRecovery = false}) {
+    async load({workspaceId, installGeneration, provider, googleAccess = false, reportingRecovery = false, metaRead = false}) {
       const row = optionalOneRow(
         await query(
           googleAccess && provider === "google_ads"
@@ -129,6 +129,10 @@ export function createProviderAccountAuthorityRepository(database) {
               ) a left join lateral integrations.google_reporting_access(
                 $1,$2,a.connection_id,a.credential_id,a.reporting_account_id
               ) s on true`
+            : metaRead && provider === "meta"
+            ? `select a.*${reportingRecovery ? ", integrations.reporting_pause($1,$2,$3,a.connection_id,a.credential_id,a.reporting_account_id) as reporting_pause" : ""}
+               from integrations.load_provider_account_authority($1::uuid,$2::bigint,$3::text) a
+               where integrations.meta_reporting_read_allowed($1,$2,a.connection_id,a.credential_id)`
             : reportingRecovery && provider === "meta"
             ? `select a.*, integrations.reporting_pause($1,$2,$3,a.connection_id,a.credential_id,a.reporting_account_id) as reporting_pause
                from integrations.load_provider_account_authority($1::uuid,$2::bigint,$3::text) a`

@@ -79,7 +79,7 @@ export function createMetaReportingAuthorityRuntime({
     const connection = await accountAuthority.load({
       workspaceId: installation.workspaceId,
       installGeneration: installation.installGeneration,
-      reportingRecovery: !readOnlyAuthority, provider: PROVIDER,
+      reportingRecovery: !readOnlyAuthority, provider: PROVIDER, metaRead: true,
     });
     const reportingAccountId = connectedReportingAccount(connection);
     const stored = await tokenVault.loadProviderTokenSet({
@@ -110,8 +110,23 @@ export function createMetaReportingAuthorityRuntime({
     return {installation, connection, reportingAccountId, stored};
   }
 
+  // A notice can arrive during vault access or between any two pages.
+  async function confirmRead(context) {
+    const current = await accountAuthority.load({
+      workspaceId: context.installation.workspaceId,
+      installGeneration: context.installation.installGeneration,
+      provider: PROVIDER, metaRead: true,
+    });
+    if (connectedReportingAccount(current) !== context.reportingAccountId
+      || current.connectionId !== context.connection.connectionId
+      || current.credentialId !== context.connection.credentialId) {
+      throw new Error("META_REPORTING_ACCOUNT_AUTHORITY_INVALID");
+    }
+  }
+
   async function protectedRead(context, operation) {
     try {
+      await confirmRead(context);
       return await operation();
     } catch (error) {
       if (
@@ -143,6 +158,7 @@ export function createMetaReportingAuthorityRuntime({
         graphVersion,
         fetchFn,
       });
+      await confirmRead(context);
       const product = await fetchMetaProductBreakdownInsightsPage({
         accessToken: context.stored.access_token,
         appSecret,

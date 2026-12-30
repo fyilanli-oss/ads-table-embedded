@@ -509,7 +509,7 @@
       "app/lib/database/oauth-transaction-repository.server.js": "82bfe602c1ff028c3669ac2c82c60ceae9aebe6285ae593a28d170c56b4e1898",
       "app/lib/database/privacy-lifecycle-repository.server.js": "1d9346d8a47c49a972e344c3b72547516d68077e5d5ff384b996aeb77ef0570f",
       "app/lib/database/privacy-source-postgres.server.js": "23885879353398705823bcae4825c2e19cdd922b22f773f9f99c544d8da58b98",
-      "app/lib/database/provider-account-authority-repository.server.js": "99c2c9ea357812a88dc7464adbf20d61290230c4fdc37e84713570e7907d7825",
+      "app/lib/database/provider-account-authority-repository.server.js": "67a0d9c77b00bb60010aee5df4aa182dcf68a9ebc0f4c944fbb169bad546e1be",
       "app/lib/database/provider-connection-lifecycle-repository.server.js": "edcc6eb4a3fb0d9329b55ec9122a5ff1838103f8ec8e341fc2cef4951a382310",
       "app/lib/database/refresh-queue-postgres.server.js": "bbdd98410a5af2bcbded4eb5f396f01574d5609a03d82e39571561f1f9a7e0be",
       "app/lib/database/refresh-work-repository.server.js": "a00976533b6e7275985c9dbfb804c1422f2a408c2388c946f19c8898617c2079",
@@ -624,7 +624,7 @@
       "app/lib/providers/meta-raw-projection.server.js": "d8f9687df63389424036dfa021536807b9012d2b2596236daead06154b0caa75",
       "app/lib/providers/meta-report-candidates.server.js": "21470d23dd5e84b7c6384de6541a421da877ac3a4d5b6c13af191025253f25e2",
       "app/lib/providers/meta-reporting-authority.server.d.ts": "b6d5c3c7cbf2e355a48d2590cae472d12ab84f32af8323238227d403bf4263a8",
-      "app/lib/providers/meta-reporting-authority.server.js": "4976689234af66b00d66f5afe0678910d7022f4c29218c99f0b9ef9a90ced892",
+      "app/lib/providers/meta-reporting-authority.server.js": "d924d68bcfbb8f7a4be537886e601a44561e84b6324cb46c8a7a393d4ef4e2ec",
       "app/lib/providers/meta-reporting.server.d.ts": "5d55daa59fabdbe8659489dab962326201a82bc81a28b1517e3f7b03921d1902",
       "app/lib/providers/meta-reporting.server.js": "546c62166bad524bb71612fbd6fb8047dd4224968770ee03c7155edbf8775913",
       "app/lib/providers/meta-source-candidates.server.js": "fa690aba3b5affed6b3df44e998719e563ac76470bd49eefa5670fac04f20b19",
@@ -861,7 +861,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "6e7b9925f316b1a5405d5b5b690604b453b398af16d3d3f0e7145c7c5cdfb9c5",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "19634eef2015043e1ead5c9805061d6006326d60053567c496bdb33f8bdddaac",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "ce15717ea2904b353e2f17f4bae8c10ad14439001d08cebac82acf7ece481fb6",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "28a930a19864f439ef48f7b9c7b03f5ef3e4aaf94a15862844195c0c229cef7b",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1211,7 +1211,7 @@
       "tests/eo-04a-common-adapter.test.js": "52e2b8ff8c48226ac0dcfe85b8fe91f7a209e668db9b249502b15727b2b033f2",
       "tests/eo-04b-meta-app-role-readiness.test.js": "9c43c1f6a2055c400eb0f5c506c8cf1b3be6833abdbde5339d5ab2292d5fece2",
       "tests/eo-04b-meta-oauth-account-selection.test.js": "c15cd65cfaa11a6a2826691f0b107f66603d9084e08b8a734fe56a50624fe957",
-      "tests/eo-04b-meta-reporting-authority.test.js": "9170f3393936092c9e06561d2353cc80f3076214bae20916c9e5c88a7d3295c2",
+      "tests/eo-04b-meta-reporting-authority.test.js": "999c794b00a10712605e5d1e9964e3018d238f064ccc58d015f522a1bf990ab6",
       "tests/eo-04b-meta-reporting-runtime.test.js": "c3e5c2382910e712644c263eff0a39a0cd9eeea9535abe9b3c420f45cb67b4f1",
       "tests/eo-04c-google-2026-access-review-corrective.test.js": "e7029fdddaee2127415c7387cc26778d274e25d85b8b73a3d1e23c3d288939e7",
       "tests/eo-04c-google-live-evidence-trigger.test.js": "dded311b949ab136d85461bd78bfb362af663fc16e154fab204f5d00fb96e75e",
@@ -1594,8 +1594,9 @@
       "app/routes/webhooks.meta.deauthorize.ts": "908f8552bf5852410866d2435c96f45f0f71ae02bff5dc0c5567b948b259e27f",
       "tests/d01-meta-oauth-deauthorize.test.js": "9129230aa9349be3e432b6ae9b9bc55dc2d2eb5f34c22fef6bd3564b502e24c1",
       "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql": "24c13a6dc64f6a0a7c03a52bde09ee609392016c8e7e6bb764a63eed508a00a4",
-      "tests/fixtures/d01-meta-deauthorize.mjs": "38bdfccbd1ccae17702a260a0dca50bd7f2dbbf615f20831e81dbd2f9ea6e52e",
-      "supabase/migrations/20261229210000_d01_meta_deauthorize_pending.sql": "a4485c002db44e1b80f33c59c138e09278499403926b9f4f99414a66dc9cb9c9"
+      "tests/fixtures/d01-meta-deauthorize.mjs": "40f69615c33b75bf46e85b18d04defaf92eaf1ca5d6ea1bce4491a26d8b22361",
+      "supabase/migrations/20261229210000_d01_meta_deauthorize_pending.sql": "a4485c002db44e1b80f33c59c138e09278499403926b9f4f99414a66dc9cb9c9",
+      "supabase/migrations/20261230090000_d01_meta_reporting_read.sql": "3b0d5cf9d8d6866ca7f6efaf86bf64a5e33d53c59a0594ba2f2608fa9b4315aa"
     }
   },
   "revisions": [
@@ -12387,6 +12388,43 @@
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-04-provider-live-acceptance.test.js"
+      ]
+    },
+    {
+      "id": "d01-g0311-meta-pending-read-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved G03.11 local SQL, application code, protection records and isolated PostgreSQL tests only."
+      },
+      "rationale": "Block pending Meta removals before vault access and each new report page. Keep the existing closure and other providers unchanged. PostgreSQL 17 CREATE FUNCTION checked 2026-12-30.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-04b-meta-reporting-authority.test.js tests/d01-meta-oauth-deauthorize.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-subject.test.js tests/eo-02d-privacy-lifecycle.test.js",
+        "Isolated PostgreSQL 17 Settings and daily Meta Dataset during active refresh via tests/fixtures/d01-meta-deauthorize.mjs checkActiveMetaRemoval, checkPendingMetaRead and checkMetaRemovalAfterClose"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/database/provider-account-authority-repository.server.js",
+        "app/lib/providers/meta-reporting-authority.server.js",
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261230090000_d01_meta_reporting_read.sql",
+        "tests/eo-04b-meta-reporting-authority.test.js",
+        "tests/fixtures/d01-meta-deauthorize.mjs"
       ]
     }
   ],

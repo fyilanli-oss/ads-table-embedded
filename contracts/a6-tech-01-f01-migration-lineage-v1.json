@@ -2072,6 +2072,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261230090000",
+      "name": "d01_meta_reporting_read",
+      "file": "supabase/migrations/20261230090000_d01_meta_reporting_read.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "eda5ab248716029e3cb7c26a895f72ad75036c8aaedd29d30f0f3a91b3515afa",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

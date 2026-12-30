@@ -355,3 +355,43 @@ export async function checkMetaErasureRetry({read,snapshot,countCalls,readMeta,s
   assert(closed.connect);
   return {before:pending.status,after:done.status,requests:done.requests,completed:done.completed};
 }
+
+// G03.8. Two independent sessions. No second notification or refresh-close event.
+export async function checkMetaLockRelease({database,read,client,config,userId,readMeta,countCalls,release}) {
+  const [scope] = await read("select current_database() as db,host(inet_server_addr()) as host");
+  assert.match(scope.db,/^f_[0-9a-f]{12}$/);
+  assert.equal(scope.host,"127.0.0.1");
+  assert(["commit","rollback"].includes(release));
+  const request = await removalRequest(read,config,userId);
+  const calls = countCalls();
+  const holder = await client();
+  let callback;
+  try {
+    await holder.query("begin");
+    await holder.query("set local role adstable_runtime");
+    const [owner] = await read("select workspace_id,install_generation from integrations.provider_connections where provider='meta'");
+    const {rows:[lock]} = await holder.query(
+      "select integrations.try_provider_change($1,$2,'meta') as acquired,pg_backend_pid() as pid",
+      [owner.workspace_id,owner.install_generation]);
+    assert.equal(lock.acquired,true);
+    callback = handleMetaDeauthorize(request,config,database);
+    const deadline = Date.now()+10000;
+    for (;;) {
+      const [state] = await read(`select meta_removal_at is not null as waiting,
+        exists(select from pg_locks where locktype='advisory' and not granted
+          and $1::int=any(pg_blocking_pids(pid))) as blocked
+        from integrations.provider_connections where provider='meta'`,[lock.pid]);
+      if (state.waiting && state.blocked) break;
+      assert(Date.now()<deadline,"callback did not wait after committing marker");
+      await new Promise(resolve=>setTimeout(resolve,25));
+    }
+    await checkPendingMetaRead({readMeta,countCalls});
+    await holder.query(release);
+  } finally {
+    try {await holder.query("rollback");} finally {holder.release();}
+    if (callback) await callback;
+  }
+  assert.equal((await callback).status,200);
+  assert.deepEqual(countCalls(),calls);
+  return checkMetaRemovalAfterClose({read,readMeta,countCalls});
+}

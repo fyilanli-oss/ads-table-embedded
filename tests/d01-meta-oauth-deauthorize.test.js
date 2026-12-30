@@ -197,7 +197,11 @@ test("G03.11 accepts an active refresh notice only after a durable, version-boun
   const issued_at = Math.floor(Date.now()/1000);
   const digest = createHmac("sha256",config.META_APP_SECRET)
     .update(JSON.stringify(["adstable/meta/oauth-subject/v1",config.META_APP_ID,payload.user_id])).digest();
-  for (const [outcome,status] of [["pending",202],["disconnected",200],["rejected",503],[null,503]]) {
+  for (const [outcome,status,resumed] of [
+    ["pending",202],["disconnected",200],["rejected",503],[null,503],
+    ["contended",200,"disconnected"],["contended",202,"pending"],
+    ["contended",503,"rejected"],["contended",503,null],
+  ]) {
     const ops = [];
     let bound;
     const db = {
@@ -212,11 +216,17 @@ test("G03.11 accepts an active refresh notice only after a durable, version-boun
           if (!outcome) throw Error("LOCAL_COMMIT_FAILED");
           return {rows:[{outcome}]};
         }
+        if (op==="resume_meta_removal") {
+          assert.deepEqual(args,bound);
+          if (!resumed) throw Error("LOCAL_RESUME_FAILED");
+          return {rows:[{outcome:resumed}]};
+        }
         throw Error("Unexpected operation");
       },
     };
     const result = await handleMetaDeauthorize(post(signed(encode({...payload,issued_at}))),config,db);
-    assert.deepEqual(ops,["resolve_meta_deauthorization","try_provider_change","defer_meta_removal"]);
+    assert.deepEqual(ops,["resolve_meta_deauthorization","try_provider_change","defer_meta_removal",
+      ...(outcome==="contended" ? ["resume_meta_removal"] : [])]);
     assert.deepEqual(bound,[digest,target.connection_id,target.connection_version,target.credential_id,issued_at]);
     assert.equal(result.status,status);
     assert.equal(await result.text(),"");

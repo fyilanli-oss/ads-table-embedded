@@ -136,11 +136,17 @@ export async function handleMetaDeauthorize(request, config = process.env, datab
       const digest = metaOAuthSubject({
         appId:config.META_APP_ID, appSecret:config.META_APP_SECRET,
       }, payload.user_id);
-      const {rows} = await database.query(
-        "select integrations.defer_meta_removal($1::bytea,$2::uuid,$3::bigint,$4::uuid,$5::bigint) as outcome",
-        [Buffer.from(digest, "hex"), target.connection_id, target.connection_version,
-          target.credential_id, payload.issued_at],
+      const args = [Buffer.from(digest, "hex"), target.connection_id, target.connection_version,
+        target.credential_id, payload.issued_at];
+      let {rows} = await database.query(
+        "select integrations.defer_meta_removal($1::bytea,$2::uuid,$3::bigint,$4::uuid,$5::bigint) as outcome", args,
       );
+      // The marker is committed. A transient lock has no refresh-close event.
+      if (rows.length === 1 && rows[0].outcome === "contended") {
+        ({rows} = await database.query(
+          "select integrations.resume_meta_removal($1::bytea,$2::uuid,$3::bigint,$4::uuid,$5::bigint) as outcome", args,
+        ));
+      }
       if (rows.length === 1 && rows[0].outcome === "disconnected") return new Response(null, {status:200, headers});
       if (rows.length === 1 && rows[0].outcome === "pending") return new Response(null, {status:202, headers});
     }

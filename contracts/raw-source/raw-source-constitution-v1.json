@@ -1377,7 +1377,7 @@
       "tests/identity-read-deadline.test.js": "f43ec7e8d9ff6131735dc2a4570a36acf54cbe480ed472955e753c380d9cf78b",
       "tests/identity-runtime-authority.test.js": "de31b90de65c57fadd9874b6daaf156eb9d23798905b3d9c89db5d7f3ab05c27",
       "tests/klaviyo-attributed-interaction.test.js": "3c5f6615492225ed177b3bd8bef193802f9f836cae76084e2082d619b113b910",
-      "tests/klaviyo-bound-refresh.test.js": "415f2d427522ccaa704369673075446b9a7c04624d85f46e0207f57ef35dd4cf",
+      "tests/klaviyo-bound-refresh.test.js": "6f8ee86c766b694e05b9699e54b068d93950e4676b3adbcbf9972d9d0c69d27a",
       "tests/klaviyo-identity-collection.test.js": "610ac3e808816207d6fb6d03710bf7afb7ca6d00f7a9ca11f6f759324fb8b699",
       "tests/klaviyo-pd-composition.test.js": "943611102776d0b7a9cf8c6bb54d0298b15f5887cab87a8a8a057d6e0f9e2cf3",
       "tests/klaviyo-pd-funnel.test.js": "ed59bb43b1bc27c1f93ae6692b7795c36470e78e9012e9df2b26a9e7b9bd5e35",
@@ -12790,6 +12790,37 @@
       "changed_paths": [
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-06a-google-product-conversions.test.js"
+      ]
+    },
+    {
+      "id": "klaviyo-bound-refresh-email-click-expectations-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Klaviyo Product and Channel test expectations for daily email click shares and local verification."
+      },
+      "rationale": "Verify 333 and 667 cents across Campaign and Flow from daily email clicks, then check product amounts and unsold event cents. Preserve input data, mobile spend, both totals and runtime behavior.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-name-pattern \"Campaign and Flow retain sold|Klaviyo bound checks|Klaviyo email estimate is shared once|prior Campaign and current Flow|K04 Tuesday Flow\" tests/klaviyo-bound-refresh.test.js tests/eo-07a-klaviyo-daily-refresh.test.js tests/eo-07a-klaviyo-send-day-conversions.test.js",
+        "node --test tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/klaviyo-bound-refresh.test.js"
       ]
     }
   ],

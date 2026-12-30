@@ -33,13 +33,22 @@ test("Campaign and Flow retain sold and unsold products and reconcile both USD t
     assert.equal(e.length,12);
     assert.ok(e.every(x=>x.product&&x.channel&&!/unknown|belirsiz/i.test(x.product+x.channel)));
     assert.equal(e.filter(x=>x.sales_amount===0).length,2);
-    assert.deepEqual(e.filter(x=>x.sales_amount===0).map(x=>[x.campaign,x.product,x.click_count,x.spend_amount,x.sales_after_spend_amount]).sort(),[["Abandoned Flow","Silver Bracelet",10,100,-100],["Winter Campaign","Silver Bracelet",4,120,-120]]);
+    assert.deepEqual(e.filter(x=>x.sales_amount===0).map(x=>[x.campaign,x.product,x.click_count,x.spend_amount,x.sales_after_spend_amount]).sort(),[
+      ["Abandoned Flow","Silver Bracelet",10,167,-167],
+      ["Winter Campaign","Silver Bracelet",4,66,-66],
+    ]);
     const t=summary.totals[level][0];
   assert.deepEqual([t.click,t.spend,t.quantityOrdered,t.sales,t.salesAfterSpend,t.cpc,t.roas],["102","38","12","525","487","0.372549","13.815789"]);
   }
+  // USD 300 / 30 days. Split 1,000 cents by 20 and 40 email clicks before allocating to products.
+  const email = summary.channel.filter(x=>["mail13","msg1"].includes(x.channelId));
+  assert.deepEqual(email.map(x=>[x.channelId,+x.click,+x.spend]).sort(),[
+    ["mail13",20,3.33],["msg1",40,6.67],
+  ]);
+  // For the two equal four-click shares, product 1002 receives the remaining cent before 1003.
   const expected=[
-  ["mail13",12,3.6,3,120],["mail13",4,1.2,1,60],["mail13",4,1.2,null,0],
-  ["msg1",20,2,1,40],["msg1",10,1,1,45],["msg1",10,1,null,0],
+  ["mail13",12,2,3,120],["mail13",4,0.67,1,60],["mail13",4,0.66,null,0],
+  ["msg1",20,3.33,1,40],["msg1",10,1.67,1,45],["msg1",10,1.67,null,0],
   ["sms13",10,4,1,40],["sms13",5,2,1,60],["msg3",10,4,1,40],["msg3",5,2,1,60],["mail13b",6,12,1,10],["msg7",6,4,1,50]];
   const canonical=rows=>rows.map(x=>JSON.stringify(x)).sort();
   const metrics=x=>[x.channelId,+x.click,+x.spend,x.quantityOrdered==null?null:+x.quantityOrdered,+x.sales];

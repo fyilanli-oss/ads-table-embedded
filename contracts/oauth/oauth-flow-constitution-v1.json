@@ -2043,7 +2043,10 @@
       "supabase/migrations/20261229200000_d01_meta_deauthorize_lookup.sql": "24c13a6dc64f6a0a7c03a52bde09ee609392016c8e7e6bb764a63eed508a00a4",
       "supabase/migrations/20261229210000_d01_meta_deauthorize_pending.sql": "a4485c002db44e1b80f33c59c138e09278499403926b9f4f99414a66dc9cb9c9",
       "supabase/migrations/20261230090000_d01_meta_reporting_read.sql": "3b0d5cf9d8d6866ca7f6efaf86bf64a5e33d53c59a0594ba2f2608fa9b4315aa",
-      "supabase/migrations/20261230100000_d01_meta_removal_lock.sql": "7b7185faa23bcdcd7c08824a16fbcac6b614fd94352d4398ae1c768dd1c0762b"
+      "supabase/migrations/20261230100000_d01_meta_removal_lock.sql": "7b7185faa23bcdcd7c08824a16fbcac6b614fd94352d4398ae1c768dd1c0762b",
+      "supabase/migrations/20261230110000_eo05_klaviyo_daily_source_reuse.sql": "f873468b3a007b13a31d8398ff6a4bd4098def28bc60295c7c41a03dc0047756",
+      "supabase/migrations/20261230111000_eo05_klaviyo_staged_bulk.sql": "5be1b28aa40749ce4f3f889892375e653b78820c6a5876553f5cd166070733da",
+      "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql": "22c9b9dffb2715c4a40ee54bab26cc045c5755aa775c8fdea64e75e8e72ed758"
     }
   },
   "revisions": [
@@ -12711,6 +12714,39 @@
       "changed_paths": [
         "app/routes/_admin.settings.tsx",
         "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "eo05-klaviyo-locked-source-and-staged-writes-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local adaptation of #368 and #378 and verified-day retention reuse for staged Klaviyo rows with isolated PostgreSQL tests only."
+      },
+      "rationale": "Reuse locked Klaviyo day references only with exact membership and reuse the verified retention policy with per-row day and time zone checks and group staged writes per table while preserving receipt order, conflict checks and other providers.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/klaviyo-dataset-writers.test.js tests/klaviyo-bound-refresh.test.js",
+        "Isolated PostgreSQL 17 migration replay and synthetic comparison"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261230110000_eo05_klaviyo_daily_source_reuse.sql",
+        "supabase/migrations/20261230111000_eo05_klaviyo_staged_bulk.sql",
+        "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql"
       ]
     }
   ],

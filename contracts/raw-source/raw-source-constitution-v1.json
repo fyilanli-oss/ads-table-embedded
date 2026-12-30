@@ -861,7 +861,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "a641535badf815ef1d37f25c238e6a8a6078e482e4b8b493513970254bc35afd",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "37278d1a2596ba46dea232c22f63a34538642808ee26a0dbc9a7b43ebc6d7da7",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "e852f38530ca1d62ac23e049b2e645768d51fdf66549267f8ee6bb8c5a94928f",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "2c093b4e6756980798da99ac78f1ed58f50ff118af207bc790e98708dfc6908a",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1597,7 +1597,11 @@
       "tests/fixtures/d01-meta-deauthorize.mjs": "630410b99ee540931fe64a77ba6f9f4b8d1629a7940667f616708652b1ffe2e8",
       "supabase/migrations/20261229210000_d01_meta_deauthorize_pending.sql": "a4485c002db44e1b80f33c59c138e09278499403926b9f4f99414a66dc9cb9c9",
       "supabase/migrations/20261230090000_d01_meta_reporting_read.sql": "3b0d5cf9d8d6866ca7f6efaf86bf64a5e33d53c59a0594ba2f2608fa9b4315aa",
-      "supabase/migrations/20261230100000_d01_meta_removal_lock.sql": "7b7185faa23bcdcd7c08824a16fbcac6b614fd94352d4398ae1c768dd1c0762b"
+      "supabase/migrations/20261230100000_d01_meta_removal_lock.sql": "7b7185faa23bcdcd7c08824a16fbcac6b614fd94352d4398ae1c768dd1c0762b",
+      "supabase/migrations/20261230110000_eo05_klaviyo_daily_source_reuse.sql": "f873468b3a007b13a31d8398ff6a4bd4098def28bc60295c7c41a03dc0047756",
+      "supabase/migrations/20261230111000_eo05_klaviyo_staged_bulk.sql": "5be1b28aa40749ce4f3f889892375e653b78820c6a5876553f5cd166070733da",
+      "tests/klaviyo-dataset-writers.test.js": "096683ff6b10f09a7569257bfff42fa4ec56b609fdaf22ce3ce3d2b9e1ce7504",
+      "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql": "22c9b9dffb2715c4a40ee54bab26cc045c5755aa775c8fdea64e75e8e72ed758"
     }
   },
   "revisions": [
@@ -12560,6 +12564,42 @@
       "changed_paths": [
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/eo-04d-klaviyo-reauthorization-truth.test.js"
+      ]
+    },
+    {
+      "id": "eo05-klaviyo-locked-source-and-staged-writes-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local adaptation of #368 and #378 and verified-day retention reuse for staged Klaviyo rows with isolated PostgreSQL tests only."
+      },
+      "rationale": "Reuse locked Klaviyo day references only with exact membership and reuse the verified retention policy with per-row day and time zone checks and group staged writes per table while preserving receipt order, conflict checks and other providers.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/klaviyo-dataset-writers.test.js tests/klaviyo-bound-refresh.test.js",
+        "Isolated PostgreSQL 17 migration replay and synthetic comparison"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261230110000_eo05_klaviyo_daily_source_reuse.sql",
+        "supabase/migrations/20261230111000_eo05_klaviyo_staged_bulk.sql",
+        "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql",
+        "tests/klaviyo-dataset-writers.test.js"
       ]
     }
   ],

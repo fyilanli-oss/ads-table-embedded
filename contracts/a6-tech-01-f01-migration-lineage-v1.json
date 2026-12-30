@@ -2092,6 +2092,36 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261230110000",
+      "name": "eo05_klaviyo_daily_source_reuse",
+      "file": "supabase/migrations/20261230110000_eo05_klaviyo_daily_source_reuse.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "eac913f1840f11b152632661ab07631fdd3ae8a4fc0a776de27162c80dab7b84",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261230111000",
+      "name": "eo05_klaviyo_staged_bulk",
+      "file": "supabase/migrations/20261230111000_eo05_klaviyo_staged_bulk.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "bfbe5656b885a285e390a5d1950bf7d00aea0173642fcaf8f17d9f4cc2d8f5c5",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
+    },
+    {
+      "version": "20261230112000",
+      "name": "eo05_klaviyo_verified_day_retention",
+      "file": "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "e8eedf908c5a43bc14706a868056f71c762707507c7b3e66ab237f2fb27816e8",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

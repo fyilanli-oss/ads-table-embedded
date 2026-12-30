@@ -1505,7 +1505,9 @@ export default function Settings() {
 
               {!klaviyoWorking && state.klaviyo.view === "error" ? (
                 <>
-                  <ErrorBanner provider="klaviyo" code={state.klaviyo.code} />
+                  {state.klaviyo.retry === "reload"
+                    ? <s-banner tone="critical">We could not confirm the result. Check status to verify your connection.</s-banner>
+                    : <ErrorBanner provider="klaviyo" code={state.klaviyo.code} />}
                   <s-button
                     variant="primary"
                     onClick={() => {

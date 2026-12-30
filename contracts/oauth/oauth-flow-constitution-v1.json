@@ -1651,7 +1651,7 @@
       "app/root.tsx": "65f9ac6846278eda203e71fc3d05e618c62bb34d13bd639884990a9bd6cb6169",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "3c7ee93ae1e6ba0415947f0d23b9702b277160c86e0e45c95ea3aefc65ad3f6f",
+      "app/routes/_admin.settings.tsx": "225ed8a1e2828b47abdf8a9b29a2b4a49388ac51a6ce3687d57b7346b78d22ed",
       "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -12680,6 +12680,37 @@
         "app/lib/oauth/provider-connection-lifecycle.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json",
         "tests/d01-meta-oauth-deauthorize.test.js"
+      ]
+    },
+    {
+      "id": "d01-g1010-klaviyo-read-status-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved G10.10 local Klaviyo unconfirmed status copy and verification. No external actions."
+      },
+      "rationale": "An unreadable Settings connection result must not claim connection failure. Keep the existing Check status action and callback failure copy.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-04d-klaviyo-reauthorization-truth.test.js tests/eo-04d-klaviyo-spend-ledger.test.js tests/step07-settings-corrections.test.js",
+        "G10.10 isolated PostgreSQL and Chrome: interrupt result read, verify copy, reopen without replay for Meta, Google Ads and Klaviyo"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/routes/_admin.settings.tsx",
+        "contracts/oauth/oauth-flow-constitution-v1.json"
       ]
     }
   ],

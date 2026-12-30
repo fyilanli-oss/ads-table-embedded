@@ -38,3 +38,13 @@ Bu devir iLert’in kurulduğunu veya bildirimin çalıştığını göstermez.
 D04 denetçisi Supabase erişilebildiğinde aynı kesintinin tek olayda izlendiğini doğrular. Ortam, etkilenen bölge ve kapsam, ilk ve son gözlem, Apple ve AWS sonuçları, tekrar sayısı, bekleyen işler ve eksik günler izlenebilmeli. Şüphe, doğrulanmış kesinti, erişimin geri gelmesi ve telafinin tamamlanması ayırt edilmeli. Kimlik bilgilerini, IP adresini ve yanıt gövdesini olay kaydına taşıma.
 
 Supabase de erişilemezse kaydı başarılı sayma. Bağımsız uyarı yolu bu yazıma bağlı olmamalı. Erişim döndüğünde eldeki kanıtla açık işleri ve bildirimleri karşılaştır. Aynı olayın yeniden bildirilmesini, mükerrer veri yazımını ve sonucu bilinmeyen gönderimin tekrarlanmasını ayrı ayrı kontrol et. Bu görev [iki saati aşan Shopify makbuzu](#y01-9-shopify) kuralını değiştirmez. Veritabanı değişikliği ve alarm teslim testi yapılmadı.
+
+<a id="y01-1-ilerleme"></a>
+
+## Y01.1.19 ve 27 · Eksik dönemler ve saklama sonrası ilerleme · Açık
+
+30 Aralık 2026 · [V3 kararı](README.md#y01-1-v3) · [D02 sınır testi](D02-REFRESH.md#y01-1-telafi) · [G-RET-02](#g-ret-02)
+
+Her mağaza, sağlayıcı ve hesap için ham kayıt, Dataset ve Shopify tesliminin kesintisiz doğrulanmış son dönemini ayrı incele. İşin bitiş saatiyle kapsadığı dönemi ayır. 27 Aralık’taki açık iş, 26 Aralık’ın tamamlanan aşamalarını veya 28 Aralık’ta hiç başlamamış işi gizlememeli. Doğrulanmış satışsız dönem ile eksik dönem ayırt edilebilmeli. 72 saat aşılırsa eksikler kontrollü müdahale için görünür kalmalı.
+
+Mevcut makbuzlar bu ayrımı günlük ve ileride üç saatlik aralıklarda sağlayabilir mi? [D06’daki saklama önerisi](D06-VERI-YASAM-DONGUSU.md#y01-1-saklama) uygulanırsa eski Dataset satırları temizlendikten sonra önceki başarı, dönem boşlukları ve tekrar gönderim koruması nasıl korunacak? Tüm geçmişi taramadan mevcut kayıtlarla doğrulanabiliyor mu? Önce mevcut sorguların ve gerekirse indekslerin maliyetini ölç. Ayrı ilerleme tablosu kararı verilmedi.

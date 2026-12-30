@@ -5,6 +5,16 @@
 
 Shopify, Meta, Google ve Klaviyo için sürelerin gerekçesini, başlangıcını, silme koşullarını ve D04 ile EO-08-C kapsamında yedekten dönüşü denetle. D03 ve D04 bulgularıyla her süre için gerekçeli karar öner. Mevcut süreler yeniden onaylanmadı.
 
+<a id="y01-1-saklama"></a>
+
+### G-RET-02 · Dataset ve ham kaydın saklama sürelerini ayırma önerisi · Açık
+
+30 Aralık 2026 · [#529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529) · [D04 ilerleme incelemesi](D04-VERITABANI.md#y01-1-ilerleme)
+
+Kullanıcı atıf penceresini sonradan uzatabilir. Her sağlayıcıda desteklenen en uzun ilgili atıf penceresi kapandıktan, son veri kontrolü ve gerekli Shopify düzeltmeleri doğrulandıktan sonra Dataset satırlarının temizlenmesini değerlendir. Açık teslimleri, diğer rapor bağımlılıklarını ve zorunlu saklama koşullarını denetle. Ham kayıtları yalnız izin verilen saklama süresince tutma önerisini D03 ile incele. Ham kayıttan yeniden üretilebilirliği doğrula. Mükerrer gönderimi engelleyen makbuzlar ve kesintisiz ilerleme için gereken asgari bilgiyi D04 ile belirle.
+
+[Mevcut üç yıllık bağlı saklama modeli](../../../contracts/eo-05b-report-retention-v1.json) bu kayıtla değişmez. Zorunlu silme yükümlülükleri önceliklidir. [72 saat](README.md#y01-1-v3) yalnız teknik kesintinin otomatik telafisiyle ilgilidir. Veri silme süresi belirlenmedi ve silme yetkisi verilmedi.
+
 ## G03 · Dışarıdan kaldırma ve silme sınırı
 
 [G03 · Sağlayıcı tarafında erişimin kaldırılması](D01-G03-V1.md) · [EO-07-F · Meta kimlik eşleşmesi](EO-07-F-G03-META.md) · Açık, çalıştırılmadı. Erişim hatası, doğrulanmış kaldırma ve zorunlu silme talebini ayrı doğrula.

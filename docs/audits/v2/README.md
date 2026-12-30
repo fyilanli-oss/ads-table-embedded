@@ -1,6 +1,6 @@
 # AdsTable — Teknik Denetim V2
 
-[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · İnternet kesintisi · V2](#y01-1-v2) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm)
+[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Y01.1 · Otomatik telafi · V3](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm)
 
 [30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
 
@@ -256,7 +256,7 @@ Y01.6'da yalnız geçersiz eski yanıtın etkisini engelle, dört güncel yol da
 
 ### Ortak kabul ölçütleri
 
-Y01.1 için [V2 kararları](#y01-1-v2) aşağıdaki ortak ölçütlerle birlikte uygulanır. Diğer Y01 olaylarında V1 sürer.
+Y01.1 için [V2 tespit kararları](#y01-1-v2) ve [V3 telafi sınırı](#y01-1-v3) ortak ölçütlerle birlikte uygulanır. Diğer Y01 olaylarında V1 sürer.
 
 Gecikme sürerse etkilenen hizmet ve gecikme görünür, ilgisiz kullanıcıdan işlem istenmez. Güncel iş tamamlanmışsa salt geç cevap uyarı üretmez. Disconnect bekleme durumu ve Retry ayrıdır. Hassas istek veya yanıt içeriğini günlüğe dökme. Gönderilmediği kesin istek ile dış sonucu belirsiz işlemi ayır. Kullanılmış olabilecek kotayı geri verme. Gün, mağaza ve sağlayıcı başına telafi mükerrerlik üretmemeli.
 
@@ -357,8 +357,27 @@ Yalnız etkilenen kapsamda Meta Insights, Google Ads, Klaviyo Campaign ve Flow, 
 
 ### Erişim geri geldiğinde
 
+V2’nin aşağıdaki otomatik telafi beklentisini [V3’teki 72 saat kararı](#y01-1-v3) sınırlar.
+
 Erişim kararlı hâle gelince her servisi ayrıca doğrula. Hazır olanları kademeli aç. Kullanıcı müdahalesi olmadan teknik kesintide eksik kalan **bütün günleri** mağaza ve sağlayıcı bazında tamamla. Tamamlanmış günleri yeniden yazma. Sonucu bilinmeyen Shopify gönderimini Y01.9’a ayır, otomatik tekrarlama. İki mağazanın telafi sonuçlarını ayrı göster. Her mağazanın uyarısı kendi eksikleri giderildiğinde kalkar.
 
 **Kanıt sınırı** · 30 Aralık 2026’da AdsTable’ın varsayılan bölgesi `iad1` içindeki geçici Vercel Sandbox’ta tek eşzamanlı deneme yapıldı. Apple 200 ve beklenen içerik 122 ms, AWS 200 ve geçerli IP 29 ms, toplam 123 ms. Bu değerler süre sınırı değildir. Gerçek refresh yolu, kesinti, bekletme, telafi ve alarm teslimi bu denemede sınanmadı. Uygulama ve bağımsız kabul açık.
 
 [Apple ağ doğrulaması](https://support.apple.com/en-us/101555) · [AWS çıkış adresi](https://docs.aws.amazon.com/drs/latest/userguide/network-bandwidth-test.html) · [Vercel Sandbox](https://vercel.com/docs/sandbox) · 30 Aralık 2026
+
+<a id="y01-1-v3"></a>
+
+## Y01.1 · Otomatik telafi sınırı · V3
+
+30 Aralık 2026 · Fırat onayı · [#529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529) · Y01.1.19, Y01.1.27 ve Y01.1.28. V2’de otomatik telafi için üst sınır yoktu. Uzun kesintilerde kontrolsüz iş birikmesini önlemek için aşağıdaki karar geçerlidir. Soru kimlikleri ve önceki denetim sonuçları korunur.
+
+| Kesinti süresi | Kesinti sürerken ve erişim geri geldiğinde beklenen davranış |
+|---|---|
+| 72 saat veya daha kısa | Eksik dönemleri izle. Erişim doğrulanınca teknik kesinti nedeniyle eksik kalan uygun dönemlerin tamamını kapasite ve kota sınırları içinde kademeli olarak otomatik tamamla. Tam 72 saat bu kapsamdadır. |
+| 72 saati aşan | Eşik aşılınca teknik ekip için kritik alarm aç. Eksikleri koru ve telafiyi kontrollü müdahaleye bırak. Bağlantı dönünce birikmiş işleri kendiliğinden başlatma. Eski eksikleri silme veya tamamlandı sayma. |
+
+**İki ayrı zaman ölçülür.** Kararı kesintinin başlangıcından erişimin doğrulanarak geri gelmesine kadar geçen süre belirler. Eksik veri aralığını ise her mağaza, sağlayıcı ve hesap için son kesintisiz doğrulanmış veri kapsamı ile işlemeye uygun son dönem belirler. Son sorgunun çalıştığı saati veri sınırı olarak kullanma. Aradaki boşluğu daha yeni bir başarıyla kapatma. Üç takvim günü sayma veya son 72 saati körlemesine yeniden çekme.
+
+**Örnek** · Saat 18.00’de çalışan iş veriyi 15.00’e kadar doğruladı. Kesinti 19.15’te başladı. Kesinti süresi 19.15’ten ölçülür. Eksik veri araması 15.00’ten başlar. Aynı ilke günlük ve ileride desteklenirse üç saatlik dönemler için geçerlidir. Kullanıcının Disconnect kararı bu kapsama girmez.
+
+[D02 · Sınır testi ve alarm](D02-REFRESH.md#y01-1-telafi) · [D04 · Kesintisiz ilerleme](D04-VERITABANI.md#y01-1-ilerleme) · [D06 · Saklama incelemesi](D06-VERI-YASAM-DONGUSU.md#y01-1-saklama). Uygulama ve bağımsız doğrulama açık.

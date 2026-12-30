@@ -166,3 +166,13 @@ D02’de üç günlük işi aynı mağazada örtüşen zamanlarda çalıştır. 
 **Faz 2 görevi** · Ortak kontrolleri, yeni iş ve gönderim bekletmeyi, kademeli dönüşü ve eksik gün telafisini sınayacak. Tekrarlama aralığı, doğrulama eşiği ve bağımsız izleme yöntemi uygulama öncesi netleştirilecek. AL01’in 120 saniyesi kuyruk kontrolüne aittir. AL05 hedef hatası, AL06 belirsiz işlem ve AL15 izleme sağlığı bağlantılı kontrollerdir. [Y01.9’un iki saatlik Shopify makbuz uyarısı](D04-VERITABANI.md#y01-9-shopify) kendi koşuluyla çalışır.
 
 Bu kayıt beklenen davranışı tanımlar. Mevcut 16 alarmın tanımları değişmedi. Yeni alarm, zamanlayıcı veya canlı bildirim kurulmadı. [iLert yaşam sinyali takibi](https://docs.ilert.com/alerting/heartbeat-monitoring) · 30 Aralık 2026
+
+<a id="y01-1-telafi"></a>
+
+## Y01.1.19, 27 ve 28 · 72 saatlik otomatik telafi sınırı · Açık
+
+30 Aralık 2026 · [Fırat’ın onayladığı V3 kararı](README.md#y01-1-v3) · [D04 ilerleme kaydı](D04-VERITABANI.md#y01-1-ilerleme)
+
+Meta, Google Ads, Klaviyo ve Shopify için 72 saatin hemen altında, tam 72 saatte ve hemen üstünde ayrı sonuç göster. İlk iki durumda yalnız eksik ve güvenle çalıştırılabilecek aşamaları kademeli planla. Yarım kalan işi ve hiç başlayamayan dönemi ayır. Tamamlanan veriyi tekrar çekme. Sonucu bilinmeyen Shopify teslimlerini Y01.9’a bırak.
+
+72 saat aşıldığında AdsTable / Vercel aynı kesinti olayını kritik seviyeye yükseltmeli. Supabase erişilebiliyorsa durumu saklamalı. Teknik ekip iLert üzerinden haberdar olmalı. Dışarıya haber verilemiyorsa bağımsız izleme ve teslim durumunu ayrıca doğrula. Her mağaza veya her kontrolde yeni alarm açma. İnternetin geri gelmesi tek başına kontrollü telafi kararını kaldırmaz. Bu eşik ilk kesinti bildirimini geciktirmez ve Y01.9’un iki saatlik eşiğini değiştirmez. Alarm kurulumu ve sınır testleri yapılmadı.

@@ -32,7 +32,12 @@ Denetimin sonunda aşağıdaki soruların cevapları elde edilmelidir.
 | D07 | Rapor matematiği | Formüller, atıf, maliyet dağıtımı, ürün ilişkileri ve mutabakat |
 | D08 | Proje ve iş yönetimi | GitHub, geliştirme geçmişi, açık işler, mükerrerlik ve tamamlanma durumları |
 
-Denetçiler sırayla çalıştırılacak. Bir denetçinin bağımsız raporu tamamlanmadan sonraki denetçi başlatılmayacak.
+### Çalışma sırası · 30 Aralık 2026
+
+1. Önce Faz 1 (D01 · Kurulum ve OAuth) tamamlanır. Ardından Faz 1.5 (Bağlantı Yaşam Döngüsü ve Kesinti Yönetimi) tek başına yürütülür. İkisi de tamamlanmadan Faz 2, 3 ve 4 başlatılmaz.
+2. Faz 2 (D02), Faz 3 (D03) ve Faz 4 (D04) için üç bağımsız denetçi aynı sabit kod sürümünü paralel ve salt okunur inceler. Her biri ayrı oturumda çalışır. Üç rapor da sabitlenene kadar bulgular paylaşılmaz.
+3. Codex, üç bağımsız raporu koruyarak ortak bulguları ve bağımlılıkları belirler. Onaylanan geliştirmeleri bağımlılık sırasıyla tek elden uygular. Denetçiler kod değiştirmez.
+4. Faz 2, 3 ve 4 tamamlandıktan sonra Faz 5 başlar. Diğer fazlarda sıralı çalışma kuralı geçerlidir.
 
 ## 3. Bağımsızlık ilkesi
 

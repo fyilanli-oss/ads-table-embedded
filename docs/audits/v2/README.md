@@ -1,5 +1,7 @@
 # AdsTable — Teknik Denetim V2
 
+[30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
+
 [G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık.
 
 28 Aralık 2026 · [A01.7 ilk kurulum uyarısı ve G08–G09 güncel kararı](D01-G08-G09-V2.md). Henüz sınanmadı.

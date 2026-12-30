@@ -619,7 +619,7 @@
       "app/lib/providers/meta-graph.server.js": "0422f370a8594bc864e3ab555c5dadd7e2bba2608cae0580e6e2b2cae10581de",
       "app/lib/providers/meta-identity-collection.server.js": "e5702d454eb27d8ca5adc85431bcc6cffa28526f4f11d0a37d47c49f38371958",
       "app/lib/providers/meta-probe-button.d.ts": "eb64c6bf8728bb6ee9a2c0fc651b5d47b7cfb91fea19f5bec284a3c658c606be",
-      "app/lib/providers/meta-probe-button.js": "3c84c056232bdc9f1ebc7aa6fc3d26ddd2a75080833a0d85ea8c7c41bd109c16",
+      "app/lib/providers/meta-probe-button.js": "8025d929780049591b5062bf79661880a990d720e6ce90fae5019646876bf2c5",
       "app/lib/providers/meta-product-identity-resolution.server.js": "9fceb38d8e7b902e329bae5eaf02d410a071feb1835ac1173c6d60f6b17b80ac",
       "app/lib/providers/meta-raw-projection.server.js": "d8f9687df63389424036dfa021536807b9012d2b2596236daead06154b0caa75",
       "app/lib/providers/meta-report-candidates.server.js": "21470d23dd5e84b7c6384de6541a421da877ac3a4d5b6c13af191025253f25e2",
@@ -825,7 +825,7 @@
       "app/routes.ts": "c224011fc0a9fa9450365be79e9808db696688fa2185af4743ff993451cf5c30",
       "app/routes/_admin._index.tsx": "026674d30151b23bdeb51645d007d93a34533377b85d5c969a91b793d69a8422",
       "app/routes/_admin.ad-analysis.tsx": "082128424347814f6ebf3aefe72f15f050e311af6cbb18aa0641f8e417e79522",
-      "app/routes/_admin.settings.tsx": "a07f435fe99d00a9c7f01b70a75603b51875e1330e7a7d8f04116469792f679a",
+      "app/routes/_admin.settings.tsx": "3c7ee93ae1e6ba0415947f0d23b9702b277160c86e0e45c95ea3aefc65ad3f6f",
       "app/routes/_admin.tsx": "ba59c0dd0d879ce47e4963f422e5a5e949d83b4d99dc035649f5ea504288bb54",
       "app/routes/api.reports.compare.ts": "f318ec90504e1086f7180bf56b762d71df7f3d6e55d7617c59d9539d2b966053",
       "app/routes/api.reports.conversions.all.ts": "0dec2ddf65636e3d5849ccc3be4886f01569f7744a0931aac80d68ca33dcce42",
@@ -842,7 +842,7 @@
       "app/routes/internal.refresh.queue-check.ts": "d537719743abbba8151940a76976a512178b65561cb1d24b5bb998c573039ac1",
       "app/routes/settings.google-live-evidence.ts": "d26e1858abcc920d203bc83c37a255b4d193b3867920c93ceef0ca57ac93d7aa",
       "app/routes/settings.klaviyo-live-evidence.ts": "47dd1d71f04aeaafb6df14924eba1d02ef9eb4c397948429e2ff79233f3d5912",
-      "app/routes/settings.provider-live-evidence.ts": "89fbcb7087fc480fefba708bbc730146f1ba41af48d98f1b0a10fe1427120495",
+      "app/routes/settings.provider-live-evidence.ts": "60187fcd668d45b8f72170e547d3ad8b6119a693f4ece56d41672faaf807ce79",
       "app/routes/webhooks.shopify.tsx": "eac0ea30fcca28d6bba3c11105a5c4fda7778d1398c23f21fcb02f717d8bd056",
       "app/shopify.server.ts": "cc5959867dd5c413b222d51c4aad7d9a39c7c3d15e590aada86a1ddfefdc6fad",
       "contracts/a6-docs-01-turkish-standardization-v1.json": "06abcfeecd61a8c8b944ec2f50a03c038b4edf7f104199b24737a14a57391934",
@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "18cba5d6fcb6067de0b1e91b3059de057bc1eb1f9543ad08c524d38fd7801266",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "ce15717ea2904b353e2f17f4bae8c10ad14439001d08cebac82acf7ece481fb6",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1206,7 +1206,7 @@
       "tests/eo-03d-provider-connection-lifecycle.test.js": "1e11a32541a04d50e40071d976d6a6f8929bbdcd1d1a35cdafe27218e176f9b2",
       "tests/eo-04-canonical-scenario-matrix.test.js": "47d40df0bebf615197a6e655ce2705c84afbc2d6eeeee8d750286bb46e57b933",
       "tests/eo-04-meta-probe-button.test.js": "ff9916e5bfd04adfcf02e3413e0315231c98879e2529a8cfd14660bd75835138",
-      "tests/eo-04-provider-live-acceptance.test.js": "74775539365a970d8f97ae4e6c4c15d527c7c29faa726f08a084008d18da00e8",
+      "tests/eo-04-provider-live-acceptance.test.js": "a55a80a1aa93685540504252c3c496984b43ef1f356c6c278fbe0974aca9b50e",
       "tests/eo-04a-common-adapter-start-brief.test.js": "17a57cd69690be68807bc31f172f9e282c6b3808c063201005acf9f6502fc79f",
       "tests/eo-04a-common-adapter.test.js": "52e2b8ff8c48226ac0dcfe85b8fe91f7a209e668db9b249502b15727b2b033f2",
       "tests/eo-04b-meta-app-role-readiness.test.js": "9c43c1f6a2055c400eb0f5c506c8cf1b3be6833abdbde5339d5ab2292d5fece2",
@@ -12353,6 +12353,40 @@
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/d01-meta-oauth-deauthorize.test.js",
         "tests/fixtures/d01-meta-deauthorize.mjs"
+      ]
+    },
+    {
+      "id": "d01-g0311-retire-meta-probe-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved removal of the temporary Settings Meta product test and its server access locally."
+      },
+      "rationale": "The temporary probe could start a separate read during pending removal. Remove the UI, return 410 without credentials for stale callers and retain only isolated transport tests. The shared authority gate is a separate SQL step.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/eo-04-meta-probe-button.test.js tests/eo-04-provider-live-acceptance.test.js tests/eo-04b-meta-app-role-readiness.test.js tests/pre23-oauth-route-dependency-compatibility.test.js tests/d01-meta-oauth-deauthorize.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "app/lib/providers/meta-probe-button.js",
+        "app/routes/_admin.settings.tsx",
+        "app/routes/settings.provider-live-evidence.ts",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/eo-04-provider-live-acceptance.test.js"
       ]
     }
   ],

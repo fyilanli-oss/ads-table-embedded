@@ -1322,7 +1322,7 @@
       "tests/fixtures/pre23-route-config-baseline.json": "d373bf89339bef5f992764e89d9f9dac46e133b35d4fe317ebd370de410eeb2a",
       "tests/fixtures/product-funnel-google-identity.mjs": "77150e407bb35db6769af0d6f16be134fc51d2407727e48761c5e274e269e82f",
       "tests/fixtures/product-funnel-postgres.mjs": "a81c1d7baed95b2d740566d7e0c6003877f6e65d2f4db8db00ba66c9060a255c",
-      "tests/fixtures/refresh-shopify-mapping-probe.js": "8c838a7c54294dfc8103a9a0cf75c47adfec16bc857eb5767fe74e03ce057aac",
+      "tests/fixtures/refresh-shopify-mapping-probe.js": "f0950dd5ee17d2c84161c230d366d1a24573de2482a40c86ef2ac02b0f68cb00",
       "tests/fixtures/security-config/invalid.ts": "8e560514a68397115adf170894bde8a141ef5ad7a95a2e3f011c8af6600b1cb5",
       "tests/fixtures/security-config/missing.ts": "b22648b89b801c99b2468464390388dd114da419152cced85494b04592f63bfc",
       "tests/fixtures/security-config/valid.ts": "e989a7fa1673cc6ceffc21f2ad7356dbe6c7fccf3f53043c7c279160b263180a",
@@ -12664,6 +12664,37 @@
       "changed_paths": [
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/d01-meta-stop-receipt.test.js"
+      ]
+    },
+    {
+      "id": "d01-shopify-mapping-probe-options-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local test fixture and raw source protection record updates for the three mapping rehearsal failures."
+      },
+      "rationale": "The previous signature suffix stopped matching after E01.5 added the separate Meta callback. Inject the synthetic mapping hook only into the options object of the isolated prepareStoredDataset copy. Preserve the unique insertion checks and runtime signature.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test --test-name-pattern 'synthetic report binds a verified Shopify mapping|single-close rehearsal keeps' tests/dataset-reconciliation.test.js tests/google-daily-timing-probe.test.js",
+        "node --test tests/dataset-reconciliation.test.js tests/google-daily-timing-probe.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/fixtures/refresh-shopify-mapping-probe.js"
       ]
     }
   ],

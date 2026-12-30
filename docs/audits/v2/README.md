@@ -1,5 +1,7 @@
 # AdsTable — Teknik Denetim V2
 
+[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01)
+
 [30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
 
 [G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık.
@@ -206,3 +208,118 @@ F09 Faz 1 kabulü 15/15. Otomatik çalışma D02’de açık. F10 kapsamında 12
 ## [G-RET-02 · Açık](https://github.com/fyilanli-oss/ads-table-embedded/pull/529#issuecomment-8161223734) · 28 Aralık 2026
 
 [D03](D03-HAM-KAYIT.md#g-ret-02), [D04](D04-VERITABANI.md#g-ret-02) ve [D06](D06-VERI-YASAM-DONGUSU.md#g-ret-02) aktif bağlantı sürelerini yeniden değerlendirecek. G03, G04 ve G08 silme koşulları Faz 1 kapsamında kalır.
+
+<a id="y01"></a>
+
+## Faz 1.5 · Y01 · Geçici teknik hatalar · V1
+
+30 Aralık 2026 · [#529 kapsamı](https://github.com/fyilanli-oss/ads-table-embedded/pull/529#issuecomment-8216697212) · [Ortak talimat §15.1](ORTAK-TALIMAT.md#151-kalıcı-regresyon-testleri-ve-sürüm-yönetimi)
+
+Fırat dokuz davranışı ve ilk üçünün bu biçimde revizyonunu onayladı. İlk kalıcı sürüm. A–G kayıtları ve eski test kimlikleri korunur. Y01.1–3 için de aşamalar, etki matrisi ve kod denetimi zorunludur. Bu belge beklenen davranışı tanımlar. Sonuç kaydı veya ürün kodunu değiştirme yetkisi vermez.
+
+Denetlenen kod fyilanli-oss/ads-table-embedded, #530, `codex/d01-eo07a-integration`, `b0d2a4e15edfc0fda19b47ad6f8b7f5288237d02`. 205 migration dosyası, son dosya 20261230130000_d01_integration_owner_rls.sql. Bu sayı uygulanmış migration sayısı değildir. Başlangıçta temiz ve uzak dal ile aynı. Belge dalı #529, `codex/technical-audit-v2`, başlangıç `6d6c16006343710b7d044aa432db3f6d75eeb112`. İki dalı karıştırma.
+
+### Uygulama ve sayım
+
+Dokuz olay, her biri dört ayrı sağlayıcı gözlemi. Her hücre açık başlar. Aynı test farklı koşulları kanıtlayabilir. Kimliği veya 17 kriteri yeni senaryo olarak tekrar sayma. Önce bağımsız salt okunur incelemeyi sabitle. Sonra mevcut testleri ve eski sonuçları karşılaştır. Yalnız yetkili izole koşumda önce normal akış, ardından belirtilen tek kesinti ve toparlanma. Gerçek ağ veya sistem ayarını bozma. Her tekrarda temiz başlangıç kullan. Başarısızlığı geçirecek biçimde veri veya beklenti değiştirme.
+
+Zey&Rose örneğinde bir Shopify kurulumu, Products erişimi ve geçerli Meta, Google Ads ve Klaviyo bağlantıları ile başla. Dün için uygun iş, daha önce tamamlanmış bir gün ve bağımsız mağaza kontrolü kullan. Her işlemden önce ve sonra bağlantı ve kurulum sürümü, iş, istek adedi, kota, ham kayıt makbuzu, Dataset geri okuması, gönderim kaydı, Settings ve etkilenmeyen mağaza/sağlayıcıları karşılaştır. Geçici hata tek başına yeniden OAuth, yetki silme, geçmişi silme veya sıfır veri üretmez. Eksik güne ait eski doğru raporu bozma. Birden fazla gün kaçmışsa tamamını telafi et. Bu kural teknik kesintiye aittir, kullanıcının Disconnect kararına uygulanmaz.
+
+### Etki matrisi
+
+D = durur. B = yalnız bağımlı işlem bekler. A = devam eder. Y01.2–5, 7 ve 8 satırlarında aşağıdaki matrisi her olay için ayrı uygula. Tüm servis yerine olaydaki en dar doğrulanmış kapsamı kullan. Bir sağlayıcının kesintisi diğerinin tamamlanmış gününü yeniden açmaz.
+
+| Kesilen yol | Meta | Google | Klaviyo | Shopify |
+|---|---|---|---|---|
+| Meta | D | A | A | A |
+| Google | A | D | A | A |
+| Klaviyo | A | A | D | A |
+| Shopify | B | B | B | D |
+| Y01.1 genel çıkış | D | D | D | D |
+| Y01.2 ortak DNS veya Y01.7 ortak güven sorunu | Etkilendiyse D | Etkilendiyse D | Etkilendiyse D | Etkilendiyse D |
+
+Y01.6'da yalnız geçersiz eski yanıtın etkisini engelle, dört güncel yol da devam eder. Y01.9'da Meta, Google veya Klaviyo Disconnect için yalnız hedef durur. Shopify raporunda yalnız ilgili gönderim ve bağımlı adımlar bekler. Shopify Products kontrolüyle rapor yazımını ayır.
+
+### Gerçek olay, müdahale ve beklenen sonuç
+
+| Kimlik ve örnek | Başladığında | Devam ederken | Sona erdiğinde |
+|---|---|---|---|
+| Y01.1 · Sunucu ve DB çalışıyor, bütün dış ağ kapandı | Tek hedef arızasından ayır. Yeni dış istekleri durdur, kuyruğu koru, devam eden işleri güvenli duruma al. Belirsiz yazımı Y01.9'a ayır. | Merkezi erişim kontrolü yap. Mağaza başına sorgu fırtınası oluşturma. Teknik bildirimi kaydet, erişilebildiğinde gecikmeyi göster. | Erişim kararlı olunca servisleri ayrı doğrula. Mağazaları kademeli çalıştır, her mağazanın uyarısını kendi eksikleri bitince kaldır. |
+| Y01.2 · Tek API adresi çözümlenemiyor | Adresi, bağımlılıkları ve ortak DNS kapsamını ayır. Ulaşmadığı kesin isteği kaydet. | Adres başına ortak kontrol yap. Diğer adresler çalışsın. Tek mağaza adresi diğer mağazaları kilitlemesin. | Adres çözümü ve güvenli bağlantı doğrulanınca yalnız etkilenen işleri aç. |
+| Y01.3 · Adres çözüldü, bağlantı reddedildi | HTTP yetki reddinden ayır. İsteğin gönderilmediği doğrulanırsa o şekilde kaydet. | Hedefe sürekli istek yapma. Artan bekleme aralıkları kullan. Uzarsa teknik ekibe bildir ve ağ kaynağını araştır. | Güvenli bağlantı sonrasında yalnız gönderilememiş işlere devam et. |
+| Y01.4 · Tek yanıtın gövdesi aktarılırken koptu | Eksik gövdeyi kabul etme. Süren grubu durdur. Gönderilmiş isteğin tüketimini koru. | Parçayı formüllere veya rapora sokma. Önceki tam grupları koru. | İsteği baştan al, eski parçaya ekleme. Tam yanıt, makbuz ve tek yazımı doğrula. |
+| Y01.5 · Yanıt beklerken süre doldu veya yanıt sonrası iç işlem süresi aşıldı | İki nedeni ayrı kaydet. İptal sinyalini ilet, eski işlemin ilerlemesini önle. Tek gecikme tüm servisi kapatmasın. | Çakışan iş açma. Süreleri artırma. İş, kilit ve kaynak durumunu gözle. | Geçerli tamamlanmış kayıtları koru. Eksikleri güvenle çalıştır. Geç yanıtı Y01.6 ile denetle. |
+| Y01.6 · Süresi dolmuş önceki istek yeni işlemden sonra döndü | Eski işlemin yazma yetkisi kalmasın. Kimliği ve sürümü karşılaştır. | Eski başarı veya hata yeni veriyi, kilidi, OAuth'u ve ayarları değiştirmesin. Tekrarda yeni işlem üretme. | Güncel iş tamamlandıysa dokunma, sürüyorsa bekle, eksikse yeniden planla. Hesap, Merchant, Disconnect ve kurulum değişimlerinde eski sonuç geçersiz. Geç yazma makbuzu Y01.9'a gider. |
+| Y01.7 · Sertifika süresi, adres veya güven zinciri doğrulanamadı | Güvensiz bağlantıyı kes, token veya veri gönderme. HTTP'ye düşme ve doğrulamayı kapatma. Teknik bildirim aç. | Kimlik bilgisi göndermeden güveni kontrol et. Ortak saat ve güven deposu arızasını ayır. | Adres, süre ve zincir doğrulandıktan sonra etkilenen işleri kademeli aç. |
+| Y01.8 · İki tam sayfa geldi, üçüncü alınamadı | Sayfa sırası ve sorgu kimliğini kaydet. Grubu tamamlanmış sayma. Önceki tam grupları ve kota tüketimini koru. | Eksik gruptan rapor veya ürün eşlemesi üretme. Yeni denemeyle karıştırma. | Yalnız kesilen veri grubunu ilk sayfadan al. Eski devam bilgisinden başlama. Son sayfa, varsa toplam adet, tek makbuz ve tek teslimi doğrula. |
+| Y01.9 · Dış işlem kabul edildi ancak yanıt veya yerel makbuz kayboldu | Başarı ya da ret varsayma. İşlem kimliğini ve içeriği koru. Disconnect beklerken çekimi durdur. | Sağlayıcılarda yalnız güncel bağlantıda kullanıcı Retry yolunu kontrol et. Shopify gönderiminde ilk istekten itibaren 24 saat içinde güvenli payla yalnız aynı içerik ve anahtarı kullan. | İptal veya aynı yetkinin geçersizliği doğrulanınca yalnız o bağlantıyı tamamla. Shopify ilk teslimi ya da tekrar makbuzunu tek kez işle. Süre aşılmış veya güvenli pencere kanıtlanamıyorsa otomatik gönderme, teknik incelemeye al. |
+
+### Ortak kabul ölçütleri
+
+Gecikme sürerse etkilenen hizmet ve gecikme görünür, ilgisiz kullanıcıdan işlem istenmez. Güncel iş tamamlanmışsa salt geç cevap uyarı üretmez. Disconnect bekleme durumu ve Retry ayrıdır. Hassas istek veya yanıt içeriğini günlüğe dökme. Gönderilmediği kesin istek ile dış sonucu belirsiz işlemi ayır. Kullanılmış olabilecek kotayı geri verme. Gün, mağaza ve sağlayıcı başına telafi mükerrerlik üretmemeli.
+
+Her hücrede şu 17 noktayı ayrı kaydet. Uygulanmayanlara gerekçe yaz.
+
+1. Gerçek hayattaki oluşum koşulu
+2. Güncel resmî belgeye göre sağlayıcı cevabı
+3. Mevcut kodun cevabı yakalaması
+4. Hata sınıflandırması
+5. Bağlantının veritabanındaki durumu
+6. Devam eden refresh
+7. Sonraki refresh’in uygunluğu
+8. Ham kayıtlar
+9. Dataset
+10. Shopify gönderimleri ve geçmiş raporlar
+11. Settings görünümü
+12. Kullanıcı müdahalesi
+13. Normale dönüş
+14. Diğer sağlayıcı ve mağazalara etki
+15. Veri saklama ve silme yükümlülükleri
+16. Yarım kalan işlemden toparlanma
+17. Aynı hata veya bildirimin tekrarı
+
+Faz 1.5 hata tanıma, veri ve yetki güvenliği, kullanıcı durumu ve yeniden başlama koşullarını kapsar. Faz 2 merkezi kontroller, zamanlama, kapasite, kota, iş emri ve kilitlerin güvenli kapanışı ile telafiyi yürütür. D03 ham kayıt, D04 Dataset ve veritabanı, D05 Shopify gönderim kabulü, D06 saklama ve silme kanıtlarını ayrı göster. Devir başarı sayılmaz.
+
+### Dört platformda bağımsız sınama
+
+Her hücrede tek bir hedefi kes, diğer üçünün ilerleyişini ayrıca gözle. Genel kesinti tek koşumda dört ayrı sonuç verir. Her hücre için yukarıdaki üç aşamayı ve aşağıdaki ölçümü birlikte uygula.
+
+| Kimlik | Meta | Google Ads | Klaviyo | Shopify |
+|---|---|---|---|---|
+| Y01.1 | Insights durur | GAQL durur | Campaign ve Flow durur | Ürün okuma ve olay gönderimi durur |
+| Y01.2 | Graph adresini ayır | Ads, Merchant ve OAuth adreslerini ayır | Hesap ve raporların paylaştığı hedefi bul | Tek mağaza adresi ile ortak olay adresini ayır |
+| Y01.3 | Graph bağlantı reddini 403'ten ayır | Ads ve Merchant reddini ayrı izle | API reddini kapsam kaybından ayır | Admin reddi diğer mağazaları kilitlemesin |
+| Y01.4 | Insights gövdesini yarıda kes | Ürün sorgusunun gövdesini kes | Olay okumasını kes | Eksik ürün yanıtı ürün yok anlamına gelmesin |
+| Y01.5 | Insights beklemesi ve yerel süre | GAQL beklemesi ve yerel süre | Yanıt beklemesi ile yerel iş süresi | Admin beklemesi ve yerel süre |
+| Y01.6 | Eski hesap yanıtı | Önceki hesap ve Merchant yanıtı | Önceki bağlantı yanıtı | Eski kurulumun ürün yanıtı |
+| Y01.7 | Graph güven doğrulaması | Ads ve Merchant güven doğrulaması | API sertifika doğrulaması | Mağaza ve olay adresi ayrı |
+| Y01.8 | Insights devam sayfası | Aynı GAQL sorgusunun devamı | Olay akışı ve çok sayfalı tıklamalar | Ürün kataloğunun devamı |
+| Y01.9 | İzin kaldırma yanıtı kayıp | İptal yanıtı kayıp | Kurulum iptali yanıtı kayıp | Olay kabul yanıtı veya yerel makbuz kayıp |
+
+[Ortak kapsam §6](ORTAK-TALIMAT.md) her koşum için geçerlidir. Meta'nın mevcut kampanya ve katalog yolları, Google PMax, Shopping, Search alt kırılımları ve Klaviyo Campaign/Flow ile Email, SMS, MMS, WhatsApp, Push ayrı gösterilir. Ürün kapsamı dışındaki yolların dışarıda kaldığını doğrula. Shopify Products ile Orders'ı karıştırma. Conversions, Funnel ve Contribution Product/Channel için ilgili tüm alanların satır, ara toplam ve dip toplamını normal kontrolle karşılaştır. Doğrudan ve çapraz satış, gün, para birimi, maliyet, gerçek sıfır, eksik ve bilinmeyen ayrımlarını koru. Canlı ekran, otomatik tetik ve denenmemiş adımlar ayrı açık kalır.
+
+### Yeniden kullanım ve denetim soruları
+
+Test yolları #530'daki tests/ dizinine göredir. Önceki sonuçları yeni sürüme geçer not olarak taşıma. Yalnız aynı işlem ve koşulun ölçümü doğrudan kullanılır.
+
+| Kimlik | Kaynak ve karar | Kodda aranacak fark ve uygulamalı kontrol |
+|---|---|---|
+| Y01.1 | Genişlet · F02.24–25, F02.28, F08 ve E10.11 | Dört erişim aynı anda kaybolurken merkezî durdurma, iş/rezervasyon ve bildirim ne oldu? Birden çok eksik günü iki mağazada ayrı takip et. Bağımsız tek hata genel kesinti sayılmasın. |
+| Y01.2 | Yeni · A06.12 ve F02.3 yalnız komşu kontroller | ENOTFOUND ve EAI_AGAIN nerede sınıflanıyor? Çözümlenemeyen adrese HTTP çıkışı, kota ve bekleyen işleri ölç. Adres çözüldüğünde güvenli bağlantıdan önce veri gitmesin. |
+| Y01.3 | Yeni · G03.1 ve F02.8, F02.15, F02.21 hizmet hatası karşılaştırması | ECONNREFUSED ile HTTP yanıtını ve belirsiz teslimi ayır. Aynı hedefte bekleme, bağımsız servis, gönderilmeyen isteğin kota kaydı ve yeniden açılış nasıl işliyor? |
+| Y01.4 | Genişlet · F02.28, shopify-product-identity-verification.test.js | ECONNRESET veya kesilen gövde sonrası sayfa sayısı, tamlık bayrağı, ham makbuz, Dataset ve gönderimi oku. Yeniden denemede parçalar birleşti mi? |
+| Y01.5 | Genişlet · A06.12, G01.7, meta-identity-collection.test.js, google-identity-collection.test.js, klaviyo-raw-datasets-permission.test.js | Dış isteğin iptali ile yerel süre dolumunu ayrı kanıtla. Bekleme mi bitti, alt istek de iptal edildi mi? Son iş durumu, bağlantı havuzu ve yazma yetkisini göster. |
+| Y01.6 | Genişlet · F02.29, G02.8, G03.10, G07, eo-05a-refresh-work-chunk.test.js | Eski başarı ve eski hatada sürüm, iş, kilit, kurulum, seçim ve makbuzu karşılaştır. Eski cevap tekrar geldiğinde de değişmemeli. G03.10 önceki bildirime özgüdür. |
+| Y01.7 | Yeni · DB TLS testleri dış API güvenini kanıtlamaz | Süresi geçmiş, yanlış alan adlı ve güvenilmeyen sertifikayı ayrı kontrol et. Gizli bilgi olmadan güven sınaması, protokol, yönlendirme, günlük ve kota etkisini göster. Gerçek güven deposu değiştirilmez. |
+| Y01.8 | Genişlet · eo-06a-klaviyo-email-click-aggregate.test.js, eo-07a-klaviyo-click-send-day.test.js | Kesinti öncesi iki sayfa, başarısız üçüncü istek ve sonraki ilk sayfayı iz kaydında göster. Geçerli bitiş işareti, varsa kayıt toplamı ve mükerrersiz sonuç aranır. Tekrarlayan imleç veya sınıra ulaşılması başarı değildir. |
+| Y01.9 | Koru · G04.18–19, fixtures/d01-g0418-disconnect.mjs, shopify-report-event.test.js, shopify-initial-report-dispatch.test.js. Yeni · güvenli tekrar penceresi | Eski denetimdeki ikinci gönderimi engelleme koşulunu koru. Kontrollü tekrar ayrı yetkili yoldur. İlk kabul var/yok, yerel kayıt hatası, aynı anahtar ve gövde, süre dolumu, yeni bağlantı izolasyonu ölçülür. İkinci satış oluşmamalı. 202 tek başına ekranda görünürlük kanıtı değildir. |
+
+[Kalıcı F](D01-F-V2.md) · [G](D01-G-V1.md) · [A](D01-A-V2.md) · [E](D01-E-V2.md). B gruplarının B10 bağlantı sürekliliği, C07 seçili Merchant ve D04/D06 maliyet sahipliği ve geçmişi kontrol verisidir. F02.25'in iş kapatma ve yürütme sorumluluğu [D02 §2](D02-REFRESH.md#2-sonucu-bilinmeyen-işin-güvenli-kapatılması) kapsamındadır. Y01.9 sonrası yeniden gönderim [D05](D05-SHOPIFY-ANALIZLER.md) ile birlikte doğrulanır.
+
+### Kanıt ve teslim
+
+Her kimlik ve sağlayıcı için kod sürümü, tarih, kurulum, giriş, işlem, beklenen, gözlenen, dosya/fonksiyon/satır, test komutu, ortam, kanıt, tekrar yolu, sonuç, engel, kök neden, kullanıcı etkisi, önerilen müdahale, sorumlu faz ve bağımsız tekrar sonucunu kaydet. Normal akış, kontrollü kesinti ve dönüş ayrı yazılır. Önceki kanıt, salt okuma, simülasyon, izole PostgreSQL ve canlı kabul ayrılır. Gerçek değer yoksa üretme. Doğrulanmış hata başka bir engel nedeniyle gizlenmez. [§15.1](ORTAK-TALIMAT.md#151-kalıcı-regresyon-testleri-ve-sürüm-yönetimi) sonuç ölçütleri geçerlidir.
+
+#### Kaynaklar · 30 Aralık 2026
+
+[Node.js ağ hataları](https://nodejs.org/api/errors.html) · [TLS](https://nodejs.org/api/tls.html) · [RFC 9525](https://www.rfc-editor.org/rfc/rfc9525.html) · [Meta sayfalama](https://developers.facebook.com/docs/graph-api/results/) · [Google sayfalama](https://developers.google.com/google-ads/api/docs/reporting/paging) · [Klaviyo sayfalama](https://developers.klaviyo.com/en/docs/guide_to_integrating_an_analytics_and_reporting_platform) · [Shopify sayfalama](https://shopify.dev/docs/api/usage/pagination-graphql) · [Shopify App Events](https://shopify.dev/docs/api/app-events/2026-10) · [Meta izinleri](https://developers.facebook.com/docs/graph-api/reference/user/permissions/) · [Google iptal](https://developers.google.com/identity/protocols/oauth2/web-server) · [Klaviyo iptal](https://developers.klaviyo.com/en/docs/set_up_oauth).

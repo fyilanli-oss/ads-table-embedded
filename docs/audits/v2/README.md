@@ -1,6 +1,6 @@
 # AdsTable — Teknik Denetim V2
 
-[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Y01.1 · Otomatik telafi · V3](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm)
+[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Y01.1 · Otomatik telafi · V3](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir)
 
 [30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
 
@@ -381,3 +381,33 @@ Erişim kararlı hâle gelince her servisi ayrıca doğrula. Hazır olanları ka
 **Örnek** · Saat 18.00’de çalışan iş veriyi 15.00’e kadar doğruladı. Kesinti 19.15’te başladı. Kesinti süresi 19.15’ten ölçülür. Eksik veri araması 15.00’ten başlar. Aynı ilke günlük ve ileride desteklenirse üç saatlik dönemler için geçerlidir. Kullanıcının Disconnect kararı bu kapsama girmez.
 
 [D02 · Sınır testi ve alarm](D02-REFRESH.md#y01-1-telafi) · [D04 · Kesintisiz ilerleme](D04-VERITABANI.md#y01-1-ilerleme) · [D06 · Saklama incelemesi](D06-VERI-YASAM-DONGUSU.md#y01-1-saklama). Uygulama ve bağımsız doğrulama açık.
+
+<a id="y01-1-devir"></a>
+
+## Y01.1.19 ve Y01.1.27 · Yedi bulgunun faz dağılımı
+
+30 Aralık 2026 · [#529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529) · Fırat faz dağılımını onayladı. **Yedi bulgu da açık.** Faz 1.5 kesinti ve dönüş kurallarını belirler. D02, D03 ve D04 paralel çalışır. Her bulgunun tek sorumlu fazı vardır. İlgili fazlar aynı numara üzerinden doğrulama yapar.
+
+| No | Bulgu | Sorumlu faz | Bağlantılı kontrol |
+|---:|---|---|---|
+| 1 | Açık iş diğer günlerin durumunu gizliyor. | [Faz 4 · Veritabanı](D04-VERITABANI.md#y01-1-b1) | D02 iş kilidi |
+| 2 | Mevcut yeniden bağlantı işi birden fazla eksik günü yönetemiyor. | [Faz 2 · Refresh](D02-REFRESH.md#y01-1-b2) | D04 dönem bilgisi |
+| 3 | Yeniden başlatma yolu çok paketli ham kaydı Dataset’e aktaramıyor. | [Faz 3 · Ham kayıt ve Dataset](D03-HAM-KAYIT.md#y01-1-b3) | D04 geri okuma |
+| 4 | Günlük teslim kontrolü yalnız Conversions’ı izliyor. | [Faz 5 · Shopify Analizler](D05-SHOPIFY-ANALIZLER.md#y01-1-b4) | D04 rapor ve seviye ayrımı |
+| 5 | Yalnız Channel eksikken Product da hazırlanıyor. | [Faz 5 · Shopify Analizler](D05-SHOPIFY-ANALIZLER.md#y01-1-b5) | Y01.9 makbuz kontrolü |
+| 6 | Ham kayıt silinince Shopify makbuzları da silinebiliyor. | [Faz 6 · Veri yaşam döngüsü](D06-VERI-YASAM-DONGUSU.md#y01-1-b6) | D04 silme bağımlılıkları |
+| 7 | Yeni işlem kimliği tamamlanmış dönemi tekrar okutabiliyor. | [Faz 2 · Refresh](D02-REFRESH.md#y01-1-b7) | D04 eşzamanlı işlem koruması |
+
+### Ortak kabul · 27 Aralık tamamlanırken 28 Aralık’a dokunulmayacak
+
+Meta, Google Ads ve Klaviyo için ayrı ayrı izle. Shopify teslimlerini sağlayıcı, rapor ve seviye bazında doğrula. [72 saat kuralı](#y01-1-v3) geçerlidir.
+
+| Dönem | Başlangıç durumu | Telafide beklenen |
+|---|---|---|
+| 26 Aralık | Tüm aşamalar doğrulandı. | Tamamlanan dönem korunur. |
+| 27 Aralık | Ham kayıt tam. Dataset ve Shopify teslimi eksik. | Saklanan paketleri kullan. Yalnız 27’nin Dataset yazımını, geri okumasını, iş kapanışını ve eksik teslimlerini tamamla. |
+| 28 Aralık | Tüm aşamalar doğrulandı. | Yeni iş emri, sağlayıcı çağrısı, Dataset yazımı, yayın hazırlığı, gönderim girişimi ve makbuz değişikliği ayrı ayrı sıfır olmalı. |
+
+27 kapanınca kesintisiz ilerleme özeti 28’e kadar birleşebilir. 28’in kayıtları ve makbuzları aynen kalmalı. Önceki ve sonraki içerikleri karşılaştır, işlem izlerinden sıfır girişimi ayrıca göster. Her faz kendi adımını doğrulasın. Sonunda aynı örneği uçtan uca bağımsız denetimde tekrarla. Gerçek geçmiş veri düzeltmeleri ile kullanıcının Disconnect işlemi ayrı akışlardır.
+
+**Kanıt sınırı.** Yerel eec30895 sürümündeki önceki provada 27 açıkken 28 hiç başlayamadı. Bu prova Y01.1.19 ve 27’de eksik günlerin saptanamadığını gösterdi. Yukarıdaki tamamlanmış 28 örneği henüz çalıştırılmadı. Uygulama, performans ölçümü ve bağımsız kabul açık.

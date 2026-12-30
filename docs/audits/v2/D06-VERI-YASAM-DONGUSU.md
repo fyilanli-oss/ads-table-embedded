@@ -22,3 +22,11 @@ Kullanıcı atıf penceresini sonradan uzatabilir. Her sağlayıcıda desteklene
 ## D01 · G grubu devri · 28 Aralık 2026
 
 [G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık. Bu denetim için D06 satırlarını kullan.
+
+<a id="y01-1-b6"></a>
+
+## Y01.1 · Bulgu 6 · Temizlik sonrası Shopify makbuzlarını koruma · Açık
+
+Kaynak paketi silinince bağlı Shopify teslim ve rapor görüntüsü kayıtları da silinebiliyor (`20261130193237_eo06e_shopify_report_delivery_ledger.sql` 26–28 ve `20261130205325_eo06e_shopify_report_snapshot_storage.sql` 23–25). Yalnız Dataset satırlarının silinmesi bu zinciri tetiklemiyor.
+
+[D04 ile](D04-VERITABANI.md#y01-1-b1) açık teslim ve düzeltme bağımlılıklarını incele. İzinli temizlik sonrasında tamamlanmış dönemin yeniden ilk gönderime girmediğini ve açık teslimlerin izlenebildiğini kanıtla. Kısmi teslimlerde tek özet yeterli olmaz. [Ortak kabulde](README.md#y01-1-devir) 27’nin telafisi 28’in makbuzlarını değiştirmemeli. [Mevcut saklama koşulları](#y01-1-saklama) sürüyor. Zorunlu silme öncelikli. Bu devir silme yetkisi vermez.

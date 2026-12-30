@@ -22,3 +22,11 @@ Rapora bağlı olmayan ham kayıtların 90 günlük süresini ve üç yıllık r
 ## D01 · G grubu devri · 28 Aralık 2026
 
 [G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık. Bu denetim için D03 satırlarını kullan.
+
+<a id="y01-1-b3"></a>
+
+## Y01.1 · Bulgu 3 · Saklanan paketlerden Dataset’e devam · Açık
+
+Günlük ilerleme okuyucusu aynı denemenin sıralı paketlerini tanıyor. Yeniden başlatma yolundaki yazım planı yalnız ilk paketi ve en fazla üç farklı denemeyi kabul ediyor (`daily-progress.server.js` 21–28, `products-resume-worker.server.js` 41–55, `dataset-server.server.js` 23–25).
+
+[Ortak kabulde](README.md#y01-1-devir) 27’nin paket sahipliğini, sırasını ve bütünlüğünü doğrula. Mevcut günlük yazıcıyla eksiksiz paketleri kaynaktan tekrar almadan Dataset’e aktar. Geri okumada aynı paketlerin ve doğru dönemin işlendiğini D04 ile göster. Önceden doğrulanmış yazımı tekrarlama. 28 için okuma işi veya yazım başlatma.

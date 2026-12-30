@@ -48,3 +48,15 @@ Supabase de erişilemezse kaydı başarılı sayma. Bağımsız uyarı yolu bu y
 Her mağaza, sağlayıcı ve hesap için ham kayıt, Dataset ve Shopify tesliminin kesintisiz doğrulanmış son dönemini ayrı incele. İşin bitiş saatiyle kapsadığı dönemi ayır. 27 Aralık’taki açık iş, 26 Aralık’ın tamamlanan aşamalarını veya 28 Aralık’ta hiç başlamamış işi gizlememeli. Doğrulanmış satışsız dönem ile eksik dönem ayırt edilebilmeli. 72 saat aşılırsa eksikler kontrollü müdahale için görünür kalmalı.
 
 Mevcut makbuzlar bu ayrımı günlük ve ileride üç saatlik aralıklarda sağlayabilir mi? [D06’daki saklama önerisi](D06-VERI-YASAM-DONGUSU.md#y01-1-saklama) uygulanırsa eski Dataset satırları temizlendikten sonra önceki başarı, dönem boşlukları ve tekrar gönderim koruması nasıl korunacak? Tüm geçmişi taramadan mevcut kayıtlarla doğrulanabiliyor mu? Önce mevcut sorguların ve gerekirse indekslerin maliyetini ölç. Ayrı ilerleme tablosu kararı verilmedi.
+
+<a id="y01-1-b1"></a>
+
+## Y01.1 · Bulgu 1 · Günlük ilerleme ve iş kilidi · Açık
+
+`20261224120000_d01_daily_progress.sql` 28–47’de sorgu gün seçmeden önce hesapta açık iş arıyor. Bu yüzden 27’deki iş 26–29’un tümünü çalışıyor gösterdi. Kilidi koru. Dönemin doğrulanmış durumunu iş başlatma yetkisinden ayrı oku.
+
+[Ortak kabul](README.md#y01-1-devir) için tek ortak ilerleme tablosunun geliştirmesi Faz 4’e aittir. D02 ve D03 ile paralel çalış. Alanlar ve fiziksel tasarım ayrıca değerlendirilecek. Kesintisiz doğrulanmış aralıkları birleştirirken boşluktan sonraki başarıyı koru. 27 kapanmadan Dataset ve teslimde kesintisiz ilerleme 26’da kalmalı, 28’in tamamlandığı ayrı görülebilmeli. 27 kapanınca yalnız özet ilerlemeli. Özet ile makbuz çelişirse otomatik işlem durmalı.
+
+- [D02 · 2 ve 7](D02-REFRESH.md#y01-1-b2) için eksik dönemleri ayrı döndür. Aynı işi iki çalışanın almasını veritabanında önle.
+- [D03 · 3](D03-HAM-KAYIT.md#y01-1-b3) için çok paketli yazım ve geri okuma kanıtını, [D05 · 4 ve 5](D05-SHOPIFY-ANALIZLER.md#y01-1-b4) için rapor ve seviye ayrımını koru.
+- [D06 · 6](D06-VERI-YASAM-DONGUSU.md#y01-1-b6) için silme bağımlılıklarını ve izinli temizlikten sonra tekrar gönderimi engelleyecek asgari kaydı doğrula. [Ölçüm ve saklama incelemesi](#y01-1-ilerleme) açık.

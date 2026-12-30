@@ -176,3 +176,19 @@ Bu kayıt beklenen davranışı tanımlar. Mevcut 16 alarmın tanımları deği�
 Meta, Google Ads, Klaviyo ve Shopify için 72 saatin hemen altında, tam 72 saatte ve hemen üstünde ayrı sonuç göster. İlk iki durumda yalnız eksik ve güvenle çalıştırılabilecek aşamaları kademeli planla. Yarım kalan işi ve hiç başlayamayan dönemi ayır. Tamamlanan veriyi tekrar çekme. Sonucu bilinmeyen Shopify teslimlerini Y01.9’a bırak.
 
 72 saat aşıldığında AdsTable / Vercel aynı kesinti olayını kritik seviyeye yükseltmeli. Supabase erişilebiliyorsa durumu saklamalı. Teknik ekip iLert üzerinden haberdar olmalı. Dışarıya haber verilemiyorsa bağımsız izleme ve teslim durumunu ayrıca doğrula. Her mağaza veya her kontrolde yeni alarm açma. İnternetin geri gelmesi tek başına kontrollü telafi kararını kaldırmaz. Bu eşik ilk kesinti bildirimini geciktirmez ve Y01.9’un iki saatlik eşiğini değiştirmez. Alarm kurulumu ve sınır testleri yapılmadı.
+
+<a id="y01-1-b2"></a>
+
+## Y01.1 · Bulgu 2 · Birden fazla eksik dönemi planlama · Açık
+
+Mevcut Products yeniden bağlantı işi sağlayıcı başına tek gün tutuyor ve gün değişince eski işi geçersiz sayabiliyor (`20261224131500_d01_products_resume_work.sql`, satır 19, 51–58, 96). Kullanıcı yeniden bağlantısının kurallarını koru. Teknik kesinti telafisinde D04’ten uygun dönemleri ve eksik aşamaları al. Hiç başlamayan iş ile yarım kalanı ayır. [72 saatlik sınır](#y01-1-telafi) içinde kapasite ve kotaya göre sırala.
+
+İki gün eksikse ikisini de bul. [Ortak kabulde](README.md#y01-1-devir) yalnız 27’nin eksik aşamalarını planla. 28 için iş oluşturma.
+
+<a id="y01-1-b7"></a>
+
+## Y01.1 · Bulgu 7 · Aynı dönemin tekrar çalıştırılması · Açık
+
+Y01.1.29’daki ayrı provada tamamlanan güne yeni işlem kimliği verildiğinde ham paket sayısı Meta’da 2’den 4’e, Google Ads’te 8’den 11’e, Klaviyo’da 3’ten 6’ya çıktı. Dataset satır sayıları aynı kaldı. Bu sonuç otomatik telafi deneyinden gelmedi.
+
+Sağlayıcı çağrısından önce [D04 ile](D04-VERITABANI.md#y01-1-b1) aynı mağaza, sağlayıcı, hesap, geçerli bağlantı ve seçim dönemi, veri aralığı, aşama ve sürüm için işi tek çalışanın almasını sağla. Yalnız işlem kimliğinin değişmesi yeni okuma başlatmamalı. İki eşzamanlı talepte eksik işi biri almalı, tamamlanmış dönemi hiçbiri almamalı. Doğrulanmış yazımın yalnız kapanışı eksikse sadece kapanışı tamamla. Sonucu bilinmeyen işlemi otomatik tekrarlama. [Ortak kabul](README.md#y01-1-devir).

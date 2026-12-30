@@ -49,3 +49,19 @@ D06 ile sağlayıcı verisinin Shopify’a aktarım yetkisini, ilk bağlantı ve
 ## D01 · G grubu devri · 28 Aralık 2026
 
 [G01–G10 V1](D01-G-V1.md) · [Aşama dağılımı](D01-G-DEVIR.md) · [EO-07-F](EO-07-F-G.md) · 112 kimlik, 91 yerel kontrol, 21 tamamen devredilen. Sonuçlar açık. Bu denetim için D05 satırlarını kullan.
+
+<a id="y01-1-b4"></a>
+
+## Y01.1 · Bulgu 4 · Rapor ve seviye bazında teslim kontrolü · Açık
+
+`daily-progress.server.js` 35–45 yalnız Conversions teslimlerini sayıyor. Meta için eksik teslimde gönderim yolunun kullanılamadığını bildiriyor. Bu kontrol Funnel ve Contribution sonucunu göstermiyor.
+
+[Ortak kabulde](README.md#y01-1-devir) Meta, Google Ads ve Klaviyo için Conversions, Funnel ve Contribution teslimlerini Product ve Channel düzeylerinde ayrı doğrula. Eksik, desteklenmeyen veya sonucu bilinmeyen teslimi başarılı sayma. Doğrulanmış boş raporu eksik rapordan ayır. Shopify’ın isteği kabulü ve rapor ekranında görünürlük ayrı doğrulanmalı.
+
+<a id="y01-1-b5"></a>
+
+## Y01.1 · Bulgu 5 · Yalnız eksik teslimi hazırlama · Açık
+
+Yeniden başlatma kodu eksik görünümleri iletiyor, Conversions göndericisi iki görünümü de hazırlıyor (`products-resume-worker.server.js` 41–44, `shopify-conversions-delivery.server.js` 95–108). Bu bulgu tek başına iki kez gönderim olduğunu göstermez.
+
+27’de Product teslim edilmiş ve Channel hiç başlamamışsa yalnız Channel’ı hazırla ve eksik satırlarını gönder. Product için hazırlık ve gönderim girişimi sıfır olmalı. Tersini de doğrula. Sonuçsuz teslimi otomatik tekrarlama, [Y01.9 makbuz kuralını](D04-VERITABANI.md#y01-9-shopify) uygula. [28 Aralık korunmalı](README.md#y01-1-devir).

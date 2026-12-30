@@ -20,7 +20,7 @@ import {GOOGLE_PRODUCT_INTENT_READY_SQL} from "../app/lib/database/google-source
 import {googleDatasetNativeRows} from "../tests/fixtures/dataset-source-binding-fixture.js";
 import {sourceStoreFixture} from "../tests/fixtures/source-store-fixture.js";
 import {quotaRouteIdentity} from "../app/lib/refresh/quota-scope-resolver.server.js";
-import {googleSourceRoleInstallationBodyForRehearsal} from "./eo05-google-source-role-plan.mjs";
+import {googleSourceRoleBodyForPreparedDataset} from "./eo05-google-source-role-plan.mjs";
 import {GOOGLE_ACCEPTANCE_COORDINATOR_ROLE_CHECK_SQL,GOOGLE_ACCEPTANCE_COORDINATOR_RPC} from "../app/lib/database/google-acceptance-coordinator-postgres.server.js";
 import {GOOGLE_DAILY_STAGE_SQL,GOOGLE_DAILY_PUBLISH_SQL,GOOGLE_DAILY_INSPECT_SQL,GOOGLE_DAILY_FINISH_SQL,GOOGLE_DAILY_PRODUCT_MAPPING_SQL} from "../app/lib/database/dataset-rpc.server.js";
 
@@ -40,7 +40,7 @@ export async function prepareGoogleTimingLocalRoles(client){
  assert.equal(assertGoogleTimingTarget(client.connectionParameters),"local");
  await client.query("set local role postgres");
  const present=(await client.query("select exists(select 1 from pg_roles where rolname='adstable_google_source_runner') present")).rows[0].present;
- if(!present)await client.query(googleSourceRoleInstallationBodyForRehearsal());
+ if(!present)await client.query(googleSourceRoleBodyForPreparedDataset());
  await client.query("set local role postgres");
  await client.query(readFileSync(new URL("./sql/eo05-google-dataset-source-role-extension.sql",import.meta.url),"utf8").replace(/^begin;\s*$/m,"").replace(/^commit;\s*$/m,""));
  await client.query("set local role postgres");

@@ -2122,6 +2122,16 @@
       "applied": false,
       "replay_scope": "isolated_rollback_only",
       "live_apply_authorized": false
+    },
+    {
+      "version": "20261230130000",
+      "name": "d01_integration_owner_rls",
+      "file": "supabase/migrations/20261230130000_d01_integration_owner_rls.sql",
+      "created_with": "repository SQL",
+      "repository_sql_sha256": "8fa120618ac6c4403ce8d3f36eb68563a191f7c4b260ac51e18c76c82e604985",
+      "applied": false,
+      "replay_scope": "isolated_rollback_only",
+      "live_apply_authorized": false
     }
   ],
   "scoped_live_apply_approvals": [

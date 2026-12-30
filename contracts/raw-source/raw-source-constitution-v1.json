@@ -861,7 +861,7 @@
       "contracts/a6-parent-package-analysis-design-closure-v1.json": "54b606afd64eefc65edb7c322de7649e9e550737619426f1ce774ede997a1f60",
       "contracts/a6-quality-and-assurance-gates-v1.json": "707c38761519d4ac5e17b7b3cd32ae30dcfc306f406baa6c4676f74c152af81e",
       "contracts/a6-tech-01-engineering-integrity-audit-v1.json": "ab5fa0d88157a5710630560c11a97089dfc4cc047a19ab7cb32bf94a40072949",
-      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "37278d1a2596ba46dea232c22f63a34538642808ee26a0dbc9a7b43ebc6d7da7",
+      "contracts/a6-tech-01-f01-migration-lineage-v1.json": "a9e913b6ccd31025ee328305048e0b2e9a334305a92ae8f86afe653b0083ce14",
       "contracts/a6-tech-01-f01c-scoped-recovery-v1.json": "05173e82d2576d81fe5d93f0edb3193c5e053db28416d9b0d128e08d6dea941f",
       "contracts/demo/eo05b-v1/golden.json": "08b58ade3ed14843f25f9453710d8f1d15c01810c00556ae38718751f034befc",
       "contracts/demo/eo05b-v1/rolling-2026-11-10.json": "a482b2d1e9faebc4d768c437378b05a85ec9433312e904f9900158f7e65f8bc2",
@@ -933,7 +933,7 @@
       "contracts/eo-05c-maturity-v1.json": "81132731eda010e9e675b30c736a29c6f776a9ed0e236cb38ab3a791a8ce2eaf",
       "contracts/eo-05d-reconciliation-v1.json": "325da96ae5f4f320f06a0abd5545fd2032297cafc57c844d0cf5864cae661752",
       "contracts/eo-05e-observability-v1.json": "3c3ee6073f1141973d5c08830765b13cb37d5a5e77250d3d4671af1e51c6838f",
-      "contracts/oauth/oauth-flow-constitution-v1.json": "7b5fb3652e27d183615769a5b6b7788215c1b382f29a2c5e970028feeff56cb7",
+      "contracts/oauth/oauth-flow-constitution-v1.json": "8ce0c2c7adec4344e4363a75ec1844dcb3e69c22b5dc15acebb00b48020460e7",
       "contracts/pd-cpd-query-standard-v1.json": "44c3c3585d2c6f3ed9088a4d0b9dc9c7760d65e722515c7def7f4c3779f156fc",
       "contracts/repository-delivery-workflow-v1.json": "f214c83b6ec65b11fb9b974ae52ebbdf6ae7183bc69bc835320ec25619af4b7f",
       "contracts/shopify/a6-eo-07-funnel-visualization-reference-v1.json": "18a54cf7d47cddc4b2dcac24320a0f27f3d1112264a023acc33152a80ae745c6",
@@ -1358,7 +1358,7 @@
       "tests/google-refresh-renewal-permission.test.js": "f48d684ce014702119237dcd87d10414bdb3045d52b35c9e8b6086eb56ad29c7",
       "tests/google-rest-permission-log.test.js": "7c6f3816c4b2bf79e12ddf1b942d548d4fa245dfac00f1f003b767226515686d",
       "tests/google-source-links.test.js": "998e3552934bfeec588d0c9e9d9db4bffb4966a8a3905bac3800f4d49ef42458",
-      "tests/google-source-role-plan.test.js": "e908c49bef4e44b23618630151f6c6f5875a7b90812ea577384dc7450a8943d2",
+      "tests/google-source-role-plan.test.js": "56747a1c79ed2f043d0e9ff53af53848142f55579bf237bd14f22a9b142c4b95",
       "tests/google-source-server.test.js": "9c063757fcb534a5f538a6141f8347bd8ab3458176d730d5489ecc0fecd77e3d",
       "tests/google-unavailable-account-discovery.test.js": "164c9d82fc80387c9b1433d5622f3a846336c7d405d8f3b7e835fe4ab67bbffa",
       "tests/helpers/candidate-prewrite-cases.js": "7b93996fe2187f4dd5d1071977eaa1c55cfc81d8d249b35130e4ac6581940fe1",
@@ -1482,14 +1482,14 @@
       "tools/eo05-four-phase-diagnostics.mjs": "24acabcb3522760059189f769f33172ae598940d1a8dbc77aa46d951af3604d8",
       "tools/eo05-google-acceptance-probe.mjs": "f8580cc647e13e9db0411420e928e9e6f6e36f0c906acfe1f713a2a2274564b1",
       "tools/eo05-google-daily-packages-probe.mjs": "ce81c8bea0c04bc49f3f18274d509dca7c0b116037140427b841cdb2f71a8441",
-      "tools/eo05-google-daily-timing-probe.mjs": "7fffaec07b448154f527f0ab8634931863c560032e99ce43f5fc97b466e71e2f",
+      "tools/eo05-google-daily-timing-probe.mjs": "9823e1e2d766710e1d6cb42aa80ef973318d50b108a8ffaa269bc5259c9d8069",
       "tools/eo05-google-hosted-benchmark.mjs": "2724b75f248a74a447108afb0a35b804be8c13bee98f1da3ba43b8bd26fbd77e",
       "tools/eo05-google-identity-renewal-probe.mjs": "2f429c983600225ccdc9cadeede2611de9d48522dc575d5cb583b324b6f07fd1",
       "tools/eo05-google-mapping-flow-probe.mjs": "4cbdd4f19fb6db6ae199daa1ffcc5921ec885e467d45a1ec4abf2e6e14650d2d",
       "tools/eo05-google-merchant-server-probe.mjs": "6892d0ecceac339e83116fbf23407c26de05b94e62d80d3b40dbcee37a21a637",
       "tools/eo05-google-quota-probe.mjs": "939dc5d8013c7aae25124a5df1acda577c5394955fb61ff87da57b26311c3c5c",
       "tools/eo05-google-source-capture-probe.mjs": "3bbd6369145a45c1847906905cfaecee4234fa3ed07f3de8d1ece84ee036a62b",
-      "tools/eo05-google-source-role-plan.mjs": "adcba023cf2d6d55e51210851d50a444f1258bf560c138a93bb0dbe7259a38ca",
+      "tools/eo05-google-source-role-plan.mjs": "281c5247324a1c2d91415fa8717997c683252a4cf7c857d9576d801483574868",
       "tools/eo05-google-source-role-probe.mjs": "fba96de648dd50a099dae4cdfd1e17807e5eb250cbc139d967a3f6e96b8ad19a",
       "tools/eo05-identity-authority-snapshot-probe.mjs": "0136e8dc5a5720b78d1cb4dca081f19e8b473812b6d66129b94f64fd5edf672c",
       "tools/eo05-identity-oauth-atomic-probe.mjs": "89758e82406dd15e94551bf22305ef9845dd6bf009127d119f1f7d618a9a20e5",
@@ -1601,7 +1601,8 @@
       "supabase/migrations/20261230110000_eo05_klaviyo_daily_source_reuse.sql": "f873468b3a007b13a31d8398ff6a4bd4098def28bc60295c7c41a03dc0047756",
       "supabase/migrations/20261230111000_eo05_klaviyo_staged_bulk.sql": "5be1b28aa40749ce4f3f889892375e653b78820c6a5876553f5cd166070733da",
       "tests/klaviyo-dataset-writers.test.js": "096683ff6b10f09a7569257bfff42fa4ec56b609fdaf22ce3ce3d2b9e1ce7504",
-      "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql": "22c9b9dffb2715c4a40ee54bab26cc045c5755aa775c8fdea64e75e8e72ed758"
+      "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql": "22c9b9dffb2715c4a40ee54bab26cc045c5755aa775c8fdea64e75e8e72ed758",
+      "supabase/migrations/20261230130000_d01_integration_owner_rls.sql": "0e58915930c043809d2a1b332fbcad2357ee92d4f28abe6e95b75ea1c5b86f1e"
     }
   },
   "revisions": [
@@ -12821,6 +12822,42 @@
       "changed_paths": [
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/klaviyo-bound-refresh.test.js"
+      ]
+    },
+    {
+      "id": "f01-prepared-google-role-owner-rls-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat explicitly approved the isolated prepared Google role check, protection records and tests, then separately approved the three-table FORCE RLS migration preserving owner access, lineage, isolated verification and PR #530 submission."
+      },
+      "rationale": "Preserve all 16 original role checks for historical SQL. Pin three reviewed post-migration identity definitions for prepared Dataset rehearsals. Enforce owner policies for Merchant setup/bindings and Klaviyo spend history. Isolated PostgreSQL 17.11 verified role setup, owner writes, reads, deletes, absence of direct table access for seven roles and rollback. No live installer or provider changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node tools/check-migration-lineage.mjs",
+        "node --test tests/google-source-role-plan.test.js tests/google-daily-timing-probe.test.js tests/a6-tech-01-f01-migration-lineage.test.js tests/a6-tech-01-f01b-database-replay.test.js tests/raw-source-constitution.test.js tests/oauth-flow-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/a6-tech-01-f01-migration-lineage-v1.json",
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "supabase/migrations/20261230130000_d01_integration_owner_rls.sql",
+        "tests/google-source-role-plan.test.js",
+        "tools/eo05-google-daily-timing-probe.mjs",
+        "tools/eo05-google-source-role-plan.mjs"
       ]
     }
   ],

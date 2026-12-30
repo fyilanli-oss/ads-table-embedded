@@ -1938,14 +1938,14 @@
       "tools/eo05-four-phase-diagnostics.mjs": "24acabcb3522760059189f769f33172ae598940d1a8dbc77aa46d951af3604d8",
       "tools/eo05-google-acceptance-probe.mjs": "f8580cc647e13e9db0411420e928e9e6f6e36f0c906acfe1f713a2a2274564b1",
       "tools/eo05-google-daily-packages-probe.mjs": "ce81c8bea0c04bc49f3f18274d509dca7c0b116037140427b841cdb2f71a8441",
-      "tools/eo05-google-daily-timing-probe.mjs": "7fffaec07b448154f527f0ab8634931863c560032e99ce43f5fc97b466e71e2f",
+      "tools/eo05-google-daily-timing-probe.mjs": "9823e1e2d766710e1d6cb42aa80ef973318d50b108a8ffaa269bc5259c9d8069",
       "tools/eo05-google-hosted-benchmark.mjs": "2724b75f248a74a447108afb0a35b804be8c13bee98f1da3ba43b8bd26fbd77e",
       "tools/eo05-google-identity-renewal-probe.mjs": "2f429c983600225ccdc9cadeede2611de9d48522dc575d5cb583b324b6f07fd1",
       "tools/eo05-google-mapping-flow-probe.mjs": "4cbdd4f19fb6db6ae199daa1ffcc5921ec885e467d45a1ec4abf2e6e14650d2d",
       "tools/eo05-google-merchant-server-probe.mjs": "6892d0ecceac339e83116fbf23407c26de05b94e62d80d3b40dbcee37a21a637",
       "tools/eo05-google-quota-probe.mjs": "939dc5d8013c7aae25124a5df1acda577c5394955fb61ff87da57b26311c3c5c",
       "tools/eo05-google-source-capture-probe.mjs": "3bbd6369145a45c1847906905cfaecee4234fa3ed07f3de8d1ece84ee036a62b",
-      "tools/eo05-google-source-role-plan.mjs": "adcba023cf2d6d55e51210851d50a444f1258bf560c138a93bb0dbe7259a38ca",
+      "tools/eo05-google-source-role-plan.mjs": "281c5247324a1c2d91415fa8717997c683252a4cf7c857d9576d801483574868",
       "tools/eo05-google-source-role-probe.mjs": "fba96de648dd50a099dae4cdfd1e17807e5eb250cbc139d967a3f6e96b8ad19a",
       "tools/eo05-identity-authority-snapshot-probe.mjs": "0136e8dc5a5720b78d1cb4dca081f19e8b473812b6d66129b94f64fd5edf672c",
       "tools/eo05-identity-oauth-atomic-probe.mjs": "89758e82406dd15e94551bf22305ef9845dd6bf009127d119f1f7d618a9a20e5",
@@ -2046,7 +2046,8 @@
       "supabase/migrations/20261230100000_d01_meta_removal_lock.sql": "7b7185faa23bcdcd7c08824a16fbcac6b614fd94352d4398ae1c768dd1c0762b",
       "supabase/migrations/20261230110000_eo05_klaviyo_daily_source_reuse.sql": "f873468b3a007b13a31d8398ff6a4bd4098def28bc60295c7c41a03dc0047756",
       "supabase/migrations/20261230111000_eo05_klaviyo_staged_bulk.sql": "5be1b28aa40749ce4f3f889892375e653b78820c6a5876553f5cd166070733da",
-      "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql": "22c9b9dffb2715c4a40ee54bab26cc045c5755aa775c8fdea64e75e8e72ed758"
+      "supabase/migrations/20261230112000_eo05_klaviyo_verified_day_retention.sql": "22c9b9dffb2715c4a40ee54bab26cc045c5755aa775c8fdea64e75e8e72ed758",
+      "supabase/migrations/20261230130000_d01_integration_owner_rls.sql": "0e58915930c043809d2a1b332fbcad2357ee92d4f28abe6e95b75ea1c5b86f1e"
     }
   },
   "revisions": [
@@ -12809,6 +12810,39 @@
       "changed_paths": [
         "app/lib/oauth/meta-oauth-runtime.server.js",
         "contracts/oauth/oauth-flow-constitution-v1.json"
+      ]
+    },
+    {
+      "id": "f01-prepared-google-role-owner-rls-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat explicitly approved the isolated prepared Google role check, protection records and tests, then separately approved the three-table FORCE RLS migration preserving owner access, lineage, isolated verification and PR #530 submission."
+      },
+      "rationale": "Preserve all 16 original role checks for historical SQL. Pin three reviewed post-migration identity definitions for prepared Dataset rehearsals. Enforce owner policies for Merchant setup/bindings and Klaviyo spend history. Isolated PostgreSQL 17.11 verified role setup, owner writes, reads, deletes, absence of direct table access for seven roles and rollback. No live installer or provider changes.",
+      "scope": {
+        "runtime_code": true,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node tools/check-migration-lineage.mjs",
+        "node --test tests/google-source-role-plan.test.js tests/google-daily-timing-probe.test.js tests/a6-tech-01-f01-migration-lineage.test.js tests/a6-tech-01-f01b-database-replay.test.js tests/raw-source-constitution.test.js tests/oauth-flow-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "supabase/migrations/20261230130000_d01_integration_owner_rls.sql",
+        "tools/eo05-google-daily-timing-probe.mjs",
+        "tools/eo05-google-source-role-plan.mjs"
       ]
     }
   ],

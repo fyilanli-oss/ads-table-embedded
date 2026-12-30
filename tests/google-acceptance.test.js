@@ -63,8 +63,18 @@ test("authenticated HTTP mode uses the real read-only Shopify authority resolver
  const response=await handleGoogleAcceptanceRequest({...f.options,request,authenticateAdmin:async()=>{auth++;return {sessionToken:{dest:"https://test.myshopify.com/"},admin:{graphql(q,o){admin++;assert.equal(o.tries,1);return Response.json({data:{shop:{id:f.plan.shopId,myshopifyDomain:f.plan.shopDomain}}});}}};}});
  assert.equal(response.status,200,await response.clone().text());assert.equal(auth,1);assert.equal(admin,1);assert.equal((await response.json()).recordCount,0);
 });
-test("coordinator adapter exposes only17 existing RPCs and refuses raw SQL and wrong role URL",async()=>{
- const f=googleAcceptanceFixture();assert.equal(GOOGLE_ACCEPTANCE_COORDINATOR_RPC.length,18);
+test("coordinator exposes 19 distinct RPCs including the reporting access stop",()=>{
+ const rpcs=GOOGLE_ACCEPTANCE_COORDINATOR_RPC;
+ assert.equal(rpcs.length,19);
+ assert.equal(new Set(rpcs.map(([sql])=>sql)).size,rpcs.length);
+ assert.equal(new Set(rpcs.map(([,signature])=>signature)).size,rpcs.length);
+ assert.deepEqual(rpcs.filter(([,signature])=>signature.startsWith("operations.record_reporting_access_stop(")),[[
+  "select operations.record_reporting_access_stop($1,$2,$3,$4,$5,$6,$7,$8,$9) as result",
+  "operations.record_reporting_access_stop(uuid,bigint,text,text,text,bigint,text,bigint,uuid)"
+ ]]);
+});
+test("coordinator adapter refuses raw SQL and wrong role URL",async()=>{
+ const f=googleAcceptanceFixture();
  const db=createGoogleAcceptanceCoordinatorPostgresClient({environment:f.options.environment,poolFactory:f.options.coordinatorPoolFactory});
  await assert.rejects(db.query("select * from integrations.provider_credential_envelopes"),/UNAVAILABLE/);assert.equal(f.calls.length,0);await db.close();
  assert.throws(()=>createGoogleAcceptanceCoordinatorPostgresClient({environment:{...f.options.environment,ADSTABLE_GOOGLE_ACCEPTANCE_COORDINATOR_DATABASE_URL:f.options.environment.ADSTABLE_GOOGLE_SOURCE_DATABASE_URL}}),/CONFIGURATION_REQUIRED/);

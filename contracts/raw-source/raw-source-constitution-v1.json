@@ -1329,7 +1329,7 @@
       "tests/fixtures/shopify-background-candidate-permission.js": "536f00472b322d097492f3a15b843264ac64c527aa0f40e1c26a5086fdad255c",
       "tests/fixtures/source-store-fixture.js": "beb281da7854346724bcdb2528495010ae9793a2a4a17f54627004251d0bf5ae",
       "tests/fixtures/verified-mapping-fixture.js": "4221cb9abf179488da6b4996c04c67b6ba98ce4cffe54219b5c5b9e4d35efad4",
-      "tests/google-acceptance.test.js": "ee4393e84113c0ec4e32ddfd3196d30e612dac48206f165cbd49ecb4c0d1a2ea",
+      "tests/google-acceptance.test.js": "beed9b0d97e0baf6b2f95fb9cffe4f76b44fe6444c8436ebfa70f17099f2ebc9",
       "tests/google-conversion-cross-sale.test.js": "50a108351873972766c33f749125e770972c8cbfc6cc39fab7a286f8fdb3996e",
       "tests/google-conversion-parent.test.js": "9f47736ffbce813996a36f11145b07684c73e46b74b6ca184b58edca39fa57ce",
       "tests/google-daily-packages.test.js": "8bae54249bd5a8d20e2e29515cf7dcb9518534e2fdcd00c04c28575924d3ba12",
@@ -12695,6 +12695,36 @@
       "changed_paths": [
         "contracts/raw-source/raw-source-constitution-v1.json",
         "tests/fixtures/refresh-shopify-mapping-probe.js"
+      ]
+    },
+    {
+      "id": "d01-google-coordinator-rpc-test-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved local Google acceptance test and raw source guard updates only, including RPC uniqueness and the exact F02.27 operation."
+      },
+      "rationale": "The coordinator added record_reporting_access_stop in F02.27. Verify 19 distinct statements and signatures, the exact nine-argument operation and the existing raw SQL and wrong-role rejections. No runtime, privilege or migration changes.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/google-acceptance.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/raw-source/raw-source-constitution-v1.json",
+        "tests/google-acceptance.test.js"
       ]
     }
   ],

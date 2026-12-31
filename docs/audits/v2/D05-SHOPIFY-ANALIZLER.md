@@ -67,3 +67,5 @@ Yeniden başlatma kodu eksik görünümleri iletiyor, Conversions göndericisi i
 27’de Product teslim edilmiş ve Channel hiç başlamamışsa yalnız Channel’ı hazırla ve eksik satırlarını gönder. Product için hazırlık ve gönderim girişimi sıfır olmalı. Tersini de doğrula. Sonuçsuz teslimi otomatik tekrarlama, [Y01.9 makbuz kuralını](D04-VERITABANI.md#y01-9-shopify) uygula. [28 Aralık korunmalı](README.md#y01-1-devir).
 
 [Ortak ilerleme tasarımı · 4 ve 5 · Rapor, seviye ve satır bazında teslim](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
+
+[Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 4 ve 5 · Gönderim çalışanını ve satır rezervasyonlarını ayrı doğrula. Belirsiz teslimi yenileme, doğrulanmış teslimi tekrarlama.

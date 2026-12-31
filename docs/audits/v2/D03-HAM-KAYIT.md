@@ -32,3 +32,5 @@ Günlük ilerleme okuyucusu aynı denemenin sıralı paketlerini tanıyor. Yenid
 [Ortak kabulde](README.md#y01-1-devir) 27’nin paket sahipliğini, sırasını ve bütünlüğünü doğrula. Mevcut günlük yazıcıyla eksiksiz paketleri kaynaktan tekrar almadan Dataset’e aktar. Geri okumada aynı paketlerin ve doğru dönemin işlendiğini D04 ile göster. Önceden doğrulanmış yazımı tekrarlama. 28 için okuma işi veya yazım başlatma.
 
 [Ortak ilerleme tasarımı · 3 · Tam grupları koruyarak Dataset’e devam](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
+
+[Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 3 · Özgün iş bağını ve tam grupları koru. Yalnız yarım kaldığı doğrulanan okuma grubunu baştan al.

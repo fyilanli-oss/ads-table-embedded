@@ -1,6 +1,6 @@
 # AdsTable — Teknik Denetim V2
 
-[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Y01.1 · Otomatik telafi · V3](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme) · [Notifications](#faz-1-5-notifications)
+[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Y01.1 · Otomatik telafi · V3](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme) · [Notifications](#faz-1-5-notifications) · [Dört adım](#y01-1-dort-adim)
 
 [30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
 
@@ -537,3 +537,58 @@ Sağ üstteki ortak menüde **Notifications** yer alır. Örneğin **Notificatio
 Yerel entegrasyon sürümünde (`eec30895`) ortak menü `app/components/adstable-navigation.tsx` içinde. Reports ve Help gibi mevcut ana sayfada ayrı bir görünüm öneriliyor. Sayının dar ekranda da anlaşılır kalması görsel kabulde sınanacak. [Shopify Page](https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page) ve [Button group](https://shopify.dev/docs/api/app-home/latest/web-components/actions/button-group) belgeleri 31 Aralık 2026’da kontrol edildi.
 
 `operations.refresh_work_progress` iş ilerlemesini, `operations.shopify_report_deliveries` gönderimleri izler. `app/lib/refresh/observability.server.js` aynı teknik alarmın tekrarlarını birleştirebilir. Mevcut incelemede mağaza başına kalıcı olay geçmişi, açık sayı ve doğrulanmış kapanışı birlikte sağlayan bir okuma yolu bulunmadı. Ayrı bildirim kaydı için önerilen tablo adı `operations.notifications`. Fiziksel tasarım Faz 1.5 sonunda kesinleşecek.
+
+<a id="y01-1-dort-adim"></a>
+## Y01.1 · Kesinti anından normal çalışmaya dönüş · 31 Aralık 2026
+
+**Faz 1.5 tasarım kararı · 06, 11, 24 ve 25.** Bu bölüm [ortak ilerleme tablosunun](#y01-1-ortak-ilerleme) nasıl besleneceğini ve işin hangi koşullarda devam edebileceğini tanımlar. [Yedi bulgu ve sorumlu fazları](#y01-1-devir) korunur. Uygulama ve çalışma zamanı kabulü açıktır.
+
+### 1. Başlamadan önce hangi aşamaya girildiğini kaydet · 06
+
+Kesintide uygulamanın son bir kayıt yazamayacağını varsay. `operations.refresh_work_progress` içinde özgün `fence` başına mevcut tek satırı, dört ilerleme aşamasını ve alarmın kullandığı `observed_at` zamanını koru. Önerilen alanlar `current_step`, `step_started_at` ve `step_attempt_id`. Geçerli çalışan, ilgili adımın ilk isteğinden veya yazımından önce adım kaydının kalıcı olduğunu doğrular. Kayıt doğrulanamazsa işleme girmez. Her sayfa için yeni başlangıç yazılmaz. Mevcut `request_intent` Shopify Partner başlangıcını karşılar. Başlangıç kaydı isteğin gönderildiğini veya başarılı olduğunu kanıtlamaz. Önceki denemenin sonucu açıklığa kavuşmadan izini yenisiyle ezme.
+
+| Akış | Uygulanabildiğinde kaydedilecek başlangıçlar |
+|---|---|
+| Meta | Shopify Products izni, token işlemi, hesap performansı, ürün performansı, Shopify ürün doğrulaması, Dataset yazımı |
+| Google Ads | Shopify Products izni, Merchant bağlantı ön kontrolü, hesap performansı, ürün performansı, Merchant ürün kimlikleri ve son kontrol, Shopify ürün doğrulaması, Dataset yazımı |
+| Klaviyo | Shopify Products izni, yapılandırma, hesap performansı, ürün performansı, Shopify ürün doğrulaması, Dataset yazımı |
+| Shopify gönderimi | Refresh sonrasındaki ayrı gönderimde mevcut satır rezervasyonunu istekten önce doğrula. Aynı işlem için ikinci bir başlangıç kaydı üretme. |
+
+Üç tam işte gözlenen 12 ilerleme yazımına bu örnekte en çok 6 + 7 + 6 ilave başlangıç öngörülüyor. **31 yalnızca bu örneğin ilerleme yazımı tahminidir.** Toplam SQL sayısı ve süre etkisi ölçülmedi. İzleme için ek dış çağrı yapma. D02 ve D04 ortak `refresh_control` kilidinin yükünü ayrıca ölçer.
+
+### 2. Kesildiği yeri kanıttan belirle · 06 ve 24
+
+`operations.inspect_daily_progress` salt okunur kalır. Her dönemi bağımsız gösterir. Açık iş veya gönderim başka bir dönemin başarısını gizleyemez. `classifyDailyProgress` gözlemi işlem iznine dönüştürmez. Ortak ilerleme özeti yalnız ayrı, yetkisi doğrulanan yazımla güncellenir. Özgün kanıtlar korunur.
+
+- Meta, Google Ads ve Klaviyo için başlangıcı `source_batches`, grubun sıralı paketleri ve geçerli makbuzuyla karşılaştır. Google Merchant bağını ve Klaviyo yapılandırması ile gün bağını koru. Yarım kaldığı doğrulanan okumanın yalnız o grubunu ilk sayfadan yeniden al.
+- Dataset yazımı, doğrulanmış makbuz, geri okuma ve iş kapanışını ayrı izle. Yazım doğrulandıysa eksik geri okumayı tamamla. Geri okuma da tamamsa yalnız açık işin kapanışını yap.
+- Shopify’da beklenen rapor planını ve rapor görüntüsünü gerçek teslim satırlarıyla karşılaştır. Conversions, Funnel ve Contribution için Product ve Channel’ı ayrı izle. Onaylı satırı tekrar hazırlama veya gönderme.
+- Başlangıç işareti eksikse doğrulanmış sonuç geçerlidir. Eksik kanıt tek başına yeniden işlem hakkı vermez. Sonucu belirsiz yazımı veya teslimi otomatik tekrarlama. Çelişki varsa etkilenen işi durdur ve mevcut makbuz doğrulama yolunu kullan.
+
+### 3. Eski işlemin güvenle durduğunu doğrula · 06, 11, 24 ve 25
+
+Sürenin dolması çalışanın durduğunu kanıtlamaz. `review_refresh_interrupted_work` ile `uncertain` işaretlenen işin rezervasyonunu koru. Yeniden inceleme, daha önce beklemeye alınmış işi de ele almalı. Durum okununca kilit kendiliğinden kalkmaz.
+
+1. Özgün kaynak bağını koru. Eski çalışma yetkisi tüm yollarda geçersiz kılınmadan ikinci çalışana izin verme. Her yeni dış çağrı için sunucuda yetkiyi doğrula. Kontrol ile gönderim arasındaki olası yarışı da kapsa. Etkili SQL yazımlarında sürümü aynı işlem içinde denetle. Geç kalan eski çalışan ilerlemeyi değiştiremez.
+2. Daha önce yola çıkan istekleri ayır. Her kota denemesinin kimliğini gönderim öncesinde iş, çalışma sürümü ve adım ile kalıcı olarak ilişkilendir. Sonucu belirsiz isteğin rezervasyonunu serbest bırakma. Yalnız kullanılmadığı kanıtlanan ayrılmış kapasiteyi çöz. Harcanan kota, diğer engeller ve gerçek izin kaybı korunur.
+3. Shopify gönderimi kapanmış refresh’ten bağımsızdır. Gönderim çalışanının kendi yetkisini doğrula. Sahipsiz `refresh_publications` kaydını çözerken sonucu belirsiz satırların rezervasyonunu silme. Geç gelen makbuz sadece eşleşen eski teslim için kanıttır. Yeni sürümü ilerletemez. İki saati aşan açık makbuz [Y01.9 kapsamında](D04-VERITABANI.md#y01-9-shopify) iLert’e bildirilir. Alarm tekrar gönderim izni vermez.
+4. Yalnız güvenliği kanıtlanan eski işi ve ona bağlı beklemeleri eşleşme denetimiyle tek işlemde kapat. Tamamlanmış işi yeniden açma. Başka işin kilidine dokunma. Sonucu çözülemeyen bir işlem varsa aynı kapsamda ikinci işlemi engelle.
+
+### 4. Güncel akışı sürdürürken eksikleri tamamla · 24 ve 25
+
+Bağlantının istikrarlı biçimde döndüğünü ve ilgili servisin çalıştığını ayrı ayrı doğrula. Sağlıklı, bağımsız akışlar kesintiyi beklemez. [72 saat kuralına](#y01-1-v3) göre teknik kesinti 72 saat dâhil otomatik telafi edilir. Daha uzun kesinti kritik incelemeye gider. Eksikleri geçerli çalışma takvimi, kesintisiz tamamlanmış son aralık ve sonrasındaki doğrulanmış sonuçlardan çıkar. Bugün günlük çalışan düzen ileride üç saatlik dönemlere geçtiğinde de aynı kural uygulanır.
+
+- Güncel veriyi tüm birikim bitene kadar bekletme. Geçmiş eksikleri de sürekli erteleme. Aynı hesapta çakışan iş başlatma. Sağlayıcı kotalarını ve diğer mağazaların kapasitesini koru. Faz 2 önceliklendirmeyi ve kapasite kullanımını ölçerek belirler. Sabit bir yedek oranı veya eşzamanlı çalışma sayısı kararlaştırılmadı.
+- Her eksik birim için kapsamı, erişimi, hesabı, Merchant’ı, dönem ve plan sürümünü doğrula. En güncel kanıtla iş hakkını tek çalışana atomik olarak ver. Çağrıdan önce tekrar kontrol et. Özgün kaynak bağını yeni çalışma yetkisiyle karıştırma. Bağ değişmişse eski işi yeni seçimle otomatik birleştirme.
+- **Ortak kabul örneği.** 26 ve 28 Aralık tamamlanmış, 27 Aralık’ın ham grupları doğrulanmışsa yalnız 27’nin eksik Dataset, kapanış ve gerekli teslimlerini tamamla. 26 ve 28 için yeni deneme dahi açma. 27 kapanınca kesintisiz ilerleme 28’e ulaşır. Bu bir kabul senaryosudur. 28’in başlamadığı eski prova bu koşulu kanıtlamaz.
+- **31 ve 34** için kesintisiz çalışma ile telafi sonrası sonucu karşılaştır ve bir sonraki zamanlanmış işin normal ilerlediğini doğrula. Bunlar açık kabul koşullarıdır. 17, 18 ve 33 için [bildirim davranışı](#faz-1-5-notifications) Faz 1.5 sonunda birlikte ele alınır.
+
+### Mevcut fazlara devir
+
+| Sorumlu | Dört adım içindeki uygulama sorumluluğu |
+|---|---|
+| [D02 · 2](D02-REFRESH.md#y01-1-b2) ve [7](D02-REFRESH.md#y01-1-b7) | Başlangıç, eski çalışanın durdurulması, kota, tek çalışan, güncel ve geçmiş işlerin sıralanması |
+| [D03 · 3](D03-HAM-KAYIT.md#y01-1-b3) | Geçerli paket gruplarından devam, yalnız eksik okumanın yenilenmesi |
+| [D04 · 1](D04-VERITABANI.md#y01-1-b1) | Dönemlerin bağımsız okunması, kalıcı ilerleme, doğrulanmış yazım ve kilitlerin güvenle çözülmesi |
+| [D05 · 4](D05-SHOPIFY-ANALIZLER.md#y01-1-b4) ve [5](D05-SHOPIFY-ANALIZLER.md#y01-1-b5) | Gönderim yetkisi, makbuz eşlemesi ve yalnız eksik rapor, seviye ve satırın teslimi |
+| [D06 · 6](D06-VERI-YASAM-DONGUSU.md#y01-1-b6) | Mevcut saklama ve zorunlu silme kararları çerçevesinde tekrar gönderim korumasının doğrulanması |

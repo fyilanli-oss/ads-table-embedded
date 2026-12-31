@@ -32,3 +32,5 @@ Kaynak paketi silinince bağlı Shopify teslim ve rapor görüntüsü kayıtlar�
 [D04 ile](D04-VERITABANI.md#y01-1-b1) açık teslim ve düzeltme bağımlılıklarını incele. İzinli temizlik sonrasında tamamlanmış dönemin yeniden ilk gönderime girmediğini ve açık teslimlerin izlenebildiğini kanıtla. Kısmi teslimlerde tek özet yeterli olmaz. [Ortak kabulde](README.md#y01-1-devir) 27’nin telafisi 28’in makbuzlarını değiştirmemeli. [Mevcut saklama koşulları](#y01-1-saklama) sürüyor. Zorunlu silme öncelikli. Bu devir silme yetkisi vermez.
 
 [Ortak ilerleme tasarımı · 6 · Temizlik sonrası tekrar gönderim koruması](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
+
+[Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 6 · İzinli temizlikten sonra aynı sürümü yeniden göndermeyi önleyen kanıtı doğrula. Zorunlu silme önceliğini koru.

@@ -62,3 +62,5 @@ Mevcut makbuzlar bu ayrımı günlük ve ileride üç saatlik aralıklarda sağl
 - [D06 · 6](D06-VERI-YASAM-DONGUSU.md#y01-1-b6) için silme bağımlılıklarını ve izinli temizlikten sonra tekrar gönderimi engelleyecek asgari kaydı doğrula. [Ölçüm ve saklama incelemesi](#y01-1-ilerleme) açık.
 
 [Ortak ilerleme tasarımı · 1 · Aşama ve dönem bazında ilerleme](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
+
+[Faz 1.5 · Notifications · Y01.1.17 ve Y01.1.33](README.md#faz-1-5-notifications) · Ortak kesintiden etkilenen mağazaların bildirimleri ayrı zamanlarda kapanabilmeli. Her mağazanın açık sayısını ve geçmişini kendi kayıtlarıyla karşılaştır. Tekrarlayan gözlemde başlangıç zamanı korunmalı. Yeni tablo kararı verilmedi.

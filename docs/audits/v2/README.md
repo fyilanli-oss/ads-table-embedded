@@ -1,6 +1,6 @@
 # AdsTable — Teknik Denetim V2
 
-[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Y01.1 · Otomatik telafi · V3](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme)
+[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Y01.1 · Otomatik telafi · V3](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme) · [Notifications](#faz-1-5-notifications)
 
 [30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
 
@@ -482,3 +482,50 @@ Uygulama kabulünde her sağlayıcının normal akışıyla karşılaştır. Tam
 Aynı işte eski yarım paketler ve yeni tam deneme, kesin makbuz sonrası kesilen geri okuma, kayıp makbuz ve eski çalışanın geç yanıtı için sonuçları ayrı göster. Bunlar [mevcut yedi bulgunun](#y01-1-devir) kabul koşullarıdır.
 
 **Bağımsız tasarım incelemesi · 31 Aralık 2026.** Denetçi yedi bulgunun faz dağılımını uygun buldu. Kodlama öncesinde eski çalışanın yetkisinin kesilmesi (2, 7), tek geçerli grup denemesinin seçilmesi (1, 3) ve kesin makbuzdan sonra yarım kalan geri okumanın ayrılması (3) için kurallar yukarıya işlendi. Yerel eec30895 kodunda bu güvenli devam yolu henüz yok. Yedi bulgu da açık.
+
+<a id="faz-1-5-notifications"></a>
+
+## Faz 1.5 · Notifications · Ortak bildirim standardı
+
+31 Aralık 2026 · Ürün kararı onaylandı. Uygulama, yerel doğrulama ve görsel kabul açık. Y01.1.17 ve Y01.1.33 bu standardın ilk iki kontrolüdür.
+
+Her olay için denetçi altı soruyu ayrı ayrı yanıtlar. Yanıtta gerçek bir kullanım örneği, etkilenen hizmet ve mağaza, beklenen davranış, gözlenen sonuç ve kanıt yer alır. Sınanamayan kısmı açıkça belirtir.
+
+1. Olaya hangi servis, hangi kanıtla tanı koyuyor?
+2. Olay başladığında hangi işlemler duruyor, hangileri devam ediyor?
+3. Olay sürerken sistem ne yapıyor?
+4. Normal çalışmaya dönüş hangi kanıtla doğrulanıyor?
+5. Teknik ekibe iLert alarmı gerekiyor mu? Hangi servis açıp kapatıyor?
+6. Mağazaya Notifications bildirimi gerekiyor mu? Hangi etkiyle başlıyor, hangi koşulda bitiyor?
+
+### Mağazanın gördüğü bilgiler
+
+Sağ üstteki ortak menüde **Notifications** yer alır. Örneğin **Notifications (2)** o mağazada devam eden iki olayı gösterir. Bildirimi okumak sayıyı değiştirmez. Devam edenler üstte, bitenler geçmişte görünür. Aynı olayın tekrarı mevcut bildirimi günceller. Her mağaza yalnız kendi bildirimlerini ve sayısını görür.
+
+| Alan | Gösterim kuralı |
+|---|---|
+| Başlık | Sorunu kullanıcı dilinde adlandır. Örneğin “Internet connectivity issue”. |
+| Açıklama | Hangi hizmetin nasıl etkilendiğini ve son durumu belirt. |
+| Kullanıcı işlemi | Gereken adımı açıkça yaz. İşlem gerekmiyorsa “No action required.” göster. |
+| Statü | Devam ediyor (In progress) veya Bitti (Resolved). |
+| Başlangıç | Mağazanın etkilenmeye başladığı tarih ve saat. |
+| Bitiş | Mağaza için çözüm doğrulandığında tarih ve saat. Devam ederken boş kalır. |
+
+[Teknik ekip alarmı](D02-REFRESH.md#y01-1-alarm) ile mağaza bildirimi ayrı değerlendirilir. İki saati aşan [Shopify makbuzu](D04-VERITABANI.md#y01-9-shopify) teknik ekibe bildirilir. Bu eşik tek başına mağaza bildirimi başlatmaz. Teknik ayrıntılar ve başka mağazaların bilgileri kullanıcıya gösterilmez.
+
+### Y01.1 · İnternet kesintisi
+
+| Soru | Gerçek durum | Beklenen sonuç |
+|---|---|---|
+| Y01.1.17 | Doğrulanmış kesinti mağazanın güncellemesini geciktirdi. Kullanıcı Settings’i açabiliyor. | Settings’ten de görülen ortak menü sayacı bir artar. Bildirim etkilenen hizmeti ve gecikmeyi açıklar. Kullanıcıdan yeniden bağlantı istenmez. Tekrarlayan denemeler sayacı artırmaz. |
+| Y01.1.33 | Erişim geri geldi. Aynı kesintiden etkilenen iki mağazadan yalnız birinin eksikleri tamamlandı. | İlk mağazanın bildirimi Bitti olur, bitiş zamanı kaydedilir ve açık sayı bir azalır. İkincisinde aynı bildirim Devam ediyor kalır. Açıklama, bağlantının geri geldiğini ve güncellemelerin sürdüğünü belirtir. Bu mağazanın da yalnız kendi eksikleri doğrulanınca bildirimi kapanır. |
+
+**Örnek metinler** · Kesinti sırasında “Data updates are temporarily delayed due to a connectivity issue.” Erişim döndüğünde telafi sürüyorsa “Connectivity has been restored. Delayed updates are still in progress.” Eksikler tamamlandığında “All delayed data updates have been completed.”
+
+İlk başarılı bağlantı, alarmın görülmesi veya en son dönemin tamamlanması aradaki eksikleri kapatmaz. [Ortak olay kaydı](D04-VERITABANI.md#y01-1-kayit) ile [ilgili mağazanın doğrulanmış ilerlemesi](#y01-1-ortak-ilerleme) birlikte değerlendirilir. Sonucu bilinmeyen gönderime başarı yazılmaz. [72 saat kuralı](#y01-1-v3) geçerlidir. Kontrollü müdahale beklenirken otomatik telafi sözü verilmez.
+
+### Mevcut altyapı · Salt okunur değerlendirme
+
+Yerel entegrasyon sürümünde (`eec30895`) ortak menü `app/components/adstable-navigation.tsx` içinde. Reports ve Help gibi mevcut ana sayfada ayrı bir görünüm öneriliyor. Sayının dar ekranda da anlaşılır kalması görsel kabulde sınanacak. [Shopify Page](https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page) ve [Button group](https://shopify.dev/docs/api/app-home/latest/web-components/actions/button-group) belgeleri 31 Aralık 2026’da kontrol edildi.
+
+`operations.refresh_work_progress` iş ilerlemesini, `operations.shopify_report_deliveries` gönderimleri izler. `app/lib/refresh/observability.server.js` aynı teknik alarmın tekrarlarını birleştirebilir. Mevcut incelemede mağaza başına kalıcı olay geçmişi, açık sayı ve doğrulanmış kapanışı birlikte sağlayan bir okuma yolu bulunmadı. Açık sayı ve geçmiş aynı mağaza kaydından üretilmeli. Fiziksel tablo kararı verilmedi.

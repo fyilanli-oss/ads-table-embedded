@@ -1,6 +1,6 @@
 # AdsTable — Teknik Denetim V2
 
-[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Y01.1 · Otomatik telafi · V3](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir)
+[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Y01.1 · Otomatik telafi · V3](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme)
 
 [30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
 
@@ -411,3 +411,74 @@ Meta, Google Ads ve Klaviyo için ayrı ayrı izle. Shopify teslimlerini sağlay
 27 kapanınca kesintisiz ilerleme özeti 28’e kadar birleşebilir. 28’in kayıtları ve makbuzları aynen kalmalı. Önceki ve sonraki içerikleri karşılaştır, işlem izlerinden sıfır girişimi ayrıca göster. Her faz kendi adımını doğrulasın. Sonunda aynı örneği uçtan uca bağımsız denetimde tekrarla. Gerçek geçmiş veri düzeltmeleri ile kullanıcının Disconnect işlemi ayrı akışlardır.
 
 **Kanıt sınırı.** Yerel eec30895 sürümündeki önceki provada 27 açıkken 28 hiç başlayamadı. Bu prova Y01.1.19 ve 27’de eksik günlerin saptanamadığını gösterdi. Yukarıdaki tamamlanmış 28 örneği henüz çalıştırılmadı. Uygulama, performans ölçümü ve bağımsız kabul açık.
+
+<a id="y01-1-ortak-ilerleme"></a>
+
+## Y01.1.19 ve Y01.1.27 · Ortak ilerleme tablosu · Tasarım V1
+
+31 Aralık 2026 · [Yedi açık bulgu ve ortak kabul](#y01-1-devir) · [Kesinti süresi](#y01-1-v3) · [Y01.6, Y01.8 ve Y01.9](#y01). Bu kayıt beklenen davranışı tanımlar. Uygulama, SQL, performans ölçümü ve işlevsel doğrulama açık.
+
+**Karar.** Hesap performansı eksiksiz kaydedildikten sonra ürün sorgusunun 18. sayfasında bağlantı koparsa, hesap performansını tekrar sorgulama. Yarım ürün grubunun ilk sayfasından başla. Henüz başlanmamış gerekli grupları sırayla al. Tüm gruplar doğrulanınca o sağlayıcının ilgili hesabı ve dönemi için Dataset yazımını tek sonuçla doğrula. Başka gün veya sağlayıcıyı bekletme. Yazmanın sonucu bilinmiyorsa bu örnekteki tekrar kuralını uygulama.
+
+### İlerlemeyi hangi düzeyde tutacağız?
+
+| Aşama | Ayrı izlenen birim | Tamamlanma koşulu |
+|---|---|---|
+| Ham kayıt | Sağlayıcının veri grubu | Grubun gerekli tüm sayfaları ve saklama paketleri aynı denemeye ait. Sayfa sırası, kapsam, son sayfa, varsa toplam adet, kalıcı makbuzlar ve içerik geri okuması doğrulandı. Tek sayfa veya paket kendi başına yeterli kanıt değildir. Plan tek sayfa ya da paketle bitiyorsa aynı tamlık ve geri okuma kontrolleriyle kabul edilir. |
+| Dataset | Sağlayıcı, hesap, dönem ve veri sürümü başına tek sonuç | Beklenen ham gruplar tam. İlgili PD, CPD ürün performansı ve CPD ürün satış satırları aynı günlük makbuzla eşleşti. Tüketim, fiziksel geri okuma ve ilerleme doğrulandı. İş kapanışı ayrı kontrol edilir. |
+| Shopify teslimi | Kaynak sağlayıcı × rapor × seviye | Conversions, Funnel ve Contribution için Product ve Channel ayrı izlenir. Beklenen satırların tamamı doğrulanmış teslim kayıtlarıyla eşleşir. Aynı yayın, rapor, seviye ve beklenen satır kimliklerini karşılaştır. Yalnız toplam sayı yeterli olmaz. Tamamlanmış görünümü yeniden hazırlama. Kısmi teslimde yalnız gönderilmediği kesin olan satırları ele al. Kabul ve Shopify Analizler ekranında görünürlük ayrı sonuçlardır. |
+
+| Kaynak | Ham kayıt sırası ve kesintide korunacak bilgi |
+|---|---|
+| Meta | Hesap performansı → ürün performansı. Ürün kırılımı kesilirse doğrulanmış hesap verisini koru. |
+| Google Ads | Seçili Merchant bağını performans okumalarından önce kontrol et. Kayıt sırası hesap performansı → ürün performansı → Merchant kimliği. Merchant ürün okumasından sonra bağı tekrar doğrula. Dönüşte gerekli bağlantı kontrollerini performansı yeniden çekmeden yap. Merchant gözlemini performans paketine katma. Gerekli Merchant doğrulaması tamamlanmadan Dataset’e geçme. |
+| Klaviyo | Yapılandırma → hesap performansı → ürün performansı. Campaign, Flow ve plandaki tıklama ve ürün etkileşimi özetleri hesap performansına, Ordered Product satışları ürün performansına aittir. Hesap grubu tamamlanmadıysa yalnız doğrulanmış yapılandırma korunur. Zorunlu hesap doğrulaması sürer. Ürün grubuna dönerken doğrulanmış yapılandırmayı ve gerekli gönderim bağlarını kullan. Gün kapanınca plan değişmişse veya bu bağlar geri kurulamıyorsa otomatik birleştirme yapma. |
+| Shopify | Products yetkisi ve ürün doğrulaması gerektiğinde ilgili adıma önkoşuldur. Bunlar reklam performansı veya rapor teslimi sayılmaz. Ürün doğrulaması kesilince tamamlanmış reklam gruplarını tekrar çekme. |
+
+Yalnız geçerli sorgu planının gerektirdiği gruplar ve raporlar değerlendirilir. Doğrulanmış sıfır veya boş sonuç geçerlidir. Eksik metrik, desteklenmeyen yol, erişim engeli ve henüz başlamamış dönem birbirinden ayrılır. Desteklenmeyen kapsam başarı sayılmaz ve otomatik tekrar kuyruğuna alınmaz. Kapsam dışı kalma gerekçesi saklanır.
+
+### Ortak tablonun mantıksal alanları
+
+| Alan | Kural |
+|---|---|
+| Sahiplik | Çalışma alanı, Shopify mağazası, kurulum ve nesli, sağlayıcı, hesap, bağlantı kimliği ve sürümü, seçim dönemi, uygulanıyorsa Merchant seçimi. Mevcut değişmez ilişkilere başvur. |
+| İş birimi | Aşama, yalnız ham kayıtta veri grubu, yalnız teslimde rapor ve seviye. Bir aşamanın onayı diğerini ilerletmez. |
+| Kapsanan dönem | Dönem türü, kaynak zaman dilimi, başlangıç dahil ve bitiş hariç zaman damgaları. Yerel takvim sınırlarını kullan. İşlem saati ayrı tutulur. Günlük sonuçtan üç saatlik doğrulamalar türetilmez. |
+| Sürüm ve doğrulama | Kaynak planı, veri sürümü, durum, gerekçe, son doğrulama zamanı ve ilgili doğrulama kayıtlarına bağlantı. Eski düzeltme ile yeni teslim karışmaz. |
+| Açık işin bağı | İlgili iş emri, işlem, çalışma yetkisi ve grup denemesi mevcut kayıtlardan izlenir. Birleşmiş aralıkta tek bir günün makbuzunu tüm döneme mal etme. |
+
+Tablo ilerlemeyi özetler. Reklam metrikleri, ham içerik, Shopify gönderim içeriği veya erişim bilgisi kopyalanmaz. İş emri, kota, kilit ve satır makbuzları kendi kayıtlarında kalır. İlerleme bilgisi tek başına çalışma yetkisi vermez.
+
+### Kesinti, bekleme ve dönüş
+
+1. **Kesinti anında** etkilenen yolda yeni çağrıları durdur. Kalıcı olarak doğrulanmış grupları, harcanmış kotayı ve açık işin kimliğini koru. Yarım okumayı ve sonucu belirsiz yazmayı ayır. Bağımsız yollar çalışmayı sürdürür.
+2. **Kesinti sürerken** uygun dönemleri mevcut takvimden ve hesap geçmişinden belirle. Eksikleri doğrulanmış aralıkları çıkararak bul. Kayıt yokluğu tek başına yeni çalışma yetkisi vermez. Çalışan iş veya bekleyen makbuz varsa önce onun durumunu belirle. Hesap kilidi başka günlerin durumunu gizlemez.
+3. **Erişim dönünce** kesintinin başlangıcından doğrulanmış dönüşe kadar geçen süreyi esas al. 72 saat dahil eksikleri kapasite ve kota içinde kademeli planla. 72 saat aşılır aşılmaz erişimin dönmesini beklemeden aynı olay için kritik iLert alarmı aç. Dönüşte de kontrollü müdahale gerekir. Eksikleri silme veya son 72 saate kırpma. Disconnect ve gerçek geçmiş veri düzeltmeleri ayrı kurallara tabidir.
+
+| Durum | Dönüşte yapılacak işlem |
+|---|---|
+| Tamamlandı | Makbuz ve önceki doğrulama geçerliyse ilgili grubu tekrar çekme. Sonraki gerekli aşamaya geç. |
+| Eksik | Yalnız yarıda kalan grubun ilk sayfasından başla. Önceki denemenin sayfalarını, kısmi paketlerini veya devam adresini yeni denemeye ekleme. Hiç başlamamış gerekli grubu normal sırada çalıştır. |
+| Kesin makbuz var, geri okuma yarım | Yeni sağlayıcı sorgusu veya yazım yapma. Yalnız aynı makbuzun izinli geri okumasını tamamla. Doğrulama bitmeden sonraki aşamaya geçme. |
+| Sonuç belirsiz | Gönderilmiş yazının yanıtı veya makbuzu kayıpsa otomatik tekrar, yeni kimlikle gönderim veya otomatik makbuz sorgusu yapma. Yalnız onaylı uzlaştırma yolunu kullan. Shopify’da iki saati aşan belirsiz teslim için [Y01.9](D04-VERITABANI.md#y01-9-shopify) geçerli. |
+| Engelli | İzin, hesap, dönem, kota veya sahiplik engeli çözülmeden ilerleme. Eski bağlantıyı yeni hesap ya da Merchant seçimine taşıma. |
+
+### Güvenli devam koşulları
+
+- Devamdan önce mağaza, kurulum, hesap, seçim, Merchant, zaman dilimi, kapsam, plan, sürüm ve güncel yetkiyi doğrula. Zorunlu erişim kontrolü önceki performans sorgusunu tekrarlamak anlamına gelmez. Önceki grubun geçerliliği doğrulanamıyorsa otomatik birleştirme yapma.
+- [D02](D02-REFRESH.md#y01-1-b7) ve [D04](D04-VERITABANI.md#y01-1-b1) aynı kapsam, dönem, aşama, iş birimi ve veri sürümünde yalnız bir çalışanın işlem yapmasını veritabanında güvenceye alır. Çalıştırma kimliğinin değişmesi yeni hak vermez. Eski çalışanın geç gelen cevabı ilerlemeyi değiştiremez.
+- [D03](D03-HAM-KAYIT.md#y01-1-b3) aynı mantıksal iş içindeki farklı grupları ayırır. Mevcut Dataset okuyucusu bütün gruplarda aynı `operationId`, `jobId`, `fence` ve `window` bağını arar. Bu eşitliği kaldırma, eski makbuzu yeniden etiketleme. Yalnız eksik grubun yeni denemesini özgün iş bağı altında ve geçerli çalışma yetkisiyle kabul et. Bu bağı güvenle sürdüremiyorsan otomatik birleştirme durur.
+- **2 ve 7 · Çalışma yetkisi.** Bugün `fence` hem kaynak bağında hem canlı yetki kontrolünde kullanılıyor. Süre bitimi çalışanın durduğunu kanıtlamaz. Eski yetkiyi uzatma. Öneri, özgün kaynak bağını koruyarak devam işlemi için ayrı, güncel bir çalışma sürümü vermektir. Önceki işlemin güvenli biçimde durduğunu doğrula ve belirsiz sonuçları çöz. Yetki, süre, kota ve sınırları yeniden denetle. Yeni sürümü tek işlemde ver. Her dış çağrıdan önce ve ham yazım, iş durdurma, Dataset, teslim ve kapanış işlemlerinde sürümü sunucuda denetle. Eski bir yol bu denetimi atlayabiliyorsa devam etme.
+- **1 ve 3 · Grup denemesi.** Grubun yarım kalmış denemelerini silmeden tüketim dışında tut. Grup başına tek geçerli `attemptId` ve ona ait sıfırdan başlayan eksiksiz, sıralı paket kümesini seç. Birden fazla geçerli aday veya çelişki varsa dur. Eski çalışanın geç yanıtını gruba ekleme. Klaviyo günlük aktarımı bugün yalnız `ordinal=0` iletiyor. Birden çok paketin tamamı doğrulanmadan grubu tamamlanmış sayma.
+- Bilinen başarıdan sonra yalnız özet güncellenemediyse mevcut doğrulanmış kayıttan devam et. Özet ve makbuz çelişiyorsa otomatik işlem durur. Dataset makbuzu doğrulanmış ama iş açık kalmışsa yalnız kapanışı tamamla. Sonra [D05](D05-SHOPIFY-ANALIZLER.md#y01-1-b4) yalnız eksik ve güvenli teslimleri seçer.
+- Aynı kapsam ve sürümde bitişik tamamlanmış aralıkları birleştir. Açık istisnaları ve boşluktan sonraki başarıyı ayrı koru. 27 kapanınca yalnız özet 28’e ilerler. [D06](D06-VERI-YASAM-DONGUSU.md#y01-1-b6) izinli temizlikten önce tekrar gönderimi önleyecek asgari bilgiyi doğrular. Tamamlanmış dönem ve sürüm, açık boşluklar ve tekrar gönderimi önleyen kanıtlar izinli temizlikten sonra da doğrulanabilmeli. Kanıt kaybı yeni çalışma hakkı vermez. Zorunlu silme önceliklidir.
+
+### Doğrulama sınırı
+
+Önceki yerel provada Meta ve Google hesap performansı, Klaviyo yalnız yapılandırma kaydı korundu. Klaviyo’da hesap performansı tamamlandıktan sonra ürün sorgusunda kesinti ayrıca sınanmalı. Bu örnekler yerel eec30895 sürümünde otomatik devam başarısı göstermedi.
+
+Uygulama kabulünde her sağlayıcının normal akışıyla karşılaştır. Tam hesap ve yarım ürün örneğini, tüm ham gruplar tamken Dataset’in beklediği [27–28 Aralık örneğinden](#y01-1-devir) ayrı doğrula. İşlem izlerinde korunan grubun performans sorgusu ve yeniden yazım sayısı sıfır olmalı. Zorunlu yetki kontrollerini ayrı say. Yarım grupta ilk sayfadan tek tam deneme, eksiksiz Dataset geri okuması ve mükerrersiz teslim aranır. 28 için hiçbir iş girişimi olmamalı.
+
+Aynı işte eski yarım paketler ve yeni tam deneme, kesin makbuz sonrası kesilen geri okuma, kayıp makbuz ve eski çalışanın geç yanıtı için sonuçları ayrı göster. Bunlar [mevcut yedi bulgunun](#y01-1-devir) kabul koşullarıdır.
+
+**Bağımsız tasarım incelemesi · 31 Aralık 2026.** Denetçi yedi bulgunun faz dağılımını uygun buldu. Kodlama öncesinde eski çalışanın yetkisinin kesilmesi (2, 7), tek geçerli grup denemesinin seçilmesi (1, 3) ve kesin makbuzdan sonra yarım kalan geri okumanın ayrılması (3) için kurallar yukarıya işlendi. Yerel eec30895 kodunda bu güvenli devam yolu henüz yok. Yedi bulgu da açık.

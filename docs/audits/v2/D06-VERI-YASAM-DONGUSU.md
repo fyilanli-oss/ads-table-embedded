@@ -30,3 +30,5 @@ Kullanıcı atıf penceresini sonradan uzatabilir. Her sağlayıcıda desteklene
 Kaynak paketi silinince bağlı Shopify teslim ve rapor görüntüsü kayıtları da silinebiliyor (`20261130193237_eo06e_shopify_report_delivery_ledger.sql` 26–28 ve `20261130205325_eo06e_shopify_report_snapshot_storage.sql` 23–25). Yalnız Dataset satırlarının silinmesi bu zinciri tetiklemiyor.
 
 [D04 ile](D04-VERITABANI.md#y01-1-b1) açık teslim ve düzeltme bağımlılıklarını incele. İzinli temizlik sonrasında tamamlanmış dönemin yeniden ilk gönderime girmediğini ve açık teslimlerin izlenebildiğini kanıtla. Kısmi teslimlerde tek özet yeterli olmaz. [Ortak kabulde](README.md#y01-1-devir) 27’nin telafisi 28’in makbuzlarını değiştirmemeli. [Mevcut saklama koşulları](#y01-1-saklama) sürüyor. Zorunlu silme öncelikli. Bu devir silme yetkisi vermez.
+
+[Ortak ilerleme tasarımı · 6 · Temizlik sonrası tekrar gönderim koruması](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.

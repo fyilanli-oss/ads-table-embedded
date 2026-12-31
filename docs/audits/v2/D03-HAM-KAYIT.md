@@ -30,3 +30,5 @@ Rapora bağlı olmayan ham kayıtların 90 günlük süresini ve üç yıllık r
 Günlük ilerleme okuyucusu aynı denemenin sıralı paketlerini tanıyor. Yeniden başlatma yolundaki yazım planı yalnız ilk paketi ve en fazla üç farklı denemeyi kabul ediyor (`daily-progress.server.js` 21–28, `products-resume-worker.server.js` 41–55, `dataset-server.server.js` 23–25).
 
 [Ortak kabulde](README.md#y01-1-devir) 27’nin paket sahipliğini, sırasını ve bütünlüğünü doğrula. Mevcut günlük yazıcıyla eksiksiz paketleri kaynaktan tekrar almadan Dataset’e aktar. Geri okumada aynı paketlerin ve doğru dönemin işlendiğini D04 ile göster. Önceden doğrulanmış yazımı tekrarlama. 28 için okuma işi veya yazım başlatma.
+
+[Ortak ilerleme tasarımı · 3 · Tam grupları koruyarak Dataset’e devam](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.

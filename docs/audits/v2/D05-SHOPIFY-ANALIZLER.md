@@ -65,3 +65,5 @@ D06 ile sağlayıcı verisinin Shopify’a aktarım yetkisini, ilk bağlantı ve
 Yeniden başlatma kodu eksik görünümleri iletiyor, Conversions göndericisi iki görünümü de hazırlıyor (`products-resume-worker.server.js` 41–44, `shopify-conversions-delivery.server.js` 95–108). Bu bulgu tek başına iki kez gönderim olduğunu göstermez.
 
 27’de Product teslim edilmiş ve Channel hiç başlamamışsa yalnız Channel’ı hazırla ve eksik satırlarını gönder. Product için hazırlık ve gönderim girişimi sıfır olmalı. Tersini de doğrula. Sonuçsuz teslimi otomatik tekrarlama, [Y01.9 makbuz kuralını](D04-VERITABANI.md#y01-9-shopify) uygula. [28 Aralık korunmalı](README.md#y01-1-devir).
+
+[Ortak ilerleme tasarımı · 4 ve 5 · Rapor, seviye ve satır bazında teslim](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.

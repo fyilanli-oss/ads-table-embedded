@@ -60,3 +60,5 @@ Mevcut makbuzlar bu ayrımı günlük ve ileride üç saatlik aralıklarda sağl
 - [D02 · 2 ve 7](D02-REFRESH.md#y01-1-b2) için eksik dönemleri ayrı döndür. Aynı işi iki çalışanın almasını veritabanında önle.
 - [D03 · 3](D03-HAM-KAYIT.md#y01-1-b3) için çok paketli yazım ve geri okuma kanıtını, [D05 · 4 ve 5](D05-SHOPIFY-ANALIZLER.md#y01-1-b4) için rapor ve seviye ayrımını koru.
 - [D06 · 6](D06-VERI-YASAM-DONGUSU.md#y01-1-b6) için silme bağımlılıklarını ve izinli temizlikten sonra tekrar gönderimi engelleyecek asgari kaydı doğrula. [Ölçüm ve saklama incelemesi](#y01-1-ilerleme) açık.
+
+[Ortak ilerleme tasarımı · 1 · Aşama ve dönem bazında ilerleme](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.

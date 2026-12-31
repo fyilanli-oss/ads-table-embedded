@@ -192,3 +192,5 @@ Mevcut Products yeniden bağlantı işi sağlayıcı başına tek gün tutuyor v
 Y01.1.29’daki ayrı provada tamamlanan güne yeni işlem kimliği verildiğinde ham paket sayısı Meta’da 2’den 4’e, Google Ads’te 8’den 11’e, Klaviyo’da 3’ten 6’ya çıktı. Dataset satır sayıları aynı kaldı. Bu sonuç otomatik telafi deneyinden gelmedi.
 
 Sağlayıcı çağrısından önce [D04 ile](D04-VERITABANI.md#y01-1-b1) aynı mağaza, sağlayıcı, hesap, geçerli bağlantı ve seçim dönemi, veri aralığı, aşama ve sürüm için işi tek çalışanın almasını sağla. Yalnız işlem kimliğinin değişmesi yeni okuma başlatmamalı. İki eşzamanlı talepte eksik işi biri almalı, tamamlanmış dönemi hiçbiri almamalı. Doğrulanmış yazımın yalnız kapanışı eksikse sadece kapanışı tamamla. Sonucu bilinmeyen işlemi otomatik tekrarlama. [Ortak kabul](README.md#y01-1-devir).
+
+[Ortak ilerleme tasarımı · 2 ve 7 · Dönem planı ve tek çalışan](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.

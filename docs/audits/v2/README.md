@@ -1,6 +1,6 @@
 # AdsTable — Teknik Denetim V2
 
-[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Y01.1 · Otomatik telafi · V3](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme) · [Notifications](#faz-1-5-notifications) · [Dört adım](#y01-1-dort-adim)
+[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Geçici teknik kesintiler · Ortak 72 saat kuralı](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme) · [Notifications](#faz-1-5-notifications) · [Dört adım](#y01-1-dort-adim)
 
 [30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
 
@@ -223,7 +223,7 @@ Denetlenen kod fyilanli-oss/ads-table-embedded, #530, `codex/d01-eo07a-integrati
 
 Dokuz olay, her biri dört ayrı sağlayıcı gözlemi. Her hücre açık başlar. Aynı test farklı koşulları kanıtlayabilir. Kimliği veya 17 kriteri yeni senaryo olarak tekrar sayma. Önce bağımsız salt okunur incelemeyi sabitle. Sonra mevcut testleri ve eski sonuçları karşılaştır. Yalnız yetkili izole koşumda önce normal akış, ardından belirtilen tek kesinti ve toparlanma. Gerçek ağ veya sistem ayarını bozma. Her tekrarda temiz başlangıç kullan. Başarısızlığı geçirecek biçimde veri veya beklenti değiştirme.
 
-Zey&Rose örneğinde bir Shopify kurulumu, Products erişimi ve geçerli Meta, Google Ads ve Klaviyo bağlantıları ile başla. Dün için uygun iş, daha önce tamamlanmış bir gün ve bağımsız mağaza kontrolü kullan. Her işlemden önce ve sonra bağlantı ve kurulum sürümü, iş, istek adedi, kota, ham kayıt makbuzu, Dataset geri okuması, gönderim kaydı, Settings ve etkilenmeyen mağaza/sağlayıcıları karşılaştır. Geçici hata tek başına yeniden OAuth, yetki silme, geçmişi silme veya sıfır veri üretmez. Eksik güne ait eski doğru raporu bozma. Birden fazla gün kaçmışsa tamamını telafi et. Bu kural teknik kesintiye aittir, kullanıcının Disconnect kararına uygulanmaz.
+Zey&Rose örneğinde bir Shopify kurulumu, Products erişimi ve geçerli Meta, Google Ads ve Klaviyo bağlantıları ile başla. Dün için uygun iş, daha önce tamamlanmış bir gün ve bağımsız mağaza kontrolü kullan. Her işlemden önce ve sonra bağlantı ve kurulum sürümü, iş, istek adedi, kota, ham kayıt makbuzu, Dataset geri okuması, gönderim kaydı, Settings ve etkilenmeyen mağaza/sağlayıcıları karşılaştır. Geçici hata tek başına yeniden OAuth, yetki silme, geçmişi silme veya sıfır veri üretmez. Eksik güne ait eski doğru raporu bozma. Kaçırılan tüm uygun dönemleri belirle ve [ortak 72 saat kuralına](#y01-1-v3) göre telafi et. Bu kural teknik kesintiye aittir, kullanıcının Disconnect kararına uygulanmaz.
 
 ### Etki matrisi
 
@@ -256,7 +256,7 @@ Y01.6'da yalnız geçersiz eski yanıtın etkisini engelle, dört güncel yol da
 
 ### Ortak kabul ölçütleri
 
-Y01.1 için [V2 tespit kararları](#y01-1-v2) ve [V3 telafi sınırı](#y01-1-v3) ortak ölçütlerle birlikte uygulanır. Diğer Y01 olaylarında V1 sürer.
+Tüm geçici teknik kesintilerde [ortak 72 saat kuralını](#y01-1-v3) uygula. Her olay kendi tespit, durdurma ve güvenli dönüş koşullarını korur. Y01.1 için [V2 tespit kararları](#y01-1-v2), diğer Y01 olayları için V1’deki olaya özgü ölçütler geçerlidir.
 
 Gecikme sürerse etkilenen hizmet ve gecikme görünür, ilgisiz kullanıcıdan işlem istenmez. Güncel iş tamamlanmışsa salt geç cevap uyarı üretmez. Disconnect bekleme durumu ve Retry ayrıdır. Hassas istek veya yanıt içeriğini günlüğe dökme. Gönderilmediği kesin istek ile dış sonucu belirsiz işlemi ayır. Kullanılmış olabilecek kotayı geri verme. Gün, mağaza ve sağlayıcı başına telafi mükerrerlik üretmemeli.
 
@@ -367,9 +367,15 @@ Erişim kararlı hâle gelince her servisi ayrıca doğrula. Hazır olanları ka
 
 <a id="y01-1-v3"></a>
 
-## Y01.1 · Otomatik telafi sınırı · V3
+## Faz 1.5 · Geçici teknik kesintilerde ortak 72 saatlik otomatik telafi sınırı · V3
 
 30 Aralık 2026 · Fırat onayı · [#529](https://github.com/fyilanli-oss/ads-table-embedded/pull/529) · Y01.1.19, Y01.1.27 ve Y01.1.28. V2’de otomatik telafi için üst sınır yoktu. Uzun kesintilerde kontrolsüz iş birikmesini önlemek için aşağıdaki karar geçerlidir. Soru kimlikleri ve önceki denetim sonuçları korunur.
+
+**31 Aralık 2026 · Fırat onayı.** İnternet kesintisi için belirlenen sınır DNS hatası, bağlantı reddi ve zaman aşımı dahil tüm geçici teknik kesintilerde ortaktır. Her servis için yalnız etkilenen kapsamı değerlendir. Bir hata işin aksamasına yol açmadıysa telafi başlatma. Tek başına sürenin uygun olması eski işi tekrarlama yetkisi vermez. Önce olayın güvenli dönüş koşulları ve hangi işlemlerin eksik olduğu doğrulanmalıdır.
+
+**DNS örneği.** Yalnız Meta adresi çözümlenemiyorsa Google Ads, Klaviyo ve Shopify’ın bağımsız işleri sürer. Meta için adres çözümü ve güvenli bağlantı doğrulandığında aşağıdaki eşik uygulanır. Genel internetin çalışması Meta kesintisini sonlandırmaz.
+
+Doğrulanmış yetki kaybı ve kullanıcının Disconnect kararı bu standardın dışındadır. Sonucu belirsiz yazım veya teslim otomatik tekrarlanmaz. [Y01.9’daki iki saatlik Shopify makbuz alarmı](D04-VERITABANI.md#y01-9-shopify) kendi süresinde çalışır. İlk kesinti bildirimi de 72 saati beklemez.
 
 | Kesinti süresi | Kesinti sürerken ve erişim geri geldiğinde beklenen davranış |
 |---|---|

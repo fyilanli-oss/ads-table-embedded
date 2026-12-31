@@ -45,6 +45,8 @@ Supabase de erişilemezse kaydı başarılı sayma. Bağımsız uyarı yolu bu y
 
 30 Aralık 2026 · [V3 kararı](README.md#y01-1-v3) · [D02 sınır testi](D02-REFRESH.md#y01-1-telafi) · [G-RET-02](#g-ret-02)
 
+31 Aralık 2026 · Tüm geçici teknik kesintilerde her etkilenen servis ve kapsam için ilk hata ile doğrulanmış dönüş zamanını ayır. Olayın türüne uygun dönüş kanıtını kullan. Kuyrukta bekleme ve eksiklerin tamamlanma süresini kesinti süresine ekleme. Kesintinin süresi telafi yöntemini belirler. Eksik dönemler, saklama süreleri ve açık makbuzlar kendi kurallarına göre izlenir.
+
 Her mağaza, sağlayıcı ve hesap için ham kayıt, Dataset ve Shopify tesliminin kesintisiz doğrulanmış son dönemini ayrı incele. İşin bitiş saatiyle kapsadığı dönemi ayır. 27 Aralık’taki açık iş, 26 Aralık’ın tamamlanan aşamalarını veya 28 Aralık’ta hiç başlamamış işi gizlememeli. Doğrulanmış satışsız dönem ile eksik dönem ayırt edilebilmeli. 72 saat aşılırsa eksikler kontrollü müdahale için görünür kalmalı.
 
 Mevcut makbuzlar bu ayrımı günlük ve ileride üç saatlik aralıklarda sağlayabilir mi? [D06’daki saklama önerisi](D06-VERI-YASAM-DONGUSU.md#y01-1-saklama) uygulanırsa eski Dataset satırları temizlendikten sonra önceki başarı, dönem boşlukları ve tekrar gönderim koruması nasıl korunacak? Tüm geçmişi taramadan mevcut kayıtlarla doğrulanabiliyor mu? Önce mevcut sorguların ve gerekirse indekslerin maliyetini ölç. Ortak ilerleme tablosunda izlenecek bilgiler kararlaştırıldı. Fiziksel saklama biçimi ve ayrı tablo gereksinimi Faz 4’te değerlendirilecek.

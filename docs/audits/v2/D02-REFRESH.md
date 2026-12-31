@@ -169,9 +169,11 @@ Bu kayıt beklenen davranışı tanımlar. Mevcut 16 alarmın tanımları deği�
 
 <a id="y01-1-telafi"></a>
 
-## Y01.1.19, 27 ve 28 · 72 saatlik otomatik telafi sınırı · Açık
+## Geçici teknik kesintiler · Ortak 72 saatlik otomatik telafi sınırı · Açık
 
 30 Aralık 2026 · [Fırat’ın onayladığı V3 kararı](README.md#y01-1-v3) · [D04 ilerleme kaydı](D04-VERITABANI.md#y01-1-ilerleme)
+
+31 Aralık 2026 · Y01.1.19, 27 ve 28 ile başlayan sınır tüm geçici teknik kesintilere uygulanır. Her durumda ilgili servisin kendi güvenli dönüş kanıtını ara. Örneğin Y01.2’de adres çözümü ile güvenli bağlantı birlikte doğrulanmalı. Süre kuralı sonucun belirsiz olduğu bir yazımı tekrar etme izni vermez.
 
 Meta, Google Ads, Klaviyo ve Shopify için 72 saatin hemen altında, tam 72 saatte ve hemen üstünde ayrı sonuç göster. İlk iki durumda yalnız eksik ve güvenle çalıştırılabilecek aşamaları kademeli planla. Yarım kalan işi ve hiç başlayamayan dönemi ayır. Tamamlanan veriyi tekrar çekme. Sonucu bilinmeyen Shopify teslimlerini Y01.9’a bırak. [Aynı kesintide farklı dönüş sürelerini](README.md#y01-1-v3) de karşılaştır. Servislerden birinin 72 saati aşması diğerlerinin süresini değiştirmemeli. Bağımlı adımlar beklemeli.
 

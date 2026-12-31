@@ -487,16 +487,24 @@ Aynı işte eski yarım paketler ve yeni tam deneme, kesin makbuz sonrası kesil
 
 ## Faz 1.5 · Notifications · Ortak bildirim standardı
 
-31 Aralık 2026 · Ürün kararı onaylandı. Uygulama, yerel doğrulama ve görsel kabul açık. Y01.1.17 ve Y01.1.33 bu standardın ilk iki kontrolüdür.
+31 Aralık 2026 · Ortak mimari onaylandı. **Y01.1.17 ve Y01.1.33 açık ve Faz 1.5 sonundaki ortak değerlendirmeye devredildi.** Uygulama, yerel doğrulama ve görsel kabul açık.
 
-Her olay için denetçi altı soruyu ayrı ayrı yanıtlar. Yanıtta gerçek bir kullanım örneği, etkilenen hizmet ve mağaza, beklenen davranış, gözlenen sonuç ve kanıt yer alır. Sınanamayan kısmı açıkça belirtir.
+### Faz 1.5 boyunca
+
+Her olayın gerçek hayattaki örneğini, etkilenen hizmeti ve mağazayı belirt. İlk dört soruda tespiti ve olayın üç aşamasını değerlendir. Beklenen davranış, gözlenen sonuç, kanıt ve sınanamayan kısım ayrı yazılır. Son iki soru için yalnızca kullanıcıyı veya teknik ekibi ilgilendirebilecek durumları kanıtıyla kaydet. Her olayda bildirim tasarımını yeniden açma.
 
 1. Olaya hangi servis, hangi kanıtla tanı koyuyor?
 2. Olay başladığında hangi işlemler duruyor, hangileri devam ediyor?
 3. Olay sürerken sistem ne yapıyor?
 4. Normal çalışmaya dönüş hangi kanıtla doğrulanıyor?
-5. Teknik ekibe iLert alarmı gerekiyor mu? Hangi servis açıp kapatıyor?
-6. Mağazaya Notifications bildirimi gerekiyor mu? Hangi etkiyle başlıyor, hangi koşulda bitiyor?
+5. Teknik ekibin bilmesi gerekebilecek hangi durum gözlendi?
+6. Kullanıcıyı etkileyebilecek hangi durum gözlendi?
+
+### Faz 1.5 sonunda tek değerlendirme
+
+Tüm olayların notlarını birlikte incele. Hangi durumların ortaklaştırılacağını, hangi servisin iLert alarmı veya Notifications bildirimi oluşturacağını, mesajları, kullanıcı işlemlerini, açılış ve kapanış koşullarını ve nihai veritabanı tasarımını birlikte kesinleştir. Y01.1.17 ve Y01.1.33 bu değerlendirmede kendi numaralarıyla ele alınır. Aşağıdaki ekran ve metin örnekleri bu değerlendirme için korunur. Mevcut güvenli durdurma, 72 saat sınırı ve iki saatlik makbuz uyarısı kararları geçerlidir.
+
+**Korunacak mimari** · Teknik olay kaydı sorunu tanımlar. [Ortak ilerleme](#y01-1-ortak-ilerleme) eksik işlemleri ve doğrulama sonuçlarını tutar. Bildirim geçmişi ayrı tutulur. Teknik olay kimliğiyle mağaza, kurulum ve etkilenen iş kapsamı ilişkilendirilir. Bir olaydan etkilenen mağazalar farklı zamanlarda normale dönebilir. Reklam verisi ve makbuzlar bildirimlere kopyalanmaz. Açık sayı ve geçmiş aynı mağazanın bildirimlerinden okunur. Menü her açıldığında tüm ilerleme kayıtları taranmaz. İlerleme ile bildirim güncellemesi arasında kesinti olursa kayıtların uyumu yeniden kontrol edilebilmelidir.
 
 ### Mağazanın gördüğü bilgiler
 
@@ -528,4 +536,4 @@ Sağ üstteki ortak menüde **Notifications** yer alır. Örneğin **Notificatio
 
 Yerel entegrasyon sürümünde (`eec30895`) ortak menü `app/components/adstable-navigation.tsx` içinde. Reports ve Help gibi mevcut ana sayfada ayrı bir görünüm öneriliyor. Sayının dar ekranda da anlaşılır kalması görsel kabulde sınanacak. [Shopify Page](https://shopify.dev/docs/api/app-home/latest/web-components/layout-and-structure/page) ve [Button group](https://shopify.dev/docs/api/app-home/latest/web-components/actions/button-group) belgeleri 31 Aralık 2026’da kontrol edildi.
 
-`operations.refresh_work_progress` iş ilerlemesini, `operations.shopify_report_deliveries` gönderimleri izler. `app/lib/refresh/observability.server.js` aynı teknik alarmın tekrarlarını birleştirebilir. Mevcut incelemede mağaza başına kalıcı olay geçmişi, açık sayı ve doğrulanmış kapanışı birlikte sağlayan bir okuma yolu bulunmadı. Açık sayı ve geçmiş aynı mağaza kaydından üretilmeli. Fiziksel tablo kararı verilmedi.
+`operations.refresh_work_progress` iş ilerlemesini, `operations.shopify_report_deliveries` gönderimleri izler. `app/lib/refresh/observability.server.js` aynı teknik alarmın tekrarlarını birleştirebilir. Mevcut incelemede mağaza başına kalıcı olay geçmişi, açık sayı ve doğrulanmış kapanışı birlikte sağlayan bir okuma yolu bulunmadı. Ayrı bildirim kaydı için önerilen tablo adı `operations.notifications`. Fiziksel tasarım Faz 1.5 sonunda kesinleşecek.

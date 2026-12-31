@@ -195,4 +195,4 @@ Sağlayıcı çağrısından önce [D04 ile](D04-VERITABANI.md#y01-1-b1) aynı m
 
 [Ortak ilerleme tasarımı · 2 ve 7 · Dönem planı ve tek çalışan](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
 
-[Faz 1.5 · Notifications · Y01.1.17 ve Y01.1.33](README.md#faz-1-5-notifications) · Aynı teknik olayda tekrarlayan denemeler mağaza bildirimini çoğaltmamalı. iLert alarmının kapanışı her mağazanın eksiklerinin tamamlandığını tek başına kanıtlamaz.
+[Faz 1.5 · Bildirim kararı](README.md#faz-1-5-notifications) · Denetim boyunca teknik ekibi ve mağazayı etkileyen durumları kaydet. iLert ve Notifications davranışlarını Y01.1.17 ve Y01.1.33 ile birlikte Faz 1.5 sonunda kesinleştir. Teknik alarmın kapanışı her mağazanın eksiklerinin tamamlandığını tek başına kanıtlamaz.

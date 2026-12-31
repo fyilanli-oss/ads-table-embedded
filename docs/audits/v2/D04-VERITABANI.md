@@ -63,4 +63,4 @@ Mevcut makbuzlar bu ayrımı günlük ve ileride üç saatlik aralıklarda sağl
 
 [Ortak ilerleme tasarımı · 1 · Aşama ve dönem bazında ilerleme](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
 
-[Faz 1.5 · Notifications · Y01.1.17 ve Y01.1.33](README.md#faz-1-5-notifications) · Ortak kesintiden etkilenen mağazaların bildirimleri ayrı zamanlarda kapanabilmeli. Her mağazanın açık sayısını ve geçmişini kendi kayıtlarıyla karşılaştır. Tekrarlayan gözlemde başlangıç zamanı korunmalı. Yeni tablo kararı verilmedi.
+[Faz 1.5 · Bildirim kararı](README.md#faz-1-5-notifications) · Mağazaya özel bildirim geçmişi ortak ilerlemeden ayrı tutulacak. Teknik olay ve etkilenen iş kapsamı üzerinden ilişki kurulacak. Fiziksel tasarım Y01.1.17 ve Y01.1.33 ile birlikte Faz 1.5 sonunda kesinleşecek. Kabulde aynı olaya ait mağaza bildirimlerinin farklı zamanlarda kapanabildiğini, sayaç ve geçmişin tutarlılığını ve tekrarlanan gözlemlerde başlangıç zamanının korunduğunu doğrula.

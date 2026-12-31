@@ -35,7 +35,7 @@ Bu devir iLert’in kurulduğunu veya bildirimin çalıştığını göstermez.
 
 30 Aralık 2026 · [Faz 1.5 kararı](README.md#y01-1-v2) · [D02 ve EO-05-E alarm sorumlulukları](D02-REFRESH.md#y01-1-alarm)
 
-D04 denetçisi Supabase erişilebildiğinde aynı kesintinin tek olayda izlendiğini doğrular. Ortam, etkilenen bölge ve kapsam, ilk ve son gözlem, Apple ve AWS sonuçları, tekrar sayısı, bekleyen işler ve eksik günler izlenebilmeli. Şüphe, doğrulanmış kesinti, erişimin geri gelmesi ve telafinin tamamlanması ayırt edilmeli. Kimlik bilgilerini, IP adresini ve yanıt gövdesini olay kaydına taşıma.
+D04 denetçisi Supabase erişilebildiğinde aynı kesintinin tek olayda izlendiğini doğrular. Ortam, etkilenen bölge ve kapsam, ilk ve son gözlem, Apple ve AWS sonuçları, tekrar sayısı, bekleyen işler ve eksik günler izlenebilmeli. Şüphe, doğrulanmış kesinti, erişimin geri gelmesi ve telafinin tamamlanması ayırt edilmeli. Kimlik bilgilerini, IP adresini ve yanıt gövdesini olay kaydına taşıma. [72 saat kararını](README.md#y01-1-v3) her servis için ayrı doğrula. Kesintinin doğrulanma zamanı ilk hata zamanını, genel internet dönüşü servisin doğrulanmış dönüş zamanını değiştirmemeli.
 
 Supabase de erişilemezse kaydı başarılı sayma. Bağımsız uyarı yolu bu yazıma bağlı olmamalı. Erişim döndüğünde eldeki kanıtla açık işleri ve bildirimleri karşılaştır. Aynı olayın yeniden bildirilmesini, mükerrer veri yazımını ve sonucu bilinmeyen gönderimin tekrarlanmasını ayrı ayrı kontrol et. Bu görev [iki saati aşan Shopify makbuzu](#y01-9-shopify) kuralını değiştirmez. Veritabanı değişikliği ve alarm teslim testi yapılmadı.
 
@@ -47,7 +47,7 @@ Supabase de erişilemezse kaydı başarılı sayma. Bağımsız uyarı yolu bu y
 
 Her mağaza, sağlayıcı ve hesap için ham kayıt, Dataset ve Shopify tesliminin kesintisiz doğrulanmış son dönemini ayrı incele. İşin bitiş saatiyle kapsadığı dönemi ayır. 27 Aralık’taki açık iş, 26 Aralık’ın tamamlanan aşamalarını veya 28 Aralık’ta hiç başlamamış işi gizlememeli. Doğrulanmış satışsız dönem ile eksik dönem ayırt edilebilmeli. 72 saat aşılırsa eksikler kontrollü müdahale için görünür kalmalı.
 
-Mevcut makbuzlar bu ayrımı günlük ve ileride üç saatlik aralıklarda sağlayabilir mi? [D06’daki saklama önerisi](D06-VERI-YASAM-DONGUSU.md#y01-1-saklama) uygulanırsa eski Dataset satırları temizlendikten sonra önceki başarı, dönem boşlukları ve tekrar gönderim koruması nasıl korunacak? Tüm geçmişi taramadan mevcut kayıtlarla doğrulanabiliyor mu? Önce mevcut sorguların ve gerekirse indekslerin maliyetini ölç. Ayrı ilerleme tablosu kararı verilmedi.
+Mevcut makbuzlar bu ayrımı günlük ve ileride üç saatlik aralıklarda sağlayabilir mi? [D06’daki saklama önerisi](D06-VERI-YASAM-DONGUSU.md#y01-1-saklama) uygulanırsa eski Dataset satırları temizlendikten sonra önceki başarı, dönem boşlukları ve tekrar gönderim koruması nasıl korunacak? Tüm geçmişi taramadan mevcut kayıtlarla doğrulanabiliyor mu? Önce mevcut sorguların ve gerekirse indekslerin maliyetini ölç. Ortak ilerleme tablosunda izlenecek bilgiler kararlaştırıldı. Fiziksel saklama biçimi ve ayrı tablo gereksinimi Faz 4’te değerlendirilecek.
 
 <a id="y01-1-b1"></a>
 
@@ -63,6 +63,6 @@ Mevcut makbuzlar bu ayrımı günlük ve ileride üç saatlik aralıklarda sağl
 
 [Ortak ilerleme tasarımı · 1 · Aşama ve dönem bazında ilerleme](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
 
-[Faz 1.5 · Bildirim kararı](README.md#faz-1-5-notifications) · Mağazaya özel bildirim geçmişi ortak ilerlemeden ayrı tutulacak. Teknik olay ve etkilenen iş kapsamı üzerinden ilişki kurulacak. Fiziksel tasarım Y01.1.17 ve Y01.1.33 ile birlikte Faz 1.5 sonunda kesinleşecek. Kabulde aynı olaya ait mağaza bildirimlerinin farklı zamanlarda kapanabildiğini, sayaç ve geçmişin tutarlılığını ve tekrarlanan gözlemlerde başlangıç zamanının korunduğunu doğrula.
+[Faz 1.5 · Bildirim kararı](README.md#faz-1-5-notifications) · Mağazaya özel bildirim geçmişi ortak ilerlemeden ayrı tutulacak. Teknik olay ve etkilenen iş kapsamı üzerinden ilişki kurulacak. Bildirimlerin fiziksel tasarımı Faz 1.5 sonunda kesinleşecek. Y01.1.18 teknik ekip alarmı, Y01.1.17 ve Y01.1.33 mağaza bildirimleri olarak ayrı izlenecek. Kabulde aynı olaya ait mağaza bildirimlerinin farklı zamanlarda kapanabildiğini, sayaç ve geçmişin tutarlılığını ve tekrarlanan gözlemlerde başlangıç zamanının korunduğunu doğrula.
 
-[Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 1 · Başlangıcı kalıcı tut, her dönemi bağımsız oku. Gözlem, ilerleme yazımı ve çalışma yetkisini ayrı doğrula.
+[Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 1 · Başlangıcı kalıcı tut, her dönemi bağımsız oku. Gözlem, ilerleme yazımı ve çalışma yetkisini ayrı doğrula. Eski çalışanın yetkisinin sonlandırılması yarım iş emrini kapatmamalı.

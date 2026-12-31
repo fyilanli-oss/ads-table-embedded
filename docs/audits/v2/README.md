@@ -376,7 +376,9 @@ Erişim kararlı hâle gelince her servisi ayrıca doğrula. Hazır olanları ka
 | 72 saat veya daha kısa | Eksik dönemleri izle. Erişim doğrulanınca teknik kesinti nedeniyle eksik kalan uygun dönemlerin tamamını kapasite ve kota sınırları içinde kademeli olarak otomatik tamamla. Tam 72 saat bu kapsamdadır. |
 | 72 saati aşan | Eşik aşılınca teknik ekip için kritik alarm aç. Eksikleri koru ve telafiyi kontrollü müdahaleye bırak. Bağlantı dönünce birikmiş işleri kendiliğinden başlatma. Eski eksikleri silme veya tamamlandı sayma. |
 
-**İki ayrı zaman ölçülür.** Kararı kesintinin başlangıcından erişimin doğrulanarak geri gelmesine kadar geçen süre belirler. Eksik veri aralığını ise her mağaza, sağlayıcı ve hesap için son kesintisiz doğrulanmış veri kapsamı ile işlemeye uygun son dönem belirler. Son sorgunun çalıştığı saati veri sınırı olarak kullanma. Aradaki boşluğu daha yeni bir başarıyla kapatma. Üç takvim günü sayma veya son 72 saati körlemesine yeniden çekme.
+**İki ayrı zaman ölçülür.** Meta, Google Ads, Klaviyo ve Shopify için 72 saati ayrı ayrı ölç. Başlangıç, sonradan doğrulanan kesintide ilgili servisi etkileyen ilk hatanın zamanıdır. Bitiş, o servise erişimin geri geldiğinin doğrulandığı andır. Genel internet kontrolü tek başına servis dönüşünü kanıtlamaz. Kuyrukta bekleme ve telafi süresi bu ölçüme girmez. Eksik veri aralığını ise her mağaza, sağlayıcı ve hesap için son kesintisiz doğrulanmış veri kapsamı ile işlemeye uygun son dönem belirler. Son sorgunun çalıştığı saati veri sınırı olarak kullanma. Aradaki boşluğu daha yeni bir başarıyla kapatma. Üç takvim günü sayma veya son 72 saati körlemesine yeniden çekme.
+
+**Ortak kesinti örneği.** Dört serviste ilk hata pazartesi 10.00’da görüldü, kesinti 10.02’de doğrulandı. Meta, Google Ads ve Klaviyo erişimi 71 saat 59 dakikada doğrulanırsa üçünün uygun eksikleri otomatik tamamlanabilir. Shopify erişimi 72 saat 1 dakikada doğrulanırsa Shopify için kritik alarm ve kontrollü müdahale gerekir. Shopify’a bağımlı adımlar bekler. Bu bekleme diğer üç servisin süresini uzatmaz.
 
 **Örnek** · Saat 18.00’de çalışan iş veriyi 15.00’e kadar doğruladı. Kesinti 19.15’te başladı. Kesinti süresi 19.15’ten ölçülür. Eksik veri araması 15.00’ten başlar. Aynı ilke günlük ve ileride desteklenirse üç saatlik dönemler için geçerlidir. Kullanıcının Disconnect kararı bu kapsama girmez.
 
@@ -453,7 +455,7 @@ Tablo ilerlemeyi özetler. Reklam metrikleri, ham içerik, Shopify gönderim iç
 
 1. **Kesinti anında** etkilenen yolda yeni çağrıları durdur. Kalıcı olarak doğrulanmış grupları, harcanmış kotayı ve açık işin kimliğini koru. Yarım okumayı ve sonucu belirsiz yazmayı ayır. Bağımsız yollar çalışmayı sürdürür.
 2. **Kesinti sürerken** uygun dönemleri mevcut takvimden ve hesap geçmişinden belirle. Eksikleri doğrulanmış aralıkları çıkararak bul. Kayıt yokluğu tek başına yeni çalışma yetkisi vermez. Çalışan iş veya bekleyen makbuz varsa önce onun durumunu belirle. Hesap kilidi başka günlerin durumunu gizlemez.
-3. **Erişim dönünce** kesintinin başlangıcından doğrulanmış dönüşe kadar geçen süreyi esas al. 72 saat dahil eksikleri kapasite ve kota içinde kademeli planla. 72 saat aşılır aşılmaz erişimin dönmesini beklemeden aynı olay için kritik iLert alarmı aç. Dönüşte de kontrollü müdahale gerekir. Eksikleri silme veya son 72 saate kırpma. Disconnect ve gerçek geçmiş veri düzeltmeleri ayrı kurallara tabidir.
+3. **Erişim dönünce** [her servisin kendi kesinti süresini](#y01-1-v3) esas al. 72 saat dahil eksikleri kapasite ve kota içinde kademeli planla. İlgili serviste 72 saat aşılır aşılmaz erişimin dönmesini beklemeden aynı olay için kritik iLert alarmı aç. Dönüşte de kontrollü müdahale gerekir. Eksikleri silme veya son 72 saate kırpma. Disconnect ve gerçek geçmiş veri düzeltmeleri ayrı kurallara tabidir.
 
 | Durum | Dönüşte yapılacak işlem |
 |---|---|
@@ -487,7 +489,7 @@ Aynı işte eski yarım paketler ve yeni tam deneme, kesin makbuz sonrası kesil
 
 ## Faz 1.5 · Notifications · Ortak bildirim standardı
 
-31 Aralık 2026 · Ortak mimari onaylandı. **Y01.1.17 ve Y01.1.33 açık ve Faz 1.5 sonundaki ortak değerlendirmeye devredildi.** Uygulama, yerel doğrulama ve görsel kabul açık.
+31 Aralık 2026 · Ortak mimari onaylandı. **Mağaza bildirimleri (Y01.1.17 ve Y01.1.33) ile teknik ekip alarmı (Y01.1.18) açık ve Faz 1.5 sonundaki ortak değerlendirmeye devredildi.** Uygulama, yerel doğrulama ve görsel kabul açık.
 
 ### Faz 1.5 boyunca
 
@@ -502,7 +504,7 @@ Her olayın gerçek hayattaki örneğini, etkilenen hizmeti ve mağazayı belirt
 
 ### Faz 1.5 sonunda tek değerlendirme
 
-Tüm olayların notlarını birlikte incele. Hangi durumların ortaklaştırılacağını, hangi servisin iLert alarmı veya Notifications bildirimi oluşturacağını, mesajları, kullanıcı işlemlerini, açılış ve kapanış koşullarını ve nihai veritabanı tasarımını birlikte kesinleştir. Y01.1.17 ve Y01.1.33 bu değerlendirmede kendi numaralarıyla ele alınır. Aşağıdaki ekran ve metin örnekleri bu değerlendirme için korunur. Mevcut güvenli durdurma, 72 saat sınırı ve iki saatlik makbuz uyarısı kararları geçerlidir.
+Tüm olayların notlarını birlikte incele. Hangi durumların ortaklaştırılacağını, hangi servisin iLert alarmı veya Notifications bildirimi oluşturacağını, mesajları, kullanıcı işlemlerini, açılış ve kapanış koşullarını ve nihai veritabanı tasarımını birlikte kesinleştir. Y01.1.17, Y01.1.18 ve Y01.1.33 bu değerlendirmede kendi numaralarıyla ele alınır. Aşağıdaki ekran ve metin örnekleri bu değerlendirme için korunur. Mevcut güvenli durdurma, 72 saat sınırı ve iki saatlik makbuz uyarısı kararları geçerlidir.
 
 **Korunacak mimari** · Teknik olay kaydı sorunu tanımlar. [Ortak ilerleme](#y01-1-ortak-ilerleme) eksik işlemleri ve doğrulama sonuçlarını tutar. Bildirim geçmişi ayrı tutulur. Teknik olay kimliğiyle mağaza, kurulum ve etkilenen iş kapsamı ilişkilendirilir. Bir olaydan etkilenen mağazalar farklı zamanlarda normale dönebilir. Reklam verisi ve makbuzlar bildirimlere kopyalanmaz. Açık sayı ve geçmiş aynı mağazanın bildirimlerinden okunur. Menü her açıldığında tüm ilerleme kayıtları taranmaz. İlerleme ile bildirim güncellemesi arasında kesinti olursa kayıtların uyumu yeniden kontrol edilebilmelidir.
 
@@ -558,10 +560,10 @@ Kesintide uygulamanın son bir kayıt yazamayacağını varsay. `operations.refr
 
 ### 2. Kesildiği yeri kanıttan belirle · 06 ve 24
 
-`operations.inspect_daily_progress` salt okunur kalır. Her dönemi bağımsız gösterir. Açık iş veya gönderim başka bir dönemin başarısını gizleyemez. `classifyDailyProgress` gözlemi işlem iznine dönüştürmez. Ortak ilerleme özeti yalnız ayrı, yetkisi doğrulanan yazımla güncellenir. Özgün kanıtlar korunur.
+**Bu adımda yalnız eksik işlemi belirle.** Telafi için 3. adımda güvenli duruş, 4. adımda güncel yetki ve süre koşulları doğrulanmalıdır. `operations.inspect_daily_progress` salt okunur kalır. Her dönemi bağımsız gösterir. Açık iş veya gönderim başka bir dönemin başarısını gizleyemez. `classifyDailyProgress` gözlemi işlem iznine dönüştürmez. Ortak ilerleme özeti yalnız ayrı, yetkisi doğrulanan yazımla güncellenir. Özgün kanıtlar korunur.
 
-- Meta, Google Ads ve Klaviyo için başlangıcı `source_batches`, grubun sıralı paketleri ve geçerli makbuzuyla karşılaştır. Google Merchant bağını ve Klaviyo yapılandırması ile gün bağını koru. Yarım kaldığı doğrulanan okumanın yalnız o grubunu ilk sayfadan yeniden al.
-- Dataset yazımı, doğrulanmış makbuz, geri okuma ve iş kapanışını ayrı izle. Yazım doğrulandıysa eksik geri okumayı tamamla. Geri okuma da tamamsa yalnız açık işin kapanışını yap.
+- Meta, Google Ads ve Klaviyo için başlangıcı `source_batches`, grubun sıralı paketleri ve geçerli makbuzuyla karşılaştır. Google Merchant bağını ve Klaviyo yapılandırması ile gün bağını koru. Yarım kaldığı doğrulanan okuma grubunu ilk sayfadan tekrar alınacak grup olarak işaretle.
+- Dataset yazımı, doğrulanmış makbuz, geri okuma ve iş kapanışını ayrı izle. Yazım doğrulandıysa sıradaki eksik işlem geri okumadır. Geri okuma da tamamsa yalnız açık işin kapanışı kalır.
 - Shopify’da beklenen rapor planını ve rapor görüntüsünü gerçek teslim satırlarıyla karşılaştır. Conversions, Funnel ve Contribution için Product ve Channel’ı ayrı izle. Onaylı satırı tekrar hazırlama veya gönderme.
 - Başlangıç işareti eksikse doğrulanmış sonuç geçerlidir. Eksik kanıt tek başına yeniden işlem hakkı vermez. Sonucu belirsiz yazımı veya teslimi otomatik tekrarlama. Çelişki varsa etkilenen işi durdur ve mevcut makbuz doğrulama yolunu kullan.
 
@@ -570,18 +572,18 @@ Kesintide uygulamanın son bir kayıt yazamayacağını varsay. `operations.refr
 Sürenin dolması çalışanın durduğunu kanıtlamaz. `review_refresh_interrupted_work` ile `uncertain` işaretlenen işin rezervasyonunu koru. Yeniden inceleme, daha önce beklemeye alınmış işi de ele almalı. Durum okununca kilit kendiliğinden kalkmaz.
 
 1. Özgün kaynak bağını koru. Eski çalışma yetkisi tüm yollarda geçersiz kılınmadan ikinci çalışana izin verme. Her yeni dış çağrı için sunucuda yetkiyi doğrula. Kontrol ile gönderim arasındaki olası yarışı da kapsa. Etkili SQL yazımlarında sürümü aynı işlem içinde denetle. Geç kalan eski çalışan ilerlemeyi değiştiremez.
-2. Daha önce yola çıkan istekleri ayır. Her kota denemesinin kimliğini gönderim öncesinde iş, çalışma sürümü ve adım ile kalıcı olarak ilişkilendir. Sonucu belirsiz isteğin rezervasyonunu serbest bırakma. Yalnız kullanılmadığı kanıtlanan ayrılmış kapasiteyi çöz. Harcanan kota, diğer engeller ve gerçek izin kaybı korunur.
+2. Daha önce yola çıkan istekleri ayır. Her kota denemesinin kimliğini gönderim öncesinde iş, çalışma sürümü ve adım ile kalıcı olarak ilişkilendir. Yanıtsız salt okuma isteğinin kotasını kullanılmış say. Eski çalışanın etkisi kesildiyse ve bu okumanın kalıcı bir yazıma yol açmadığı doğrulandıysa kota kaydı tek başına işi kilitlemez. 4. adımda yalnız yarım gruba ilk sayfadan dönülebilir. Sonucu belirsiz yazım veya teslimin rezervasyonunu serbest bırakma. Yalnız kullanılmadığı kanıtlanan ayrılmış kapasiteyi çöz. Harcanan kota, diğer engeller ve gerçek izin kaybı korunur.
 3. Shopify gönderimi kapanmış refresh’ten bağımsızdır. Gönderim çalışanının kendi yetkisini doğrula. Sahipsiz `refresh_publications` kaydını çözerken sonucu belirsiz satırların rezervasyonunu silme. Geç gelen makbuz sadece eşleşen eski teslim için kanıttır. Yeni sürümü ilerletemez. İki saati aşan açık makbuz [Y01.9 kapsamında](D04-VERITABANI.md#y01-9-shopify) iLert’e bildirilir. Alarm tekrar gönderim izni vermez.
-4. Yalnız güvenliği kanıtlanan eski işi ve ona bağlı beklemeleri eşleşme denetimiyle tek işlemde kapat. Tamamlanmış işi yeniden açma. Başka işin kilidine dokunma. Sonucu çözülemeyen bir işlem varsa aynı kapsamda ikinci işlemi engelle.
+4. Eski çalışanın yetkisini sonlandır ve yalnız ona ait güvenle çözülebilen beklemeleri eşleşme denetimiyle tek işlemde kaldır. Yarım iş emri aynı `jobId` ve özgün makbuzlarıyla açık kalır. Yeni çalışan 4. adımda kendi yetkisiyle devam eder. İş emrini ancak Dataset yazımı ve geri okuması doğrulandıktan sonra kapat. Tamamlanmış işi yeniden açma. Başka işin kilidine dokunma. Sonucu belirsiz yazım veya teslim varsa aynı kapsamda ikinci işlemi engelle.
 
 ### 4. Güncel akışı sürdürürken eksikleri tamamla · 24 ve 25
 
-Bağlantının istikrarlı biçimde döndüğünü ve ilgili servisin çalıştığını ayrı ayrı doğrula. Sağlıklı, bağımsız akışlar kesintiyi beklemez. [72 saat kuralına](#y01-1-v3) göre teknik kesinti 72 saat dâhil otomatik telafi edilir. Daha uzun kesinti kritik incelemeye gider. Eksikleri geçerli çalışma takvimi, kesintisiz tamamlanmış son aralık ve sonrasındaki doğrulanmış sonuçlardan çıkar. Bugün günlük çalışan düzen ileride üç saatlik dönemlere geçtiğinde de aynı kural uygulanır.
+Bağlantının istikrarlı biçimde döndüğünü ve ilgili servisin çalıştığını ayrı ayrı doğrula. Sağlıklı, bağımsız akışlar kesintiyi beklemez. [72 saat kuralına](#y01-1-v3) göre her servis için 72 saat dâhil otomatik telafi uygulanır. Süreyi aşan servis kontrollü müdahaleye gider. Ona bağımlı adımlar beklerken diğer servislerin otomatik telafi hakkı korunur. Eksikleri geçerli çalışma takvimi, kesintisiz tamamlanmış son aralık ve sonrasındaki doğrulanmış sonuçlardan çıkar. Bugün günlük çalışan düzen ileride üç saatlik dönemlere geçtiğinde de aynı kural uygulanır.
 
 - Güncel veriyi tüm birikim bitene kadar bekletme. Geçmiş eksikleri de sürekli erteleme. Aynı hesapta çakışan iş başlatma. Sağlayıcı kotalarını ve diğer mağazaların kapasitesini koru. Faz 2 önceliklendirmeyi ve kapasite kullanımını ölçerek belirler. Sabit bir yedek oranı veya eşzamanlı çalışma sayısı kararlaştırılmadı.
 - Her eksik birim için kapsamı, erişimi, hesabı, Merchant’ı, dönem ve plan sürümünü doğrula. En güncel kanıtla iş hakkını tek çalışana atomik olarak ver. Çağrıdan önce tekrar kontrol et. Özgün kaynak bağını yeni çalışma yetkisiyle karıştırma. Bağ değişmişse eski işi yeni seçimle otomatik birleştirme.
 - **Ortak kabul örneği.** 26 ve 28 Aralık tamamlanmış, 27 Aralık’ın ham grupları doğrulanmışsa yalnız 27’nin eksik Dataset, kapanış ve gerekli teslimlerini tamamla. 26 ve 28 için yeni deneme dahi açma. 27 kapanınca kesintisiz ilerleme 28’e ulaşır. Bu bir kabul senaryosudur. 28’in başlamadığı eski prova bu koşulu kanıtlamaz.
-- **31 ve 34** için kesintisiz çalışma ile telafi sonrası sonucu karşılaştır ve bir sonraki zamanlanmış işin normal ilerlediğini doğrula. Bunlar açık kabul koşullarıdır. 17, 18 ve 33 için [bildirim davranışı](#faz-1-5-notifications) Faz 1.5 sonunda birlikte ele alınır.
+- **31 ve 34** için kesintisiz çalışma ile telafi sonrası sonucu karşılaştır ve bir sonraki zamanlanmış işin normal ilerlediğini doğrula. Bunlar açık kabul koşullarıdır. 17 ve 33 için mağaza bildirimleri ile 18 için teknik ekip alarmı [ortak değerlendirmede](#faz-1-5-notifications) Faz 1.5 sonunda birlikte ele alınır.
 
 ### Mevcut fazlara devir
 

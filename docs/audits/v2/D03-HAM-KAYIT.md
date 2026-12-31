@@ -33,4 +33,4 @@ Günlük ilerleme okuyucusu aynı denemenin sıralı paketlerini tanıyor. Yenid
 
 [Ortak ilerleme tasarımı · 3 · Tam grupları koruyarak Dataset’e devam](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
 
-[Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 3 · Özgün iş bağını ve tam grupları koru. Yalnız yarım kaldığı doğrulanan okuma grubunu baştan al.
+[Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 3 · Özgün iş bağını ve tam grupları koru. Çalışan değiştiğinde iş emri ve makbuzlar korunur. Yalnız güvenli duruş ve güncel yetki doğrulandıktan sonra yarım kaldığı kesinleşen okuma grubunu baştan al.

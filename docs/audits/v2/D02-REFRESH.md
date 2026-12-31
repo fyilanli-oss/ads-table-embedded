@@ -173,7 +173,7 @@ Bu kayıt beklenen davranışı tanımlar. Mevcut 16 alarmın tanımları deği�
 
 30 Aralık 2026 · [Fırat’ın onayladığı V3 kararı](README.md#y01-1-v3) · [D04 ilerleme kaydı](D04-VERITABANI.md#y01-1-ilerleme)
 
-Meta, Google Ads, Klaviyo ve Shopify için 72 saatin hemen altında, tam 72 saatte ve hemen üstünde ayrı sonuç göster. İlk iki durumda yalnız eksik ve güvenle çalıştırılabilecek aşamaları kademeli planla. Yarım kalan işi ve hiç başlayamayan dönemi ayır. Tamamlanan veriyi tekrar çekme. Sonucu bilinmeyen Shopify teslimlerini Y01.9’a bırak.
+Meta, Google Ads, Klaviyo ve Shopify için 72 saatin hemen altında, tam 72 saatte ve hemen üstünde ayrı sonuç göster. İlk iki durumda yalnız eksik ve güvenle çalıştırılabilecek aşamaları kademeli planla. Yarım kalan işi ve hiç başlayamayan dönemi ayır. Tamamlanan veriyi tekrar çekme. Sonucu bilinmeyen Shopify teslimlerini Y01.9’a bırak. [Aynı kesintide farklı dönüş sürelerini](README.md#y01-1-v3) de karşılaştır. Servislerden birinin 72 saati aşması diğerlerinin süresini değiştirmemeli. Bağımlı adımlar beklemeli.
 
 72 saat aşıldığında AdsTable / Vercel aynı kesinti olayını kritik seviyeye yükseltmeli. Supabase erişilebiliyorsa durumu saklamalı. Teknik ekip iLert üzerinden haberdar olmalı. Dışarıya haber verilemiyorsa bağımsız izleme ve teslim durumunu ayrıca doğrula. Her mağaza veya her kontrolde yeni alarm açma. İnternetin geri gelmesi tek başına kontrollü telafi kararını kaldırmaz. Bu eşik ilk kesinti bildirimini geciktirmez ve Y01.9’un iki saatlik eşiğini değiştirmez. Alarm kurulumu ve sınır testleri yapılmadı.
 
@@ -195,6 +195,6 @@ Sağlayıcı çağrısından önce [D04 ile](D04-VERITABANI.md#y01-1-b1) aynı m
 
 [Ortak ilerleme tasarımı · 2 ve 7 · Dönem planı ve tek çalışan](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
 
-[Faz 1.5 · Bildirim kararı](README.md#faz-1-5-notifications) · Denetim boyunca teknik ekibi ve mağazayı etkileyen durumları kaydet. iLert ve Notifications davranışlarını Y01.1.17 ve Y01.1.33 ile birlikte Faz 1.5 sonunda kesinleştir. Teknik alarmın kapanışı her mağazanın eksiklerinin tamamlandığını tek başına kanıtlamaz.
+[Faz 1.5 · Bildirim kararı](README.md#faz-1-5-notifications) · Denetim boyunca teknik ekibi ve mağazayı etkileyen durumları kaydet. iLert teknik alarmını (Y01.1.18) ve Notifications davranışlarını (Y01.1.17 ve Y01.1.33) Faz 1.5 sonunda kesinleştir. Teknik alarmın kapanışı her mağazanın eksiklerinin tamamlandığını tek başına kanıtlamaz.
 
 [Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 2 ve 7 · Başlangıç, kota ve çalışma yetkisini doğrula. Güncel işi durdurmadan eksikleri sıraya al. Kapasite kararını ölçümle ver.

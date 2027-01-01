@@ -63,8 +63,10 @@ Mevcut makbuzlar bu ayrımı günlük ve ileride üç saatlik aralıklarda sağl
 - [D03 · 3](D03-HAM-KAYIT.md#y01-1-b3) için çok paketli yazım ve geri okuma kanıtını, [D05 · 4 ve 5](D05-SHOPIFY-ANALIZLER.md#y01-1-b4) için rapor ve seviye ayrımını koru.
 - [D06 · 6](D06-VERI-YASAM-DONGUSU.md#y01-1-b6) için silme bağımlılıklarını ve izinli temizlikten sonra tekrar gönderimi engelleyecek asgari kaydı doğrula. [Ölçüm ve saklama incelemesi](#y01-1-ilerleme) açık.
 
-[Ortak ilerleme tasarımı · 1 · Aşama ve dönem bazında ilerleme](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
+[Ortak ilerleme tasarımı · 1 · Aşama ve dönem bazında ilerleme](README.md#y01-1-ortak-ilerleme) · Kısmi doğrulama aşağıdaki 4. adım kaydında. Kalan kabul koşulları açık.
 
 [Faz 1.5 · Bildirim kararı](README.md#faz-1-5-notifications) · Mağazaya özel bildirim geçmişi ortak ilerlemeden ayrı tutulacak. Teknik olay ve etkilenen iş kapsamı üzerinden ilişki kurulacak. Bildirimlerin fiziksel tasarımı Faz 1.5 sonunda kesinleşecek. Y01.1.18 teknik ekip alarmı, Y01.1.17 ve Y01.1.33 mağaza bildirimleri olarak ayrı izlenecek. Kabulde aynı olaya ait mağaza bildirimlerinin farklı zamanlarda kapanabildiğini, sayaç ve geçmişin tutarlılığını ve tekrarlanan gözlemlerde başlangıç zamanının korunduğunu doğrula.
 
 [Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 1 · Başlangıcı kalıcı tut, her dönemi bağımsız oku. Gözlem, ilerleme yazımı ve çalışma yetkisini ayrı doğrula. Eski çalışanın yetkisinin sonlandırılması yarım iş emrini kapatmamalı.
+
+[4. adımın bağımsız denetimi](README.md#y01-1-adim4-denetim) · 1 Ocak 2027 · Günlük durumların ayrı okunması ve 27 Aralık tamamlanınca kesintisiz ilerlemenin 26’dan 28’e geçmesi üç sağlayıcıda doğrulandı. İlerleme sorguları yazma yapmadı. Kaynak silindikten sonraki ilerleme ve makbuz koruması bu denetimin dışında kaldı.

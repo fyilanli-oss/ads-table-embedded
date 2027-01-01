@@ -195,8 +195,10 @@ Y01.1.29’daki ayrı provada tamamlanan güne yeni işlem kimliği verildiğind
 
 Sağlayıcı çağrısından önce [D04 ile](D04-VERITABANI.md#y01-1-b1) aynı mağaza, sağlayıcı, hesap, geçerli bağlantı ve seçim dönemi, veri aralığı, aşama ve sürüm için işi tek çalışanın almasını sağla. Yalnız işlem kimliğinin değişmesi yeni okuma başlatmamalı. İki eşzamanlı talepte eksik işi biri almalı, tamamlanmış dönemi hiçbiri almamalı. Doğrulanmış yazımın yalnız kapanışı eksikse sadece kapanışı tamamla. Sonucu bilinmeyen işlemi otomatik tekrarlama. [Ortak kabul](README.md#y01-1-devir).
 
-[Ortak ilerleme tasarımı · 2 ve 7 · Dönem planı ve tek çalışan](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
+[Ortak ilerleme tasarımı · 2 ve 7 · Dönem planı ve tek çalışan](README.md#y01-1-ortak-ilerleme) · Kısmi doğrulama aşağıdaki 4. adım kaydında. Kalan kabul koşulları açık.
 
 [Faz 1.5 · Bildirim kararı](README.md#faz-1-5-notifications) · Denetim boyunca teknik ekibi ve mağazayı etkileyen durumları kaydet. iLert teknik alarmını (Y01.1.18) ve Notifications davranışlarını (Y01.1.17 ve Y01.1.33) Faz 1.5 sonunda kesinleştir. Teknik alarmın kapanışı her mağazanın eksiklerinin tamamlandığını tek başına kanıtlamaz.
 
 [Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 2 ve 7 · Başlangıç, kota ve çalışma yetkisini doğrula. Güncel işi durdurmadan eksikleri sıraya al. Kapasite kararını ölçümle ver.
+
+[4. adımın bağımsız denetimi](README.md#y01-1-adim4-denetim) · 1 Ocak 2027 · 2 ve 7 için 27 Aralık’ın eksik Dataset işlemi 28 tamamlandıktan sonra sürdürüldü. Aynı devam isteği yeni işlem kimliğiyle tekrarlandığında üç sağlayıcıda da reddedildi. Otomatik sıralama, normal günlük yoldan yeniden başvuru ve eşzamanlı talepler ayrı kabul gerektiriyor.

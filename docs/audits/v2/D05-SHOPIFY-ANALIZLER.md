@@ -54,7 +54,7 @@ D06 ile sağlayıcı verisinin Shopify’a aktarım yetkisini, ilk bağlantı ve
 
 ## Y01.1 · Bulgu 4 · Rapor ve seviye bazında teslim kontrolü · Açık
 
-`daily-progress.server.js` 35–45 yalnız Conversions teslimlerini sayıyor. Meta için eksik teslimde gönderim yolunun kullanılamadığını bildiriyor. Bu kontrol Funnel ve Contribution sonucunu göstermiyor.
+[4. adımın bağımsız denetimi](README.md#y01-1-adim4-denetim) · 1 Ocak 2027 · Önceki sürümde Meta için eksik teslim her zaman `delivery_unavailable` görünüyordu. Yerel `d89e8fbb` sürümünde doğrulanmış satışsız Meta dahil üç sağlayıcının iki günlük Conversions teslimi iki seviyede doğrulandı. Funnel ve Contribution kabulü açık. Bu denetimde iki seviye de başlangıçta eksikti. [Yalnız bir seviyenin eksikliği](#y01-1-b5) ayrıca sınanmalı.
 
 [Ortak kabulde](README.md#y01-1-devir) Meta, Google Ads ve Klaviyo için Conversions, Funnel ve Contribution teslimlerini Product ve Channel düzeylerinde ayrı doğrula. Eksik, desteklenmeyen veya sonucu bilinmeyen teslimi başarılı sayma. Doğrulanmış boş raporu eksik rapordan ayır. Shopify’ın isteği kabulü ve rapor ekranında görünürlük ayrı doğrulanmalı.
 
@@ -68,6 +68,6 @@ Yeniden başlatma kodu eksik görünümleri iletiyor, Conversions göndericisi i
 
 27’de Product teslim edilmiş ve Channel hiç başlamamışsa yalnız Channel’ı hazırla ve eksik satırlarını gönder. Product için hazırlık ve gönderim girişimi sıfır olmalı. Tersini de doğrula. Sonuçsuz teslimi otomatik tekrarlama, [Y01.9 makbuz kuralını](D04-VERITABANI.md#y01-9-shopify) uygula. [28 Aralık korunmalı](README.md#y01-1-devir).
 
-[Ortak ilerleme tasarımı · 4 ve 5 · Rapor, seviye ve satır bazında teslim](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
+[Ortak ilerleme tasarımı · 4 ve 5 · Rapor, seviye ve satır bazında teslim](README.md#y01-1-ortak-ilerleme) · Kısmi doğrulama [4. adım kaydında](README.md#y01-1-adim4-denetim). Kalan kabul koşulları açık.
 
 [Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 4 ve 5 · Gönderim çalışanını ve satır rezervasyonlarını ayrı doğrula. Belirsiz teslimi yenileme, doğrulanmış teslimi tekrarlama.

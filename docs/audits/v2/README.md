@@ -1,6 +1,6 @@
 # AdsTable — Teknik Denetim V2
 
-[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Geçici teknik kesintiler · Ortak 72 saat kuralı](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme) · [Notifications](#faz-1-5-notifications) · [Dört adım](#y01-1-dort-adim) · [Üçüncü adımın denetim sonucu](#y01-1-adim3-denetim)
+[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Geçici teknik kesintiler · Ortak 72 saat kuralı](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme) · [Notifications](#faz-1-5-notifications) · [Dört adım](#y01-1-dort-adim) · [Üçüncü adımın denetim sonucu](#y01-1-adim3-denetim) · [Dördüncü adımın denetim sonucu](#y01-1-adim4-denetim)
 
 [30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
 
@@ -416,7 +416,7 @@ Meta, Google Ads ve Klaviyo için ayrı ayrı izle. Shopify teslimlerini sağlay
 | 27 Aralık | Ham kayıt tam. Dataset ve Shopify teslimi eksik. | Saklanan paketleri kullan. Yalnız 27’nin Dataset yazımını, geri okumasını, iş kapanışını ve eksik teslimlerini tamamla. |
 | 28 Aralık | Tüm aşamalar doğrulandı. | Yeni iş emri, sağlayıcı çağrısı, Dataset yazımı, yayın hazırlığı, gönderim girişimi ve makbuz değişikliği ayrı ayrı sıfır olmalı. |
 
-27 kapanınca kesintisiz ilerleme özeti 28’e kadar birleşebilir. 28’in kayıtları ve makbuzları aynen kalmalı. Önceki ve sonraki içerikleri karşılaştır, işlem izlerinden sıfır girişimi ayrıca göster. Her faz kendi adımını doğrulasın. Sonunda aynı örneği uçtan uca bağımsız denetimde tekrarla. Gerçek geçmiş veri düzeltmeleri ile kullanıcının Disconnect işlemi ayrı akışlardır.
+27 kapanınca kesintisiz ilerleme özeti 28’e kadar birleşebilir. [Conversions için 1 Ocak 2027’de bağımsız olarak doğrulandı.](#y01-1-adim4-denetim) 28’in kayıtları ve makbuzları aynen kalmalı. Önceki ve sonraki içerikleri karşılaştır, işlem izlerinden sıfır girişimi ayrıca göster. Her faz kendi adımını doğrulasın. Sonunda aynı örneği uçtan uca bağımsız denetimde tekrarla. Gerçek geçmiş veri düzeltmeleri ile kullanıcının Disconnect işlemi ayrı akışlardır.
 
 **Kanıt sınırı.** Yerel eec30895 sürümündeki önceki provada 27 açıkken 28 hiç başlayamadı. Bu prova Y01.1.19 ve 27’de eksik günlerin saptanamadığını gösterdi. Yukarıdaki tamamlanmış 28 örneği henüz çalıştırılmadı. Uygulama, performans ölçümü ve bağımsız kabul açık.
 
@@ -549,7 +549,7 @@ Yerel entegrasyon sürümünde (`eec30895`) ortak menü `app/components/adstable
 <a id="y01-1-dort-adim"></a>
 ## Y01.1 · Kesinti anından normal çalışmaya dönüş · 31 Aralık 2026
 
-**Faz 1.5 tasarım kararı · 06, 11, 24 ve 25.** Bu bölüm [ortak ilerleme tablosunun](#y01-1-ortak-ilerleme) nasıl besleneceğini ve işin hangi koşullarda devam edebileceğini tanımlar. [Yedi bulgu ve sorumlu fazları](#y01-1-devir) korunur. Uygulama ve çalışma zamanı kabulü açıktır.
+**Faz 1.5 tasarım kararı · 06, 11, 24 ve 25.** Bu bölüm [ortak ilerleme tablosunun](#y01-1-ortak-ilerleme) nasıl besleneceğini ve işin hangi koşullarda devam edebileceğini tanımlar. [Yedi bulgu ve sorumlu fazları](#y01-1-devir) korunur. Doğrulanan kapsam [3. adım](#y01-1-adim3-denetim) ve [4. adım](#y01-1-adim4-denetim) sonuçlarında belirtilmiştir.
 
 ### 1. Başlamadan önce hangi aşamaya girildiğini kaydet · 06
 
@@ -608,6 +608,35 @@ Bağlantının istikrarlı biçimde döndüğünü ve ilgili servisin çalışt�
 - Her eksik birim için kapsamı, erişimi, hesabı, Merchant’ı, dönem ve plan sürümünü doğrula. En güncel kanıtla iş hakkını tek çalışana atomik olarak ver. Çağrıdan önce tekrar kontrol et. Özgün kaynak bağını yeni çalışma yetkisiyle karıştırma. Bağ değişmişse eski işi yeni seçimle otomatik birleştirme.
 - **Ortak kabul örneği.** 26 ve 28 Aralık tamamlanmış, 27 Aralık’ın ham grupları doğrulanmışsa yalnız 27’nin eksik Dataset, kapanış ve gerekli teslimlerini tamamla. 26 ve 28 için yeni deneme dahi açma. 27 kapanınca kesintisiz ilerleme 28’e ulaşır. Bu bir kabul senaryosudur. 28’in başlamadığı eski prova bu koşulu kanıtlamaz.
 - **31 ve 34** için kesintisiz çalışma ile telafi sonrası sonucu karşılaştır ve bir sonraki zamanlanmış işin normal ilerlediğini doğrula. Bunlar açık kabul koşullarıdır. 17 ve 33 için mağaza bildirimleri ile 18 için teknik ekip alarmı [ortak değerlendirmede](#faz-1-5-notifications) Faz 1.5 sonunda birlikte ele alınır.
+
+<a id="y01-1-adim4-denetim"></a>
+
+#### 1 Ocak 2027 · Dördüncü adımın bağımsız denetimi
+
+**[27–28 Aralık ortak kabulü](#y01-1-devir) Conversions için kapandı.** Meta, Google Ads ve Klaviyo’da beşer kontrol geçti. İki günde toplam 60 yerel Shopify isteği 60 kalıcı makbuzla eşleşti. Denetlenen yerel ürün sürümü `codex/d01-eo07a-integration` dalında `d89e8fbb9520c60d3501ef5a0d61b0574fede935`.
+
+**Kullanıcıya etkisi ve çözüm.** Eski iş durduğunda tam ham paketler eski işin yetkisine bağlı kalıyordu. Bu nedenle eksik gün tamamlanamıyor, aradaki boşluk son günün durumundan anlaşılamıyordu. Günler ayrı okunuyor (`a985fa7b`). Yeni iş, özgün paketlerin sahipliğini ve sırasını doğrulayıp yalnız eksik Dataset yazımını devralıyor (`e645af69`). Satış sayısı ve tutarı açıkça sıfır olan Meta günü için doğrulanmış ana ürünlerle dolu Product ve Channel teslimi de bağlandı (`d89e8fbb`).
+
+| Kontrol | Üç sağlayıcıda gözlenen sonuç |
+|---|---|
+| 1 · Hangi gün ve adım eksik? | 26 Aralık 2026 son tamamlanmış gün kabul edildi. 27 Aralık’ta tüm ham gruplar hazırken `dataset_write` başlamadan iş kesildi. Önce aktif göründü. Süre dolup iki inceleme tamamlanınca 27 için eksik adım Dataset yazımıydı. 28 normal tamamlandı, kesintisiz ilerleme 26’da kaldı. İlerleme sorguları sıfır yazma yaptı. |
+| 2 · Tamamlanan ham veri tekrar alınır mı? | 27’ye dönüşte reklam raporu isteği ve yeni ham paket yazımı sıfırdı. Shopify Partner ve Products izin kontrolleri tekrar yapıldı. Meta akışında iki ürün doğrulandı. Google akışında kayıtlı ürün bağları okundu. Klaviyo akışında ürün listesi ve iki ürün sorgulandı. |
+| 3 · Hangi iş yazabilir ve 28 korunur mu? | Eski iş duraklatılmış ve yetkisiz kaldı. Yetki sıra numarası 1 olan işin yerine 3 ile yalnız 27 tamamlandı. 28’in sıra numarası 2, kaynakları, Dataset satırları, rapor kopyaları, makbuzları ve günlük durumu değişmedi. Kesintisiz ilerleme 28’e ulaştı. |
+| 4 · İki seviyenin teslimi doğru mu? | `adstable_shopify_conversions_runner` rolüyle dolu Product ve Channel satırları oluşturuldu. Mağaza, tarih, olay, alan değerleri, gövde özeti, tekil gönderim anahtarı ve 202 makbuzu eşleşti. |
+| 5 · Aynı devam isteği yinelenirse ne olur? | Yeni işlem kimliğiyle aynı devam talebi üçünde de `admission_not_accepted` sonucunu verdi. Sıfır yeni iş, HTTP isteği, teslim çağrısı, gönderim ve makbuz. |
+
+| Sağlayıcı ve kapsam | Product, iki gün | Channel, iki gün | Eşleşen makbuz | Günlük toplam, her seviye ayrı |
+|---|---:|---:|---:|---|
+| Meta · doğrulanmış satışsız gün | 6 | 6 | 12/12 | 6 tıklama, 12 USD harcama, 2 USD CPC. Varyant 202 ana ürün 102’ye bağlandı. Satış, adet ve harcama sonrası satış gönderilmedi. |
+| Google Ads · Merchant 99, PMax ve Shopping | 4 | 4 | 8/8 | 25 tıklama, 50 USD harcama, 2 USD CPC, 5 adet, 250 USD satış, harcama sonrası 200 USD, ROAS 5. |
+| Klaviyo · Campaign ve Flow, e-posta, SMS ve WhatsApp | 20 | 20 | 40/40 | 15 tıklama, 45 USD harcama, 3 USD CPC, 9 adet, 205 USD satış, harcama sonrası 160 USD, ROAS 4,555556. |
+| **Toplam** | **30** | **30** | **60/60** | Product ve Channel aynı performansı iki düzeyde gösterir. |
+
+**İlk karşılaştırmadaki farklar.** 27’nin ham içeriği korundu. Meta’da dört sayfanın yalnız saklama tarihi uzadı. İki pakette saklama ve devir bilgileri güncellendi. Google’da 28 işlenirken ortak kimlik kanıtlarının saklama süresi uzadı. 27’ye dönüldüğünde bu ortak kanıtlar değişmedi. Klaviyo’da 27’nin okumasına gelen iki ek kayıt 28 tarihli boş SMS ve WhatsApp tıklama kapsamlarıydı. 28’in tıklamaları ve satışları 27’ye taşınmadı.
+
+**Tekrar yolu ve sınırlar.** Yerel bağımsız denetim dizini `Y01-independent4-1798828059543` içinde `Rapor.md`, sağlayıcı başına `M`, `G`, `K` ön ekli satır, toplam, ilerleme ve tekrar kanıtları bulunur. İzole PostgreSQL 17.11, 214 migration dosyası, sentetik HTTP yanıtları kullanıldı. Yerel ortamda pg_cron ve iki zamanlama çağrısı çalıştırılmadı. 28 tamamlandıktan sonraki durumdan ayrı bir kopyada 27’nin devamı başlatıldı. Ek tanı koşuları 60 teslime dahil edilmedi.
+
+Bu sonuç [satışlı Meta](D03-HAM-KAYIT.md#y01-1-meta-satis), dolu Search, katalogsuz PMax, [Funnel ve Contribution, tek seviye eksikliği](D05-SHOPIFY-ANALIZLER.md#y01-1-b4), kayıp Shopify makbuzu, eşzamanlı başvuru, otomatik zamanlama veya canlı Shopify Analizler kabulünü kapsamaz. [İlgili fazlara devredilen yedi bulgunun](#y01-1-devir) diğer kabul koşulları açık kalır.
 
 ### Mevcut fazlara devir
 

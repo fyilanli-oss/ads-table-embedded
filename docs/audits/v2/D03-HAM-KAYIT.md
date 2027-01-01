@@ -34,3 +34,17 @@ Günlük ilerleme okuyucusu aynı denemenin sıralı paketlerini tanıyor. Yenid
 [Ortak ilerleme tasarımı · 3 · Tam grupları koruyarak Dataset’e devam](README.md#y01-1-ortak-ilerleme) · Uygulama ve kabul açık.
 
 [Y01.1 · Dört adım](README.md#y01-1-dort-adim) · 3 · Özgün iş bağını ve tam grupları koru. Çalışan değiştiğinde iş emri ve makbuzlar korunur. Yalnız güvenli duruş ve güncel yetki doğrulandıktan sonra yarım kaldığı kesinleşen okuma grubunu baştan al.
+
+<a id="y01-1-meta-satis"></a>
+
+## Y01.1 · Meta satış eşlemesi ve dolu Shopify teslimi · Açık
+
+1 Ocak 2027 · [Üçüncü adımın bağımsız denetimi](README.md#y01-1-adim3-denetim) · Yerel ürün sürümü `02198a1f` · İlk inceleme D03, teslim doğrulaması [D05](D05-SHOPIFY-ANALIZLER.md#y01-1-b4). Tek açık kayıt burada tutulur.
+
+**Gözlenen.** Satışlı günlük Meta örneğinde iki ham paket doğrulandı. `shopify_product_verification` sonrasında iş `awaiting_dataset` durumunda `meta_sale_evidence_unresolved` gerekçesiyle bekledi. Yayın ve Shopify teslimi oluşmadı. Kullanıcı bu satış için güncel rapor satırı alamaz. Kaynakta satış olmaması sonucu çıkarılamaz.
+
+**İlk eksik bağlantı.** `app/lib/database/dataset-reconciliation.server.js` 143–152 günlük Meta aktarımına doğrulanmış `saleEvidence` vermiyor. `app/lib/providers/stored-meta-dataset.server.js` 211–213 satış satırlarını üretmek için bu kanıtı arıyor. Bu gözlem tek başına sağlayıcının veriyi sunmadığını veya kilit düzeltmesinin başarısız olduğunu göstermez.
+
+**Kapanış ölçütü.** D03, olağan satışlı günlük akışta doğrulanmış ürün ve satış bağını kaynaktan Dataset yazımına ve geri okumaya kadar göstermeli. D05, aynı kayıttan gelen dolu Conversions Product ve Channel satırlarını gerçek teslim rolüyle doğrulamalı. Yalnız son kilit bırakma çağrısını keserek aktif, eksik ve belirsiz teslimde kilidin korunduğunu, tüm satırlar doğrulanıp süre dolduğunda yalnız ilgili kilidin kalktığını ve tekrar gönderim olmadığını bağımsız olarak sınamalı. İki kanıt da gelene kadar kayıt açık kalır.
+
+**Kanıt sınırı.** `independent-current.log` içindeki `M-sale` satışlı denemedir. `M-delivery` ise geniş yerel test rolüyle USD Contribution için iki doğrulanmış boş görünüm üretti. Sıfır HTTP isteğiyle süre sonunda kilit kalktı. Bu ikinci sonuç dolu Conversions teslimini doğrulamaz.

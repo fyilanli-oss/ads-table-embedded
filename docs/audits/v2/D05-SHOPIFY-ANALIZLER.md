@@ -58,6 +58,8 @@ D06 ile sağlayıcı verisinin Shopify’a aktarım yetkisini, ilk bağlantı ve
 
 [Ortak kabulde](README.md#y01-1-devir) Meta, Google Ads ve Klaviyo için Conversions, Funnel ve Contribution teslimlerini Product ve Channel düzeylerinde ayrı doğrula. Eksik, desteklenmeyen veya sonucu bilinmeyen teslimi başarılı sayma. Doğrulanmış boş raporu eksik rapordan ayır. Shopify’ın isteği kabulü ve rapor ekranında görünürlük ayrı doğrulanmalı.
 
+[Meta satışlı teslimin açık kaydı ve kapanış koşulları](D03-HAM-KAYIT.md#y01-1-meta-satis) · D03 satış bağını doğruladıktan sonra D05 aynı işin dolu Conversions Product ve Channel teslimlerini ve kilit davranışını burada sınar. Sonuç D03’teki tek kayda işlenir.
+
 <a id="y01-1-b5"></a>
 
 ## Y01.1 · Bulgu 5 · Yalnız eksik teslimi hazırlama · Açık

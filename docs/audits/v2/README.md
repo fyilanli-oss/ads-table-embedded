@@ -1,6 +1,6 @@
 # AdsTable — Teknik Denetim V2
 
-[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Geçici teknik kesintiler · Ortak 72 saat kuralı](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme) · [Notifications](#faz-1-5-notifications) · [Dört adım](#y01-1-dort-adim)
+[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Geçici teknik kesintiler · Ortak 72 saat kuralı](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme) · [Notifications](#faz-1-5-notifications) · [Dört adım](#y01-1-dort-adim) · [Üçüncü adımın denetim sonucu](#y01-1-adim3-denetim)
 
 [30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
 
@@ -581,6 +581,24 @@ Sürenin dolması çalışanın durduğunu kanıtlamaz. `review_refresh_interrup
 2. Daha önce yola çıkan istekleri ayır. Her kota denemesinin kimliğini gönderim öncesinde iş, çalışma sürümü ve adım ile kalıcı olarak ilişkilendir. Yanıtsız salt okuma isteğinin kotasını kullanılmış say. Eski çalışanın etkisi kesildiyse ve bu okumanın kalıcı bir yazıma yol açmadığı doğrulandıysa kota kaydı tek başına işi kilitlemez. 4. adımda yalnız yarım gruba ilk sayfadan dönülebilir. Sonucu belirsiz yazım veya teslimin rezervasyonunu serbest bırakma. Yalnız kullanılmadığı kanıtlanan ayrılmış kapasiteyi çöz. Harcanan kota, diğer engeller ve gerçek izin kaybı korunur.
 3. Shopify gönderimi kapanmış refresh’ten bağımsızdır. Gönderim çalışanının kendi yetkisini doğrula. Sahipsiz `refresh_publications` kaydını çözerken sonucu belirsiz satırların rezervasyonunu silme. Geç gelen makbuz sadece eşleşen eski teslim için kanıttır. Yeni sürümü ilerletemez. İki saati aşan açık makbuz [Y01.9 kapsamında](D04-VERITABANI.md#y01-9-shopify) iLert’e bildirilir. Alarm tekrar gönderim izni vermez.
 4. Eski çalışanın yetkisini sonlandır ve yalnız ona ait güvenle çözülebilen beklemeleri eşleşme denetimiyle tek işlemde kaldır. Yarım iş emri aynı `jobId` ve özgün makbuzlarıyla açık kalır. Yeni çalışan 4. adımda kendi yetkisiyle devam eder. İş emrini ancak Dataset yazımı ve geri okuması doğrulandıktan sonra kapat. Tamamlanmış işi yeniden açma. Başka işin kilidine dokunma. Sonucu belirsiz yazım veya teslim varsa aynı kapsamda ikinci işlemi engelle.
+
+<a id="y01-1-adim3-denetim"></a>
+
+#### 1 Ocak 2027 · Üçüncü adımın bağımsız yeniden denetimi
+
+**Önceki üç hata kapandı.** İlk denetim `9386c8b5`, yeniden denetim yerel `codex/d01-eo07a-integration` dalında `02198a1fb1e2213de7f4c8ed560a4ad84d3c0e07`. [Satışlı Meta teslimi D03’te açık](D03-HAM-KAYIT.md#y01-1-meta-satis). Bu karar yalnız aşağıdaki üç kusuru kapsar. [Yedi faz devrinin](#y01-1-devir) durumunu değiştirmez.
+
+| Kapanan bulgu | Neden ve kullanıcıya etkisi | Düzeltme ve bağımsız kontrol |
+|---|---|---|
+| 1 · Ham yazım onayı kaybolunca bekleme erken kalkıyordu | Paket kaydedilmiş olsa da yanıt gelmediğinde iş yeniden yazıma açılabiliyordu. | `89aa646f` · Yazımdan önce paket kimliği kaydediliyor. Makbuz ve içerik doğrulanana kadar bekleme korunuyor. Meta, Google Ads ve Klaviyo’da `account_performance` yazımının COMMIT yanıtı kesildi. Üç kontrolde de iş `running/uncertain` kaldı. İkinci yazım ve ek HTTP isteği olmadı. |
+| 2 · İlk kota kaydından önce kesilen iş takılı kalıyordu | İstek başlangıcında takip bilgisi eksikti. Hiç istek çıkmasa bile sonraki çalışma engelleniyordu. | `a9eb514a` · Takip bilgisi `request_intent` ile birlikte kaydediliyor. Üç sağlayıcıda ilk Shopify Partner kotasından önce kesinti oluşturuldu. İlk kontrol bekletti, ikincisi `paused/resolved` durumuna geçirdi, üçüncüsü sonucu değiştirmedi. Eski çalışan istek gönderemedi. Başlangıç kanıtı eksik eski kayıtlar korundu. |
+| 3 · Teslim sonrası kilit hesap değişikliğini engelliyordu | İş tamamlandığı için son kilit kaldırma çağrısı kaybolduğunda yayın tekrar incelenmiyordu. | `02198a1f` · Süre dolunca iki doğrulanmış görünümün beklenen satırları makbuzlarla eşleştiriliyor. Conversions için Google Ads 2 Product + 2 Channel, Klaviyo 10 Product + 10 Channel tesliminde yalnız ilgili kilit kalktı. Hesap değişikliği engeli çözüldü. Tamamlanmış iş, bitiş zamanı ve makbuzlar değişmedi. |
+
+Süresi devam eden tam teslimlerde, ilk istek yoldayken ve yalnız bir makbuz varken kilit korundu. Google Ads’te ilk Product isteğinin yanıtı da kaybolunca bir `unconfirmed`, sıfır `received` görüldü. Süre sonrasında iki kontrolde de kilit kaldı ve ikinci istek çıkmadı.
+
+**Kanıt.** İzole PostgreSQL 17.11, 212 migration, sentetik HTTP. Node testleri 70 + 26 + 33 = 129/129. On ana deneyde beklenen davranış gözlendi. Bunlardan `M-sale` satışın teslim edilmeden nerede durduğunu gösterdi. İlk Meta normal çalışmasında SQL zaman aşımı oldu. Aynı girdiler ve süre sınırlarıyla yeni izole veritabanındaki tekrar tamamlandı. Canlı sağlayıcı, Shopify Analizler ekranı, eşzamanlı iki yayın ve otomatik yeniden başlatma sınanmadı.
+
+**Tekrar yolu.** Yerel bağımsız denetim dizini `Y01-audit-0219-1798817080783` içinde `Rapor.md`, `independent-current.log` ve `independent-unknown.log` bulunur. Ürün dalında `tests/fixtures/y01-interrupted-dispatch.js` ve `operations.review_refresh_interrupted_work` ile üç kesinti noktasında aynı işin durumunu, kotayı, makbuzları ve kilidi süre öncesi ve sonrası karşılaştır. Beklenen satırları tamamlamak için prova verisini değiştirme.
 
 ### 4. Güncel akışı sürdürürken eksikleri tamamla · 24 ve 25
 

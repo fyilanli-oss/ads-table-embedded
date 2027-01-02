@@ -1,0 +1,1248 @@
+{
+  "head": "52e11ff82591427776ebed097182c8ef0d3da800",
+  "audit": "368421e1161789f86c9d4f903c5a94ad8409d4cc",
+  "scope": "D01 F08 V1 Faz 1. İzole PostgreSQL 17.11, 187 migration. pg_cron yok. Sentetik HTTP ve teslim. Gerçek uygulama işlevleri ve gerçek yerel PostgreSQL kullanıldı. Canlı sağlayıcı, Shopify Analizler, görsel kabul ve otomatik başlatma sınanmadı.",
+  "cases": [
+    {
+      "id": "F08.1",
+      "action": "Meta bağlantısı kesilir",
+      "expected": "Google ve Klaviyo devam eder.",
+      "variants": [
+        {
+          "fixture": "F08.1",
+          "healthy": [
+            "Google Ads",
+            "Klaviyo"
+          ],
+          "excluded": [
+            "Meta"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "disconnected"
+          }
+        }
+      ],
+      "method": [
+        "entry08.mjs",
+        "entry-review.mjs",
+        "job08.mjs"
+      ],
+      "evidence": [
+        "proof/F08.1.json",
+        "proof/run-1.json",
+        "proof/job-1-google_ads.json",
+        "proof/job-1-klaviyo.json"
+      ],
+      "observations": [
+        {
+          "file": "job-1-google_ads.json",
+          "provider": "google_ads",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 26,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "google_ads",
+              "account_id": "123",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "file": "job-1-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 20,
+          "requests": [
+            "scope",
+            "catalog",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "klaviyo",
+              "account_id": "account-123",
+              "status": "completed"
+            }
+          ]
+        }
+      ],
+      "observed": "Meta kesildi. Google Ads ve Klaviyo aynı mağazadaki günlük işlerini tamamladı.",
+      "result": "Başarılı"
+    },
+    {
+      "id": "F08.2",
+      "action": "Google bağlantısı kesilir",
+      "expected": "Meta ve Klaviyo devam eder.",
+      "variants": [
+        {
+          "fixture": "F08.2",
+          "healthy": [
+            "Meta",
+            "Klaviyo"
+          ],
+          "excluded": [
+            "Google Ads"
+          ],
+          "reasons": {
+            "google_ads": "disconnected",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "ready_for_entitlement_check"
+          }
+        }
+      ],
+      "method": [
+        "entry08.mjs",
+        "entry-review.mjs",
+        "job08.mjs"
+      ],
+      "evidence": [
+        "proof/F08.2.json",
+        "proof/run-2.json",
+        "proof/job-2-klaviyo.json",
+        "proof/job-2-meta.json"
+      ],
+      "observations": [
+        {
+          "file": "job-2-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 20,
+          "requests": [
+            "scope",
+            "catalog",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "klaviyo",
+              "account_id": "account-123",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "file": "job-2-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 3,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "meta",
+              "account_id": "act_123",
+              "status": "completed"
+            }
+          ]
+        }
+      ],
+      "observed": "Google Ads kesildi. Meta ve Klaviyo aynı mağazadaki günlük işlerini tamamladı.",
+      "result": "Başarılı"
+    },
+    {
+      "id": "F08.3",
+      "action": "Klaviyo bağlantısı kesilir",
+      "expected": "Meta ve Google devam eder.",
+      "variants": [
+        {
+          "fixture": "F08.3",
+          "healthy": [
+            "Meta",
+            "Google Ads"
+          ],
+          "excluded": [
+            "Klaviyo"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "disconnected",
+            "meta": "ready_for_entitlement_check"
+          }
+        }
+      ],
+      "method": [
+        "entry08.mjs",
+        "entry-review.mjs",
+        "job08.mjs"
+      ],
+      "evidence": [
+        "proof/F08.3.json",
+        "proof/run-3.json",
+        "proof/job-3-google_ads.json",
+        "proof/job-3-meta.json"
+      ],
+      "observations": [
+        {
+          "file": "job-3-google_ads.json",
+          "provider": "google_ads",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 26,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "google_ads",
+              "account_id": "123",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "file": "job-3-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 3,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "meta",
+              "account_id": "act_123",
+              "status": "completed"
+            }
+          ]
+        }
+      ],
+      "observed": "Klaviyo kesildi. Meta ve Google Ads aynı mağazadaki günlük işlerini tamamladı.",
+      "result": "Başarılı"
+    },
+    {
+      "id": "F08.4",
+      "action": "Google Merchant erişimi kaybedilir",
+      "expected": "Meta ve Klaviyo devam eder.",
+      "variants": [
+        {
+          "fixture": "F08.4",
+          "healthy": [
+            "Meta",
+            "Klaviyo"
+          ],
+          "excluded": [
+            "Google Ads"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "ready_for_entitlement_check"
+          }
+        }
+      ],
+      "method": [
+        "entry08.mjs",
+        "entry-review.mjs",
+        "job08.mjs"
+      ],
+      "evidence": [
+        "proof/F08.4.json",
+        "proof/run-4.json",
+        "proof/job-4-google_ads.json",
+        "proof/job-4-klaviyo.json",
+        "proof/job-4-meta.json"
+      ],
+      "observations": [
+        {
+          "file": "job-4-google_ads.json",
+          "provider": "google_ads",
+          "day": "2026-12-27",
+          "status": "unconfirmed",
+          "reason": "provider_permission_denied",
+          "errors": [],
+          "sources": 22,
+          "requests": [
+            "scope"
+          ],
+          "jobs": [
+            {
+              "provider": "google_ads",
+              "account_id": "123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-4-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 20,
+          "requests": [
+            "scope",
+            "catalog",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "klaviyo",
+              "account_id": "account-123",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "file": "job-4-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 3,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "meta",
+              "account_id": "act_123",
+              "status": "completed"
+            }
+          ]
+        }
+      ],
+      "observed": "Merchant ürün okuması 403 ile reddedildi. Google işi paused, iki önceki kaynak kaydı saklandı, Google Dataset yazılmadı. Aynı mağazada Meta ve Klaviyo günlük işlerini tamamladı.",
+      "result": "Başarılı"
+    },
+    {
+      "id": "F08.5",
+      "action": "Bir sağlayıcının gerekli izinleri eksilir",
+      "expected": "Yalnız ilgili sağlayıcı durur.",
+      "variants": [
+        {
+          "fixture": "F08.5_G",
+          "healthy": [
+            "Meta",
+            "Klaviyo"
+          ],
+          "excluded": [
+            "Google Ads"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "ready_for_entitlement_check"
+          }
+        },
+        {
+          "fixture": "F08.5_K",
+          "healthy": [
+            "Meta",
+            "Google Ads"
+          ],
+          "excluded": [
+            "Klaviyo"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "ready_for_entitlement_check"
+          }
+        },
+        {
+          "fixture": "F08.5_M",
+          "healthy": [
+            "Google Ads",
+            "Klaviyo"
+          ],
+          "excluded": [
+            "Meta"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "ready_for_entitlement_check"
+          }
+        }
+      ],
+      "method": [
+        "entry08.mjs",
+        "entry-review.mjs",
+        "job08.mjs"
+      ],
+      "evidence": [
+        "proof/F08.5_G.json",
+        "proof/F08.5_K.json",
+        "proof/F08.5_M.json",
+        "proof/run-5_K.json",
+        "proof/job-5_K-google_ads.json",
+        "proof/job-5_K-klaviyo.json",
+        "proof/job-5_K-meta.json"
+      ],
+      "observations": [
+        {
+          "file": "job-5_K-google_ads.json",
+          "provider": "google_ads",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 26,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "google_ads",
+              "account_id": "123",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "file": "job-5_K-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "provider_permission_denied",
+          "errors": [],
+          "sources": 1,
+          "requests": [
+            "scope"
+          ],
+          "jobs": [
+            {
+              "provider": "klaviyo",
+              "account_id": "account-123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-5_K-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 3,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "meta",
+              "account_id": "act_123",
+              "status": "completed"
+            }
+          ]
+        }
+      ],
+      "observed": "Meta, Google Ads ve Klaviyo ayrı ayrı yetki reddinde durdu. Her varyantta diğer iki hesabın uygulama okuyucuları çalıştı. Klaviyo reddinde ayrıca Meta ve Google Ads günlük işleri tamamlandı.",
+      "result": "Başarılı"
+    },
+    {
+      "id": "F08.8",
+      "action": "İki sağlayıcı bağlantısını kaybeder",
+      "expected": "Kalan sağlayıcı çalışır.",
+      "variants": [
+        {
+          "fixture": "F08.8_G",
+          "healthy": [
+            "Google Ads"
+          ],
+          "excluded": [
+            "Meta",
+            "Klaviyo"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "disconnected",
+            "meta": "disconnected"
+          }
+        },
+        {
+          "fixture": "F08.8_K",
+          "healthy": [
+            "Klaviyo"
+          ],
+          "excluded": [
+            "Meta",
+            "Google Ads"
+          ],
+          "reasons": {
+            "google_ads": "disconnected",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "disconnected"
+          }
+        },
+        {
+          "fixture": "F08.8_M",
+          "healthy": [
+            "Meta"
+          ],
+          "excluded": [
+            "Google Ads",
+            "Klaviyo"
+          ],
+          "reasons": {
+            "google_ads": "disconnected",
+            "klaviyo": "disconnected",
+            "meta": "ready_for_entitlement_check"
+          }
+        }
+      ],
+      "method": [
+        "entry08.mjs",
+        "entry-review.mjs",
+        "job08.mjs"
+      ],
+      "evidence": [
+        "proof/F08.8_G.json",
+        "proof/F08.8_K.json",
+        "proof/F08.8_M.json",
+        "proof/run-8_G.json",
+        "proof/run-8_K.json",
+        "proof/run-8_M.json",
+        "proof/job-8_G-google_ads.json",
+        "proof/job-8_K-klaviyo.json",
+        "proof/job-8_M-meta.json"
+      ],
+      "observations": [
+        {
+          "file": "job-8_G-google_ads.json",
+          "provider": "google_ads",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 26,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "google_ads",
+              "account_id": "123",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "file": "job-8_K-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 20,
+          "requests": [
+            "scope",
+            "catalog",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "klaviyo",
+              "account_id": "account-123",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "file": "job-8_M-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 3,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "meta",
+              "account_id": "act_123",
+              "status": "completed"
+            }
+          ]
+        }
+      ],
+      "observed": "Üç ayrı mağaza kurulumunda iki sağlayıcı kesildi. Sırayla yalnız kalan Meta, Google Ads ve Klaviyo günlük işini tamamladı.",
+      "result": "Başarılı"
+    },
+    {
+      "id": "F08.9",
+      "action": "Bir sağlayıcının kurulumu yarım kalır",
+      "expected": "Kurulumu tamamlanan sağlayıcılar çalışır.",
+      "variants": [
+        {
+          "fixture": "F08.9_G",
+          "healthy": [
+            "Meta",
+            "Klaviyo"
+          ],
+          "excluded": [
+            "Google Ads"
+          ],
+          "reasons": {
+            "google_ads": "pending_account_selection",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "ready_for_entitlement_check"
+          }
+        },
+        {
+          "fixture": "F08.9_K",
+          "healthy": [
+            "Meta",
+            "Google Ads"
+          ],
+          "excluded": [
+            "Klaviyo"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "pending_account_selection",
+            "meta": "ready_for_entitlement_check"
+          }
+        },
+        {
+          "fixture": "F08.9_M",
+          "healthy": [
+            "Google Ads",
+            "Klaviyo"
+          ],
+          "excluded": [
+            "Meta"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "pending_account_selection"
+          }
+        }
+      ],
+      "method": [
+        "entry08.mjs",
+        "entry-review.mjs",
+        "job08.mjs"
+      ],
+      "evidence": [
+        "proof/F08.9_G.json",
+        "proof/F08.9_K.json",
+        "proof/F08.9_M.json",
+        "proof/run-9_G.json",
+        "proof/job-9_G-klaviyo.json",
+        "proof/job-9_G-meta.json"
+      ],
+      "observations": [
+        {
+          "file": "job-9_G-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 20,
+          "requests": [
+            "scope",
+            "catalog",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "klaviyo",
+              "account_id": "account-123",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "file": "job-9_G-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 3,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "meta",
+              "account_id": "act_123",
+              "status": "completed"
+            }
+          ]
+        }
+      ],
+      "observed": "Üç yarım kurulum varyantında diğer ikisi kaynak okudu. Google kurulumu yarımken Meta ve Klaviyo günlük işleri de tamamlandı.",
+      "result": "Başarılı"
+    },
+    {
+      "id": "F08.10",
+      "action": "Products kaldırılır",
+      "expected": "Üç sağlayıcının refresh işlemleri durur.",
+      "variants": [
+        {
+          "fixture": "F08.10",
+          "healthy": [],
+          "excluded": [
+            "Meta",
+            "Google Ads",
+            "Klaviyo"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "ready_for_entitlement_check"
+          }
+        }
+      ],
+      "method": [
+        "entry08.mjs",
+        "entry-review.mjs",
+        "job08.mjs",
+        "single08.mjs"
+      ],
+      "evidence": [
+        "proof/F08.10.json",
+        "proof/run-10.json",
+        "proof/run-10_G.json",
+        "proof/run-10_joint.json",
+        "proof/run-10_K.json",
+        "proof/run-10_M.json",
+        "proof/job-10-google_ads.json",
+        "proof/job-10-klaviyo.json",
+        "proof/job-10-meta.json",
+        "proof/job-10_G-google_ads.json",
+        "proof/job-10_joint-google_ads.json",
+        "proof/job-10_joint-klaviyo.json",
+        "proof/job-10_joint-meta.json",
+        "proof/job-10_K-klaviyo.json",
+        "proof/job-10_M-meta.json"
+      ],
+      "observations": [
+        {
+          "file": "job-10-google_ads.json",
+          "provider": "google_ads",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "admission_unconfirmed",
+          "errors": [
+            [
+              "operations.read_refresh_preflight_snapshot",
+              "57014"
+            ]
+          ],
+          "sources": 0,
+          "requests": [],
+          "jobs": []
+        },
+        {
+          "file": "job-10-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "admission_unconfirmed",
+          "errors": [
+            [
+              "operations.read_refresh_preflight_snapshot",
+              "57014"
+            ]
+          ],
+          "sources": 0,
+          "requests": [],
+          "jobs": []
+        },
+        {
+          "file": "job-10-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "admission_unconfirmed",
+          "errors": [
+            [
+              "operations.read_refresh_preflight_snapshot",
+              "57014"
+            ]
+          ],
+          "sources": 0,
+          "requests": [],
+          "jobs": []
+        },
+        {
+          "file": "job-10_G-google_ads.json",
+          "provider": "google_ads",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "authority_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [
+            "scope"
+          ],
+          "jobs": [
+            {
+              "provider": "google_ads",
+              "account_id": "123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-10_joint-google_ads.json",
+          "provider": "google_ads",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "authority_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [
+            "scope"
+          ],
+          "jobs": [
+            {
+              "provider": "google_ads",
+              "account_id": "123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-10_joint-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "authority_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [
+            "scope"
+          ],
+          "jobs": [
+            {
+              "provider": "klaviyo",
+              "account_id": "account-123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-10_joint-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "authority_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [
+            "scope"
+          ],
+          "jobs": [
+            {
+              "provider": "meta",
+              "account_id": "act_123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-10_K-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "authority_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [
+            "scope"
+          ],
+          "jobs": [
+            {
+              "provider": "klaviyo",
+              "account_id": "account-123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-10_M-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "authority_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [
+            "scope"
+          ],
+          "jobs": [
+            {
+              "provider": "meta",
+              "account_id": "act_123",
+              "status": "paused"
+            }
+          ]
+        }
+      ],
+      "observed": "Aynı mağazada üç iş de authority_required ile durakladı. Products eksikliğinde her sağlayıcının ayrı günlük denemesi authority_required ile durdu. Sağlayıcı veri isteği yok. İlk üç hesaplı deneme 57014 zaman aşımıyla ön kontrolde kaldı.",
+      "result": "Başarılı"
+    },
+    {
+      "id": "F08.11",
+      "action": "Orders kaldırılır",
+      "expected": "Üç sağlayıcının ürün bazlı refresh işlemleri devam eder.",
+      "variants": [
+        {
+          "fixture": "F08.11",
+          "healthy": [
+            "Meta",
+            "Google Ads",
+            "Klaviyo"
+          ],
+          "excluded": [],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "ready_for_entitlement_check"
+          }
+        }
+      ],
+      "method": [
+        "entry08.mjs",
+        "entry-review.mjs",
+        "job08.mjs"
+      ],
+      "evidence": [
+        "proof/F08.11.json",
+        "proof/run-11.json",
+        "proof/job-11-google_ads.json",
+        "proof/job-11-klaviyo.json",
+        "proof/job-11-meta.json"
+      ],
+      "observations": [
+        {
+          "file": "job-11-google_ads.json",
+          "provider": "google_ads",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 26,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "google_ads",
+              "account_id": "123",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "file": "job-11-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 20,
+          "requests": [
+            "scope",
+            "catalog",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "klaviyo",
+              "account_id": "account-123",
+              "status": "completed"
+            }
+          ]
+        },
+        {
+          "file": "job-11-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "completed",
+          "errors": [],
+          "sources": 3,
+          "requests": [
+            "scope",
+            "product",
+            "product"
+          ],
+          "jobs": [
+            {
+              "provider": "meta",
+              "account_id": "act_123",
+              "status": "completed"
+            }
+          ]
+        }
+      ],
+      "observed": "Orders kaldırıldı, Products korundu. Aynı mağazada üç günlük iş tamamlandı.",
+      "result": "Başarılı"
+    },
+    {
+      "id": "F08.12",
+      "action": "AdsTable kullanım hakkı sona erer",
+      "expected": "Üç sağlayıcının refresh işlemleri durur.",
+      "variants": [
+        {
+          "fixture": "F08.12",
+          "healthy": [],
+          "excluded": [
+            "Meta",
+            "Google Ads",
+            "Klaviyo"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "ready_for_entitlement_check"
+          }
+        }
+      ],
+      "method": [
+        "entry08.mjs",
+        "entry-review.mjs",
+        "job08.mjs",
+        "single08.mjs"
+      ],
+      "evidence": [
+        "proof/F08.12.json",
+        "proof/run-12.json",
+        "proof/run-12_joint.json",
+        "proof/run-12_M.json",
+        "proof/job-12-google_ads.json",
+        "proof/job-12-klaviyo.json",
+        "proof/job-12-meta.json",
+        "proof/job-12_joint-google_ads.json",
+        "proof/job-12_joint-klaviyo.json",
+        "proof/job-12_joint-meta.json",
+        "proof/job-12_M-meta.json"
+      ],
+      "observations": [
+        {
+          "file": "job-12-google_ads.json",
+          "provider": "google_ads",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "entitlement_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [],
+          "jobs": [
+            {
+              "provider": "google_ads",
+              "account_id": "123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-12-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "entitlement_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [],
+          "jobs": [
+            {
+              "provider": "klaviyo",
+              "account_id": "account-123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-12-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "admission_unconfirmed",
+          "errors": [
+            [
+              "operations.read_refresh_preflight_snapshot",
+              "57014"
+            ]
+          ],
+          "sources": 0,
+          "requests": [],
+          "jobs": []
+        },
+        {
+          "file": "job-12_joint-google_ads.json",
+          "provider": "google_ads",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "entitlement_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [],
+          "jobs": [
+            {
+              "provider": "google_ads",
+              "account_id": "123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-12_joint-klaviyo.json",
+          "provider": "klaviyo",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "entitlement_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [],
+          "jobs": [
+            {
+              "provider": "klaviyo",
+              "account_id": "account-123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-12_joint-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "entitlement_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [],
+          "jobs": [
+            {
+              "provider": "meta",
+              "account_id": "act_123",
+              "status": "paused"
+            }
+          ]
+        },
+        {
+          "file": "job-12_M-meta.json",
+          "provider": "meta",
+          "day": "2026-12-27",
+          "status": "stopped",
+          "reason": "entitlement_required",
+          "errors": [],
+          "sources": 0,
+          "requests": [],
+          "jobs": [
+            {
+              "provider": "meta",
+              "account_id": "act_123",
+              "status": "paused"
+            }
+          ]
+        }
+      ],
+      "observed": "Aynı mağazadaki tekrar denemesinde üç iş de entitlement_required ile durakladı. Abonelik subscription_required durumuna geçti. Google Ads ve Klaviyo birlikte, Meta ayrı denemede entitlement_required ile durdu. İlk ortak denemede Meta ön kontrolü 57014 zaman aşımına uğradı. Bağımsız ürün doğrulama işlevi çalışabildi.",
+      "result": "Başarılı"
+    },
+    {
+      "id": "F08.13",
+      "action": "Bir sağlayıcının hesap bilgileri eksiktir",
+      "expected": "Ortak iş hazırlığı diğer sağlayıcılar için tamamlanır.",
+      "variants": [
+        {
+          "fixture": "F08.13_G",
+          "healthy": [
+            "Meta",
+            "Klaviyo"
+          ],
+          "excluded": [
+            "Google Ads"
+          ],
+          "reasons": {
+            "google_ads": "pending_account_selection",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "ready_for_entitlement_check"
+          }
+        },
+        {
+          "fixture": "F08.13_K",
+          "healthy": [
+            "Meta",
+            "Google Ads"
+          ],
+          "excluded": [
+            "Klaviyo"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "pending_account_selection",
+            "meta": "ready_for_entitlement_check"
+          }
+        },
+        {
+          "fixture": "F08.13_M",
+          "healthy": [
+            "Google Ads",
+            "Klaviyo"
+          ],
+          "excluded": [
+            "Meta"
+          ],
+          "reasons": {
+            "google_ads": "ready_for_entitlement_check",
+            "klaviyo": "ready_for_entitlement_check",
+            "meta": "pending_account_selection"
+          }
+        }
+      ],
+      "method": [
+        "entry08.mjs",
+        "entry-review.mjs",
+        "job08.mjs"
+      ],
+      "evidence": [
+        "proof/F08.13_G.json",
+        "proof/F08.13_K.json",
+        "proof/F08.13_M.json",
+        "proof/run-13_G.json",
+        "proof/run-13_K.json",
+        "proof/run-13_M.json"
+      ],
+      "observations": [],
+      "observed": "Her sağlayıcı için hesap seçimi ayrı bırakıldı. pending_account_selection kaydedildi. Her varyantta diğer iki hesap gerçek ön kontrol adayları arasındaydı. Günlük iş başlatılmadı.",
+      "result": "Başarılı"
+    }
+  ]
+}

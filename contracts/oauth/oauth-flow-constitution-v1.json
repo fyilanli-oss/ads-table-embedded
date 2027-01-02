@@ -1763,7 +1763,7 @@
       "supabase/migrations/20261216210000_eo07a_shopify_conversions_delivery_authority.sql": "b84012554d8e6f225561d6decc74d5a44155fc68e44ef0d24f915eadfdb7175e",
       "supabase/migrations/20261216230000_eo07a_klaviyo_product_intent.sql": "080f6272c65bf06e877037f3cba8ff56cd174276c30b45e0c23ca24fcc1a2afa",
       "supabase/migrations/20261218100000_eo07a_klaviyo_mobile_clicks.sql": "d71e3eb5a08e9c241064b0901d60c8bc3bf2de88f091248609812870004c24c9",
-      "tests/a6-docs-01-turkish-standardization.test.js": "d42604f2600cf7390db18840415bd650c905aa07d004e6ab723b7a30796545e0",
+      "tests/a6-docs-01-turkish-standardization.test.js": "0b802bdc34159070e51cf53c2f5caec6969d3b5eb2feb75bfa46addc98ceb662",
       "tests/a6-tech-01-f01c-scoped-recovery.test.js": "3bd869071d5042402215176a99bf14dcebce6d3d0497ffcba946038050701792",
       "tests/eo-01c-preview-shell.test.js": "82e5c397b0aebdcd1585b24d4bfd8e6bad8e36ec6f608b884ab427f0e94570d8",
       "tests/eo-03a-oauth-transaction-boundary.test.js": "b364193460356370d1128000e6c0b61e975b2d79b896135d97ce648bc30a7747",
@@ -7917,6 +7917,36 @@
           },
           "scope": "Document fresh Development plan preparation and requested request bound. Documentation only."
         }
+      ]
+    },
+    {
+      "id": "docs-01-audit-v2-inventory-529-2026-12-30",
+      "date": "2026-12-30",
+      "owner_approval": {
+        "explicit": true,
+        "source": "Firat approved the DOCS-01 inventory test, both protection records and submission to PR #529 after local checks."
+      },
+      "rationale": "List the 46 tracked audit V2 Markdown files individually and check 135 unique paths. Preserve the accepted 63-document baseline and strict inventory equality. No application or permission changes.",
+      "scope": {
+        "runtime_code": false,
+        "live_database": false,
+        "live_provider": false,
+        "config": false,
+        "merge": false,
+        "deploy": false
+      },
+      "tests": [
+        "node --test tests/a6-docs-01-turkish-standardization.test.js tests/oauth-flow-constitution.test.js tests/raw-source-constitution.test.js"
+      ],
+      "acceptance_required": [
+        "required_CI",
+        "exact_remote_content_verification",
+        "separate_merge_approval",
+        "native_desktop_mobile_owner_review"
+      ],
+      "changed_paths": [
+        "contracts/oauth/oauth-flow-constitution-v1.json",
+        "tests/a6-docs-01-turkish-standardization.test.js"
       ]
     }
   ],

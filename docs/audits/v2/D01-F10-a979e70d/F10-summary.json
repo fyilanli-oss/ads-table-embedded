@@ -1,0 +1,193 @@
+{
+  "head": "a979e70d63d7d3043dbff98064d654434b4246a0",
+  "audit": "34ade05414be432c27226ec23d0e72d5aad1e959",
+  "scope": "F10 Faz 1. Kur dönüşümü, birleşik nihai rapor, görsel kabul ve otomatik başlatma kapsam dışı. F10-method.txt ve F10-actions.txt yöntem ve sınırları içerir.",
+  "cases": [
+    {
+      "id": "F10.1",
+      "action": "Shopify Products izninin kullanımını izle",
+      "expected": "Ürün doğrulamasında kullanıldığı gösterilir.",
+      "observed": "read_products yokken ürün okuma başarısız. İzin sonrasında ürün 10 ile varyant 20 aynı mağazada candidate_verified_in_shop. Products kaldırılınca üç bağlı sağlayıcıda Refresh paused.",
+      "result": "Başarılı",
+      "method": [
+        "audit10.mjs",
+        "controls10.mjs"
+      ],
+      "evidence": [
+        "proof/F10.1.json",
+        "proof/F10.12_controls.json",
+        "F10-actions.txt"
+      ]
+    },
+    {
+      "id": "F10.2",
+      "action": "Shopify Orders izninin kullanımını izle",
+      "expected": "İzni kullanan güncel işlemler belirlenir. Kullanılmıyorsa raporlanır.",
+      "observed": "read_orders olmadan ve kaldırıldıktan sonra sipariş çağrısı 0. Gerçek okuyucu izinle 2 order_headers, 2 order_lines, 4 order_journey çağrısı ve iki izin kontrolü yaptı. Otomatik toplama veya son rapor tüketimi sınanmadı.",
+      "result": "Başarılı",
+      "method": [
+        "audit10.mjs",
+        "controls10.mjs"
+      ],
+      "evidence": [
+        "proof/F10.2.json",
+        "proof/F10.12_controls.json",
+        "F10-actions.txt"
+      ]
+    },
+    {
+      "id": "F10.3",
+      "action": "Meta tek reklam hesabı seç",
+      "expected": "Gereksiz ikinci hesap seçimi istenmez.",
+      "observed": "Meta için yalnız act_123 seçildi. select_reporting gönderilmeden bağlantı tamamlandı. İki günlük Insights isteği bu hesaba gitti.",
+      "result": "Başarılı",
+      "method": [
+        "audit10.mjs"
+      ],
+      "evidence": [
+        "proof/F10.3.json"
+      ]
+    },
+    {
+      "id": "F10.4",
+      "action": "Meta birden fazla reklam hesabı seç",
+      "expected": "Reporting Account günlük veri kaynağını belirler.",
+      "observed": "Üç reklam hesabında Reporting Account istendi. Ayrı seçimlerde 27 Aralık için Insights isteklerinin hedefi act_123 ve act_99000555 olarak değişti.",
+      "result": "Başarılı",
+      "method": [
+        "audit10.mjs"
+      ],
+      "evidence": [
+        "proof/F10.4.json",
+        "proof/F10.4_alternate.json"
+      ]
+    },
+    {
+      "id": "F10.5",
+      "action": "Google tek reklam hesabı seç",
+      "expected": "Gereksiz ikinci hesap seçimi istenmez.",
+      "observed": "Google Ads 123 tek reklam hesabı olarak seçildi. İkinci reklam hesabı adımı olmadı. Birden çok Merchant nedeniyle ayrı Merchant seçimi yapıldı.",
+      "result": "Başarılı",
+      "method": [
+        "audit10.mjs"
+      ],
+      "evidence": [
+        "proof/F10.5.json"
+      ]
+    },
+    {
+      "id": "F10.6",
+      "action": "Google birden fazla reklam hesabı seç",
+      "expected": "Reporting Account günlük veri kaynağını belirler.",
+      "observed": "Üç reklam hesabında Reporting Account seçimi 27 Aralık performans ve dönüşüm sorgularının hedefini 123 ve 9900022222 arasında değiştirdi.",
+      "result": "Başarılı",
+      "method": [
+        "audit10.mjs"
+      ],
+      "evidence": [
+        "proof/F10.6.json",
+        "proof/F10.6_alternate.json"
+      ]
+    },
+    {
+      "id": "F10.7",
+      "action": "Google tek Merchant hesabı bulunur",
+      "expected": "Doğrulamadan sonra otomatik bağlanır.",
+      "observed": "Google hesabında tek Merchant 970000001 bulundu. Manuel Merchant seçimi olmadan doğrulanıp bağlandı. Ürün okuması aynı Merchant üzerinden yapıldı.",
+      "result": "Başarılı",
+      "method": [
+        "audit10.mjs"
+      ],
+      "evidence": [
+        "proof/F10.7.json"
+      ]
+    },
+    {
+      "id": "F10.8",
+      "action": "Google birden fazla Merchant hesabı bulunur",
+      "expected": "Kullanıcının seçtiği Merchant kullanılır.",
+      "observed": "İki Merchant arasından ayrı denemelerde 970000001 ve 970000002 seçildi. Google ürün isteklerinin hesap yolu bu seçime uydu.",
+      "result": "Başarılı",
+      "method": [
+        "audit10.mjs"
+      ],
+      "evidence": [
+        "proof/F10.8.json",
+        "proof/F10.8_other.json"
+      ]
+    },
+    {
+      "id": "F10.9",
+      "action": "Klaviyo tek hesapla bağlanır",
+      "expected": "Kullanıcının açık hesap onayı korunur.",
+      "observed": "Tek hesap AbC123 için kullanıcı seçim işlevi çalıştı. Callback ve açık seçim sonrası pending, ayrı maliyet kaydı sonrası connected. Görsel modal kabulü ve seçim atlama deneyi yapılmadı.",
+      "result": "Başarılı",
+      "method": [
+        "audit10.mjs"
+      ],
+      "evidence": [
+        "proof/F10.9.json"
+      ]
+    },
+    {
+      "id": "F10.10",
+      "action": "Email Plan Cost kaydet",
+      "expected": "İlgili dönemin maliyet hesaplamasında kullanıldığı doğrulanır.",
+      "observed": "Settings 90 USD kaydetti. Ayrı geçmiş dönem hazırlığında 1 Aralık’tan geçerli 90 USD, 27 Aralık gerçek rapor okuyucusunda 90.00. E-posta kanal maliyetleri 1 ve 2 USD, toplam 3 USD. Mobil tutarlar ayrı.",
+      "result": "Başarılı",
+      "method": [
+        "cost10.mjs",
+        "natural.mjs",
+        "fxSetup.mjs",
+        "fxWatch2.mjs"
+      ],
+      "evidence": [
+        "proof/F10.10.json",
+        "proof/natural-USD.json"
+      ]
+    },
+    {
+      "id": "F10.11",
+      "action": "Klaviyo fatura dövizini seç",
+      "expected": "Maliyet kaydında korunur, FX işlemine doğru aktarılır.",
+      "observed": "EUR hesapta USD ve CAD 90 ayrı ayrı doğru kaydedildi. Aktif geçmiş dönem örneklerinde doğal günlük yol FX çözücüsü vermedi. Ayrı gerçek FX işlevi denemelerinde her iki faturada 20 satırın iki e-posta girdisinde tutar, tahmin ve fatura dövizi boş, kaynak USD. CAD 90 aktarılmadı. Sonraki işlem unconfirmed. Kur dönüşümü değerlendirilmedi.",
+      "result": "Başarısız",
+      "method": [
+        "cost10.mjs",
+        "natural.mjs",
+        "optional.mjs",
+        "fxSetup.mjs",
+        "fxWatch2.mjs",
+        "fxWatch3.mjs"
+      ],
+      "evidence": [
+        "proof/F10.11_USD.json",
+        "proof/F10.11_CAD.json",
+        "proof/natural-USD.json",
+        "proof/natural-CAD.json",
+        "proof/optional-USD.json",
+        "proof/optional-CAD.json"
+      ]
+    },
+    {
+      "id": "F10.12",
+      "action": "Dört platformun kurulum ve Settings adımlarını incele",
+      "expected": "Teknik veya onaylanmış ürün amacı bulunmayan bütün kullanıcı işlemleri ayrı ayrı raporlanır.",
+      "observed": "İlk kurulumda amaçsız zorunlu adım görülmedi. Tek seçenekli Meta ve Google Reporting Account ile tek Merchant yeniden kaydedildiğinde bağlar ve sürümler değişmedi. Bu üç tekrar ve üç teknik kanıt düğmesi normal kurulum için gerekmiyor. Shopify ve Klaviyo dahil ayrı işlem dökümü F10-actions.txt dosyasında.",
+      "result": "Başarılı",
+      "method": [
+        "audit10.mjs",
+        "controls10.mjs",
+        "same10.mjs"
+      ],
+      "evidence": [
+        "proof/F10.12.json",
+        "proof/F10.12_controls.json",
+        "proof/F10.12_same_M.json",
+        "proof/F10.12_same_G.json",
+        "proof/F10.12_same_merchant.json",
+        "F10-actions.txt"
+      ]
+    }
+  ]
+}

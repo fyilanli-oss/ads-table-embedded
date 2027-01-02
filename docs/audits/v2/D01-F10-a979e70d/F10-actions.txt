@@ -1,0 +1,30 @@
+F10.2 ve F10.12 • Kullanıcı işlemleri ve teknik kullanımlar
+Kayıtlar sunucudaki Settings işleyicileri, render edilmiş durum metinleri, yetkili okuyucular, SQL ve kod bağlantılarıyla sınırlı. Görsel kabul, canlı sağlayıcı işlemi ve arka plan görevinin kendiliğinden yürütüldüğü iddiası yok.
+
+Shopify
+• Ürün erişimi. read_products olmadan ürün doğrulama SHOPIFY_PRODUCT_READ_FAILED. İzinle ürün 10 ve varyant 20 mağaza içinde doğrulandı. İzin kaldırılınca bağlı Meta, Google Ads ve Klaviyo için Refresh paused görüldü. Orders bağlantısı Products erişimine bağlı.
+• Sipariş erişimi. Sahte Shopify HTTP yanıtlarıyla gerçek createRefreshShopifyOrderReader ve readEvidence çağrısı yapıldı. read_orders yokken izin sorgusu dışında çağrı olmadı. İzin varken 2 order_headers, 2 order_lines, 4 order_journey ve başta ve sonda birer permission_scopes çağrısı görüldü. Sipariş izni kaldırılınca okuma tekrar 0, ürün doğrulaması hâlâ başarılı. İzin teknik olarak kullanılıyor. Ürün doğrulaması ve sağlayıcı hesabı seçimi için ayrıca Orders gereği görülmedi. Siparişin otomatik toplanması veya son raporda kullanımı bu gözlemle kanıtlanmadı.
+• İzin verme, erişim kaldırma ve belirsiz sonuçta Check status farklı amaçlara hizmet eder. Sonuncusu kod incelemesidir. Shopify için doğrulanmış, amaçsız zorunlu adım yok.
+• Kanıt F10.1, F10.2, F10.12 ve F10.12_controls. Ürün yolları app/lib/refresh/quota-authority-binding.server.js 410–444, app/lib/refresh/shopify-order-background-dispatcher.server.js 18–27 ve 109–115, app/lib/refresh/shopify-order-admin-reader.server.js, app/routes/_admin.settings.tsx 1189–1215. tests/helpers/shopify-order-fixture.js sentetik yanıt ve kota bağlamını sağlar. Uygulama içindeki bağımsız okuyucu ile bu deneyde elle çağrılan okuyucu ayrıdır.
+
+Meta
+• OAuth ve reklam hesabı seçimi bağlantıyı ve izin verilen hesapları belirler. Tek seçilen hesap yeniden sorulmadı. Birden çok hesapta Reporting Account seçimi iki gerçek günlük sorgunun hedefini değiştirdi. Sonradan Reporting Account yönetimi erişim kontrolü ve değişiklik amacı taşır.
+• Tek seçenekli yönetimde act_123 yeniden kaydedilince mevcut raporlama bağı ve bağlantı sürümü değişmedi. Bu tekrar kurulum için gereksiz, zorunlu değil. Yönetim ekranını açmak erişim kontrolüne de hizmet edebilir.
+• Run Meta product test (2026-10-01) sabit tarihli teknik kanıt düğmesi. Günlük kaynak okuyucusunu çalıştırmak için gerekmedi. Düğme çalıştırılmadı.
+• Kanıt F10.3, F10.4, F10.4_alternate, F10.12_same_M. app/routes/_admin.settings.tsx 1243–1276.
+
+Google Ads
+• Tek reklam hesabı yeniden sorulmadı. Birden çok hesapta Reporting Account günlük HTTP hedefini değiştirdi. Tek Merchant doğrulandıktan sonra kendiliğinden bağlandı. Birden çok Merchant için ayrı seçim ürün okuma adresini değiştirdi.
+• Tek seçenekli yönetimde 123 yeniden kaydedildi. Reporting Account bağı ve sürümü değişmedi. Tek bağlı Merchant 970000001 ayrıca yeniden kaydedildi. Merchant bağı ve sürümü değişmedi. İki tekrar da ilk kurulum için gereksiz, zorunlu değil. Yönetim bağlantı denetimi ve daha sonra değiştirme amacı taşıyor.
+• Run Google evidence teknik kanıt düğmesi, normal kurulum için gerekmedi. Düğme çalıştırılmadı. contracts/eo-04c-google-live-evidence-trigger-v1.json.
+• Kanıt F10.5–8, F10.6_alternate, F10.8_other, F10.12_same_G, F10.12_same_merchant. app/routes/_admin.settings.tsx 1320–1388.
+
+Klaviyo
+• Tek hesabın kullanıcı tarafından onayı açık ürün kararı. Kpick öncesi ve sonrası pending gözlendi, maliyet kaydından sonra bağlantı tamamlandı. Açık seçim korunuyor. Görsel modal geçişi ve sunucunun seçim adımını atlamayı reddetmesi sınanmadı.
+• Email Plan Cost dönem başlangıcından geçerli maliyet girdisi. 90 USD örneğinde günlük 3 USD ayrıldı. Fatura dövizi kayıt amacı taşıyor. FX aktarımının eksik olması bu adımın gereksizliğini göstermez. Update spend ileriye dönük dönem değişikliğine hizmet eder. Bu son işlem kod incelemesidir.
+• Run Klaviyo evidence teknik kanıt düğmesi, bağlantıyı tamamlamak için gerekmedi. Düğme çalıştırılmadı. docs/EXECUTION_PLAN.md 4765.
+• Kanıt F10.9–11 ve F10.12. AGENTS.md tek hesap onayı ve ayrı maliyet adımı. app/routes/_admin.settings.tsx 1457–1698.
+
+Ortak yönetim
+• Resume setup, Check status, Reconnect, Disconnect ve iptal seçenekleri eksik kurulum, belirsiz işlem, yetki yenileme veya bağlantı kaldırma amaçlarına sahiptir. Bütün hata ve iptal varyantları çalıştırılmadı. Yönetim kodu app/components/use-permission-settings.tsx 407–442 ve 560, app/components/permission-setup-selection.tsx 19–70.
+• Sınanan normal kurulumda teknik veya onaylı ürün amacı bulunmayan zorunlu kullanıcı adımı saptanmadı. Seçim değişmeden yeniden kaydetme ve üç teknik kanıt düğmesi normal kullanımda gerekli değildi. Yukarıda her biri ayrı gösterildi. İlave raporlama hesabı veya Merchant alternatifi olduğunda yönetimin teknik amacı vardır.

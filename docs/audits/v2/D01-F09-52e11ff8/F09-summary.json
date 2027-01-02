@@ -1,0 +1,235 @@
+{
+  "head": "52e11ff82591427776ebed097182c8ef0d3da800",
+  "audit": "df84d1608e033d19d6161b6549b21d828bedeb97",
+  "scope": "F09 Faz 1. İlk iş uygunluğu her ilgili maddede değerlendirildi. F09.8–10 anahtar eşliği başarılı, ilk uygun iş eksik. Faz 2 değerlendirilmedi. Yöntem ve sınırlar F09-method.txt.",
+  "cases": [
+    {
+      "id": "F09.1",
+      "action": "Yalnız Shopify Products bağlanır",
+      "expected": "Sağlayıcı veri çekimi başlamaz.",
+      "observed": "Products izni etkin. Üç sağlayıcı not_connected. Hesap, fiş, aday ve iş yok.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs"
+      ],
+      "evidence": [
+        "proof/F09.1.json"
+      ]
+    },
+    {
+      "id": "F09.2",
+      "action": "Meta kurulumu tamamlanır",
+      "expected": "İlk Meta veri çekimi hemen otomatik başlar.",
+      "observed": "Meta act_123 bağlandı. Dünün anahtarı source, fakat 27 Aralık için plan unavailable_eligibility_boundary, kuyruk not_due. Fiş ve aday yok.",
+      "result": "Başarısız",
+      "method": [
+        "audit09.mjs"
+      ],
+      "evidence": [
+        "proof/F09.2.json"
+      ]
+    },
+    {
+      "id": "F09.3",
+      "action": "Google hesabı seçilir, Merchant kurulumu tamamlanmaz",
+      "expected": "Veri çekimi başlamaz.",
+      "observed": "Google 123 seçildi, select_merchant bekleniyor. Yetkili kaynak, aday ve iş yok.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs"
+      ],
+      "evidence": [
+        "proof/F09.3.json"
+      ]
+    },
+    {
+      "id": "F09.4",
+      "action": "Google Merchant kurulumu tamamlanır",
+      "expected": "İlk Google veri çekimi hemen otomatik başlar.",
+      "observed": "Google 123 ve Merchant 970000001 bağlandı. 27 Aralık anahtarı source, plan uygunluk dışında, kuyruk not_due. Fiş ve aday yok.",
+      "result": "Başarısız",
+      "method": [
+        "audit09.mjs"
+      ],
+      "evidence": [
+        "proof/F09.4.json"
+      ]
+    },
+    {
+      "id": "F09.5",
+      "action": "Klaviyo hesabı seçilir, maliyet kaydedilmez",
+      "expected": "Veri çekimi başlamaz.",
+      "observed": "AbC123 arayüzde seçildi. Maliyet girişi yapılmadı. Seçim beklemede, yetkili kaynak, aday ve iş yok.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs"
+      ],
+      "evidence": [
+        "proof/F09.5.json"
+      ]
+    },
+    {
+      "id": "F09.6",
+      "action": "Klaviyo maliyeti kaydedilir ve kurulum tamamlanır",
+      "expected": "İlk Klaviyo veri çekimi hemen otomatik başlar.",
+      "observed": "Klaviyo AbC123 ve 90 USD kaydedildi. Dünün anahtarı source, fakat plan uygunluk dışında, kuyruk not_due. Fiş ve aday yok.",
+      "result": "Başarısız",
+      "method": [
+        "audit09.mjs"
+      ],
+      "evidence": [
+        "proof/F09.6.json"
+      ]
+    },
+    {
+      "id": "F09.7",
+      "action": "Üç sağlayıcı farklı saatlerde bağlanır",
+      "expected": "Her sağlayıcı kendi kurulumu tamamlandığında başlar.",
+      "observed": "Üç ardışık kurulumda kuyruk 1, 2 ve 3 bağlı hesap gördü, her biri not_due. Ek gerçek kurulumda yerel saatler UTC 17.31, Paris 18.31, İstanbul 20.31. Aradan saatler geçmedi. Ayrı planlayıcı girdileri 11 Aralık 05, 11 ve 16 UTC için de 10 Aralık uygun değil.",
+      "result": "Başarısız",
+      "method": [
+        "audit09.mjs",
+        "hoursChecked.mjs",
+        "Ghours.mjs"
+      ],
+      "evidence": [
+        "proof/F09.7.json",
+        "proof/hoursChecked7.json"
+      ]
+    },
+    {
+      "id": "F09.8",
+      "action": "Kullanıcı Settings ekranından çıkar",
+      "expected": "İlk veri çekimi devam eder.",
+      "observed": "Üç bağımsız oturum kapandı. Şifreli oturum sayısı 1’den 0’a indi. Kurulum, sağlayıcı, hesap ve dünün anahtarı sabit, ilerleme source. İlk iş uygunluğu baştan eksik, çıkıştan önce ve sonra not_due ve 0 aday. Devam eden iş gösterilemedi.",
+      "result": "Başarısız",
+      "method": [
+        "audit09.mjs"
+      ],
+      "evidence": [
+        "proof/F09.8_M.json",
+        "proof/F09.8_G.json",
+        "proof/F09.8_K.json"
+      ]
+    },
+    {
+      "id": "F09.9",
+      "action": "Kullanıcı Settings ekranını yeniden açar",
+      "expected": "Mükerrer veri çekimi başlamaz.",
+      "observed": "Settings tekrar açılınca üç ayrı kurulumda da önceki günün anahtarı ve source korundu. Her ikisinde de hesap not_due, aday ve iş 0. Mükerrerliği sınayacak ilk iş uygunluğu eksik.",
+      "result": "Başarısız",
+      "method": [
+        "audit09.mjs"
+      ],
+      "evidence": [
+        "proof/F09.9_M.json",
+        "proof/F09.9_G.json",
+        "proof/F09.9_K.json"
+      ]
+    },
+    {
+      "id": "F09.10",
+      "action": "İlk çekim zamanlanmış refresh ile çakışır",
+      "expected": "Aynı sağlayıcı ve gün için tek işlem yürütülür.",
+      "observed": "Her sağlayıcı için iki yetkili kuyruk kontrolü ve iki günlük ilerleme okuması aynı anahtarı tanıdı. Her seferinde not_due ve 0 aday. Uygun ilk iş yok, gerçek saatli çakışma Faz 2.",
+      "result": "Başarısız",
+      "method": [
+        "audit09.mjs"
+      ],
+      "evidence": [
+        "proof/F09.10_M.json",
+        "proof/F09.10_G.json",
+        "proof/F09.10_K.json"
+      ]
+    },
+    {
+      "id": "F09.11",
+      "action": "İlk kurulum 11 Aralık’ta tamamlanır",
+      "expected": "Yalnızca 10 Aralık verisi çekilir.",
+      "observed": "Üç sağlayıcının planına doğrudan 11 Aralık 10 UTC ve aynı kurulum anı verildi. SQL ve plan 10 Aralık hesapladı. Dünün plan durumu unavailable_eligibility_boundary. Gerçek 28 Aralık Settings kurulumları 27 Aralık için not_due ve 0 aday.",
+      "result": "Başarısız",
+      "method": [
+        "audit09.mjs"
+      ],
+      "evidence": [
+        "proof/F09.11_M.json",
+        "proof/F09.11_G.json",
+        "proof/F09.11_K.json"
+      ]
+    },
+    {
+      "id": "F09.12",
+      "action": "Sağlayıcı 1 Aralık’ta kesilir, 11 Aralık’ta yeniden bağlanır",
+      "expected": "Yalnızca 10 Aralık’ın eksik verisi çekilir.",
+      "observed": "Her sağlayıcı ayrı veritabanında 18 Aralık kopuş başlangıcından 28 Aralık’ta aynı hesaba döndü. Tek fiş pending, tek aday ve kapsam yalnız 27 Aralık. Bağımsız 11 Aralık SQL girdisi 10 Aralık verdi. 1–11 Aralık tam akışı gerçek saatle çalıştırılmadı.",
+      "result": "Başarılı",
+      "method": [
+        "audit09.mjs",
+        "gapChecked.mjs"
+      ],
+      "evidence": [
+        "proof/F09.12_M.json",
+        "proof/F09.12_G.json",
+        "proof/F09.12_K.json",
+        "proof/gap_checked_M.json",
+        "proof/gap_checked_G.json",
+        "proof/gap_checked_K.json"
+      ]
+    },
+    {
+      "id": "F09.13",
+      "action": "Dünün verisi tamamlandıktan sonra aynı hesap yeniden bağlanır",
+      "expected": "Tamamlanmış işlem tekrarlanmaz.",
+      "observed": "Üç bağımsız gerçek günlük iş 27 Aralık için completed. Aynı workspace, kurulum nesli, bağlantı ve hesapla dönüşte aynı tek iş kimliği ve 2/8/3 kaynak paketi korundu. finished/previously_stored, yeni iş talebi null. Google Merchant 99, Klaviyo iki dönemde de 90 USD.",
+      "result": "Başarılı",
+      "method": [
+        "dailyID.mjs",
+        "daily90.mjs",
+        "main/tests/fixtures/d01-same-account-reconnect.mjs"
+      ],
+      "evidence": [
+        "proof/dailyID-meta.json",
+        "proof/dailyID-google_ads.json",
+        "proof/daily90-klaviyo.json"
+      ]
+    },
+    {
+      "id": "F09.14",
+      "action": "Shopify Products yeniden bağlanır",
+      "expected": "Yalnız dünün eksik sağlayıcı işlemleri hemen başlatılır.",
+      "observed": "Bugün bağlanan üç sağlayıcıda açık Products kaldırma ve geri bağlamada üç ineligible, fiş ve aday yok. Önceden uygun hesaplarda eksik dün için üç ayrı pending ve source. Tamamlanmış dün için de pending oluştu, fakat ürün kararı Meta delivery_unavailable, Google ve Klaviyo delivery. Yeni kaynak işi yok. İlk gün eksik dün uygunluğa girmedi.",
+      "result": "Başarısız",
+      "method": [
+        "audit09.mjs",
+        "sameDay14.mjs",
+        "restore09MG.mjs",
+        "restore09K.mjs",
+        "classify14.mjs"
+      ],
+      "evidence": [
+        "proof/F09.14.json",
+        "proof/sameDay14.json",
+        "proof/decisions14.json",
+        "proof/restore09-missing-meta.json",
+        "proof/restore09-stored-meta.json",
+        "proof/restore09-missing-google_ads.json",
+        "proof/restore09-stored-google_ads.json",
+        "proof/restore09-missing-klaviyo.json",
+        "proof/restore09-stored-klaviyo.json"
+      ]
+    },
+    {
+      "id": "F09.15",
+      "action": "İlk veri çekimi gerçekleştirilir",
+      "expected": "Prova aracından elle kayıt veya komut eklenmeden çalışır.",
+      "observed": "Doğal üçlü kurulum sonunda yetkili kaynaklar var. Aday kontrolünden önce kota bağlamı, rota, fiş, iş, ham kayıt ve Dataset 0. Yalnız denetim sınırları girildiğinde de üç not_due, aday 0. İlk güne uygun iş yok. Otomatik tetik ve kota üretimi sınanmadı.",
+      "result": "Başarısız",
+      "method": [
+        "audit09.mjs"
+      ],
+      "evidence": [
+        "proof/F09.15.json"
+      ]
+    }
+  ]
+}

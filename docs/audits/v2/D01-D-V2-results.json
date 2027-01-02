@@ -1,0 +1,70 @@
+[
+  {
+    "id": "D05.4",
+    "calendar": {
+      "today": "2026-12-25",
+      "first": "2025-12-01",
+      "target": "2025-12-31",
+      "eligible": "2025-11-30",
+      "finished": "2026-12-25"
+    },
+    "checks": 18,
+    "monthlyUSD": "90.00",
+    "totalsUSD": [
+      3,
+      3
+    ],
+    "sha256": "e90deed710c7415dcc6b3b5fea802bba6798955e33e9a6863abc85c654b2ccfd"
+  },
+  {
+    "id": "D05.5",
+    "calendar": {
+      "today": "2026-12-25",
+      "first": "2025-12-01",
+      "target": "2026-01-01",
+      "eligible": "2025-11-30",
+      "finished": "2026-12-25"
+    },
+    "checks": 18,
+    "monthlyUSD": "90.00",
+    "totalsUSD": [
+      3,
+      3
+    ],
+    "sha256": "53e7d0ed5624ba85179bcdcd2267262ae6ed2ec4abd8dccffce247a3fc175700"
+  },
+  {
+    "id": "D07.1",
+    "calendar": {
+      "today": "2026-12-25",
+      "first": "2026-12-15",
+      "target": "2026-12-24",
+      "eligible": "2026-12-14",
+      "finished": "2026-12-25"
+    },
+    "checks": 17,
+    "monthlyUSD": "90.00",
+    "totalsUSD": [
+      3,
+      3
+    ],
+    "sha256": "8c94dbeb4cc3a70aa7884cef3a522283c59c91674a4dd37a9a2ca120669a3479"
+  },
+  {
+    "id": "D07.4",
+    "calendar": {
+      "today": "2026-12-25",
+      "first": "2025-12-01",
+      "target": "2026-01-01",
+      "eligible": "2025-11-30",
+      "finished": "2026-12-25"
+    },
+    "checks": 18,
+    "monthlyUSD": "90.00",
+    "totalsUSD": [
+      3,
+      3
+    ],
+    "sha256": "1f7e8c265098ee0e38bbb91282930772ec1183b6861a9b86b22d923181eedbb1"
+  }
+]

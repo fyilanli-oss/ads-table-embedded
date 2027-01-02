@@ -1,0 +1,368 @@
+{
+  "head": "52e11ff82591427776ebed097182c8ef0d3da800",
+  "audit": "5b875aa3f4540f8541ee88d8f4056e2735e15575",
+  "scope": "F07 V1 Faz 1. İzole PostgreSQL 17.11, 187 migration. pg_cron yok. Sentetik HTTP ve teslim. Canlı veri, gerçek ekran, otomatik zamanlama, tüm raporların hesapları ve para birimi dönüşümü kapsam dışında.",
+  "cases": [
+    {
+      "id": "F07.1",
+      "action": "Shopify mağaza bilgilerini oku",
+      "expected": "Doğru mağaza ve etkin kurulum kullanılır.",
+      "observed": "Shop GID 99000234456, silver-jewelry.myshopify.com, etkin kurulum nesli 1 ve aynı çalışma alanı.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.1.json"
+      ]
+    },
+    {
+      "id": "F07.2",
+      "action": "Kullanıcı uygulama dışında",
+      "expected": "Geçerli Shopify arka plan erişimi kullanılır.",
+      "observed": "Çevrimiçi oturum kapalı. Şifreli çevrimdışı oturumla scope, ürün 10 ve varyant 20 okundu. İkisi de ürün 10 ile doğrulandı.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs",
+        "offline.mjs"
+      ],
+      "evidence": [
+        "proof/F07.2.json",
+        "proof/offline.json"
+      ]
+    },
+    {
+      "id": "F07.3",
+      "action": "Products iznini kontrol et",
+      "expected": "Ürün doğrulaması için gerekli izin mevcuttur.",
+      "observed": "read_products sunucudan tekrar okundu, candidate_verified_in_shop.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.3.json"
+      ]
+    },
+    {
+      "id": "F07.4",
+      "action": "Orders izni yok",
+      "expected": "Ürün doğrulaması ve sağlayıcı refresh işlemleri engellenmez.",
+      "observed": "read_orders yok. Ürün doğrulandı. Ayrı hazır kurulumlarda üç günlük giriş read_products ile tamamlandı.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs",
+        "daily-proof.mjs"
+      ],
+      "evidence": [
+        "proof/F07.4.json",
+        "proof/work-meta.json",
+        "proof/work-google_ads.json",
+        "proof/work-klaviyo.json"
+      ]
+    },
+    {
+      "id": "F07.5",
+      "action": "Meta Reporting Account oku",
+      "expected": "Doğru hesap kimliği alınır.",
+      "observed": "Üç seçilebilir hesaptan act_123 kullanıldı.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.5.json"
+      ]
+    },
+    {
+      "id": "F07.6",
+      "action": "Meta üç gerekli izni kontrol et",
+      "expected": "Onaylı izinler eksiksizdir.",
+      "observed": "ads_read, business_management, catalog_management eksiksiz.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.6.json"
+      ]
+    },
+    {
+      "id": "F07.7",
+      "action": "Meta erişim bilgilerini oku",
+      "expected": "Güncel bağlantıya ait geçerli erişim kullanılır.",
+      "observed": "Güncel şifreli kaydın 1 numaralı geçerli yetkisi iki Insights okumasında kullanıldı.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.7.json"
+      ]
+    },
+    {
+      "id": "F07.8",
+      "action": "Meta hesap dövizini ve zaman dilimini oku",
+      "expected": "Seçili reklam hesabıyla eşleşir.",
+      "observed": "act_123 için USD ve UTC.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.8.json"
+      ]
+    },
+    {
+      "id": "F07.9",
+      "action": "Google Reporting Account oku",
+      "expected": "Doğru reklam hesabı kullanılır.",
+      "observed": "Üç reklam hesabından 123 kullanıldı.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.9.json"
+      ]
+    },
+    {
+      "id": "F07.10",
+      "action": "Google Merchant bilgilerini oku",
+      "expected": "Seçili reklam hesabına bağlı doğru Merchant kullanılır.",
+      "observed": "123 hesabının 970000001 Merchant kaydından bir ürün okundu.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.10.json"
+      ]
+    },
+    {
+      "id": "F07.11",
+      "action": "Google Ads ve Merchant izinlerini kontrol et",
+      "expected": "Her iki erişim de mevcuttur.",
+      "observed": "adwords ve content doğrulandı, Ads ve Merchant okumaları başarılı.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.11.json"
+      ]
+    },
+    {
+      "id": "F07.12",
+      "action": "Google erişim ve yenileme bilgilerini oku",
+      "expected": "Güncel bağlantıya aittir ve kullanılabilir.",
+      "observed": "1 numaralı güncel yetkiyle yenileme, performans ve dönüşüm okumaları tamamlandı.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.12.json"
+      ]
+    },
+    {
+      "id": "F07.13",
+      "action": "Google hesap dövizini ve zaman dilimini oku",
+      "expected": "Seçili reklam hesabıyla eşleşir.",
+      "observed": "123 için USD ve UTC.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.13.json"
+      ]
+    },
+    {
+      "id": "F07.14",
+      "action": "Klaviyo bağlı hesabını oku",
+      "expected": "Doğru hesap kimliği kullanılır.",
+      "observed": "Klaviyo AbC123 hesabıyla Campaign ve Flow okundu.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.14.json"
+      ]
+    },
+    {
+      "id": "F07.15",
+      "action": "Klaviyo beş gerekli izni kontrol et",
+      "expected": "Onaylı izinler eksiksizdir.",
+      "observed": "accounts:read, campaigns:read, events:read, flows:read, metrics:read eksiksiz.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.15.json"
+      ]
+    },
+    {
+      "id": "F07.16",
+      "action": "Klaviyo erişim ve yenileme bilgilerini oku",
+      "expected": "Güncel bağlantıya aittir ve kullanılabilir.",
+      "observed": "Geçerli 1 numaralı yetki okundu. Ayrı kısa ömürlü oturumda 60 saniye eşiğinde erişim ve yenileme kaydı 2 numaralı yeni yetkiye geçti.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs",
+        "refresh-K.mjs"
+      ],
+      "evidence": [
+        "proof/F07.16.json",
+        "proof/refresh-K.json"
+      ]
+    },
+    {
+      "id": "F07.17",
+      "action": "Klaviyo analiz dövizini ve zaman dilimini oku",
+      "expected": "Klaviyo hesap bilgileriyle eşleşir.",
+      "observed": "AbC123 için EUR ve Europe/Istanbul.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.17.json"
+      ]
+    },
+    {
+      "id": "F07.18",
+      "action": "Klaviyo Email Plan Cost oku",
+      "expected": "Veri çekilen gün için geçerli maliyet alınır.",
+      "observed": "28 Aralık ilk maliyeti dün için kullanılamaz. Ayrı, 1 Aralıktan itibaren 90 USD kayıtlı hesapta 27 Aralık günlük yazımı tamamlandı. read_conversions_facts üç kayıtta aynı 90 USD dönemini döndürdü.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs",
+        "daily-proof.mjs"
+      ],
+      "evidence": [
+        "proof/F07.18.json",
+        "proof/work-klaviyo.json"
+      ]
+    },
+    {
+      "id": "F07.19",
+      "action": "Klaviyo fatura dövizini oku",
+      "expected": "Kullanıcının kaydettiği USD veya CAD korunur.",
+      "observed": "USD ve CAD ayrı kurulumlarda geri okundu.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.19_C.json",
+        "proof/F07.19_U.json"
+      ]
+    },
+    {
+      "id": "F07.20",
+      "action": "Klaviyo analiz ve fatura dövizleri farklı",
+      "expected": "İki döviz birbirinin yerine kullanılmaz.",
+      "observed": "Analiz EUR, fatura USD ayrı korundu. Döviz dönüşümü sınanmadı.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.20.json"
+      ]
+    },
+    {
+      "id": "F07.21",
+      "action": "Kullanım hakkını kontrol et",
+      "expected": "Güncel abonelik hakkı doğru mağazaya aittir.",
+      "observed": "Sentetik Partner yanıtı ile 99000234456 mağazasının etkin kurulum nesli 1 için abonelik active.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.21.json"
+      ]
+    },
+    {
+      "id": "F07.22",
+      "action": "Günlük veri tarihini belirle",
+      "expected": "Her sağlayıcının hesap zaman dilimine göre dünün tarihi hesaplanır.",
+      "observed": "UTC ve İstanbul hesaplarında 27 Aralık. 28 Aralık 22.30 UTC takvim girdisinde Meta/Google 27, İstanbul 28 Aralık. Tarih hesaplandı, ilk gün çalıştırma uygunluğu verilmedi.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs",
+        "calendar.mjs"
+      ],
+      "evidence": [
+        "proof/F07.22.json",
+        "proof/calendar.json"
+      ]
+    },
+    {
+      "id": "F07.23",
+      "action": "Hesap değişikliğinden sonra bilgileri oku",
+      "expected": "Eski hesabın bilgileri kullanılmaz.",
+      "observed": "Yeni kimlikler act_99000555, 9900022222 ve QwF456 ile okundu.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.23_G.json",
+        "proof/F07.23_K.json",
+        "proof/F07.23_M.json"
+      ]
+    },
+    {
+      "id": "F07.24",
+      "action": "Yeniden bağlantıdan sonra bilgileri oku",
+      "expected": "Güncel bağlantının erişim bilgileri kullanılır.",
+      "observed": "Üç sağlayıcının her birinde yeni şifreli kayıt ve 2 numaralı yetki kullanıldı.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.24_G.json",
+        "proof/F07.24_K.json",
+        "proof/F07.24_M.json"
+      ]
+    },
+    {
+      "id": "F07.25",
+      "action": "Dört platformun kota hazırlığını incele",
+      "expected": "Otomatik oluşturulan ve prova aracının eklediği kayıtlar ayrıştırılır.",
+      "observed": "İlk bağlantı sonrası 0 bağlam, işlem, politika ve rota. Ayrı günlük provalarda Shopify Admin 5 ve Partner 1 ortak işlem, Meta 3, Google Ads 2, Klaviyo 9 ek işlem. Her kurulumda 3 bağlam ve 3 politika, sırasıyla 9, 8 ve 15 rota. Shopify OAuth rotası eklenmedi.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs",
+        "daily-proof.mjs"
+      ],
+      "evidence": [
+        "proof/F07.25.json",
+        "proof/work-meta.json",
+        "proof/work-google_ads.json",
+        "proof/work-klaviyo.json"
+      ]
+    },
+    {
+      "id": "F07.26",
+      "action": "Zorunlu bilgilerden biri eksik",
+      "expected": "Etkilenen işlem durdurulur ve eksikliğin nedeni kaydedilir.",
+      "observed": "Hesap seçimi eksikken üç sağlayıcıda pending_account_selection kaydedildi. Kaynak isteği ve iş sayısı sıfır.",
+      "result": "Başarılı",
+      "method": [
+        "audit.mjs"
+      ],
+      "evidence": [
+        "proof/F07.26_G.json",
+        "proof/F07.26_K.json",
+        "proof/F07.26_M.json"
+      ]
+    }
+  ]
+}

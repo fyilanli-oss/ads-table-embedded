@@ -1,6 +1,6 @@
 # AdsTable — Teknik Denetim V2
 
-[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Geçici teknik kesintiler · Ortak 72 saat kuralı](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme) · [Notifications](#faz-1-5-notifications) · [Dört adım](#y01-1-dort-adim) · [Üçüncü adımın denetim sonucu](#y01-1-adim3-denetim) · [Dördüncü adımın denetim sonucu](#y01-1-adim4-denetim)
+[Faz 1.5 · Y01 · Geçici teknik hatalar · V1](#y01) · [Y01.1 · Tespit · V2](#y01-1-v2) · [Geçici teknik kesintiler · Ortak 72 saat kuralı](#y01-1-v3) · [Alarm görevleri](D02-REFRESH.md#y01-1-alarm) · [Yedi bulgunun faz dağılımı](#y01-1-devir) · [Ortak ilerleme tasarımı](#y01-1-ortak-ilerleme) · [Notifications](#faz-1-5-notifications) · [Dört adım](#y01-1-dort-adim) · [Üçüncü adımın denetim sonucu](#y01-1-adim3-denetim) · [Ortak duruş doğrulaması](#y01-ortak-durus) · [Dördüncü adımın denetim sonucu](#y01-1-adim4-denetim)
 
 [30 Aralık · 13 eski PR’ın devir kaydı ve açık teknik işler](PR-DEVIR.md)
 
@@ -599,6 +599,30 @@ Süresi devam eden tam teslimlerde, ilk istek yoldayken ve yalnız bir makbuz va
 **Kanıt.** İzole PostgreSQL 17.11, 212 migration, sentetik HTTP. Node testleri 70 + 26 + 33 = 129/129. On ana deneyde beklenen davranış gözlendi. Bunlardan `M-sale` satışın teslim edilmeden nerede durduğunu gösterdi. İlk Meta normal çalışmasında SQL zaman aşımı oldu. Aynı girdiler ve süre sınırlarıyla yeni izole veritabanındaki tekrar tamamlandı. Canlı sağlayıcı, Shopify Analizler ekranı, eşzamanlı iki yayın ve otomatik yeniden başlatma sınanmadı.
 
 **Tekrar yolu.** Yerel bağımsız denetim dizini `Y01-audit-0219-1798817080783` içinde `Rapor.md`, `independent-current.log` ve `independent-unknown.log` bulunur. Ürün dalında `tests/fixtures/y01-interrupted-dispatch.js` ve `operations.review_refresh_interrupted_work` ile üç kesinti noktasında aynı işin durumunu, kotayı, makbuzları ve kilidi süre öncesi ve sonrası karşılaştır. Beklenen satırları tamamlamak için prova verisini değiştirme.
+
+<a id="y01-ortak-durus"></a>
+
+#### 2 Ocak 2027 · Ortak duruş doğrulaması · İki bulgu kapandı
+
+Fırat, aynı bağımsız denetçinin tekrar doğrulaması üzerine Meta, Google Ads ve Klaviyo için aşağıdaki iki bulguyu kapattı. İlk inceleme `0a4892a7`, düzeltme ve tekrar denetimi yerel `codex/d01-eo07a-integration` dalında `b729bd03d74233f6005a2391a699edcb14dc92c3` sürümünde yapıldı.
+
+| Bulgu | Neden ve etkisi | Düzeltme ve bağımsız kanıt |
+|---|---|---|
+| 1 · Teyitsiz iş durmuş görünüyordu | Okuyucu kapanırken hata verirse duruş makbuzu alınamıyordu. Products kapanırken çıkan ikinci hata da ilk sonucu değiştiriyordu. Uygulama açık kalabilen bir işi `stopped` gösterebiliyordu. | Duruş doğrulanana kadar sonuç `unconfirmed` kalır. Products kapanış hatası `cleanupReason` alanında ayrı bildirilir. Her sağlayıcıda üç durum, izole PostgreSQL ve ikinci bağlantıdan okumayla 9/9 geçti. |
+| 2 · Serbest bırakılmış kapasite yeniden belirsiz görünüyordu | İstek sınırında bekleme onaylandıktan sonra Products kapanış hatası, kapasiteyi eski iş durumundan yeniden hesaplatıyordu. | Uygulama doğrulanmış `request_limit` sonucunu korur. SQL kaydı `paused / waiting`, hesap engeli `held=false`, uygulama `reservationMayExist=false`. Her sağlayıcıda bir durum, 3/3 geçti. Önceden yazılmış tek ham kayıt korundu. |
+
+**Destek için okuma kuralı.** Aşağıdaki ilk üç durumda işin güvenle yeniden başlayabileceği sonucunu çıkarma. Aynı işlem için ikinci istek gönderme. Özgün işin duruş kaydını, çalışma yetkisini ve makbuzlarını birlikte kontrol et.
+
+| Olay | Ayrı oturumda okunan iş ve duruş | Uygulamanın bildirdiği sonuç |
+|---|---|---|
+| 429 sonrasında duruş kaydedildi, onay kayboldu ve Products kapanışı hata verdi | `paused / paused` | `unconfirmed / closure_unconfirmed` |
+| 503 sonrasında Products kapanışı hata verdi | `running / uncertain` | `unconfirmed / provider_http_error` |
+| 429 sonrasında okuyucu duruş yazılmadan kapanış hatası verdi | `running`, duruş kaydı yok | `unconfirmed / execution_unconfirmed` |
+| İstek sınırında bekleme doğrulandı, Products kapanışı hata verdi | `paused / waiting` | `stopped / request_limit`. Yeniden kabul için mevcut koşullar geçerlidir. |
+
+**Kabul kanıtı.** İlk dokuz vakada ilk teşhis SQL'de korundu. On iki vakada hata sonrasında ek sağlayıcı isteği, ham yazım, Dataset yazımı veya Shopify teslimi görülmedi. Ek günlük kontroller 80/103'ten 103/103'e, istek sınırı kontrolleri 6/9'dan 9/9'a çıktı. Kapanış hatası olmayan 76 vakanın sonucu değişmedi. Önceki 51 PostgreSQL kontrolü birebir eşleşti. Ayrıca 33/33 SQL durum ve kilit, 20/20 rol erişimi ve 356/356 hedefli depo testi geçti. Aynı vakaların farklı ortamlardaki tekrarları tek toplamda sayılmadı.
+
+**Tekrar yolu ve sınır.** `Y01-evidence-1798889815549/DENETIM-3-TEKRAR.md`, `extra-pg.json` ve `extra-limits-pg.json` bağımsız yerel kanıtlardır. Ürün dalında `tests/y01-daily-request-observations.test.js` ve `tests/fixtures/y01-claim-stop-postgres.mjs` kullanılır. PostgreSQL 17.11, 216 migration, gerçek duruş işlemleri ve ayrı oturumdan okuma kullanıldı. Sağlayıcı yanıtları ve kapanış hataları yerelde üretildi. Bu kabul, otomatik yeniden başlatmayı, tam Merchant yetki zincirini, canlı sağlayıcıları, Shopify teslimini veya rapor ekranını kapsamaz. [Fazlara devredilen işler](#y01-1-devir) kendi kapsamlarında kalır.
 
 ### 4. Güncel akışı sürdürürken eksikleri tamamla · 24 ve 25
 

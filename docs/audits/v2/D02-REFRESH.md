@@ -28,6 +28,8 @@ D02’de ilk sorguyu aynı koşullarda tekrarla. Bağlantı, kilit beklemesi ve 
 
 ## 2. Sonucu bilinmeyen işin güvenli kapatılması
 
+2 Ocak 2027 · [Ortak duruş doğrulamasındaki iki bulgu kapandı](README.md#y01-ortak-durus). Duruşun doğrulanamadığı ve kapasitenin serbest bırakıldığı durumlar ayrı kaydedildi. Bu kayıt tek başına ikinci bir iş başlatma yetkisi vermez.
+
 Google Ads ve Klaviyo için durdurma kaydı `request_outcome_unknown / uncertain`, iş emri ise `running` kaldı. Aynı mağazada Products kaldırma kontrolü `busy` döndürdü. Başka günlerde aynı hesabın çalışması ve ortak kapasite üzerindeki etki ayrıca ölçülmeli.
 
 - `20261020100851_eo05a_refresh_stop_records.sql` içindeki `record_refresh_work_stop` belirsiz işi açık tutuyor. `resolve_refresh_work_stop` yalnız uygun blocked ve paused kayıtlarını çözebiliyor.
